@@ -8,7 +8,9 @@
   gate run and excluded by name.
 - **Weighed**: keeping the record build in the phase, 43 of its 51 s at load 7.4 (`m:preflight-cost`), against dropping it.
 - **Taken**: keeping it (plan amendment 2), for the reason why.md's `cheap_first` gives.
-- **Taken**: `PREFLIGHT_OK` the phase's escape, its reason required and logged (amendment 2), its case not stated there.
+- **Weighed**: the phase with an escape, against none.
+- **Taken**: `PREFLIGHT_OK` the phase's escape, its reason required and logged (amendment 2), its case not stated there;
+  amendment 2 gives no reason of its own.
 - **Reopens**: a slower step kept in the phase, which plan D14 puts to an exception check.
 
 ## The spec lint: a step of the phase, or `make quick`'s line (2026-10-10, 375 T23)
@@ -41,14 +43,26 @@
 - **Taken**: `unseen_changes`, asked by the gate-write guard too (commit b9663cb511): the claims round's records, the review
   ledger among them, and the active feature's `found.jsonl`, `arbiter.jsonl`, `claims-carried.jsonl` and `tasks.md`, the
   last the claims carry's box; a `.py` change of an unchanged semantic id outside those areas; no feature's `plan.md` (D15),
-  for the reason why.md's `unseen_changes` gives.
+  for the reason why.md's `unseen_changes` gives; what the gate-write guard refuses on that answer, and its escape, are its own
+  decision's (485 T25).
 - **Reopens**: a gate voided by a record it does not read, or a change it reads passed.
+
+## A HEAD move during the gate: the whole tree a move, or each file it changes (2026-10-21, 405 T41, plan D15)
+
+- **Weighed**: a HEAD move while the gate runs failing it, against reading the before and after trees across the move and
+  calling the run moved only where a changed path is not unseen.
+- **Taken**: across the move, file by file (commit b9663cb511, D15), for the reason why.md's `tree_still` gives; a running
+  gate voided by the claims round's edits and killed, 5 minutes of machine time (measured 2026-10-21, as 405 T41's plan
+  records it).
+- **Reopens**: a gate voided by a commit of only unseen changes, or a commit of a seen change passed.
 
 ## The coverage step: in every gate, or on demand (2026-10-21, 405 T47, plan D25)
 
 - **Weighed**: the changed lines' coverage in every gate's preflight, against only in `make preflight`.
 - **Rejected**: every gate: it was 98 s of T19's 5-minute gate, the gate's own run measured coverage again, and the quick tests
-  ran twice (13 s); it earned its time only when it refused a gap in seconds (405 T47's line); the gate's own 100% floor
+  ran twice (13 s); since 2026-10-20 the preflight ran 46 times and refused 8, of which the coverage step refused about 2,
+  one of them wrong (measured 2026-10-21, 405 T47's plan, its item 4), the question 405 T47's line set: "It earns its time
+  when it refuses a gap in seconds, not when the gate runs anyway - measure how often it refuses"; the gate's own 100% floor
   judges every changed line minutes later (D25).
 - **Weighed**: reusing the step's coverage pass inside the gate, against the gate's own coverage run alone.
 - **Rejected**: the reuse: the gate measures coverage over the full suite, a different run (405 T47's plan, its exits).
@@ -82,17 +96,29 @@
   `specs/` and the one reader that could tell a docstring-only edit, with its readers.
 - **Reopens**: a tracked source whose comment-only edits void gates.
 
+## The kept section words: unseen, or a move (2026-11-24, 451 T215)
+
+- **Weighed**: the new `dev/claims-section-words.jsonl` (now under `docs/records/`) seen by the tree check, against unseen
+  beside the claims round's other records.
+- **Taken**: unseen, a claims record no phase reads (`preflight.rs`'s `RECORDS`, commit d66a927dff); 451 T215 moved a
+  procedure section's kept words from each tree's own `.git` into the repository so another tree forces none of its claims
+  (147 forced to 0 in its replay, the commit's message and 451 T215's plan, its item 9), and registered the file
+  where `dev/claims-pages.json` is (451 T215's plan, its Approach); no source gives a reason for the tree check's part beyond
+  that.
+- **Reopens**: a gate voided by the section words' write, or a phase that reads them.
+
 ## The derived files: at the gate alone, or at `make quick` too (2026-11-23, 451 T198)
 
 - **Weighed**: the derived files checked only by the gate's preflight, against checked at `make quick` and the closing checks
   too (the GM's 2026-11-23 request in 451 T198's line to look for gaps like it).
-- **Taken**: `derived_in_quick`, pinned by `derived_quick.rs` (commit 22eb592bad).
+- **Taken**: `derived_in_quick`, pinned by `derived_quick.rs` (commit 22eb592bad), for the reason why.md's `derived_in_quick`
+  gives.
 - **Reopens**: a derived file the preflight regenerates that `make quick` does not check.
 
 ## A check's listed notes: seen, or a claims record (2026-11-25, 451 T229)
 
 - **Weighed**: the new `specs/<feature>/noted.jsonl` seen by the tree check, against unseen beside `found.jsonl`.
-- **Taken**: unseen, the active feature's (commit 0447d74516, which keeps the notes "never in found.jsonl"); 451 T229's line
+- **Taken**: unseen, the active feature's (commit 0447d74516, which keeps the notes out of `found.jsonl`); 451 T229's line
   speaks of the notes alone, and no source gives a reason for the tree check's part.
 - **Reopens**: a gate voided by `noted.jsonl`'s write, or a phase that reads it.
 
@@ -166,3 +192,14 @@
     the tree check, the last 2026-11-27; none of the 21 gates in the span of the last 50 landed tasks; December's 200 green
     gates spent a median 17 s (90th percentile 63 s) in the preflight, 11.9% of their time; no `PREFLIGHT_OK` since
     2026-10-01.
+
+## `PREFLIGHT_OK`'s case: any red, or a filed red the change cannot affect (2026-12-15, ask:preflight-ok-case)
+
+- **Weighed**: the escape set for any preflight red at the session's word, its case unstated since amendment 2 (the first
+  entry), against set only for a red already filed in a check the change cannot affect, its reason naming the owning task,
+  against every use sent to the GM.
+- **Rejected**: every use to the GM: the round arbiter declined it as turning a logged escape back into an escalation (ruling
+  ask:preflight-ok-case, `specs/485-task-procedures-by-kind/arbiter.jsonl` line 5).
+- **Taken**: the filed red the change cannot affect, the round arbiter's ruling (ask:preflight-ok-case), which narrows the
+  escape and does not widen it, for the reason why.md's `cheap_first` gives.
+- **Reopens**: a `PREFLIGHT_OK` whose logged reason names no filed task, or a filed red the change could affect skipped by it.

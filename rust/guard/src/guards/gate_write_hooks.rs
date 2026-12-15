@@ -276,6 +276,7 @@ fn file_of(event: &Event) -> &str {
         .unwrap_or(input_field(event, "notebook_path"))
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// The question the gate itself asks: exit 0 when the change is one it does not see.
 fn unseen(c: &Gate, extra: &[&str]) -> bool {
     let top = c.top.to_string_lossy();

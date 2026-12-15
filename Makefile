@@ -72,6 +72,9 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # A run too fast to have worked is not stamped green (`l7r-gate check run-plausible`): make runs $(MAKE)
 # sub-invocations even under -n, so a dry run once wrote a green record the push honored.
 # PROCESS: COVERAGE_FLOOR_FULL
+# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.tree_still - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -1135,6 +1138,7 @@ speckit-todo:   ## [project] list the spec-kit features not yet closed - filed, 
 ##  CHECK=1 exit 1, with the line to add, when an open feature's spec has no `**Affects**:` tag or an unknown one
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" speckit-todo --root "$$(git rev-parse --show-toplevel)" $(if $(ALL),--all,) $(if $(filter affects,$(BY)),--by-affects,) $(if $(AFFECTS),--affects "$(AFFECTS)",) $(if $(CHECK),--check,)
 
+# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 preflight:      ## [tests] the gate's first phase, in seconds: a probe test left in the tree refused, the derived files regenerated (docs, building-programs, glossary), the record built and its pointers resolved, make quick - the first failure stops it (feature 375; GATE_PREFLIGHT_FIRST cheap_first)
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
@@ -1548,7 +1552,9 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
 # closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
-# THE CHEAP CHECKS FIRST (477 T409; PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last): the text, size and ident checks, then the tree-wide ones, then
+# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# THE CHEAP CHECKS FIRST (477 T409): the text, size and ident checks, then the tree-wide ones, then
 # the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
 _quick:

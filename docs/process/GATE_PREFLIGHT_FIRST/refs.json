@@ -2,12 +2,76 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.tree_still - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
       "file": "rust/gate/crates/measure/src/preflight.rs",
       "citation": "//! PROCESS: `GATE_PREFLIGHT_FIRST` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+    },
+    {
+      "file": "rust/guard/src/guards/gate_write_hooks.rs",
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
     }
   ],
   "named_by": [
@@ -22,6 +86,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/measure/src/preflight.rs",
+    "rust/guard/src/guards/gate_write_hooks.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -52,19 +117,19 @@
   "names": [
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md",
-      "name": "docs/settings/known-seeds.txt"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md",
-      "name": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md",
       "name": "rust/gate/crates/measure/src/preflight.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -101,6 +166,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "451 T198"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "451 T215"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -149,6 +218,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "484 T04"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "485 T25"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -204,6 +277,66 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/grades.md",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "docs/settings/known-seeds.txt"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "405 T41"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "405 T47"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "449 T070"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "477 T409"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/grades.md",
+      "name": "405 T41"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/grades.md",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
+      "name": "docs/records/claims-section-words.jsonl"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
+      "name": "405 T41"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
+      "name": "449 T070"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
+      "name": "485 T25"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/grades.md",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/grades.md",
       "name": "449 T247"
     },
     {
@@ -394,7 +527,23 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GATE_PREFLIGHT_FIRST.derived_in_quick"
+    },
+    {
+      "file": "Makefile",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GATE_PREFLIGHT_FIRST.verified_skips"
     },
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
@@ -402,7 +551,31 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.derived_in_quick"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.derived_in_quick"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "rust/guard/src/guards/gate_write_hooks.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
       "file": "specs/483-process-ident-format/archive/tasks-done/047-T60-T60.md",
@@ -411,6 +584,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     }
   ]
 }

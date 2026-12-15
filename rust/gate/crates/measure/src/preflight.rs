@@ -23,7 +23,9 @@ use l7r_shared::tool::ask_git_private;
 use crate::cohort::git as git_said;
 use crate::Reply;
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
+/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// Tracked files the gate itself writes, measured on a gate run (feature 375 T23): the known-failing seeds `make seeds` rewrites at rust-only.
 const GATE_WRITES: [&str; 1] = ["docs/settings/known-seeds.txt"];
 /// The records the claims round writes, which no phase of the gate reads (405 T41, D15), beside the active feature's own.
@@ -85,6 +87,7 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
     })
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// HEAD and every tracked file that differs from it, by content hash; each blob is kept, so a later check can read what the file held (405 T41, D15).
 pub fn tree(root: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
@@ -170,6 +173,7 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
                 .is_some_and(|d| active.contains(&format!("{d}/tasks.md"))))
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.
 #[must_use]
 pub fn unseen(root: &Path, changes: &[Change]) -> BTreeSet<String> {
@@ -216,6 +220,7 @@ pub fn seen_moves(
         .collect()
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// Probe test files a diagnosis left in the tree (`tests/**/test_zz_probe*.py`): each runs in the full suite and can turn it red on its own.
 #[must_use]
 pub fn stray_probes(root: &Path) -> Vec<String> {
@@ -301,6 +306,7 @@ fn would_write(root: &Path, a: &Asked) -> i32 {
     i32::from(!unseen(root, &[(rel.clone(), old, new)]).contains(&rel))
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// `--tree-check`: did the tree move while the gate ran?
 fn tree_check(root: &Path, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     let Some(before) = snapshot(&a.tree_check) else {
@@ -402,6 +408,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     (true, Some(derived))
 }
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// The phase itself.
 fn phase(root: &Path, tools: &Tools, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     let probes = stray_probes(root);

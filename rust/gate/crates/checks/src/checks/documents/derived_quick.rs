@@ -11,6 +11,7 @@
 
 use super::{re, read, root};
 
+/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
 /// Each derived target preflight regenerates, and the line of `make quick` that checks it (each 0.05 to 0.11 s, measured 2026-11-23;
 /// `building-programs` 0.7 s warm but 342 s where it builds a stale `l7r-mode-a` first, measured 2026-12-12 - so it runs last).
 const CHECKED: [(&str, &str); 3] = [
@@ -64,7 +65,8 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
     out
 }
 
-/// THE ENGINE CHECK LAST (477 T409; PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`, the checks that cost seconds first): `mode-a ...` builds
+/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+/// THE ENGINE CHECK LAST (477 T409; the checks that cost seconds first): `mode-a ...` builds
 /// `l7r-mode-a` from the tree's own sources where it is stale (342 s cold in pool tree b4, 0.7 s warm, measured 2026-12-12), and
 /// every other line of `_quick` took 0.07 to 3.4 s, so a cheap check after it (`process-idents`' `escapes_backticked`, `md-size`)
 /// went red only after the build - about 100 s, twice in 483 T33's conversion. Each cheap check line after an engine line is named.

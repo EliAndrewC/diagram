@@ -8,11 +8,11 @@ something only of the tree it ran on.
   the change. A probe test file a diagnosis left behind is refused first, since it would run in the full suite and could turn
   it red on its own. It matches the name `tests/**/test_zz_probe*.py` alone, the name of the stale probes once found in a
   red gate's failure list; a stray test of any other name is not refused, and no source says why the line stops there
-  beyond that finding. The record build is kept though it is most of the phase (43 of its 51 s at load 7.4 when it was built):
-  the phase costs about a tenth of a gate. The phase can run without `make quick` (`--skip-quick`), a seam for its tests alone: no recipe
-  passes it, and the `FROM_PREFLIGHT=1` the phase hands `make quick` is read by no line of the Makefile. `PREFLIGHT_OK`
-  opens this rule alone. Its sources name no case it is for, and none is supplied here: when it fits is unruled. What to do
-  instead is fix the red the preflight names and run `make done` again.
+  beyond that finding. The record build is kept though it is most of the phase: the phase costs about a tenth of a gate. The phase can run without `make quick` (`--skip-quick`), a seam for its tests alone: no recipe
+  passes it, and the `FROM_PREFLIGHT=1` the phase hands `make quick` is read by no line of the Makefile. The escape is
+  for a red the session cannot or should not fix, and a known, filed red in a check the change cannot affect is one, its
+  owning task named so the red stays owned; any other red costs seconds to fix here, so the session fixes it and runs `make
+  done` again.
 - **`verified_skips`: a tree already verified runs no test.** The gate's reuse path, for a tree nothing the gate exercises has
   changed on since its last green, starts nothing, and the preflight would start `make quick`. Its limit: a stale derived file
   is invisible to the reuse key, so this path does not catch it; `derived_in_quick` catches it at a builder's
@@ -39,8 +39,11 @@ something only of the tree it ran on.
   rewritten mid-gate is a move whatever wrote it: the gate's own roll is gone, and the engine's driver writes only ignored
   renders, so nothing is left to excuse.
 - **`unseen_changes`: the claims round writes records while a gate runs, and none is read by a phase of it.**
-  Failing the gate on them would void it for a change it never vouched for. `known-seeds.txt` is the one tracked file the gate
+  Failing the gate on them would void it for a change it never vouched for. The review ledger's month files are among those
+  records: the round writes them while a gate runs, so they are unseen as its other records are. `known-seeds.txt` is the one tracked file the gate
   writes itself, measured on a gate run. Any other path is a move. A feature's `plan.md` is seen, since the gate's spec lint
   reads it. The set was drawn as the claims round's records of the active feature; why another feature's records are seen,
-  no source says - that boundary is unexplained. The gate-write guard, which refuses an edit to a gated tree, asks this rule
-  before it refuses, so an edit it passes cannot void the gate.
+  no source says - that boundary is unexplained. The unseen records are the active feature's `tasks.md` and the parts it
+  rolled over into, its `found.jsonl`, `noted.jsonl`, `arbiter.jsonl` and `claims-carried.jsonl`, and the kept section
+  words; another feature's records and parts are seen. The gate-write guard asks the same question, so an edit it passes
+  cannot void the gate.
