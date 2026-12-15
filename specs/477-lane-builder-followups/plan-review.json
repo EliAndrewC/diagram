@@ -5046,6 +5046,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T560 (the stop after a watchdog wake was held with \"no watchdog of this clone runs\" while a batch was open, twice on 2026-12-15, ~09:0xZ before lane-491 and ~10:0xZ before lane-494, method: the coordinator's account in the task line)": {
+   "sha256": "6a4de1fa055b90c6e1735829a160299c3bc239832f5644eeb7c14d86e2de701e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T560 Approach (checklist part A)": {
+   "sha256": "9da941b4b90569f1948ff1a6e041225d16c19dcf6a5098ade3f45f64e34eea6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19865,6 +19877,52 @@
      "summary": "The task line named make promise-ruled too; the plan leaves it as is ('Found and left? none').",
      "class": "within",
      "why": "Since rulings match by time, promise-ruled's recorded wording affects no outcome; no concrete wrong outcome in promise-ruled is shown, so leaving it is design, not a defect left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T560 (the stop after a watchdog wake was held with \"no watchdog of this clone runs\" while a batch was open, twice on 2026-12-15, ~09:0xZ before lane-491 and ~10:0xZ before lane-494, method: the coordinator's account in the task line)",
+    "### T560 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 remedy",
+     "summary": "Take the task line's first remedy (the Stop entry's restart, already present by 477 T515, is let to finish: the hold waits for the starter's lock) and not the alternative (the pool-idle hold starting the watchdog itself).",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) offers either remedy with 'or'; choosing one is not a narrowing. Against request.md's 2026-12-12 passages (stop hooks that keep a turn from ending when it should not, a watchdog that wakes the coordinator when conditions are met), the outcome the plan targets - the turn end after a wake is not held asking the session to start the watchdog by hand, and the watchdog runs again - is what those words want; the rejected alternative would leave a watchdog with no asyncRewake exit to wake the session, which would defeat the GM's own purpose."
+    },
+    {
+     "id": "D2 conditional shared wait",
+     "summary": "The hold waits only while a starter of the clone's watchdog is seen in /proc; with none it holds at once as before; a starter that ends without the lock leaves the hold; the reading is made once per stop and shared by the Held, Stalled and Unwoken holds.",
+     "class": "within",
+     "why": "Keeps the stop hold the GM asked for (2026-12-12: stop hooks that prevent ending a turn when you should not) in every case but the one the task fixes, the moment a start is already under way. Nothing requested is weakened: a turn end with no watchdog and no starter is held exactly as before."
+    },
+    {
+     "id": "D3 make watchdog counts",
+     "summary": "A make watchdog the session itself started counts as a starter too.",
+     "class": "within",
+     "why": "Widens the wait to a second, equivalent case (a start already under way whose lock is moments away); the hold still fires if that starter dies without the lock. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "D4 START_WAIT_S 10 s",
+     "summary": "A new knob, START_WAIT_S = 10 s (UNRESEARCHED), caps the Stop hook's wait for the lock; it ends at once when the lock is taken or no starter is left.",
+     "class": "within",
+     "why": "The GM, 2026-12-09, on hooks: 'no more than a second or two' in total, and longer than a fraction of a second is 'at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay'. This wait is a ceiling, spent only on a turn end where a watchdog start is actually under way, and ends the moment the lock is taken; the alternative is a held stop costing a whole extra turn, which the GM calls expensive (2026-12-12). The plan states the why and marks the number unresearched, which is the asking he wanted; it does not narrow any request. Unverified from the bundle (aside, not a ruling): the plan names the Stop entry's timeout in .claude/settings.json as a constraint but never gives its value or shows 10 s fits inside it; if the harness killed the hook mid-wait, a stop that should be held could pass."
+    },
+    {
+     "id": "D5 starter recognition",
+     "summary": "A starter is a /proc process whose working directory is in the clone and whose command line is --watchdog-start, l7r-gate lane watchdog or its l7r-gate.sh launcher, or make watchdog.",
+     "class": "within",
+     "why": "An implementation detail of D2 inside the task; it decides no scope the request or the spec left open. (Aside, not a fidelity ruling: if the Stop entry's own process before its exec of l7r-gate.sh is not matched by one of these forms, the narrow window before exec stays held; the red-first and autostart::cli sequence tests and item 9's after-landing reading are where that shows.)"
+    },
+    {
+     "id": "D6 cause read from code",
+     "summary": "The race is taken as the cause from reading the code, not measured (watchdog.jsonl cannot tell the Stop entry's start from a start by hand); done is measured after landing in the coordinator's transcripts.",
+     "class": "within",
+     "why": "The block says so itself, pins the race with a red-first test that failed on the old code and a wake-then-turn-end sequence test, and measures the outcome after landing (item 9); a stop not helped by the fix is held as before, so nothing requested is weakened if the diagnosis is incomplete."
     }
    ]
   }

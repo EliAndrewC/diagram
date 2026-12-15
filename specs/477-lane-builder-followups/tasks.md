@@ -59,8 +59,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T557 [kind: docs/tooling] COORDINATOR_KEPT_AWAKE's lane_wait_running still says the session starts make lane-wait (docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md line 6, why.md lines 6-21): since 477 T548 the watchdog steps the wait and is the session's one wake-up, the pool-idle blocks name make watchdog alone and a lane-wait beside a running watchdog is refused - reword the item, its why and its history row through the process decision's own route; and wake/pair.rs's merge-main line 'checked again by make lane-wait' (the watchdog's step checks it too)
       research: rendering
-- [ ] T560 [kind: local/tooling] the Stop hook's watchdog entry (477 T547: 'this turn's end starts it again') did not restart the stall watchdog after it woke the session: twice on 2026-12-15 (~09:0xZ before lane-491, ~10:0xZ before lane-494) the pool-idle Stop hold found 'no watchdog of this clone runs' while a batch was open, and the session started it by hand - the Stop entry restarts it on every turn end where none runs (or the pool-idle hold, finding none, starts it itself rather than asking the session), with a test of the wake-then-turn-end sequence
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

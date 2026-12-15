@@ -6,6 +6,7 @@
 // GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its cases
 
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 use super::{lane_world, stalled_world, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, Lane};
@@ -51,4 +52,40 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
     drop(watch);
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
+}
+
+// GUARD_EDIT_OK: feature 477 T560 - a watchdog the Stop's own entry is starting passes the hold once its lock is taken, its case
+/// RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
+/// started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
+/// starter of the clone's watchdog alive, the check waits for the lock; a starter that ends without it leaves the hold.
+#[test]
+fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock() {
+    let (_dir, clone, proc) = lane_world("starting");
+    let argv = "bash\0/diagram/scripts/hooks/l7r-guard.sh\0--watchdog-start\0";
+    super::process(&proc, "40", argv, &clone);
+    let late = clone.clone();
+    let taker = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(300));
+        let watch = hold(&late, WATCHDOG_LOCK);
+        std::thread::sleep(Duration::from_secs(2));
+        assert!(crate::shared::tool::flock(&watch, "-u"));
+    });
+    let said = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
+    taker.join().unwrap();
+    assert_eq!(said, Lane::Quiet);
+    // a starter that ends without the lock (refused, a gate that could not run) holds the stop as before, the wait cut short
+    let gone = proc.join("40");
+    let ender = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(300));
+        std::fs::remove_dir_all(gone).unwrap();
+    });
+    let began = Instant::now();
+    let held = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
+    ender.join().unwrap();
+    assert!(matches!(held, Lane::Held { .. }), "{held:?}");
+    assert!(
+        began.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        began.elapsed()
+    );
 }

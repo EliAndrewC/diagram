@@ -128,7 +128,13 @@ pub(super) fn judge_lane_in(
     // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the watchdog steps the wait itself, so it passes the stall a runner alive or not
     // A RUNNING WATCHDOG (477 T494, T548): it steps `make lane-wait`'s own wait (the lane crate's `wake::step`) - the lane's owed
     // lines past the read mark taken, the heartbeat written each ceiling the stall lasts - so it passes the Held and Stalled holds
-    let watched = || lane_wake::lock_held(read.common(), lane_wake::WATCHDOG_LOCK);
+    // GUARD_EDIT_OK: feature 477 T560 - a watchdog this Stop's own entry is starting counts once its lock is taken (`starting.rs`)
+    let seen = std::cell::OnceCell::new();
+    let watched = || {
+        *seen.get_or_init(|| {
+            super::starting::watched(read.common(), clone, proc, super::starting::START_WAIT_S)
+        })
+    };
     let stall_watched = watched;
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
@@ -149,7 +155,7 @@ pub(super) fn judge_lane_in(
     // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
     match (stall(), lane_wake::holds_in(read)) {
         // GUARD_EDIT_OK: feature 477 T385 - a quiet lane with open owed items and no wake source holds the Stop
-        (None, None) => unwoken(read, clone, transcript, &waiting),
+        (None, None) => unwoken(read, clone, transcript, &waiting, &watched),
         _ if waiting() => Lane::Quiet,
         // GUARD_EDIT_OK: feature 477 T494 - a running watchdog a wake source for the stall it finds (no runner) and the lane's lines
         (Some(_), _) if stall_watched() => Lane::Quiet,
@@ -180,6 +186,7 @@ fn unwoken(
     clone: &Path,
     transcript: &Path,
     waiting: &dyn Fn() -> bool,
+    watched: &dyn Fn() -> bool,
 ) -> Lane {
     let ids = crate::shared::owed_due::open_ids(read.common());
     let own = || {
@@ -189,7 +196,7 @@ fn unwoken(
         })
     };
     // GUARD_EDIT_OK: feature 477 T398 - a running make watchdog of the clone (its lock held) is a wake source
-    let watched = || lane_wake::lock_held(read.common(), lane_wake::WATCHDOG_LOCK);
+    // GUARD_EDIT_OK: feature 477 T560 - `watched` the lane rule's own reading, a starting watchdog counted (`starting.rs`)
     if ids.is_empty() || waiting() || watched() || own() {
         return Lane::Quiet;
     }
