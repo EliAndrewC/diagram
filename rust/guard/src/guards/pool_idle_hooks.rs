@@ -770,8 +770,6 @@ use handover::note_stop;
 mod paused;
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
 pub(crate) mod autostart;
-// GUARD_EDIT_OK: feature 477 T560 - adding an operation: a watchdog the Stop is starting waited for, its own module
-mod starting;
 
 #[cfg(test)]
 mod tests;
