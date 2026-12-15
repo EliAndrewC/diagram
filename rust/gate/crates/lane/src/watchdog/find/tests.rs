@@ -323,7 +323,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     )
     .unwrap();
     let freed = std::cell::RefCell::new(Vec::new());
-    let release = |t: &l7r_shared::builder_pool::Tree| {
+    let release = |_: &std::path::Path, t: &l7r_shared::builder_pool::Tree| {
         freed.borrow_mut().push(t.holder());
         l7r_gate_core::Reply {
             stdout: "builder-tree: b4 is free\n".to_owned(),

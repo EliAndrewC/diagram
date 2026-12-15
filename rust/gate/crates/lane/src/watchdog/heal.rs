@@ -60,7 +60,7 @@ pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
                 )
             })
         })
-        .last()
+        .next_back()
 }
 
 /// [`Heal`] of the orphaned tree `t` by the lane's log `lines`: `clean` whether a tree carries no work, `written` a file's last
@@ -73,14 +73,13 @@ pub fn heal(
     written: &dyn Fn(&str) -> Option<f64>,
 ) -> Heal {
     match ended_in(lines, t) {
-        None => Heal::Wake,
         Some((sent, report, _))
             if written(&report).is_some_and(|w| w >= sent) && clean(&t.tree) =>
         {
             Heal::Release
         }
         Some((.., true)) => Heal::Said,
-        Some(_) => Heal::Wake,
+        Some(_) | None => Heal::Wake,
     }
 }
 

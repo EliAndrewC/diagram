@@ -266,7 +266,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         take: &|| crate::wake::take_owing(common),
         heal: &|| {
             let at = (now(), orphan_s, Path::new("/proc"));
-            live.heal(at, &heal::clean, &|t| release(common, t))
+            live.heal(at, &heal::clean, &release)
         },
     };
     lines_reply(watch(&w))
