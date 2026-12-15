@@ -1,7 +1,7 @@
-//! `check process-idents --cite <IDENT>`, `make process-cite` (feature 483 T02; spec US2 scenarios 3 and 4, FR-008, SC-005; plan
-//! D6): every citation of the ident rewritten from its ident.json to carry its summary - a one-ident line's words replaced, a
-//! several-ident line split, the ident on a new line above carrying the summary and the rest left bare - and a second run changing
-//! nothing; an ident with no summary, or none at all, refused.
+//! `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round
+//! by 485 T54): every citation of the ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`,
+//! the summary copied after it stripped - backticks, a rule, an HTML close and what follows the comment kept, other words (a
+//! reason) left - and a second run changing nothing; an ident with no summary, or none at all, refused.
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};
@@ -15,56 +15,67 @@ fn read(root: &std::path::Path, rel: &str) -> String {
 }
 
 #[test]
-fn every_citation_is_rewritten_and_a_second_run_changes_nothing() {
+fn every_copied_summary_is_stripped_and_a_second_run_changes_nothing() {
     let root = repo("pi-cite");
     ident(&root, "SOME_RULE", &with("summary", &format!("\"{SAYS}\"")));
-    ident(&root, "OTHER_RULE", GOOD);
+    ident(&root, "OTHER_RULE", &with("summary", "\"other words\""));
     put(
         &root,
         "rust/gate/src/a.rs",
         &format!(
-            "fn a() {{}}\r\n{}    {}{}{}",
-            cite("//!", "`SOME_RULE`"),
-            cite("//", "OTHER_RULE, SOME_RULE - why"),
-            cite("///", &format!("SOME_RULE - {SAYS}")),
-            cite("//", "OTHER_RULE"),
+            "fn a() {{}}\r\n{}    {}{}{}{}",
+            cite("//!", &format!("`SOME_RULE` - {SAYS}")).replace('\n', "\r\n"),
+            cite("//", &format!("SOME_RULE.a_rule - {SAYS}")),
+            cite("///", "SOME_RULE - why it is so"),
+            cite("//", "OTHER_RULE, SOME_RULE"),
+            cite("//", "OTHER_RULE - other words"),
         ),
     );
     put(
         &root,
         "scripts/a.sh",
-        &format!("echo\n{}", cite("#", "SOME_RULE (old words)").trim_end()),
+        cite("#", &format!("SOME_RULE - {SAYS}")).trim_end(),
     );
     put(
         &root,
         "docs/a.md",
-        &format!("Text <!-- {P}: SOME_RULE --> and <!-- {P}: `SOME_RULE`, OTHER_RULE -->.\n"),
+        &format!("Text <!-- {P}: SOME_RULE - {SAYS} --> and <!-- {P}: `SOME_RULE` -->.\n"),
     );
     let first = run(&root, &["--cite", "SOME_RULE"]);
     assert_eq!(first.code, 0, "{}", first.stderr);
     assert_eq!(
         first.stdout,
-        "check-process-idents: --cite SOME_RULE: 5 citation(s) rewritten in 3 file(s), 2 of them split onto a line of their own; 1 already carried the summary\n"
+        "check-process-idents: --cite SOME_RULE: 4 citation(s) stripped to the bare ident in 3 file(s); 3 already bare or carrying other words\n"
     );
     assert_eq!(
         read(&root, "rust/gate/src/a.rs"),
-        format!("fn a() {{}}\r\n//! {P}: `SOME_RULE` - {SAYS}\n    // {P}: SOME_RULE - {SAYS}\n    // {P}: OTHER_RULE - why\n/// {P}: SOME_RULE - {SAYS}\n// {P}: OTHER_RULE\n")
+        format!("fn a() {{}}\r\n//! {P}: `SOME_RULE`\r\n    // {P}: SOME_RULE.a_rule\n/// {P}: SOME_RULE - why it is so\n// {P}: OTHER_RULE, SOME_RULE\n// {P}: OTHER_RULE - other words\n")
     );
-    assert_eq!(
-        read(&root, "scripts/a.sh"),
-        format!("echo\n# {P}: SOME_RULE - {SAYS}")
-    );
+    assert_eq!(read(&root, "scripts/a.sh"), format!("# {P}: SOME_RULE"));
     assert_eq!(
         read(&root, "docs/a.md"),
-        format!("<!-- {P}: `SOME_RULE` - {SAYS} -->\nText <!-- {P}: SOME_RULE - {SAYS} --> and <!-- {P}: OTHER_RULE -->.\n")
+        format!("Text <!-- {P}: SOME_RULE --> and <!-- {P}: `SOME_RULE` -->.\n")
     );
-    assert_eq!(run(&root, &[]).code, 0);
     let again = run(&root, &["--cite", "SOME_RULE"]);
     assert_eq!(
         again.stdout,
-        "check-process-idents: --cite SOME_RULE: 0 citation(s) rewritten in 0 file(s), 0 of them split onto a line of their own; 6 already carried the summary\n"
+        "check-process-idents: --cite SOME_RULE: 0 citation(s) stripped to the bare ident in 0 file(s); 7 already bare or carrying other words\n"
     );
-    assert_eq!(read(&root, "docs/a.md").lines().count(), 2);
+    // the sweep takes every ident with a summary, OTHER_RULE's copy too, and skips one with none
+    ident(&root, "NONE_RULE", GOOD);
+    put(&root, "scripts/b.sh", &cite("#", "NONE_RULE - other words"));
+    let all = run(&root, &["--cite-all"]);
+    assert_eq!(all.code, 0, "{}", all.stderr);
+    assert_eq!(
+        all.stdout,
+        "check-process-idents: --cite-all: 1 citation(s) stripped to the bare ident in 1 file(s); 8 already bare or carrying other words\n"
+    );
+    assert!(read(&root, "rust/gate/src/a.rs").ends_with(&format!("// {P}: OTHER_RULE\n")));
+    assert_eq!(
+        read(&root, "scripts/b.sh"),
+        cite("#", "NONE_RULE - other words")
+    );
+    assert_eq!(run(&root, &[]).code, 0);
 }
 
 #[test]
@@ -74,7 +85,7 @@ fn an_ident_with_no_summary_or_no_directory_is_refused() {
     put(&root, "rust/gate/src/a.rs", &cite("//", "SOME_RULE"));
     let out = run(&root, &["--cite", "SOME_RULE"]);
     assert_eq!(out.code, 2);
-    assert_eq!(out.stderr, format!("check-process-idents: --cite SOME_RULE: {DIR}/SOME_RULE/ident.json has no summary - write \"summary\": the rule in one line of about 80 characters, then run it again (483 plan D5)\n"));
+    assert_eq!(out.stderr, format!("check-process-idents: --cite SOME_RULE: {DIR}/SOME_RULE/ident.json has no summary, so no citation copies one - nothing to strip\n"));
     assert_eq!(read(&root, "rust/gate/src/a.rs"), cite("//", "SOME_RULE"));
     ident(&root, "BAD_RULE", &with("summary", "\"a --> b\""));
     let bad = run(&root, &["--cite", "BAD_RULE"]);
@@ -87,6 +98,15 @@ fn an_ident_with_no_summary_or_no_directory_is_refused() {
     let gone = run(&root, &["--cite", "NO_RULE"]);
     assert_eq!(gone.code, 2);
     assert_eq!(gone.stderr, format!("check-process-idents: --cite NO_RULE: {DIR}/NO_RULE/ident.json cannot be read - name an ident with a directory\n"));
+    // the sweep refuses a malformed summary before it writes anything
+    let all = run(&root, &["--cite-all"]);
+    assert_eq!(all.code, 2);
+    assert!(
+        all.stderr
+            .starts_with("check-process-idents: --cite-all: BAD_RULE's summary holds -->"),
+        "{}",
+        all.stderr
+    );
     ident(&root, "JUNK_RULE", "{not json");
     assert!(run(&root, &["--cite", "JUNK_RULE"])
         .stderr

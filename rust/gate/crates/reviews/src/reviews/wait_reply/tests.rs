@@ -422,7 +422,7 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ];
     let interim = [used("m1"), said("m2", INTERIM)].join("\n");
     for (name, reply) in cases {
-        let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+        let form = Form::named(name).expect("a close-out form (485 T56)");
         let (got, early) = (
             final_reply(&transcript(reply), form),
             final_reply(&interim, form),
@@ -440,7 +440,7 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
         "decision-quiz",
         "builder",
     ] {
-        let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+        let form = Form::named(name).expect("a close-out form (485 T56)");
         assert_eq!(final_reply(&transcript(musing), form), None, "{name}");
     }
     assert!(Form::NAMES.contains(

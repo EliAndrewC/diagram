@@ -395,22 +395,17 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
     );
 }
 
-/// A fake cargo that notes, per call, whether the one slot `$SLOT` was free around it: the build (`--no-run`) and the doctests
-/// (`--doc`) look at once, the run waits up to 5 s for it (a slot just let go may read held for a moment, the module's words).
-const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *' --doc '*) w=doc; f=-n;;\n  *) w=run; f='-w 5';;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
+/// A fake cargo that notes, per call, whether the one slot `$SLOT` was free around it: the build (`--no-run`) looks at once, the run
+/// waits up to 5 s for it (a slot just let go may read held for a moment, the module's words).
+const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *) w=run; f='-w 5';;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
 
 /// A crate's test RUN holds no build slot (461 T252): of 789.0 wide-slot minutes held 2026-11-30 04:43Z-11:43Z, 133.0 were `test`
-/// steps' (461 T249; 461 T259, 979c462f30), whose binaries compile nothing. The build is asked under the slot, the run without it; a crate with doctests
-/// has them, which rustdoc compiles, asked apart under the slot - and, as cargo does, not after a red run.
+/// steps' (461 T249; 461 T259, 979c462f30), whose binaries compile nothing. The build is asked under the slot, the run - its
+/// binaries alone, `--tests`, no doctests (477 T574) - without it.
 #[test]
 fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     let dir = scratch("slot-tested");
-    let (root, a, b) = two_crates();
-    std::fs::write(
-        root.join("rust/b/src/lib.rs"),
-        "//! x\n\n/// ```\n/// assert!(true);\n/// ```\npub fn f() {}\n",
-    )
-    .unwrap();
+    let (root, a, _) = two_crates();
     let slot = dir.join("slot-0");
     let world = world_with(
         &root,
@@ -429,22 +424,14 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     let done = stepped(&world, "test", &a, false, wide, None);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(seen(), ["build held", "run free"]);
-    // the doctests' crate: its binaries' run names them alone (`--tests`), its doctests asked after, under the slot
-    let done = stepped(&world, "test", &b, false, wide, None);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(seen(), ["build held", "run free", "doc held"]);
     let words = calls(&world);
     assert!(
         words.iter().any(|c| c.starts_with("test --tests --quiet")),
         "{words:?}"
     );
-    assert!(
-        words.iter().any(|c| c.starts_with("test --doc --quiet")),
-        "{words:?}"
-    );
-    // a red run asks no doctests, as `cargo test` stops at its first red target
+    assert!(!words.iter().any(|c| c.contains("--doc")), "{words:?}");
     std::fs::write(world.target.join("failrun"), "").unwrap();
-    assert_eq!(stepped(&world, "test", &b, false, wide, None).code, 101);
+    assert_eq!(stepped(&world, "test", &a, false, wide, None).code, 101);
     assert_eq!(seen(), ["build held", "run free"]);
     // a run no build preceded (`check`'s test) compiles, so it holds the slot as it always did
     std::fs::remove_file(world.target.join("failrun")).unwrap();

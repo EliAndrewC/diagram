@@ -32,7 +32,7 @@ fn conditional(cmd: &str) -> bool {
 }
 
 /// The call backgrounded and told, where it runs the waiter in the foreground; None where it does not.
-/// PROCESS: `NO_POLLING.waiter_backgrounded` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.waiter_backgrounded`
 pub(super) fn backgrounded(cx: &Ctx, ti: &Value) -> Option<Vec<Answer>> {
     if crate::shared::wait::background(ti) {
         return None;

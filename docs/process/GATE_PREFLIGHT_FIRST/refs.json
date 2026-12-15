@@ -3,75 +3,75 @@
   "citations": [
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.tree_still - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips"
     },
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
-      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran -->"
+      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "//! PROCESS: `GATE_PREFLIGHT_FIRST` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "//! PROCESS: `GATE_PREFLIGHT_FIRST`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
       "file": "rust/guard/src/guards/gate_write_hooks.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes` - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran"
+      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     }
   ],
   "named_by": [
@@ -107,6 +107,8 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/019-T32-T32.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/020-T31-T31.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/023-T28-T33.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/044-T69-T69.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/015-T21-T21.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/018-T32-T32.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/020-T24-T24.md",
@@ -114,6 +116,7 @@
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/11-t22-to-t28.md",
     "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/486-one-writer-one-home/request.md",

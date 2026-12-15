@@ -24,7 +24,7 @@ fn ends(pid: &str) -> bool {
 #[test]
 fn a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended() {
     let (root, _, _) = two_crates();
-    let body = "case \"$*\" in \"test --quiet\"*) sleep 46.7 </dev/null >/dev/null 2>&1 & echo $! >> \"$(dirname \"$0\")/left\";; esac\necho 'test result: ok. 1 passed'";
+    let body = "case \"$*\" in \"test --tests --quiet\"*) sleep 46.7 </dev/null >/dev/null 2>&1 & echo $! >> \"$(dirname \"$0\")/left\";; esac\necho 'test result: ok. 1 passed'";
     let world = world_with(&root, body);
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     let left = std::fs::read_to_string(world.target.join("left")).unwrap();
@@ -48,7 +48,7 @@ fn a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ende
 #[test]
 fn a_test_run_that_waits_on_its_child_is_green() {
     let (root, _, _) = two_crates();
-    let body = "case \"$*\" in \"test --quiet\"*) sleep 0.01 & wait $!;; esac\necho 'test result: ok. 1 passed'";
+    let body = "case \"$*\" in \"test --tests --quiet\"*) sleep 0.01 & wait $!;; esac\necho 'test result: ok. 1 passed'";
     let world = world_with(&root, body);
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
     assert_eq!(done.code, 0, "{}", done.stderr);

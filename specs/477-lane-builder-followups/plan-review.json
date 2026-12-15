@@ -5154,6 +5154,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T579 (the round arbiter's ruling `ask:lane-511-stale`, process-fault: lane-511 re-ran its frozen snapshot 5 times on rows develop had answered)": {
+   "sha256": "d423cd3ec781a2e993d168a085f942d2fecc3f4c90a4fa299d41135a836ef7bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T579 Approach (checklist part A)": {
+   "sha256": "0123e5f7e3e2c1143113823fcb083659e5e95fce3c2347c6e22a7a5f08f1c539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T574 (the GM 2026-12-15, asking whether a second kind of test should exist: the checks ran `cargo test --doc` for crates holding no doctest)": {
+   "sha256": "ee588727554a7d4cb003461be77acb8de8e391003786faf3310612425e2a2af7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T574 Approach (checklist part A)": {
+   "sha256": "f935a7947ea4015487b4aaa3216c6434889a0c6559189d716e8bfda7b7f552ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20394,6 +20418,105 @@
      "summary": "Done is no lane-owed wake in watchdog.jsonl restating a line an earlier wake said, read after landing; red-first test pins the rule.",
      "class": "within",
      "why": "Enforcement and verification of the rule asked, nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T579 (the round arbiter's ruling `ask:lane-511-stale`, process-fault: lane-511 re-ran its frozen snapshot 5 times on rows develop had answered)",
+    "### T579 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T579-1 drop T511's once",
+     "summary": "past::ended no longer stops at one end per re-formed batch: a re-formed batch stopped on foreign rows is ended again once develop moves past its own snapshot.",
+     "class": "within",
+     "why": "lane-511 was itself a batch T511 had re-formed; the tooling_fix asks that such a batch be ended and re-formed on develop's tip at the next restart or attempt, which the once forbade. This is the fix itself."
+    },
+    {
+     "id": "T579-2 stale-stop line read at resume",
+     "summary": "A stop made while develop is not yet past writes a structured stale-stop event (added to lane_log's list and 461's data-model); resume reads it via past::at_resume and ends the batch with no attempt run when develop has since moved past.",
+     "class": "within",
+     "why": "The tooling_fix names 'the next restart' as one of the two points the batch must end; the recorded line is the mechanism for the restart case, and a structured line over parsing owed text is implementation choice inside it."
+    },
+    {
+     "id": "T579-3 second end wakes (AGAIN), first stays info",
+     "summary": "The re-formed batch's repeated end line wakes the session; T511's first end stays info.",
+     "class": "within",
+     "why": "Removing the once makes re-forms uncapped; waking where the session has an act (answering a row develop keeps refusing) follows the T572/T546 rule and keeps the fix from looping unseen. It narrows nothing the ruling asked."
+    },
+    {
+     "id": "T579-4 end only once develop is past the snapshot; unmoved resume still runs the attempt; T151 wait untouched",
+     "summary": "The end (at attempt or restart) is conditioned on develop's tip having moved past the batch's frozen snapshot; with develop unmoved the resume runs the attempt as before, and no new wait is added.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix's sentence is unconditioned, but the ruling's own words carry the condition: its red test is 'a foreign row that develop has since answered', and its why rests on 'develop's tip already answers both'. Applied with develop unmoved, ending and re-forming 'on develop's tip' rebuilds the identical snapshot, refused on the identical rows, so the literal reading gains nothing physically and serves no part of the purpose (stop re-running a refusal that can no longer clear when develop could clear it). Adding a wait for the unmoved case would be a design the ruling did not ask for. 'Moved past' is also broader than 'answered the rows', which only widens the ending the ruling asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T574 (the GM 2026-12-15, asking whether a second kind of test should exist: the checks ran `cargo test --doc` for crates holding no doctest)",
+    "### T574 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T574-remove-doc-step",
+     "summary": "No test run asks a doctest: run.rs's `tested` passes `--tests` on every cargo test run (so cargo's implicit doc pass never starts), and side.rs's run_built loses its `cargo test --doc` step and its cmd argument.",
+     "class": "within",
+     "why": "The GM approved 'all 3 of those' (request.md, 2026-12-15), the first being 'remove the doc-test step that runs no doctest'. Removing cargo's implicit empty doc pass along with the checks' explicit `cargo test --doc` serves the same words: it is the same step, run by cargo rather than by the checks. The block states that `--tests` names a part of the build's targets; the flag is the mechanism for the removal, not a change the GM's words rule on."
+    },
+    {
+     "id": "T574-doctest-module",
+     "summary": "rustc/doctest.rs replaces kept.rs's has_doctests, holds_doctest, DOC_FENCE and TEXT_BLOCK.",
+     "class": "within",
+     "why": "Implementation structure; decides nothing the request or task leaves open about behavior."
+    },
+    {
+     "id": "T574-refusal",
+     "summary": "A crate whose library doc comment opens a non-`text` fence is refused at its test run, both paths, before cargo or a binary runs, with a message naming the unit-test route (move to a #[test]) or ```text.",
+     "class": "within",
+     "why": "Not in the GM's gloss of 'all 3 of those' (that names the step removal); it is carried by the GM's stated purpose (request.md lines 182-189: 'if there's a class of test we have which adds complexity ... could instead be converted to a regular test then we should surely just do that' and 'there are big costs over time to having multiple ways of doing things'). A refusal that keeps a second kind of test from being written enforces that purpose and narrows nothing."
+    },
+    {
+     "id": "T574-unit-tests-only-clause",
+     "summary": "unit_tests_only reads the same fence (doctest::holds), so a crate holding one is never covered by its cover run and its test run is asked and refuses it.",
+     "class": "within",
+     "why": "Enforcement of the refusal the task asks for: without it a cover run could stand for the test run and skip the refusal. Its only effect is to make the requested refusal happen."
+    },
+    {
+     "id": "T574-indented-blocks-not-refused",
+     "summary": "An indented doc block is not a fence and is not refused.",
+     "class": "within",
+     "why": "Purpose test: with `--tests` no doctest of any form, fenced or indented, is ever run, so an indented block cannot be a second kind of test in this project and the GM's purpose stands without refusing it. Refusing indented lines would also refuse indented prose continuation (the block cites the guard's suite_tools/messages.rs), which is a check refusing good work. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T574-text-only-info-string",
+     "summary": "Only a fence opening `text` passes; ```sh, ```json and other info strings are refused too.",
+     "class": "within",
+     "why": "Narrows nothing the GM asked: it refuses more, not less. It is guard reach beyond a runnable doctest (```sh / ```json are not run by rustdoc), resting on the session's task-line wording ('a fenced block ... that is not text') and the block's statement that the old reading held the same, not on anything the GM said. Noted, not ruled: it is not a narrowing."
+    },
+    {
+     "id": "T574-refusal-placement",
+     "summary": "The refusal stands at the test run (tested, run_built), not as a text check under make static.",
+     "class": "within",
+     "why": "Where the check runs is a design choice; the task asks only that 'a check' refuse, and both paths are covered."
+    },
+    {
+     "id": "T574-measurement",
+     "summary": "Before: 5.7 s / 3.3 s cold, 0.38 s / 0.58 s warm for the two crates (claims, guard) that read as holding a doctest; after: 0 s (no --doc call). The two false positives are fixed by the new fence reading.",
+     "class": "within",
+     "why": "The task line asks for the seconds per crate before and after; the block measures the explicit step on the two crates its probe found it ran on (claims, guard), each figure with a date and method, and the after by the absence of any --doc call. Fixing the two false positives that ran the empty pass is a known defect fixed in the same step (fix as we go)."
+    },
+    {
+     "id": "T574-done-and-exits",
+     "summary": "Red-first tests, then module, then call sites; done when no test run makes a --doc call (side, slot, only tests assert it) and the refusal's words are pinned in tests/side.rs; green exit is the crate's tests and builder-checks clean.",
+     "class": "within",
+     "why": "Order, exits and the tests that make the requested removal and refusal actually happen and keep happening: enforcement of the request, not added scope."
     }
    ]
   }

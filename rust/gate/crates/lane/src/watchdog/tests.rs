@@ -535,8 +535,8 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
             1 => Some(vec![crate::wake::step::stop_line(&format!(
                 "error: {owed}"
             ))]),
-            2 => Some(vec![crate::wake::step::stop_line("error: no tree")]),
-            _ => None,
+            // the second step's stop ends the watch (`steps` is 2 below), so no third step is asked
+            _ => Some(vec![crate::wake::step::stop_line("error: no tree")]),
         })
     };
     let w = Watch {

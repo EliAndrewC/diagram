@@ -31,7 +31,7 @@ pub const DEVELOP: &str = "develop";
 /// The landing's ref, as the lane reads it (`lane_wake`'s heartbeat).
 pub const MAIN: &str = "origin/main";
 
-/// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING`
 ///
 /// GUESS knob (`L7R_WAIT_FOR_POLL_S` overrides): seconds between two readings of a condition. A background process the harness
 /// tracks, not a hook: 15 s keeps a wake within a quarter minute of its event at one or two git processes a reading (the GM's
@@ -166,7 +166,7 @@ fn short(sha: &str) -> &str {
 /// # Errors
 ///
 /// git did not start, or names an unknown ref or commit.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
     match cond {
         Cond::OnDevelop { feature, tasks } => on_develop(common, feature, tasks),
@@ -307,7 +307,7 @@ pub enum Ended {
 /// THE WAIT: reads `cond` at once and then every `poll` seconds (`sleep` sleeps them, `now` is the clock in seconds), until it
 /// holds or `ceiling` seconds (0: none) have passed. A reading that fails after the first is taken as not yet (a git run beside a
 /// ref's update); the first one failing ends the wait, since the condition names something git does not know.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub fn wait(
     common: &Path,
     cond: &Cond,

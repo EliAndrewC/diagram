@@ -90,7 +90,7 @@ fn a_late_reader_is_not_cut_for_a_child_of_this_process_between_its_fork_and_its
 fn a_crate_whose_run_left_a_holder_names_it_and_is_red() {
     let (root, _, _) = two_crates();
     // the holder left by the test call alone, and alive well past the bound: the run waits for none of it
-    let body = "case \"$*\" in \"test --quiet\"*) sleep 30 & echo $! >> \"$(dirname \"$0\")/left\";; esac\necho 'test result: ok. 1 passed'";
+    let body = "case \"$*\" in \"test --tests --quiet\"*) sleep 30 & echo $! >> \"$(dirname \"$0\")/left\";; esac\necho 'test result: ok. 1 passed'";
     let world = world_with(&root, body);
     let began = std::time::Instant::now();
     let done = answer(&world, "test", &["rust/a".to_owned()], false);

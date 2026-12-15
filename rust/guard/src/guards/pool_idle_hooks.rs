@@ -1,4 +1,4 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE`
 //! PROCESS: `POOL_TREES_KEPT_BUSY`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
 //!
 //! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
@@ -334,7 +334,7 @@ fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
     // subagent is not: its Stop held over the pool, the lane or the heartbeat would hold the runner's own dispatch
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
     if lane_wake::agent::started() {
         return Vec::new();
     }
@@ -350,7 +350,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 477 T401 - the pause read in its own module, a soft cap's lifted there once its cap passes its usage
     let (paused, lifted) = paused::read(event, session, clone);
     // GUARD_EDIT_OK: feature 477 T400 - the pause silences the pool and hold rules alone (each quiet with no clone); the lane rule reads it
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
     // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop, the pool rule's first
@@ -406,9 +406,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
     // (470 T143: the pool rule's, made above)
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
     let lane = judge_lane_in(&event.input, clone, Path::new(&proc), read.as_ref());
     match &lane {
         Lane::Quiet => {}

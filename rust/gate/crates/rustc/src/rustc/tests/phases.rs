@@ -121,7 +121,7 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
     assert!(
         asked[0].starts_with(
             "test --no-run --quiet --message-format=json-render-diagnostics --manifest-path"
-        ) && asked[1].starts_with("test --quiet --manifest-path"),
+        ) && asked[1].starts_with("test --tests --quiet --manifest-path"),
         "{asked:?}"
     );
     assert!(lines[0]["t1"].as_str() <= lines[1]["t0"].as_str());
@@ -166,7 +166,7 @@ fn a_counting_free_run_books_its_build_apart_and_a_failed_build_runs_nothing() {
         .collect();
     assert!(
         asked[0].starts_with("test --no-run --quiet --features other --message-format=json-render-diagnostics --manifest-path")
-            && asked[1].starts_with("test --quiet --features other --manifest-path"),
+            && asked[1].starts_with("test --tests --quiet --features other --manifest-path"),
         "{asked:?}"
     );
     let broken = world_with(&root, "exit 101");

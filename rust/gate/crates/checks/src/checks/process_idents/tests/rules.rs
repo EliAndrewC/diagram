@@ -38,7 +38,7 @@ fn named_rules_cited_in_full_outside_and_bare_inside_pass_and_are_listed() {
         "rust/guard/src/guards/some_hooks.rs",
         &format!(
             "{}fn a() {{}}\n// `NEW_RULE.carries`: the carry.\n",
-            cite("//", &format!("NEW_RULE.held_writes - {NEW_SUMMARY}"))
+            cite("//", "NEW_RULE.held_writes")
         ),
     );
     refs(&root);
@@ -56,37 +56,28 @@ fn named_rules_cited_in_full_outside_and_bare_inside_pass_and_are_listed() {
         ])
     );
     assert_eq!(stored["citations"].as_array().unwrap().len(), 1);
-    // process-cite keeps the rule on a line that carries the summary, and a second run changes nothing
-    let cited = run(&root, &["--cite", "NEW_RULE"]);
-    assert!(
-        cited.stdout.contains("0 citation(s) rewritten"),
-        "{}",
-        cited.stdout
-    );
+    // a rule's citation carrying the summary is refused bare, and process-cite strips it keeping the rule (485 T54)
     put(
         &root,
         "rust/guard/src/guards/some_hooks.rs",
-        &cite("//", "`NEW_RULE.held_writes` - an old summary"),
+        &cite("//", &format!("`NEW_RULE.held_writes` - {NEW_SUMMARY}")),
     );
-    let out = run(&root, &[]);
+    refs(&root);
     refused(
-        &out,
+        &run(&root, &[]),
         &format!(
-            "the line to paste: // {}: NEW_RULE.held_writes - {NEW_SUMMARY}",
+            "a citation is bare (485 T54): // {}: NEW_RULE.held_writes -",
             "PROCESS"
         ),
     );
     assert!(run(&root, &["--cite", "NEW_RULE"])
         .stdout
-        .contains("1 citation(s) rewritten"),);
+        .contains("1 citation(s) stripped"));
     let text = std::fs::read_to_string(root.join("rust/guard/src/guards/some_hooks.rs")).unwrap();
-    assert_eq!(
-        text,
-        cite("//", &format!("`NEW_RULE.held_writes` - {NEW_SUMMARY}"))
-    );
+    assert_eq!(text, cite("//", "`NEW_RULE.held_writes`"));
     assert!(run(&root, &["--cite", "NEW_RULE"])
         .stdout
-        .contains("0 citation(s) rewritten"));
+        .contains("0 citation(s) stripped"));
     refs(&root);
     assert_eq!(run(&root, &[]).code, 0);
 }
@@ -117,7 +108,7 @@ fn a_reference_to_no_rule_of_its_decision_is_refused_a_process_line_s_too() {
         "rust/guard/src/guards/some_hooks.rs",
         &format!(
             "{}// `NEW_RULE.held_writes` stands, `NEW_RULE.no_such` does not\n",
-            cite("//", &format!("NEW_RULE.gone_rule - {NEW_SUMMARY}"))
+            cite("//", "NEW_RULE.gone_rule")
         ),
     );
     refs(&root);

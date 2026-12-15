@@ -416,6 +416,10 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     if unowned::develop::held(b) {
         return unowned::develop::poll(l, b).map(|_| ());
     }
+    // A STOP ON A STALE SNAPSHOT develop has since moved past (477 T579, `unowned::past`): ended, its snapshot never run again
+    if unowned::past::at_resume(l, b)? {
+        return Ok(());
+    }
     again(l, b, remaining)
 }
 

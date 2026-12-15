@@ -42,6 +42,7 @@ on the first-parent chain), its runs; ended by a `moved` line or an ejection.
 | `built-on-refused` | the lane ejects a change a tree was started on, and at that tree's hand-in | `change`, `tree`, `tasks`, `outcome` at the hand-in |
 | `backup-push` | a backup push of `staging` or `develop` ends (D16) | `branch`, `sha`, `ok`, `seconds`; `output` (the push's last line) where it failed |
 | `knob` | a setting of the switch record changes (D19) | `knob`, `from`, `to`, `why`, `who` |
+| `stale-stop` (477 T579) | a snapshot batch's first pass refused on rows naming no change of it, a row beside them naming one, `develop` not yet past its snapshot (the lane's `runner/run/unowned/past.rs`): the runner stops; a resume whose `develop` has since moved past the snapshot ends the batch as a `reformed` line (`past` true; `again` true where the batch was itself re-formed, its end line then waking the session), its snapshot never run again | `batch`, `n`, `frozen`, `rows`, `attempt` |
 
 `eject` gains `why` `with` (reverted with another change and not carried back clean); a repair entry gains `why` `main` (kind
 `integrate`: `staging` could not take main, or a merge that took main is where a prefix turns red) and, for a fix-up, `batch`

@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work -->
+<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->
 The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
 amendment, or a new feature's first spec, in place of running the loop itself (feature 464 T84; the GM 2026-11-30: "I'm still
 seeing a LOT of chatter in this session ... and also a lot of stuff about specs and such - I thought that was not a job for the
@@ -132,6 +132,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 7).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
+   <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->
 5. **The plan review (477 T435), after FAITHFUL and before the close.** FAITHFUL judges the amendment against the request; it
    records no plan block's verdict, and a plan block changed with no CLEAR in `plan-review.json` holds every batch carrying the
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:

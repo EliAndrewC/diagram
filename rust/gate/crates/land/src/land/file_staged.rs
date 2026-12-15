@@ -284,7 +284,7 @@ fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
 /// names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
 /// tracked change, and swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6
 /// (2026-12-01).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`
 fn committed(
     tree: &Path,
     msg: &str,

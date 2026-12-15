@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work -->
+<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` -->
 The coordinating session dispatches this agent ONCE, in the background, after a procedure task's hand-in (feature 485 T56; the
 GM 2026-12-15: "Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?"), in place of
 running the close-out itself: citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration.

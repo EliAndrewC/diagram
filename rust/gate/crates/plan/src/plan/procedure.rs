@@ -5,7 +5,7 @@
 //! that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
 //! builder-stop hold and the hand-in ask neither: the close-out's process-format runs and quiz are the session's dispatches after the
 //! hand-in (483 T33's brief), so a hold there would wait on what cannot run yet.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -88,6 +88,7 @@ pub(super) fn owed_reason(number: &str, task: &str, name: &str) -> String {
 }
 
 /// The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
     let mut found = replacing_in(spec_dir);
     let name = found.tasks.remove(task)?;

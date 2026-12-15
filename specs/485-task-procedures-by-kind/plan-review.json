@@ -748,6 +748,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T59 (the GM's question of 2026-12-15 on the citation trials' builder-checks time, request.md \"what a comment-only change costs a builder\")": {
+   "sha256": "558b08828d87d58b15f8915b34be33824039d9d0d438e40893e97fe9cff05600",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "f936ad91a89d8cb5207e89f36e457f2b2fe8ee551ebd105fbd7642d6a1771389",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "f516993e3f0ce64b7b34006acac69796b28785897b7d0c533c7d32e740248432",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (rust/guard's coverage red on staging's tip 81322e07ad: review_round_hooks/tests.rs line 742 unreached, found by T59's cover run)": {
+   "sha256": "950d9fbd21e71a9a5fc43492ba3503566540efd2ab640e0c1f56b4e3e548fcd1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)#2": {
+   "sha256": "f516993e3f0ce64b7b34006acac69796b28785897b7d0c533c7d32e740248432",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T54 (the GM 2026-12-15 on `<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: ... -->`: \"Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?\" ... \"it's the wrong level of detail\")": {
+   "sha256": "1986d726f4f132cacb5c678e8825a99153530836da8f2c6cd0273bb69da625d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "a213bccb84d70462cef82589deaf18e91f970ae5adf3e28204c353c70dffbb4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T69 (485 T58's comment-only skip read a tree on staging's tip against develop's merge base)": {
+   "sha256": "04ae32fddd41bd66f2c975da0be1a66957f603ff55326840da22c9a286497894",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "8307f8e95fd6f2662d8ca4be1e0c6a2477c46b37d9d95872d2f2664405d0cced",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3847,6 +3901,275 @@
      "summary": "The tier-only red itself is not fixed in T58; it is filed as 477 T573 and ordered before no 485 task.",
      "class": "within",
      "why": "The red is a defect of the hooks-changed tier's environment, outside both T58's request and its files; T58's request does not reach it, so leaving it out of T58 narrows nothing the GM asked of this task. It is not a known defect left unaddressed: it is filed to the feature that owns the lane tier (477), where 477 T82 already named it tier-only. Ordering it before no 485 task is within, since no 485 work depends on that suite's tier run."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T59 (the GM's question of 2026-12-15 on the citation trials' builder-checks time, request.md \"what a comment-only change costs a builder\")",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-D1 measurement only",
+     "summary": "T59 is a measurement with no source change; its output is results.md and an audit entry",
+     "class": "within",
+     "why": "The GM asked a question (does a comment change really cost 4-9 minutes of compile); the task line asks to measure and report, sizing T58. No code change was asked."
+    },
+    {
+     "id": "T59-D2 each step alone",
+     "summary": "Each builder-checks step (before T58's skip) plus landing lint and cover run alone via l7r-gate rust <step> --crate rust/guard, timed around the process and split by Phase lines",
+     "class": "within",
+     "why": "The task line asks each part timed on rust/guard in a free pool tree; running the steps one by one is a way to time each, not a cut of any part. Build-slot waits are taken from the trials' own event log (44-80 s) and the /// run records no slot wait, so the wait the GM's minutes contained is still sized."
+    },
+    {
+     "id": "T59-D3 /// line too",
+     "summary": "Besides the asked one-line // edit, a /// doc-comment line is also measured",
+     "class": "within",
+     "why": "Adds to the // case and does not replace it. It serves the GM's question directly: the trials' citation edits are comments, and 349 of 415 PROCESS: lines are doc comments, so a // result alone would misstate what those trials cost."
+    },
+    {
+     "id": "T59-D4 attribution of the trials' minutes",
+     "summary": "The 4-9 minutes are attributed to dependent-crate builds, the gate's rebuild, slot waits and load, read from feature 485's event log for T24/T33/T39",
+     "class": "within",
+     "why": "This answers the GM's question (where the 4-9 minutes went) with dated, method-labeled figures."
+    },
+    {
+     "id": "T59-D5 T58 kept, sized",
+     "summary": "Conclusion recorded: T58's skip is kept, sized as saving doc-comment recompiles only (plain comments already spared by 449 T112)",
+     "class": "within",
+     "why": "Sizing T58's skip is the task line's stated purpose; keeping it changes nothing the GM ruled."
+    },
+    {
+     "id": "T59-D6 T58 base defect left to T69",
+     "summary": "T58's skip reads the delta against develop's merge base and so did not fire in a tree on staging's tip; filed as T69, ordered before T54",
+     "class": "within",
+     "why": "A real defect (a tool not doing its job), but in T58's work, not in what T59 asked for, which is a measurement. It is not left: it is filed and ordered ahead of T54, the comment-only delta it matters for. T59's measurement does not depend on it, because the steps were run directly as they ran before the skip."
+    },
+    {
+     "id": "T59-D7 rust/guard coverage red left to T70",
+     "summary": "Coverage red at review_round_hooks/tests.rs:742 on staging's tip; filed as T70, ordered before T36",
+     "class": "within",
+     "why": "Outside T59's scope (another file, and builders run no coverage). It is filed and ordered ahead of the next task whose batch gate would meet it, so it is not carried silently."
+    },
+    {
+     "id": "T59-D8 checklist exits, budget, done criterion",
+     "summary": "Exits: green records the split, red records the failure through arbiter-ask. Budget: one landing. Done: results.md's table of each step's seconds for // and ///",
+     "class": "within",
+     "why": "Procedure for the asked measurement; nothing the GM asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T70 (<why: the finding or measurement that files it>)",
+    "### T70 (rust/guard's coverage red on staging's tip 81322e07ad: review_round_hooks/tests.rs line 742 unreached, found by T59's cover run)",
+    "### T70 Approach (checklist part A)",
+    "### T70 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-1",
+     "summary": "The let-else whose panic!(\"{first:?}\") stands on its own line becomes assert!(matches!(&first[..], [Answer::OnPass(_)]), \"{first:?}\") followed by an if let over the same pattern applying the kept write; the test still checks one answer, an OnPass, applied.",
+     "class": "within",
+     "why": "The task line names exactly two routes, 'put the message on the let-else's line or make it an assert'; this takes the second, with the message on the assertion's own line as common.md (quoted by the task line) allows. The test's check is kept whole."
+    },
+    {
+     "id": "T70-2",
+     "summary": "No cover run in the builder: the red is taken from T59's cover run on staging 81322e07ad, and the green exit is the landing tier's cover run; builder-checks (1107 passed, format clean) is the builder's evidence.",
+     "class": "within",
+     "why": "This moves where coverage is measured to the tier that measured the red, without weakening what is delivered: the exit and Done both require the landing's cover run to find the line reached. Nothing in request.md or the task line asks for a builder-side cover run."
+    },
+    {
+     "id": "T70-3",
+     "summary": "Done and the green exit are scoped to review_round_hooks/tests.rs having no unreached line, under the goal of rust/guard's cover green.",
+     "class": "within",
+     "why": "The task line's red is one line of rust/guard, line 742 of that file; scoping the measurement to that file is the task's whole reach, not a narrowing of it."
+    },
+    {
+     "id": "T70-4",
+     "summary": "The gate table row is n/a: a test's binding rewritten, no behavior changed.",
+     "class": "within",
+     "why": "Only a test file changes; no engine output, pin or manifest is touched, so the columns have nothing to record."
+    },
+    {
+     "id": "T70-5",
+     "summary": "Found and left: none, searched under rust/guard/src/guards/review_round_hooks/ for another let-else with a panic! on its own line.",
+     "class": "within",
+     "why": "The task line files one unreached line; the search is an extra look in the same module, and leaving the rest of the crate to its cover run leaves no known defect."
+    },
+    {
+     "id": "T70-6",
+     "summary": "Budget one landing; no ordering against other tasks (no other task touches the test).",
+     "class": "within",
+     "why": "Neither the request nor the task line sets an order or budget for this task; one landing is the smallest."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T70 Approach (checklist part A)",
+    "(removed) ### T70 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-A1-goal",
+     "summary": "Goal: rust/guard's cover green on the landing tier, review_round_hooks/tests.rs line 742 no longer unreached.",
+     "class": "within",
+     "why": "Exactly the defect T70's line files (coverage red on staging's tip at line 742, found by 485 T59's cover run)."
+    },
+    {
+     "id": "T70-A2-constraint",
+     "summary": "The fix holds to common.md: an assertion's message stays on its own line or is left out; the fix keeps the test's check whole (item 12).",
+     "class": "within",
+     "why": "The task line names the same two routes (message on the let-else's line, or an assert) under the same common.md rule; keeping the check whole forbids weakening the test to reach the line, which narrows nothing asked."
+    },
+    {
+     "id": "T70-A4-world",
+     "summary": "Staging's and develop's copies hold the same let-else (checked 2026-12-15).",
+     "class": "within",
+     "why": "A dated check that the defect stands where the fix lands; decides nothing beyond the task."
+    },
+    {
+     "id": "T70-A5-order-budget",
+     "summary": "No ordering against other tasks; budget one landing.",
+     "class": "within",
+     "why": "A one-test fix no other task touches; nothing the request or spec orders it against."
+    },
+    {
+     "id": "T70-A6-A9-exits-done",
+     "summary": "Green / done: the landing tier's cover of rust/guard reports no unreached line in review_round_hooks/tests.rs; red: recorded, set down, an impossibility claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "The measurement is the cover run that found the defect, on the file the task names; it covers the whole file, not only line 742, so it is no narrower than the task line."
+    },
+    {
+     "id": "T70-found-and-left",
+     "summary": "Found and left: none; review_round_hooks/ holds no other let-else with a panic! on its own line.",
+     "class": "within",
+     "why": "Nothing is deferred or excepted, so no defect is left unfixed; the task line names one line, and the cover run that is its done-measure would show any other unreached line in the file."
+    },
+    {
+     "id": "T70-removed-stub",
+     "summary": "The placeholder block '### T70 (<why: ...>)', a template stub with no content, removed.",
+     "class": "within",
+     "why": "It held only placeholders and decided nothing; its place is taken by the filled Approach block, so removing it drops no decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T54 (the GM 2026-12-15 on `<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: ... -->`: \"Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?\" ... \"it's the wrong level of detail\")",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-bare-form",
+     "summary": "A citation is the bare PROCESS: <IDENT>[.<rule>]; summary.rs stops requiring the summary on a citation; the summary stays as the card's first line.",
+     "class": "within",
+     "why": "The GM's own words: 'As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?', 'Why do we need it in code though?'. Keeping the summary on the card is settled by 483 D5 as amended (the field's bounds and the card's first line stand)."
+    },
+    {
+     "id": "T54-refusal",
+     "summary": "A citation carrying its ident's summary word for word is refused, not only no longer required.",
+     "class": "within",
+     "why": "Enforcement of the request: it refuses exactly the copied summary the GM objected to and nothing wider (a reason after GUESS or another ident passes). Not a narrowing. Document inconsistency to reconcile, not a fidelity failure: 483 D5's 2026-12-15 amendment says summary.rs 'reads no citation, requiring and refusing none', which this block contradicts; the amendment text (and 483 FR-036, not in the bundle) should be brought to say what is built."
+    },
+    {
+     "id": "T54-cited-alone-dropped",
+     "summary": "An ident with a summary is no longer required to be cited alone; a line naming several idents passes.",
+     "class": "within",
+     "why": "The cited-alone rule existed only to carry one summary per line (483 D5/D6, US2 scenario 4); with the summary gone from citations it has nothing to serve. A line split under US2 scenario 4 is left split, as amended D6 says."
+    },
+    {
+     "id": "T54-sweep-strips-only-summary",
+     "summary": "make process-cite strips only a trailing text equal to the ident's summary word for word; GUESS/NONE reasons and a free reason after a real ident (OTHER_RULE - why) are kept.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than amended 483 D6 ('rewrites every citation ... to its names alone', only a GUESS or NONE marker left), the task line's 'everywhere' and part A's goal line. Adjudicated per class against request.md. (a) GUESS/NONE with a reason: D6 itself keeps the marker, and a reason for a guessed number is not a copy of any card; the GM's words do not reach it. (b) A real ident followed by words that are not its summary: the GM spoke on a citation carrying the card's copy ('Do we really need the whole thing?', 'it's the wrong level of detail'), and his T53 words give the purpose: 'avoiding this repetition'. A site's own reason repeats nothing and cannot be expanded by make process-rule, so keeping it does not gut the purpose; the request's words are the copied summary, so this is the literal scope of the request, not a carve-out from it. (c) Copies of a summary: the old check held every citation of a summary ident to carry it word for word, so the exact match reaches every copy there was, and the block's git grep for each summary found none left. Unmeasured premise noted: '772 citations' carries no date or method and nothing counts real-ident citations with trailing non-summary words; the ruling does not rest on that count. D6's 'names alone' wording should be amended to match."
+    },
+    {
+     "id": "T54-cite-all-mode",
+     "summary": "--cite-all as its own mode, make process-cite with no IDENT= runs it; --cite <IDENT> kept; one read/write per file, edits right to left; an edit whose span no longer fits returns none.",
+     "class": "within",
+     "why": "Mechanism of the one-sweep rewrite the task asks for. Keeping --cite <IDENT> beside it removes nothing asked (amended D6 says the target 'takes no ident'; the extra option is a wording mismatch, not a narrowing)."
+    },
+    {
+     "id": "T54-no-summary-exit-2",
+     "summary": "Under --cite <IDENT>, an ident with no summary still exits 2, its message saying there is nothing to strip.",
+     "class": "within",
+     "why": "Applies only to the single-ident mode; the sweep (--cite-all) is not stopped by a missing summary, as amended D6 says. An ident with no summary has no copy in its citations, so nothing the GM asked dropped is left."
+    },
+    {
+     "id": "T54-refs-and-docs",
+     "summary": "NO_POLLING's and PLAN_REVIEWED_BEFORE_TICK's refs.json rewritten by make process-refs; conversion procedure, crate row, ## line, make docs and measurement-ruled-out reason updated.",
+     "class": "within",
+     "why": "Follow-through of the change; the conversion procedure's citation form is named on the task line."
+    },
+    {
+     "id": "T54-claims-index-left",
+     "summary": "docs/process/claims-index.json's claim texts that quote old citation lines are left for the process claims round to rewrite.",
+     "class": "within",
+     "why": "A record quoting past lines, written by the claims round, is not a citation in code, which is what the GM's words are about. Part A's 'Found and left? none' should name this left item."
+    },
+    {
+     "id": "T54-order-and-exits",
+     "summary": "After T53 (make process-rule), before T64-T68; exits: the tests, a second sweep stripping 0, builder-checks; done measured as 0 stripped, 171 bare.",
+     "class": "within",
+     "why": "Order is the task line's (waits on T53). Done-measure counts only summary idents' citations while part A item 1 says 'Every PROCESS: citation reads' bare; the goal line overstates what decision T54-sweep-strips-only-summary builds and should be worded to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T69 (485 T58's comment-only skip read a tree on staging's tip against develop's merge base)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-own-start",
+     "summary": "l7r-gate rust comments reads a held pool tree's delta from the registry's recorded start (builder_pool::started, its base), the same base the hand-in reads",
+     "class": "within",
+     "why": "Exactly the task line's fix (read the delta against the tree's own start, the hand-in base it was taken at), serving the GM's T58 words that a comment-only change not recompile; it makes T58's skip fire where it was failing."
+    },
+    {
+     "id": "T69-fallback",
+     "summary": "The Makefile's --base (develop's merge base) stands only where the registry records no start (coordinator's tree, a tree outside the pool); recipe unchanged",
+     "class": "within",
+     "why": "A tree with no recorded hand-in base has no 'own start' to read; keeping the prior base there leaves T58's rule unchanged for those trees and narrows nothing asked."
+    },
+    {
+     "id": "T69-red-first",
+     "summary": "New test a_held_tree_s_delta_is_read_from_its_own_start, red on old code, green with own_start",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: with the fix deleted the test has nothing left to check."
+    },
+    {
+     "id": "T69-makefile-comment",
+     "summary": "The Makefile recipe comment is not edited (it still accurately names the --base it passes); the rule is stated in the module head and the crate's CLAUDE.md row instead, because touching the Makefile drew 15 pre-existing process-idents refusals",
+     "class": "within",
+     "why": "Where the rule is documented is not part of the GM's request or the task line's behavior; the comment-only skip works either way, so nothing asked is narrowed."
+    },
+    {
+     "id": "T69-other-readers-to-T71",
+     "summary": "builder-checks' other delta readers (test --dependents, spec-lint --touched, process-idents --delta, file-scale --delta) still read develop's merge base; filed as T71, landing after T69 and before any other open task",
+     "class": "within",
+     "why": "The task line names one reader, l7r-gate rust comments, for T58's skip; the other readers are a separate defect, found, recorded with its measurement and filed next in order rather than left, so T69's own scope is not narrowed."
+    },
+    {
+     "id": "T69-performance-no-figure",
+     "summary": "Declared a tooling-speed fix with no minutes-saved figure claimed",
+     "class": "within",
+     "why": "Claims nothing beyond the behavior; no measurement decides the design."
     }
    ]
   }

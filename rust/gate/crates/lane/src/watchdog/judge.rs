@@ -89,7 +89,7 @@ fn acted(
 /// The report over the watchdog's log under `common` at `now` (the event logs in `events`), `act_s` the window: the wakes judged and the share correct, each
 /// kind's count, the wakes pending and the stops recorded.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String> {
     let all = lines(common);
     let stops = all.iter().filter(|l| l["event"] == "stop").count();

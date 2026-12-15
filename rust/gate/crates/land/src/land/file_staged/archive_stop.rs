@@ -21,7 +21,7 @@ pub(super) fn feature(stops: &[String]) -> Option<String> {
 
 /// What a stop on `stops` tells the session to do in `clone`, to its end: the archive's route where an archive path stopped it, else
 /// the hand merge; each then the filing again.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
 pub(super) fn route(stops: &[String], clone: &Path) -> String {
     let c = clone.display();
     feature(stops).map_or_else(

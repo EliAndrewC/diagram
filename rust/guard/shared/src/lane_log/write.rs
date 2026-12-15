@@ -31,7 +31,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
-pub const EVENTS: [&str; 51] = [
+pub const EVENTS: [&str; 52] = [
     "start",
     "stop",
     "batch",
@@ -144,6 +144,11 @@ pub const EVENTS: [&str; 51] = [
     // those rows' checks passed on `develop`'s tip (477 T151): `batch`, `frozen`, `develop`, `rows`, `attempt` - the batch ends and
     // the next step forms it on `develop`'s tip, once
     "reformed",
+    // GUARD_EDIT_OK: feature 477 T579 - a new operation, a stop on a stale snapshot read again at a restart
+    // a snapshot batch's first pass refused on rows naming no change of it, a row beside naming one, `develop` not yet past its
+    // snapshot (477 T579, the lane's `runner/run/unowned/past.rs`): `batch`, `n`, `frozen`, `rows`, `attempt` - a resume whose
+    // `develop` has moved past the snapshot since ends the batch, its snapshot never run again
+    "stale-stop",
     // GUARD_EDIT_OK: feature 483 T55 - two new operations, a correctness tier snapshot held for its tier review and its hold's end
     // a correctness tier snapshot run green and held for its tier review at review-tier staged-to-develop (483 T55, the lane's
     // `snapshot/review.rs`): `id`, `snapshot`, `why` (`review`) - `develop` moves once the review is green

@@ -143,21 +143,15 @@ fn a_filter_that_runs_no_test_fails_its_crate() {
 }
 
 #[test]
-fn a_fresh_filtered_run_hands_the_words_to_cargo_and_its_doctests_and_keeps_nothing() {
+fn a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing() {
     let (root, world) = built("only");
-    std::fs::write(root.join("rust/a/src/lib.rs"), "//! ```\n//! x\n//! ```\n").unwrap();
-    // the binaries named, the doc pass is cargo's: the filter after its `--`
+    // no doc pass, a fenced block or none (477 T574)
     let world = only(world, &["carry", "phase"]);
     assert_eq!(
         answer(&world, "test", &["rust/a".to_owned()], false).code,
         0
     );
-    let doc: Vec<String> = calls(&world)
-        .into_iter()
-        .filter(|c| c.starts_with("test --doc"))
-        .collect();
-    assert_eq!(doc.len(), 1, "{doc:?}");
-    assert!(doc[0].ends_with("rust/a/Cargo.toml -- carry phase"));
+    assert!(!calls(&world).iter().any(|c| c.contains("--doc")));
     // a fresh run asks no key: `cargo test` itself, the words after its `--`, and still nothing kept
     let fresh = only(world_with(&root, BINARY_CARGO), &["carry", "phase"]).map(|w| World {
         no_reuse: true,
@@ -167,7 +161,7 @@ fn a_fresh_filtered_run_hands_the_words_to_cargo_and_its_doctests_and_keeps_noth
     assert_eq!(done.code, 0, "{}", done.stderr);
     let run: Vec<String> = calls(&fresh)
         .into_iter()
-        .filter(|c| c.starts_with("test --quiet"))
+        .filter(|c| c.starts_with("test --tests --quiet"))
         .collect();
     assert_eq!(run.len(), 1, "{run:?}");
     assert!(run[0].ends_with("rust/b/Cargo.toml -- carry phase"));

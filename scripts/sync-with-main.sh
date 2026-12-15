@@ -472,6 +472,7 @@ push_cmd() {
   # holds the spec; a plan is written after that verdict and nothing read it, so a narrowing reached ticked
   # tasks and main unchecked (specs/243-*/research.md R1). `make tick` asks the same question, but a box can
   # be ticked by hand, so the push is where it holds.
+  # PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held
   "$(dirname "$0")/gates/plan-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 383 FR-006 (the GM 2026-10-12: "Although I agree that the combining all the different checks into
   # one is lower impact, it does still seem worth doing") - THE PUSH'S PYTHON CHECKS RUN IN ONE PROCESS, in the order this

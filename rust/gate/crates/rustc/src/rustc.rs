@@ -27,6 +27,7 @@ mod changed;
 mod comments;
 mod cover;
 mod dependents;
+mod doctest;
 mod drain;
 mod failed;
 mod fmtfile;
@@ -525,7 +526,7 @@ fn owed_together(
             .into_iter()
             .map(|(m, got)| (m, cover_ran(&got)))
             .collect(),
-        "test" | "test-counters" => side::tests_side_by_side(world, cmd, asked),
+        "test" | "test-counters" => side::tests_side_by_side(world, asked),
         _ => BTreeMap::new(),
     }
 }
