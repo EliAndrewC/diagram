@@ -138,10 +138,16 @@
     "rust/guard/src/guards/static_runs_hooks.rs",
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/worst.rs",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
   "names": [
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "docs/process/process-format.md"
+    },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "docs/records/guard-messages.tsv"
@@ -160,7 +166,15 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "470 T09"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "481 T15"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "483 T14"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",

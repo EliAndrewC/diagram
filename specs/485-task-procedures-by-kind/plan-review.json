@@ -945,6 +945,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T117 (GUARD_MESSAGE_TERSE's process-format fix round 1 of T68: /diagram/.git/l7r-close-out/485-T68-format1.md, 23 BROKEN)": {
+   "sha256": "e0119a6cfa9c84130f28cecb704a4f624609a5e83df5172e391c5114891113b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T117 Approach (checklist part A)": {
+   "sha256": "bef2f6e279291b6e9edd426adfcf1a28168faccf1b5c868ae31d1daafc8c0a86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4485,6 +4497,40 @@
      "summary": "Checklist part A: goal, constraints (process-format.md, the arbiter's ruling), order after T111 and run 3, exits through the plan review and hand-in, one-landing budget.",
      "class": "within",
      "why": "Restates the ruling's scope and the ordinary task exits, and decides nothing outside the request, the spec or the ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T117 (GUARD_MESSAGE_TERSE's process-format fix round 1 of T68: /diagram/.git/l7r-close-out/485-T68-format1.md, 23 BROKEN)",
+    "### T117 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T117 scope",
+     "summary": "The fix round touches docs/process/GUARD_MESSAGE_TERSE/ alone (CLAUDE.md, why.md, history.md, ident.json's first trigger, regenerated refs.json), no code; red-first is the run-1 findings file, there being no test for a doc fix.",
+     "class": "within",
+     "why": "A process-format fix round of a conversion (T68) fixes the decision's write-up; the conversion kind's declared scope is one decision's directory and its citing comments (FR-005/FR-006), and the GM's 2026-12-12 proposal is that such a task's validation is the specialised format/quiz process, which this round answers."
+    },
+    {
+     "id": "T117 decision 1",
+     "summary": "The 'fix command and escape kept whole' finding is folded into budget_by_kind's fix clause, naming the escape's command, rather than added as a new fix_kept_whole rule, so no code citation moves and the card stays near 1.5 KB.",
+     "class": "within",
+     "why": "How a finding is worded on the card; the behavior is stated either way and nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T117 decision 2",
+     "summary": "The one-item notices (ledger-owed's commit notice, blocked-fetch's attempts) are documented as they behave, their reason given as 'no source says why', and not changed to SHOWN.",
+     "class": "within",
+     "why": "A format round states the decision as it stands; changing the guard's behavior is outside a conversion's scope (FR-006). An unexplained difference from the rule's general shape is not a wrong outcome (constitution XIV v2.36.0 as quoted in this agent's contract), so leaving it stated rather than altered leaves no defect and needs no ruling."
+    },
+    {
+     "id": "T117 decision 3",
+     "summary": "The three tested_behaviors_stated findings on messages/tests.rs's review cases are not fixed here but filed as T113, which settles whether the review rule is this ident's and lands before T68.",
+     "class": "within",
+     "why": "A sequencing choice, not a drop: every BROKEN finding is still fixed before T68 lands (T113 lands first), so fix-as-we-go holds and nothing the request or spec asks is narrowed."
     }
    ]
   }

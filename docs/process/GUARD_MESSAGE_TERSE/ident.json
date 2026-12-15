@@ -34,7 +34,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "of the last 50 commits on develop changing docs/records/guard-messages.tsv, more than 5 (10%, a GUESS) adding a wording past its budget with an OVER reason (0 of 50 measured 2026-12-15); or any cutting a list-growing message no worst case held"
+      "case": "of the last 50 commits on develop changing docs/records/guard-messages.tsv, more than 5 (10%, a GUESS) adding a wording past its budget with an OVER reason (0 of 50 measured 2026-12-15); or more than 0 of them (a GUESS) cutting a list-growing message no worst case held or the pop-ups' batch refusal, or recording a worst case the full check owed after its guard's own check passed"
     },
     {
       "kind": "event",

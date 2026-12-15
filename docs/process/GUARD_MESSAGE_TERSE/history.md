@@ -33,26 +33,54 @@
 - **Rejected**: the suites' renderings alone: static-runs' suite rendered its refusal at 738 characters where sessions met
   7,909 (`suite_tools/messages/worst.rs`'s header, from 451 T170's census).
 - **Taken**: the eight of 451 T170's census held at `MANY`, 40, a GUESS (why.md's `worst_case_held`); 451 T177 added the
-  pop-ups' batch refusal, held whole since its list is its fix command's argument, and set-down's builder-slot block; 467 T05
-  added discard's worktree-removal refusal, which lists one tree's files the same capped way.
-- **Reopens**: a list-growing message met past its budget: any of the last 50 commits on `develop` changing
-  `docs/records/guard-messages.tsv` cutting a list-growing message that no worst case held.
+  pop-ups' batch refusal (why.md's `list_capped`) and set-down's builder-slot block, its open-task blocks, which T177's line
+  named, growing with no list (`suite_tools/messages/worst.rs`'s header); discard's worktree-removal refusal of 467 T05 was
+  held there beside its checkout refusal (`worst.rs`'s header; 470 T09's test names it a worst case on 2026-12-01).
+- **Reopens**: a list-growing message met past its budget: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) cutting a list-growing message that no worst case held.
+
+## The pop-ups' batch refusal: its list capped as any list's, or said whole (2026-11-23, 451 T177)
+
+- **Weighed**: the batch refusal's pop-up list capped at `SHOWN` with the command for the rest, as every other list, against
+  the whole list said and held at its worst case, `MANY` pop-ups (451 T177's line).
+- **Rejected**: the cap: its list is its fix command's argument, `make modal-bundle KIND=` (451 T177's line), so a capped list
+  leaves a command that bundles only the pop-ups shown.
+- **Taken**: the list said whole, held at `MANY` pop-ups each as long as the longest the transcripts showed (why.md's
+  `list_capped`; `worst.rs`'s header: 34 characters, 24 the most named in one refusal, measured 2026-11-23).
+- **Reopens**: the whole list past its budget: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) cutting the batch refusal or recording it with an `OVER` reason.
+
+## A check of one guard's suite: every guard's worst cases, or that guard's alone (2026-12-01, 470 T09)
+
+- **Weighed**: `make guard-messages SUITE=<guard>`, the first tier's check of one guard's renderings (470 T09's line), holding
+  every worst case of `worst.rs` as the full check does, against holding that guard's alone (`--only=<guard>`).
+- **Rejected**: every worst case: another guard's unreviewed worst case, discard's of 467 T05 on 2026-12-01, would be owed by
+  the builder who changed this one (the test `a_check_of_one_guard_holds_that_guard_s_worst_cases_alone`).
+- **Taken**: that guard's worst cases alone; the full `make guard-messages` and `make hooks-test` still hold every one (why.md's
+  `worst_case_held`).
+- **Reopens**: a worst case a guard's check let through: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) recording a worst case's review the full check owed after the guard's own check
+  passed.
 
 ## The knobs' record: a row of the knob table, or the ident's own files (2026-12-07, 481 T15)
 
 - **Weighed**: `SHOWN` and `NOTICE_BUDGET` as rows of the guards' knob table (`docs/process/guards/13-knob-table.md`, at
   5657917e50, lines 25 and 26), against each moved into this ident, its value an `ident.json` entry and its constant citing
   the ident (481 T15's line; 481 plan D16, D18).
-- **Taken**: the ident's files, label `GUESS`.
-- **Reopens**: none measured: a knob of the guard's that no ident's `ident.json` names would be a decision of its own.
+- **Rejected**: a row of the knob table: the table's part went with `docs/guards.md` (481 FR-005, plan D16), its knobs each into
+  the ident of the decision it serves (481 FR-011, plan D18).
+- **Taken**: the ident's files, label `GUESS`, this being the decision `SHOWN` and `NOTICE_BUDGET` serve (481 T15's line).
+- **Reopens**: a knob serving two decisions at once, one value no single ident's `ident.json` holds: none on 2026-12-15.
 
 ## The reopening thresholds: the data a knob's row names, or a share of the record's changes (2026-12-15, 485 T68)
 
 - **Weighed**: the trigger as written at the move, "the data its knob row names moves a knob, or a tool citing it
   misfires", against a share of the last 50 commits changing the record, measured on the record itself.
-- **Rejected**: the data a row names: it set no line past which a knob moves.
-- **Taken**: the shares each entry above names in its Reopens bullet; `REFUSE_BUDGET` and `MANY`, constants no knob row
-  named, written beside `NOTICE_BUDGET` and `SHOWN` in `ident.json`.
+- **Rejected**: the data a row names: it set no line past which a knob moves, where a Reopens threshold is a share of a recent
+  window (`docs/process/process-format.md`'s `task_share_thresholds`, 483 T14, spec US7 scenario 1).
+- **Taken**: the shares each entry above names in its Reopens bullet.
+- **Reopens**: the record no longer readable for a share: `docs/records/guard-messages.tsv` no longer kept, or its rows no
+  longer carrying the `OVER` reason the first entry's share counts.
 - **Measurements**:
   - `measurements/results/2026-12-15T21-05-33Z/` - of 520 recorded wordings, 83 notices (longest 833, p90 507), 416 refusals (longest 1,777,
     p90 901) and 21 blocks (longest 772, p90 701), none past its budget and none recorded with an `OVER` reason; of the last

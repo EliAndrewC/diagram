@@ -69,8 +69,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T114 [kind: docs/tooling] the guard's said-once repeat has no ident: rust/guard/shared/src/once.rs and clone_sync_hooks.rs say an unchanged notice in full once then in one line (451 T170: clone-sync 324,104 -> 107,865 characters a session, measured 2026-11-23), a terseness rule outside GUARD_MESSAGE_TERSE's code with its owner unsettled, so 485 T68 left it uncited; rule its ident; also rust/guard/guide/04-writing-a-guard.md says a list gives 'its count, its first row and the command' where listed::SHOWN is 2 (485 T68's source notes)
       research: rendering
-- [ ] T117 [kind: local/tooling] GUARD_MESSAGE_TERSE process-format fix round 1 of T68: /diagram/.git/l7r-close-out/485-T68-format1.md, 23 BROKEN
-      research: rendering
 - [ ] T119 [kind: local/tooling] Is the lane's pre-gate hold on a round-arbiter fix pending on a task outside the batch (rust/gate/crates/lane/src/runner/run/snapshot/pending.rs, tests/snapshot/held_out.rs) still meant under TASK_TICK_BRANCH.landing_ticks_nothing? Settle it: state the hold on the card or file its removal (ask:TASK_TICK_BRANCH-format's ruling, finding 14 of /diagram/.git/l7r-close-out/485-T66-format3.md)
       research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
