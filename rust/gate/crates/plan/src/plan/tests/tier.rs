@@ -229,3 +229,58 @@ fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_deve
     );
     assert!(owed("lane-1").is_empty(), "{:?}", owed("lane-1"));
 }
+
+// 485 T78 (485 T57's close-out, process-drift DRIFTED on plan.rs's door): a push's honored `PLAN_REVIEW_OK` is recorded with what
+// the push held at its review tier - past the builder's the tier review's rows, never `push_held`'s plan-review rows the push
+// never applied; at the builder's, `push_held`'s rows as before.
+#[test]
+fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
+    use l7r_shared::tiers::ReviewTier;
+    let root = repo_at("develop-to-main");
+    let common = root.join(".git");
+    let r = serde_json::json!({"review-tier": {"state": "develop-to-main"}, "hand-in-base": {"state": "staged"}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), r.to_string()).unwrap();
+    std::fs::write(root.join("README"), "x").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    // a ticked task with no review: plan-review-missing at the builder's tier, nothing past it
+    let dir = feature_at(&root, Some(PLAN), None, "001-a");
+    std::fs::write(
+        dir.join("tasks.md"),
+        TASKS.replace("- [ ] T01", "- [x] T01"),
+    )
+    .unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "work"]);
+    let range = format!("{base}..HEAD");
+    let held = |batch: Option<&str>| super::super::push_holds(&root, &range, batch);
+    assert_eq!(held(None), Vec::<serde_json::Value>::new());
+    // a snapshot batch whose tier review is owed: its one row, no blocks
+    l7r_shared::lane_log::write::append(
+        &common,
+        "u",
+        "batch",
+        &serde_json::json!({"batch": "lane-1", "mode": "snapshot", "changes": ["abc1234567"]}),
+    )
+    .unwrap();
+    assert_eq!(
+        held(Some("lane-1")),
+        vec![
+            serde_json::json!({"feature": "lane batch lane-1", "rule": "tier-review-owed", "blocks": []})
+        ]
+    );
+    assert!(
+        !super::super::tier_review_owed_for(&root, ReviewTier::DevelopToMain, Some("lane-1"))
+            .is_empty()
+    );
+    // the builder's tier: push_held's row, as the push holds it
+    let r = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), r.to_string()).unwrap();
+    assert_eq!(
+        held(Some("lane-1")),
+        vec![
+            serde_json::json!({"feature": "specs/001-a", "rule": "plan-review-missing", "blocks": []})
+        ]
+    );
+}

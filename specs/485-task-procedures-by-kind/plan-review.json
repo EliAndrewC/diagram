@@ -1025,6 +1025,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T78 (485 T57's close-out, process-drift DRIFTED on `rust/gate/crates/plan/src/plan.rs`: a push's bypass record names holds the push never applied past review-tier builder)": {
+   "sha256": "5b69277b850a8ff794399eb1f857f4fe6ee4bf72476efe523ba3c33d81c1123d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "0eca40b8f8d323b3d3f1629315bc823a0b76fa51803df4c2642451c28471cc4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4826,6 +4838,46 @@
      "summary": "Done is measured at the next procedure task's hand-in (a clean first pass, then a make tick after procedure-close), not at this task.",
      "class": "within",
      "why": "The task line sets no measurement, and a docs change to a hand-in procedure can only show its effect when the next such hand-in happens. Deferring the observation leaves nothing asked for undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T78 (485 T57's close-out, process-drift DRIFTED on `rust/gate/crates/plan/src/plan.rs`: a push's bypass record names holds the push never applied past review-tier builder)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T78-scope",
+     "summary": "Fix the bypass record's holds as a code fix found by 485 T57's process-drift close-out.",
+     "class": "within",
+     "why": "A wrong outcome (make audit classifies an honored escape against holds the push never applied past review-tier builder) found by this feature's own close-out; fixing known defects as found is the standing rule, and the fix adds no behavior beyond making the record say what the push held."
+    },
+    {
+     "id": "T78-push_holds",
+     "summary": "New push_holds(root, range, batch) makes the push verb's tier choice - push_held rows with blocks at builder, tier_review_owed_for rows for the lane's batch with no blocks past it - and the door records it.",
+     "class": "within",
+     "why": "Mirrors the push's own hold exactly at every tier; recording no blocks past builder is exact because the push holds none there, not a narrowing of the record's 'each feature, rule and block held'."
+    },
+    {
+     "id": "T78-batch-source",
+     "summary": "The batch is read from L7R_LANE_BATCH, as the push reads it.",
+     "class": "within",
+     "why": "Same source as the push, so the record and the hold cannot diverge."
+    },
+    {
+     "id": "T78-proof",
+     "summary": "Red-first test at develop-to-main, plus the door's existing bypass-record tests and builder-checks as the exits; done measured as no row past builder with no batch, the batch's tier-review-owed row with a batch owed, push_held's row at builder.",
+     "class": "within",
+     "why": "Enforcement that the fix does what it says, at each tier."
+    },
+    {
+     "id": "T78-found-and-left",
+     "summary": "Found and left: none.",
+     "class": "within",
+     "why": "No defect left for a later step."
     }
    ]
   }

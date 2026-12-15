@@ -63,6 +63,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
@@ -290,6 +294,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/044-T57-T57.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/050-T72-T72.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/24-t75-to-t78.md",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",

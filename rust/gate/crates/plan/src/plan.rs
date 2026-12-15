@@ -595,12 +595,9 @@ fn door(words: &[String]) -> crate::Reply {
     match word(0) {
         "bypass-record" => {
             let root = Path::new(word(1));
-            let held = words.get(4).map(|range| {
-                task::push_held(root, range, "HEAD")
-                    .iter()
-                    .map(|(feature, rule, _, blocks)| held_row(feature, rule, blocks))
-                    .collect()
-            });
+            let held = words
+                .get(4)
+                .map(|range| Value::from(push_holds(root, range, environment("L7R_LANE_BATCH").as_deref())));
             bypass_record(root, word(2), word(3), held, None);
             said("")
         }
@@ -634,6 +631,25 @@ pub fn archive_finished(dir: &Path) -> Vec<String> {
 #[must_use]
 pub fn section_wording_only(section: &str) -> bool {
     wording_only(section)
+}
+
+// What a push over `range` holds at the review tier in force, as the bypass record carries it ([`held_row`]): the push verb's own
+// choice - at `builder` [`task::push_held`]'s rows with their blocks, past it the tier review's rows for the lane's `batch`
+// ([`tier_review_owed_for`]), none of a block. WHY (485 T78, 485 T57's close-out): the record always read `push_held`, so past
+// `builder` an honored `PLAN_REVIEW_OK` was recorded against holds the gate never applied, and `make audit` listed the wrong ones.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
+fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
+    let tier = l7r_shared::tiers::review_tier_at(root);
+    if tier.at_builder() {
+        return task::push_held(root, range, "HEAD")
+            .iter()
+            .map(|(feature, rule, _, blocks)| held_row(feature, rule, blocks))
+            .collect();
+    }
+    tier_review_owed_for(root, tier, batch)
+        .iter()
+        .map(|(row, rule, _)| held_row(row, rule, &[]))
+        .collect()
 }
 
 // The verbs `answer` takes.
