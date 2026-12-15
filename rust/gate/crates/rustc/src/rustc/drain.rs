@@ -20,13 +20,13 @@ use std::time::{Duration, Instant};
 /// How long, after the program's exit, the readers have to reach the pipes' end before the run asks who still holds them: what is
 /// left then is at most a pipe's buffer each, so this is slack for a loaded machine's scheduling, and with `AGAIN` it is what a leak now
 /// costs, a tenth of the 3.1 s T340's cost. A GUESS knob: a late reader no other process holds is waited for, never cut, so it loses no output.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED`
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 const DRAIN: Duration = Duration::from_millis(250);
 
 /// How long after a pipe's holders are first found they are looked for again, a holder being one found both times (451 T535): a
 /// child between its fork and its exec is skipped by `holders`, but the kernel names its new program a moment before it drops the
 /// descriptors it copied, and that moment is far shorter than this. A GUESS knob, paid only where a pipe is still held at `DRAIN`.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED`
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 const AGAIN: Duration = Duration::from_millis(50);
 
 /// The opening of the line that names a pipe still held after its program exited.
@@ -79,6 +79,7 @@ impl Reader {
 }
 
 /// The two pipes' text once the program has exited, and the `HELD` line naming what still holds either, on the end of stderr.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 pub(super) fn ended(program: &str, out: &Reader, err: &Reader) -> (String, String) {
     let deadline = Some(Instant::now() + DRAIN);
     let open: Vec<&Reader> = [out, err]

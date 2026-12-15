@@ -1,0 +1,33 @@
+what	value
+alive records kept	50
+alive bytes	1877477
+alive oldest	2026-12-15T10:51:27
+alive newest	2026-12-15T13:24:58
+alive records over CAP 65536 bytes	20
+alive records written 2026-11-27	8
+alive records written 2026-11-28	50
+alive records written 2026-11-29	90
+alive records written 2026-11-30	65
+alive records written 2026-12-01	104
+alive records written 2026-12-02	205
+alive records written 2026-12-03	80
+alive records written 2026-12-04	49
+alive records written 2026-12-05	181
+alive records written 2026-12-06	181
+alive records written 2026-12-07	173
+alive records written 2026-12-08	188
+alive records written 2026-12-09	164
+alive records written 2026-12-10	104
+alive records written 2026-12-11	9
+alive records written 2026-12-12	157
+alive records written 2026-12-13	256
+alive records written 2026-12-14	135
+alive records written 2026-12-15	154
+under-load runs	45
+under-load first	2026-11-28T03:01:50.108Z
+under-load last	2026-12-12T06:48:37.693Z
+under-load asked the 60-minute cap	2
+under-load ended: every loop ran	42
+under-load ended: the bound	1
+under-load ended: the caller went away	2
+50th landed task back	2026-12-13T02:49:29-05:00

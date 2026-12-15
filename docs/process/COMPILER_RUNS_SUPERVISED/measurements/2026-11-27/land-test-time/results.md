@@ -1,5 +1,3 @@
-# Which of the land crate's tests make a green run take 60 to 100 s (451 T455), 2026-11-27
-
 Measured 2026-11-27 07:38Z to 08:05Z in `diagram-backlog-b1` at HEAD 98b632638d, on the machine's own load (load1 4 to 28 over the
 window, 22 cores, the container's 10 GB memory cap with its page cache at the cap). No source changed and no load generator ran. The
 only load added was this record's own test runs: 30 direct and 40 through make, 5 to 10 s apart, plus one pass of each test alone.

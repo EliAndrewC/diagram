@@ -453,6 +453,35 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "Makefile::under-load#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded",
+  "code": "a6a5c28347a68781",
+  "note": "the 60-minute cap, the bound plus 20 s (twice GRACE_S) and the sentinel all match load_bounded",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
  "Makefile::watchdog#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -2498,6 +2527,470 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/alive.rs::AFTER#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "66e8bcea00a0c986",
+  "note": "30 s, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/alive.rs::CAP#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "025bd8711b2aa787",
+  "note": "64 KiB, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/alive.rs::CEILING#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED`",
+  "code": "1bcbe9953080393e",
+  "note": "the 15-minute kill-and-read-red ceiling appears in none of the five rules (CLAUDE.md) and none of ident.json's values, and its own comment calls it \"a GUESS knob\"; the citation should be `PROCESS: GUESS`, or a value added to the decision",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "MISLABELED"
+ },
+ "rust/gate/crates/rustc/src/rustc/alive.rs::KEEP#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "288308c3a09091c1",
+  "note": "50, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/cover.rs::build#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`",
+  "code": "1a3755dd48ae8628",
+  "note": "the heal waits stale::LOCK_S, runs once per family, and is not tried again crate by crate after the group's heal",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/drain.rs::AGAIN#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "6efd551d5fabf6f4",
+  "note": "50 ms, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/drain.rs::DRAIN#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "a2d7755b29e59414",
+  "note": "250 ms, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/drain.rs::ended#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "4af3d06658e33751",
+  "note": "waits DRAIN, finds holders twice AGAIN apart, writes the HELD line, reads a pipe no process holds to its end",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/left.rs::GRACE#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "adb130ce900ab5a1",
+  "note": "1 s, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/left.rs::ended#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "8c9fc5199b8ff929",
+  "note": "a process found, then found again after GRACE, is named and killed",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/run.rs::leak_checked#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "591e61c2f23f4499",
+  "note": "its own TMPDIR; an entry or process left fails the crate by name with the fix",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/stale.rs::LOCK_S#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`",
+  "code": "57b450530eea96dc",
+  "note": "120 s, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/under_load.rs::GRACE_S#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "e0b7a01d965403d0",
+  "note": "10 s, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/under_load.rs::MAX_MINUTES_CAP#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "b83885b1fdea3895",
+  "note": "60, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/under_load.rs::PER_CORE#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "b696a56c3cb09a74",
+  "note": "3, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/rustc/src/rustc/under_load/warden.rs::sentinel#COMPILER_RUNS_SUPERVISED": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "ef23dd13d7dc0eb6",
+  "note": "first member of a new process group, runs `sleep <after>; kill -s KILL 0`, as decided",
+  "pages": {
+   "COMPILER_RUNS_SUPERVISED": {
+    "blocks": [
+     "8e699be1b99ff121",
+     "9e8b5fb7fc64b44e",
+     "c14bd3a2327c40b8",
+     "b0eee22df7ee20e7",
+     "ad2eac991bb6f9d4",
+     "324d60931457b782",
+     "585d979f51b0773c",
+     "7a3f27a88665b946",
+     "efe003788f149a1a",
+     "ee8ae823fa639514",
+     "e3eab318d8bbeb54",
+     "b5736d480c1d1723",
+     "a2ff30880b55d79f",
+     "1175b0c185cfe517"
+    ],
+    "ident": "ea17456c2c68b056"
+   }
+  },
+  "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {

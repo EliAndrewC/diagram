@@ -1,11 +1,12 @@
 {
   "label": "GUESS",
+  "summary": "A crate's test run ends at its program's exit, fails on what it leaves, is recorded when slow and bounded when loaded",
   "values": [
     {
       "name": "DRAIN",
       "value": 250,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/gate/crates/rustc/src/rustc/drain.rs:DRAIN"
     },
     {
@@ -26,7 +27,7 @@
       "name": "LOCK_S",
       "value": 120,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/gate/crates/rustc/src/rustc/stale.rs:LOCK_S"
     },
     {
@@ -42,37 +43,68 @@
       "date": "2026-12-07",
       "measurement": null,
       "at": "rust/gate/crates/rustc/src/rustc/alive.rs:KEEP"
+    },
+    {
+      "name": "AFTER",
+      "value": 30,
+      "date": "2026-12-15",
+      "measurement": 3,
+      "at": "rust/gate/crates/rustc/src/rustc/alive.rs:AFTER"
+    },
+    {
+      "name": "CAP",
+      "value": 64,
+      "date": "2026-12-15",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/alive.rs:CAP#1"
+    },
+    {
+      "name": "PER_CORE",
+      "value": 3,
+      "date": "2026-12-15",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/under_load.rs:PER_CORE"
+    },
+    {
+      "name": "GRACE_S",
+      "value": 10,
+      "date": "2026-12-15",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/under_load.rs:GRACE_S"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+      "case": "a test run held past its program's exit or a crate green beside a process its tests left (a tool citing it misfiring); make under-load runs cut by their bound or their caller in the span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS); or more than 50 of the event logs' alive/ records written in that span (a plain count, not a share of the tasks, a GUESS; passed when written, 485 T85 its reopening)"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/drain.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/rustc/src/rustc/drain.rs cites it: a run ends at its program's exit, a held pipe cut and its holders named"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/left.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/rustc/src/rustc/run.rs and left.rs cite it: the leak pin fails a crate on an entry or a process its tests left"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/stale.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/rustc/src/rustc/alive.rs cites it: a slow test program recorded once, the records pruned"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/under_load.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/rustc/src/rustc/stale.rs and cover.rs cite it: the link heal's bounded wait for cargo's lock"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/alive.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/rustc/src/rustc/under_load.rs and under_load/warden.rs cite it: make under-load's limits and its sentinel"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the event logs read by jq and ls (alive/'s records, their span and sizes; the under-load Phase lines, how each ended) against the landed tasks of main, recorded under measurements/results/"
+    }
+  ]
 }

@@ -31,6 +31,7 @@ use super::{shown, World};
 /// How long a test program runs before it is recorded: a GUESS knob. WHY 30 s: the land crate's green runs took 1.9 to 12.3 s in
 /// 70 runs at load1 6 to 29, and its slow ones 61 to 102 s (T455's record, sections 1 and 4), so a run past 30 s is one of those; a
 /// run caught later than 30 s still shows what it waits on; a loaded run of a large crate may pass it too, and is recorded as well.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const AFTER: Duration = Duration::from_secs(30);
 
 /// The variable that moves `AFTER`, in milliseconds (a test's short bound).
@@ -42,6 +43,7 @@ const KNOB: &str = "L7R_RUST_ALIVE_MS";
 /// runs of 24 and 25 minutes in that window were hangs ended by hand (exit 143, their records' threads in `pipe_read`), measured
 /// 2026-11-28 over the clone's `l7r-events/*.jsonl` `test` and `cover-run` Phase lines. A Phase line spans a crate's every binary, so one
 /// program's run is shorter still. 15 minutes is 1.2 times the slowest honest crate and ends a hang 4 h 36 min sooner than batch 461-4.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED`
 const CEILING: Duration = Duration::from_secs(15 * 60);
 
 /// The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
@@ -55,13 +57,14 @@ pub(super) const GATE_KNOB: &str = "L7R_RUST_ALIVE_GATE";
 const SIGKILL: i32 = 9;
 
 /// A record's most bytes: a GUESS knob. A test binary's threads are about a line each, so this holds a run of hundreds of processes.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const CAP: usize = 64 * 1024;
 
 /// The most records the directory keeps, the one just written among them: a GUESS knob (451 T473). WHY 50: a record is at most
 /// `CAP`, so the directory stays under about 3.2 MiB, and a slow run is rare - T455 saw six in its window and 70 runs reproduced
 /// none (`docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md`) - so 50 holds weeks of them; a loaded day of large crates past
 /// `AFTER` costs the oldest records first.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED`
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const KEEP: usize = 50;
 
 /// A command line's most characters in the record, as `watch.sh` cut it.

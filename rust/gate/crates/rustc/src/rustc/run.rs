@@ -258,6 +258,7 @@ fn leaked(n: &String) -> bool {
 /// `TempDir` and removes it whole after
 /// every run, so a killed test's leftovers go too (only a SIGKILL of the runner itself leaves its one directory). A process the tests
 /// left running, found by that `TMPDIR` in its environment, fails the crate too, named, and is ended (`left.rs`, 451 T363).
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path) -> Ran) -> Ran {
     let name = manifest
         .parent()

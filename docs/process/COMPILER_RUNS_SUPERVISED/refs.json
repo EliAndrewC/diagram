@@ -1,0 +1,575 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/left.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/left.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/stale.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/claims-index.json",
+    "docs/process/process-decisions/part-7.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/rustc/src/rustc/alive.rs",
+    "rust/gate/crates/rustc/src/rustc/cover.rs",
+    "rust/gate/crates/rustc/src/rustc/drain.rs",
+    "rust/gate/crates/rustc/src/rustc/left.rs",
+    "rust/gate/crates/rustc/src/rustc/run.rs",
+    "rust/gate/crates/rustc/src/rustc/stale.rs",
+    "rust/gate/crates/rustc/src/rustc/under_load.rs",
+    "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+    "specs/484-docs-dev-cleanup/moved.md",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/CLAUDE.md",
+      "name": "rust/gate/crates/rustc/src/rustc"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "docs/process/audits/alive-records-keep.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "docs/process/audits/under-load.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "449 T101"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T340"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T363"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T364"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T463"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T470"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T473"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "451 T535"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "462 T206"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "462 T321"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "468 T79"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "468 T80"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "485 T67"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "485 T84"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "485 T85"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "485 T86"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "485 T93"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/alive.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/drain.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/left.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/run.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/stale.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/under_load.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "485 T85"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "451 T364"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/makeruns.sh",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/makeruns.sh",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/pertest.py",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/phases.py",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/phases.py",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/procs.sh",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md",
+      "name": "scripts/gates/closing-checks.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/runs.sh",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/watch.sh",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/CLAUDE.md",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-no-history.md",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-no-history.md",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-no-history.md",
+      "name": "485 T85"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "451 T363"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "485 T67"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "485 T84"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "485 T85"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "485 T86"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/answers-reader.md",
+      "name": "485 T93"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/alive.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/cover.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/drain.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/left.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/run.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/stale.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/under_load.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/006-T345-T393.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/008-T434-T466.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/009-T467-T517.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/010-T518-T539.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/002-T60-T152.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/462-efficiency-backlog/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/004-T77-T90.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/026-T183-T191.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/469-flaky-red-tests/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/012-T15-T15.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/moved.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/queue.txt"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T340"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T363"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T364"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T463"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T470"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T473"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "451 T535"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "462 T206"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "462 T321"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "472 T02"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "485 T84"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "485 T85"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "485 T86"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/questions.md",
+      "name": "485 T93"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMPILER_RUNS_SUPERVISED.pipes_drained"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.pipes_drained"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/left.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/stale.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    }
+  ]
+}

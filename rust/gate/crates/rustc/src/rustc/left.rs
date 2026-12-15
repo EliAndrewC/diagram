@@ -17,7 +17,7 @@ use super::alive::stat;
 /// test has signalled and not yet seen end on a loaded machine. WHY 1 s: a falsely red batch gate costs about ten minutes and an
 /// arbiter round, and the machine's load reached 37 on 2026-11-27, where 100 ms is thin; it is waited only where something was found,
 /// never on a clean run, so a real leak pays it and a clean run does not (451 T363, the coordinating session's call, 2026-11-27).
-/// PROCESS: `COMPILER_RUNS_SUPERVISED`
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 const GRACE: Duration = Duration::from_secs(1);
 
 /// SIGKILL: a process a test left is ended outright, since nothing of it is wanted.
@@ -54,6 +54,7 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
 }
 
 /// The processes the run with `TMPDIR` `tmp` left, named and ended: those found, and found again after `GRACE`.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 pub(super) fn ended(tmp: &Path) -> Vec<String> {
     let proc = Path::new("/proc");
     let me = std::process::id();

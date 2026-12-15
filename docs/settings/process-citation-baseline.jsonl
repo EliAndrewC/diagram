@@ -266,10 +266,7 @@
 {"file":"rust/gate/crates/reviews/src/reviews/wait_reply.rs","name":"WAIT","kind":"rust","init":"Duration::from_secs(160)"}
 {"file":"rust/gate/crates/reviews/src/reviews/wait_reply.rs","name":"STEP","kind":"rust","init":"Duration::from_secs(2)"}
 {"file":"rust/gate/crates/rustc/src/rustc/across.rs","name":"KEEP","kind":"rust","init":"8"}
-{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"AFTER","kind":"rust","init":"Duration::from_secs(30)"}
-{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"CEILING","kind":"rust","init":"Duration::from_secs(15 * 60)"}
 {"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"SIGKILL","kind":"rust","init":"9"}
-{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"CAP","kind":"rust","init":"64 * 1024"}
 {"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"ARGS","kind":"rust","init":"300"}
 {"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"TICKS","kind":"rust","init":"100.0"}
 {"file":"rust/gate/crates/rustc/src/rustc/assertline.rs","name":"MACROS","kind":"rust","init":"[(\"assert_eq!(\", 2), (\"assert_ne!(\", 2), (\"assert!(\", 1)]"}
@@ -305,8 +302,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"BAR","kind":"rust","init":"0.1"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"RUNS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"CALIBRATE","kind":"rust","init":"15"}
-{"file":"rust/gate/crates/rustc/src/rustc/under_load.rs","name":"PER_CORE","kind":"rust","init":"3"}
-{"file":"rust/gate/crates/rustc/src/rustc/under_load.rs","name":"GRACE_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/rustc/src/rustc/under_load/warden.rs","name":"NAMED","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/semantic/src/lib.rs","name":"DIM","kind":"rust","init":"1024"}
 {"file":"rust/gate/crates/semantic/src/lib.rs","name":"PASSAGE_CHARS","kind":"rust","init":"900"}

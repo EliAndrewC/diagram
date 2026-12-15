@@ -59,6 +59,7 @@ pub(in crate::rustc) fn load(proc_root: &Path) -> f64 {
 }
 
 /// The sentinel: a process group's first member, which kills its whole group `after` its start whoever else is gone.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`
 pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Child> {
     Command::new(shell)
         .args(["-c", "sleep \"$0\"; kill -s KILL 0", &format!("{after:.3}")])

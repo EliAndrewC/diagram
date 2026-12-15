@@ -318,6 +318,20 @@
           "tests/hooks/cited-idents.sh"
         ]
       }
+    },
+    "T67": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-15T19:35:57Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/485-T67-arbiter-format.md",
+        "quiz": "/diagram/.worktrees/b2/docs/process/COMPILER_RUNS_SUPERVISED/measurements/quiz/2026-12-15T19-30-22Z/summary.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:t67-procedure-close",
+        "waived": [
+          "docs/settings/process-citation-baseline.jsonl"
+        ]
+      }
     }
   },
   "blocks": {

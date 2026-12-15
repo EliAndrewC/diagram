@@ -284,6 +284,7 @@ fn build(
     if heal {
         let target = PathBuf::from(env.get("CARGO_TARGET_DIR").cloned().unwrap_or_default());
         let manifests: Vec<&Path> = group.iter().map(|m| m.as_path()).collect();
+        // PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`
         built = stale::healed_under(world, &target, &manifests, built, stale::LOCK_S, &mut ask);
         // said on the gate's stderr where it linked, as the test build's heal is (`stale::built`): a green build's words are kept nowhere
         if built.code == 0 {
