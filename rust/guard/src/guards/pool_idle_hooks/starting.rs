@@ -1,4 +1,4 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE`
 //!
 //! A WATCHDOG THE STOP IS STARTING COUNTS AS ONE RUNNING (477 T560). The `Stop` runs its entries side by side: the pool-idle check
 //! (`l7r-hook Stop`) and the watchdog's restart (`l7r-hook Watchdog`, `autostart.rs`, 477 T515), which takes the watchdog's lock

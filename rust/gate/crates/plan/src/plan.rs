@@ -1,4 +1,4 @@
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 //!
 //! A plan's decisions are reviewed before its tasks are ticked (feature 243; feature 449 T066, from `scripts/gates/plan_gate.py` and
 //! what it imports). Constitution XVI puts an independent check in front of every exception, and a plan is written after the spec's

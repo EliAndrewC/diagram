@@ -3,207 +3,207 @@
   "citations": [
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/wake/step.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/wake/step.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog/find.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog/judge.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/heartbeat.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/owed_due.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/shared/src/wait_for.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/shared/src/wait_for.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/again.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/launched.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/starting.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
     }
   ],
   "named_by": [
@@ -252,6 +252,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/028-T39-T39.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/029-T44-T44.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/18-t54-to-t57.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",

@@ -5,7 +5,7 @@
 //! that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
 //! builder-stop hold and the hand-in ask neither: the close-out's process-format runs and quiz are the session's dispatches after the
 //! hand-in (483 T33's brief), so a hold there would wait on what cannot run yet.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::collections::BTreeMap;
 use std::path::Path;

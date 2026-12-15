@@ -43,10 +43,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     put(
         &root,
         GUARD,
-        &format!(
-            "fn a() {{}}\n{}",
-            cite("//", &format!("NEW_RULE - {NEW_SUMMARY}"))
-        ),
+        &format!("fn a() {{}}\n{}", cite("//", "NEW_RULE")),
     );
     put(
         &root,
@@ -84,7 +81,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     let name = |file: &str, n: &str| json!({"file": file, "name": n});
     let expected = json!({
         "derived_unchecked": MARKED,
-        "citations": [{"file": GUARD, "citation": format!("// {}: NEW_RULE - {NEW_SUMMARY}", "PROCESS")}],
+        "citations": [{"file": GUARD, "citation": format!("// {}: NEW_RULE", "PROCESS")}],
         "named_by": ["docs/also.md", format!("{DIR}/OTHER_RULE/decision.md"), GUARD],
         "names": [
             name(&format!("{DIR}/NEW_RULE/history.md"), "483 T06"),
@@ -282,7 +279,7 @@ fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_
     only_a_derived_list_differing_passes(
         "pi-refs-citations",
         "citations",
-        (GUARD, &cite("//", &format!("NEW_RULE - {NEW_SUMMARY}"))),
+        (GUARD, &cite("//", "NEW_RULE")),
     );
 }
 

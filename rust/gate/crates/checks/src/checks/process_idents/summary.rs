@@ -1,12 +1,12 @@
-//! The summary on every citation (feature 483 T02; spec US2, FR-006, FR-007, SC-004; plan D5): `ident.json`'s optional `summary`,
-//! the rule in one line, which every citation of its ident carries after the ident, `PROCESS: <IDENT> - <summary>`, so a builder
-//! reading the citation sees the rule without the ident's files loading.
+//! The summary (feature 483 T02; spec US2, FR-006, SC-004; plan D5, amended by 485 T54): `ident.json`'s optional `summary`, the
+//! rule in one line, the first line of a new-layout ident's card. A citation no longer carries it (485 T54, the GM 2026-12-15:
+//! "it's the wrong level of detail"): it is the bare `PROCESS: <IDENT>[.<rule>]`, and `make process-rule RULES=` (485 T53,
+//! `expand.rs`) prints what it names.
 //!
-//! The field is one line, not empty, at most `LONGEST` characters and holding no `-->` (it would close an HTML citation). Every
-//! citation naming an ident with a summary names that ident alone and carries the summary word for word, or is refused with the
-//! line to paste and `make process-cite` (`rewrite.rs`), which writes it; a new-layout ident's CLAUDE.md opens with it alone,
-//! its first line the summary with no `#` and no ident (plan D5 as amended 2026-12-09). An ident with no summary passes as before (US2's named exception: the summary is
-//! optional until the rollout gives every ident one).
+//! The field is one line, not empty, at most `LONGEST` characters and holding no `-->`. A citation carrying its ident's summary
+//! copied word for word is refused with the bare line and `make process-cite` (`rewrite.rs`), which strips every copy; a new-layout
+//! ident's CLAUDE.md opens with the summary alone, its first line with no `#` and no ident (plan D5 as amended 2026-12-09). An ident
+//! with no summary passes as before (US2's named exception: the summary is optional until the rollout gives every ident one).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -55,50 +55,48 @@ pub(super) fn card(name: &str, dir: &Path, summary: &str, problems: &mut Vec<Str
     }
 }
 
-/// The line a citation of `name` carries, in the comment form `marker` opens.
-pub(super) fn line(marker: &str, name: &str, summary: &str) -> String {
+/// The bare line a citation of `written` (an ident, or a rule's `<IDENT>.<rule>`, each as the citation names it) carries, in the
+/// comment form `marker` opens (485 T54).
+fn bare(marker: &str, written: &str) -> String {
     let close = if marker == "<!--" { " -->" } else { "" };
-    format!("{marker} PROCESS: {name} - {summary}{close}")
+    format!("{marker} PROCESS: {written}{close}")
 }
 
-/// Every citation of an ident with a summary names it alone and carries the summary (US2 scenarios 1 and 4).
+/// A citation is bare, `PROCESS: <IDENT>[.<rule>]` (485 T54, the GM 2026-12-15: "Do we really need the whole thing?"): one
+/// carrying its ident's summary word for word after its names is refused with the bare line and `make process-cite`, which strips
+/// every copy. Other words after the names (a reason) and a line of several idents pass.
 pub(super) fn citations(
     cited: &[Citation],
     idents: &BTreeMap<String, Ident>,
     problems: &mut Vec<String>,
 ) {
     for c in cited {
-        for name in &c.names {
-            let Some(summary) = idents.get(name).and_then(|i| i.summary.as_deref()) else {
-                continue;
-            };
-            // a rule's citation keeps its rule (483 T11, plan D11)
-            let written = c
-                .rules
-                .iter()
-                .find(|r| r.split('.').next() == Some(name))
-                .unwrap_or(name);
-            let paste = line(&c.place.marker, written, summary);
-            let fix = format!("make process-cite IDENT={name}");
-            if c.names.len() > 1 {
-                let others: Vec<&str> = c
-                    .names
+        let Some(said) = c.summary.as_deref() else {
+            continue;
+        };
+        let copied = c
+            .names
+            .iter()
+            .find(|name| idents.get(*name).and_then(|i| i.summary.as_deref()) == Some(said));
+        let Some(name) = copied else {
+            continue;
+        };
+        let written: Vec<&str> = c
+            .names
+            .iter()
+            .map(|n| {
+                c.rules
                     .iter()
-                    .filter(|n| *n != name)
-                    .map(String::as_str)
-                    .collect();
-                problems.push(format!(
-                    "{}:{} cites {name} beside {} - an ident with a summary is cited alone, on a line of its own above: {paste} - or run {fix}, which splits the line",
-                    c.path,
-                    c.line,
-                    others.join(", ")
-                ));
-            } else if c.summary.as_deref() != Some(summary) {
-                problems.push(format!(
-                    "{}:{} cites {name} without its summary word for word - the line to paste: {paste} - or run {fix}",
-                    c.path, c.line
-                ));
-            }
-        }
+                    .find(|r| r.split('.').next() == Some(n.as_str()))
+                    .unwrap_or(n)
+                    .as_str()
+            })
+            .collect();
+        problems.push(format!(
+            "{}:{} cites {name} with its summary copied - a citation is bare (485 T54): {} - or run make process-cite, which strips every copy",
+            c.path,
+            c.line,
+            bare(&c.place.marker, &written.join(", "))
+        ));
     }
 }

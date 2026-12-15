@@ -1,7 +1,7 @@
-//! The summary on every citation (feature 483 T02; spec US2 scenarios 1, 2 and 5, FR-006, FR-007, SC-004; plan D5): ident.json's
-//! `summary` one line, not empty, at most 120 characters and holding no `-->`; every citation of an ident with one names it alone and
-//! carries it word for word, or is refused with the line to paste and `make process-cite`; a new-layout CLAUDE.md opening with it;
-//! an ident with none passing as today.
+//! The summary (feature 483 T02; spec US2 scenarios 2 and 5, FR-006, SC-004; plan D5 as amended by 485 T54): ident.json's
+//! `summary` one line, not empty, at most 120 characters and holding no `-->`; a new-layout CLAUDE.md opening with it; a citation
+//! bare, `PROCESS: <IDENT>[.<rule>]`, one carrying its summary copied refused with the bare line and `make process-cite`; an ident
+//! with none passing as today.
 
 use super::super::DIR;
 use super::layouts::{new_ident, new_json};
@@ -48,10 +48,14 @@ fn a_summary_is_one_short_line_of_words_without_an_html_close() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
+/// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
+/// a citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
+/// several idents and words that are not the summary (a reason) pass.
 #[test]
-fn each_citation_carries_the_summary_word_for_word_or_is_told_the_line_to_paste() {
+fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
     let root = repo("pi-sum-cites");
     ident(&root, "SOME_RULE", &summed());
+    ident(&root, "OTHER_RULE", GOOD);
     put(
         &root,
         "rust/gate/src/a.rs",
@@ -60,47 +64,30 @@ fn each_citation_carries_the_summary_word_for_word_or_is_told_the_line_to_paste(
             cite("//", &format!("SOME_RULE -  {SAYS} ")),
             cite("//", "SOME_RULE"),
             cite("///", "SOME_RULE - builders wait five minutes"),
+            cite("//", "OTHER_RULE, `SOME_RULE`"),
         ]
         .concat(),
     );
     put(
         &root,
         "scripts/a.sh",
-        &cite("#", "SOME_RULE (see the plan)"),
+        &cite("#", &format!("SOME_RULE - {SAYS}")),
     );
+    let p = "PROCESS";
     put(
         &root,
         "docs/a.md",
-        &format!("<!-- {}: SOME_RULE -->\n", "PROCESS"),
+        &format!("<!-- {p}: SOME_RULE --> and <!-- {p}: SOME_RULE.a_rule - {SAYS} -->\n"),
     );
     let out = run(&root, &[]);
-    let p = "PROCESS";
-    let tail = "- or run make process-cite IDENT=SOME_RULE";
-    refused(&out, &format!("rust/gate/src/a.rs:3 cites SOME_RULE without its summary word for word - the line to paste: // {p}: SOME_RULE - {SAYS} {tail}"));
-    refused(&out, &format!("rust/gate/src/a.rs:4 cites SOME_RULE without its summary word for word - the line to paste: /// {p}: SOME_RULE - {SAYS} {tail}"));
-    refused(&out, &format!("scripts/a.sh:1 cites SOME_RULE without its summary word for word - the line to paste: # {p}: SOME_RULE - {SAYS} {tail}"));
-    refused(&out, &format!("docs/a.md:1 cites SOME_RULE without its summary word for word - the line to paste: <!-- {p}: SOME_RULE - {SAYS} --> {tail}"));
-    assert!(
-        !out.stderr.contains("a.rs:1 ") && !out.stderr.contains("a.rs:2 "),
-        "{}",
-        out.stderr
-    );
-    assert!(out.stderr.contains("4 problem(s)"), "{}", out.stderr);
-}
-
-#[test]
-fn an_ident_with_a_summary_is_cited_alone() {
-    let root = repo("pi-sum-alone");
-    ident(&root, "SOME_RULE", &summed());
-    ident(&root, "OTHER_RULE", GOOD);
-    put(
-        &root,
-        "rust/gate/src/a.rs",
-        &format!("    {}", cite("//", "OTHER_RULE, `SOME_RULE`")),
-    );
-    let out = run(&root, &[]);
-    refused(&out, &format!("rust/gate/src/a.rs:1 cites SOME_RULE beside OTHER_RULE - an ident with a summary is cited alone, on a line of its own above: // {}: SOME_RULE - {SAYS} - or run make process-cite IDENT=SOME_RULE, which splits the line", "PROCESS"));
-    assert!(out.stderr.contains("1 problem(s)"), "{}", out.stderr);
+    let tail = "- or run make process-cite, which strips every copy";
+    refused(&out, &format!("rust/gate/src/a.rs:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): //! {p}: SOME_RULE {tail}"));
+    refused(&out, &format!("rust/gate/src/a.rs:2 cites SOME_RULE with its summary copied - a citation is bare (485 T54): // {p}: SOME_RULE {tail}"));
+    refused(&out, &format!("scripts/a.sh:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): # {p}: SOME_RULE {tail}"));
+    refused(&out, &format!("docs/a.md:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): <!-- {p}: SOME_RULE.a_rule --> {tail}"));
+    for line in ["a.rs:3 ", "a.rs:4 ", "a.rs:5 "] {
+        assert!(!out.stderr.contains(line), "{}", out.stderr);
+    }
 }
 
 #[test]

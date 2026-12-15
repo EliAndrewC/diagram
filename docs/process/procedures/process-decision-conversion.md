@@ -55,7 +55,7 @@ with no bundle ever written for it, so its close-out judged the old text with th
   then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
   process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.
-  <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran -->
+  <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->
   - Pitfall: `make quick` went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
     trial's conversion and once in its fix round 1 (477 T409's line); make quick, process-refs and builder-checks took 8.6
     of its minutes (17%).
@@ -70,10 +70,12 @@ with no bundle ever written for it, so its close-out judged the old text with th
   descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
   rule's own words and by the commands and paths the decision names, never by the ident alone, and write the list into the
   source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
-  gets its citation in a comment, `PROCESS: <IDENT>[.<rule>] - <its summary>` (`//` in `.rs`, `#` in a shell, Makefile, Python,
+  gets its citation in a comment, the bare `PROCESS: <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python,
   TOML or YAML file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
-  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, its ident's `ident.json` summary
-  word for word after ` - ` (`check process-idents`, `summary.rs`, refuses a second name on the line or another summary).
+  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54,
+  the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its
+  ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare
+  citation names.
   - Pitfall: a comment with words before `PROCESS:` is no citation (`cite.rs` reads the marker, then `PROCESS:`): 485 T24 found
     the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
     read by no check and absent from its `refs.json`; a site already cited is checked in `refs.json`'s `citations`, not by grep.
@@ -99,7 +101,7 @@ with no bundle ever written for it, so its close-out judged the old text with th
     the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
     duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
   - A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
-    to the ident alone, `PROCESS: <IDENT> - <its summary>`, and filed (`make task-add`) to name its rule or rule it another
+    to the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another
     ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter
     for a new ident, while 485 T34 named it on `NO_POLLING`'s card), and the conversion captures recorded rules. One found
     outside the decision's code, its owner unsettled, is not cited to this ident: it is filed alone (`sleep.rs`, 485 T36).

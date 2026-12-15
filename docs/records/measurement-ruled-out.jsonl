@@ -162,7 +162,7 @@
 {"target":"port-integrated","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"port-rust-only","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"preflight","reason":"it acts and prints a figure only beside its own work"}
-{"target":"process-cite","reason":"rewrites one ident's citations to carry its summary, not a figure"}
+{"target":"process-cite","reason":"strips the summary copied after citations to the bare PROCESS: <IDENT>[.<rule>], not a figure"}
 {"target":"process-rule","reason":"prints the named process rules' card and why.md bullets, not a figure"}
 {"target":"process-refs","reason":"prints one ident's references - its citations, the files naming it and what its own files name - not a figure"}
 {"target":"process-owed","reason":"a list or a state, not a figure"}

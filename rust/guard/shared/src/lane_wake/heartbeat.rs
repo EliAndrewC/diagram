@@ -358,7 +358,7 @@ pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
 
 /// [`stall`] asked of the reading `r` (470 T141): the lane read only where main stood still past the ceiling.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     standing_in(r, &quiet(r.common(), now, bound)?, now)
 }

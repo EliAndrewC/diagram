@@ -1,4 +1,4 @@
-//! PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+//! PROCESS: `NO_POLLING`
 //! PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 //! `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
 //! HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
@@ -149,7 +149,7 @@ fn local_minute() -> u64 {
         .unwrap_or(0)
 }
 
-/// PROCESS: `NO_POLLING.every_session` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.every_session`
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
@@ -175,10 +175,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     })
 }
 
-/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
-/// PROCESS: `NO_POLLING.disguised_sleeps` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
-/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
-/// PROCESS: `NO_POLLING.escape_still_corrects` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.busy_waits`
+/// PROCESS: `NO_POLLING.disguised_sleeps`
+/// PROCESS: `NO_POLLING.periodic_reports`
+/// PROCESS: `NO_POLLING.escape_still_corrects`
 /// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     // first, so neither POLL_OK nor CRON_OK is a second way past it, and run_in_background no exemption: a `&` inside a
@@ -278,7 +278,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
 }
 
 /// A run the harness cannot track refused, or stood aside by `DETACH_OK` and its reason (D12); None where there is none.
-/// PROCESS: `NO_POLLING.untracked_runs` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.untracked_runs`
 fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     let rule = detached(&cx.cmd)?;
     match escape_or_refuse(&cx.cmd, "DETACH_OK") {
@@ -308,7 +308,7 @@ fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
 /// `nohup` or `setsid` at a command position), `detached-disown` (a `disown` after a make or cargo job's `&`, whatever `wait`
 /// follows, since a disowned job leaves the job table), `detached-amp` (a lone `&` no `wait` covers). Heredocs and quoted strings are
 /// payload, never commands (constitution XVIII); the string after `-c`, which a shell runs, is read as a shell of its own.
-/// PROCESS: `NO_POLLING.untracked_runs` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.untracked_runs`
 pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     // NO RUNNER OR NO DETACHING WORD, NO WALK: most commands end here, before any pattern compiles (as `invoked` does)
     if !["make", "MAKE", "cargo", "l7r-gate"]
@@ -715,9 +715,9 @@ after it covers it - in the same shell, unconditional, not itself backgrounded, 
 }
 
 /// The permitted wait - a file watched - made safe: backgrounded, given a proof of life and a ceiling.
-/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.file_waits`
 /// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
-/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.producer_elsewhere`
 fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     let proof = proof_of_life(&cx.cmd, &cx.helper("writer-alive.sh"));
     if let Some(refused) = refuse_self_match(cx, proof.as_deref().unwrap_or(&cx.cmd)) {
@@ -764,7 +764,7 @@ waiting for, two words or more>\" in the command."
 
 /// A process pattern that matches `cmd`'s own text refused: the waiting shell finds itself and the wait never ends.
 /// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
-/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.producer_elsewhere`
 fn refuse_self_match(cx: &Ctx, cmd: &str) -> Option<Vec<Answer>> {
     let hit = self_matching(cmd).into_iter().next()?;
     cx.log("blocked", "self-match-launch");
@@ -779,8 +779,8 @@ run_in_background, never detached (feature 451 D12)."
 
 /// A `pgrep -f`/`pkill -f` pattern bracketed so it cannot find its own shell, a make wait scoped to this tree, a ceiling added -
 /// the rewrite, or a refusal, or None where the command has no such pattern to fix.
-/// PROCESS: `NO_POLLING.patterns_bracketed` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
-/// PROCESS: `NO_POLLING.make_waits_scoped` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.patterns_bracketed`
+/// PROCESS: `NO_POLLING.make_waits_scoped`
 /// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>> {
     if !grep(&PGREP_F, &cx.scan) {

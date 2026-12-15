@@ -72,9 +72,9 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # A run too fast to have worked is not stamped green (`l7r-gate check run-plausible`): make runs $(MAKE)
 # sub-invocations even under -n, so a dry run once wrote a green record the push honored.
 # PROCESS: COVERAGE_FLOOR_FULL
-# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
-# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
-# PROCESS: GATE_PREFLIGHT_FIRST.tree_still - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first
+# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips
+# PROCESS: GATE_PREFLIGHT_FIRST.tree_still
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -976,20 +976,20 @@ lane-stop:      ## [project] stop the landing lane's runner: after the batch in 
 check-tier:     ## [project] the correctness tier's goal, which does nothing: its runner runs each of check-tier-checks as make check-tier <target> in its tree, so the checks' Phase lines carry make=check-tier, booked apart from blocking time (feature 461 T135, plan D20)
 	@:
 
-# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 lane-wait:      ## [project] the coordinator's wake-up, run with run_in_background: true: SINCE 477 T548 THE WATCHDOG STEPS THIS SAME WAIT (make watchdog), the session's one wake-up, and a lane-wait beside a running watchdog is refused; blocks until the lane owes a line past l7r-lane/read-mark that asks an action (a repair entry naming the agent to dispatch, an arbiter owed, the runner dead over an open batch - said once a death, after LANE_DEAD_GRACE_S, 30, a GUESS knob), prints those lines, moves the mark and exits 0 - a landed batch, a fast-forward or a heartbeat while the lane's log moves owes nothing and wakes nothing, summed up in one line ahead of the next owed line (468 T129); it also wakes, once each, when an owed item comes due since it started and when a handout refusal it saw standing (pool-base-refused.json, 470 T108) stands no more with the pool idle (470 T114), and once when a pick or next pick make builder-next offers with no builder in flight, not offered as it started, has stood LANE_OFFER_GRACE_S (600, a GUESS knob; 468 T184, T185), and once when the lane drains - no builder tree held, no batch open, staging and develop held by origin/main, no hand-in waiting, no repair open, make builder-next offering nothing - over an origin/main it was not idle over as it started, so each batch landed that empties the lane wakes it once (468 T275); no ceiling of its own; QUIET at run-dispatch=runner with a run list standing (477 T446): a line naming a repair a builder takes is held, a heartbeat or frozen-tier line held while a runner or run-list builder works the lane, each printed ahead of the next line that wakes, and no offer, served or drain wake; the prompt hook prints and marks any unread line too (feature 461 T20, D9)   [LANE_WAIT_POLL_S=<seconds>] [LANE_DEAD_GRACE_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane wait
 
-# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
-# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 watchdog:       ## [project] the coordinator watchdog, run with run_in_background: true (477 T398, RN-188): the session's ONE wake-up (477 T548): every LANE_WAIT_POLL_S it steps make lane-wait's own wait, the lines it wakes on said at once, and checks every LANE_WATCHDOG_S (60, a GUESS knob) the conditions the Stop hooks hold a stop over - an owed item due, a free builder tree with work offered, a tier dispatch the lane owes, origin/main stalled with no runner, open owed items with no builder, agent or task running - and exits naming those that hold, waking the session, only once the session's transcript has been quiet LANE_WATCHDOG_IDLE_S (60, a GUESS knob); each start, wake and stop a line of l7r-lane/watchdog.jsonl; one a clone (l7r-lane/watchdog.lock), which the pool-idle Stop reads as a wake source   [LANE_WATCHDOG_S=<seconds>] [LANE_WATCHDOG_IDLE_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog
 
-# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check (477 T398)   REASON="<why, two words or more>"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog stop
 
-# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 watchdog-report: ## [project] the coordinator watchdog's wakes judged: the share the session acted on within LANE_WATCHDOG_ACT_S (600, a GUESS knob) - an owed item closed, a builder briefed, a filing (an open box added to a tasks.md on develop or staging), or the owed dispatch made - by kind, the wakes pending and the stops recorded (477 T398)   [LANE_WATCHDOG_ACT_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog report
 
@@ -1095,7 +1095,7 @@ decide:         ## [project] the spec-fidelity dispatch that rules on one task's
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make decide: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan decide "$(F)" "$(T)"
 
-# PROCESS: PLAN_REVIEWED_BEFORE_TICK - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK
 procedure-close: ## [project] record a procedure task's close-out as the plan review's verdict is (485 T04, plan D6): its process-format verdict, quiz summary and claims triage checked, its row written into plan-review.json; no escape but a round arbiter's accept naming the task, which waives the scope refusals of the files it names (485 T31)   F=485 T=T12 FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply> [RULED=<trigger>]
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(QUIZ)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT=, QUIZ= and TRIAGE= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(if $(filter unsampled,$(QUIZ)),unsampled,$(abspath $(QUIZ)))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")
@@ -1143,7 +1143,7 @@ speckit-todo:   ## [project] list the spec-kit features not yet closed - filed, 
 ##  CHECK=1 exit 1, with the line to add, when an open feature's spec has no `**Affects**:` tag or an unknown one
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" speckit-todo --root "$$(git rev-parse --show-toplevel)" $(if $(ALL),--all,) $(if $(filter affects,$(BY)),--by-affects,) $(if $(AFFECTS),--affects "$(AFFECTS)",) $(if $(CHECK),--check,)
 
-# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first
 preflight:      ## [tests] the gate's first phase, in seconds: a probe test left in the tree refused, the derived files regenerated (docs, building-programs, glossary), the record built and its pointers resolved, make quick - the first failure stops it (feature 375; GATE_PREFLIGHT_FIRST cheap_first)
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
@@ -1158,13 +1158,13 @@ gm-escalated:   ## [project] record escalation-check's verdict on an owed questi
 	@if [ -z "$(F)" ] || [ -z "$(ROW)" ] || [ -z "$(VERDICT)" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: F=, ROW=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
 
-# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the repository's common git directory, so it works while a gate runs (461 T143); a WHEN= that is a condition (make wait-for's forms) is read at once and waited on, so run it with run_in_background: it exits, waking the session, the moment the condition holds - at once where it already does - and the Stop and the prompt name the item as due once it holds (477 T397)   NOTE="<what is owed>" WHEN="<YYYY-MM-DD[THH:MM]; or a condition: on-develop:<F> T<n>[,T<n>] | landed:<F> T<n>[,T<n>] | ref:<ref> <commit> | batch:<lane batch>; or its trigger in words: only a date or a condition is reminded>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed "$$root"
-# PROCESS: NO_POLLING - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
-# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
+# PROCESS: NO_POLLING
+# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 wait-for:       ## [project] the conditional waiter, run with run_in_background: true - exits 0 (waking the session) the moment its condition holds, AT ONCE where it already holds as it starts; reads git refs and the lane's and pool's logs every L7R_WAIT_FOR_POLL_S (15, a GUESS knob) and gives up, exit 1 naming the wait to arm again, after L7R_WAIT_FOR_CEILING_S (5400, a GUESS knob; 0 none) (477 T397, the GM 2026-12-12, RN-188)   COND="on-develop:<F> T<n>[,T<n>] (each task's line on develop) | landed:<F> T<n>[,T<n>] (each task's hand-in on origin/main) | ref:<ref> <commit> (the ref at or past it) | batch:<lane batch> (the batch landed)" or OWED=<id> (an owed item's own WHEN=)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation wait-for "$$root" "$${OWED:-$$COND}"
 owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=<n> [NOTE="<what was done>"]
@@ -1272,9 +1272,8 @@ guards: ## [project] what is enforced, printed now and written nowhere: each fil
 process-owed: ## [project] every process ident owed a new measurement - a date or landings trigger due, a figure trigger's make target run and its figure past its line - and each citer of a retired ident; event triggers named, never due (479 T05, docs/process/process-idents.md)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --owed "$$(git rev-parse --show-toplevel)"
 
-process-cite: ## [project] every PROCESS: citation of one ident rewritten to carry its ident.json summary - a one-ident line's words replaced by the ident and its summary, a several-ident line split, the ident and its summary on a new line above and the rest left; a second run changes nothing; an ident with no summary exits 2 (483 T02, plan D6, docs/process/process-idents.md)   IDENT=<the ident>
-	@test -n "$(IDENT)" || { echo "usage: make process-cite IDENT=<the ident>" >&2; exit 2; }
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --cite "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+process-cite: ## [project] every PROCESS: citation of one ident, or with no IDENT= of every ident with an ident.json summary, rewritten to the bare PROCESS: <IDENT>[.<rule>] - the summary copied after its names stripped, the list kept as written, other words (a reason) left; a second run changes nothing; an ident with no summary exits 2 (483 T02, plan D6; 485 T54; docs/process/process-idents.md)   [IDENT=<the ident>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents $(if $(IDENT),--cite "$(IDENT)",--cite-all) "$$(git rev-parse --show-toplevel)"
 
 process-rule: ## [project] process rule citations expanded, read in place of the decision's files whole - per IDENT.rule the decision's title (its card's summary line), its CLAUDE.md bullet and its why.md bullet, each with its run-on lines; a bare IDENT its title alone; an unknown ident or rule refused naming the decision's rules, the rest still printed (485 T53, docs/process/process-idents.md)   RULES="<IDENT>.<rule> ..."
 	@test -n "$(RULES)" || { echo 'usage: make process-rule RULES="<IDENT>.<rule> <IDENT> ..."' >&2; exit 2; }
@@ -1564,8 +1563,8 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
 # closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
-# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
-# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran
+# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick
+# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
 # THE CHEAP CHECKS FIRST (477 T409): the text, size and ident checks, then the tree-wide ones, then
 # the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.

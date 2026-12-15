@@ -1,4 +1,4 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up`
 //!
 //! ONE LANE-WAIT AT A TIME (468 T216): a Bash call that starts a `make lane-wait` of the session's clone while one already runs - in
 //! `/proc`, or a background call of this session's transcript with no notice yet (`launched`) - is refused at `PreToolUse`, naming the

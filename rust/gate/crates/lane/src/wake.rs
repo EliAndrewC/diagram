@@ -627,7 +627,7 @@ fn served_line(r: &Refused, develop: &str, main: &str) -> String {
 /// # Errors
 ///
 /// The dead runner's line that could not be written.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut waiter = step::Waiter::start(w);
     loop {

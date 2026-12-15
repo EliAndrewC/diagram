@@ -778,6 +778,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T54 (the GM 2026-12-15 on `<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: ... -->`: \"Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?\" ... \"it's the wrong level of detail\")": {
+   "sha256": "1986d726f4f132cacb5c678e8825a99153530836da8f2c6cd0273bb69da625d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "a213bccb84d70462cef82589deaf18e91f970ae5adf3e28204c353c70dffbb4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4035,6 +4047,71 @@
      "summary": "The placeholder block '### T70 (<why: ...>)', a template stub with no content, removed.",
      "class": "within",
      "why": "It held only placeholders and decided nothing; its place is taken by the filled Approach block, so removing it drops no decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T54 (the GM 2026-12-15 on `<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: ... -->`: \"Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?\" ... \"it's the wrong level of detail\")",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-bare-form",
+     "summary": "A citation is the bare PROCESS: <IDENT>[.<rule>]; summary.rs stops requiring the summary on a citation; the summary stays as the card's first line.",
+     "class": "within",
+     "why": "The GM's own words: 'As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?', 'Why do we need it in code though?'. Keeping the summary on the card is settled by 483 D5 as amended (the field's bounds and the card's first line stand)."
+    },
+    {
+     "id": "T54-refusal",
+     "summary": "A citation carrying its ident's summary word for word is refused, not only no longer required.",
+     "class": "within",
+     "why": "Enforcement of the request: it refuses exactly the copied summary the GM objected to and nothing wider (a reason after GUESS or another ident passes). Not a narrowing. Document inconsistency to reconcile, not a fidelity failure: 483 D5's 2026-12-15 amendment says summary.rs 'reads no citation, requiring and refusing none', which this block contradicts; the amendment text (and 483 FR-036, not in the bundle) should be brought to say what is built."
+    },
+    {
+     "id": "T54-cited-alone-dropped",
+     "summary": "An ident with a summary is no longer required to be cited alone; a line naming several idents passes.",
+     "class": "within",
+     "why": "The cited-alone rule existed only to carry one summary per line (483 D5/D6, US2 scenario 4); with the summary gone from citations it has nothing to serve. A line split under US2 scenario 4 is left split, as amended D6 says."
+    },
+    {
+     "id": "T54-sweep-strips-only-summary",
+     "summary": "make process-cite strips only a trailing text equal to the ident's summary word for word; GUESS/NONE reasons and a free reason after a real ident (OTHER_RULE - why) are kept.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than amended 483 D6 ('rewrites every citation ... to its names alone', only a GUESS or NONE marker left), the task line's 'everywhere' and part A's goal line. Adjudicated per class against request.md. (a) GUESS/NONE with a reason: D6 itself keeps the marker, and a reason for a guessed number is not a copy of any card; the GM's words do not reach it. (b) A real ident followed by words that are not its summary: the GM spoke on a citation carrying the card's copy ('Do we really need the whole thing?', 'it's the wrong level of detail'), and his T53 words give the purpose: 'avoiding this repetition'. A site's own reason repeats nothing and cannot be expanded by make process-rule, so keeping it does not gut the purpose; the request's words are the copied summary, so this is the literal scope of the request, not a carve-out from it. (c) Copies of a summary: the old check held every citation of a summary ident to carry it word for word, so the exact match reaches every copy there was, and the block's git grep for each summary found none left. Unmeasured premise noted: '772 citations' carries no date or method and nothing counts real-ident citations with trailing non-summary words; the ruling does not rest on that count. D6's 'names alone' wording should be amended to match."
+    },
+    {
+     "id": "T54-cite-all-mode",
+     "summary": "--cite-all as its own mode, make process-cite with no IDENT= runs it; --cite <IDENT> kept; one read/write per file, edits right to left; an edit whose span no longer fits returns none.",
+     "class": "within",
+     "why": "Mechanism of the one-sweep rewrite the task asks for. Keeping --cite <IDENT> beside it removes nothing asked (amended D6 says the target 'takes no ident'; the extra option is a wording mismatch, not a narrowing)."
+    },
+    {
+     "id": "T54-no-summary-exit-2",
+     "summary": "Under --cite <IDENT>, an ident with no summary still exits 2, its message saying there is nothing to strip.",
+     "class": "within",
+     "why": "Applies only to the single-ident mode; the sweep (--cite-all) is not stopped by a missing summary, as amended D6 says. An ident with no summary has no copy in its citations, so nothing the GM asked dropped is left."
+    },
+    {
+     "id": "T54-refs-and-docs",
+     "summary": "NO_POLLING's and PLAN_REVIEWED_BEFORE_TICK's refs.json rewritten by make process-refs; conversion procedure, crate row, ## line, make docs and measurement-ruled-out reason updated.",
+     "class": "within",
+     "why": "Follow-through of the change; the conversion procedure's citation form is named on the task line."
+    },
+    {
+     "id": "T54-claims-index-left",
+     "summary": "docs/process/claims-index.json's claim texts that quote old citation lines are left for the process claims round to rewrite.",
+     "class": "within",
+     "why": "A record quoting past lines, written by the claims round, is not a citation in code, which is what the GM's words are about. Part A's 'Found and left? none' should name this left item."
+    },
+    {
+     "id": "T54-order-and-exits",
+     "summary": "After T53 (make process-rule), before T64-T68; exits: the tests, a second sweep stripping 0, builder-checks; done measured as 0 stripped, 171 bare.",
+     "class": "within",
+     "why": "Order is the task line's (waits on T53). Done-measure counts only summary idents' citations while part A item 1 says 'Every PROCESS: citation reads' bare; the goal line overstates what decision T54-sweep-strips-only-summary builds and should be worded to it."
     }
    ]
   }

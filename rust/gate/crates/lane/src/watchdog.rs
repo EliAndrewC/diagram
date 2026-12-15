@@ -1,6 +1,6 @@
 //! PROCESS: `POOL_TREES_KEPT_BUSY`
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 //!
 //! THE COORDINATOR WATCHDOG (477 T398, RN-188; the GM's ask of 2026-12-12 in 477's request: a mechanical background check of
 //! the Stop hooks' conditions that wakes the session when nothing is happening): `make watchdog`, run by the coordinator with
@@ -354,7 +354,7 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
 /// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON=`): the session's reason for being idle recorded at `now`; a running
 /// watchdog ends at its next check. A reason of fewer than two words refused (exit 2).
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
     let why = reason.unwrap_or_default().trim();
     if !l7r_shared::escape::enough(why) {

@@ -10,7 +10,7 @@
 //! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
 //! A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
 //! refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format, quiz and triage stand.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::path::Path;
 

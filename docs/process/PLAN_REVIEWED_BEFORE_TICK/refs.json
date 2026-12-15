@@ -3,39 +3,39 @@
   "citations": [
     {
       "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     }
   ],
   "named_by": [
@@ -83,6 +83,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/034-T60-T60.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/037-T62-T62.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/18-t54-to-t57.md",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",

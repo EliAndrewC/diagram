@@ -18,7 +18,7 @@
 //! commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
 //! `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
 //! binary change, or a file of any other kind, is no comment-only change.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::path::Path;
 use std::process::Command;

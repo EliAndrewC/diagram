@@ -46,7 +46,7 @@ pub fn dispatch_owed(common: &Path) -> Option<Owed> {
 // GUARD_EDIT_OK: feature 470 T141 - the owed dispatch asked of the Stop's one reading of the lane
 /// [`dispatch_owed`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
     let common = r.common();
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
@@ -90,7 +90,7 @@ pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
 /// line's `since` (any time where it is ""); false where it cannot be read.
 // GUARD_EDIT_OK: 477 T323 - fixing a slow guard read: the transcript read from its end to the owed line's time
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn dispatched(transcript: &Path, bundle: &str, since: &str) -> bool {
     dispatched_read(transcript, bundle, since).0
 }
@@ -139,7 +139,7 @@ pub(crate) const CHUNK: u64 = 256 * 1024;
 /// (any time where `since` is ""). A log last written before `since` is not opened; each other is read from its end back, a chunk at
 /// a time, until its lines are older than `since`. False where nothing can be read.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
     let Some(name) = Path::new(bundle)
         .file_name()
