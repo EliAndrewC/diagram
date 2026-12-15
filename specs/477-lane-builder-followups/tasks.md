@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T558 [kind: local/tooling] make watchdog exits waking the session with its 'act on it - this turn's end starts it again' line alone and no finding line before it (twice on 2026-12-15, ~08:4xZ and ~09:3xZ; each time a run-list task's builder started within the minute) - a wake with nothing named is the routine wake 477 T546 removed: the watchdog wakes only with its finding, and a finding that clears before it prints (a builder started) is no wake
       research: rendering
+- [ ] T559 [kind: local/tooling] the Stop hook's STANDING PROMISE hold strips backticked spans from the promise it quotes ('come in  lines, and my  was filtering', from 'come in `lane:` lines, and my `grep "^watchdog: "` was filtering') and then never matches a make promise-ruled record of either wording - on 2026-12-15 it fired three times after two ALREADY-ENFORCED records: the hold and promise-ruled key the promise the same way (backticks kept, or both stripped), with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
