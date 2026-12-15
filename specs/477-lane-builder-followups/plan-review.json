@@ -5142,6 +5142,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T570 (477 T569's evidence: the coordinator watchdog woke the session on lane-508's plan-gate refusal it had already said - its wakes at 13:27:37Z, 13:28:18Z, 13:33:59Z and 13:52:01Z 2026-12-15, method: `/diagram/.git/l7r-lane/watchdog.jsonl` and `lane.jsonl` lines 27523-27593 read 2026-12-15)": {
+   "sha256": "8e6bd99206cfb651ccc80a558bfac716033dddfcd72495047dcc246422c98233",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T570 Approach (checklist part A)": {
+   "sha256": "4c761faa0b0b5253c47fc0b577f5506b92cc470356a19a1b13d569d477305f3d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20335,6 +20347,53 @@
      "summary": "T570's restart half is met by this fix; its re-delivery half is left open for the session to rule, since the 13:33:59Z wake was on a new owed line that T570's own rule would wake on.",
      "class": "within",
      "why": "T570 is a separate task; T569 does not close or narrow it, it records why T570's re-delivery premise did not occur as filed and leaves the task open. Nothing the GM asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T570 (477 T569's evidence: the coordinator watchdog woke the session on lane-508's plan-gate refusal it had already said - its wakes at 13:27:37Z, 13:28:18Z, 13:33:59Z and 13:52:01Z 2026-12-15, method: `/diagram/.git/l7r-lane/watchdog.jsonl` and `lane.jsonl` lines 27523-27593 read 2026-12-15)",
+    "### T570 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 filter in the watch",
+     "summary": "The drop is applied in watchdog.rs's watch, against what watchdog.jsonl records it said; the wait's own stop line stays for 464 T67's case (the prompt took the owed line, no wake said it).",
+     "class": "within",
+     "why": "The task line's rule is about a line 'the watchdog has delivered once'; in 464 T67's case no watchdog wake delivered it, so keeping that line is outside the rule as written, and it is behavior another task pins. Nothing the GM asked (2026-12-12: wake only when the conditions are met, not for a thing already begun) is cut by placing the filter where the record of what was said lives."
+    },
+    {
+     "id": "D2 only the stop's restatement dropped",
+     "summary": "Only a runner stop restating a line a past lane-owed wake said is dropped; a line of the same words written again (a second death of the same batch, a heartbeat) still wakes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than the task line's literal 'not a wake again until it changes' (the session's build, not the GM's words). Judged per case against the GM's 2026-12-12 purpose (catch a stalled coordinator; wake when the proper conditions are met, not for what was already begun). Second death of the same batch: a new event, not the line already shown; silencing it by text would hide a fresh stall, the very failure the watchdog exists to catch, so the literal reading defeats the purpose. Heartbeat: a repeated heartbeat is likewise a new report, not a re-delivery of the delivered one; the block's measured read of the four lane-508 wakes found no heartbeat among them, so no wrong outcome is left unfixed, and whether a line with no act owed should wake at all is the question filed as T572. The one measured re-delivery (13:28:18Z) is the stop restatement, which this rule drops."
+    },
+    {
+     "id": "D3 whole-log unbounded match",
+     "summary": "The match is against whole lines of every past lane-owed wake in watchdog.jsonl, with no time bound.",
+     "class": "within",
+     "why": "A mechanism choice for the rule asked; it narrows nothing. Its premise (the restated line names batch, attempt and attempt file, so an old match is the same refusal) is stated, not measured in the bundle; it is a design premise, not a fidelity finding, and a new attempt's differing text would not match."
+    },
+    {
+     "id": "D4 follow-up wakes left to T572",
+     "summary": "The 13:33:59Z and 13:52:01Z wakes (new develop-wait lines, text changed) are not fixed here; filed as T572, to land after T570.",
+     "class": "within",
+     "why": "The measurement corrected the task line's attribution: those wakes were new lines with changed text, which the task line's own rule ('until it changes') still wakes on, so they lie outside T570's rule. Nothing is dropped: the possible pointless wake (the GM's 2026-12-12 routine-wakes concern) is filed as its own task, ordered next, so the GM's purpose is still pursued, not excepted."
+    },
+    {
+     "id": "D5 own landing, not folded into T569",
+     "summary": "T570 lands on its own because T569 already landed (f2cefa378e).",
+     "class": "within",
+     "why": "Procedural; T569's restart half is landed, and the remaining half is carried whole here."
+    },
+    {
+     "id": "D6 done-measure and red-first",
+     "summary": "Done is no lane-owed wake in watchdog.jsonl restating a line an earlier wake said, read after landing; red-first test pins the rule.",
+     "class": "within",
+     "why": "Enforcement and verification of the rule asked, nothing beyond it."
     }
    ]
   }
