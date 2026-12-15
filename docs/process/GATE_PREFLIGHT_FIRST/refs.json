@@ -9,6 +9,7 @@
   "named_by": [
     "Makefile",
     "docs/generated/make-targets.html",
+    "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
