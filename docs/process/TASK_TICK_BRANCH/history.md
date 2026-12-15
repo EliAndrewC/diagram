@@ -20,15 +20,33 @@
 - **Reopens**: a reader found dating a task's landing by `main` rather than by its tick on `develop`: any of the last 50 task
   hand-ins on `develop` that the owed list or task-time counts at `main`.
 
+## A task its hand-in leaves open: offered again, or owed its tick once its rests close (2026-12-09, 477 T261, T298)
+
+- **Weighed**: a task a hand-in's `Leaves open: X -> Y` line leaves open read as any open box, offered again and ticked by
+  hand, against it waiting on its rest Y as a `waits=` would and owed its tick once every rest is closed (ticked or
+  withdrawn), from two cases of 2026-12-09: de0f03fcbc said `Leaves open: T250 -> T254` and the pool offered 477 T250 as
+  READY (477 T261's line); 33f5675903 said `Leaves open: T01 -> T270`, T270 was withdrawn as moot, and 477 T01 stayed open,
+  offered by the pool and refused by `task-withdraw` and `make land` (477 T298's line).
+- **Rejected**: offered again: a brief for T250 would have built T254's work twice, and T01's box had no step to close it
+  once its rest was gone.
+- **Taken**: the left-open line read as an implied wait (477 T261), and the task owed its tick once every rest is closed
+  (477 T298, c82702e088), for the reason why.md's `done_on_develop` gives.
+- **Reopens**: any of the last 50 task hand-ins on `develop` leaving a task open whose task the queue offered before its
+  rests closed, or that stands open on `develop` with every rest closed and is not on the owed list.
+
 ## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
 
-- **Weighed**: the box left ticked, as it was, against unticked in the ejection's revert, from 477 T354's finding: lane-382
-  ejected 477 T151's 034e01d555 as its repair, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
+- **Weighed**: the box left ticked, as it was, against unticked in the ejection's revert - by a text revert of the tick
+  commit, or by its block and the archive's take-out - from 477 T354's finding: lane-382 ejected 477 T151's 034e01d555 as its
+  repair, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
+- **Rejected**: the box left ticked: T151's work was reverted under a ticked box, the task read done and the round arbiter's
+  fix its tick settled still recorded done, so nothing offered the repair the work it reopened.
 - **Rejected**: a text revert of the tick commit: `tasks.md` moves between the tick and the eject, and fe913f3c0f's hunk did not
   apply at the eject's tip 27ff9e48f4 (`eject_revert/untick.rs`).
 - **Taken**: the box reopened by its block and the archive's take-out in the one revert commit, for the reason why.md's
   `eject_unticks` gives.
-- **Reopens**: an ejected task found ticked on the revert's tip.
+- **Reopens**: any ejection, of those in the span of the last 50 task hand-ins on `develop`, whose revert's tip leaves its
+  task ticked (each ejection taken as a task, so a bound).
 
 ## Who writes the tick: the promotion, or the hand-in that carries the work (2026-12-13, 486 T05, T08, T15)
 
@@ -37,9 +55,10 @@
   defects and the proposal the GM approved (486 `request.md`, "The proposal the GM approved (477#5)" and "The GM's words,
   2026-12-13").
 - **Rejected**: the promotion's tick: a second writer of the task's state, apart from the work; an ejection reverted the work
-  and left the box ticked, and the lane's routes ticked on `main`, where lane-448's landing archived 477 T472's tick, the merge
-  of `main` back kept its open line beside it, and check-2565 refused the second T472 line (commit 8d1f7e9c28, 2026-12-13; 486
-  `spec.md`; 486 T07's plan section).
+  and left the box ticked, and the lane's routes ticked on `main`, where a landing's tick and the merge of `main` back left a
+  task's line twice - 8d1f7e9c28's message, 2026-12-13: "lane-448's landing archived T472 on main
+  (archive/tasks-done/284-T472-T472.md) and the merge of main back kept the open line in tasks/05, so check-2565 refused the
+  second T472 line" (486 `spec.md`; 486 T07's plan section).
 - **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in (486 plan D2, spec FR-002), for the reasons
   why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
   plan D11), for the reason why.md's `eject_unticks` gives.
@@ -83,8 +102,7 @@
 - **Rejected**: a rename: 29 files named the ident, 26 before 486's own did (`git grep -l TASK_TICK_BRANCH` at 4cd2405d15 and
   9c6411955e, 2026-12-13), and it would touch each for no reader's gain.
 - **Taken**: kept, its text rewritten to say the hand-in carries the tick and the rule of 2026-12-08 stands.
-- **Reopens**: none measured: the name says where a task's box ticks, which 486 left as it was; a change of that subject is a
-  decision of its own, weighed then.
+- **Reopens**: none measured: the name says where a task's box ticks, which 486 left as it was.
 
 ## The reopening threshold: a count a day, or a share of the hand-ins (2026-12-15, 485 T66)
 

@@ -1,9 +1,6 @@
-A task's box is the record the queue, the measures and the session read to say a task is done, and it used to be written apart
-from the work it records: by the landing on `main`, then by the promotion onto `develop` in a commit of its own. Written apart, it
-went wrong twice. An ejection reverted the work and left the box ticked: lane-382 ejected 034e01d555 on 2026-12-10, its task's
-box ticked by fe913f3c0f stayed ticked and the round arbiter's fix that tick settled stayed recorded done. And lane-448's landing archived a
-task's tick on `main`, the merge of `main` back kept its open line beside it, and check-2565 refused the task's second line
-(8d1f7e9c28, 2026-12-13). So the box ticks inside the hand-in that carries the work, and goes wherever that commit goes.
+A task's box is the record the queue, the measures and the session read to say a task is done. A box written in a commit apart
+from its work can disagree with it: a revert of the work leaves the box ticked, and a merge can keep the open line beside the
+archived tick. So the box ticks inside the hand-in that carries the work, and goes wherever that commit goes.
 
 - **`done_on_develop`: done when the work reaches `develop`, not `main`.** The GM's interim ruling of 2026-12-08 (`history.md`
   names it) reasons that work branches off `develop`, so a task whose work stands there is done. The line stops short of `staging` because `staging` holds work the correctness tier has
@@ -29,9 +26,11 @@ task's tick on `main`, the merge of `main` back kept its open line beside it, an
   committed but not on `staging`, said with its stop: answer the stop, then `make file-staged COMMITTED=1` files it. The rule
   holds at `hand-in-base` `staged`, in the coordinator's tree, because only there do hand-ins go onto `staging`: at the other two
   bases the hand-ins land in the coordinator's tree or on `main`, there is no `staging` route for the tick to take, and it runs alone as
-  those bases' hand-ins expect. The forms that write no tracked file (the landing's tick, the first pass's question, the
-  resolve) have nothing to commit, so they too run alone. A `make tick` is refused, nothing ticked, where the filing would file
-  nothing (unfinished work in the tree, a staged change or a merge in progress: finish it, then tick), and in a tree with
+  those bases' hand-ins expect. The first pass's question and the resolve write no tracked file, so they too run alone. The
+  landing's form (`--landing`, for a task `L7R_LAND_TICKS` names) ticks past the refusal on `main` and runs alone, but no
+  landing calls it: `make land` ticks nothing (`landing_ticks_nothing`). A `make tick` is refused, nothing ticked, where a
+  change is staged or a merge is in progress (the filing's "unfinished work", which it would not file): finish it, then tick;
+  an unstaged tracked change is left uncommitted and named, as above. It is refused too in a tree with
   `main` checked out under the tiers, naming the filing onto `staging`, since a tick reaches `main` only inside its work. In a builder's pool tree it is
   refused before anything is read: a builder's tick is its hand-in's, so hand in with `make builder-done`, naming a task built
   inside with `ALSO=`.
@@ -56,4 +55,7 @@ task's tick on `main`, the merge of `main` back kept its open line beside it, an
   carried it. A task whose tick or block is not found is left ticked and named `ticked` on the `eject` line and the repair's
   entry, which keeps the repair open in the queue until its own hand-in: the session does nothing by hand. An untick that
   cannot write stops the whole eject, the revert included, nothing moved and the tree back at the tip, so no revert lands
-  with its task's box half written.
+  with its task's box half written. The change stays on `staging` and the correctness tier's runner stops on the
+  write's error, said with its path; it restarts itself 120 s on (`runner/check/revive.rs`'s `ERROR_WAIT_S`, a GUESS knob), runs that red
+  snapshot no more, and waits for `staging` to move, the next snapshot's red ejecting the change then. Answer the write's
+  error meanwhile, so that eject can write.

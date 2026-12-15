@@ -921,6 +921,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T111 (TASK_TICK_BRANCH's process-format round 2 of T66: 9 BROKEN, /diagram/.git/l7r-close-out/485-T66-format2.md)": {
+   "sha256": "1ccd033550f850324225af286c7a930352c11b8ed417c1b5cc4e10192427fa26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T111 Approach (checklist part A)": {
+   "sha256": "693a7f8b96b00ebb193b65bb1654cf53ec224c44ba9674c10671c1dd40af8458",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4381,6 +4393,46 @@
      "summary": "After T66's round 1, before its round 2; green is check process-idents clean and plan review CLEAR; red recorded and a cannot-be-done claim ruled through make arbiter-ask.",
      "class": "within",
      "why": "Ordering and exits inside the conversion's close-out; nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T111 (TASK_TICK_BRANCH's process-format round 2 of T66: 9 BROKEN, /diagram/.git/l7r-close-out/485-T66-format2.md)",
+    "### T111 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T111-scope",
+     "summary": "why.md and history.md rewritten against round 2's 9 BROKEN findings, refs.json regenerated; the card unchanged (terse_card HOLDS); no code",
+     "class": "within",
+     "why": "The task line asks the round-2 fix of TASK_TICK_BRANCH's conversion; every one of the 9 findings (decisions_weighed, no_always_true, no_duplication, task_share_thresholds, history_on_change, reasons_sourced, rules_testable, tested_behaviors_stated x2) has a named change in the Approach, none is left; leaving the card alone where no finding reaches it narrows nothing the GM asked."
+    },
+    {
+     "id": "T111-D1",
+     "summary": "the left-open entry's Rejected states what re-offering the task cost (T250, T01), read from 477 T261/T298 archive lines; its Taken says 'owed its tick' not 'ticked' since 486 removed other ticks",
+     "class": "within",
+     "why": "Content of a history entry the history_on_change finding requires, stated as the sources and current code have it; no part of the request or spec is narrowed."
+    },
+    {
+     "id": "T111-D2",
+     "summary": "the T472 reason sourced by quoting commit 8d1f7e9c28's message rather than re-pointing to 477 T402",
+     "class": "within",
+     "why": "One of the reasons_sourced finding's own offered remedies; the reason ends sourced either way, which is what the rule asks."
+    },
+    {
+     "id": "T111-D3",
+     "summary": "eject_unticks's stop described as the code has it (the correctness tier runner's self-restart and wait for staging to move), not the reviewer's suggested 'the lane's next step ejects it again', which ran_red contradicts",
+     "class": "within",
+     "why": "A reviewer's suggested wording is neither the GM's request nor the spec; the rules_testable finding is still answered (the stop is given what follows it), and stating behavior as the code has it rather than as a suggestion assumed is the measured-not-assumed standard, not a carve-out."
+    },
+    {
+     "id": "T111-order-exits",
+     "summary": "ordered after T106 (round 1) and before T66's close-out round 3; green on check process-idents clean and plan review CLEAR; round 3 left to the close-out",
+     "class": "within",
+     "why": "Sequencing and exits of the conversion kind's close-out under its stopping rule (FR-005); nothing excepted."
     }
    ]
   }
