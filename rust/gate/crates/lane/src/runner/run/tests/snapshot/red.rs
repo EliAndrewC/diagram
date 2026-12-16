@@ -320,7 +320,7 @@ fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_
     assert!(!tree_holds(&w, "origin/main", "c.txt"));
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03 three\n- [x] T04 four\n"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n"));
     // no ref rewritten: each moved forward
     assert!(ancestor(&w, &staging, &tip(&w, "refs/heads/staging")));
     assert!(ancestor(&w, &develop, &tip(&w, "refs/heads/develop")));

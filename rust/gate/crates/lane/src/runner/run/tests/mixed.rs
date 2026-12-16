@@ -4,7 +4,7 @@
 
 use super::*;
 
-// The interleaved queue's shape: 461, 462, 461 - one batch, one run, one push, each feature's tasks ticked in its own tasks.md.
+// The interleaved queue's shape: 461, 462, 461 - one batch, one run, one push, each feature's tasks named to the landing by their own feature.
 #[test]
 fn hand_ins_of_two_features_land_as_one_batch_by_one_landing_and_one_push() {
     let w = world("lane-run-mixed");
@@ -31,10 +31,10 @@ fn hand_ins_of_two_features_land_as_one_batch_by_one_landing_and_one_push() {
     assert!(attempt.contains("batch=lane-1 spec=461-x alone=1"));
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03"));
     assert_eq!(
         w.origin_holds("specs/462-y/tasks.md"),
-        "- [x] T01 one\n- [ ] T02 two"
+        "- [ ] T01 one\n- [ ] T02 two"
     );
     assert!(w.refs().is_empty());
 }
@@ -62,7 +62,7 @@ fn a_placed_red_in_a_mixed_batch_files_its_repair_under_the_change_s_own_feature
     assert!(second.contains("land F=461 T=T01 NOTE="));
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01"));
+        .starts_with("- [ ] T01"));
     assert!(w
         .origin_holds("specs/462-y/tasks.md")
         .starts_with("- [ ] T01"));
@@ -174,10 +174,9 @@ fn a_mixed_batch_whose_push_fails_twice_files_an_integrate_entry_for_each_featur
 }
 
 // 464 T129: a repair spanning features is handed in under its first change's feature, the other feature's task named
-// `<feature>:<task>` (464 T111) - the landing is told both features, each task by its own (never `461:462:T02`), each ticked in its
-// own tasks.md, and the status line names each under its feature.
+// `<feature>:<task>` (464 T111) - the landing is told both features, each task by its own (never `461:462:T02`), and the status line names each under its feature.
 #[test]
-fn a_hand_in_s_task_of_another_feature_lands_and_ticks_as_that_feature_s() {
+fn a_hand_in_s_task_of_another_feature_lands_named_as_that_feature_s() {
     let w = world("lane-run-spanning");
     let one = w.hand_in("461", "T01,462:T02", "a.txt", "a\n");
     let l = lane_of(&w);
@@ -195,10 +194,10 @@ fn a_hand_in_s_task_of_another_feature_lands_and_ticks_as_that_feature_s() {
     );
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [ ] T02 two\n"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
     assert_eq!(
         w.origin_holds("specs/462-y/tasks.md"),
-        "- [ ] T01 one\n- [x] T02 two"
+        "- [ ] T01 one\n- [ ] T02 two"
     );
     assert!(w.refs().is_empty());
 }

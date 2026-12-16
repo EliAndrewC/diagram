@@ -1,13 +1,17 @@
-// A BATCH LANDING TICKS WHAT ITS HAND-INS COMPLETE (461 T250): `make land`'s `T=` names each hand-in's tasks narrowed by its commit's
-// `Completes:` and `Leaves open:` lines (`l7r_gate_land::land::hand_in_completed`, 461 T247's reader), so a measurement's left-open
-// task is never ticked by its batch, and a feature left with no task is not on `F=`.
+// A BATCH LANDING NAMES WHAT ITS HAND-INS COMPLETE (461 T250): `make land`'s `T=` names each hand-in's tasks narrowed by its commit's
+// `Completes:` and `Leaves open:` lines (`l7r_gate_land::land::hand_in_completed`, 461 T247's reader), so a feature left with no
+// task is not on `F=`, and the push's hold and gated merge (`L7R_LAND_TICKS`) read only the tasks completed. The landing ticks
+// none of them: a box ticks inside the hand-in that carries its work (TASK_TICK_BRANCH.landing_ticks_nothing, 486 T07), so the
+// world's stand-in `make land` ticks nothing either and each box stands on main as its hand-in left it (485 T150: the stand-in
+// ticked each `T=` until then, these tests asserting a tick the real landing had stopped writing).
 
 use super::*;
 
-// A measurement completing T03 of its done line `T01,T02,T03` (T01 left open, T02 on both lines): the landing is given `T=T03`, only
-// T03 is ticked, and the lane is done with the hand-in (its refs deleted, a later step quiet).
+// A measurement completing T03 of its done line `T01,T02,T03` (T01 left open, T02 on both lines): the landing is given `T=T03`, no
+// box ticked by it, and the lane is done with the hand-in (its refs deleted, a later step quiet).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
-fn a_batch_of_a_measurement_ticks_only_what_its_message_completes() {
+fn a_batch_of_a_measurement_lands_only_what_its_message_completes() {
     let w = world("lane-run-batch-completes");
     let message = "461 T01,T02,T03: read\n\nCompletes: T03; T02's trace is done.\nLeaves open: T01 and T02's reruns - filed as 461 T04.\n\nDecisions: none";
     w.hand_in_saying("461", "T01,T02,T03", ("a.txt", "a\n"), message);
@@ -17,7 +21,7 @@ fn a_batch_of_a_measurement_ticks_only_what_its_message_completes() {
     let attempt = std::fs::read_to_string(lines[2]["attempt"].as_str().unwrap()).unwrap();
     assert!(attempt.contains("land F=461 T=T03 NOTE="), "{attempt}");
     let boxes = landed::main_boxes(&w);
-    assert!(boxes.contains("- [x] T03 three"), "{boxes}");
+    assert!(boxes.contains("- [ ] T03 three"), "{boxes}");
     assert!(boxes.contains("- [ ] T01 one"), "{boxes}");
     assert!(boxes.contains("- [ ] T02 two"), "{boxes}");
     assert_eq!(w.origin_holds("a.txt"), "a");
@@ -44,10 +48,10 @@ fn a_mixed_batch_narrows_each_hand_in_by_its_own_message() {
     );
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [ ] T02"));
+        .starts_with("- [ ] T01 one\n- [ ] T02"));
     assert_eq!(
         w.origin_holds("specs/462-y/tasks.md"),
-        "- [ ] T01 one\n- [x] T02 two"
+        "- [ ] T01 one\n- [ ] T02 two"
     );
 }
 

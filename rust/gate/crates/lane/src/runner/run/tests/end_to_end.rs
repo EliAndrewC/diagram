@@ -176,14 +176,14 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
         ejected.clone().any(|x| x.to_string().contains(&two)),
         "{lane:?}"
     );
-    // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there and ticked, T02 neither
+    // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there, T02 not, neither box ticked by the landing
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
     assert_eq!(last.lines[0]["mode"], crate::runner::run::snapshot::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     assert!(!holds(&w, "origin/main", "T02.txt"));
     let boxes = w.origin_holds("specs/461-x/tasks.md");
-    assert!(boxes.contains("- [x] T01 "), "{boxes}");
+    assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");
     let lane_tree = w.checkout.join(WORKTREES).join("land");
     // the landing pushed from the lane's tree, which then took main into staging: it holds origin/main
@@ -270,13 +270,13 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert!(checked(&w, "none.txt"));
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
     assert!(holds(&w, &develop, "T01.txt"));
-    // the lane lands develop's snapshot on main, T01 ticked, and its branch is deleted at the carry
+    // the lane lands develop's snapshot on main, T01's box left open by it, and its branch is deleted at the carry
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
     assert_eq!(last.lines[0]["mode"], crate::runner::run::snapshot::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     let boxes = w.origin_holds("specs/461-x/tasks.md");
-    assert!(boxes.contains("- [x] T01 "), "{boxes}");
+    assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
     // the main checkout, the stand-in for /diagram: clean

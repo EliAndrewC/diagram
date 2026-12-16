@@ -1,7 +1,7 @@
 // The batch run end to end (feature 461 T14) on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the
 // clone) and the lane's tree under its `.worktrees/` in the pool's registry (476 T35) and two pool trees, the landing a stand-in
-// `make land` in the clone's own Makefile that ticks and pushes as the real one does. Two
-// hand-ins, one batch, one push, both ticked, both done refs deleted, one `owed` line; a killed runner's batch resumed as attempt 2;
+// `make land` in the clone's own Makefile that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing).
+// Two hand-ins, one batch, one push, neither ticked by it, both done refs deleted, one `owed` line; a killed runner's batch resumed as attempt 2;
 // a resumed batch already on `origin/main` landed with no run; a carry that stops (`conflict.rs`, 461 T25); the errors. T15's red path: a red the gate's
 // record places ejected as a repair entry and the other change landed on the next run; a red it cannot place ejecting the whole
 // batch as one entry; a killed `make` stopping the runner with the batch open. T19's failed push: twice, one `integrate` entry and
@@ -148,7 +148,7 @@ fn open(w: &World) -> Batch {
 }
 
 #[test]
-fn two_hand_ins_land_as_one_batch_one_push_both_ticked_both_refs_deleted_one_owed_line() {
+fn two_hand_ins_land_as_one_batch_one_push_neither_ticked_both_refs_deleted_one_owed_line() {
     let w = world("lane-run-green");
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
     let two = w.hand_in("461", "T02", "b.txt", "b\n");
@@ -181,7 +181,7 @@ fn two_hand_ins_land_as_one_batch_one_push_both_ticked_both_refs_deleted_one_owe
     assert_eq!(w.origin_holds("b.txt"), "b");
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03"));
     assert_eq!(w.refs(), "refs/l7r/done/461-T09");
     // nothing waits: no batch, no line
     assert_eq!(step(&l), Ok(false));
@@ -249,7 +249,7 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     assert_eq!(w.origin_holds("a.txt"), "a");
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [ ] T02 two"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two"));
     // the ejected change's done ref kept for its repair; it forms no batch again
     assert_eq!(w.refs(), "refs/l7r/done/461-T02");
     assert_eq!(step(&l), Ok(false));
@@ -789,8 +789,8 @@ fn a_push_that_fails_once_runs_the_batch_again_on_the_new_origin_main_and_lands(
     assert_eq!(w.origin_holds("a.txt"), "a");
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert_eq!(
-        git(&w.clone, &["log", "--format=%s", "-3", "origin/main"]),
-        "461-x: T01 ticked (make land)\n461 T01: work\nother"
+        git(&w.clone, &["log", "--format=%s", "-2", "origin/main"]),
+        "461 T01: work\nother"
     );
     assert!(repairs::read(&w.common).is_empty());
 }

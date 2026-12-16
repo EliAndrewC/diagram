@@ -153,10 +153,11 @@ fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_a
     assert_eq!(w.origin_holds("b.txt"), "b");
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03"));
-    // main, with its ticks, taken into staging; the done refs and the candidate's ref gone
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03"));
+    // staging holds main: the landing ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing), so main gains no commit of its own
+    // past the candidate and there is nothing to take; the done refs and the candidate's ref gone
     assert!(w.holds_main("refs/heads/staging"));
-    assert!(w.events().contains(&"take-main".to_owned()));
+    assert!(!w.events().contains(&"take-main".to_owned()));
     assert_eq!(w.refs(), "");
     assert_eq!(
         git(
@@ -201,7 +202,7 @@ fn a_hand_in_made_at_origin_lands_first_as_an_origin_batch_and_the_snapshot_is_m
     assert_eq!(w.origin_holds("b.txt"), "b");
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
     assert!(w.holds_main("refs/heads/staging"));
 }
 

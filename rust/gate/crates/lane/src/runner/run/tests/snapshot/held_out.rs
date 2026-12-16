@@ -51,7 +51,7 @@ fn a_tick_held_for_an_open_arbiter_fix_holds_out_its_change_and_those_built_on_i
     assert!(!on_main(&w, "f/T02.txt"));
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .contains("- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [x] T04 four\n"));
+        .contains("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n"));
     // the held-out line names T02 and T03, built on it
     let out = lines_of(&w, "held-out");
     assert_eq!(out.len(), 1, "{:?}", w.lane());

@@ -125,7 +125,7 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     assert_eq!(w.origin_holds("a.txt"), "a");
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
-        .starts_with("- [x] T01 one\n- [x] T02 two\n"));
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
     // the batch's ref is gone with it, and the late hand-in is the next batch's
     assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
     assert_eq!(step(&l), Ok(true));

@@ -4,7 +4,7 @@
 // a tree started at `origin` onto the base the record names by then, one started at `develop` onto `staging` whatever it names,
 // 461 plan D18 and D24's way-back row) and a batch is open at it (its runner killed mid-landing); the switch is the command
 // line's (`l7r-gate lane tiers staged|origin --why`), the correctness tier's step and the lane's step and resume the runners' own,
-// and at the end every hand-in is on main, its task ticked, and no done ref stands.
+// and at the end every hand-in is on main, its box as its hand-in left it (the landing ticks nothing), and no done ref stands.
 //
 // The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_shared::tiers::hand_in_base`,
 // `l7r_shared::builder_pool::started`; the land crate's `followed`): its work picked onto
@@ -166,14 +166,14 @@ pub(super) fn holds_main(w: &World, branch: &str) -> bool {
     base == git(&w.clone, &["rev-parse", "origin/main"])
 }
 
-// The end each way: every task's file on main and its box ticked, no done ref standing, no batch open.
+// The end each way: every task's file on main and its box left open by the landing (the stand-in hand-in ticks none), no done ref standing, no batch open.
 fn all_on_main(w: &World, tasks: &[&str]) {
     for t in tasks {
         assert_eq!(w.origin_holds(&format!("{t}.txt")), *t);
     }
     let boxes = w.origin_holds("specs/461-x/tasks.md");
     for t in tasks {
-        assert!(boxes.contains(&format!("- [x] {t} ")), "{t}: {boxes}");
+        assert!(boxes.contains(&format!("- [ ] {t} ")), "{t}: {boxes}");
     }
     assert_eq!(w.refs(), "");
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
@@ -218,7 +218,7 @@ fn origin_to_staged_with_two_trees_in_flight_and_a_batch_open_lands_every_hand_i
     assert_eq!(last.lines[0]["mode"], crate::runner::run::snapshot::MODE);
     assert_eq!(last.changes, [two, three]);
     all_on_main(&w, &["T01", "T02", "T03"]);
-    // main, with the snapshot's ticks, taken into staging after the push
+    // staging holds main after the push
     assert!(holds_main(&w, "refs/heads/staging"));
 }
 

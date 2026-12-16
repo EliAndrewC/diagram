@@ -142,10 +142,13 @@
     "rust/gate/crates/land/src/land/verbs.rs",
     "rust/gate/crates/lane/src/runner/run.rs",
     "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+    "rust/gate/crates/lane/src/runner/run/tests.rs",
     "rust/gate/crates/lane/src/runner/run/tests/completes.rs",
     "rust/gate/crates/lane/src/runner/run/tests/landed.rs",
     "rust/gate/crates/lane/src/runner/run/tests/repaired.rs",
+    "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs",
     "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
+    "rust/gate/crates/lane/src/runner/run/tests/world.rs",
     "rust/gate/crates/lane/src/snapshot.rs",
     "rust/gate/crates/lane/src/snapshot/direct.rs",
     "rust/gate/crates/lane/src/snapshot/promoted.rs",
@@ -205,6 +208,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/095-T143-T143.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/44-t150-to-t149.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
@@ -1190,6 +1194,10 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
+      "file": "rust/gate/crates/lane/src/runner/run/tests.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane/src/runner/run/tests/completes.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
@@ -1202,8 +1210,16 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
+      "file": "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run/tests/world.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/lane/src/snapshot.rs",
@@ -1315,6 +1331,14 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan/44-t150-to-t149.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
