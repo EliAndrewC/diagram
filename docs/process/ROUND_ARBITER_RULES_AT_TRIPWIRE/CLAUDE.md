@@ -4,16 +4,15 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 
 **Tripwires**: each writes a trigger and refuses what it holds, naming `make arbiter-bundle`, until its ruling is recorded.
 
-- `round_capped`: a check's round on one unit past its cap holds that unit's dispatch (`round:<unit>@<n>`): a record
-  check's `ROUND_CAP` (2), a review check's 2, a plan review's `PLAN_ROUND_CAP` (2) a task, a spec review's
-  `SPEC_ROUND_CAP` (5), a work-budget stage's `ROUND_CAP` (2). A `continue` lifts the cap one round.
+- `round_capped`: a check's round on one unit past its kind's cap (2 a unit; a spec review's 5) holds that unit's dispatch
+  (`round:<unit>@<n>`). A `continue` lifts the cap one round.
 - `quote_fix_held`: a quote-check footnote flagged in `HOLD_AT` (2) rounds, changed between them, holds its page's next
   quote-check dispatch on the page's round trigger.
 - `reversal_tripped`: an Edit putting back text an earlier Edit of the file replaced, or a block a page or pop-up dropped
   coming back (`SIMILAR`, 0.6 of its words), holds the check dispatches of the session or builder that made it.
 - `red_gate_held`: a second red `make done` in a row holds the next `make done`, and `make land` on an engine landing.
-- `cascade_tripped`: past `CASCADE_MIN` (10) check dispatches since the last cascade ruling, more than `CASCADE_RATIO` (1)
-  a changed line holds every check dispatch.
+- `cascade_tripped`: past `CASCADE_MIN` (10) record, modal and impl-drift dispatches since the last cascade ruling, more
+  than `CASCADE_RATIO` (1) a changed line; it counts those three kinds and holds every check dispatch.
 
 **The ruling**:
 

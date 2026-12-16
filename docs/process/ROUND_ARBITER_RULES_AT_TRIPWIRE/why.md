@@ -15,34 +15,34 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   the next. A capped round is the unit's own: a repair section's rounds count from its own heading, and a FAITHFUL ends a
   spec review's pass. The rule covers the checks that count rounds; why no other check is capped, no source says. Instead
   of the refused round: build the bundle and dispatch `round-arbiter`, and work elsewhere until it rules.
-- **`quote_fix_held`: a fix that keeps failing is a loop.** Of question 0251's six quote-check passes, the GM ruled that a
-  fix of the check's own finding that keeps failing is a loop the arbiter should judge. The count is kept per footnote, so
-  neither a hand fix nor a landing on main resets it; `HOLD_AT`, 2, holds the third round as the round cap holds a page's. A
-  footnote flagged twice with nothing changed between is not held, since no fix was tried (a canon note read NOT-READABLE
-  every round), and a new footnote, or one whose last round passed it, never is.
-- **`reversal_tripped`: text that comes back is an oscillation.** An Edit whose new text is an earlier Edit's replaced text
-  in the same file (read from the feature's event log) trips it; so does a page's or pop-up's block an earlier version had,
-  a later one dropped and the latest has again, compared by words over the versions each check dispatch found, because 372's
-  bath bullet came back through a script and a `git checkout`, no Edit, re-worded. `SIMILAR`, 0.6 of the dropped block's
-  words, is a GUESS no source sizes. A put-back holds only its own author's dispatches: on 2026-11-22 one builder's put-back
-  refused every check of another builder that never touched the file; a row naming no author holds all. A builder's own
-  rows are swept at its hand-in, and any builder's after `ENDED_S` (6 hours, a GUESS) with neither the row nor its author's
-  transcript written, since a live builder writes its transcript at every tool call and its quietest spell is a 600 s
-  foreground call; the 43 rows removed by hand were 21 to 396 hours idle. Its limit: a put-back written through the shell is
-  no Edit and is caught only on a checked page's blocks. The event log is read for it on every Edit, a chunk of `CHUNK`
-  (256 KiB) at a time, through an index kept `WINDOW` (4 KiB) at each end and rewritten past `STALE` (1 MiB) of growth, each a
-  GUESS from the 44.4 MB log measured on 2026-11-27 (64 to 1,024 KiB read alike, 10.7 to 17.2 ms; lines of 250 to 400 bytes;
-  a tail scan about 0.5 ms a MB; a rebuild about 12 ms); its orphaned temporary files are swept past `SWEEP_AGE` (1 hour),
-  a GUESS, none having been seen.
+- **`quote_fix_held`: a fix that keeps failing is a loop.** Of question 0251's six quote-check passes, the GM ruled that a fix
+  of the check's own finding that keeps failing is a loop the arbiter should judge. The count is kept per footnote, so neither
+  a hand fix nor a landing on main resets it; `HOLD_AT`, 2, a GUESS set to match the round cap's two, holds the third round as
+  the round cap holds a page's. A footnote flagged twice with nothing changed between is not held, since no fix was tried (a
+  canon note read NOT-READABLE every round), and a new footnote, or one whose last round passed it, never is.
+- **`reversal_tripped`: text that comes back is an oscillation.** An Edit whose new text is an earlier Edit's replaced text in
+  the same file (read from the feature's event log) trips it; so does a page's or pop-up's block an earlier version had, a
+  later one dropped and the latest has again, compared by words over the versions each check dispatch found, because the
+  enforced-wave feature's bath bullet came back through a script and a `git checkout`, no Edit, re-worded. `SIMILAR`, 0.6 of
+  the dropped block's words, is a GUESS no source sizes. A put-back holds only its own author's dispatches: on 2026-11-22 one
+  builder's put-back refused every check of another builder that never touched the file; a row naming no author holds all. A
+  builder's own rows are swept at its hand-in, and any builder's after `ENDED_S` (6 hours, a GUESS) with neither the row nor
+  its author's transcript written, since a live builder writes its transcript at every tool call and its quietest spell is a
+  600 s foreground call; the 43 rows removed by hand were 21 to 396 hours idle. Its limit: a put-back written through the
+  shell is no Edit and is caught only on a checked page's blocks. The event log is read for it on every Edit, a chunk of
+  `CHUNK` (256 KiB) at a time, through an index kept `WINDOW` (4 KiB) at each end and rewritten past `STALE` (1 MiB) of
+  growth, each a GUESS from the 44.4 MB log measured on 2026-11-27 (64 to 1,024 KiB read alike, 10.7 to 17.2 ms; lines of 250
+  to 400 bytes; a tail scan about 0.5 ms a MB; a rebuild about 12 ms); its orphaned temporary files are swept past `SWEEP_AGE`
+  (1 hour), a GUESS, none having been seen.
 - **`red_gate_held`: a second red gate in a row asks whether the session is stuck.** The gate holds itself, its recipe's first
   step asking, and so does `make land` among its cheap refusals, because a hook sees only a typed `make done` and a landing
   once ran its gate past an owed red-gate trigger. The landing lane's own runs are left to the lane's own handling of a red.
   Why `make land` asks only on an engine landing, no source says. Instead: get the ruling, or fix the red and run again.
-- **`cascade_tripped`: checks that re-owe checks.** On 372's waves, ordinary work ran 0.13 to 0.59 check dispatches a changed
-  line and wave 108, the loop, 1.35 (measured 2026-10-10); `CASCADE_RATIO` 1 with `CASCADE_MIN` 10 dispatches fires on wave
-  108 and on none of the ordinary windows. The live wire counts the record, modal and impl-drift dispatches alone, so it reads
-  lower than those figures and under-fires. After any ruling it fires again only once `CASCADE_MIN` more dispatches still
-  pass the ratio.
+- **`cascade_tripped`: checks that re-owe checks.** On the enforced-wave feature's waves, ordinary work ran 0.13 to 0.59 check
+  dispatches a changed line and wave 108, the loop, 1.35 (measured 2026-10-10); `CASCADE_RATIO` 1 with `CASCADE_MIN` 10
+  dispatches fires on wave 108 and on none of the ordinary windows. The live wire counts the record, modal and impl-drift
+  dispatches alone, so it reads lower than those figures and under-fires; why it counts these three kinds alone, no source
+  says. After any ruling it fires again only once `CASCADE_MIN` more dispatches still pass the ratio.
 - **`ruling_binds`: one ruling, or the arbiter is shopped.** The session can neither re-dispatch a trigger for another answer
   nor overrule an accept: `continue` lifts the cap one round, `accept` closes the unit with what is left filed, and
   `process-fault` stops the unit with its fault as a tooling fix. `AS=round-arbiter` is a declaration, recorded, not a proof.
