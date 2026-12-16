@@ -175,14 +175,20 @@ const builderRound = async (step, verdict, what) => {
   return {}
 }
 
-// The round arbiter on findings past the stopping rule; its ruling file is the record's evidence.
+// The round arbiter on findings past the stopping rule; its ruling file is the record's evidence. The file holds the reply's one
+// JSON object alone (485 T163): the agent records its ruling itself and its reply goes on after the object (`Recorded: make
+// arbiter-ruled ...`, 485 T137's), and make procedure-close reads a FORMAT= ruling only as JSON whole - else its text whole.
+const rulingOf = text => {
+  const parses = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' && v.ruling ? s : '' } catch (e) { return '' } }
+  return parses(text.trim()) || text.split('\n').map(l => parses(l.trim())).find(Boolean) || text
+}
 const arbiter = async (subject, why, phaseName) => {
   const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${why}" F=${F}\nReturn the round-arbiter dispatch it printed in prompt, the trigger id in line.`, phaseName)
   if (failed(ask)) return { stop: said(ask) }
   const r = await judge['round-arbiter'](subject, ask.prompt, phaseName)
   if (!r) return { stop: 'the round arbiter gave no reply' }
   const file = `${OUT}/${F}-${T}-${subject}-ruling.md`
-  const w = await run(`${subject} ruling`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${r.text}\nTEXT>>>`, phaseName)
+  const w = await run(`${subject} ruling`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${rulingOf(r.text)}\nTEXT>>>`, phaseName)
   if (failed(w)) return { stop: said(w) }
   return { accept: r.count === 1, trigger: ask.line, file, verdict: r.verdict }
 }
@@ -192,6 +198,8 @@ const arbiter = async (subject, why, phaseName) => {
 let format = null
 let ruled = ''
 let formatRuled = ''
+// an accept's ruling file: FORMAT= where procedure-close holds run 3's findings old (485 T163)
+let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
 let firstBundle = ''
@@ -234,7 +242,10 @@ for (; runNo <= 3; runNo++) {
     const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
     if (ar.stop) return stopped(1, ar.stop, file)
     if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
-    format = ar.file
+    // 485 T163: procedure-close takes run 3's verdict with RULED= the accept's trigger (485 T137, closed by hand so), and the
+    // ruling itself where it reads a finding as text an earlier run saw
+    format = file
+    formatRuling = ar.file
     ruled = ar.trigger
     formatRuled = ar.trigger
   } else {
@@ -285,7 +296,7 @@ for (let pass = 1; pass <= 2; pass++) {
 
 // 5-8. the record and tick, the ledger rows, the figures, the filing
 phase('Record')
-const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\nReturn its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
+const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
 if (failed(close)) return stopped(5, said(close), format)
 const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="the close-out of ${F} ${T}, recorded by make procedure-close" SUBJECT="${HEAD}" COMMIT="${F} ${T}: its close-out's ledger rows"\nReturn its last line in line.`, 'Record')
 if (failed(ledger)) return stopped(6, said(ledger))

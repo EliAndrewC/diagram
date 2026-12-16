@@ -148,6 +148,8 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         &json!({"utc": stamp(started), "t": started, "event": "start"}),
     )?;
     let mut checked = started;
+    // 485 T163: the step's lines that owe nothing, held while no line beside them owes
+    let mut held: Vec<String> = Vec::new();
     loop {
         (w.sleep)(w.poll_s);
         let now = (w.now)();
@@ -157,7 +159,15 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // 477 T570: a runner's stop restating a line a wake already said wakes no one, the watch going on
         let fresh = (w.lane)()?.map(|got| unsaid(w.common, got));
-        if let Some(lines) = fresh.filter(|l| !l.is_empty()) {
+        // 485 T163: a step left with only its summary of lines owing nothing (its owing line dropped above as said) wakes no one;
+        // the summary is said ahead of the next line that owes
+        let (info, owes): (Vec<String>, Vec<String>) = fresh
+            .unwrap_or_default()
+            .into_iter()
+            .partition(|l| l.starts_with(INFO_HEAD));
+        held.extend(info);
+        if !owes.is_empty() {
+            let lines: Vec<String> = std::mem::take(&mut held).into_iter().chain(owes).collect();
             let line = lines.join("\n");
             let said =
                 [json!({"kind": find::LANE, "line": line, "evidence": {"lines": lines.len()}})];
@@ -203,6 +213,8 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said}),
         )?;
         let mut out: Vec<String> = found.into_iter().map(|f| f.line).collect();
+        // 485 T163: the held lines owing nothing said with it, never dropped
+        out.append(&mut held);
         out.push(RESTART.to_owned());
         return Ok(out);
     }
@@ -231,6 +243,9 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
         .filter(|l| !crate::wake::step::restated(l).is_some_and(said))
         .collect()
 }
+
+// The head of the wait's step's one line summing the lines that owe nothing (`l7r_shared::lane_wake::wake_lines`, 485 T163).
+pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 
 // The wake's last line: what the session does next.
 pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";

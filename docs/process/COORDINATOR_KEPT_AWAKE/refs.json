@@ -289,6 +289,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/029-T44-T44.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/050-T72-T72.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/56-t163-r572.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
@@ -1184,6 +1185,14 @@
     {
       "file": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan/56-t163-r572.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     }
   ]
 }

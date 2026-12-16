@@ -1784,6 +1784,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T163 repair r572 (the correctness tier's snapshot check-2908, 710bbed14a, red in the checks crate's regex scan over T166's dry test, T163 ejected)": {
+   "sha256": "3dce60f4db6543e2a218f525631b1cb6d9fcb53616a4eed45b9859ac844f5d9b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T163 Approach (checklist part A, repair r572)": {
+   "sha256": "091918125de57a97834675ba28d1021989e7aa8bdfde8b069773ebc778686596",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8038,6 +8050,28 @@
      "summary": "Checklist part A: no ordering owed beyond 486 T07 (landed), budget one landing, exits green/red with an arbiter ask for a cannot-be-done claim, nothing found and left.",
      "class": "within",
      "why": "Procedure bookkeeping for a test-only fix; it narrows nothing in request.md or the spec and states no known defect left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T163 Approach (checklist part A, repair r572)",
+    "### T163 repair r572 (the correctness tier's snapshot check-2908, 710bbed14a, red in the checks crate's regex scan over T166's dry test, T163 ejected)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r572-reapply-unchanged",
+     "summary": "T163's work is handed in again unchanged on top of r571 (e05f35e386); no second edit to T166's close_out_dry.rs test, whose two regex-scan lines r571 already mended.",
+     "class": "within",
+     "why": "The red named two lines of T166's test, not T163's; re-landing T163's two fixes (close-out FORMAT= at run 3's accept, the watchdog's owing-nothing lines) as already judged is exactly the task. Nothing of T163's scope is dropped or narrowed."
+    },
+    {
+     "id": "r572-stall-tests-citations",
+     "summary": "Three tests of 477 T617's watchdog/stall/tests.rs, refused by builder-checks' check-process-idents for citing no rule, each given the `// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.` comment the file's other tests carry; the lane crate added to the checks.",
+     "class": "within",
+     "why": "A comment-only mend so the gate's existing rule passes on a file on the base, in the form the file already uses; it adds no behavior, changes no test, and narrows nothing the GM asked of 485 or T163. The repair's own checks (regex-scan test, builder-checks over checks, reviews, lane) are recorded as measured."
     }
    ]
   }

@@ -99,6 +99,7 @@ fn the_tier_red_stands_from_its_first_red_run_since_develop_moved_or_a_repair_or
     assert_eq!(tier_red(&[]), None);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stall_is_said_at_its_bound_then_once_an_hour() {
     assert_eq!(period(0.0, 1199.0, 1200.0, 3600.0), None);
@@ -227,6 +228,7 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
     assert!(stalls(&empty, &[], now, &b).is_empty());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
     let line = json!({"utc": "2026-12-16T12:37:13Z", "event": "memory-refused", "detail": "485 T151",
@@ -250,6 +252,7 @@ fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
 }
 
 // The live reading over a clone with no origin/main: the tier's lines read, nothing waiting, no stall, no repair.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_reads_the_tier_s_lines() {
     let t = TempDir::new("lane-watchdog-stall");

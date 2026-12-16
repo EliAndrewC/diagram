@@ -199,7 +199,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/086-T119-T119.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/095-T131-T131.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/108-T150-T150.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/110-T150-T150.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md",
@@ -208,7 +208,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/077-T121-T121.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/095-T143-T143.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/107-T150-T150.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/109-T150-T150.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
@@ -1331,7 +1331,7 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/108-T150-T150.md",
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/110-T150-T150.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
@@ -1339,7 +1339,7 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/107-T150-T150.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/109-T150-T150.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
