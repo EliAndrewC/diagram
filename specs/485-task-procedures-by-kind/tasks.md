@@ -62,6 +62,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T141 [kind: mechanism/tooling] history_on_change's mechanical half for the converting builder (found by 485 T135): a make target listing each <feature> T<n> the files an ident's refs.json lists as citing it name but its history.md does not - each a task that may have changed a rule, to weigh in an entry or call no change in the source notes; measured 2026-12-16 by comm over grep -oE '[0-9]{3} T[0-9]+' on NO_POLLING: 22 ids named in its citing code (Makefile and docs left out) beside history.md's 7; 64 of the 520 format findings (scratchpad format-findings.md) were history_on_change, each a task the code credits with a change no entry names; the conversion procedure's checklist step asks it by hand today (docs/process/procedures/process-decision-conversion.md)
       research: rendering
+- [ ] T142 [kind: local/tooling] make builder-brief does not refuse a hand-written task line tagged with the verdict-apply procedure; only make task-add does (rust/gate/crates/task/src/builder_brief/procedure.rs, of, const APPLY) - a verdict-apply line is never a builder's: builder-brief refuses it as task-add does, naming the verdict-apply agent's dispatch, with a test (485 T132's report)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
