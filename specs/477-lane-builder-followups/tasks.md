@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T597 [kind: local/tooling] a recorded watchdog-stop does not hold across turns: after make watchdog-stop REASON='the weekly soft cap is reached' (2026-12-16 ~02:5xZ and again ~03:5xZ) the Stop hook's watchdog entry started it again at the next turn end and woke the session on free trees each turn (T586, T587, r560) while no new work could start - a recorded stop holds until make watchdog (or a usage-cap change) lifts it, and the Stop entry names the stop instead of starting it, with a test
       research: rendering
+- [ ] T598 [kind: local/tooling] the builder-brief Agent guard refuses make builder-brief's own integrate-repair line: main r560's brief (2026-12-16 ~04:0xZ) was BLOCKED for 'your tree stands at staging's tip, origin/main ... merged in uncommitted' as building on another task's commit - an integrate repair's line (REPAIR r<n> ... integrate:) is the brief's own and passes, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
