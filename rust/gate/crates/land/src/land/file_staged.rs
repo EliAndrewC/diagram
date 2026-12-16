@@ -813,6 +813,27 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
     Ok(reply)
 }
 
+// The clone's own door after a filing: 477 T591, where nothing was held, the clone's detached HEAD moved onto the tip it filed - by
+// a plain checkout, left where it stands where a commit was made under the filing or the checkout stops on uncommitted work, never
+// a reset - so the clone stands on `staging`'s line and no hand merge of `staging` there makes a second merge base; then its kept
+// ref set beside what was held (477 T355).
+fn clone_moved(
+    tree: &Path,
+    head: &str,
+    done: &Filed,
+    note: &mut Option<String>,
+) -> Result<(), String> {
+    if let Ok(d) = done {
+        if let Some(at) = &d.clone_at {
+            if d.held.is_empty() {
+                *note = replay::moved_plain(tree, head, at)?;
+            }
+            kept_ref::set(tree, (!d.held.is_empty()).then_some(at.as_str()))?;
+        }
+    }
+    Ok(())
+}
+
 // Steps 3 to 5 and their reply, `made` whether step 2 committed; `door` whether the tree
 // moves after ([`filed_aside`]: the pages tree alone, 477 T355).
 fn filing(
@@ -850,26 +871,8 @@ fn filing(
     // said by content, not ancestry: a held filing leaves the clone's own commits beside staging's copy of them (477 T215)
     let unfiled = l7r_gate_task::lacked::lacked(tree, &from)?;
     let (done, mut note) = filed_aside(tree, &from, between, door)?;
-    // 477 T591: where nothing was held, the clone's detached HEAD moved onto the tip it filed - by a plain checkout, left where it
-    // stands where a commit was made under the filing or the checkout stops on uncommitted work, never a reset - so the clone stands
-    // on `staging`'s line and no hand merge of `staging` there makes a second merge base
-    if let (
-        Door::Clone,
-        Ok(Done {
-            held,
-            clone_at: Some(to),
-            ..
-        }),
-    ) = (door, &done)
-    {
-        if held.is_empty() {
-            note = replay::moved_plain(tree, &head, to)?;
-        }
-    }
-    if let (Door::Clone, Ok(d)) = (door, &done) {
-        if let Some(at) = &d.clone_at {
-            kept_ref::set(tree, (!d.held.is_empty()).then_some(at.as_str()))?;
-        }
+    if door == Door::Clone {
+        clone_moved(tree, &head, &done, &mut note)?;
     }
     match done {
         Ok(d) => Ok(said(

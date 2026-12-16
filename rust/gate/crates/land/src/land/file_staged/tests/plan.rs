@@ -247,3 +247,33 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     assert!(backfill_parts::full(&d).ends_with(&more));
     the_draft_stands(&w);
 }
+
+// 477 T411 through the `MSG=` door: a backfill.md a commit of the clone carried past the bar, edited since and so not committed by
+// the filing (no kept path), is refused rolled under the edit - nothing filed, `staging` unmoved, the edit kept.
+#[test]
+fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_filing() {
+    let w = with_a_foreign_draft("file-staged-backfill-edited");
+    let spec = "specs/413-money-tooltip-on-the-record/spec.md";
+    put(
+        &w.root,
+        spec,
+        &format!("{}- the spec\n", super::FAITHFUL_SPEC),
+    );
+    let whole = backfill_of(40);
+    put(&w.root, BACKFILL_MD, &whole);
+    git(&w.root, &["add", "--", BACKFILL_MD, spec]);
+    git(&w.root, &["commit", "-qm", "the backfill past the bar"]);
+    let edit = whole + backfill_of(41).lines().last().unwrap() + "\n";
+    put(&w.root, BACKFILL_MD, &edit);
+    put(&w.root, TASKS_MD, &tasks_of(2..=3));
+    let tip = git(&w.root, &["rev-parse", STAGING]);
+    let said = file(&w.root, "451 T02-T03 filed", &[], None);
+    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
+    let why = format!("file-staged: refused - {STAGING} unmoved: {BACKFILL_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
+    assert!(said.stderr.starts_with(&why), "{}", said.stderr);
+    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+    assert_eq!(
+        std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap(),
+        edit
+    );
+}

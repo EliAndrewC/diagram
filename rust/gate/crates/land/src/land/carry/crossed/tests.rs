@@ -190,3 +190,32 @@ fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
         Err(super::VIRTUAL.to_owned())
     );
 }
+
+// A criss-cross whose real bases hold the file alike resolves it by its rule once for all of them, taken as they agree.
+#[test]
+fn a_criss_cross_whose_real_bases_agree_is_taken_by_its_rule() {
+    use super::super::super::unfinished::tests::TASKS;
+    const TASKS_MD: &str = "specs/451-x/tasks.md";
+    let (dir, root) = repo("crossed-agreed");
+    let r = git(&root, &["rev-parse", "HEAD"]);
+    let c = commit_on(&root, &r, &[("h", "c\n")], "c");
+    let e = commit_on(&root, &r, &[("h", "e\n")], "e");
+    let mut heads = Vec::new();
+    for task in ["T22 x", "T23 y"] {
+        merging(&root, &c, &e);
+        put(&root, "h", "m\n");
+        put(
+            &root,
+            TASKS_MD,
+            &TASKS.replace("- [ ] T9 nine\n", &format!("- [ ] T9 nine\n- [ ] {task}\n")),
+        );
+        git(&root, &["commit", "-qam", task]);
+        heads.push(git(&root, &["rev-parse", "HEAD"]));
+    }
+    merging(&root, &heads[0], &heads[1]);
+    let scratch = dir.join("scratch");
+    std::fs::create_dir_all(&scratch).unwrap();
+    let (text, _) = super::super::resolved(&root, &scratch, TASKS_MD, None, "HEAD").unwrap();
+    let both = text.contains("- [ ] T22 x\n") && text.contains("- [ ] T23 y\n");
+    assert!(both, "{text}");
+}

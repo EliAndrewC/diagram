@@ -260,11 +260,13 @@ fn a_waiting_child_ends_with_its_parent() {
     std::fs::remove_dir_all(kept).unwrap();
     shell.0.kill().unwrap();
     shell.0.wait().unwrap();
-    let ended = (0..2500).any(|_| {
+    // polled every 2 ms, the ceiling 30 s: the child's exit under a coverage build on a loaded machine (its profile written at exit)
+    // outlasted 5 s (lane-531, 2026-12-16), and a child that never ends still fails here
+    let ended = (0..15_000).any(|_| {
         std::thread::sleep(Duration::from_millis(2));
         has_ended(pid)
     });
-    assert!(ended, "the child {pid} outlived its killed parent by 5 s");
+    assert!(ended, "the child {pid} outlived its killed parent by 30 s");
     // it ended through its own return, so its directory went with it
     assert!(!Path::new(held).exists());
 }
