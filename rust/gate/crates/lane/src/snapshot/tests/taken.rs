@@ -9,7 +9,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T124 a\n- [ ] T126 b\n- [ ] T128 c\n";
 
 impl World {
     // A hand-in's stand-in: `files` written in one commit on `staging`'s tip, `staging` moved to it.
-    fn hand_in_files(&self, files: &[(&str, &str)]) -> String {
+    pub(super) fn hand_in_files(&self, files: &[(&str, &str)]) -> String {
         let side = self.root.with_file_name("hand");
         if !side.is_dir() {
             let at = side.to_string_lossy();

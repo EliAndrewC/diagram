@@ -61,12 +61,13 @@ pub fn marker(id: &str, repair: &str) -> String {
 }
 
 // THE BUILDER'S PROMPT: the `block` `make builder-brief` printed, then the task - repair `repair` of snapshot `id` - and `line`,
-// the tier's `owed` line, to mend.
+// the tier's `owed` line, to mend, cut where it is long ([`super::carried`], 477 T586).
 #[must_use]
 pub fn prompt(block: &str, (id, repair): (&str, &str), line: &str) -> String {
     format!(
-        "{}\nTHE TASK: the correctness tier's repair {repair} (snapshot {id}), started headless by the tier's runner (468 T98): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n- {line}\n",
-        block.trim_end()
+        "{}\nTHE TASK: the correctness tier's repair {repair} (snapshot {id}), started headless by the tier's runner (468 T98): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n- {}\n",
+        block.trim_end(),
+        super::carried(line)
     )
 }
 

@@ -775,8 +775,13 @@ const STOPS_NAMED: usize = 2;
 // A revert's stops as its entry's attempt names them (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): every one
 // where [`STOPS_NAMED`] or fewer, else the first of them, how many more and the file in the lane's directory that holds them all,
 // one a line (`l7r-lane/reverts/<batch>-<change>.txt`). WHY: lane-325's revert of 484 T24 stopped on 229 paths, its attempt ran to
-// 60,143 characters, and the brief of its repair r376 printed a 60,449-character REPAIR line that no dispatch could carry.
-fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String, String> {
+// 60,143 characters, and the brief of its repair r376 printed a 60,449-character REPAIR line that no dispatch could carry. The
+// lane's own line of the revert says them so too (477 T586: check-2820's named every one, 876,457 bytes).
+//
+// # Errors
+//
+// The file of them all that cannot be written.
+pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String, String> {
     if stops.len() <= STOPS_NAMED {
         return Ok(stops.join("; "));
     }

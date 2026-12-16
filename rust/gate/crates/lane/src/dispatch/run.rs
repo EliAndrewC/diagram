@@ -290,10 +290,11 @@ fn started(
     let (block, tree) =
         brief_as(common, env, cmd, None).map_err(|why| format!("refused: {why}"))?;
     let mark = marker(name);
-    let mut argv = command(program, &format!("{}{then}", prompt(&block, name)));
+    let mut argv = command(program);
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
+    let fed = format!("{}{then}", prompt(&block, name));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
-    let sent = super::alone::start(common, &tree, &mark, &argv).map_err(|u| match u {
+    let sent = super::alone::start(common, &tree, &mark, &argv, &fed).map_err(|u| match u {
         super::alone::Unstarted::Worked(w) => format!("refused: {w}"),
         super::alone::Unstarted::Failed(why) => format!(
             "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",

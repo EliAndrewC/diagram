@@ -5438,6 +5438,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T586 (check-2820's integrate repair r554: its whole lane line carried into its builder's `claude -p` argument, `Argument list too long (os error 7)`, b2 held with no builder, 2026-12-16)": {
+   "sha256": "7f49878e63e76d59741a4d79738f784b53ec6a8696f0247bdaa038a964d4446a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T586 Approach (checklist part A)": {
+   "sha256": "f50bf3f3e6359617df3791bb9b46bd65d7265677e8a2471e139ed39db59ad497",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21912,6 +21924,58 @@
      "summary": "two new tests (builder_queue/tests/amend.rs, a_conversion_s_filing_queues_it_with_its_waits), red first on the old code; done is make builder-checks on the task crate clean; one landing; failure ruled through make arbiter-ask",
      "class": "within",
      "why": "'with a test' is in the task line. Both tests fail only when the requested behavior is missing, so they enforce the request. The exits and the budget are procedure, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T586 (check-2820's integrate repair r554: its whole lane line carried into its builder's `claude -p` argument, `Argument list too long (os error 7)`, b2 held with no builder, 2026-12-16)",
+    "### T586 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T586-1 prompt by stdin",
+     "summary": "The builder's prompt is written to <output>.prompt and opened as the program's stdin; builder::command carries no prompt; alone::start takes the prompt.",
+     "class": "within",
+     "why": "The task line (the session's build; request.md holds no GM sentence on T586, which reaches 477 as an ordinary filed finding, FR-006/FR-009) asks that the brief pass 'by file or stdin, never argv'. This is that mechanism exactly, at the launch path the red test reproduces os error 7 on."
+    },
+    {
+     "id": "T586-2 every alone::start caller",
+     "summary": "The stdin route serves every caller of alone::start (send_as for fix-up and tier repair; run.rs's started for run list and resume), not only the integrate repair that failed.",
+     "class": "within",
+     "why": "The task's subject is 'the runner's repair brief' and the goal (item 1) is any repair or run-list builder starting whatever the refusal's length; one launch function serves all of them, so routing it once is the task, not added scope. Item 7's census is a grep for the name alone::start: it shows that function's callers, not that no builder launch bypasses it. That cannot be checked from the bundle; noted, not a finding."
+    },
+    {
+     "id": "T586-3 carried cap",
+     "summary": "carried cuts each lane line a builder prompt carries at CARRIED (3,000 bytes, a declared GUESS knob) on a character edge, saying the bytes cut and that the whole line is the owed line of l7r-lane/lane.jsonl; used by the fix-up mend items and the tier prompt.",
+     "class": "within",
+     "why": "The task line asks that 'the runner caps what it carries of the refusal (the files counted, a path to the log)'. The cap plus the stated cut and the pointer to where the whole line stands is that. The figure is a labeled GUESS knob, set against the 3.5 KB hand brief (observed 2026-12-16)."
+    },
+    {
+     "id": "T586-4 lane line capped at its writer",
+     "summary": "The tier's line for a revert that cannot be made (snapshot/red.rs) and the runner's held-out line (runner/run/snapshot/red.rs) name the stops by land's eject_revert::stop_list (made pub): the first two, then (+n more, every one in l7r-lane/reverts/<batch>-<change>.txt).",
+     "class": "within",
+     "why": "The task line: 'and the lane line itself is capped the same way'. These are the writers of the refusal line that grew to 876,720 bytes (line 28562, r554). Making one function pub to reuse 477 T187's form is a means, not scope. The block asserts that the reverts file already exists per T187; that cannot be verified from the bundle; noted, not a finding."
+    },
+    {
+     "id": "T586-5 unwritable prompt file error arm",
+     "summary": "A new error arm says why when the prompt file cannot be written, with a test.",
+     "class": "within",
+     "why": "This is a direct consequence of choosing the file/stdin route the task asks for. The test checks only the new route's own failure, so it enforces the request."
+    },
+    {
+     "id": "T586-6 other-route-tick line left, filed T607",
+     "summary": "The other-route-tick owed line (lines 25582, 25892, 26075; three fields of 87,119 to 100,914 characters each) is not capped here. Its builder prompt is cut by carried. Filed as T607.",
+     "class": "within",
+     "why": "On the plain reading, the task line's 'the lane line itself' is the tier's refusal line it has been describing (check-2820's revert stops), and T586-4 caps it. The wrong outcome the task exists for (item 12: a filed builder that cannot start) does not remain for this writer: its prompt is now cut by carried and sent by stdin. What is left is a long log line with no failure named, which is outside this task's subject. It is not narrowed away from the task, and it is filed (T607), not dropped."
+    },
+    {
+     "id": "T586-7 other claude -p launches left on argv, filed T608",
+     "summary": "dispatch.rs's command for the tier-cycle agent, watchdog/judge.rs and moot.rs still pass a prompt as an argument (each a few bundle paths today). Filed as T608.",
+     "class": "within",
+     "why": "'Never argv' in the task line governs 'the brief', the builder's repair/run brief. These launches are not builder briefs, and no failure is observed: each prompt is a few bundle paths. Leaving them is a difference, not a defect left (constitution XIV v2.36.0). The follow-up is filed, not dropped."
     }
    ]
   }

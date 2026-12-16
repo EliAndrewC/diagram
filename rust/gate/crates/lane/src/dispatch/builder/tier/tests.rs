@@ -114,7 +114,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     let stub = t.path().join("claude");
     l7r_gate_core::write_executable(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = env_of(program.clone(), sh.clone());
@@ -527,4 +527,16 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
     assert_eq!(made[0]["why"], crate::dispatch::reap::RAN_OUT);
+}
+
+// 477 T586: the repair's prompt carries a bounded part of a long lane line, the rest said to be in the lane's log - r554's
+// line ran to 876,457 bytes, a hand brief of the same repair to 3.5 KB.
+#[test]
+fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
+    let long = format!("lane: red ({})", "crate_b/m.rs (why); ".repeat(20_000));
+    let p = prompt("BUILDER-BRIEF x\nSTOP\n\n", ("check-7", "r1"), &long);
+    assert!(p.len() < 8_000, "{}", p.len());
+    assert!(p.contains("- lane: red (crate_b/m.rs (why); "), "{p}");
+    let cut = "bytes more cut; the whole line is the `owed` line of the lane's log";
+    assert!(p.contains(cut), "{p}");
 }

@@ -187,6 +187,33 @@ fn a_revert_that_cannot_be_made_is_filed_and_develop_stays() {
     assert_eq!(w.tip(DEVELOP), before);
 }
 
+// 477 T586: a revert that stops on many paths names a few, how many more and the file holding them all - check-2820's line named
+// every one (after 477 T580's comment sweep, 876,457 bytes), and the repair brief carrying it could not start its builder.
+#[test]
+fn a_revert_that_stops_on_many_paths_is_said_in_a_line_of_bounded_length() {
+    let w = World::new("check-edge-cannot-many");
+    let mut m = ByFile::new(&["crate_b/m0.rs"]);
+    m.phase = Some(("crate_b", w.common.clone()));
+    let files: Vec<String> = (0..40).map(|i| format!("crate_b/m{i}.rs")).collect();
+    let made: Vec<(&str, &str)> = files.iter().map(|f| (f.as_str(), "x\n")).collect();
+    let c = w.hand_in_files(&made);
+    // main's own change to every one of its files, on top of the change: no revert of it can be made
+    git(&w.root, &["merge", "-q", "--ff-only", &c]);
+    for f in &files {
+        std::fs::write(w.root.join(f), "main\n").unwrap();
+    }
+    git(&w.root, &["commit", "-qam", "main's own"]);
+    git(&w.root, &["update-ref", MAIN, "HEAD"]);
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let said = owed_lines(&w);
+    let line = said
+        .iter()
+        .find(|l| l.contains("whose revert cannot be made"))
+        .unwrap();
+    assert!(line.contains("(+38 more, every one in "), "{line}");
+    assert!(line.len() < 2_000, "{}", line.len());
+}
+
 // A spec-only filing put onto `develop` at once (468 T192) as `make file-staged` puts it: a commit of a task line on `develop`'s
 // tip, `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
 fn filing(w: &World, done: &Cell<bool>) {

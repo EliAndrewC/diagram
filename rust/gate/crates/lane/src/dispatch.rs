@@ -186,6 +186,43 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
 // system's 255 bytes - r512's marker named 43 tasks), a program that cannot start. Read as none, the line said only that the
 // builder did not start, and lane-468 sat 40 minutes awaiting its fix-up with no line saying why.
 pub fn start_said(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Result<Sent, String> {
+    start_with(common, tree, batch, cmd, None)
+}
+
+// [`start_said`] with `input` written to the file beside the output ([`prompt_of`]) and that file the program's input (477 T586:
+// a builder's prompt, `claude -p` reading it from stdin, never an argument). WHY: one argument holds at most 128 KiB
+// (`MAX_ARG_STRLEN`), and r554's brief, carrying check-2820's 857 KB refusal, failed `claude could not start: Argument list too
+// long (os error 7)`, holding b2 with no builder.
+//
+// # Errors
+//
+// [`start_said`]'s, and a prompt file that cannot be written.
+pub fn start_fed(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    cmd: &[String],
+    input: &str,
+) -> Result<Sent, String> {
+    start_with(common, tree, batch, cmd, Some(input))
+}
+
+// The file beside output file `out` that a fed agent's input is written to and read from (`<out>.prompt`, [`start_fed`]).
+#[must_use]
+pub fn prompt_of(out: &Path) -> PathBuf {
+    let mut name = out.as_os_str().to_owned();
+    name.push(".prompt");
+    PathBuf::from(name)
+}
+
+// [`start_said`], its input `input`'s file where one is given, else none.
+fn start_with(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    cmd: &[String],
+    input: Option<&str>,
+) -> Result<Sent, String> {
     let (program, args) = cmd.split_first().ok_or("no program to start")?;
     let dir = common.join(log::DIR).join(DIR);
     let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
@@ -196,11 +233,25 @@ pub fn start_said(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Re
     let out = std::fs::File::create(&file).map_err(unmade)?;
     // 477 T12 (f310): stderr beside, never in the output file the reap reads as the run's end
     let err = std::fs::File::create(stderr_of(&file)).map_err(unmade)?;
+    let stdin = match input {
+        Some(text) => {
+            let fed = prompt_of(&file);
+            let unfed = |e: std::io::Error| {
+                format!(
+                    "its prompt file {} could not be written: {e}",
+                    fed.display()
+                )
+            };
+            std::fs::write(&fed, text).map_err(unfed)?;
+            Stdio::from(std::fs::File::open(&fed).map_err(unfed)?)
+        }
+        None => Stdio::null(),
+    };
     let mut child = Command::new(program)
         .args(args)
         .current_dir(tree)
         .env(ENV, batch)
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(out)
         .stderr(err)
         .process_group(0)

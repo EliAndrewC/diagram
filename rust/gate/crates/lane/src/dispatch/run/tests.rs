@@ -192,7 +192,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     let stub = t.path().join("stub");
     l7r_gate_core::write_executable(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 1\n",
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 1\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());

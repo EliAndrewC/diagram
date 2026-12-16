@@ -74,16 +74,15 @@ impl Built {
     }
 }
 
-// The command the runner starts for `prompt`: `program` (`claude`) headless on the builder's defined agent
+// The command the runner starts a builder by: `program` (`claude`) headless on the builder's defined agent
 // (`l7r_shared::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md),
 // its permissions those every lane session runs under; [`send_as`] adds [`super::cache_flags`] (470 T109), the user CLAUDE.md
-// excluded but not appended (470 T115).
+// excluded but not appended (470 T115). Its prompt is no argument but its input (`super::alone::start`, 477 T586).
 #[must_use]
-pub fn command(program: &str, prompt: &str) -> Vec<String> {
+pub fn command(program: &str) -> Vec<String> {
     [
         program,
         "-p",
-        prompt,
         "--agent",
         l7r_shared::builder_brief::AGENT,
         "--permission-mode",
@@ -98,12 +97,38 @@ pub fn command(program: &str, prompt: &str) -> Vec<String> {
 #[must_use]
 pub fn prompt(block: &str, (batch, repair): (&str, &str), mend: &[String]) -> String {
     let items = mend.iter().fold(String::new(), |mut acc, m| {
-        let _ = writeln!(acc, "- {m}");
+        let _ = writeln!(acc, "- {}", carried(m));
         acc
     });
     format!(
         "{}\nTHE TASK: batch {batch}'s one fix-up, repair {repair}, started headless by the lane's runner (468 T87): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n{items}",
         block.trim_end()
+    )
+}
+
+// The bytes of a lane line a builder's prompt carries before it is cut ([`carried`]), a GUESS knob: a hand brief of r554, the
+// repair whose 876,457-byte line no builder could start on, ran to 3.5 KB whole.
+// PROCESS: GUESS
+pub const CARRIED: usize = 3_000;
+
+// Line `line` as a builder's prompt carries it (477 T586): whole up to [`CARRIED`] bytes, else cut at a character's edge there,
+// with how many bytes more were cut and where the whole line stands - its `owed` line of the lane's log, which the lane's own
+// writer keeps whole.
+#[must_use]
+pub fn carried(line: &str) -> String {
+    if line.len() <= CARRIED {
+        return line.to_owned();
+    }
+    let at = (0..=CARRIED)
+        .rev()
+        .find(|i| line.is_char_boundary(*i))
+        .unwrap_or(0);
+    format!(
+        "{} ... ({} bytes more cut; the whole line is the `owed` line of the lane's log, `{}/{}`)",
+        &line[..at],
+        line.len() - at,
+        log::DIR,
+        log::FILE
     )
 }
 
@@ -256,10 +281,10 @@ pub fn send_as(
     }
     let program = super::program(env, cfg!(test)).ok_or(None)?;
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
-    let mut cmd = command(&program, &prompt(&block));
+    let mut cmd = command(&program);
     cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree, false));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
-    match super::alone::start(common, &tree, marker, &cmd) {
+    match super::alone::start(common, &tree, marker, &cmd, &prompt(&block)) {
         Ok(sent) => Ok(Built { sent, tree }),
         Err(u) => Err(Some((tree, u))),
     }

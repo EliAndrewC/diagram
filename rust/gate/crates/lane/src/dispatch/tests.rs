@@ -327,3 +327,39 @@ fn a_failed_start_says_why() {
         "no program to start"
     );
 }
+
+// 477 T586: a builder's prompt past one argument's 128 KiB limit still starts it and reaches it whole - r554's brief carried an
+// 857 KB refusal and its `claude -p` failed `Argument list too long (os error 7)`, holding b2 with no builder.
+#[test]
+fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
+    let (t, common) = clone("lane-dispatch-long-prompt");
+    let got = t.path().join("got");
+    let stand_in = t.path().join("claude");
+    std::fs::write(&stand_in, format!("#!/bin/sh\nwc -c > {}\n", got.display())).unwrap();
+    std::fs::set_permissions(
+        &stand_in,
+        std::os::unix::fs::PermissionsExt::from_mode(0o755),
+    )
+    .unwrap();
+    let prompt = "x".repeat(300_000);
+    let cmd = super::builder::command(&stand_in.to_string_lossy());
+    assert!(cmd.iter().all(|a| a.len() < 1_000), "{cmd:?}");
+    let s = super::alone::start(&common, t.path(), "run-477-T586", &cmd, &prompt).unwrap();
+    assert!(within(FIVE_S, || std::fs::read_to_string(&got)
+        .is_ok_and(|n| n.trim() == "300000")));
+    assert_eq!(
+        std::fs::read_to_string(super::prompt_of(&s.log)).unwrap(),
+        prompt
+    );
+}
+
+// 477 T586: a prompt file that cannot be written starts nothing and says why - here its name past the file system's 255 bytes
+// where the output's and the stderr's fit (`<batch>-<stamp>.log`, its stamp 18 bytes: 227 + 23 = 250, `.err` 254, `.prompt` 257).
+#[test]
+fn a_prompt_file_that_cannot_be_written_says_why() {
+    let (t, common) = clone("lane-dispatch-prompt-unwritten");
+    let batch = "x".repeat(227);
+    let said = super::start_fed(&common, t.path(), &batch, &["true".to_owned()], "P").unwrap_err();
+    assert!(said.starts_with("its prompt file "), "{said}");
+    assert!(said.contains("could not be written: "), "{said}");
+}

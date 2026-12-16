@@ -36,7 +36,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::{short, STAGING};
-use l7r_gate_land::land::eject_revert::{eject, of_record, Back, Ejected, Ejection};
+use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Back, Ejected, Ejection};
 use l7r_shared::builder_pool;
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use l7r_shared::lane_log::OPEN_FIELD;
@@ -268,8 +268,10 @@ fn eject_twice(
         // A REVERT THAT CANNOT BE MADE HOLDS ITS CHANGE OUT (468 T175, `out::hold_out`): the change and those built on it leave the
         // candidate, nothing reverted there, and the rest runs again in this batch
         Ejected::Cannot { repair, stops } => {
+            // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
+            let stops = stop_list(l.common, &ejection, &stops)?;
             return held_out(l, s, vec![h.commit.clone()], spent, |named| {
-                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d), stops.join("; "))
+                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, whose revert on staging cannot be made ({stops}) - filed as integrate repair {repair}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
             });
         }
     };

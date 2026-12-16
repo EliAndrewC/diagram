@@ -65,11 +65,10 @@ fn block_of(tree: &Path) -> String {
 fn the_command_is_a_headless_builder_agent_and_the_prompt_the_block_then_the_task() {
     // 470 T103: on the builder's defined agent, which omits the root CLAUDE.md
     assert_eq!(
-        command("claude", "P"),
+        command("claude"),
         [
             "claude",
             "-p",
-            "P",
             "--agent",
             "builder",
             "--permission-mode",
@@ -127,7 +126,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     let stub = t.path().join("stub");
     l7r_gate_core::write_executable(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
@@ -551,7 +550,7 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2\"\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\nexec sleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
@@ -665,4 +664,19 @@ fn a_stop_never_targets_init_every_process_or_its_own_group() {
     assert_eq!(sent(&[u32::MAX, 4242]), [4242]);
     assert_eq!(sent(&[4242, 1]), [-4242, 4242]);
     assert!(sent(&[]).is_empty());
+}
+
+// 477 T586: a fix-up's prompt carries a bounded part of each long item, as the tier's repair carries its line.
+#[test]
+fn a_long_mend_item_is_carried_cut() {
+    let long = "lane: batch lane-9 red ".repeat(20_000);
+    let p = prompt(
+        "BUILDER-BRIEF x\nSTOP\n\n",
+        ("lane-9", "r7"),
+        &[long, "a minor finding".to_owned()],
+    );
+    assert!(p.len() < 8_000, "{}", p.len());
+    let cut = "bytes more cut; the whole line is the `owed` line of the lane's log";
+    assert!(p.contains(cut), "{p}");
+    assert!(p.ends_with("- a minor finding\n"), "{p}");
 }

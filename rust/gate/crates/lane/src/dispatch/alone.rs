@@ -38,19 +38,25 @@ pub enum Unstarted {
     Failed(String),
 }
 
-// THE LAUNCH (the module's doc): `cmd` started in the pool tree `tree` with marker `marker` under the pool's turn, unless a builder
-// the runner launched there still lives.
+// THE LAUNCH (the module's doc): `cmd` started in the pool tree `tree` with marker `marker` under the pool's turn, its prompt
+// `prompt` its input (`super::start_fed`, 477 T586), unless a builder the runner launched there still lives.
 //
 // # Errors
 //
 // [`Unstarted::Worked`] where one does; [`Unstarted::Failed`] where the start failed.
-pub fn start(common: &Path, tree: &Path, marker: &str, cmd: &[String]) -> Result<Sent, Unstarted> {
+pub fn start(
+    common: &Path,
+    tree: &Path,
+    marker: &str,
+    cmd: &[String],
+    prompt: &str,
+) -> Result<Sent, Unstarted> {
     let _turn = l7r_gate_task::builder_tree::lock(common, TRIES);
     let file = common.join(log::DIR).join(super::DIR).join(FILE);
     if let Some(w) = working(&file, Path::new("/proc"), tree) {
         return Err(Unstarted::Worked(w));
     }
-    let sent = super::start_said(common, tree, marker, cmd).map_err(Unstarted::Failed)?;
+    let sent = super::start_fed(common, tree, marker, cmd, prompt).map_err(Unstarted::Failed)?;
     let now = l7r_gate_core::record::repo::utc_now();
     let line = json!({"utc": now, "tree": tree.to_string_lossy(), "pid": sent.pid, "marker": marker, "agent_log": sent.log.to_string_lossy()});
     // the start made the agents' directory; a record that cannot be written leaves this launch unguarded, never unstarted

@@ -63,7 +63,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_land::land::branches::{self, short, DEVELOP, STAGING};
-use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+use l7r_gate_land::land::eject_revert::{eject, stop_list, Ejected, Ejection};
 use l7r_shared::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
@@ -794,7 +794,8 @@ pub(super) fn one(
                 snap.id,
                 short(snap.s),
                 units.join(", "),
-                stops.join("; "),
+                // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
+                stop_list(t.common, &e, &stops)?,
                 short(d),
                 snap.attempt.display()
             ),

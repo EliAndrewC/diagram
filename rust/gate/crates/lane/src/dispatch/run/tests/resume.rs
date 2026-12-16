@@ -76,7 +76,7 @@ fn dispatch(h: &Held, out: &str, at: &str) {
 // The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`.
 fn swept(h: &Held) -> Vec<Value> {
     let stub = h.t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nprintf '%s\\n' \"$2\"\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     sweep(
