@@ -99,3 +99,21 @@ fn procedure_take_says_a_refused_take_and_moves_nothing() {
     );
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
 }
+
+// A feature no spec directory names is read as its own number, and a tree whose git cannot be read is a failed read, exit 2.
+#[test]
+fn procedure_take_says_a_tree_it_cannot_read() {
+    let root = repo();
+    std::fs::remove_dir_all(root.join(".git")).unwrap();
+    // a gitfile to nowhere: git refuses here rather than finding an enclosing repository
+    std::fs::write(root.join(".git"), "gitdir: /nonexistent-485-r557\n").unwrap();
+    let said = run(&root, &["procedure-take", "999", "T01"]);
+    assert!(
+        said.code == 2
+            && said
+                .stdout
+                .contains("procedure-take: the task's diff could not be read"),
+        "{}",
+        said.stdout
+    );
+}

@@ -63,3 +63,6 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 too_many_lines = "deny"
 allow_attributes_without_reason = "deny"
+# The doc-header lints off, as the workspace's (`rust/Cargo.toml`, 485 r557): clippy cannot read a `//` doc's `# Errors`
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

@@ -90,6 +90,10 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 too_many_lines = "deny"
 allow_attributes_without_reason = "deny"
+# THE DOC-HEADER LINTS OFF (485 r557): since 477 T580 every doc is a plain `//` run, which clippy cannot read, so a function's
+# `# Errors` or `# Panics` section written there reads to it as missing (34 of 35 crates red on `lint --own`, lane-529)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
 
 # THE TESTS AND THE COVERAGE RUN BUILT OPTIMIZED (the GM 2026-11-07: "There's no way anything should be running for that
 # long"): unoptimized, the crate's own tests took about 17.6 minutes (measured 2026-11-07, `make rust-test`), most of it the
