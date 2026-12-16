@@ -197,3 +197,4 @@
 {"id": "RN-197", "source": "docs/process/reviewer-notes.md", "anchor": "The builder count, raised by measurement (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-198", "source": "docs/process/reviewer-notes.md", "anchor": "Should each hook still exist? (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-199", "source": "docs/process/reviewer-notes.md", "anchor": "How large a feature may grow (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-200", "source": "docs/process/reviewer-notes.md", "anchor": "Rules that deadlock together (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}

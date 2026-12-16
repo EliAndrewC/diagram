@@ -149,3 +149,9 @@ On the pool-idle Stop guard's demand that the session brief the policy's pick or
 > Yeah, that sounds good. I like that. And yeah, like you say, uh, if you can just make sure that the task numbers are themselves unique because there's some locking around picking them, then we get the best of both worlds. Sounds good to me. Thanks.
 
 (the GM, 2026-12-16 ~16:4xZ, accepting T589's shape: each task's plan section, review record and queue entry its own file; T<n> drawn from one locked counter in the shared git directory, unique at filing, never renumbered)
+
+## 2026-12-16: why the session intervenes so much
+
+> I see that you keep having to resume things by hand. And it looks like you are filing a task to fix whatever is wrong that caused that. But why are you having to, like, free trees manually, and, like, why did task 625 get stuck, and why are you having to intervene so much? I mean, I guess maybe the answer is just generally that our tooling is still kind of brittle and buggy, and we are in the process of fixing it, but it's slow going, and it's slow going in part because we're continuing to make adjustments and figure out how this should all even work. And that necessarily means that at any given time, we're just finding new stuff that's broken. Is that right? But, like, nothing is fundamentally wrong, and it looks to us right now like it's just a lot of little bugs that you're noticing as the orchestrator and then stepping in to handle while you file tasks to fix them for the future. Is that what's happening? I just want to make sure.
+
+(the GM, 2026-12-16 ~17:2xZ)

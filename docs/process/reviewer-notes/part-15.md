@@ -123,3 +123,10 @@ How large a feature may grow (the GM, 2026-12-16):
 The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks", from "hand this general question off to the process reviewer".
 
 Context: 477 reached 600+ tasks (99 open) and 485 179; measured 2026-12-16, what agents are handed stayed flat (plan-review bundles 24-37 KB, builder first turns 2-4 KB) except request.md, copied whole into every plan-review and arbiter bundle (9 KB to 39 KB, about 4K tokens a review); the megabyte files (477 plan-review.json 1.6 MB, archive/ 2.6 MB) were read once a dispatch or less, by no per-turn hook. The GM closed both as a precaution - history that sits in a feature's directory is a rake an agent can step on however the tools avoid it - and set a 100-task cap until the reviewer looks. The reviewer rules on the number, on whether anything an agent reads still grows with a feature's age, and on whether a closed feature's directory is ever read by live work.
+
+Rules that deadlock together (the GM, 2026-12-16):
+
+<!-- item: RN-200 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: why the session intervenes so much", from "why are you having to intervene so much?".
+
+Context: on 2026-12-16 promotion froze over an hour on a chain of rules each sound alone: feature 477's hand-ins held until its open arbiter tooling fix was built (feature 379); that fix's task (477 T625) refused a tree by the builder count, stepped down to 2 by instant memory readings; the trees held by 477 builders whose hand-ins the same rule refused; repairs ranked first and unheld by make pool-hold, so repair r576 was re-briefed three times, each refused for the same open fix. The session broke it by hand. The reviewer looks for combinations of rules (holds, ranks, counts, gates) that can wait on each other in a cycle, by reading each rule's preconditions against the others' effects, and by the session's hand interventions (tree releases, hand briefs past a policy) as the symptom to trace; 477 T643 fixes this one.
