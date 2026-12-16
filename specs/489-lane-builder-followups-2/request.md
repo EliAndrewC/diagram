@@ -33,3 +33,9 @@ On 477's 600+ tasks (99 open) and 485's 179 (87 open), and files of megabytes so
 > So unlike our other kind of changes, this isn't the kind of thing I would want the process reviewer to consider, because in the long run, it would be completely silly for the process reviewer to be thinking about whether or not our mapping code is important in a mapping project, ha ha. But I think we should do this now in order to get to the point where we even have a process reviewer to be able to turn on, you know?
 
 (the GM, 2026-12-16 ~18:0xZ - no process reviewer note: a short-run switch, his to turn back on)
+
+## 2026-12-16: map code kept apart from the process tooling; the extraction later
+
+> For what it's worth also, um, I would like to keep map code completely separate from tooling code, or I guess completely separate from tooling code where the tooling is about process tooling rather than like map tooling, you know? Because remember that one of the things that we have as a goal for this is that we want to eventually pull the process stuff and like our build pipeline and everything about the software factory that we are building out into its own project. I mean, honestly, if we're disabling map code, then I suppose a question we might need to ask ourselves is whether it makes sense to do that now instead of waiting. But my inclination is to just turn off the map code, get things working now, and then pull it out into its own repo once things are in a better state, because that just seems much better to me.
+
+(the GM, 2026-12-16 ~18:2xZ, on 477 T651's map-work switch)
