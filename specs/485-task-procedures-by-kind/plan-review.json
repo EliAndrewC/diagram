@@ -1455,6 +1455,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T145 Approach (checklist part A)": {
+   "sha256": "66e39e763e1595c496c5d26959b31f13613b9ce8fdf06bb134a1d85482da40fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6696,6 +6702,58 @@
      "summary": "the refusal is answered by the rename, not by registering an audit entry for the constant nor by passing it with AUDIT_ENTRY_OK",
      "class": "within",
      "why": "A choice of how to satisfy a gate check on a display width, not a change to what is delivered; it follows the detector's own stated rule that display sizes (SHOWN) are left out, and it skips no check - the check runs and passes (exit 0 recorded 2026-12-16, method stated). No request clause is touched."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T145 (the coordinating session started 2026-12-15, dispatching verdict-apply, got \"Agent type verdict-apply not found\" at 2026-12-16 ~07:0xZ: an agent file written after a session started is no type of that session, so the saved close-out (485 T133) would fail T136-T140 at their first new-type stage)",
+    "### T145 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T145-fallback-arg",
+     "summary": "close-out.js takes `fallback`: true (NEW_TYPES = close-out-runner, verdict-apply) or a list; a typed call that throws 'not found' marks its type lacking for the rest of the run (the probe).",
+     "class": "within",
+     "why": "The task line's own mechanism ('an arg (fallback: true, or set when a probe of the type fails)'); serves the GM's 2026-12-16 'do 5 more process conversions with the new system' and his ask to script the close-out - the scripted close-out must run in the session that will run T136-T140."
+    },
+    {
+     "id": "T145-stand-in-shape",
+     "summary": "A lacking type's stage runs as general-purpose, prompt opening 'Read .claude/agents/<type>.md and act as that agent.', the CLOSE-OUT line after it; the runner keeps its file's tier (sonnet/medium), a judgment carries SESSION_MODEL on its own line and runs on the session's model.",
+     "class": "within",
+     "why": "The task line names the general-purpose type, the Read opening and the SESSION_MODEL line kept; keeping each type's own tier is how the stand-in acts as that agent, not a change to what was asked."
+    },
+    {
+     "id": "T145-builder-refused",
+     "summary": "`builder` in the fallback list is refused (the session's own type).",
+     "class": "within",
+     "why": "An input-validation guard on the new arg; it removes nothing the task line asks for (the fallback is for the close-out's new types, which builder is not) and narrows no request clause."
+    },
+    {
+     "id": "T145-line-and-figures",
+     "summary": "The returned line ends '; fallback <types> (general-purpose)' or '; fallback none'; the figures step sums a stand-in's tokens under the type it stood in for, marked as the fallback.",
+     "class": "within",
+     "why": "The task line's 'its figures noting the fallback'; keeps the GM's requested token-spend measurement of the five conversions attributable by type."
+    },
+    {
+     "id": "T145-guard-regex",
+     "summary": "workflow_hooks.rs admits both stand-in calls with no change to its type lists; its SESSION_MODEL regex now reads the marker after an escaped \\n and ends a reason at the next backslash, fixing a refusal of a correct call as MODEL.",
+     "class": "within",
+     "why": "The task line's 'the workflow guard admits the saved close-out workflow with it'; the regex change fixes a check refusing correct work (a defect), which is exactly what admitting the call requires. T133's rule (a literal type per call) is kept."
+    },
+    {
+     "id": "T145-tests",
+     "summary": "Red-first: reviews::wait_reply::close_out_dry (node runs the script against a stubbed agent()) covering no fallback, true, a list, the not-found probe and builder refused; the guard's escaped-marker fixture case.",
+     "class": "within",
+     "why": "The task line's 'tested on a dry run' and enforcement of the guard clause; fails only when the requested behavior is absent."
+    },
+    {
+     "id": "T145-ledger-left",
+     "summary": "Found and left: a stand-in's prompt opens with the Read line, so make ledger-owed (a prompt's first non-empty line) takes none of its passes; not fixed here, filed as T147, landing before T136.",
+     "class": "within",
+     "why": "The ledger is no clause of the task line or the request; the Read opening that causes it is the task line's own mandated shape. The defect is not carried into the next step: T147 is sequenced before T136, the first close-out to use the fallback, so no conversion runs with it unfixed."
     }
    ]
   }

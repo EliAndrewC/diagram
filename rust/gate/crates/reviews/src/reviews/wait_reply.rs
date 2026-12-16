@@ -322,3 +322,6 @@ pub fn cli(args: &[String]) -> Reply {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod close_out_dry;

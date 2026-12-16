@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -17,7 +17,7 @@ export const meta = {
 // it, and the figures find the run's transcripts by it.
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
-  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?}: ${k} missing`)
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
 const HELD = !!A.held
@@ -45,17 +45,59 @@ const RUN = {
   },
   required: ['label', 'ok', 'line', 'prompt', 'path', 'text', 'count'],
 }
+// THE FALLBACK (485 T145): a session started before an agent type's file existed has no such type - the coordinating session of
+// 2026-12-15 dispatching verdict-apply got "Agent type verdict-apply not found" (2026-12-16 ~07:0xZ). Under `fallback: true` (the
+// types 485 T132 and T133 added, NEW_TYPES) or `fallback: [<types>]`, and for the rest of the run once a typed call is refused
+// as not found (the probe), each stage of such a type runs as general-purpose, its prompt opening `Read .claude/agents/<type>.md
+// and act as that agent.` and the close-out's own line following it; the runner keeps its file's tier (sonnet, medium), a judgment
+// runs on the session's model, and the returned line names the fallback. A null reply is no probe: it is an agent that died.
+// The builder is the session's own type, never stood in for.
+const NEW_TYPES = ['close-out-runner', 'verdict-apply']
+const lacks = new Set(A.fallback === true ? NEW_TYPES : Array.isArray(A.fallback) ? A.fallback : [])
+if (lacks.has('builder')) throw new Error('close-out: fallback names builder, the session\'s own type: the builder is never stood in for')
+const fellBack = new Set()
+const standIn = (type, prompt, opts) => {
+  fellBack.add(type)
+  const as = `Read .claude/agents/${type}.md and act as that agent.\n${prompt}`
+  const label = `${opts.label} (general-purpose)`
+  if (type === 'close-out-runner') {
+    return agent(as, { agentType: 'general-purpose', model: 'sonnet', effort: 'medium', label, phase: opts.phase, schema: opts.schema })
+  }
+  // the marker after a real line break: the Workflow guard reads it at a word boundary, which an escaped one (`\nSESSION`) hides
+  return agent(`${as}
+SESSION_MODEL: judges the close-out step as its defined agent`, { agentType: 'general-purpose', label, phase: opts.phase, schema: opts.schema })
+}
+const typed = async (type, prompt, opts, call) => {
+  if (lacks.has(type)) return standIn(type, prompt, opts)
+  try {
+    return await call()
+  } catch (e) {
+    if (!/not found/i.test(String((e && e.message) || e))) throw e
+    lacks.add(type)
+    log(`close-out: agent type ${type} not found in this session - its stages run as general-purpose (485 T145)`)
+    return standIn(type, prompt, opts)
+  }
+}
 // each judgment's call names its type literally: the Workflow guard reads it from the call (a computed type is refused)
 const ask = (step, body) => `${HEAD} ${step}\n${body}`
-const judge = {
-  'process-format': (step, body, phase) => agent(ask(step, body), { agentType: 'process-format', label: `process-format ${step}`, phase, schema: REPLY }),
-  'verdict-apply': (step, body, phase) => agent(ask(step, body), { agentType: 'verdict-apply', label: `verdict-apply ${step}`, phase, schema: REPLY }),
-  'claims-triage': (step, body, phase) => agent(ask(step, body), { agentType: 'claims-triage', label: `claims-triage ${step}`, phase, schema: REPLY }),
-  'process-drift': (step, body, phase) => agent(ask(step, body), { agentType: 'process-drift', label: `process-drift ${step}`, phase, schema: REPLY }),
-  'round-arbiter': (step, body, phase) => agent(ask(step, body), { agentType: 'round-arbiter', label: `round-arbiter ${step}`, phase, schema: REPLY }),
+const judgeOf = (type, call) => (step, body, phase) => {
+  const prompt = ask(step, body)
+  const opts = { label: `${type} ${step}`, phase, schema: REPLY }
+  return typed(type, prompt, opts, () => call(prompt, opts))
 }
-const run = (step, body, phase) =>
-  agent(`${HEAD} ${step}\nTREE=${TREE}\n${body}`, { agentType: 'close-out-runner', label: `runner ${step}`, phase, schema: RUN })
+const judge = {
+  'process-format': judgeOf('process-format', (p, o) => agent(p, { agentType: 'process-format', ...o })),
+  'verdict-apply': judgeOf('verdict-apply', (p, o) => agent(p, { agentType: 'verdict-apply', ...o })),
+  'claims-triage': judgeOf('claims-triage', (p, o) => agent(p, { agentType: 'claims-triage', ...o })),
+  'process-drift': judgeOf('process-drift', (p, o) => agent(p, { agentType: 'process-drift', ...o })),
+  'round-arbiter': judgeOf('round-arbiter', (p, o) => agent(p, { agentType: 'round-arbiter', ...o })),
+}
+const run = (step, body, phase) => {
+  const prompt = `${HEAD} ${step}\nTREE=${TREE}\n${body}`
+  const opts = { label: `runner ${step}`, phase, schema: RUN }
+  return typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
+}
+const fallbackLine = () => (fellBack.size ? `${[...fellBack].sort().join(' ')} (general-purpose)` : 'none')
 const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}`
 const failed = r => !r || !r.ok
 const said = r => (r ? r.line : 'no reply (the agent died or was skipped)')
@@ -205,10 +247,10 @@ const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="t
 if (failed(ledger)) return stopped(6, said(ledger))
 let figures = 'none (not a conversion)'
 if (A.procedure === 'process-decision-conversion') {
-  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose first prompt opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose first prompt line opens "${HEAD}", summed by agent type); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). Then: git -C ${TREE} add -- <the file> && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the file>. Return the file's path in path.`, 'Record')
+  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose first prompt opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose first prompt line opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). Then: git -C ${TREE} add -- <the file> && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the file>. Return the file's path in path.`, 'Record')
   if (failed(fig)) return stopped(7, said(fig))
   figures = fig.path
 }
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
 const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`

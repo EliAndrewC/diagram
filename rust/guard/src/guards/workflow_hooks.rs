@@ -82,9 +82,10 @@ static AGENT_TYPE: LazyLock<Regex> =
 static NAMES_WAVE: LazyLock<Regex> = LazyLock::new(|| re(r#"['"`]check-wave['"`]"#));
 static MODEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bmodel\s*:\s*"));
 static MODEL_VALUE: LazyLock<Regex> = LazyLock::new(|| re(r#"^(?:(['"`])([\w.-]*)\1|(\S))"#));
-// `SESSION_MODEL: <reason>` in a call's text - its prompt or a comment (451 T216, `agent_model_hooks`' marker).
+// `SESSION_MODEL: <reason>` in a call's text - its prompt or a comment (451 T216, `agent_model_hooks`' marker), also behind a
+// prompt's escaped line break (`\nSESSION_MODEL:`, where no word boundary stands; 485 T145).
 static SESSION_MODEL: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"\bSESSION_MODEL:[ \t]*([^\n'"`*]*)"#));
+    LazyLock::new(|| re(r#"(?:\b|(?<=\\n))SESSION_MODEL:[ \t]*([^\n'"`*\\]*)"#));
 
 fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)

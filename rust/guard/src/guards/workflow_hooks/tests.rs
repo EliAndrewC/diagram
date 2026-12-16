@@ -217,6 +217,35 @@ fn the_saved_close_out_runs_its_own_defined_types_alone() {
     )
     .unwrap();
     assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "GUARDED ?");
+    // 485 T145: its fallback for a type the session lacks - general-purpose, the runner on its reading tier, a judgment on the
+    // session's model by its SESSION_MODEL reason on a line of its own - is admitted; the judgment's stand-in without that reason
+    // is not; the reason is read behind an escaped line break too, where no word boundary stands, and ends at the next escape
+    let fallback = "agent(as, { agentType: 'general-purpose', model: 'sonnet', effort: 'medium', label })\n\
+                    agent(`${as}\nSESSION_MODEL: judges the close-out step as its defined agent`, { agentType: 'general-purpose', label })";
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        "agent(`${as}\\nSESSION_MODEL: judges the step as its agent`, { agentType: 'general-purpose' })",
+    )
+    .unwrap();
+    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "MARKED");
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        "agent(`${as}\\nSESSION_MODEL: x\\nmore words`, { agentType: 'general-purpose' })",
+    )
+    .unwrap();
+    assert!(say(&json!({"name": "close-out"}), &d, &ctx).starts_with("MODEL "));
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        format!("{calls}\n{fallback}"),
+    )
+    .unwrap();
+    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "MARKED");
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        "agent(as, { agentType: 'general-purpose', label })",
+    )
+    .unwrap();
+    assert!(say(&json!({"name": "close-out"}), &d, &ctx).starts_with("MODEL "));
 }
 
 fn wave(units: &Value) -> Value {
