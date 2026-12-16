@@ -1,0 +1,5 @@
+# 491-fast-tests - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [perf] [effort: 4 builder-hours, GUESS] [kind: mechanism/tooling] [benefit: unknown, GUESS] the scheduling policy's feature form '<key> first' (plan D12): a feature with 'first' ranks every one of its tasks after the showstoppers (owed lane repairs, [detection], [blocking]) and class measurement and ahead of class perf, class bugfix and every other feature's form, its own tasks in class perf's order - rust/guard/shared/src/builder_queue/policy.rs (HELD); tested on a task of this feature whose benefit is under PERF_OVER_BUGFIX_MIN ranking above another feature's larger-benefit [perf] task and its [bugfix] task, and below a [blocking] task and a measurement task; docs/settings/builder-policy.txt gains the line D12 gives verbatim (491 first note=the GM 2026-12-16: ...); BUILDER_SCHEDULING_POLICY's card, why and history updated in the same change (RN-204); red-first
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

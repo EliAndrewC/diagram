@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T01 (plan D12: no record line could rank this feature ahead of other features' [perf] and [bugfix] work)": {
+   "sha256": "3015bad8ee0f5eca1f77212c1cfcd3e76039be21578df9846426aa9569cbb614",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "c3a2e522c0ac8c4e77125ca66363f6dca46c8ed4b6927d9d720dbcf0183c12eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -281,6 +293,70 @@
      "summary": "Constitution check: suite cases removed only where the unit test now checking the decision runs in the same tier, mapped; behavior unchanged; knobs are GUESSes",
      "class": "within",
      "why": "Restates FR-003, FR-004 and D4/D10; narrows nothing asked"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T01 (plan D12: no record line could rank this feature ahead of other features' [perf] and [bugfix] work)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-form",
+     "summary": "A feature form '<key> first' (Form::First, Class::First) in policy.rs ranks every task of such a feature after an owed repair, [detection] and [blocking], ahead of every record class (perf, bugfix) and every other feature's form.",
+     "class": "within",
+     "why": "Exactly the mechanism plan D12 chose and FR-008/SC-006 require: this feature's tasks ahead of other features' [perf], [bugfix] and plain work, the showstoppers ahead of it on the GM's 'showstopper bug fixes ... always be in the front of the queue'."
+    },
+    {
+     "id": "T01-renumber",
+     "summary": "The record's class slots move down one (2,4.. to 3,5..; bugfix's following perf slot 2b+3 to 2b+4) with their relative order kept, so no other order moves.",
+     "class": "within",
+     "why": "Implementation of the slot D12 asks for; leaves every other ranking as it was, adding nothing the GM did not ask for."
+    },
+    {
+     "id": "T01-own-order",
+     "summary": "The feature's own tasks rank among themselves by benefit as class perf's (larger first, unestimated last); PERF_OVER_BUGFIX_MIN not read for them.",
+     "class": "within",
+     "why": "D12 settles both: 'its own tasks in class perf's order', 'by benefit alone until T659 lands', and PERF_OVER_BUGFIX_MIN 'does not apply to this feature's tasks'."
+    },
+    {
+     "id": "T01-unlisted",
+     "summary": "unlisted_of puts a 'first' feature forward as 'all' does, so its unlisted tasks are offered.",
+     "class": "within",
+     "why": "FR-008/D12 say every task of the feature ranks ahead; a form that left some of its tasks unoffered would fall short of that."
+    },
+    {
+     "id": "T01-class-readers",
+     "summary": "The task's class is Some(Class::First) so the Stop hook's start-the-next and the departure test (departs_from) read it as class work.",
+     "class": "within",
+     "why": "Makes the rank hold in the policy's other readers rather than only in rank_of; serves FR-008's order, adds no behavior beyond it."
+    },
+    {
+     "id": "T01-record-line",
+     "summary": "docs/settings/builder-policy.txt gains the form in its header and the line D12 gives verbatim (491 first, the GM's 2026-12-16 words); the policy card, why.md and history.md updated.",
+     "class": "within",
+     "why": "D12 names the line and its quotation of the GM; the documentation update is RN-204, the GM's own 'the relevant process decision would need to be updated'."
+    },
+    {
+     "id": "T01-measurement-slot",
+     "summary": "No measurement class exists yet (477 T649 open), so the form ranks right after [blocking]; the test pins it below repair, [detection] and [blocking] rather than below a measurement task; T649 places its class ahead of the form when it lands (code step 1d, history.md Reopens).",
+     "class": "within",
+     "why": "The accepted spec already settles this: SC-006 'until then, ahead of other features'' and D12 'Until T649 lands the class does not stand, and the form below ranks this feature's tasks right after [blocking]'. The test cannot place a task in a class that does not exist; the GM's measurement-first ordering is carried by T649, filed and open, not dropped."
+    },
+    {
+     "id": "T01-tests",
+     "summary": "Red-first tests in policy/tests/first.rs: a 491 task under PERF_OVER_BUGFIX_MIN above another feature's larger-benefit [perf] task, its [bugfix] task and an 'all' feature's task, below repair/[detection]/[blocking]; every other policy test unchanged.",
+     "class": "within",
+     "why": "Enforcement of the requested rank (the GM's 2026-09-20 rule: a test whose only effect is that the asked thing happens serves the request)."
+    },
+    {
+     "id": "T01-perf-tag",
+     "summary": "T01 is filed [perf] (451 FR-013), as ordering the builders' loop toward the test-speed work.",
+     "class": "within",
+     "why": "D12 files every task of this feature [perf]; the classification only governs its scheduling, which the GM asked be first."
     }
    ]
   }

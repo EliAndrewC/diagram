@@ -157,3 +157,16 @@
 - **Measurements**:
   - `measurements/results/2026-12-16T11-51-37Z/` - since 2026-11-27, 439 of 2,920 briefs taken on `SCHED_OK` (15%); in the
     span of the last 50 landed tasks (from 2026-12-13T08:33:14Z), 2 of 357 briefs and 24 Stop `SCHED_OK` lines.
+
+## One feature ahead of the classes: a form, a class line or a priority (2026-12-16, 491 T01)
+
+- **Weighed**: the GM's words of 2026-12-16 in 491's request ("that should be our primary focus at the moment", "even at the
+  expense of other priorities") read by `491 all`, which ranks below every class, by `[perf]` filings alone, which rank by
+  benefit among other features' estimates and under `PERF_OVER_BUGFIX_MIN` after class bugfix, or by `make prioritize`, which
+  puts one task first, ahead of `[detection]` and `[blocking]` too.
+- **Taken**: a feature form, `<key> first`, keyed by the feature's number as `all`, `floor` and `share` are (491 plan D12):
+  every task of the feature ranks after an owed repair, `[detection]` and `[blocking]`, ahead of every class line and every
+  other form, its own tasks by benefit as class perf's (`rank_order`); the record gains `491 first` with his words.
+- **Rejected**: a class line: a class is membership by a task's tag, and the rank is the feature's whatever its tasks' tags.
+- **Reopens**: the measurement class (477 T649), which ranks ahead of the form when it lands; the GM's word that test speed is
+  no longer the primary focus, which removes the line.

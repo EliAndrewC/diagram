@@ -4,11 +4,12 @@
 #
 #   class perf note=<his words>         performance work first, of any feature (451 FR-013's membership)
 #   class bugfix note=<his words>       a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1) - next
+#   <key> first note=<his words>        every task of the feature after the showstoppers, ahead of every class and form (491 T01)
 #   <key> all note=<his words>          the feature gets every builder it can use; the others get what is left
 #   <key> floor <n> note=<his words>    the feature always holds <n> builders; past them it fills only uncontended trees
 #   <key> share note=<his words>        the default form of every feature this file does not name
 #
-# The rank: a class first, then the feature's form (a floor not yet met, all, share, a floor met), then the caller's own feature,
+# The rank: an owed repair, [detection], [blocking] and a `first` feature's every task (by benefit) first, then a class, then the feature's form (a floor not yet met, all, share, a floor met), then the caller's own feature,
 # then the features' name order, then within a feature its lane repair, its queue's lines in order, its unlisted tasks.
 # A file with no class line keeps perf then bugfix; `class none` ranks no class. A malformed file ranks as the default and says why.
 # Within class perf, a task's expected benefit ranks it (461 T220): its line's `[benefit: <n> min/day|turns/day, <source>]`, the
@@ -20,3 +21,4 @@
 # benefit perf note=the GM 2026-11-30: "Okay, and you are appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"
 class perf note=the GM 2026-11-20: "can we in general priotitize performance improvements going forward?"
 class bugfix note=the GM 2026-11-28: "performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to"
+491 first note=the GM 2026-12-16: "making our tests faster is going to yield such enormous speed up on all of our ability to iterate on everything, that that should be our primary focus at the moment"

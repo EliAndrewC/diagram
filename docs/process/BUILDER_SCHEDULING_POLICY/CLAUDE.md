@@ -4,8 +4,9 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   every feature `share`; malformed, read so and said.
 - `one_ranking`: `make builder-next`, `make builder-done`, `make builder-brief`, `make task-start` and the pool-idle Stop ask
   one ranking (`policy::ranked`).
-- `rank_order`: an owed repair or fix-up; `[blocking]`; the class lines; the feature's form (floor unmet, `all`, `share`, floor
-  met); the caller's feature; name order; queue lines, then unlisted tasks.
+- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature's every task, by benefit; the
+  class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue lines,
+  then unlisted tasks.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix.
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.

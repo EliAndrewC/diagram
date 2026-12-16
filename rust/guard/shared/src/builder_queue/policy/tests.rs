@@ -722,6 +722,8 @@ mod run;
 mod tick_only;
 // 477 T626: a [detection] task ranks first after an owed repair, above blocking
 mod detection;
+// 491 T01: a feature `first` ranks after the showstoppers, ahead of every class and form
+mod first;
 
 // 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 // record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,

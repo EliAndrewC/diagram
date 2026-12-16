@@ -20,7 +20,10 @@ remember them. So the order is one written record, every handout reads it, and a
   put his classes first whatever their feature. A floor not yet met ranks before `all`, since an `all` feature would otherwise
   starve it, which his floor of one builder rules out; the record is silent where both stand, and the guarantee is the
   stronger word. A queue's
-  own order never lifts an entry above a class.
+  own order never lifts an entry above a class. A feature `first` ranks its every task after the showstoppers and above the
+  classes, since the GM made faster tests "our primary focus at the moment" and no other line could: `all` ranks below every
+  class, and a `[perf]` filing ranks by benefit among other features' estimates, one under `PERF_OVER_BUGFIX_MIN` after class
+  bugfix. Its own tasks rank by benefit, as class perf's do.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
   slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing). Under `PERF_OVER_BUGFIX_MIN`, 5

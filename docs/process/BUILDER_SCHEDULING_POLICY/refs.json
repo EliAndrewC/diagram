@@ -143,6 +143,7 @@
     "rust/guard/shared/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/src/builder_queue/policy/stopped.rs",
     "rust/guard/shared/src/builder_queue/policy/tests/detection.rs",
+    "rust/guard/shared/src/builder_queue/policy/tests/first.rs",
     "rust/guard/shared/src/builder_queue/remember.rs",
     "rust/guard/shared/src/change_kind.rs",
     "rust/guard/shared/src/guards/set_down_hooks.rs",
@@ -168,6 +169,7 @@
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "specs/491-fast-tests/plan.md",
+    "specs/491-fast-tests/plan/01-t01-to-t02.md",
     "specs/491-fast-tests/tasks.md"
   ],
   "names": [
@@ -321,11 +323,19 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "477 T649"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "481 T09"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "485 T139"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "491 T01"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -643,6 +653,14 @@
     },
     {
       "file": "rust/guard/shared/src/builder_queue/policy/tests/detection.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/first.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {

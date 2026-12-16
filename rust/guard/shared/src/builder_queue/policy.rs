@@ -12,6 +12,7 @@
 // ```text
 // class perf note=<his words>        performance work first, of any feature (451 FR-013's membership)
 // class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1), a defect's fix
+// <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form (491 T01)
 // <key> all note=<his words>         the feature gets every builder it can use; others get what is left
 // <key> floor <n> note=<his words>   the feature always holds <n>; past them it fills only uncontended trees
 // <key> share note=<his words>       the default form of every feature the record does not name
@@ -40,6 +41,10 @@
 //    1c. A BUGFIX OVER SMALL PERFORMANCE WORK (461 T248): a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after
 //    the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
 //    landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
+//    1d. A FEATURE `first` (491 T01, plan D12; the GM 2026-12-16: "that should be our primary focus at the moment"): its every
+//        task ranks after the showstoppers (step 0, detection, blocking) and ahead of every class the record names and every other
+//        form, in [`Class::First`], its own tasks in class perf's order (benefit, the larger first; PERF_OVER_BUGFIX_MIN unread);
+//        the measurement class (477 T649) not yet ranked, the form stands right after blocking;
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
@@ -115,6 +120,8 @@ pub enum Class {
     Blocking,
     // A `[detection]` box (477 T626): above blocking, first after an owed repair, never a record line.
     Detection,
+    // A task of a feature whose form is `first` (491 T01): after blocking, above every class the record names; a form, no class line.
+    First,
 }
 
 impl Class {
@@ -124,6 +131,7 @@ impl Class {
             Self::Bugfix => "bugfix",
             Self::Blocking => "blocking",
             Self::Detection => "detection",
+            Self::First => "first",
         }
     }
 }
@@ -131,6 +139,8 @@ impl Class {
 // A feature's form.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Form {
+    // Every task after the showstoppers, ahead of every class and form (491 T01).
+    First,
     All,
     Floor(usize),
     Share,
@@ -194,13 +204,14 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
         [key, ref rest @ ..] if !key.is_empty() && key.chars().all(|c| c.is_ascii_digit()) => {
             let form = match rest {
                 ["all"] => Form::All,
+                ["first"] => Form::First,
                 ["share"] => Form::Share,
                 ["floor", n] => Form::Floor(n.parse().ok().filter(|n| *n > 0).ok_or(format!(
                     "`floor {n}`: a floor is a count of builders, 1 or more"
                 ))?),
                 _ => {
                     return Err(format!(
-                        "`{}` is no form (all, floor <n>, share)",
+                        "`{}` is no form (all, first, floor <n>, share)",
                         rest.join(" ")
                     ))
                 }
@@ -211,7 +222,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
         }
         _ => {
             return Err(
-                "no line of the policy (class <perf|bugfix>, or <feature key> all|floor <n>|share)"
+                "no line of the policy (class <perf|bugfix>, or <feature key> all|first|floor <n>|share)"
                     .to_owned(),
             )
         }
@@ -441,7 +452,11 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     // GUARD_EDIT_OK: feature 461 T228 - blocking work ranks 0, before the record's classes, which rank from 1
     // GUARD_EDIT_OK: feature 461 T248 - a perf estimate under the line ranks just after the bugfix class: class slots are doubled
     // (2(i+1) for the record's i-th class) so the odd slot after bugfix's holds it, every other order unmoved
+    // GUARD_EDIT_OK: feature 491 T01 - a feature `first` ranks 2, after blocking: the record's classes start at 3 (odd), the slot
+    // after bugfix's (even) a perf task under the line; its own perf tasks never under the line
+    let first = p.form(&w.key) == Form::First;
     let small = w.perf
+        && !first
         && w.benefit
             .as_ref()
             .is_some_and(|(m, _)| benefit::under_line(*m));
@@ -451,6 +466,8 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
+    } else if first {
+        Some((2, Class::First))
     } else {
         p.classes
             .iter()
@@ -458,12 +475,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .position(|c| {
                 (*c == Class::Perf && w.perf && !small) || (*c == Class::Bugfix && w.bugfix)
             })
-            .map(|i| (2 * (i + 1), p.classes[i]))
+            .map(|i| (2 * i + 3, p.classes[i]))
             .or_else(|| {
                 let perf = at(Class::Perf).filter(|_| small)?;
                 Some(match at(Class::Bugfix).filter(|b| *b > perf) {
-                    Some(b) => (2 * (b + 1) + 1, Class::Perf),
-                    None => (2 * (perf + 1), Class::Perf),
+                    Some(b) => (2 * b + 4, Class::Perf),
+                    None => (2 * perf + 3, Class::Perf),
                 })
             })
     };
@@ -476,6 +493,10 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     let holds = held.get(&w.key).copied().unwrap_or(0);
     let (tier, said) = match form {
         Form::Floor(n) if holds < n => (0, format!("floor {n}, {holds} held: its guarantee")),
+        Form::First => (
+            1,
+            "first: after the showstoppers, ahead of every class and form".to_owned(),
+        ),
         Form::All => (1, "all: every builder it can use".to_owned()),
         Form::Share => (2, "share".to_owned()),
         Form::Floor(n) => (
@@ -487,7 +508,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     let benefit = w
         .benefit
         .as_ref()
-        .filter(|_| matches!(class, Some((_, Class::Perf))));
+        .filter(|_| matches!(class, Some((_, Class::Perf | Class::First))));
     let line = if demoted {
         format!(
             " under the {} min/day line, after class bugfix",
@@ -510,6 +531,10 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             ),
             format!("an owed repair ({id}) first of all, then {said}"),
         ),
+        (None, Some((_, Class::First))) => (
+            format!("feature {} {said}{worth}", w.key),
+            format!("first: ahead of every class{worth}"),
+        ),
         (None, Some((_, c))) => (
             format!(
                 "class {}{worth} first, then feature {} ({said})",
@@ -524,12 +549,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3, 5.. the record's classes, the slot after bugfix's a perf task under the line (461
-            // T248); then no class (461 T234)
+            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a feature `first` (491 T01); 4, 6.. the record's classes, the
+            // slot after bugfix's a perf task under the line (461 T248); then no class (461 T234)
             if owed.is_some() {
                 0
             } else {
-                class.map_or(2 * (p.classes.len() + 1), |(i, _)| i) + 1
+                class.map_or(2 * p.classes.len() + 3, |(i, _)| i) + 1
             },
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
@@ -651,7 +676,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     let forward = |key: &str| {
         g.unqueued.contains(key)
             || match p.form(key) {
-                Form::All => true,
+                Form::All | Form::First => true,
                 Form::Floor(n) => count.get(key).copied().unwrap_or(0) < n,
                 Form::Share => false,
             }
