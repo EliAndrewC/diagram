@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T662 [kind: local/tooling] a repair's round-cap trigger reuses its archived task's key, so the plan review demands a ruling the arbiter dispatch refuses as already ruled (r580's builder, 2026-12-16, report /diagram/.git/l7r-reports/485-T176-r580.md): the repair heading's round-3 trigger is #T176@3, the same key the archived T176 was ruled on; key a repair's round trigger by its repair (r<n>) so it gets its own ruling, and either make handle.rs's round-arbiter branch (rust/guard/shared/src/checks/handle.rs:392-406) read the FREEZE_OK escape the refusal names or drop it from the message; the builder passed with ARBITER_OK, which the fix makes unnecessary; flow test of a repair reaching round 3 of a task already ruled at 3
       research: rendering
+- [ ] T663 [kind: local/tooling] a builder resuming a hand-in whose base dropped one of its changes has no way to say drop it except MOVED= or RULED= (r580's builder removed the hand-in's scratch ref and state files by hand twice, 2026-12-16, report /diagram/.git/l7r-reports/485-T176-r580.md): builder-done's resume names a change the new base no longer holds and offers DROP=<sha> (recorded, the change named in the hand-in's report), so no builder edits the hand-in's state by hand; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
