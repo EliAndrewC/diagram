@@ -77,7 +77,7 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
 }
 
 // Every feature directory of `specs/`, sorted, with its feature number.
-pub(super) fn features(root: &Path) -> Vec<(String, String)> {
+fn features(root: &Path) -> Vec<(String, String)> {
     let mut dirs: Vec<(String, String)> = std::fs::read_dir(root.join("specs"))
         .into_iter()
         .flatten()
@@ -165,7 +165,7 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
 }
 
 // The task line of `feature`'s task `n`, with its file, from the first task file holding its box.
-pub(super) fn task_line(
+fn task_line(
     root: &Path,
     dirs: &[(String, String)],
     feature: &str,

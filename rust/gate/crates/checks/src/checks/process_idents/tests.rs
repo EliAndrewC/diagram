@@ -626,7 +626,6 @@ mod criteria;
 mod delta;
 mod expand;
 mod format;
-mod history_gaps;
 mod layouts;
 mod measurement;
 mod new_layout;
