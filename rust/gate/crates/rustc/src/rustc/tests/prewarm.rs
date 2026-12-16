@@ -790,6 +790,7 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
         room: Some(crate::rustc::slot::room::Room {
             extra: 2,
             samples: super::room::samples(&data, super::room::GIB),
+            jobs: 1,
         }),
         ..quick(&slots, 1)
     };
@@ -880,7 +881,7 @@ fn a_fixup_s_pre_warm_warms_the_moved_crates_coverage_builds_where_the_coverage_
                 b.display()
             ),
             format!(
-                "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",
+                "test --no-run --lib --quiet --message-format=json-render-diagnostics --manifest-path {}",
                 b.display()
             )
         ]
@@ -970,6 +971,6 @@ fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
     std::fs::write(&named, "[package]\nname = \"l7r_b\"\n").unwrap();
     assert_eq!(
         crate::rustc::cover::warm_words(&world, &named),
-        ["test", "--no-run", "--lib", "--quiet", "-j", "10", "-p", "l7r_b"]
+        ["test", "--no-run", "--lib", "--quiet", "-p", "l7r_b"]
     );
 }

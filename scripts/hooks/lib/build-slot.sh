@@ -21,6 +21,11 @@
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
+#
+# THE SLOT'S -j (477 T628, `rust/gate/crates/rustc/src/rustc/slot/jobs.rs` says why, with the 2026-12-16 figures): the build runs at
+# its slot's fixed -j, `CARGO_BUILD_JOBS` exported by the take - `L7R_BUILD_JOBS` a wide slot's (3), `L7R_BUILD_JOBS_SMALL` the
+# lane's (2), `0` cargo's own - and past the ceiling, with no slot, at the wide one's still; under a holder's mark the holder's own,
+# inherited. `build_slot_drop` puts back what the caller had, so the tool it then execs starts no cargo at a slot's -j.
 
 # build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
@@ -34,13 +39,19 @@
 build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
+  # PROCESS: GUESS - the slots' -j, `slot/jobs.rs`'s knobs
+  local jw=${L7R_BUILD_JOBS:-3} js=${L7R_BUILD_JOBS_SMALL:-2}
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   case $wide in ''|*[!0-9]*) wide=2 ;; esac
   case $small in ''|*[!0-9]*) small=1 ;; esac
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
+  case $jw in ''|*[!0-9]*) jw=3 ;; esac
+  case $js in ''|*[!0-9]*) js=2 ;; esac
   [ "$wide" -eq 0 ] && return 0
+  # the slot's -j (477 T628): the wide one's from here, the lane's once a lane place is taken; the caller's own kept for the drop
+  _build_slot_jobs "$jw"
   if ! mkdir -p "$dir" 2>/dev/null; then
     echo "l7r-tools: no build slot to take (cannot make $dir) - this tool build runs without one (feature 461 T207)" >&2; return 0
   fi
@@ -65,7 +76,7 @@ build_slot_take() {
       if flock -n "$fd" 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
         printf '%s\n' "$who" > "$dir/$f"
-        BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && BUILD_SLOT_KIND=small
+        BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && { BUILD_SLOT_KIND=small; _build_slot_jobs "$js"; }
         export L7R_BUILD_SLOT_HELD=1
         _build_slot_mark "$dir" "${f%%-*}" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
@@ -75,7 +86,8 @@ build_slot_take() {
     done
     now=${EPOCHREALTIME/[.,]/}
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
-    if [ $((now - began)) -ge $((ceiling * 1000000)) ]; then
+    # past the ceiling only where no holder is a live compile of another process (477 T628, `_build_slot_live`)
+    if [ $((now - began)) -ge $((ceiling * 1000000)) ] && ! _build_slot_live "$dir" "${files[@]}"; then
       [ -n "$afd" ] && exec {afd}>&-
       BUILD_SLOT_T1=$(_build_slot_s "$now")
       echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
@@ -87,6 +99,27 @@ build_slot_take() {
     fi
     sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
   done
+}
+
+# _build_slot_live <dir> <file>...: true where a held file's signature names the pid (`(pid <n>`) of another process in whose tree a
+# cargo, rustc or clippy-driver runs - a LIVE holder, which a call past the ceiling waits out; a holder gone, unnamed or with no
+# compiler of its own (hung) is none (477 T628's plan review: the escape is from a hung holder only, `slot/hung.rs` says why)
+_build_slot_live() {
+  local dir=$1 f line pids=(); shift
+  for f in "$@"; do
+    [ -r "$dir/$f" ] && read -r line < "$dir/$f" || continue
+    [[ $line =~ \(pid\ ([0-9]+) ]] || continue
+    [ "${BASH_REMATCH[1]}" = "$$" ] || pids+=("${BASH_REMATCH[1]}")
+  done
+  [ "${#pids[@]}" -gt 0 ] || return 1
+  ps -e -o pid=,ppid=,comm= 2>/dev/null | awk -v roots="${pids[*]}" '
+    BEGIN { n = split(roots, r, " "); for (i = 1; i <= n; i++) live[r[i]] = 1 }
+    { pid[NR] = $1; pp[NR] = $2; c[NR] = $3 }
+    END {
+      do { grew = 0; for (i = 1; i <= NR; i++) if (!(pid[i] in live) && (pp[i] in live)) { live[pid[i]] = 1; grew = 1 } } while (grew)
+      for (i = 1; i <= NR; i++) if ((pid[i] in live) && (c[i] == "cargo" || c[i] == "rustc" || c[i] == "clippy-driver")) exit 0
+      exit 1
+    }'
 }
 
 # _build_slot_ahead_held <dir>: true where a build waits ahead (477 T358) - `ahead` held by a waiter's exclusive lock at this look (the
@@ -111,10 +144,26 @@ build_slot_ahead_of() {
   return 0
 }
 
-# build_slot_drop: the slot let go (the build ended), and the mark with it
+# build_slot_drop: the slot let go (the build ended), and the mark with it; the caller's own CARGO_BUILD_JOBS put back (477 T628)
 build_slot_drop() {
   if [ -n "${BUILD_SLOT_FD:-}" ]; then exec {BUILD_SLOT_FD}>&-; BUILD_SLOT_FD=; unset L7R_BUILD_SLOT_HELD; fi
+  if [ -n "${_BUILD_SLOT_JOBS_SET:-}" ]; then
+    if [ -n "${_BUILD_SLOT_JOBS_WAS+x}" ]; then export CARGO_BUILD_JOBS=$_BUILD_SLOT_JOBS_WAS; else unset CARGO_BUILD_JOBS; fi
+    unset _BUILD_SLOT_JOBS_SET _BUILD_SLOT_JOBS_WAS
+  fi
   return 0
+}
+
+# _build_slot_jobs <n>: the build about to start bounded at -j <n> (477 T628) - nothing at 0, cargo's own; the caller's own value
+# kept, once, for build_slot_drop
+_build_slot_jobs() {
+  [ "$1" -gt 0 ] || return 0
+  if [ -z "${_BUILD_SLOT_JOBS_SET:-}" ]; then
+    # PROCESS: NONE - a mark that the caller's own value is kept
+    _BUILD_SLOT_JOBS_SET=1
+    if [ -n "${CARGO_BUILD_JOBS+x}" ]; then _BUILD_SLOT_JOBS_WAS=$CARGO_BUILD_JOBS; else unset _BUILD_SLOT_JOBS_WAS; fi
+  fi
+  export CARGO_BUILD_JOBS=$1
 }
 
 # build_slot_phase <gate binary> <root> <t0> <code> <name> [feature] [task] [step]: the build's `Phase` line (src rust, step <step>, default

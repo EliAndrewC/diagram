@@ -30,7 +30,7 @@ fn entry(root: &Path, units: &[&str]) {
 // The coverage build the pre-warm asks of `crate_dir`'s crate.
 fn cover_of(root: &Path, crate_dir: &str) -> String {
     format!(
-        "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",
+        "test --no-run --lib --quiet --message-format=json-render-diagnostics --manifest-path {}",
         root.join(crate_dir).join("Cargo.toml").display()
     )
 }

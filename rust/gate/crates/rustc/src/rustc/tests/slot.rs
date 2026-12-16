@@ -309,7 +309,12 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     });
     let mut env = BTreeMap::new();
     assert!(around(&waiter, &args, &mut env).is_none());
-    assert!(env.is_empty(), "no slot, no mark");
+    // no slot, no mark: only the slots' -j (477 T628)
+    assert_eq!(
+        env.keys().collect::<Vec<_>>(),
+        ["CARGO_BUILD_JOBS"],
+        "no slot, no mark"
+    );
     let lines = phases(&root);
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert_eq!(lines[0]["src"], "rust");

@@ -1,0 +1,6 @@
+j=22 code=0 wall=90.2 s own_rustc_peak=8 machine_rustc_peak=9 load_at_start=29.38 load_at_end=25.19
+j=3 code=0 wall=194.2 s own_rustc_peak=5 machine_rustc_peak=9 load_at_start=15.82 load_at_end=21.67
+j=2 code=0 wall=282.5 s own_rustc_peak=5 machine_rustc_peak=9 load_at_start=18.23 load_at_end=20.46
+j=22 code=0 wall=89.9 s own_rustc_peak=16 machine_rustc_peak=15 load_at_start=18.39 load_at_end=22.16
+j=3 code=0 wall=211.3 s own_rustc_peak=5 machine_rustc_peak=10 load_at_start=19.60 load_at_end=21.78
+j=2 code=0 wall=280.4 s own_rustc_peak=2 machine_rustc_peak=8 load_at_start=20.69 load_at_end=16.53

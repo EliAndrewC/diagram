@@ -1,0 +1,3 @@
+l7r-tools: waiting on a build slot, 60 s so far (feature 461 T207); held by: l7r-tools (pid 1229869): cargo build --profile tool of develop's f29c6a7212; b2 (pid 1224464): cargo build --profile tool -p l7r_gate_rustc --bin l7r-rust
+l7r-tools: waiting on a build slot, 60 s so far (feature 461 T207); held by: diagram (pid 1525034): cargo build --profile tool -p l7r_guard; diagram (pid 1493874): cargo build --profile tool -p l7r_gate
+l7r-tools: waiting on a build slot, 120 s so far (feature 461 T207); held by: diagram (pid 1525034): cargo build --profile tool -p l7r_guard; diagram (pid 1493874): cargo build --profile tool -p l7r_gate

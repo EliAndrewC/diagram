@@ -106,7 +106,8 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
 
 // THE COVERAGE BUILD A FIX-UP'S PRE-WARM ASKS (468 T229, `prewarm.rs`): one crate's instrumented test build, its words as [`build`]
 // asks them - so the coverage run after it finds the build fresh (`--quiet`, `-j` and the JSON move no fingerprint) - at `-j`
-// [`JOBS`] whatever the group, a pre-warm compiling a crate's whole family cold as a workspace build does.
+// [`JOBS`] where it asks one whatever the group, a pre-warm compiling a crate's whole family cold as a workspace build does; else
+// at the slot's (477 T628).
 pub(super) fn warm_words(world: &World, manifest: &Path) -> Vec<String> {
     let mut args = own(&["test", "--no-run", "--lib", "--quiet"]);
     let jobs = knob(world, JOBS, JOBS_DEFAULT);
@@ -176,10 +177,11 @@ const WIDE_CRATES_DEFAULT: usize = 10;
 // `cover-build` Phase lines of 10+ crates compiling 20+. The lane gate's 9 builds at -j 10 had a median of 80.3 s. At -j 22 the
 // lane's 62 had a median of 92.2 s, and every tree's 89 a median of 78.2 s. So -j 10 costs no wall time the logs can see. Its
 // memory, with no other wide holder beside it, was at most 1.95 GiB (T45: 4.85-5.23 at -j 22), and no sample reached 8 GiB.
-// Kept at 10: a raise past 11 prices past memguard's 9.3 GiB, and a cut has nothing to win. `L7R_COVER_JOBS=0` gives cargo's
-// own -j back.
+// Kept at 10 until 477 T628: since then every slot-taking cargo runs at its slot's own -j (`slot/jobs.rs`, a wide slot's 3), the
+// workspace build's among them, so the default is `0`, no -j of its own; a number here asks one, past the slot's.
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
-const JOBS_DEFAULT: usize = 10;
+// PROCESS: NONE
+const JOBS_DEFAULT: usize = 0;
 // EVERY WIDE SLOT OR ONE (MEASURED, a knob: `L7R_COVER_EVERY_SLOT`; feature 470 T76, 2026-12-03,
 // `docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
 // build does; `1` gives back T48's hold of every one. At -j 10 it is a wide build like the others - after T48 it added 1.63 GiB

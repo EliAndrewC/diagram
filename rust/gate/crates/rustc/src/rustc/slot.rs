@@ -15,8 +15,8 @@
 // NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build, which takes
 // every slot in one order, so no two callers each hold one the other waits for: `take_every`, 470 T48); the cargo it starts carries `L7R_BUILD_SLOT_HELD`,
 // so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is throughput, not correctness, so a
-// directory that cannot be made, a `flock` that cannot start and a wait past the ceiling each let the call run without one, said on
-// stderr. `L7R_BUILD_SLOTS=0` is no slot at all.
+// directory that cannot be made, a `flock` that cannot start and a wait past the ceiling - once no holder is a live compile of
+// another process, `slot/hung.rs` (477 T628) - each let the call run without one, said on stderr. `L7R_BUILD_SLOTS=0` is no slot at all.
 //
 // THE WAIT IS BOOKED: a call that waited writes one `Phase` line, `slot-wait`, which `make task-time` books as `waiting on a build
 // slot` ahead of the compile it precedes, and says so on stderr each minute it lasts. A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR`
@@ -82,6 +82,10 @@
 // THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358, `slot/ahead.rs`): while a build waiting for a wide slot holds the `ahead`
 // file beside the slots - the coordinating session's own tool build, the GM's message waiting on its call - no other taker takes a
 // counted wide slot, so the next one freed is that build's; the lane and the room slot are not touched.
+//
+// THE SLOT'S -j (477 T628, `slot/jobs.rs`): every cargo a slot's take starts runs at that slot's fixed -j (`CARGO_BUILD_JOBS`), so
+// the slots bound the rustc at once machine-wide, not only the cargo calls - a counted wide slot's, the room slot's and a lane
+// place's each a share of one pool sized from the shared slice's samples.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -94,6 +98,8 @@ use super::runlock::{Clock, Wall};
 use super::World;
 
 pub(super) mod ahead;
+pub(super) mod hung;
+pub(super) mod jobs;
 pub(super) mod mark;
 pub(super) mod room;
 
@@ -113,23 +119,26 @@ pub(super) const SMALL: &str = "L7R_BUILD_SLOTS_SMALL";
 pub(super) const USE: &str = "slot-small";
 
 // THE COUNT (GUESS, a knob: `L7R_BUILD_SLOTS`): two. Three compiles at once is the measured peak the slot is there to stop (6.4 GiB,
-// load median 42 on 22 cores, so the third added no throughput), and one cargo call already asks for a job a core (`-j` 22, left as
-// it is): at the peaks each of three ran about 15 rustc, so two fill the cores. Two at once was the measured state at two builders
+// load median 42 on 22 cores, so the third added no throughput), and one cargo call then asked for a job a core (`-j` 22; a slot's
+// own -j since 477 T628, `slot/jobs.rs`): at the peaks each of three ran about 15 rustc, so two fill the cores. Two at once was the measured state at two builders
 // (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
 // unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
 // opens with the shared cap's room alone (`slot/room.rs`, 472 T11's trial), never by this count.
-const DEFAULT: usize = 2;
+pub(super) const DEFAULT: usize = 2;
 // THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds at their p90s is about 1.0 GiB
 // on 470 T45's measured base (the module's words), a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body
 // edit: one after a body edit fits, two do not.
 // What would widen it: every wide holder kind's NO-WIDE p90 under 1.76 GiB in a `make holder-peaks` day with the lane's waits past
 // 60 s a task landed (472 T15: on 2026-12-02..03 the lane waited 64.5 s a task, but the wide p90s reached 3.23-3.29 GiB, so it
 // stays one; `docs/process/audits/build-slot.md`).
-const SMALL_DEFAULT: usize = 1;
-// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot. Fifteen minutes outlasts the
+pub(super) const SMALL_DEFAULT: usize = 1;
+// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot - since 477 T628 only where
+// no holder is a live compile of another process (`hung.rs`), so a full pool of live compiles is waited out. Fifteen minutes outlasts the
 // longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter
 // holds its target directory under: a hung holder costs a tree a quarter hour, never a refusal.
 const CEILING_S: u64 = 900;
+// Where a holder's process tree is read past the ceiling (`hung.rs`).
+const PROC: &str = "/proc";
 // A waiter says it waits once a minute (the task: "a notice when a wait passes a minute").
 const NOTICE: Duration = Duration::from_secs(60);
 // How often a waiter looks again (GUESS: half a second, against compiles of tens of seconds; each look starts one `flock` a slot).
@@ -156,6 +165,8 @@ pub(super) struct Slots {
     // The room slots past `count` (feature 472 T11, `room.rs`): open only while the containers' shared memory cap has a wide
     // build's room; none on the lane, a test's world or a run under a holder.
     pub(super) room: Option<room::Room>,
+    // The -j of each cargo a take of these slots starts (477 T628, `jobs.rs`); `0` is cargo's own.
+    pub(super) jobs: usize,
 }
 
 impl Slots {
@@ -178,6 +189,7 @@ impl Slots {
             knob: COUNT,
             scratch: false,
             room: None,
+            jobs: jobs::WIDE_DEFAULT,
         }
     }
 
@@ -212,6 +224,7 @@ impl Slots {
             stem: "small",
             knob: SMALL,
             room: None,
+            jobs: jobs::of(env, jobs::SMALL, jobs::SMALL_DEFAULT),
             ..wide
         }
     }
@@ -235,6 +248,7 @@ impl Slots {
         Self {
             ceiling: Duration::from_secs(ceiling),
             scratch,
+            jobs: jobs::of(env, jobs::WIDE, jobs::WIDE_DEFAULT),
             ..Self::at(dir, count)
         }
     }
@@ -454,7 +468,8 @@ pub(super) fn take_or(
             return (taken, wide);
         }
         waited = Some(so_far);
-        if so_far >= first.ceiling {
+        // past the ceiling only where no holder is a live compile of another process (`hung.rs`, 477 T628)
+        if so_far >= first.ceiling && !hung::live(&sets, Path::new(PROC)) {
             say(&format!(
                 "rust-checks: waited {} s on a build slot, the ceiling ({CEILING} seconds) - this cargo call runs without one; held by: {}\n",
                 so_far.as_secs(),
@@ -514,7 +529,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
                 }
             }
             waited = Some(so_far);
-            if so_far >= slots.ceiling {
+            if so_far >= slots.ceiling && !hung::live(&[slots], Path::new(PROC)) {
                 say(&format!(
                     "rust-checks: waited {} s for every build slot, the ceiling ({CEILING} seconds) - this cargo call runs holding {} of the {}; held by: {}\n",
                     so_far.as_secs(),
@@ -586,6 +601,7 @@ fn around_marked(
         take_or(&world.slots, None, who, say)
     })
     .0;
+    jobs::bound(env, &world.slots, hold.as_ref());
     if let Some(h) = &hold {
         mark::held(world, &world.slots.dir, h.mark_as("wide"), step, crates);
     }
@@ -606,6 +622,7 @@ pub(super) fn around_every<P: AsRef<Path>>(
         (take_every(&world.slots, who, say), false)
     })
     .0;
+    jobs::bound(env, &world.slots, hold.as_ref());
     if hold.is_some() {
         let crates: Vec<String> = manifests
             .iter()
@@ -646,6 +663,12 @@ pub(super) fn around_small(
     let (hold, overflowed) = around_of(world, args, env, &mut |who, say| {
         take_or(&world.small, wide, who, say)
     });
+    // a wide slot overflowed into runs at a wide slot's -j, its place in the pool; the lane, or no slot, at the lane's
+    if overflowed {
+        jobs::bound(env, &world.slots, hold.as_ref());
+    } else {
+        jobs::bound(env, &world.small, None);
+    }
     let code = match (&hold, overflowed) {
         (None, _) => 1,
         (Some(_), true) => OVERFLOW,

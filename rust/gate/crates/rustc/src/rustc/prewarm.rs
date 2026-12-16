@@ -391,6 +391,8 @@ fn build(
     }
     // as under any holder (`slot::around`): nothing the build starts takes a second slot
     env.insert(slot::MARK.to_owned(), "1".to_owned());
+    // at the slot's -j (477 T628, `slot/jobs.rs`), as every slot-taking cargo
+    slot::jobs::bound(&mut env, &world.slots, hold.as_ref());
     // the mark a later pre-warm's sweep knows it by, should this one go first (470 T84, `stranded.rs`)
     env.insert(BY.to_owned(), std::process::id().to_string());
     let began = SystemTime::now();

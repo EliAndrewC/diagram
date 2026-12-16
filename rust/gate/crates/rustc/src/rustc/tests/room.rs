@@ -26,7 +26,11 @@ pub(super) fn samples(dir: &Path, used: u64) -> PathBuf {
 // `count` quick slots under `dir` with one room slot read from `samples`.
 pub(super) fn roomy(dir: &Path, count: usize, samples: PathBuf) -> Slots {
     Slots {
-        room: Some(Room { extra: 1, samples }),
+        room: Some(Room {
+            extra: 1,
+            samples,
+            jobs: crate::rustc::slot::jobs::ROOM_DEFAULT,
+        }),
         ..quick(dir, count)
     }
 }
@@ -133,7 +137,13 @@ fn the_room_is_read_from_the_environment_and_the_tree_s_samples() {
     let want = tree.join(".git/l7r-events/samples/mem-samples.jsonl");
     let none = |_: &str| None;
     let got = Room::of(&none, &tree).unwrap();
-    assert_eq!((got.extra, got.samples), (1, want));
+    assert_eq!(
+        (got.extra, got.samples, got.jobs),
+        (1, want, crate::rustc::slot::jobs::ROOM_DEFAULT)
+    );
+    // its -j its own knob's (477 T628)
+    let jobs = |k: &str| (k == crate::rustc::slot::jobs::ROOM).then(|| "4".to_owned());
+    assert_eq!(Room::of(&jobs, &tree).unwrap().jobs, 4);
     let set = |k: &str| (k == EXTRA).then(|| "2".to_owned());
     assert_eq!(Room::of(&set, &tree).unwrap().extra, 2);
     let zero = |k: &str| (k == EXTRA).then(|| "0".to_owned());
@@ -166,9 +176,19 @@ fn a_room_slot_s_hold_marks_itself_room() {
         .iter()
         .map(|s| (*s).to_owned())
         .collect();
-    let first = around(&world, &build, &mut BTreeMap::new());
-    let second = around(&world, &build, &mut BTreeMap::new());
+    let (mut one, mut two) = (BTreeMap::new(), BTreeMap::new());
+    let first = around(&world, &build, &mut one);
+    let second = around(&world, &build, &mut two);
     assert!(first.is_some() && second.is_some());
+    // each at its own slot's -j (477 T628): the counted slot's, then the room slot's
+    let jobs = |env: &BTreeMap<String, String>| env.get("CARGO_BUILD_JOBS").cloned();
+    assert_eq!(
+        (jobs(&one), jobs(&two)),
+        (
+            Some(crate::rustc::slot::jobs::WIDE_DEFAULT.to_string()),
+            Some(crate::rustc::slot::jobs::ROOM_DEFAULT.to_string())
+        )
+    );
     let marks: Vec<Value> = std::fs::read_to_string(dir.join(FILE))
         .unwrap()
         .lines()

@@ -29,6 +29,8 @@ mod drain;
 mod failed;
 mod fmtfile;
 mod hold_mark;
+mod hung;
+mod jobs;
 mod kept;
 mod left;
 mod lint;

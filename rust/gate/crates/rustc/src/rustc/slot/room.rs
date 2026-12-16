@@ -18,14 +18,14 @@
 //
 // THE TRIAL'S FALSIFIER (the task line): over one working window, `make task-time`'s waiting-on-a-build-slot plus compile minutes not
 // lower than 2026-11-30's 289.4 + 284.4, an anon sample over 9 GiB, or a CPU pressure share median over 0.5 with three held - each
-// sends it back to two: `L7R_BUILD_SLOTS_ROOM=0`. Cargo's `-j` stays 22.
+// sends it back to two: `L7R_BUILD_SLOTS_ROOM=0`. Its cargo runs at a -j of its own, 1 (477 T628, `jobs.rs`).
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 // The room slots past the count (GUESS, a knob: `L7R_BUILD_SLOTS_ROOM`): one, the trial's third; `0` is none.
 pub(in crate::rustc) const EXTRA: &str = "L7R_BUILD_SLOTS_ROOM";
-const EXTRA_DEFAULT: usize = 1;
+pub(in crate::rustc) const EXTRA_DEFAULT: usize = 1;
 // The room, GiB, the shared cap must leave for the room slot to open: a wide build's peak, 2.54 GiB MEASURED (461 T249, the tool
 // build, the widest), plus the margin 0.5 GiB, a GUESS - the sampler's own `COMPILE_PEAK_GIB + MEM_MARGIN_GIB` (461 T257,
 // `measure/sampler/adjust.rs`), so the slot opens exactly where the sampler would not step the builder count down for memory.
@@ -36,6 +36,8 @@ const SAMPLES: &str = "l7r-events/samples/mem-samples.jsonl";
 pub(in crate::rustc) struct Room {
     pub(in crate::rustc) extra: usize,
     pub(in crate::rustc) samples: PathBuf,
+    // The -j of a cargo a room slot's take starts (477 T628, `jobs.rs`).
+    pub(in crate::rustc) jobs: usize,
 }
 
 impl Room {
@@ -49,6 +51,7 @@ impl Room {
         (extra > 0).then(|| Self {
             extra,
             samples: common.join(SAMPLES),
+            jobs: super::jobs::of(env, super::jobs::ROOM, super::jobs::ROOM_DEFAULT),
         })
     }
 

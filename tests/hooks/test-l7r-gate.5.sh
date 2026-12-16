@@ -15,7 +15,7 @@ has() { # label needle haystack
   case $3 in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted it to hold [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-unset L7R_BUILD_SLOT_HELD L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
+unset CARGO_BUILD_JOBS L7R_BUILD_JOBS L7R_BUILD_JOBS_SMALL L7R_BUILD_SLOT_HELD L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
 
 C="$TMP/tree"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/rust/guard"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
@@ -28,16 +28,17 @@ cat > "$TMP/cargo" <<'EOF'
 #!/usr/bin/env bash
 s=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done
 echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
+echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in l7r-gate l7r-rust l7r-guard; do
-  printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
+  printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
 done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
 # the fake Phase writer: its arguments, a line a call
 printf '#!/usr/bin/env bash\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
-export SLOTS CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
+export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
 last() { tail -n 1 "$1" 2>/dev/null; }
@@ -300,6 +301,47 @@ for _ in $(seq 100); do [ -e "$TMP/looked" ] && break; sleep 0.05; done
 gate x > /dev/null
 is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
+release
+
+# 17. THE SLOT'S -j (477 T628, `slot/jobs.rs`): the tool build runs at its slot's fixed -j - a wide slot's L7R_BUILD_JOBS (3), the
+#     lane's L7R_BUILD_JOBS_SMALL - and past the ceiling at the wide one's still; under a holder's mark the holder's own; `0` cargo's
+#     own; and the tool it then runs gets the caller's own CARGO_BUILD_JOBS back, or none
+jobs_of() { grep "^$1=" "$JOBSLOG" | tail -n 1; }
+fresh; rm -f "$JOBSLOG"
+gate x > /dev/null
+is "jobs: a wide slot's build at -j 3" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
+is "jobs: the tool it runs gets none" "tool-jobs=unset" "$(jobs_of tool-jobs)"
+fresh
+CARGO_BUILD_JOBS=7 gate x > /dev/null
+is "jobs: the caller's own -j is not the build's" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
+is "jobs: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
+fresh
+L7R_TOOL_BUILD_SLOT=small L7R_BUILD_JOBS_SMALL=1 gate x > /dev/null
+is "jobs: the lane's build at the lane's -j" "cargo-jobs=1" "$(jobs_of cargo-jobs)"
+fresh; hold small-0 slot-0 slot-1
+L7R_BUILD_SLOT_CEILING=0 L7R_BUILD_JOBS=3 gate x > /dev/null
+is "jobs: past the ceiling, no slot, still the wide -j" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
+release
+fresh
+L7R_BUILD_SLOT_HELD=1 CARGO_BUILD_JOBS=5 gate x > /dev/null
+is "jobs: under a holder's mark, the holder's -j" "cargo-jobs=5" "$(jobs_of cargo-jobs)"
+fresh
+L7R_BUILD_JOBS=0 gate x > /dev/null
+is "jobs: 0 is cargo's own" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+
+# 18. THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `_build_slot_live`): past the ceiling the build waits while a slot's signer is
+#     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held
+mkdir -p "$TMP/live"; printf '#!/bin/sh\nread x\n' > "$TMP/live/cargo"; chmod +x "$TMP/live/cargo"; mkfifo "$TMP/live/fifo"
+"$TMP/live/cargo" <> "$TMP/live/fifo" & livepid=$!
+fresh; hold small-0 slot-0 slot-1
+for f in slot-0 slot-1; do echo "other (pid $livepid, make builder-checks): cargo test" > "$SLOTS/$f"; done
+( L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; echo done > "$TMP/live/ended" ) & waiter=$!
+sleep 1
+is "ceiling, a live holder: still waiting" "" "$(cat "$TMP/live/ended" 2>/dev/null)"
+kill "$livepid"; wait "$livepid" 2>/dev/null
+wait "$waiter"
+is "ceiling, the holder's compile gone: built without the mark" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
+has "ceiling, the holder's compile gone: said on stderr" "runs without one" "$(cat "$TMP/err")"
 release
 
 exit $FAILED

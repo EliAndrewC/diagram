@@ -143,7 +143,8 @@ fn a_wait_on_the_lane_and_the_wide_slots_names_every_holder_and_ends_at_the_lane
     let world = world(&root, &dir, slow, 90);
     let mut env = BTreeMap::new();
     assert!(around_small(&world, &a, &args(), &mut env).is_none());
-    assert!(env.is_empty());
+    // no slot, no mark: only the lane's -j (477 T628)
+    assert_eq!(env.keys().collect::<Vec<_>>(), ["CARGO_BUILD_JOBS"]);
     assert_eq!(
         since(&root, 0),
         ["slot-wait 1".to_owned(), format!("{USE} 1")]

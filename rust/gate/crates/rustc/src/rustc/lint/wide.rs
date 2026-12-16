@@ -55,12 +55,20 @@ pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
     world.root.var(KNOB).trim().parse().unwrap_or(WIDTH)
 }
 
-// One pass in the place `dir`, under the slot its caller holds: no slot taken, the mark set so nothing under it takes one.
-fn pass(world: &World, words: &[&str], manifest: &Path, dir: &Path) -> (Ran, Option<usize>) {
+// One pass in the place `dir`, under the slot its caller holds: no slot taken, the mark set so nothing under it takes one, at -j
+// `jobs`, its share of the slot's among the passes run beside it (477 T628, `slot/jobs.rs`).
+fn pass(
+    world: &World,
+    words: &[&str],
+    manifest: &Path,
+    dir: &Path,
+    jobs: usize,
+) -> (Ran, Option<usize>) {
     let counted = [words, &[phase::JSON]].concat();
     let (all, mut env) = cargo_call(world, &counted, manifest, &STRICT, None);
     env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
     env.insert(slot::MARK.to_owned(), "1".to_owned());
+    slot::jobs::set(&mut env, jobs);
     phase::counted(run_in(Some(&world.root), &world.cargo, &all, &env))
 }
 
@@ -118,7 +126,7 @@ pub(in crate::rustc) fn linted_side_by_side(
         env.insert("CARGO_TARGET_DIR".to_owned(), first.display().to_string());
     }
     let words = vec!["clippy".to_owned(), "--quiet".to_owned()];
-    let _slot = slot::around_as(world, "lint", owed, &words, &mut env);
+    let slot_held = slot::around_as(world, "lint", owed, &words, &mut env);
     let crates: Mutex<Vec<Crate>> = Mutex::new(
         owed.iter()
             .map(|m| (None, (0..passes(m).len()).map(|_| None).collect()))
@@ -126,6 +134,10 @@ pub(in crate::rustc) fn linted_side_by_side(
     );
     let answers = Mutex::new(BTreeMap::new());
     let queue = Mutex::new(jobs.into_iter());
+    let each = slot::jobs::share(
+        slot::jobs::of_hold(&world.slots, slot_held.as_ref()),
+        places.len(),
+    );
     std::thread::scope(|s| {
         for place in &places {
             let (crates, answers, queue) = (&crates, &answers, &queue);
@@ -141,7 +153,7 @@ pub(in crate::rustc) fn linted_side_by_side(
                             .flatten()
                             .any(|(r, _)| r.code != 0)
                     };
-                    let done = (!red).then(|| pass(world, words, owed[c], place));
+                    let done = (!red).then(|| pass(world, words, owed[c], place, each));
                     let mut all = lock(crates);
                     all[c].1[p] = Some(done);
                     if all[c].1.iter().any(Option::is_none) {

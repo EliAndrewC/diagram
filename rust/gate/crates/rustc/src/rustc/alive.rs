@@ -398,7 +398,7 @@ fn entries(dir: &Path) -> Vec<u32> {
 }
 
 // `root` and every process under it, `root` first, then by depth.
-fn tree(proc: &Path, root: u32) -> Vec<u32> {
+pub(super) fn tree(proc: &Path, root: u32) -> Vec<u32> {
     let parents: Vec<(u32, u32)> = entries(proc)
         .into_iter()
         .filter_map(|pid| {

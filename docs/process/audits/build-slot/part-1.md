@@ -171,3 +171,18 @@ subcommand, the census that reads each holder kind's memory against this entry's
 left out, two samples at the most at the sampler's 10 s) and `BASE_S` (30 s: a holder's base is the lowest sample in that many seconds
 before it starts) are the script's own cut-offs, GUESS knobs of a measurement, not of the slots: they cost nothing at run time. What
 would move them: a sampler interval other than 10 s.
+
+## The slot's -j (477 T628)
+
+Adopted 2026-12-16: every slot-taking cargo runs at its slot's fixed -j (`CARGO_BUILD_JOBS`, `rustc/slot/jobs.rs`, the tool
+builds' `build-slot.sh` alike) - the two counted wide slots `L7R_BUILD_JOBS` 3, the room slot `L7R_BUILD_JOBS_ROOM` 1, the lane
+`L7R_BUILD_JOBS_SMALL` 2: 9 rustc at once machine-wide, where the slots alone bounded cargo calls, each at -j 22 (19 rustc at
+2026-12-16T14:22:52Z). The bound: 477 T621's 37.8 h of samples, under 10 rustc at p99 7.94 / max 9.00 GiB of the shared slice
+(`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). The cost, measured first: a cold test build of the
+`rustc` crate under a wide slot 90 s at -j 22, 194-211 s at -j 3, 281-283 s at -j 2
+(`docs/records/measurements/2026-12-16/477-t628-jobs/results.md`). This is not the job limit alone weighed above: the slots still
+bound the calls, and the -j only shares the pool among them. Past the ceiling a call now waits out a holder that is a live compile
+(`rustc/slot/hung.rs`, `build-slot.sh`'s `_build_slot_live`) and runs without a slot only past a hung one, so no call lands on top
+of a full pool of live compiles. Falsifier: a memguard kill or a shared sample past 9.0 GiB with no
+more than 9 rustc live, or the compile minutes of `make task-time` past 2026-12-16's by more than the slot waits they save; either
+moves the knobs.

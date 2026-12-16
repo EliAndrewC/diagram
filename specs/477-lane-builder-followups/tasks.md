@@ -78,6 +78,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T667 [kind: local/tooling] since 477 T644 no landing-batch eject writes a built-on-refused 'at eject' line (rust/gate/crates/lane/src/runner/run/snapshot/red.rs: built_on_refused removed with the staging revert), so hand_ins_built_on answers only older lines - decide whether a held-out, fixed-on-top change should still tell trees started on it, else retire hand_ins_built_on and BUILT_ON_REFUSED with their test
       research: rendering
+- [ ] T668 [kind: speed/tooling] 477 T628's slot -j measured after a day landed: the shared slice's p99 and max and the machine's rustc peaks (mem-samples.jsonl) against T621's 37.8 h (p99 7.94 GiB under 10 rustc; 19 rustc / 9.05 GiB at 2026-12-16T14:22:52Z), and the cover-build, test-build and tool-build Phase-line medians and make task-time's compile plus slot-wait minutes before and after - a cold rustc-crate build cost 2.2-2.4x at -j 3 (docs/records/measurements/2026-12-16/477-t628-jobs/results.md); moves L7R_BUILD_JOBS / _ROOM / _SMALL (rust/gate/crates/rustc/src/rustc/slot/jobs.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

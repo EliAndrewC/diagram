@@ -2907,6 +2907,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T628": {
+   "section_sha256": "b195ecb0525db9fd4e3c5671a0e706052b61f436c48010335b07e0e3f2374789",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T628@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T628's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5903,6 +5916,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T628 (477 T621's lever 1: the slots bounded cargo calls, never rustc - 19 rustc and 9.05 GiB of the shared slice at 2026-12-16T14:22:52Z-14:23:27Z, memguard killing a rustc and the lane's runner, measured 2026-12-16 (T621's join of mem-samples.jsonl with holds.jsonl))": {
+   "sha256": "0ef1ae060bcaa2207bd00a6168bcffd8153bf663dba89f5d2a60814946992399",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
+  },
+  "### T628 Approach (checklist part A)": {
+   "sha256": "9a13a49d565fb93dd04e670c044759164a90c622efb4df6f8ef69fedef8da54e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -23982,6 +24007,162 @@
      "class": "within",
      "why": "Housekeeping that the spec lint requires before make decide runs. It changes no task's meaning, and no stub is dropped whole."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T628 (477 T621's lever 1: the slots bounded cargo calls, never rustc - 19 rustc and 9.05 GiB of the shared slice at 2026-12-16T14:22:52Z-14:23:27Z, memguard killing a rustc and the lane's runner, measured 2026-12-16 (T621's join of mem-samples.jsonl with holds.jsonl))",
+    "### T628 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T628-D1",
+     "summary": "The bound is carried as CARGO_BUILD_JOBS in the environment of every slot-taking cargo, set by a new slot/jobs.rs `bound` called from around/around_as/around_every, around_small (overflow at the wide slot's -j), prewarm.rs's build, lint/wide.rs (a share of one slot's -j), and build-slot.sh's take/drop for the tool builds.",
+     "class": "within",
+     "why": "This is the mechanism for the GM's 'there can't be more than a certain number of compilers running at a time': it turns a count of cargo calls into a count of rustc. Every lane the incident and the task line name (wide, room, small, overflow, lint-fix, prewarm, cover, tool builds) gets a seat. One aside that does not decide the verdict: the call-site list names no search that produced it (the task line's `around_of` is not in it), and this bundle cannot check that."
+    },
+    {
+     "id": "T628-D2",
+     "summary": "The pool: wide L7R_BUILD_JOBS 3 (x2 counted slots), room L7R_BUILD_JOBS_ROOM 1, lane L7R_BUILD_JOBS_SMALL 2, so 9 rustc machine-wide, sized from T621's samples (under 10 rustc, slice p99 7.94 / max 9.00 GiB) with the cold-build cost measured first (2.2-2.4x at -j 3).",
+     "class": "within",
+     "why": "A specific number is what the GM's 'a certain number' asks for. 2x3+1+2=9 and 3x3+2=11 are correct, 194.2/90.2 and 211.3/89.9 give 2.15-2.35, and 282.5/~200 gives about 1.4. Each figure carries a dated method label. Build cost is not a fidelity finding."
+    },
+    {
+     "id": "T628-D3",
+     "summary": "'A call past the ceiling still runs at its set's -j': past the slot ceiling a cargo still runs, now at -j 3/2 rather than 22. The justification given is that the slot's rules stand ('never a refusal, never a deadlock', slot.rs's header).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked that there 'can't be more than a certain number of compilers running at a time'. The block's own goal (step 1) says about 9 rustc at once 'whatever the number of trees and lanes'. A call that runs past the ceiling is an exception to that cap, and the block puts no bound on how many such calls can run at once. Each one adds 2-3 rustc above the 9, and they come exactly in the crowded case (many trees and lanes) that killed a rustc at 14:23Z, so the carve-out fails the request's purpose. The only justification offered is existing behavior ('the slot's rules stand'), and preserving behavior the GM did not ask to keep does not make an exception legitimate. 'Never a refusal' does not need a call to run past the cap, because waiting is not refusing. 'Never a deadlock' is not shown to need it either: a nested cargo under a holder already inherits the holder's -j and takes no slot (D4). To clear this, the block must either (a) make a call past the ceiling wait for a seat in the pool, not run beside it; (b) show, with a measurement or the code's rule, that the ceiling case cannot carry the count past the bound (for example, that the ceiling's runs are themselves counted inside the 9); or (c) name the concrete case where waiting would deadlock or is physically impossible, and bound the escape to that case alone."
+    },
+    {
+     "id": "T628-D4",
+     "summary": "With no slots (L7R_BUILD_SLOTS=0, a run under a holder) nothing is set, and the holder's -j is inherited by every nested cargo.",
+     "class": "within",
+     "why": "I read the apposition as one case: a nested run inside a slot holder, which is marked with L7R_BUILD_SLOTS=0. That run inherits the holder's CARGO_BUILD_JOBS, so its rustc are already counted in the holder's seat. This keeps the bound and avoids double-taking. If L7R_BUILD_SLOTS=0 is also set routinely outside any holder, that is an unbounded path, and the block should name it as such. Nothing in the bundle says it is."
+    },
+    {
+     "id": "T628-D5",
+     "summary": "cover.rs's L7R_COVER_JOBS default goes from 10 to 0, so the coverage builds take the slot's -j, because an explicit command-line -j overrides CARGO_BUILD_JOBS. An explicitly set number still asks for its own -j.",
+     "class": "within",
+     "why": "The task line names cover.rs's -j 10 as a call to bring under the slot's -j, and this does it. Leaving an operator's explicit setting honored is the same as the other knobs being settable. The default is what counts toward the bound."
+    },
+    {
+     "id": "T628-D6",
+     "summary": "Order: after T621, before T631 (lever 2) and T668. The day-long read of the trade (the slice's peaks and compile minutes against slot waits) is left to T668.",
+     "class": "within",
+     "why": "T668 is a follow-up measurement of a landed change, not a known defect carried forward. The cost the task line asked to have 'measured first' was measured (jobs.sh)."
+    },
+    {
+     "id": "T628-D7",
+     "summary": "Done is measured by red-first tests: jobs.rs's take tests, cover.rs's workspace test, room/lint_wide tests, shell case 17, and the_default_pool_stays_under_the_samples_rustc.",
+     "class": "within",
+     "why": "These tests enforce the requested bound (a slot holder's cargo carries the slot's -j, and the defaults stay at or under 9). Enforcing what was asked serves the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T628 (477 T621's lever 1: the slots bounded cargo calls, never rustc - 19 rustc and 9.05 GiB of the shared slice at 2026-12-16T14:22:52Z-14:23:27Z, memguard killing a rustc and the lane's runner, measured 2026-12-16 (T621's join of mem-samples.jsonl with holds.jsonl))",
+    "### T628 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T628-D1",
+     "summary": "The -j reaches every slot-taking cargo through CARGO_BUILD_JOBS in the environment of the cargo it starts; jobs.rs's bound called by around, around_as, around_every, around_small, prewarm.rs's build and lint/wide.rs.",
+     "class": "within",
+     "why": "The task line asks for every slot-taking cargo call at a fixed -j; this is that mechanism, its callers named, and the red-first tests enforce it."
+    },
+    {
+     "id": "T628-D2",
+     "summary": "The pool's defaults: counted wide slots -j 3, room slot -j 1, lane -j 2, 2 x 3 + 1 + 2 = 9 rustc machine-wide, as GUESS knobs, tested by the_default_pool_stays_under_the_samples_rustc.",
+     "class": "within",
+     "why": "The GM asked that there 'can't be more than a certain number of compilers running at a time' (14:3xZ); the task line sizes slots x -j at about 9 with the room, small, overflow and lint lanes in one pool. 9 is T621's measured bound; the split is design, priced by the measured cold-build cost."
+    },
+    {
+     "id": "T628-D3",
+     "summary": "around_small: the lane runs at its own -j; an overflow into a wide slot runs at that slot's -j.",
+     "class": "within",
+     "why": "The task line counts the small and overflow lanes in the one pool; an overflow seated in a wide slot taking that slot's -j keeps the pool's sum."
+    },
+    {
+     "id": "T628-D4",
+     "summary": "lint/wide.rs's passes side by side share one slot's -j between them.",
+     "class": "within",
+     "why": "The lint-fix lanes are counted in the one pool by the task line; sharing the held slot's -j keeps them inside it."
+    },
+    {
+     "id": "T628-D5",
+     "summary": "The room slot's -j is its own (Room::jobs), read from the hold's room flag.",
+     "class": "within",
+     "why": "The task line names the room slot as counted in the pool; this is how its share is applied."
+    },
+    {
+     "id": "T628-D6a",
+     "summary": "THE CEILING, hung holder: a call that has waited L7R_BUILD_SLOT_CEILING (900 s) with every slot held runs without a slot, at its set's -j, so a holder that never frees its slot cannot stall every later compile on the machine forever.",
+     "class": "narrowing",
+     "why": "LEGITIMATE for the case it is argued from. With a holder that will never free its seat, applying the bound literally means every later compile on the machine waits forever: that defeats the request's own purpose (compiles that run without memguard killing them, not compiles that never run), and the GM has called exactly this - waiting forever on a stage that will not come - a tooling bug (request, 2026-12-12: 'Doesn't that mean that you would be waiting forever?', and 'something gets deadlocked ... catch next time automatically', 2026-12-16). A hung holder's seat is also not, by being hung, compiling, so an escape in its place does not of itself push past the bound the GM asked for. Each escape is said on stderr and booked, which is the catching he asked for.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T628-D6b",
+     "summary": "THE CEILING, live but slow holders: the same trigger (900 s waited with every slot held) fires when every slot is held by live compiles that would free their seats, and each such call then adds its set's -j (up to 3) on top of the 9, with no cap on how many calls may be past the ceiling at once.",
+     "class": "narrowing",
+     "why": "NOT LEGITIMATE. The trigger is wait time alone, so it does not separate the hung holder it is argued from (D6a) from live holders that are slow, and the two are unlike things under one justification. For live holders waiting is not impossible - it ends - so the literal rule is not physically impossible here, nothing in the GM's words implies it, and the bound costs only wait time, which is not ground for an exception. It is purpose-fatal: by its own trigger it fires exactly when all 9 rustc are running, and each escapee adds 3 more with no cap on how many escape together - 12, 15, ... is the 19-rustc kill of 14:23Z the GM's rule ('can't be more than a certain number of compilers running at a time') exists to stop. The base rate offered (2 of 18,971 waits, none real) was measured under -j 22; this task makes holds 2.2-2.4 times longer (and coverage builds -j 10 -> 3), so it does not describe the world after the change, and T668's read is after the fact. What the plan should say instead: the ceiling escapes only a holder shown hung (e.g. its process gone, or no live cargo/rustc of its own, or no progress for the ceiling), or the escape takes the hung holder's seat in the count, so a past-ceiling call never runs on top of live holders' -j; or the ceiling is dropped for live holders and the call keeps waiting.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T628-D7",
+     "summary": "With no slots (L7R_BUILD_SLOTS=0, a run under a holder) nothing is set and the holder's -j is inherited by every nested cargo.",
+     "class": "within",
+     "why": "A nested cargo under a holder runs inside that holder's seat; inheriting its -j keeps it counted once in the pool, which is what the task line asks."
+    },
+    {
+     "id": "T628-D8",
+     "summary": "cover.rs's L7R_COVER_JOBS default 10 -> 0 so coverage builds take the slot's -j; a number set explicitly still asks its own.",
+     "class": "within",
+     "why": "The default change is the task line's named item (cover.rs's -j 10). An explicit operator-set number overriding is the same standing as every other knob in the pool (L7R_BUILD_JOBS etc. are themselves overridable): the defaults are the bound, and the change does not keep any default path above it."
+    },
+    {
+     "id": "T628-D9",
+     "summary": "build-slot.sh's build_slot_take exports the same -j for the tool builds from the same knobs; build_slot_drop restores the caller's own value before the tool is exec'd.",
+     "class": "within",
+     "why": "The task line names build-slot.sh's tool builds; restoring the caller's value before exec keeps the bound to the compile and out of the tool it runs."
+    },
+    {
+     "id": "T628-D10",
+     "summary": "The trade's day-after read (slice peaks vs T621's, compile minutes vs slot waits) is filed as T668, landing before T631; T628 lands first, after T621.",
+     "class": "within",
+     "why": "Not a defect left: the defect (19 rustc reaching the kill) is the one this task fixes; reading the landed trade after a day is a follow-up measurement, ordered so T631 does not retire the instant gate before it."
+    },
+    {
+     "id": "T628-D11",
+     "summary": "The cost accepted: cold wide builds at -j 3 take 2.2-2.4 times as long, measured first by jobs.sh.",
+     "class": "within",
+     "why": "The task line asks for the cost to be measured first, and it was; the GM asked for the count bound, and cost is not a fidelity finding."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T628 (477 T621's lever 1: the slots bounded cargo calls, never rustc - 19 rustc and 9.05 GiB of the shared slice at 2026-12-16T14:22:52Z-14:23:27Z, memguard killing a rustc and the lane's runner, measured 2026-12-16 (T621's join of mem-samples.jsonl with holds.jsonl))",
+    "### T628 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T628@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T628's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T628"
    ]
   }
  ]
