@@ -410,3 +410,53 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     assert!(crate::tool::flock(&held, "-u"));
     drop(held);
 }
+
+// 477 T594: a listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`, 485 T94's c0d2e7a01d ticking
+// 485 T92) is never offered, whatever the tree's own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging`
+// holds it - archived there - and its done ref passes it over while it stands and after the carry deletes it; a listed task
+// whose done ref stands, its box still open on `staging`, is passed over too.
+#[test]
+fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
+    let (_dir, clone) = world("run-ticked-on-staging", "");
+    answered(&clone);
+    let git = |args: &[&str]| {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    // staging: T81 ticked and archived by another task's hand-in, T82 open with a done ref of its own (a hand-in owed its carry)
+    let tasks = clone.join("specs/461-landing-lane/tasks.md");
+    let open = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &open.replace("- [ ] T81 phase 3, its policy\n", ""));
+    put(
+        &clone.join("specs/461-landing-lane/tasks-done.md"),
+        "- [x] T81 phase 3, its policy\n",
+    );
+    git(&["add", "specs"]);
+    git(&["commit", "-qm", "461 T83: T81 built here"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&["update-ref", "refs/l7r/done/461-T81", "HEAD"]);
+    git(&["update-ref", "refs/l7r/done/461-T82", "HEAD"]);
+    // the tree's own copy, taken before that hand-in, still reads both open
+    put(&tasks, &open);
+    std::fs::remove_file(clone.join("specs/461-landing-lane/tasks-done.md")).unwrap();
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    run(&clone, "461 T81 461 T82 462 T533");
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["462 T533"]);
+    assert_eq!(r.run.unwrap().left, ["462 T533"]);
+    // the carry deletes T81's done ref: its box, ticked on staging, still holds it back
+    git(&["update-ref", "-d", "refs/l7r/done/461-T81"]);
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["462 T533"]);
+    assert_eq!(r.run.unwrap().left, ["462 T533"]);
+}

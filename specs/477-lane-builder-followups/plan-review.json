@@ -5378,6 +5378,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T594 Approach (checklist part A)": {
+   "sha256": "33270e87e80842dcdff7e534809b004cb64753e2c12550ee768c771717a621c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21600,6 +21606,40 @@
      "summary": "One new autostart test: a standing stop answers exit 0 naming its reason at Stop and SessionStart; a cap set_at before the stop lifts nothing, one after starts the watchdog; a start line after the stop starts it.",
      "class": "within",
      "why": "The task line asks 'with a test'; the case only fails when the requested hold or its lifts are absent - enforcement of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T594 (485 T92's builder report, 2026-12-16 01:47Z: the run list handed out a task already built and ticked)",
+    "### T594 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T594-pin",
+     "summary": "No code change: the rule (a task ticked on staging, or whose done ref stands, is never offered, carried or not) already holds; it is pinned by a new test in policy/tests/run.rs covering a box staging holds ticked while the tree reads it open, with the done ref standing and after it is deleted, and a done ref standing on an open box.",
+     "class": "within",
+     "why": "The task line asks that such a task is never offered, with a test. The test enforces exactly that rule over each case the line names (ticked on staging; done ref standing; ref carried or not), and the claim that the code already holds is measured (the crate's run on the old code, 2026-12-16, by a named command), not assumed. Enforcing the requested rule with a test and no unneeded code change is the request, not a narrowing of it."
+    },
+    {
+     "id": "T594-premise",
+     "summary": "The task line's premise (a ticked task was offered) is restated from the lane log and commit dates: T92 was briefed while still open; T94's hand-in with ALSO=T92 ticked it mid-build.",
+     "class": "within",
+     "why": "A measured correction of the session's own task-line reading (lane log lines and commit date named, dated 2026-12-16). It removes nothing the task line asks for: the never-offered rule is still held and tested."
+    },
+    {
+     "id": "T594-T603",
+     "summary": "The mechanism actually behind the T92 duplicate (make builder-done ALSO= absorbing a task another pool tree holds mid-build, with no notice to that builder or the session) is filed as T603 and not fixed under T594.",
+     "class": "within",
+     "why": "The task line names the offer path (a ticked/done-ref task never offered); that is fully implemented and tested. The hand-in-side defect is a different mechanism found while working the task, filed as its own task rather than dropped, with its visible effect and its design choice stated. Nothing T594 asks for is left undone, so this does not narrow the task."
+    },
+    {
+     "id": "T594-exits",
+     "summary": "Green is the pin test passing in the crate's whole run (make builder-checks); done is the test green on the old code, a pin rather than red-first.",
+     "class": "within",
+     "why": "The task asks for the rule with a test; a test that passes on code already holding the rule and would fail if the rule were removed is the enforcement asked for."
     }
    ]
   }
