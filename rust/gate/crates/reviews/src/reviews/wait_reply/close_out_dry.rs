@@ -11,8 +11,9 @@ use serde_json::{json, Value};
 // The stub: each call recorded (its type, model, label, prompt's first two lines and whole); a runner step returns a clean `NONE`,
 // the first process-format run one finding and the next none, so the apply step runs; a call of type `failType` throws as the
 // Agent tool does for a type the session lacks. `scene` (485 T156) scripts the rest, each list's replies taken in turn: `apply`
-// verdict-apply's counts, `builder` and `review` the builder's and the plan review's replies (else `handed in` and `CLEAR`),
-// `runner` a step's replies by its step name, each over the clean one.
+// verdict-apply's counts, `format` process-format's (485 T163), `arbiter` the round arbiter's replies, `builder` and `review`
+// the builder's and the plan review's replies (else `handed in` and `CLEAR`), `runner` a step's replies by its step name, each
+// over the clean one.
 const HARNESS: &str = r"
 const fs = require('fs')
 const [file, argsJson, failType, sceneJson] = process.argv.slice(1)
@@ -32,7 +33,8 @@ const agent = async (prompt, opts) => {
     const over = next((scene.runner || {})[step], {})
     return { label: opts.label, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over }
   }
-  if (as === 'process-format') return { label: opts.label, verdict: 'v', count: formats++ === 0 ? 1 : 0, text: 't' }
+  if (as === 'process-format') return { label: opts.label, verdict: 'v', count: scene.format ? next(scene.format, 0) : formats++ === 0 ? 1 : 0, text: 't' }
+  if (as === 'round-arbiter' && scene.arbiter) return { label: opts.label, ...next(scene.arbiter, {}) }
   if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: 't' }
   if (as === 'builder') return next(scene.builder, 'STATE: handed in to the lane')
   if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
@@ -291,4 +293,46 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
         .filter(|t| !admitted.contains(&t.as_str()))
         .collect();
     assert!(refused.is_empty(), "{refused:?} not in CLOSE_OUT_TYPES");
+}
+
+// RED FIRST (485 T163): run 3's findings old ground, the round arbiter's accept - make procedure-close is given run 3's verdict
+// with RULED= the accept's trigger (485 T137 was refused `does not pass` on the ruling file and closed by hand so), told to fall
+// back to the ruling where it holds a finding old; the ruling file holds the reply's JSON object alone, its `Recorded:` line cut.
+#[test]
+fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
+    let ruling = "{\"ruling\": \"accept\", \"why\": \"w\"}";
+    let scene = json!({
+        "format": [1, 1, 1],
+        "apply": [0, 0],
+        "runner": {
+            "format3 sort": [{"text": "reasons_sourced at h.md: \"(485 T154)\" (first seen in run 1)"}],
+            "X-format ask": [{"line": "ask:X-format"}],
+        },
+        "arbiter": [{"verdict": "accept", "count": 1, "text": format!("{ruling}\n\nRecorded: make arbiter-ruled -> accept")}],
+    });
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    ends(&result, "; fallback none");
+    let prompt = |label: &str| {
+        let c = calls.iter().find(|c| c["label"] == label);
+        c.map_or(String::new(), |c| c["prompt"].as_str().unwrap().to_owned())
+    };
+    let record = prompt("runner record");
+    let want = "FORMAT=/t/l7r-close-out/485-T136-format3.md TRIAGE=/t RULED=ask:X-format\n";
+    assert!(record.contains(want), "{record}");
+    let back = "run it again with FORMAT=/t/l7r-close-out/485-T136-X-format-ruling.md";
+    assert!(record.contains(back), "{record}");
+    let written = prompt("runner X-format ruling");
+    let ok = written.contains(&format!("<<<TEXT\n{ruling}\nTEXT>>>"));
+    assert!(ok, "{written}");
+
+    // a reply that is no JSON is written whole, as before
+    let mut prose = scene.clone();
+    prose["arbiter"] = json!([{"verdict": "accept", "count": 1, "text": "accept, see above"}]);
+    let (_, calls) = scene_run(&json!({}), "", &prose);
+    let c = calls
+        .iter()
+        .find(|c| c["label"] == "runner X-format ruling");
+    let written = c.map_or("", |c| c["prompt"].as_str().unwrap());
+    let whole = written.contains("<<<TEXT\naccept, see above\nTEXT>>>");
+    assert!(whole, "{written}");
 }

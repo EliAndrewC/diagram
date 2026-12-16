@@ -1736,6 +1736,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T163 (485 T137's close-out refused 'does not pass' on the arbiter's ruling file; the watchdog woke on a line owing nothing)": {
+   "sha256": "61ddd15e870de53e5c118828e43daf9e4516cb15ed4589dee18b9523efb564cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T163 Approach (checklist part A)": {
+   "sha256": "241811323761bd38deaa16935c65131afb69a10a1c1cbdb8826593f12ca2e51e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7824,6 +7836,52 @@
      "summary": "Order after T156; exits are green on this tree and red on develop's 7-type CLOSE_OUT_TYPES, measured red-first",
      "class": "within",
      "why": "This is sequencing and verification of the requested tests only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T163 (485 T137's close-out refused 'does not pass' on the arbiter's ruling file; the watchdog woke on a line owing nothing)",
+    "### T163 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T163-1 FORMAT= run 3's verdict with RULED=",
+     "summary": "On an arbiter accept at run 3 the close-out workflow passes run 3's verdict as FORMAT= with RULED=<the accept's trigger>, in place of the ruling file.",
+     "class": "within",
+     "why": "Exactly what the task line states, and the form T137 was closed by hand; it serves the GM's 2026-12-16 'scripting the close-out sequence' by removing a hand step."
+    },
+    {
+     "id": "T163-2 fallback FORMAT=<ruling file>",
+     "summary": "Where procedure-close refuses run 3's verdict as findings on old text, the record step runs again with FORMAT= the ruling file.",
+     "class": "within",
+     "why": "Adds a path so an accepted close-out still records without a hand step; it widens what the scripted close-out completes rather than narrowing anything asked, and leaves procedure-close's evidence rules unchanged."
+    },
+    {
+     "id": "T163-3 ruling file is the reply's JSON object alone",
+     "summary": "The arbiter ruling file is written as the reply's one JSON object (rulingOf); a reply with no JSON object is written whole as before.",
+     "class": "within",
+     "why": "Makes the file readable as a ruling by procedure-close so the fallback and a continue-ruling resume work; no case is excluded - the no-JSON reply keeps today's behavior."
+    },
+    {
+     "id": "T163-4 watchdog holds owing-nothing lines",
+     "summary": "Lines opening INFO_HEAD are held, the watchdog wakes only on a line that owes, and held lines are said with the next wake, never dropped.",
+     "class": "within",
+     "why": "The task line's defect is that owing-nothing lines still wake the watchdog; waking only on an owing line fixes it, and holding rather than dropping keeps every line shown (the read mark has passed them). Nothing asked is narrowed."
+    },
+    {
+     "id": "T163-5 constraints kept",
+     "summary": "procedure-close's evidence rules (485 T04, T31, T79), the restated-stop filter (477 T570) and the lane wake (477 T548, T558) unchanged.",
+     "class": "within",
+     "why": "The task asks for the workflow and watchdog fixes only; leaving the other mechanisms as they are is not a narrowing of the request."
+    },
+    {
+     "id": "T163-6 order, exits, budget, done",
+     "summary": "Run with 485 T157, no order; red-first tests, make builder-checks; one landing; a cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Each fix with a test, as the task line asks; procedural, decides nothing the request left open in a narrowing direction."
     }
    ]
   }
