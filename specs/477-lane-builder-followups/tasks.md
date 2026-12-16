@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T660 [kind: local/tooling] tests/hooks/test-l7r-guard.sh:379 'a ceiling under the call's limit: the call's limit stands' is load-timed: its fake build of SLOW_SECS=1 took 7.4 s against L7R_GUARD_BUILD_SECS=5 in lane-555's gate (2026-12-16 19:07Z, /diagram/.git/l7r-hooks-failed/20261216T190716.878239918Z-l7r-guard.sh-p1109578.log), so the call returned v26 not v27 and hooks-test went red on no code change - hold the build on an event (the HOLD file the 474 T49 cases use) in place of the wall-clock margin, with the case run under load
       research: rendering
+- [ ] T662 [kind: local/tooling] a repair's round-cap trigger reuses its archived task's key, so the plan review demands a ruling the arbiter dispatch refuses as already ruled (r580's builder, 2026-12-16, report /diagram/.git/l7r-reports/485-T176-r580.md): the repair heading's round-3 trigger is #T176@3, the same key the archived T176 was ruled on; key a repair's round trigger by its repair (r<n>) so it gets its own ruling, and either make handle.rs's round-arbiter branch (rust/guard/shared/src/checks/handle.rs:392-406) read the FREEZE_OK escape the refusal names or drop it from the message; the builder passed with ARBITER_OK, which the fix makes unnecessary; flow test of a repair reaching round 3 of a task already ruled at 3
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
