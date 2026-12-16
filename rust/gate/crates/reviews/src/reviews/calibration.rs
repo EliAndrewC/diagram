@@ -49,15 +49,20 @@ use crate::record::repo::universal;
 use crate::Reply;
 
 // The fewest runs a reviewer is read on; under it the reading is "too few runs".
-pub const MIN_RUNS: usize = 20; // PROCESS: REVIEWER_CALIBRATION
-                                // Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
-pub const HARSH_OVERTURNED: f64 = 0.25; // PROCESS: REVIEWER_CALIBRATION
-                                        // Too harsh above this share of its findings fixed with no visible change.
-pub const HARSH_WORDING: f64 = 0.25; // PROCESS: REVIEWER_CALIBRATION
-                                     // Too lenient above this pass rate, with at least `LENIENT_REGRESSIONS` regressions passed.
-pub const LENIENT_PASS: f64 = 0.9; // PROCESS: REVIEWER_CALIBRATION
-                                   // The regressions passed that make a high pass rate read as too lenient.
-pub const LENIENT_REGRESSIONS: usize = 1; // PROCESS: REVIEWER_CALIBRATION
+// PROCESS: REVIEWER_CALIBRATION.min_runs
+pub const MIN_RUNS: usize = 20;
+// Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
+// PROCESS: REVIEWER_CALIBRATION.too_harsh
+pub const HARSH_OVERTURNED: f64 = 0.25;
+// Too harsh above this share of its findings fixed with no visible change.
+// PROCESS: REVIEWER_CALIBRATION.too_harsh
+pub const HARSH_WORDING: f64 = 0.25;
+// Too lenient above this pass rate, with at least `LENIENT_REGRESSIONS` regressions passed.
+// PROCESS: REVIEWER_CALIBRATION.too_lenient
+pub const LENIENT_PASS: f64 = 0.9;
+// The regressions passed that make a high pass rate read as too lenient.
+// PROCESS: REVIEWER_CALIBRATION.too_lenient
+pub const LENIENT_REGRESSIONS: usize = 1;
 
 // The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
@@ -120,6 +125,9 @@ fn share(n: usize, of: usize) -> Option<f64> {
 
 impl Figures {
     // The reading against the lines (each a GUESS).
+    // PROCESS: REVIEWER_CALIBRATION.min_runs
+    // PROCESS: REVIEWER_CALIBRATION.too_harsh
+    // PROCESS: REVIEWER_CALIBRATION.too_lenient
     #[must_use]
     pub fn reading(&self) -> Reading {
         if self.runs < MIN_RUNS {
@@ -158,6 +166,7 @@ pub struct Calibration {
 
 // A row's wording-fix reading: `None` for a class other than `paperwork`, else whether its `acted on` says fixed, `Some(None)` for
 // the line that cannot say.
+// PROCESS: REVIEWER_CALIBRATION.too_harsh
 #[must_use]
 pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
     if class != "paperwork" {
@@ -227,6 +236,8 @@ fn reviewer(v: &Value) -> Option<String> {
 }
 
 // One `arbiter.jsonl`'s rulings read into `c`.
+// PROCESS: REVIEWER_CALIBRATION.too_harsh
+// PROCESS: REVIEWER_CALIBRATION.unread_said
 fn arbiter(text: &str, c: &mut Calibration) {
     for v in text
         .lines()
@@ -284,6 +295,8 @@ fn number(feature: &str) -> &str {
 }
 
 // One task line's mark tied to the passing runs that name its change, or listed as untied or unread.
+// PROCESS: REVIEWER_CALIBRATION.too_lenient
+// PROCESS: REVIEWER_CALIBRATION.unread_said
 fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     let Some(tag) = regresses::of(line) else {
         return;
@@ -340,6 +353,7 @@ fn features(root: &Path) -> Vec<PathBuf> {
 // # Errors
 //
 // An unreadable ledger, named.
+// PROCESS: REVIEWER_CALIBRATION.one_ident
 pub fn read(root: &Path) -> Result<Calibration, String> {
     // the month files joined (484 T04)
     let path = root.join(l7r_shared::ledger::folder::DIR);
@@ -388,6 +402,7 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
 }
 
 // The table, the lines, and what the records cannot give.
+// PROCESS: REVIEWER_CALIBRATION.unread_said
 #[must_use]
 pub fn report(c: &Calibration) -> String {
     let mut out = String::from("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n");

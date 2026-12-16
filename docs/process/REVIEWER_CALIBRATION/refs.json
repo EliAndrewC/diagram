@@ -1,0 +1,213 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEWER_CALIBRATION.remeasured"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.min_runs"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.min_runs"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.one_ident"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/generated/make-targets.html",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/reviewer-calibration.md",
+    "docs/process/process-idents/part-2.md",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/appended-md.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/claims/src/claims/process/tests.rs",
+    "rust/gate/crates/lane/src/end/eject/tests.rs",
+    "rust/gate/crates/reviews/CLAUDE.md",
+    "rust/gate/crates/reviews/src/reviews/calibration.rs",
+    "specs/477-lane-builder-followups/arbiter.jsonl",
+    "specs/479-process-idents/plan-done.md",
+    "specs/479-process-idents/plan.md",
+    "specs/479-process-idents/tasks-done.md",
+    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
+    "specs/484-docs-dev-cleanup/moved.md",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/CLAUDE.md",
+      "name": "rust/gate/crates/reviews/src/reviews/calibration.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "docs/process/audits/reviewer-calibration.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "477 T96"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "479 T13"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "479 T39"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "479 T40"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "485 T138"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "485 T160"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/calibration.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "485 T148"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/calibration.txt",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/calibration.txt",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
+      "name": "477 T96"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
+      "name": "479 T39"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/CLAUDE.md",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-16T11-22-06Z/calibration.txt",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-16T11-22-06Z/calibration.txt",
+      "name": "479 T29"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "REVIEWER_CALIBRATION.remeasured"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.min_runs"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.one_ident"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    }
+  ]
+}

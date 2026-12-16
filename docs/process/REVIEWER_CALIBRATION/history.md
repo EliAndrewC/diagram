@@ -1,45 +1,69 @@
-# REVIEWER_CALIBRATION: history
+## A reviewer's calibration: one ident for every reviewer, or one a decision (2026-12-07, 479 T13)
 
-Append-only: one dated entry a change.
+- **Weighed**: a reviewer's calibration recorded with each reviewer's own decision, against one ident shared by every reviewer,
+  from the GM's words of 2026-12-07 recorded in 479's request.md (RN-100; spec FR-028, SC-021, plan D22).
+- **Taken**: one ident, `one_ident`, with the two measures FR-028 records as the session's, `too_harsh` and `too_lenient`,
+  read by `make reviewer-calibration` from the review ledger's rows of feature 294 on, every `arbiter.jsonl` and the task lines'
+  regression marks (commit abe94851a7); the lines `MIN_RUNS` 20, `HARSH_WORDING` 0.25, `LENIENT_PASS` 0.9 and
+  `LENIENT_REGRESSIONS` 1, each a GUESS, as FR-028 asks of each until figures size it; `remeasured` every 100 landed tasks, a
+  GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives. The reader of a wording-only fix was the
+  builder's to name (479 T13's plan section): a `paperwork` finding whose `acted on` says fixed, since the `task` crate's
+  wording check judges a task's commits, not a finding's fix.
+- **Rejected**: one ident a decision: FR-028 records calibration as one decision shared across reviewers, not one per
+  decision, and gives no further reason.
+- **Reopens**: the audit's falsifier (`docs/process/audits/reviewer-calibration.md`): a reviewer read too harsh whose
+  wording-only fixes, read by hand, changed what the work says, or a regression mark later tied to a reviewer read within -
+  two such misreadings in the span of 100 landed tasks (2%, a GUESS).
+- **Measurements**: `measurements.jsonl` line 1 (base `5dba8a8b5a`, after the next entry's correction): 22 reviewers, none too
+  harsh or too lenient, four under 20 runs.
 
-## 2026-12-07
+## The overturn: every capped round's accept, or none until a ruling says (2026-12-07, 479 T13)
 
-Made by feature 479 T13 (spec FR-028, SC-021; plan D22), from the GM's words of 2026-12-07 (RN-100), with `make
-reviewer-calibration` to measure it. Its first measurement (base `7c4195259f`, its line replaced by the corrected run below): 22 reviewers read
-from the measured table and the arbiter's round rulings; three read as too harsh at the GUESS lines (`modal-depiction` 47 of 48
-capped rounds overturned over 471 runs, `modal-research` 23 of 25 over 241, `modal-form` 27 of 27 over 228; withdrawn below), none as too lenient
-(no `[regresses: <ref>]` mark yet stands in any task line), four under the 20 runs read. The label went from `UNMEASURED` to
-`MEASURED` with it. Every line a GUESS; one `landings` trigger, 100 (a GUESS); enforcement `none` (no threshold acted on);
-self-assessment the checklist `self-assessment.md`.
+- **Weighed**: counting every capped round's `accept` as the arbiter overturning its reviewer, against counting none, since
+  no field of a ruling told an upheld reviewer from an overturned one.
+- **Rejected**: every accept as an overturn: it read `modal-depiction` (47 of 48 capped rounds), `modal-research` (23 of 25)
+  and `modal-form` (27 of 27) as too harsh, and of 8 of those accepts read in full, 7 upheld their reviewer and one,
+  garden-pond's `modal-form`, overturned it in its prose alone (commit abe94851a7's message).
+- **Taken**: the capped rounds counted by ruling, the overturn printed as what the records cannot give (`unread_said`), and
+  the overturn line of 0.05 a share of every accept removed; the field filed as 479 T29.
+- **Reopens**: none here; 479 T29 below gave the overturn a field.
 
-## 2026-12-07, before landing: the overturn reader withdrawn
+## The overturn read from the ruling's own field (2026-12-07, 479 T29)
 
-The first reading counted every capped round's `accept` as the arbiter overturning the reviewer, and read `modal-depiction`,
-`modal-research` and `modal-form` as too harsh on it. Eight of those accepts read in full (479 T13's closing half): seven upheld
-their reviewer - its last round clean, or its findings applied or filed - and one (garden-pond's `modal-form`, an applied edit
-undone) overturned it, said only in the ruling's prose. No field of a ruling tells the two apart, so the command now counts each
-reviewer's capped rounds by ruling and never as overturns, prints the overturn under what the records cannot give, and reads too
-harsh from the wording-only fixes alone; `HARSH_OVERTURNED` (0.05, a GUESS) was removed with it. `measurements.jsonl` line 1 holds
-the corrected run (base `5dba8a8b5a`): 22 reviewers, none read as too harsh or too lenient, four under 20 runs.
+- **Weighed**: an accept that closes the unit either way, leaving FR-028's overturn measure unread, against the round
+  arbiter's ruling naming whether its reviewer was upheld or overturned (479 T29's line).
+- **Taken**: `reviewer` `upheld` or `overturned` on the ruling, which the round arbiter's form asks of a capped round's
+  `accept` (ROUND_ARBITER_RULES_AT_TRIPWIRE's); `too_harsh` reads the overturn share from that field alone over the rulings
+  that carry it, past `HARSH_OVERTURNED` 0.25, a GUESS (commit 50bf57451c: FR-028 names overturns, where the removed 0.05 was a
+  share of every accept). The rulings before it were not rewritten: each accept with no field is counted silent, in no share,
+  its number printed (`unread_said`; 194).
+- **Rejected**: rewriting the old rulings with a value: they are records, and no field of theirs says which.
+- **Reopens**: an accept recorded since 479 T29 counted silent.
 
-## 2026-12-07, 479 T29: the overturn read from the ruling's own field
+## The landings trigger: counted by day, or from the last measurement's base (2026-12-07, 479 T39, T40)
 
-The round arbiter's ruling form gained `reviewer` (`upheld` or `overturned`), which `make arbiter-ruled` asks of every capped
-round's `accept` (a batch's value given to each trigger but an exception with its own), so an overturn is no longer said only in
-prose. The command now counts each reviewer's rulings that say `upheld` or `overturned`, prints `<overturned> of <both>` for it, and
-reads too harsh past `HARSH_OVERTURNED` (0.25 of those rulings, a GUESS) beside the wording-only line. Every accept recorded before
-it is counted silent - in no share - and their number printed under what the records cannot give; none was rewritten.
+- **Weighed**: the trigger counting the tasks landed by each landing commit's day from its `since`, which, measured again on
+  2026-12-07 (479 T39), had to move `since` to 2026-12-08 and left the landings later on 2026-12-07 in neither period, against
+  counting from the last `measurements.jsonl` line's base commit, exact to the landing (479 T40's line).
+- **Taken**: the base, in `remeasured`, for the reason why.md gives; `since` back to 2026-12-07.
+- **Reopens**: a landing counted in neither measurement's period, or in both.
+- **Measurements**: `measurements.jsonl` line 2 (base `99c23064bb`, record
+  `measurements/2026-12-07/479-t39-reviewer-calibration/record.md`), owed at 159 landed tasks against the 100: no reading
+  moved, 22 reviewers; the first overturn shares 0 of 18 rulings that say; `message-check`'s pass rate 0.840 to 0.388 from
+  477 T96's 89 corrected ledger rows, the records moving, not the reader.
 
-## 2026-12-07, 479 T39: measured again on its landings trigger
+## One decision.md and a checklist, or a rule a behavior (2026-12-16, 485 T138)
 
-159 tasks had landed on origin/main since 2026-12-07 against the trigger's 100, so the command ran again (`measurements.jsonl` line
-2, base `99c23064bb`; record `docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md`). No reading moved: 22 reviewers,
-none too harsh or too lenient, four under 20 runs. The first overturn shares read 0 of 18 accepts that say. message-check's pass
-rate fell from 0.840 to 0.388, from 477 T96's correction of 89 misread ledger rows. The trigger's `since` moved to 2026-12-08: it
-counts each landing commit's day, so a `since` of the day measured would leave that day's landings owed.
-
-## 2026-12-07, 479 T40: its landings counted from the last measurement's base
-
-The landings trigger now counts the tasks landed on origin/main after its last `measurements.jsonl` line's base (`99c23064bb`),
-not by day from its `since`, so the trigger's `since` is back to 2026-12-07, the day measured: the landings later on 2026-12-07,
-which the move to 2026-12-08 left in neither period, now count toward the next measurement.
+- **Weighed**: the old `decision.md`, its two measures and lines in prose, with a `self-assessment.md` checklist of six items,
+  against a named rule for each behavior `calibration.rs` holds and a run of the command as its self-assessment.
+- **Taken**: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured` and `acts_on_nothing`, each cited
+  where the code holds it; the checklist's items folded into them (its figures from the records into `unread_said`, the
+  wording-only reader into `too_harsh`, every line a GUESS into each rule's line) and the run recorded under
+  `measurements/results/`.
+- **Reopens**: a figure the command prints that no rule names, or a reviewer's reading acted on with no step declared here.
+- **Measurements**:
+  - `measurements/results/2026-12-16T11-22-06Z/` (`measurements.jsonl` line 3, base `86f4b60e33`): 23 reviewers, none too
+    harsh or too lenient, five under 20 runs (`process-format` new at 18); 0 of 47 capped-round rulings that say read
+    `overturned`; 194 accepts silent, 469 `ask` rulings unread, 0 regression marks; 0.26 s. The landings trigger had counted 22
+    `(make land)` ticks since line 2's base while more than 200 tasks were ticked on their promotion, so it was never owed
+    (why.md's `remeasured`; filed as 485 T160).

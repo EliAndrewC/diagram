@@ -1554,7 +1554,8 @@ review-cost:     ## [project] a finished review agent's wall time and tokens - t
 review-census:   ## [project] is each review check pulling its weight? the ledger's totals by check (feature 294)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews census --root "$$(git rev-parse --show-toplevel)"
 
-# PROCESS: REVIEWER_CALIBRATION
+# PROCESS: REVIEWER_CALIBRATION.unread_said
+# PROCESS: REVIEWER_CALIBRATION.remeasured
 reviewer-calibration: ## [project] each reviewer's calibration, one measure for every reviewer (479 T13, plan D22): its runs, pass rate, wording-only fixes, capped rounds by the round arbiter's ruling and the overturns its `reviewer` field records (479 T29) and regression marks naming a change it passed, read against the GUESS lines   [JSON=1]
 ##  JSON=1   the figures as the one JSON line docs/process/REVIEWER_CALIBRATION/measurements.jsonl records
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews calibration --root "$$(git rev-parse --show-toplevel)" $(if $(JSON),--json,)

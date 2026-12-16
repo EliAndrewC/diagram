@@ -66,6 +66,12 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T159 [kind: docs/tooling] docs/process/audits/review-tier.md threshold names a fixed window, 'the first twenty findings', closed 2026-11-29T12:04:01Z at 1 of 20 dependent (l7r-lane/findings.jsonl; BUILDER_PRE_REVIEW measurements.jsonl line 3), so the falsifier can never trip again: state a recent window (the last twenty findings read 2 of 20 to 2026-12-09) or a per-check-in one, its choice a ruling (no source names one), with make tier-findings taking that window
       research: rendering
+- [ ] T160 [kind: local/tooling] a landings trigger never fires on the lane's landings: rust/gate/crates/checks/src/checks/process_idents/owed.rs counts only '<feature>: T.. ticked (make land)' subjects on origin/main, and since 2026-12-08 tasks are ticked '<feature> T<n> ticked (promoted onto develop, check-<n>)' - git log 99c23064bb..origin/main on 2026-12-16 held 22 make-land subjects against 207 promotion subjects, so REVIEWER_CALIBRATION's 100-landings trigger was never owed (485 T138)
+      research: rendering
+- [ ] T161 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds's reviewer field (a capped round's accept names its reviewer upheld or overturned, refused without) is uncited at its two sites: rust/gate/crates/arbiter/src/arbiter.rs line 357 (the field's reader) and .claude/agents/round-arbiter.md line 198 (the form's paragraph); REVIEWER_CALIBRATION.too_harsh reads that field, so cite each to the owner first and too_harsh after, a line each (found by 485 T138's site list)
+      research: rendering
+- [ ] T162 [kind: local/tooling] rust/gate/crates/reviews/src/reviews/calibration/tests.rs line 264: the comment above ledger_of is garbled - a report header string pasted inside it ('A ledger of 20"reviewer | runs | ...\n"each for modal-depiction and modal-form') - restore 'A ledger of 20 rows each for ...'; and name each test's rule (REVIEWER_CALIBRATION.too_harsh, too_lenient, min_runs, unread_said) in its comment so ident.json's untested_by_design entry can go (485 T138, with 485 T148)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

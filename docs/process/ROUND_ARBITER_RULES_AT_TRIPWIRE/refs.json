@@ -151,6 +151,8 @@
     "Makefile",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
+    "docs/process/REVIEWER_CALIBRATION/history.md",
+    "docs/process/REVIEWER_CALIBRATION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-index.json",
@@ -681,6 +683,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     }
   ]
 }

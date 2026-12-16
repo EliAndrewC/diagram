@@ -1,5 +1,6 @@
 {
   "label": "MEASURED",
+  "summary": "A reviewer's adversarialness is read by one measure for every reviewer, too harsh or too lenient against GUESS lines",
   "values": [
     {"name": "MIN_RUNS", "value": 20, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/calibration.rs:MIN_RUNS"},
     {"name": "HARSH_WORDING", "value": 0.25, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/calibration.rs:HARSH_WORDING"},
@@ -8,6 +9,11 @@
     {"name": "LENIENT_REGRESSIONS", "value": 1, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/calibration.rs:LENIENT_REGRESSIONS"}
   ],
   "triggers": [{"kind": "landings", "count": 100, "since": "2026-12-07"}],
-  "enforcement": {"none": "no threshold is acted on yet: make reviewer-calibration reports each reviewer's reading, and nothing tunes a reviewer on it while every line is a GUESS (FR-028)"},
-  "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}]
+  "enforcement": {"none": "no threshold is acted on (acts_on_nothing): make reviewer-calibration reports each reviewer's reading, and nothing tunes a reviewer on it while every line is a GUESS"},
+  "self_assessment": [
+    {"kind": "tool", "what": "make reviewer-calibration JSON=1 and its table at a commit, each reviewer's reading and what the records cannot give, recorded under measurements/results/ and as a measurements.jsonl line"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs", "why": "each_fixture_is_counted_to_its_reviewer, a_paperwork_finding_is_a_wording_fix_by_its_acted_on, an_accept_that_upheld_its_reviewer_is_not_an_overturn and a_ruling_that_says_its_reviewer_was_overturned_is_counted assert too_harsh and too_lenient's readers, the_reading_follows_the_guessed_lines min_runs, too_harsh and too_lenient, the_report_names_what_the_records_cannot_give unread_said; each_reading_has_its_words, a_reviewer_with_no_runs_and_no_marks and the_command_line are plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"}
+  ]
 }
