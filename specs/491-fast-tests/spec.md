@@ -21,11 +21,10 @@ of a bottleneck", "based on our measurements", perhaps at "20% of the refactor" 
 compilation, both "under control before we move forward on other stuff"; that the stopping point is his, at his periodic
 check-ins, before or after the tests stop being the bottleneck ("it's all about, like, trade-offs"); and that an easy
 intervention, a newer Rust compiler his example, may be worth doing sooner, "even earlier in the stage when that is not the
-bottleneck yet" (the check-ins). These are the coordinating session's, not his words,
-and are written as its choices: the four modules (read from the record); the refactor's design - a module's decisions read a
-description of the repository's state instead of real git and make, its unit tests then running in microseconds with full branch
-coverage, a few real-git end-to-end tests kept a module, as reviewer note RN-201 records it
-(`docs/process/reviewer-notes/part-16.md`) - which he called "the test refactor that we're talking about" and whose next steps he
+bottleneck yet" (the check-ins). These are the coordinating session's, not his words, and are written as its choices: the
+slowest modules and suites (read from the record); the refactor's design - a module's decisions read a description of the
+repository's state instead of real git and make, its unit tests then running in microseconds with full branch coverage, a few
+real-git end-to-end tests kept a module, as reviewer note RN-201 records it (`docs/process/reviewer-notes/part-16.md`) - which he called "the test refactor that we're talking about" and whose next steps he
 called "good and sensible" (the focus); what each landing measures and reports; and the session's settlement, 2026-12-16, of
 what his words left open - "under control" is his judgment at his check-ins, informed by each landing's measured before and
 after; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
@@ -46,12 +45,19 @@ The four modules with the most serial seconds in tests of 100 ms or more (observ
 the record's `tests-over-100ms.tsv` summed by test-path prefix): lane `runner::run` 358 tests, 473 s; land `hand_in` 158 tests,
 268 s; land `file_staged` 104 tests, 130 s; lane `snapshot` (`rust/gate/crates/lane/src/snapshot`, not `runner/run/snapshot`)
 103 tests, 92 s - 963 s of the 2,665 s. Grouped the same way over every module, no other passes 92 s but the reviews crate's
-(533 s, its one 480 s test 477 T635's). The record's own module table (lane `runner::run` 325 tests at 1 s or more, 1,048 s, and
+`wait_reply` (489.7 s over 7 tests; 533 s is the crate's sum over its tests of 100 ms or more), whose cost 477 T622
+(3b43170c4a) has since removed, taking the crate from 481.94 s to 3.50 s (477 T635 was withdrawn as built by T622,
+919ead4879). The record's own module table (lane `runner::run` 325 tests at 1 s or more, 1,048 s, and
 the rest) is from its parallel run at load 50-100, not serial.
+
+The hook suites, timed serially by the record's `suite-cases.sh` (its `suites.tsv`): three take longer than lane `snapshot` -
+`sync-with-main` 234.6 s, `review-gate` 182.9 s, `land-tooling` 102.6 s; the next, `entry-gate`, 70.7 s. At the correctness
+tier, 2,453 suite runs took 38,569 s summed over the record's 7.3 days, their slow cases "the git-world cost of the Rust tests,
+in shell" (the record).
 
 ## Scope
 
-In: the slowest test modules refactored first, the four above in the order of their serial seconds (US1); each module's landing
+In: the slowest test modules and hook suites refactored first, in the order of their serial seconds (US1); each module's landing
 measured before and after and reported to the GM (US2); the stop at the GM's word, at his check-ins (US3); compilation after the
 tests, a cheap compile win early, this feature's tasks ranked ahead of other features' work (US4).
 
@@ -59,7 +65,9 @@ Out: the thresholds the GM proposed (a test's norm under 1 ms, 10 ms already slo
 is written) and the write-time check of a test's time - the process reviewer's to weigh (RN-195, RN-201), as the GM asked ("this
 does seem like a good thing to pass along to our process reviewer notes", the thresholds); a refactor that needs a bar for its own
 unit tests cites his words as a measure, not a gate. 477 T647's fast-test tier, moving slow tests to validation, held for the
-GM's ruling. 477 T635's (the reviews crate's real 160 s wait) and T642's (the lane's stand-in gate's real sleep), 477's tasks.
+GM's ruling. 477 T642's (the lane's stand-in gate's real sleep), 477's task. The GM's "the other things which you're not filing
+as tasks ... I still would like to be captured somehow" (tests then compilation): carried by RN-202
+(`docs/process/reviewer-notes/part-16.md`), already filed, not this feature's work.
 Compilation's levers (477 T655 measures them; US4's later amendment), but for a cheap one US4 scenario 2 lets land early.
 "Every single unit test under one millisecond" (the GM: "we don't need to fully implement the most complete version", the
 focus).
@@ -75,7 +83,7 @@ low-hanging fruit or the biggest intervention is clearly still the unit tests, b
 
 **Acceptance Scenarios**:
 
-1. **Given** one of the four modules, **When** it is refactored, **Then** its decisions are made on a description of the
+1. **Given** a Rust module (US1 scenario 5), **When** it is refactored, **Then** its decisions are made on a description of the
    repository's state - a struct of its branches, commits and files, and what each `make` it runs returned - and return what to
    do; the code that runs `git` and `make` reads the state into the description and carries out the decision (the session's
    design; which decisions and the description's fields are the plan's, module by module).
@@ -90,10 +98,12 @@ low-hanging fruit or the biggest intervention is clearly still the unit tests, b
 4. **Given** a git-world test the refactor removes, **Then** the plan names the unit test or kept end-to-end test that checks
    its decision, so the module still checks what it checked ("while still accomplishing the same thing", the thresholds), and the
    module's behavior is unchanged.
-5. **Given** the four, **Then** they are begun in the order of their serial seconds measured before the first (US2 scenario 1);
-   at the record's figures that is lane `runner::run`, land `hand_in`, land `file_staged`, lane `snapshot`. **When** the four are
-   landed and the GM has not stopped the work (US3), **Then** the next module by the same measure is refactored the same way, one
-   at a time, until he does (the session's reading of "the slowest modules first").
+5. **Given** the search space - every Rust test binary's modules and every `tests/hooks/test-*.sh` suite, "module" below meaning
+   either - **Then** each module is begun as the slowest not yet refactored by serial seconds in the census taken before it (US2
+   scenario 5), a suite's serial wall beside a Rust module's serial seconds, one at a time, until the GM stops the work (US3; the
+   session's reading of "the slowest modules first"). At the record's figures the order begins lane `runner::run` 473 s, land
+   `hand_in` 268 s, `sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot`
+   92 s. Scenarios 1-3's design is a Rust module's; how a suite is refactored is the plan's, scenario 4 holding for it alike.
 
 ### User Story 2 - Each landing measured before and after (Priority: P1)
 
@@ -101,19 +111,25 @@ The GM: "that will be based on our measurements, presumably" (the focus).
 
 **Acceptance Scenarios**:
 
-1. **Given** a module about to be refactored, **When** its work begins, **Then** its tests' serial seconds are measured by the
-   record's method (each test alone, libtest's `--report-time`, `--test-threads=1`, the record's environment, the host's load
-   written beside it), and the correctness tier's test minutes (its `test` and `suite` steps, as scenario 3 splits them) over the
-   `WINDOW_D` days before are read from the event log's `Phase` lines as the record reads them, summed over every tier run and
-   over the runs holding the module's crate apart (the tier runs only the crates a change touches; GUESS: `WINDOW_D` = 2).
+1. **Given** a module about to be refactored, **When** its work begins, **Then** its serial seconds are the census's that picked
+   it (scenario 5), and the correctness tier's test-side minutes (as scenario 3 groups them) over the `WINDOW_D` days before
+   are read from the event log's `Phase` lines as the record reads them, summed over every tier run and over the runs holding
+   the module's crate (or running its suite) apart (the tier runs only the crates a change touches; GUESS: `WINDOW_D` = 2).
 2. **Given** that module's refactor landed, **When** `WINDOW_D` days of tier runs have followed it, **Then** the same two are
    measured again, and the before, the after and the difference are written in a record under `docs/records/measurements/`.
-3. **Given** the first module not yet begun, **Then** a baseline is measured once: the tier's minutes split by step - `test` (a
-   run's test step is its longest `step=test` line, as the record takes it), `suite`, `build`, `slot-wait` and `lint` - summed
-   over the `WINDOW_D` days before, in the same record directory.
+3. **Given** the first module not yet begun, **Then** a baseline is measured once: the tier's minutes split by every step its
+   check-tier `Phase` lines carry in the `WINDOW_D` days before - the steps listed by `grep -h '"make":"check-tier"'
+   /diagram/.git/l7r-events/*.jsonl | jq -r 'select(.t0 >= "<window start>") | .step' | sort | uniq -c` (observed 2026-12-16
+   from 2026-12-14: `build`, `guard-cases`, `slot-small`, `slot-tell`, `slot-wait`, `suite`, `test`, `tool-build`), no fixed list
+   - grouped test-side (`test`, `suite`, `guard-cases`; a run's `test` step is its longest `step=test` line, as the record takes
+   it) and build-side (`build`, `tool-build`, `slot-wait` and the rest), in the same record directory.
 4. **Given** a landing measured (scenario 2), **Then** its record also carries the tier's step split (scenario 3's) over the same
-   `WINDOW_D` days, the tier's test minutes beside its `build`, `slot-wait` and `lint` minutes, so the GM sees whether the tests
-   are still the tier's bottleneck (the session's reading of "the tier's bottleneck", the check-ins).
+   `WINDOW_D` days, test-side beside build-side, so the GM sees whether the tests are still the tier's bottleneck (the session's
+   reading of "the tier's bottleneck", the check-ins).
+5. **Given** a module to pick - the first, and each later one - **Then** a census is taken first over the whole search space (US1
+   scenario 5) by the record's method: each Rust test alone (`run-binaries.sh`, `tests-tsv.sh`: libtest's `--report-time`,
+   `--test-threads=1`, the record's environment) summed by module, and each suite serially (`suite-cases.sh`), the host's load
+   written beside it, in the same record directory.
 
 ### User Story 3 - The stop is the GM's, at his check-ins (Priority: P1)
 
@@ -129,7 +145,8 @@ check-ins).
 1. **Given** a landing's record (US2 scenarios 2 and 4), **Then** it is reported to the GM at his next check-in; no measured
    figure stops or continues the work on its own, and when he checks in is his.
 2. **Given** the GM's word to stop the test work, **Then** no further module's refactor is begun, and his word is recorded in
-   request.md; a module in work is finished (the session's choice, the simpler route: no module is left half on a description).
+   request.md; the record names any module in work and how far it has got, and whether it is finished is his to say at that
+   check-in.
 3. **Given** no such word, **Then** the work goes on module by module (US1 scenario 5).
 
 ### User Story 4 - Then compilation, a cheap win early, ranked ahead of other features' work (Priority: P2)
@@ -147,11 +164,12 @@ check-ins).
    amendment drafted from 477 T655's measurement and measured landing by landing as US2's are; whether tests and compilation are
    "under control" is his judgment at his check-ins, informed by each landing's measured before and after (the session's
    settlement); this spec names none of compilation's levers.
-2. **Given** a lever 477 T655 measures with a saving and a change that does "not require much in the way of code changes" (the
-   check-ins; a newer Rust toolchain his example), **Then** it may land before the test work stops, whatever the current
-   bottleneck, by an amendment naming it, T655's measured saving and why its change is small (T655 itself changes nothing); its
-   landing is measured before and after as US2's are. No size bar is set: the amendment states why the change is small and its
-   review rules it (the session's choice).
+2. **Given** a lever from the suggested list (489 `request.md`, "Rust build suggestions from another system") with a measured
+   saving, measured by 477 T655 or by a measurement task filed for it, and a change that does "not require much in the way of
+   code changes" (the check-ins; a newer Rust toolchain his example), **Then** it may land before the test work stops, whatever
+   the current bottleneck, by an amendment naming it, its measured saving and why its change is small (T655 itself changes
+   nothing); its landing is measured before and after as US2's are. No size bar is set: the amendment states why the change is
+   small and its review rules it (the session's choice).
 3. **Given** this feature open, **Then**, until the GM says otherwise, its tasks rank after the scheduling policy's measurement
    class (477 T649, open at this writing: every `KIND=measurement` task and any box tagged `[measurement]`) and ahead of other
    features' work, which is not stopped outright (the session's settlement of "before we move forward on other stuff", tests then
@@ -175,16 +193,18 @@ check-ins).
   tests run today (US1 scenario 3).
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
-- **FR-005**: Modules are begun in the order of their measured serial seconds, the four first, then the next by the same measure,
-  until the GM stops the work (US1 scenario 5).
+- **FR-005**: Modules - Rust test modules and hook suites - are begun one at a time, each the slowest not yet refactored by serial
+  seconds in a whole-workspace census taken before it, until the GM stops the work (US1 scenario 5, US2 scenario 5).
 - **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test minutes, with
-  the tier's step split - and a baseline split of the tier's steps is measured before the first, each written in a record (US2).
+  the tier's split by the steps its `Phase` lines carry, test-side and build-side - and a baseline split is measured before the
+  first, each written in a record (US2).
 - **FR-007**: The test work stops at the GM's word, at his check-ins, each landing's record reported to him; no measured figure
-  stops or continues it on its own; once he stops it no further module is begun (US3).
+  stops or continues it on its own; once he stops it no further module is begun, and a module in work is his to rule on (US3).
 - **FR-008**: Compilation follows the test work by a later amendment from 477 T655's measurement, until the GM judges both under
   control; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
   features' work, not stopping it (US4 scenarios 1 and 3).
-- **FR-009**: A compile lever 477 T655 measures whose change is small may land before the test work stops, by an amendment naming
+- **FR-009**: A compile lever from the suggested list, its saving measured by 477 T655 or a measurement task filed for it, whose
+  change is small, may land before the test work stops, by an amendment naming
   its measured saving, its landing measured before and after (US4 scenario 2).
 
 ## Success Criteria
@@ -193,19 +213,25 @@ check-ins).
   `make` absent from `PATH`, and its decision code is shown covered at every branch.
 - **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test with its reason and each
   removed test with the test that now checks its decision.
-- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds, the tier's test minutes and
-  its step split, each with its load - and the baseline's step split is recorded before the first refactor lands; no target is set.
-- **SC-004** (FR-005, FR-007): each module begun was the slowest by the measure then current, none is begun after the GM's word
-  to stop, and each landing's record was reported to him at a check-in.
+- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds, the tier's test-side minutes
+  and its split by the steps its `Phase` lines carry, test-side beside build-side, each with its load - and the baseline's split
+  is recorded before the first refactor lands; no target is set.
+- **SC-004** (FR-005, FR-007): each module begun, Rust module or hook suite, was the slowest not yet refactored in the census taken
+  before it, none is begun after the GM's word to stop, and each landing's record was reported to him at a check-in.
 - **SC-005** (FR-008, FR-009): once the GM stops the test work, the compilation amendment is drafted from 477 T655's measurement;
-  a compile lever landed before then has its amendment and its record of before and after.
-- **SC-006** (FR-008): `make builder-next` offers this feature's open tasks after the measurement class's and before other
-  features'.
+  a compile lever from the suggested list landed before then has its amendment, naming its measured saving (T655's or a
+  measurement task's filed for it), and its record of before and after.
+- **SC-006** (FR-008): once 477 T649's measurement class stands, `make builder-next` offers this feature's open tasks after that
+  class's and before other features'; until then, ahead of other features'.
 
 ## Review history
 
+- 2026-12-16, round 1: CHANGES REQUIRED, 7 items (hook suites in the order; module in work his; step split as logged; census
+  before each pick; reviews crate's real ground; lever from suggested list; RN-202 carries the rest), applied.
+
 ## Assumptions
 
-- The record's method can be run again as it stands (its `run-binaries.sh` and `tests-tsv.sh`); 477 T647's `measure` subcommand
-  is not needed first.
-- The event log's `Phase` lines keep the steps US2 scenario 3 names.
+- The record's method can be run again as it stands (its `run-binaries.sh`, `tests-tsv.sh` and
+  `suite-cases.sh`); 477 T647's `measure` subcommand is not needed first.
+- The tier's check-tier `Phase` lines carry each step it runs, so US2 scenario 3's split, read from them, covers the tier; no
+  check-tier line has carried `lint` since 2026-12-02.
