@@ -10,3 +10,5 @@
       research: rendering
 - [ ] T06 [effort: 6 builder-hours, GUESS] [kind: structural/tooling] [benefit: 14.4 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over the one-pass red's fix-up (plan D1, D6), and tests::fixup (38 tests, 56.5 s serial in the record) rewritten on descriptions, each removed test mapped (D4) - its 25.2 s a_gate_slower_than_the_stream_s_first_reading_is_still_read_at_its_end mapped as any other, whether 477 T642 is then moot T642's to say
       research: rendering
+- [ ] T07 [effort: 6 builder-hours, GUESS] [kind: structural/tooling] [benefit: 13.1 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over the stream's readings (plan D1, D6; plan/m1-runner-run.md 'The order inside it'): the paced stand-in gate's readings become outcomes stamped by a clock the description holds, no real time; tests::stream (35 tests, 51.7 s serial in the record) rewritten on descriptions, each removed test mapped (D4)
+      research: rendering
