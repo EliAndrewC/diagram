@@ -167,43 +167,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T653 repair r582 (lane-555's fix-up b8ddc0a75f, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t643.md)
-
-- **Approach**: staging's tip 73d0437de5 already holds half of the fix-up: 5e5cc6ce39 carried its new `plan/113-t651.md`
-  (T651's stub alone), and T653's 74057b5b70 removed part 114 and cut T640 and T643 from part 113. What stood left was the
-  fix-up's rename of part 113, which conflicted with T653's edit of the same file. Since the fix-up's base, part 113 holds
-  T652's stub too, and that is T652's only copy (`grep '^### T652 ('` over plan.md and its parts, 2026-12-16: one file). So the
-  fix-up's side, which deletes part 113 for a T651-only copy, would drop T652's open stub. Resolved: staging's part 113 kept
-  whole and renamed `plan/113-t651-to-t652.md` for the sections it holds, `plan/113-t651.md` deleted (a byte-identical copy of
-  its T651 stub, 29 lines, measured 2026-12-16 (git diff of the two blobs)), and plan.md's part list naming the new file.
-- Red first (old state, staging's tip): `### T651 (` stands in two parts (`plan/113-t651.md` and `plan/113-t651-to-t643.md`),
-  and `plan/113-t651.md` is in no line of plan.md's part list (git ls-tree and grep, 2026-12-16). New state: each of T640, T643,
-  T644, T648, T649, T651 and T652 stands in exactly one file, and `l7r-gate check spec-lint --touched` returns rc 0, 2026-12-16.
-- Decisions:
-  - The fix-up's rename was not taken: it would have lost T652's stub. Part 113 keeps both stubs, and its name follows the
-    `<first>-to-<last>` form of its siblings.
-
-### T653 Approach (checklist part A)
-
-1. **The goal, in the world.** 477's open plan lays each open task's section once, in a part plan.md names.
-2. **The constraints.** spec-lint check 9 (477 T479: a plan section laid twice); plan.md's part list naming every part (477 T238).
-3. **Where each comes from.** O: the carry's conflict (the REPAIR line) and the grep counts above.
-4. **Do they describe the world here?** Yes: the duplicate T651 stub and the unlisted part stand on staging's tip (red first above).
-5. **The order.** Carries lane-555's fix-up; nothing waits on it.
-6. **The exits.** Green: spec-lint --touched rc 0 and one copy of each section. Red: recorded, the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The grep counts and spec-lint above.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A duplicate stub that spec-lint check 9 refuses; nothing on a map.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T653 to T653 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->
 ### T660 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -233,53 +197,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T626 repair r581 (lane-555's gate red on T626's lint and coverage, and on T620's beside it)
-
-- **Approach**: T626's change (b399eef217) applied again uncommitted, its spec side dropped (the ejection kept the record on
-  `staging`: T626 and T625 ticked, T646 filed), and the gate's reds mended on top, each where clippy and llvm-cov name it.
-  - `rust/guard/shared/src/builder_queue/policy.rs`: `Work` takes a fourth bool (`detection`) and clippy's
-    `struct_excessive_bools` fires - an `#[expect]` with its reason (four independent class marks, each read alone).
-  - `rust/guard/shared/src/pool_hold/detection.rs`: the `match` on `r.place(name)` becomes `if let ... else`
-    (`single_match_else`).
-  - `rust/gate/crates/task/src/task_add.rs`: the closure `|t| t.kind.word` on the detection branch was never called (no test files
-    a detection box with a kind); the kind is read once into `kind`, both branches passing it.
-  - `rust/gate/crates/measure/src/measure/check_changes.rs` (477 T620's, on `staging` already, red in the same gate and named in
-    this brief's checks): `report` and `kind` generic over the map's hasher (`implicit_hasher`); its test's `got` renamed `read`
-    beside the `git` closure (`similar_names`); `ceil_log2`'s `0` arm tested by `a_bisection_of_one_change_or_none_runs_no_prefix`.
-  - The open plan's duplicated stubs `staging` carried, which refused `make decide` by the spec lint (477 T479's check): part 114
-    removed (each of its sections stood whole in parts 109, 112 and 113), and part 113's T640/T643 (in part 108) and part 115's
-    T652 (in part 113) - each copy compared identical before removal.
-- **Decisions**:
-  - `#[expect]` over an enum for `Work`'s marks. WHY: the marks are independent (a task can be both `[detection]` and
-    `[blocking]`), so no two-variant state replaces them, and saved runs read them by name.
-- **Red-first**: the old code's failing counts are the gate's, observed 2026-12-16, method: `lane-555-8.log` read - clippy 4
-  errors over 2 crates (measure 2, shared 2), coverage 2 lines over 2 crates (measure `check_changes.rs` line 153, task
-  `task_add.rs` line 631), hooks-test 1 failed of 194.
-
-### T626 Approach (repair r581, checklist part A)
-
-1. **The goal, in the world.** T626's detection class lands, the batch gate green on its lint and coverage.
-2. **The constraints.** clippy pedantic as the gate runs it; 100% line coverage of each crate's own lines.
-3. **Where each comes from.** The gate's output (`lane-555-8.log`).
-4. **Do they describe the world here?** Yes: the reds named are in these files, read 2026-12-16.
-5. **The order.** Lands as T626's hand-in; nothing waits on it.
-6. **The exits.** Green: `make builder-checks` (lint on) over measure, shared and task. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The first tier's checks green over measure, shared and task, lint on.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The gate refused the batch; now the named lines lint and are covered.
-
-**Found and left?**
-- The hooks-test red (`test-l7r-guard.sh`'s "a ceiling under the call's limit", its fake build over its limit under load,
-  observed 2026-12-16, method: the gate's log) is a timing case, not this change. Not fixed here: a load-timing case of the
-  wrapper suite, outside this repair's files. Filed as T660; lands before T647.
-
-**Performance work?** no.
-
-**Decided by a measurement?** no.
-
+<!-- plan-archive: T626 to T626 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->
 ### T662 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
