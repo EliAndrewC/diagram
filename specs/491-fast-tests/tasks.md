@@ -6,3 +6,5 @@
       research: rendering
 - [ ] T04 [effort: 6 builder-hours, GUESS] [kind: structural/tooling] [benefit: 17.6 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over the snapshot batch's review, recheck and spent steps (plan D1, D6), and tests::snapshot::review (38 tests, 69.4 s serial in the record) rewritten on descriptions, each removed test mapped (D4)
       research: rendering
+- [ ] T05 [effort: 7 builder-hours, GUESS] [kind: structural/tooling] [benefit: 17.2 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over the rest of the snapshot batch (alone, held out, unowned, spec taken, develop, stale, stalled, filings, asked) (plan D1, D6), and the rest of tests::snapshot (about 66 tests, 67.6 s serial in the record) rewritten on descriptions, each removed test mapped (D4)
+      research: rendering
