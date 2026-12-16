@@ -261,7 +261,6 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
 
 // A run whose TESTS fail says tests and names them, cargo's own lines kept below; one that names none says so; a failed BUILD says
 // build; and a run green but for what its tests left says that - none of them the report's line, and no report asked of red tests.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
 #[test]
 fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed() {
     let (root, a, _) = two_crates();

@@ -89,7 +89,6 @@
   "named_by": [
     "docs/process/NO_POLLING/CLAUDE.md",
     "docs/process/NO_POLLING/history.md",
-    "docs/process/NO_POLLING/ident.json",
     "docs/process/NO_POLLING/measurements/quiz/2026-12-12T14-14-33Z/answers-no-history.md",
     "docs/process/NO_POLLING/measurements/quiz/2026-12-12T14-14-33Z/answers-reader.md",
     "docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/answers-reader.md",
@@ -105,15 +104,12 @@
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
     "docs/records/review-ledger/2026-12-30.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/guard/shared/src/guards/set_down_hooks/idle.rs",
     "rust/guard/shared/src/wait.rs",
-    "rust/guard/shared/src/wait/tests.rs",
     "rust/guard/src/guards/finished_run_hooks.rs",
     "rust/guard/src/guards/finished_run_hooks/runs.rs",
-    "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-    "rust/guard/src/guards/finished_run_hooks/tests.rs",
     "rust/guard/src/guards/no_poll_hooks.rs",
-    "rust/guard/src/guards/no_poll_hooks/tests.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "scripts/hooks/lib/writer-alive.sh",
     "specs/477-lane-builder-followups/archive/plan-done/136-T397-T397.md",
@@ -125,16 +121,13 @@
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/074-T94-T94.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/097-T143-T143.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/046-T35-T35.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/053-T64-T64.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
-    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
-    "tests/hooks/test-finished-run-hooks.sh",
-    "tests/hooks/test-no-poll-hooks.sh"
+    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md"
   ],
   "names": [
     {
@@ -251,15 +244,7 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/shared/src/guards/set_down_hooks/tests/idle.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/shared/src/wait.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/shared/src/wait/tests.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -271,39 +256,11 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/tests/runner.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/src/guards/no_poll_hooks.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/no_poll_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "scripts/hooks/lib/writer-alive.sh"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "tests/hooks/test-finished-run-hooks.sh"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "tests/hooks/test-no-poll-hooks.sh"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "468 T131"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements.jsonl",
@@ -568,18 +525,6 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
-    },
-    {
-      "file": "rust/guard/shared/src/wait/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "rust/guard/shared/src/wait/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
-    },
-    {
       "file": "rust/guard/src/guards/finished_run_hooks.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
@@ -592,14 +537,6 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
     },
     {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
     },
@@ -609,18 +546,6 @@
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
@@ -630,26 +555,6 @@
     {
       "file": "scripts/hooks/lib/writer-alive.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
-    },
-    {
-      "file": "tests/hooks/test-finished-run-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "tests/hooks/test-finished-run-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     }
   ]
 }

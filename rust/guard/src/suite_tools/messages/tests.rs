@@ -25,7 +25,6 @@ fn run(args: &[&str]) -> crate::protocol::Reply {
 
 // 451 T282: the line an escalation refusal quotes from the session's message is the case under test, not the guard's wording - two
 // quoted lines are one message, a changed sentence of the guard's is another, and no other text's key moves.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
     let d = TempDir::new("messages-quoted");
@@ -107,7 +106,6 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
     );
 }
 
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_fixtures_paths_ids_and_numbers_do_not_move_a_wording_and_its_longest_rendering_is_kept() {
     let d = TempDir::new("messages-corpus");
@@ -168,7 +166,6 @@ fn a_fixtures_paths_ids_and_numbers_do_not_move_a_wording_and_its_longest_render
     );
 }
 
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
     let d = TempDir::new("messages-check");
@@ -276,7 +273,6 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
 
 // 451 T177, the round arbiter's tooling fix (ask:guard-wordings-sleep-and-slot): a SECOND review failing on brevity alone - a failed
 // wording of the same guard and kind superseded in the record - leaves the text as reviewed and passes it; a first review's is refused.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
     let d = TempDir::new("messages-brevity");
@@ -371,7 +367,6 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
 
 // 451 T174: a wording a suite renders newly - one sessions already read, brought to the check - is baselined where T177's break-even
 // says its review would not repay, with the measured figure; a reviewed wording, or one past its budget, is not.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_one_is_not() {
     let d = TempDir::new("messages-new-baseline");
@@ -435,8 +430,6 @@ fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_
     );
 }
 
-// Asserts GUARD_MESSAGE_TERSE.budget_by_kind.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_needed() {
     let d = TempDir::new("messages-budget");
@@ -495,7 +488,6 @@ fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_neede
 // 451 T170, MODE 4's N3: a message that grows with a list is held at its worst case, many items, not at the few its suite renders -
 // static-runs' refusal reached builders at 7,909 characters over 25 crates while its suite rendered 738. Each is within its kind's
 // budget, shows few of its many items, and keeps its fix command and escape.
-// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
     let d = TempDir::new("messages-worst");
@@ -542,7 +534,6 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
 
 // 463 T025 (FR-008): in the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE; the lists a worst
 // case keeps go under the git common directory the resolver names, never under a `.git` joined onto the tree.
-// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
     let d = TempDir::new("messages-layout");
@@ -574,7 +565,6 @@ fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
 }
 
 // The check holds the worst cases of the tree holding its record - static-runs' over every crate it has - and none outside a repository.
-// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     let d = TempDir::new("messages-tree");
@@ -614,7 +604,6 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
 // A stored head names no path (451 T170, at its landing): record-edit's notice rendered with its fixture's edited path, a built
 // page, put a research pointer in the record that the gate's pointer check refused. The key leaves a relative path in the wording,
 // so two such messages keep their two keys; the record's head masks it, and `rehead` re-masks a record written before.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
     let d = TempDir::new("messages-head-path");
@@ -681,7 +670,6 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
 // 470 T09: `make guard-messages SUITE=<guard>` judges one suite's renderings alone, so the worst cases rendered beside them are
 // that guard's only (`--only=<guard>`): another guard's unreviewed worst case - discard's of 467 T05 on 2026-12-01 - is not the
 // builder's who changed this one. Without the flag every worst case is held, as before.
-// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
     let d = TempDir::new("messages-only");
@@ -726,7 +714,6 @@ fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
 // 474 T33: a wording only a suite another tree ran has rendered - `test-layout-world.sh`'s, absent from a store filled before that
 // suite was rostered - is recorded from the clone's keyed renderings, the common dir's `hooks-test/rendered`, so a tree whose own
 // store lacks it can still settle the key every other tree's gate names; a key no rendering holds is still refused.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
     let d = TempDir::new("messages-elsewhere");
@@ -785,7 +772,6 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
 // second builder's bundle, written while the first's message-check had yet to read it, replaced it (476 T15's builder copied
 // each to scratch). Given a bundles root and its tree, `owed` writes under a directory of that tree and suite: two bundles written
 // back to back - two trees, then one tree's two suites - each keep their own units, and each run names its own path.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn two_bundles_written_back_to_back_each_keep_their_own_units() {
     let d = TempDir::new("messages-bundle-dirs");
@@ -843,7 +829,6 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
 
 // 477 T137: `prune`'s kept dir - another suite's rendering at no key of this tree's content, a guess - keeps the rows it renders,
 // and its own unreviewed wording owes nothing there and is recorded nowhere.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
     let d = TempDir::new("messages-kept");
@@ -869,7 +854,6 @@ fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
 // 477 T101: a recorded wording no suite renders now - workflow-hooks' three UNTYPED BASELINE rows from before 451 T216's cut, which
 // 477 T96's audit read as live findings - is named by the check, of a guard the store holds (one it lacks is unknown here, never
 // stale), and `prune` drops such rows once the guard owes nothing, so the record holds live wordings alone.
-// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed() {
     let d = TempDir::new("messages-stale");

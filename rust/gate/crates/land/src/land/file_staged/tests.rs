@@ -369,7 +369,6 @@ fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
     );
 }
 
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_path_still_refuses()
 {
@@ -456,7 +455,6 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
     );
 }
 
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone() {
     use super::the_tick_s;
@@ -644,7 +642,6 @@ fn the_draft_stands(w: &World) {
 // coordinating session's commit 875c1b0ab6 'shakedown baseline' (2026-12-01). A filing commits only the coordinator's own paths
 // (a feature's tasks.md and request.md, the reviewer notes, the review ledger) and those FILES names; any other uncommitted path is
 // left as it stands, named in one notice - through a fast-forward, a merge and a merge that stops.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign");
@@ -758,7 +755,6 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
 }
 
 // A path FILES names is named itself or by a directory above it, written with `./` or a trailing `/`; a sibling is not.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_named_path_is_the_path_or_under_a_named_directory() {
     let files = ["./specs/451-x/".to_owned(), "rust/lib.rs".to_owned()];
@@ -784,7 +780,6 @@ fn with_section(plan: &str, section: &str) -> String {
 // writes (2026-12-01: 358 T15's and 462 T627's sections filed by hand with FILES=), so every filing needed a second one. A plan.md
 // whose only change is the sections headed by the ids the clone's tasks.md adds - the template or a `SECTION=` file's, with its
 // subheadings - is filed with them; a plan.md with any other change is left, named, as before.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_change() {
     let w = with_a_foreign_draft("file-staged-task-add-section");
@@ -875,7 +870,6 @@ const REPORT_MD: &str = "specs/451-x/report.md";
 // new files, which the filing's tracked-changes list never named, so 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z,
 // report.md's links broken on main. A feature's report.md and every file under its report/ - new, changed or removed - are the
 // session's own; a sibling (`report.md.bak`, `reports/`) and another agent's draft are not.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
     let w = with_a_foreign_draft("file-staged-report-parts");
@@ -908,7 +902,6 @@ fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
 }
 
 // A report path is a feature's report.md or a file under its report/; nothing beside them.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
     for rel in ["specs/451-x/report.md", "specs/451-x/report/a-1.md"] {
@@ -947,7 +940,6 @@ mod verified;
 // 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
 // clone's HEAD - are filed by `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree,
 // named; refused beside a MSG or FILES; nothing new is nothing to file.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
     let w = World::new("file-staged-committed", STAGED);

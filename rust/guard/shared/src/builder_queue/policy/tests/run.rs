@@ -26,7 +26,6 @@ fn why_of(r: &Ranking, name: &str) -> Option<String> {
         .map(|p| p.why.clone())
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
     let (_dir, clone) = world("run-only", "");
@@ -51,7 +50,6 @@ fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
     assert!(s.standing().unwrap().contains("2 of 2 left"));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_task_s_own_repair_stays_offered_first() {
     let (_dir, clone) = world("run-repair", "");
@@ -69,7 +67,6 @@ fn a_listed_task_s_own_repair_stays_offered_first() {
 // list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
 // 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
 // never the run list's to confine: offered first, as an owed repair is with no run.
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn an_owed_lane_repair_off_the_list_is_offered_first() {
     let (_dir, clone) = world("run-lane-repair", "");
@@ -85,7 +82,6 @@ fn an_owed_lane_repair_off_the_list_is_offered_first() {
     assert!(owed.iter().any(|o| o.id == "r1"), "{owed:?}");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
     let (_dir, clone) = world("run-departs", "");
@@ -98,7 +94,6 @@ fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
     assert!(departs("461", "T82"));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
     let (_dir, clone) = world("run-done", "");
@@ -127,7 +122,6 @@ fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
     assert!(!ranked(&clone, "").work.is_empty());
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
     let (_dir, clone) = world("run-capped", "");
@@ -149,7 +143,6 @@ use super::super::run as run_mod;
 
 // A plan review of 477 T344: `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is
 // the lane's, always taken.
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_name_is_open_where_its_box_is() {
     let (_dir, clone) = world("run-open", "");
@@ -165,8 +158,6 @@ fn pool_run_open(clone: &Path, name: &str) -> bool {
 
 // 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
 // directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
-// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_holds_too() {
     use run_mod::{mark, Mark};
@@ -214,7 +205,6 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
 
 // 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
 // so the run never reads done while it waits; a ticked one is not.
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     let (_dir, clone) = world("run-left", "");
@@ -228,7 +218,6 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
 // picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
 // piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
 // kept as before.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let (_dir, clone) = world("run-runners", "");
@@ -291,7 +280,6 @@ fn names_of(r: &[&Ranked]) -> Vec<String> {
 // 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
 // quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
 // builder-next` says each one passed over.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
     use crate::builder_queue::{idle_walk_in, runner_walk_in, Verdict};
@@ -375,7 +363,6 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
 // repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
 // quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
 // its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_full_count() {
     use crate::builder_queue::{runner_walk_in, Verdict};
@@ -428,7 +415,6 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
 // 485 T92) is never offered, whatever the tree's own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging`
 // holds it - archived there - and its done ref passes it over while it stands and after the carry deletes it; a listed task
 // whose done ref stands, its box still open on `staging`, is passed over too.
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     let (_dir, clone) = world("run-ticked-on-staging", "");

@@ -17,7 +17,6 @@ fn none_free(dir: &std::path::Path, clone: &std::path::Path) {
     put(&clone.join(".git/builder-pool.json"), &pool.to_string());
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn with_no_tree_free_the_stop_is_quiet_before_the_memory_line_and_the_take_refusal() {
     let (dir, clone) = world("none-free", "T3 fix crates=rust/guard files=-\n");

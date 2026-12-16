@@ -9,7 +9,6 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::ask;
 use crate::builder_tree::tests::layout_world;
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn at_staged_a_box_staging_holds_and_the_clone_lacks_is_queued() {
     let (_dir, root) = layout_world("queue-add-staged");
@@ -75,7 +74,6 @@ fn at_staged_a_box_staging_holds_and_the_clone_lacks_is_queued() {
 // RED FIRST (477 T164): T163 read the boxes from `staging` but found the feature's directory in the clone's `specs/` alone, so a
 // feature filed onto `staging` whose `specs/<feature>-*` the coordinator's tree (synced from main) lacked was refused "no
 // specs/<key>-* directory" by `make queue-add` and `make queue F=`. At `staged` the directory `staging` holds is the queue's.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     let (_dir, root) = layout_world("queue-add-staged-dir");

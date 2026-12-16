@@ -189,3 +189,68 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T143 (tested_behaviors_stated's baseline: 2,657 tests in 342 rows of the ten new-layout idents' citing code named no card rule, 485 T131; measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied))
+
+- **Approach**: each test the baseline counted is sorted one of two ways. A test that asserts a rule of the card carries
+  `// Asserts <IDENT>.<rule>.` as the last line of its doc (a guard suite's numbered section a `# Asserts <IDENT>.<rule>.`
+  line under its heading). A test that asserts none - the citing code's other behavior, a seam, a parser's corner, another
+  ident's rule - is listed in the ident's `ident.json` `untested_by_design`, a whole file where none of its tests asserts the
+  card, one test where its file's others do, each with its why. The baseline file is left empty: `l7r-gate check process-idents`
+  with no baseline row reads 0 problems, measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied); 344 rows red before the sort, the 2 owed date triggers
+  unchanged. Each ident's `refs.json` is regenerated with `make process-refs`. Three test files the citation lines carried past
+  the 1,000-line bar (measured 2026-12-16, check file-scale --delta) are split, cited tests moved whole into a module of their own: `task/src/builder_queue/tests/owed_tick.rs`,
+  `guards/coordinator_hooks/tests/unbriefed.rs`, `guards/pool_idle_hooks/tests/pause.rs`.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| sort and empty the baseline | n/a: comments, ident.json and refs.json alone | n/a | none | file what cannot be sorted |
+
+### T143 Approach (checklist part A)
+
+1. **The goal, in the world.** Every test of the code citing a new-layout ident says which card rule it asserts or why none,
+   so the process-format review reads the claim beside the test, and the baseline is empty.
+2. **The constraints.** 485 T131's checked rule (`docs/process/process-format.md` `tested_behaviors_stated`): a citation in
+   the test's doc or body comment, a suite case's in its section's `#` comment; an `untested_by_design` entry names a test
+   found and gives a why; the baseline only shrinks.
+3. **Where each comes from.** R: `process-format.md`'s rule; O: the check's own listing of each unstated test, run with the
+   baseline emptied (2026-12-16).
+4. **Do they describe the world here?** Yes: the check run on the sorted tree names no unstated test, no unused entry and no
+   stale refs (0 problems, measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied)).
+5. **The order.** After 485 T131 (the rule and its baseline); before any later edit adds a test to the citing code.
+6. **The exits.** Green: `check process-idents` clean with an empty baseline and the first tier's checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the check lists each test by file and name.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` 0 problems with `docs/settings/tested-behaviors-baseline.jsonl` empty.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing a reader of the map sees; not a defect - the baseline counted a known debt, now paid.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+
+**Decisions:**
+
+- A test's rule is read from its name and doc where they decide it, and from its body where they do not: every listed Rust
+  test's body was screened for its card's rule words (each rule's constants, commands, refusal wording and helper names; 246 of
+  1,521 listed tests held one, measured 2026-12-16 (a scratch screen over the ten ident.json files)), and each hit whose name left
+  it open was read. Ten read as asserting a rule and are cited now: wait_ceiling three times and proof_of_life once
+  (WAIT_BOUNDED_BY_PRODUCER: `wait/tests.rs`, `no_poll_hooks/tests.rs`), leaks_named (`rustc/tests/cover.rs`),
+  filings_own_files three times (`file_staged/tests/committed.rs`), queue_file (`shared/src/builder_queue/tests.rs`). Why: the
+  plan review (2026-12-16) ruled that a name and doc alone mis-list a test whose body asserts a rule.
+- A whole file is listed only where none of its tests asserts the card; in a file holding a cited test each uncited test is
+  listed by name, as the check names them. Why: a file entry covers every test of its file, so a later uncited card test added
+  beside a cited one would pass unseen (the plan review, 2026-12-16). Four files moved from a file entry to named tests, measured 2026-12-16 (l7r-gate check process-idents
+  naming each file's uncited tests) (`runner/run/snapshot/pending.rs`, `shared/src/builder_brief.rs`, `rustc/tests/cover.rs`, the finished-run suite);
+  `committed.rs`'s three tests are all cited, its entry dropped.
+- The two suites (measured 2026-12-16, check process-idents with their file entries dropped) whose section headings opened `--- <n>.`, which the check does not read as a section, now open `<n>.`
+  (`tests/hooks/test-gate-write-hooks.sh`, `tests/hooks/test-finished-run-hooks.sh`), and each section that asserts a card rule is
+  cited under its heading: gate-write's four (tree_still, and unseen_changes in its section 3), finished-run's dead-producer
+  section (dead_waiter_reported, writer_alive). The finished-run suite's other cases are listed by name under
+  WAIT_BOUNDED_BY_PRODUCER, and the file whole under GUARD_MESSAGE_TERSE, none of its cases asserting that card. Why: citing is
+  possible, and a heading's changed printed line is no regression.
+- The three files past the bar (measured 2026-12-16, check file-scale --delta) are split by moving cited tests whole, never by trimming comments. Why: `check file-scale`
+  says split, never trim.
+

@@ -369,7 +369,6 @@ mod tests {
     use super::{discards, written};
     use crate::tempdir::TempDir;
 
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_commands_files_are_named_once_and_a_read_a_directory_and_an_unplaced_write_are_not() {
         let dir = TempDir::new("written");
@@ -386,7 +385,6 @@ mod tests {
 
     // 467 T36 (467 T11's flaw in the shared reader): a path a program only quotes - a single-quoted path inside another string, a
     // comment's - is no file it writes; the path it writes, and a plain literal beside such a string, still are.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_path_quoted_inside_a_programs_string_or_comment_is_not_written() {
         let dir = TempDir::new("written-quoted");
@@ -415,7 +413,6 @@ mod tests {
 
     // 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its
     // shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_root_the_program_takes_from_its_argument_places_the_files_written_onto_it() {
         let dir = TempDir::new("written-argv-root");
@@ -494,7 +491,6 @@ mod tests {
 
     // 467 T34: a stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`,
     // read the root from the program's argument as 467 T06's forms do.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_root_from_the_argument_is_read_past_a_flag_word_and_after_a_semicolon() {
         let dir = TempDir::new("written-argv-root-t34");
@@ -547,7 +543,6 @@ mod tests {
     }
 
     // 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
     #[test]
     fn a_git_write_names_the_files_it_takes_where_git_runs() {
         let dir = TempDir::new("written-git");
@@ -621,7 +616,6 @@ mod tests {
 
     // 461 T203: a patch the same command writes by a lone `git diff|show -- <files> > p` is read by those files, from the
     // repository's top; any patch whose files the diff cannot vouch for stays a write of where git applies it.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
     #[test]
     fn a_patch_a_lone_diff_writes_names_the_diffs_files() {
         let dir = TempDir::new("written-diffed");
@@ -682,7 +676,6 @@ mod tests {
 
     // 463 T005 (FR-008): a patch's repository top is the nearest `.git`, a directory or a worktree's file, so in the develop
     // branch layout a tree under the checkout's `.worktrees/` is its own top, never the checkout holding the common directory.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
     #[test]
     fn a_patchs_top_is_the_layout_tree_its_diff_runs_in() {
         let dir = TempDir::new("written-layout");
@@ -702,7 +695,6 @@ mod tests {
 
     // 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
     // redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_redirect_beside_a_file_tools_operands_is_no_file_of_the_tool() {
         let dir = TempDir::new("written-tee");
@@ -718,7 +710,6 @@ mod tests {
     // 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
     // source or HEAD) - is told from a write that brings other text (a revision, a side of a conflict, a patch); a path another
     // write of the command also names is no discard.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards.
     #[test]
     fn a_git_discard_is_told_from_a_git_write_of_other_text() {
         let dir = TempDir::new("written-discard");

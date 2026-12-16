@@ -11,7 +11,6 @@ use super::{at_tip, with_task, World, PLAN_MD, STAGED, TASKS_MD};
 // commits by ref and moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as
 // they were, the clone at its own commit beside the tip - nothing laid (the pages tree, where no session runs, still carries them:
 // `carried`). The next filing finds nothing of its own to file.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
     let w = World::new("file-staged-carried-over", STAGED);

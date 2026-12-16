@@ -75,7 +75,6 @@ fn a_hand_in_completing_nothing_leaves_its_feature_off_the_landing() {
 // A batch whose every hand-in completes nothing (461 T262): the landing names its filing feature and no task (`F=461 T= NOTE=`), a
 // tickless landing `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked, the lane is done with the hand-in -
 // never the done lines' tasks, which ticked a task its message left open.
-// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_batch_completing_nothing_lands_its_work_and_ticks_nothing() {
     let w = world("lane-run-batch-completes-nothing");

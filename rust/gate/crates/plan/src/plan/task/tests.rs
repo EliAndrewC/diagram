@@ -22,7 +22,6 @@ fn activate(root: &Path) {
     .unwrap();
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_check_waits_for_its_task_s_decisions() {
     let root = repo();
@@ -83,7 +82,6 @@ fn a_check_waits_for_its_task_s_decisions() {
     assert_eq!(active_task(&root), (None, String::new()));
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_mark_naming_a_ticked_task_falls_back_to_the_first_open_task() {
     let root = repo();
@@ -104,7 +102,6 @@ fn a_mark_naming_a_ticked_task_falls_back_to_the_first_open_task() {
     }
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_wording_only_task_waits_for_nothing() {
     let root = repo();
@@ -119,7 +116,6 @@ fn a_wording_only_task_waits_for_nothing() {
     assert_eq!(decision_refusal(&root), "");
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
 fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
     let root = repo();
@@ -408,7 +404,6 @@ fn a_range_heading_and_its_tasks_own_blocks_are_archived_once_each() {
     assert_eq!(archive(&dir, None), Vec::<String>::new());
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_task_archived_in_tasks_done_is_ticked_for_the_archive_and_the_push() {
     // feature 449 T142: the ticked task moved to tasks-done.md, its section moves with it...

@@ -20,8 +20,6 @@ fn hold(clone: &Path, name: &str) -> std::fs::File {
     flock_within(&lock, 5.0).unwrap().unwrap()
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
-// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_running_watchdog_passes_an_open_batch_as_a_lane_wait_does() {
     let (_dir, clone, proc) = lane_world("watched");
@@ -32,8 +30,6 @@ fn a_running_watchdog_passes_an_open_batch_as_a_lane_wait_does() {
     assert_eq!(said, Lane::Quiet);
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
-// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
     let (_dir, clone, proc) = stalled_world("watched", Some("2026-11-30T12:26:00Z"));
@@ -62,8 +58,6 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
 // RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
 // started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
 // starter of the clone's watchdog alive, the check waits for the lock; a starter that ends without it leaves the hold.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
-// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock() {
     let (_dir, clone, proc) = lane_world("starting");

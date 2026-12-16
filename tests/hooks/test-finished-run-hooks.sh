@@ -51,10 +51,10 @@ SETTLE_S=30
 settle() { local i; for ((i = 0; i < SETTLE_S * 20; i++)); do eval "$1" && return 0; sleep 0.05; done
   printf 'FAIL  settle: never held in %s s: %s\n' "$SETTLE_S" "$1"; FAIL=$((FAIL+1)); return 1; }
 
-echo "1. nothing to say when there is no run at all"
+echo "--- 1. nothing to say when there is no run at all ---"
 check "no run-log, silent" "" "$(say prompt)"
 
-echo "2. THE REPORTED DEFECT: a run that failed hours ago is surfaced, with its age"
+echo "--- 2. THE REPORTED DEFECT: a run that failed hours ago is surfaced, with its age ---"
 rec 20260830T000000 "$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" done failed 212
 OUT=$(say prompt)
 check "a failed run four hours old is surfaced" yes "$(has "$OUT" 'finished-run:')"
@@ -62,11 +62,11 @@ check "...and says it is NOT still running" yes "$(has "$OUT" 'NOT still running
 check "...and names the result" yes "$(has "$OUT" failed)"
 check "...and gives the age in hours" yes "$(has "$OUT" '4 h')"
 
-echo "3. surfaced ONCE - a session is not nagged about a run it has been told about"
+echo "--- 3. surfaced ONCE - a session is not nagged about a run it has been told about ---"
 check "the same run is not surfaced again" "" "$(say prompt)"
 check "...nor at turn end" "" "$(say stop)"
 
-echo "4. a NEW run is surfaced again, and a green one reads differently"
+echo "--- 4. a NEW run is surfaced again, and a green one reads differently ---"
 rec 20260830T120000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done green 47
 OUT=$(say stop)
 check "a new finished run is surfaced" yes "$(has "$OUT" 'finished-run:')"
@@ -76,13 +76,13 @@ check "...and at turn end it says not to report it as going" yes "$(has "$OUT" '
 rec 20260830T121000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" quick green 12
 check "...and at a prompt a green one says it is not running" yes "$(has "$(say prompt)" 'green (12s). It is NOT still running.')"
 
-echo "5. it reports, it never blocks"
+echo "--- 5. it reports, it never blocks ---"
 say stop >/dev/null; check "stop exits 0 even with a red run" 0 "$?"
 
-echo "6. outside a working tree it says nothing"
+echo "--- 6. outside a working tree it says nothing ---"
 check "no tree, silent" "" "$(printf '{"session_id":"t","cwd":"/nonexistent"}' | "$HOOK" prompt 2>&1)"
 
-echo "7. it records, with a rule slug (feature 168)"
+echo "--- 7. it records, with a rule slug (feature 168) ---"
 rec 20260830T130000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" test-full failed 900
 say prompt >/dev/null
 rules=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
@@ -93,7 +93,7 @@ check "the report records as finished-not-running" yes "$(has "$rules" "'reminde
 # afternoon - a detached `make done` failed 58 s after the turn ended on "the gate is running" and sat
 # unread for 52 minutes. Detection is by CWD out of /proc, never by a process pattern, so nothing here can
 # match its own command line.
-echo "6. a run STILL GOING holds the turn (GM 2026-09-12)"
+echo "--- 6. a run STILL GOING holds the turn (GM 2026-09-12) ---"
 LV=$N/.worktrees/b1; tree "$LV"; LVG=$(gitdir "$LV")  # a pool tree; its told marker in its own git directory
 check "a tree with no make running reports nothing live" "" "$("$HOOK" live "$LV")"
 
@@ -125,7 +125,7 @@ check "the refusal is recorded with its own rule" yes "$(has "$RULES" "'blocked'
 # named `claude` (the harness; a background-mode command) and a run with a loop on its log are let through with one
 # line each, the refusal keys on the ROOT make so a phase child refuses nothing new, and only a detached run nobody
 # watches is refused. Every case drives a REAL process; nothing here is a pattern over a command line.
-echo "6b. a run the HARNESS tracks is let through: an ancestor named claude (feature 246)"
+echo "--- 6b. a run the HARNESS tracks is let through: an ancestor named claude (feature 246) ---"
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'; rm -f "$LVG/live-run.told"
 cat > "$LV/Makefile" <<MK
 sleeper:
@@ -151,7 +151,7 @@ check "...and says nothing of it (468 T131: it asks nothing; the pass is only re
 check "...and no refusal text" no "$(has "$(cat "$T/fr.err")" 'STILL GOING')"
 endruns "$LV"; pkill -f "$T/claude" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
-echo "6c. a detached run with a WAITER on its log is let through; one on another file is not"
+echo "--- 6c. a detached run with a WAITER on its log is let through; one on another file is not ---"
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/run.log" 2>&1 & )
 settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
@@ -170,7 +170,7 @@ check "stop lets a watched run through" 0 "$RC"
 check "...and says nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 
-echo "6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape)"
+echo "--- 6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape) ---"
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make phases" </dev/null > "$T/phases.log" 2>&1 & )
 settle '[ -n "$("$HOOK" live "$LV")" ]'
@@ -187,7 +187,7 @@ check "the tracked pass records with its own rule" yes "$(has "$RULES3" "'permit
 check "the watched pass records with its own rule" yes "$(has "$RULES3" "'permitted', 'waiter-armed'")"
 
 # GUARD_EDIT_OK: feature 295 item 1 - the two shapes feature 291's landing was refused over (research R1), live
-echo "6g. a waiter naming the log through a VARIABLE, and a chain watched on its LAST file, are watched"
+echo "--- 6g. a waiter naming the log through a VARIABLE, and a chain watched on its LAST file, are watched ---"
 rm -f "$LVG/live-run.told"
 mkdir -p "$T/v"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/v/maps.log" 2>&1 & )
@@ -210,7 +210,7 @@ rm -f "$LVG/live-run.told"
 # refused over other sessions' gates; and `x` owned the runs of a sibling `x2`. Real processes again.
 # (476 T66: the develop branch layout's nesting - every tree under the main checkout's .worktrees/ - in place of a clone under
 # a clone's .clones/)
-echo "6e. another session's run is not this session's: a tree nested under the checkout, prefix sibling"
+echo "--- 6e. another session's run is not this session's: a tree nested under the checkout, prefix sibling ---"
 NEST=$N/.worktrees/b2; tree "$NEST"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
 SIB=${LV}2; tree "$SIB"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
 ( setsid nohup bash -c "cd $NEST && exec make sleeper" </dev/null >"$T/nest.log" 2>&1 & )
@@ -226,7 +226,7 @@ endruns "$NEST"; endruns "$SIB"; settle '[ -z "$("$HOOK" live "$NEST")$("$HOOK" 
 
 # GUARD_EDIT_OK: 2026-09-26 - ONCE PER ROOT AS A SET. The told marker was compared for equality, so when one of two
 # refused runs finished the turn was refused again over the one it had already named.
-echo "6f. told about two runs, one finishes: the other does not refuse again"
+echo "--- 6f. told about two runs, one finishes: the other does not refuse again ---"
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/a.log" 2>&1 & )
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/b.log" 2>&1 & )
@@ -243,9 +243,7 @@ endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 # morning - the same incident that produced the proof-of-life clause, whose waiters predate it. Two census
 # attempts by this session missed them: at any instant the visible process is the loop's own 15 s `sleep`, so
 # filtering by process AGE cannot see the loop and filtering by NAME sees only `sleep`.
-echo "7. a waiter spinning on a dead producer is reported (GM 2026-09-12)"
-# Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
-# Asserts WAIT_BOUNDED_BY_PRODUCER.writer_alive.
+echo "--- 7. a waiter spinning on a dead producer is reported (GM 2026-09-12) ---"
 DEAD=$T/deadlog.txt; echo stub > "$DEAD"; touch -d "2 hours ago" "$DEAD"
 check "no waiter, nothing reported" "" "$("$HOOK" stale "$COORD")"
 ( cd "$COORD" && setsid nohup bash -c "until grep -q $NEVER $DEAD; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
@@ -295,7 +293,7 @@ pkill -f "$NEVER" 2>/dev/null
 RULES2=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 check "the report records with its own rule" yes "$(has "$RULES2" "waiter-on-a-dead-producer")"
 
-echo "9. a verify gate's refusal names make verify-wait (feature 385: the loop matched the preflight's quick line)"
+echo "--- 9. a verify gate's refusal names make verify-wait (feature 385: the loop matched the preflight's quick line) ---"
 # GUARD_EDIT_OK: feature 385 - a new case for the verify-gate branch of the refusal; nothing existing loosened
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/verify-gate-1.log" 2>&1 & )
@@ -304,7 +302,7 @@ lstop; check "a detached verify gate: refused" 2 "$?"
 check "...and the refusal names make verify-wait, not a loop" yes "$(has "$(cat "$T/fr.err")" 'make verify-wait')"
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
-echo "10. a harness named by its version tracks its run; a still-running builder's run waits on the builder (451 T85)"
+echo "--- 10. a harness named by its version tracks its run; a still-running builder's run waits on the builder (451 T85) ---"
 # GUARD_EDIT_OK: 451 T85 - new cases, nothing existing loosened. A background session's harness is named by its version (comm
 # `2.1.325`, argv0 `claude bg-spare`, measured 2026-11-21), so `comm == claude` read every run it held as detached; and a run a
 # builder started is the builder's to wait on while it runs, its starter read from the event log's launch line for its task.
@@ -329,7 +327,7 @@ RULES3=$(jq -rs 'map(.event + "/" + (.rule // "None")) | join(" ")' "$GUARD_LOG_
 check "the builder's run let through is recorded with its own rule" yes "$(has "$RULES3" "permitted/builder-running")"
 endruns "$LV"; pkill -f "$TO" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
-echo "11. a run is its starter's to wait on: another session's, a builder's own sub-agent's; an unchanged refusal said once (451 T171)"
+echo "--- 11. a run is its starter's to wait on: another session's, a builder's own sub-agent's; an unchanged refusal said once (451 T171) ---"
 # GUARD_EDIT_OK: 451 T171 - new cases, nothing existing loosened. A launch line whose sid is another session's is that session's run;
 # one a builder's own sub-agent made waits on the sub-agent while it runs (its meta's parentAgentId, its dispatcher's own transcript);
 # and the same refusal again is said in one line.

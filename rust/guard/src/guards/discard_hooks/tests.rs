@@ -144,7 +144,6 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
 }
 
 // 451 T170: a `git checkout .` names every modified file of the tree; the refusal names the first few and `git status --short`.
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the_rest() {
     let at = repo("many");

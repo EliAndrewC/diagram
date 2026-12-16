@@ -43,7 +43,6 @@ fn started(fx: &super::Fx) {
     std::fs::write(fx.root.join(".git/task-starts.jsonl"), format!("{row}\n")).unwrap();
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn at_staged_a_wording_only_section_whose_tree_changes_what_runs_is_refused() {
     let (fx, tree) = wording_only("staged-wording-runs");
@@ -58,7 +57,6 @@ fn at_staged_a_wording_only_section_whose_tree_changes_what_runs_is_refused() {
     has(&said.stderr, "then run make builder-done again");
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_refuses_it() {
     let (fx, tree) = wording_only("staged-wording-unstarted");

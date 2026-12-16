@@ -460,7 +460,6 @@ mod carried;
 // THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
 // then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through
 // `land`'s `pick_copy` as the hold-out's does (477 T183), the change's subject kept.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn the_blocking_pick_lays_no_box_main_already_holds_again() {
     let dir = l7r_gate_core::ci::fixtures::repo("direct-pick-box");

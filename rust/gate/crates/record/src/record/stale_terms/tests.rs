@@ -246,7 +246,6 @@ fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
 
 // 451 T170: the guard's refusal showed up to 25 candidates and reached a session at 10,345 characters; given the command that lists
 // them all, the report shows the first few and names it, and the hand listing shows every one.
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
     let many: Vec<Candidate> = (1..=40)

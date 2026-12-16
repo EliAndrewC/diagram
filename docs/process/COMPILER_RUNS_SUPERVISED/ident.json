@@ -106,17 +106,5 @@
       "kind": "tool",
       "what": "the event logs read by jq and ls (alive/'s records, their span and sizes; the under-load Phase lines, how each ended) against the landed tasks of main, recorded under measurements/results/"
     }
-  ],
-  "untested_by_design": [
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/stale.rs", "why": "the link heal's own once-only rebuild; the card's heal_lock_bounded is its lock wait alone, which these do not reach"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs::no_shell_is_no_run", "why": "a seam: the run with no shell to start"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::coverage_instruments_the_workspace_s_crates_only", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::a_coverage_build_s_link_on_a_mixed_session_is_healed_once", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::a_report_s_other_failures_say_report_and_are_not_run_again", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::an_instrumented_binary_that_passed_coverage_clean_runs_no_test", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs::the_joined_families_build_in_one_call_and_the_guard_apart", "why": "the coverage build and report around the supervised run (families, one slot, a cut profile's rerun); no rule of the card is what they assert; leaks_named is cited where a test asserts it"}
   ]
 }

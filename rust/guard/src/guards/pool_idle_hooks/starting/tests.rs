@@ -17,7 +17,6 @@ fn argv(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn each_start_of_the_watchdog_is_read_and_nothing_else() {
     for start in [
@@ -58,7 +57,6 @@ fn each_start_of_the_watchdog_is_read_and_nothing_else() {
 }
 
 // A starter that lives on without taking the lock is waited for no longer than the bound.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound() {
     let dir = TempDir::new("guard-watchdog-starting-bound");
@@ -101,7 +99,6 @@ fn world() -> (TempDir, PathBuf) {
 // takes the lock as the real gate's process does (repair r536: an `exec flock` gave the starter's words up before the lock was
 // taken, and the rule read neither, 35 of 320 runs red under load, 2026-12-15). The lane rule, reading the real `/proc`, finds the restart under way and passes
 // the open batch, where it held the stop with "no watchdog of this clone runs".
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let (tmp, coord) = world();
@@ -150,7 +147,6 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
 // starter and holds the open batch with "no watchdog of this clone runs" - 13:27:37Z and 13:46:32Z on 2026-12-15, the session
 // starting it by hand each time. The restart now stands by while the lock is held and, the watchdog's last line a wake, starts it
 // again at once: the stand-in gate runs and the lane rule passes the open batch.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let (tmp, coord) = world();

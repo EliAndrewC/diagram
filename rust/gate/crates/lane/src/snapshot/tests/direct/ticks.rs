@@ -9,7 +9,6 @@ use super::*;
 
 // The hand-in's commit ticks its own box (486 T05's hand-in): main is `develop`'s tip itself, its box ticked by that commit, with no
 // tick commit on it, no `ticked` on the line and no `owed` line; the done ref stands for the step to drop.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick() {
     let (w, origin) = world("direct-no-tick");
@@ -42,7 +41,6 @@ fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick()
 
 // 464 T129: a repair spanning features (`77 T02,78:T01`, filed under 77 once 78's T01 was ejected, 464 T111) is read per
 // feature on the direct route - its blocking task found in 78's tasks.md - and main takes it as it is, no box ticked by the route.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     let (w, origin) = world("direct-spanning");
@@ -89,7 +87,6 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
 }
 
 // 461 T247: a hand-in whose commit's message cannot be read (no such object) keeps its done line's tasks, as before.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
     let (w, _origin) = world("direct-completed-unread");
@@ -106,7 +103,6 @@ fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
 
 // 477 T198: a task the hand-in's message builds inside it (`Built here: T02`) is completed by it though its `Completes:` line names
 // only T01; a task named by neither line (T03) is not.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_task_built_inside_the_hand_in_is_completed_by_it() {
     let (w, _origin) = world("direct-completed-built");

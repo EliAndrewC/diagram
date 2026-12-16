@@ -6,7 +6,6 @@ use super::{bash, put, refused, world};
 // 477 T561 (485 T47's process-drift DRIFTED): a feature's `plan/` directory holds the plan's rolled-over parts (477 T329), so a
 // git write naming it - a discard or a checkout from another revision - is a spec write, sent to spec-cycle, as `specs` and a
 // feature's directory are; a feature's directory that holds no held file (`contracts/`) stays outside every rule.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
 #[test]
 fn a_git_write_of_a_features_plan_directory_is_a_spec_write() {
     let (_dir, clone) = world("git-plan-dir");

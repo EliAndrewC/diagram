@@ -22,7 +22,6 @@ fn refused(clone: &Path) {
     record(&common, D, M, "merge-main: stops in scripts/both.py\n").unwrap();
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_refused_base_holds_no_stop_over_a_free_tree_and_a_moved_tip_holds_it_again() {
     let (_dir, clone) = world("base-refused", "T3 fix crates=rust/guard files=-\n");
@@ -38,7 +37,6 @@ fn a_refused_base_holds_no_stop_over_a_free_tree_and_a_moved_tip_holds_it_again(
     assert!(refusal(&said).is_some_and(|b| b.contains("451 T3 is READY")));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_blocking_pick_is_held_over_a_refused_base() {
     let (_dir, clone) = world(
@@ -75,7 +73,6 @@ fn a_blocking_pick_is_held_over_a_refused_base() {
     assert!(refusal(&said).is_some_and(|b| b.contains("451 T3 is READY")));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_guard_names_the_wait_once_and_holds_nothing() {
     crate::shared::log::quiet();
@@ -104,7 +101,6 @@ fn the_guard_names_the_wait_once_and_holds_nothing() {
 // RED FIRST (470 T157): a `[bugfix]` naming a stopped lane RANKS blocking (461 T248) but is no `[blocking]` line, so its handout
 // starts at `develop` (`staging_start`, the handout's own rule) and the refused base refuses it - the old code read the ranking's
 // flag in place of the handout's start and held the Stop (1 of 1), as it held the coordinator's over 468 T245 at ~01:35Z.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_pick_that_only_ranks_blocking_starts_at_develop_and_holds_no_stop_over_a_refused_base() {
     let (_dir, clone) = world("base-refused-ranks", "T3 fix crates=rust/guard files=-\n");
