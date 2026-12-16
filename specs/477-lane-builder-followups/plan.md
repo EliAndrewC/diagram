@@ -205,35 +205,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T588 repair r559 (check-2843 red: 5 land file_staged tests written before 477 T591 moved the clone onto staging's tip)
-
-- **Approach**: T588's code stands; its tests were written against a develop without 477 T591, which since replays the clone's commits onto `staging`'s tip and moves the clone's detached HEAD there (`replay::moved_plain`). With T588 the tip a filing makes is the one writer's archive and roll-over commit (`settled.rs`), so the clone now stands on it: HEAD equals `staging`, the clone's own (replayed) commit is `staging^`. The five tests (observed 2026-12-15, method: check-2843.log's failures list: `one_writer.rs`, `plan.rs` two, `tick.rs`, `tests.rs`'s staged archive writes) now read the clone's commit at `staging^`, pin HEAD at `staging`'s tip, expect `(replayed, 1 commit(s))` for the filing past a hand-in, and see the parts and the archived box in the clone's checkout. The land crate's `settled.rs` row said "the clone is never moved"; it now says the clone keeps its commit below and is moved onto the tip (477 T591).
-
-Decisions:
-- The tests follow T591's move, not T588's old "the clone is never moved": the one-writer property (a part made once, after the merge) holds either way, and the clone standing on the archive commit gives the next filing the same base, so no part is made twice.
-- No code change: the failing counts were test assertions alone (HEAD and `staging^`, `(merged)` against `(replayed ...)`, the clone's working tasks.md after the archive).
-
-### T588 Approach (repair r559, checklist part A)
-
-1. **The goal, in the world.** check-2843's land crate green with T588 on top of 477 T591.
-2. **The constraints.** 477 T591's clone move; T588's one writer.
-3. **Where each comes from.** O: /diagram/.git/l7r-lane/attempts/check-2843.log.
-4. **Do they describe the world here?** Yes: the five reds reproduced in the tree.
-5. **The order.** After 477 T591 (on develop at bfbe37f3ae).
-6. **The exits.** Green: the five tests (observed 2026-12-15, method: check-2843.log's failures list) pass and `make builder-checks CRATE="rust/gate/crates/land"` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** Red on the ejected code, observed 2026-12-15, method: `make rust-test CRATE=rust/gate/crates/land ONLY="land::file_staged"`: 5 of 112 failed (the gate's own 5). After: 112 of 112 passed, and `make builder-checks CRATE="rust/gate/crates/land"` clean, 2026-12-15.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The batch gate's land crate red on exactly these five, no other.
-
-**Found and left?** none.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T588 to T588 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->
 ### T597 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
