@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T605 [kind: local/tooling] the pool-idle Stop guard's walk (rust/guard/shared/src/builder_queue/idle.rs idle_walk_in, asked by rust/guard/src/guards/pool_idle_hooks) still names a pick make builder-brief refuses as built already: 477 T602 passed it over in make builder-next and the lane's watchdog and runner walk (rust/gate/crates/task/src/builder_brief/offered.rs built), but the already-built check (builder_brief/built.rs, ~250 lines over git and the pool log) lives in the gate's task crate, which the guard cannot depend on - move its evidence reading into l7r_shared and ask it in the walk, with a test
       research: rendering
+- [ ] T610 [kind: local/tooling] the take-main carry's archive rule fails when main deleted the file: at 2026-12-16 ~08:4xZ every develop-based handout was refused - 'git checkout --theirs -- specs/485-task-procedures-by-kind/archive/plan-done/091-T141-T141.md failed: path does not have their version' - because lane-537 landed on main with 485 T141 ejected (the revert deleting T141's archive file) while develop and staging keep it through repair r565 - an archive file main deleted and develop holds keeps develop's (the ejected change comes back through its repair), and a carry rule's failed checkout stops with the file named rather than aborting every handout, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
