@@ -713,7 +713,13 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         };
     }
     if entry["why"] == "arbiter" && !asks_no_process(&entry) {
-        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read) - hand it out as make builder-next names it\n"), 1);
+        // 477 T653: a commit on staging or main since its filing naming it and citing a closing ruling answers it ([`cited`])
+        let filed = entry["utc"].as_str().unwrap_or_default();
+        let open = repairs::open(common).into_iter().find(|r| r.id == id);
+        if let Some((r, c)) = open.and_then(|r| cited::find(common, &r, filed).map(|c| (r, c))) {
+            return cited::moot(common, &r, &c, reason, now);
+        }
+        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read), and no commit on staging or origin/main since its filing names {id} and cites a continue or accept ruling of the round arbiter (an ask:<trigger> a specs/*/arbiter.jsonl records) - hand it out as make builder-next names it\n"), 1);
     }
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
@@ -853,6 +859,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
 }
 
 pub mod carried;
+pub mod cited;
 pub mod duplicate;
 pub mod on_main;
 pub mod ruled;

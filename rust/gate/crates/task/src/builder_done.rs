@@ -822,6 +822,7 @@ mod found;
 mod listing;
 mod parts;
 mod pool_log;
+mod repair_held;
 mod trailer;
 mod whole;
 mod withdrawn;

@@ -36,7 +36,7 @@ use crate::end::{names_batch, roots, ruling};
 const USAGE: &str = "repair-moot: make repair-moot R=<repair id, r<n>> REASON=\"<why it is moot, two words or more>\" RULING=ask:<the round arbiter's trigger>\n";
 
 // The ruling verdicts that let a repair close: a `process-fault` stops the work and answers nothing.
-const CLOSES: [&str; 2] = ["continue", "accept"];
+pub(super) const CLOSES: [&str; 2] = ["continue", "accept"];
 
 // Whether `text` holds the word `moot`, any case, as a whole word (`moot`, `Moot.`; never `mooted`, nor the command's name
 // `repair-moot`: a hyphen is part of a word, as `names_batch` reads one).

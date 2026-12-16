@@ -55,8 +55,9 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         .find(|t| builder_tree::holds(t, &tasks, &feature))
     else {
         return Err(refused(format!(
-            "builder-done: refused - {feature} {} holds no pool tree (make builder-trees lists them)\n",
-            tasks.join(",")
+            "builder-done: refused - {feature} {} holds no pool tree (make builder-trees lists them){}\n",
+            tasks.join(","),
+            super::repair_held::said(&p, &trees, &tasks)
         )));
     };
     let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();

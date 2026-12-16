@@ -52,7 +52,14 @@ pub(super) fn in_commit(
         Ok(String::new())
     } else {
         let pairs = tasks_of(hand.f.feature(), hand.f.tasks(), message);
-        ticked(&hand.tree, &pairs, staged, &closing_report::write)
+        let repair = hand.f.repair();
+        ticked(
+            &hand.tree,
+            &pairs,
+            staged,
+            repair.as_deref(),
+            &closing_report::write,
+        )
     };
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
     let said_ticks = match ticks {
@@ -95,13 +102,15 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
 }
 
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
-// said as the hand-in says it; `changed` the tree's changed paths against its base; `write` the feature report's writer, run first
+// said as the hand-in says it; `changed` the tree's changed paths against its base; `repair` the lane repair the tree was last
+// briefed for, whose ejected task its tick takes (477 T653, `tick::Ask::repair`); `write` the feature report's writer, run first
 // where a feature's ticks close it ([`closing_report::written`]). The tree is left as the ticks wrote it either way: the caller
 // commits it or puts it back.
 pub(super) fn ticked(
     tree: &Path,
     pairs: &[(String, String)],
     changed: &[String],
+    repair: Option<&str>,
     write: closing_report::Writer,
 ) -> Result<String, String> {
     let root = tick::repo_root(tree);
@@ -173,6 +182,7 @@ pub(super) fn ticked(
             ask.landing.clone_from(&own);
             // a wording-only section judged by the tree's own changes, not every hand-in on `staging` since its start
             ask.changed = Some(changed.to_vec());
+            ask.repair = repair.map(str::to_owned);
             let said = tick::tick(&ask, false, true);
             if said.code != 0 {
                 return Err(format!(

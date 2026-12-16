@@ -1,0 +1,137 @@
+// CASE 8, AN EJECTED TASK'S REPAIR HANDED IN FROM THE TREE ITS TASK HOLDS (477 T653, the round arbiter's ask:r576-cannot-tick): T01
+// handed in, ejected from `staging` (its repair filed), then its repair built in a pool tree held as 900 T01 whose last brief names
+// `REPAIR=<the repair>` - as `make builder-brief T=T01 F=900 KIND=fix REPAIR=` leaves it - hands in under `T=T01 F=900` and its tick
+// takes T01: that hand-in is the repair's. A tree whose brief names no repair is refused, the refusal naming the brief and the
+// hand-in that land the repair, and `T=<the repair> F=main` names the tree that holds it. Red on staging's 0977d3d99a: every hand-in
+// refused "T01 was ejected by the lane ... it is ticked only by its repair <r>'s hand-in landing", as r576's four were.
+
+use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::Reply;
+use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+use l7r_shared::builder_pool;
+use serde_json::json;
+
+use super::{handed, World, FEATURE, STAGING};
+
+// T01 handed in and ejected from `staging` by a revert: the repair the ejection filed.
+fn ejected(w: &World) -> String {
+    w.review_t01();
+    handed(&w.hand_in());
+    let change = w.tip(STAGING);
+    assert!(w.ticked_at(STAGING, "T01"));
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", &change]);
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change,
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: w.tip(STAGING),
+        batch: "check-1".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["notes/flow.txt".to_owned()],
+        ..Ejection::default()
+    };
+    let out = eject(&lane, "2026-12-16T16:10:24Z", &e).unwrap();
+    assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
+    assert!(!w.ticked_at(STAGING, "T01"));
+    let entries = l7r_shared::lane_log::write::repairs(&w.common);
+    entries[0]["repair"].as_str().unwrap().to_owned()
+}
+
+// The pool tree held again as 900 T01 at `staging`'s tip, its last brief naming `repair` (none: a brief with no `REPAIR=`).
+fn held_as_task(w: &World, repair: Option<&str>) {
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.retain(|t| t.tree != w.tree);
+    trees.push(builder_pool::Tree {
+        tree: w.tree.clone(),
+        feature: FEATURE.to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let tree = w.tree.to_string_lossy();
+    let mut brief = json!({"utc": "2026-12-16T16:28:31Z", "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix"});
+    if let Some(r) = repair {
+        brief["repair"] = json!(r);
+    }
+    let take =
+        json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": "900 T01"});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
+}
+
+// `make builder-done T=<task> F=<feature>` from the pool tree, T01's work written again.
+fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
+    l7r_gate_core::ci::fixtures::put(&w.tree, super::WORK, "the flow's work\n");
+    let args = [task.to_owned(), feature.to_owned()];
+    let var = |name: &str| match name {
+        "MSG" => super::MSG.to_owned(),
+        _ => String::new(),
+    };
+    l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+}
+
+#[test]
+fn an_ejected_task_s_repair_built_in_a_tree_held_as_the_task_hands_in_and_ticks_it() {
+    let w = World::new("flow-repair");
+    let repair = ejected(&w);
+    held_as_task(&w, Some(&repair));
+    let said = hand_in_as(&w, "T01", FEATURE);
+    handed(&said);
+    assert!(
+        w.ticked_at(STAGING, "T01"),
+        "{}\n{}",
+        said.stdout,
+        said.stderr
+    );
+}
+
+#[test]
+fn a_tree_briefed_with_no_repair_is_refused_naming_the_commands_that_land_it() {
+    let w = World::new("flow-repair-unbriefed");
+    let repair = ejected(&w);
+    // a hold with no repair named builds on no ejected change: its done ref is the carry's, gone as a landing leaves it
+    git(&w.root, &["update-ref", "-d", "refs/l7r/done/900-T01"]);
+    held_as_task(&w, None);
+    let said = hand_in_as(&w, "T01", FEATURE);
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let brief = format!("make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}");
+    assert!(said.stderr.contains(&brief), "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900"),
+        "{}",
+        said.stderr
+    );
+    assert!(!w.ticked_at(STAGING, "T01"));
+    // the repair's own id names the tree that holds its task, and the hand-in to run there
+    let by_id = hand_in_as(&w, &repair, "main");
+    assert_eq!(by_id.code, 2, "{}\n{}", by_id.stdout, by_id.stderr);
+    let there = format!(
+        "{} is held as 900 T01: brief it with REPAIR={repair} (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), then make builder-done T=T01 F=900 there",
+        w.tree.display()
+    );
+    assert!(by_id.stderr.contains(&there), "{}", by_id.stderr);
+}
+
+#[test]
+fn the_repair_s_id_names_the_handout_where_no_tree_holds_its_task_and_the_hand_in_where_one_is_briefed(
+) {
+    let w = World::new("flow-repair-by-id");
+    let repair = ejected(&w);
+    let none = hand_in_as(&w, &repair, "main");
+    assert_eq!(none.code, 2, "{}\n{}", none.stdout, none.stderr);
+    let handout = format!("{repair} is 900 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900 from it");
+    assert!(none.stderr.contains(&handout), "{}", none.stderr);
+    held_as_task(&w, Some(&repair));
+    let briefed = hand_in_as(&w, &repair, "main");
+    assert_eq!(briefed.code, 2, "{}\n{}", briefed.stdout, briefed.stderr);
+    let there = format!(
+        "{} is held as 900 T01, its last brief naming REPAIR={repair}: make builder-done T=T01 F=900 there is {repair}'s hand-in",
+        w.tree.display()
+    );
+    assert!(briefed.stderr.contains(&there), "{}", briefed.stderr);
+}

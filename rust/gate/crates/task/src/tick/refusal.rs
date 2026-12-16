@@ -57,6 +57,10 @@ pub struct Ask<'a> {
     // the commits since the task's `make task-start`, a window that at the hand-in holds every hand-in on `staging` since (the
     // task's own commit not yet made, its `done` line not yet written); None reads the commits, as a tick and a landing do.
     pub changed: Option<Vec<String>>,
+    // The lane repair the hand-in's tree was last briefed for (`make builder-brief REPAIR=`, the task crate's `Found::repair`; 477
+    // T653): an ejected task whose repair it is passes [`ejected_refusal`], the hand-in being that repair's. None for a tick, a
+    // landing and a hand-in briefed for no repair.
+    pub repair: Option<String>,
 }
 
 // WHETHER A TASK'S PLAN SECTION IS OWED WHERE IT IS ASKED (461 T44). A build half's section is its closing half's to write, so at
@@ -108,6 +112,7 @@ impl<'a> Ask<'a> {
             section: Section::Owed,
             tasks_text: None,
             changed: None,
+            repair: None,
         }
     }
 }
@@ -162,7 +167,13 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
 // reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
 // pool log refuses nothing; a git that could not name the clone's common directory refuses, saying so (463 T96): its logs unread,
 // the ejection cannot be ruled out.
-fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
+//
+// THE REPAIR'S OWN HAND-IN (477 T653, the round arbiter's ask:r576-cannot-tick): `repair`, the repair the hand-in's tree was last
+// briefed for, is the ejection's own repair - that hand-in IS the repair's, so it passes. WHY: `make builder-next` briefs an ejected
+// task's repair as `make builder-brief T=<task> F=<feature> REPAIR=<r>`, holding the tree as the task, and its hand-in under
+// `T=<task>` met this refusal while `T=<r> F=main` held no tree: r576's four hand-ins were refused, the correctness tier frozen from
+// 16:19Z on 2026-12-16. A refusal names the commands that land the repair from the tree holding the task.
+fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<&str>) -> String {
     let common = match crate::common_text(root) {
         Ok(c) => PathBuf::from(c),
         Err(why) => {
@@ -184,6 +195,10 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
     if l7r_shared::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();
     }
+    // 477 T653: the hand-in is the repair's own, its tree briefed for it
+    if !repair.is_empty() && repair_of_hand_in == Some(repair.as_str()) {
+        return String::new();
+    }
     // 465 T04: its repair's done commit on origin/main - an integrate repair's, which hands nothing in to the lane - answers it
     let on_main = |c: &str| {
         crate::git(
@@ -196,12 +211,17 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
         return String::new();
     }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
-    let to = if repair.is_empty() {
-        "its repair".to_owned()
-    } else {
-        format!("its repair {repair}")
-    };
-    format!("{task} was ejected by the lane (its hand-in {short} reverted; its record kept, its code not) - it is ticked only by {to}'s hand-in landing: make builder-next names the repair to hand out")
+    let said = format!("{task} was ejected by the lane (its hand-in {short} reverted; its record kept, its code not) - it is ticked only by");
+    if repair.is_empty() {
+        return format!(
+            "{said} its repair's hand-in landing: make builder-next names the repair to hand out"
+        );
+    }
+    let kind = l7r_shared::builder_queue::repairs::open(&common)
+        .into_iter()
+        .find(|r| r.id == repair)
+        .map_or_else(|| "fix".to_owned(), |r| r.kind);
+    format!("{said} its repair {repair}'s hand-in landing, a hand-in from a tree whose last brief names REPAIR={repair}: brief the tree holding {key} {task} for it (make builder-brief T={task} F={key} KIND={kind} REPAIR={repair}; where no tree holds it, make builder-next hands one out), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{key}-{task}, then make builder-done T={task} F={key} MSG=... from that tree")
 }
 
 // A JSON value's truth, as Python's `bool()` reads it.
@@ -541,7 +561,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             l7r_shared::switches::research(root).deferred(),
         ),
         waits(root, dir)?,
-        ejected_refusal(root, dir, task),
+        ejected_refusal(root, dir, task, ask.repair.as_deref()),
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
         // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
         {

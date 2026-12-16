@@ -22,6 +22,7 @@ mod hand_in;
 mod landing;
 mod merge_back;
 mod promotion;
+mod repair;
 mod replay;
 mod tick;
 

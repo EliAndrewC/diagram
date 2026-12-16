@@ -5775,6 +5775,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T653 (the round arbiter's tooling fixes of ask:r576-cannot-tick and ask:r576-moot-after-apply: r576 could not hand in, then could not be closed, the correctness tier frozen 16:19Z-18:05Z on 2026-12-16)": {
+   "sha256": "95d357ee4264ad94e1c3c5e0c817afea2573796e9a1334dec79c58009065eb62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T653 Approach (checklist part A)": {
+   "sha256": "342fee153bd64b658292015938d27a1ce46f67585e9cf95d8c051455699ea82e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23368,6 +23380,65 @@
      "summary": "Strip the stray GM ALSO clause from T620's two lines in tasks/13-t620-to-t623.md (make decide refused it as GM words request.md lacks); leave the other 61 lines and the writer that spread them to T641, filed to land before T622",
      "class": "within",
      "why": "The clause is described as appended to unrelated lines by a writer defect; removing it from T620's line removes nothing the GM asked of T620 (T620's line, task-lines.md, is the session's build from 477 T616's report). The defect is not left unattended: it is filed as T641 and queued ahead of T622, which is what the GM asked of a gap found by hand (2026-12-16, 'filed ... and immediately added to the queue'). Not a narrowing of any request clause."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T653 (the round arbiter's tooling fixes of ask:r576-cannot-tick and ask:r576-moot-after-apply: r576 could not hand in, then could not be closed, the correctness tier frozen 16:19Z-18:05Z on 2026-12-16)",
+    "### T653 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T653-A-tick",
+     "summary": "tick::Ask carries the repair (None for a tick and a landing); own_tick sets it from Found::repair; ejected_refusal passes only where it is the ejection's own repair",
+     "class": "within",
+     "why": "This is exactly the task line's 'a hand-in from a tree whose last brief names REPAIR=r<n> is that repair's hand-in', and it keeps the eject refusal for any other hand-in. It serves the GM's 'a gap found by hand is filed, and worked at once' (2026-12-16) and 'a required fix ... why should I ever need to approve it'."
+    },
+    {
+     "id": "T653-A-refusals",
+     "summary": "the eject refusal, when the hand-in is not the repair's, and T=<r> F=main's 'holds no pool tree' both print the commands that land the repair from where its work is held (brief, carry refs/l7r/hand-in/<n>-<task>, builder-done; or builder-next where no tree holds it)",
+     "class": "within",
+     "why": "The task line asks that 'both refusals print the exact commands that land the repair from where its work is held'. This does that and nothing more."
+    },
+    {
+     "id": "T653-D3",
+     "summary": "T=<r> F=main stays refused (naming the task's tree and command) rather than being taken as the task's hand-in",
+     "class": "within",
+     "why": "The task line asks for a working door (the tree whose brief names the repair) plus refusals that print the commands. It does not ask for a second door through T=<r> F=main. Keeping the refusal with the commands printed is what was asked."
+    },
+    {
+     "id": "T653-D4",
+     "summary": "the repair reaches the tick as a field of its ask, never an environment variable",
+     "class": "within",
+     "why": "This is a choice of mechanism. It leaves the requested behavior unchanged and keeps the existing eject refusal intact."
+    },
+    {
+     "id": "T653-B-rule",
+     "summary": "repair-moot closes an arbiter repair that asks work where a commit on origin/main, then staging, since the repair's filing names the repair as a whole word and cites an ask:<trigger> whose arbiter.jsonl row holds a continue or accept ruling (the existing CLOSES set). Its moot line records cited_by, on and ruling",
+     "class": "within",
+     "why": "The task line asks that repair-moot take such a repair 'when a commit on staging or main names the repair and cites the ruling it answers'. The test is limited to rulings in the existing closing set (continue/accept), and that limit is part of what 'the ruling it answers' means for a moot: the moot closes a repair because its work landed under a ruling that routed the work. It does not cut out any case the request or the task covers, and the motivating commit (f4f28d1ef5, citing ask:r576-land-from-ref, ruled continue) is taken. The plan read this against the real staging log, with the method stated. The task line's example hash, f33eaec548, differs from the plan's f4f28d1ef5, which was read on staging's log. That is a difference of record, not of behavior."
+    },
+    {
+     "id": "T653-D1",
+     "summary": "the ruling a commit cites need not be the repair's own attempt ruling",
+     "class": "within",
+     "why": "This widens the door rather than narrowing it. It is needed for the task's own named case: r576's attempt was ask:lane-477-T620, and its work landed under later rulings that routed it. The task line's 'the ruling it answers' refers to the commit's ruling, not the attempt's."
+    },
+    {
+     "id": "T653-D2",
+     "summary": "rulings are read in the coordinator's tree alone (end.rs roots)",
+     "class": "within",
+     "why": "This is a choice of mechanism. The arbiter records its rulings in the coordinator's tree, and moot() has no working directory. Nothing asked is reduced."
+    },
+    {
+     "id": "T653-last-steps",
+     "summary": "the task line's closing steps ('then hand r576 in' and 'then make repair-moot R=r576 closes it') are not run in this task, because the session already closed r576 (its work on staging as f4f28d1ef5/171b861ddd; answered moot 18:05:46Z by make repair-moot RULING= on ask:r576-moot-after-apply)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Running these steps is physically impossible, not merely awkward. r576 is no longer open, so repair-moot R=r576 is refused as not open, and a hand-in of r576 would duplicate work already landed. Both steps existed to unfreeze the correctness tier and close r576, and that outcome already holds, with the evidence recorded (the pool log's moot line). The tooling fixes the steps were meant to prove are still built and tested here against the reproduced world: flow case 8 reproduces r576's refusal word for word, and moot::cited has 5 cases. So the purpose of the request is not weakened."
     }
    ]
   }
