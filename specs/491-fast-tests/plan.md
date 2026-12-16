@@ -143,23 +143,23 @@ its `[perf]`, `[bugfix]` and plain work alike - whatever the task's estimated be
 SC-006); his words: "making our tests faster is going to yield such enormous speed up on all of our ability to iterate on
 everything, that that should be our primary focus at the moment" and "we might need to spend a considerable amount of time on it,
 even at the expense of other priorities" (2026-12-16, "test speed the primary focus"), "right now, the low-hanging fruit or the
-biggest intervention is clearly still the unit tests" (2026-12-16, "the stopping point is the GM's"). Two exceptions to FR-008's
+biggest intervention is clearly still the unit tests" (2026-12-16, `the stopping point is the GM's`). Two exceptions to FR-008's
 "ahead of other features' work" rank ahead of this feature's tasks: (a) the showstoppers - owed lane repairs, `[detection]` and
-`[blocking]` - on the GM's words, 2026-12-16, `specs/489-lane-builder-followups-2/request.md` "measurement tasks rank right after
+`[blocking]` - on the GM's words, 2026-12-16, this feature's `request.md` "measurement tasks rank right after
 showstoppers": "things designated as, like, showstopper bug fixes or, like, critical errors that we need to correct immediately
 should obviously always be in the front of the queue"; `[blocking]` is his "showstopper", and owed lane repairs and `[detection]`
 count among the showstoppers by this plan's reading, from that section's note of the policy's order (owed lane repairs,
-`[detection]`, `[blocking]`); (b) the measurement class (477 T649) - FR-008's own "after the scheduling policy's measurement
-class", on his words in the same section: "I would want measurement tasks to happen as the next priority down, even in advance of
+`[detection]`, `[blocking]`). The second, (b), is the measurement class (477 T649) - FR-008's own after the scheduling policy's measurement
+class, on his words in the same section: "I would want measurement tasks to happen as the next priority down, even in advance of
 other bug fixes or tooling tasks or process improvements". Until T649 lands the class does not stand, and the form below ranks this
-feature's tasks right after `[blocking]` (SC-006's "until then"). `PERF_OVER_BUGFIX_MIN` (5 min/day, 461 T248) does not apply to this feature's
+feature's tasks right after `[blocking]` (SC-006's "until then"). `PERF_OVER_BUGFIX_MIN` (5 min/day, a GUESS read 2026-12-16 from `docs/settings/builder-policy.txt`, 461 T248) does not apply to this feature's
 tasks: that line ranks within class perf, and this feature's tasks rank ahead of the class.
 
 Within the feature each task is filed `[perf]` (451 FR-013: it makes the checks faster or measures where time goes) with its
 `[benefit: <n> min/day, <census>]` - the module's test seconds a tier run times the tier runs a day that held its crate, from the
 census that picked it - and, once 477 T659 lands, its `[effort: <n> builder-hours, <source>]`; a measurement task is filed
 `KIND=measurement` and ranks in the measurement class. Among this feature's open tasks the order is measured saving per effort
-(477 T659; the GM, 2026-12-16, 489's request "big savings for little effort first, on principle": "big savings for little effort
+(477 T659; the GM, 2026-12-16, this feature's request "big savings for little effort first, on principle": "big savings for little effort
 is inherently a high-priority task"), by benefit alone until T659 lands. The census still picks the module begun (FR-005): a
 module's tasks are filed when the census picks it, so saving per effort orders the module's open work against D11's lever tasks
 and the feature's other open tasks, never a module ahead of the census's order; within the module D2's group order holds, its
@@ -180,7 +180,7 @@ gives the rank - `make prioritize` (477 T436) puts one task first, ahead of `[de
 - so this feature's tasks rank where their `[perf]` filing puts them, another feature's larger-benefit `[perf]` task ahead and a
 task under `PERF_OVER_BUGFIX_MIN` after class bugfix; the form's task is filed first, so the window is that one task's. The line
 stays past the test work's stop (FR-007) while compilation's amendment follows, and the session removes it when the GM says
-otherwise (FR-008's "until he says otherwise"), his words recorded: a change he directs changes the file.
+otherwise (FR-008), his words recorded: a change he directs changes the file.
 
 ## Review history
 
