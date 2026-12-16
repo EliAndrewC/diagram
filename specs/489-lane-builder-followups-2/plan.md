@@ -44,7 +44,7 @@ What the code holds today (observed 2026-12-16, method: the files read at 905667
 
 - `make task-add`: the count (D2) reads only the text `next_id` already reads, so it adds no file read and no git call. Bookend:
   its wall time filing into a 98-task test feature, five runs before and after step 1; within 5% (a GUESS tolerance).
-- The resolver (D5): one read of `specs/task-map.tsv` (about 170 lines after both moves, at the spec's counts; observed 2026-12-16, method: an estimate from the spec's 99 open tasks in 477 and 87 in 485, counted from tasks.md and tasks/*.md) a process. Bookend:
+- The resolver (D5): one read of `specs/task-map.tsv` (about 166 lines after both moves: the spec's SC-003 counts, 101 open tasks in 477 and 65 in 485, observed 2026-12-16, method: distinct open boxes in tasks.md and its listed parts; more by any box D8 finds only in an unlisted part) a process. Bookend:
   `make builder-next` wall time, five runs before and after step 2; within 2% (a GUESS tolerance).
 - `make task-move`: run twice, ever; no bookend.
 
@@ -56,7 +56,8 @@ What the code holds today (observed 2026-12-16, method: the files read at 905667
 - **V. Protecting the GM's writing**: PASS - no request.md is edited; a further successor's request.md is a copy (D9).
 - **VI. Verify before reporting done**: PASS - SC-001, SC-002, SC-005 are tests; SC-003 is run on the moves (D11).
 - **X. Code discipline**: PASS - red-green tests first, functions under 100 lines, files under 1,000 lines (`task_add.rs` is at
-  899: the cap goes in a module of its own, `task_add/cap.rs`).
+  935 lines, 899 at 9056675d88; observed 2026-12-16, method: `wc -l` at c7d75d4b0b and at 9056675d88: the cap goes in a module
+  of its own, `task_add/cap.rs`).
 - **XIII. No known regressions**: PASS - `make done` before and after each step; SC-003's scratch clone runs the lane with both
   closed directories removed.
 - **XIV. Fix defects where you find them**: PASS - each task section's "Found and left?".
@@ -145,8 +146,14 @@ into the successor's files, their references rewritten as D6, the old lines kept
 closed file for them).
 
 **D8 - which open tasks go to which successor (the spec leaves it to the plan).** In the order the lane would take them: the run
-list's, then the queue's, then the boxes' order in tasks.md and the parts its index lists (a box in an unlisted part is passed
-over: 485's three stale parts). Each successor is filled to `min(TASK_FILL, TASK_CAP - 1)` by D2's count, its own tasks among them;
+list's, then the queue's, then the boxes' order in tasks.md, the parts its index lists, and then every other part file under its
+`tasks/`, unlisted or stale (485's three), in name order. The move carries every open box it finds in the closing feature (FR-004
+and FR-007 set no listed-parts limit; the plan review's ruling of 2026-12-16 and the session's settlement of it). A box standing
+twice - the same id and the same text - is carried once, its listed copy the one carried (the spec's edge case). A box the move
+cannot place is refused by name (its file, line and id), the move writing nothing, never passed over; the plan reads as such a
+box (the plan's reading): two open boxes of one id whose text differs, and an open box in an unlisted part whose id is ticked or
+archived elsewhere in the feature (485 T177's stale T57). The session clears what is named - 485 T179's removal of the stale parts
+among it - and runs the move again. Each successor is filled to `min(TASK_FILL, TASK_CAP - 1)` by D2's count, its own tasks among them;
 `TASK_FILL = 50` is the spec's GUESS, one constant beside `TASK_CAP` (FR-011, FR-012). A queue entry naming several tasks moves
 whole into one successor, so a successor may stop short of the fill by that entry's size (the plan's choice: the entry is one
 handout). The GM review box (`- [ ] GM review`) is no task and stays in the closed feature, as 468's and 470's did (477 spec
@@ -194,7 +201,8 @@ amendments: 477's and 485's Status Closed, naming every successor the move claim
 serves any hand-in that lands between (c) and (d) under an old reference (US2 scenario 4).
 
 **D12 - an old box in the closed feature.** The move ticks it in the withdrawn form `speckit::withdrawn_box` reads, `Withdrawn
-<date>: moved to 489 T07`, the task's line otherwise kept, as 477 FR-003 did by hand; its plan section and review record stay in
+<date>: moved to 489 T07`, the task's line otherwise kept, and every copy of a box D8 carried once is ticked the same way (the
+plan's choice: no open copy is left in a stale part), as 477 FR-003 did by hand; its plan section and review record stay in
 the closed directory as history. `make task-withdraw` is not called: it refuses a filled or reviewed section.
 
 **D13 - request.md slicing for review and arbiter bundles is not planned.** The spec withdrew it in round 1 (FR-009, SC-004: "not
@@ -206,7 +214,8 @@ amendment first.
 1. **The cap** (D2, D3): `task_add/cap.rs`, `TASK_CAP` in the shared crate, the Closed refusal in `closed.rs`, the `**Successors**:`
    reader; SC-001. Before it lands: D11 (a).
 2. **The move tool and the readers** (D4 to D10, D12): (2a) the reader walk recorded (D10); (2b) `speckit/moved.rs`, the map's
-   reader, and `waits=`'s qualified form; (2c) `make task-move`, its fill, claims and rewrites, red-green on SC-002 and SC-005;
+   reader, and `waits=`'s qualified form; (2c) `make task-move`, its fill, claims and rewrites, its carry from every part file (unlisted ones among them, a
+   duplicate once) and its by-name refusal of a box it cannot place (D8), red-green on SC-002 and SC-005;
    (2d) the readers of (2a) moved onto the resolver.
 3. **The moves** (D11): run by the session, SC-003 checked on them.
 
