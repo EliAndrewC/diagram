@@ -1,0 +1,6 @@
+make guard-log GUARD=builder-confine > builder-confine.log
+make guard-log GUARD=spec-commit > spec-commit.log
+awk 'NF>4{print $4}' builder-confine.log | sort | uniq -c
+awk 'NF>4{print $4}' spec-commit.log | sort | uniq -c
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p'    # the last 50 landed tasks: 2026-12-15T18:54:34-05:00 to 2026-12-16T04:35:37-05:00
+awk '$1>="2026-12-15T23:54:34" && $1<="2026-12-16T09:35:37" && NF>4{print $4}' builder-confine.log | sort | uniq -c    # the same for spec-commit.log

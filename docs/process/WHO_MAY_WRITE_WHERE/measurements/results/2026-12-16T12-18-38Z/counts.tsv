@@ -1,0 +1,9 @@
+guard	case	all (from first logged)	last 50 landed tasks
+builder-confine	blocked/outside-tree	985	74
+builder-confine	blocked/plan-read	696	78
+builder-confine	escaped/builder-confine-ok	14	0
+builder-confine	escaped/plan-read-ok	343	54
+builder-confine	rewrote/background-make	37	6
+spec-commit	blocked/another-agent-s-edit	2	0
+builder-confine	first logged	2026-12-02T02:12:23	-
+spec-commit	first logged	2026-12-14T01:23:00	-

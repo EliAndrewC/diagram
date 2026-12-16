@@ -1,0 +1,344 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks/stray.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator"
+    },
+    {
+      "file": "rust/guard/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/spec-amend.md",
+    ".claude/agents/spec-cycle.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/decision.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/grades.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T14-09-31Z/answers-reader.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T14-37-41Z/answers-reader.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/count.jsonl",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "rust/gate/crates/task/src/builder_brief.rs",
+    "rust/guard/src/guards/builder_confine_hooks.rs",
+    "rust/guard/src/guards/builder_confine_hooks/stray.rs",
+    "rust/guard/src/guards/builder_confine_hooks/tests.rs",
+    "rust/guard/src/guards/builder_pool_hooks.rs",
+    "rust/guard/src/guards/coordinator_hooks.rs",
+    "rust/guard/src/guards/make_only_hooks.rs",
+    "rust/guard/src/guards/spec_commit_hooks.rs",
+    "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+    "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
+    "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
+    "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md",
+    "specs/481-guard-process-idents/archive/tasks-done/008-T12-T12.md",
+    "specs/483-process-ident-format/archive/plan-done/002-T11-T11.md",
+    "specs/483-process-ident-format/archive/plan-done/012-T23-T23.md",
+    "specs/483-process-ident-format/pilot.md",
+    "specs/483-process-ident-format/plan-review.json",
+    "specs/483-process-ident-format/plan/decisions-01-d1-to-d10.md",
+    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
+    "specs/483-process-ident-format/spec-2026-12-09.md",
+    "specs/483-process-ident-format/spec-us2-summary.md",
+    "specs/483-process-ident-format/spec.md",
+    "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
+    "specs/484-docs-dev-cleanup/moved.md",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+      "name": "rust/guard/src/guards/builder_confine_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+      "name": "rust/guard/src/guards/spec_commit_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "467 T32"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "467 T42"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "468 T92"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "470 T06"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "477 T232"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "481 T02"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "481 T16"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "481 T20"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "485 T50"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/alive.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/built.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/departs.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/offered.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/owed.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/runner.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/sources.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/traced.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/builder_confine_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/builder_confine_hooks/tests/sleep.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/builder_pool_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/make_only_hooks/tests/forms.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/spec_commit_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/spec_commit_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "tests/hooks/test-coordinator-hooks.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "tests/hooks/test-make-only-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks/stray.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.coordinator"
+    },
+    {
+      "file": "rust/guard/src/guards/make_only_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    }
+  ]
+}

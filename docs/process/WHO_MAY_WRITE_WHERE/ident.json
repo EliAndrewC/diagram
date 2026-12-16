@@ -1,27 +1,189 @@
 {
   "label": "RULED",
+  "summary": "Who may write where: a builder in its own pool tree, a spec agent commits its own feature, the rest by narrower idents",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "BUILDER_CONFINE_OK and SPEC_COMMIT_OK escapes, by make guard-log GUARD=builder-confine and GUARD=spec-commit, above 5 of the last 50 landed tasks (10%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-16); or a builder write or a spec-agent commit found landing outside its place unrefused"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/make_only_hooks.rs rewrites a wrapped entry point to its make target and refuses the rest"
+      "what": "rust/guard/src/guards/builder_confine_hooks.rs refuses a pool builder's write outside its tree and places its git writes where git runs"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/builder_pool_hooks.rs refuses a builder tree made, moved or removed outside the pool's commands"
+      "what": "rust/guard/src/guards/spec_commit_hooks.rs refuses a spec agent's commit carrying a path outside its own feature, the review ledger among them"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"
+      "what": "rust/guard/src/guards/make_only_hooks.rs, builder_pool_hooks.rs and coordinator_hooks.rs cite its pointer rules after their narrower idents"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=builder-confine and GUARD=spec-commit counted by case, whole and over the last 50 landed tasks, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::the_guard_takes_the_writing_tools_before_a_call",
+      "why": "plumbing: the guard's event and matcher, no rule's outcome"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_plan_read_plan_section_cannot_serve_passes",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_plan_file_in_conflict_is_read_freely",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::rewritten_reads_no_pair_as_none",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_builder_s_long_make_in_the_background_is_run_in_the_foreground",
+      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests.rs::a_background_call_the_rule_does_not_name_passes",
+      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_confine_hooks/tests/sleep.rs",
+      "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/spec_commit_hooks/tests.rs::the_parts_read_as_git_spells_them",
+      "why": "a parser's corner: a git commit's options and paths read as git reads them"
+    },
+    {
+      "tests": "rust/guard/src/guards/spec_commit_hooks/tests.rs::the_readers_remaining_branches",
+      "why": "plumbing: the readers' branches no rule's outcome turns on"
+    },
+    {
+      "tests": "rust/guard/src/guards/spec_commit_hooks/tests.rs::a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused",
+      "why": "the same guard's house-style read of a spec agent's commit (style.rs), which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/src/guards/coordinator_hooks/tests.rs",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "tests/hooks/test-coordinator-hooks.sh",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/make_only_hooks/tests.rs",
+      "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/make_only_hooks/tests/forms.rs",
+      "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "tests/hooks/test-make-only-hooks.sh",
+      "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/guard/src/guards/builder_pool_hooks/tests.rs",
+      "why": "asserts BUILDER_TREES_FROM_POOL's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/alive.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/built.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/departs.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/develop.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/offered.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/owed.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/runner.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/sources.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/traced.rs",
+      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
+    }
+  ]
 }

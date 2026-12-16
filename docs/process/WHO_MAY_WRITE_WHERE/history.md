@@ -1,22 +1,81 @@
-# WHO_MAY_WRITE_WHERE: history
+## A spec agent's commit: everything staged, or its own feature's paths (2026-12-01, 467 T32)
 
-Append-only: one dated entry a change.
+- **Weighed**: a spec agent's plain `git commit`, which takes everything staged, against a guard limiting a `spec-amend` or
+  `spec-cycle` commit to its own `specs/<feature>/` paths, from several cycles running side by side in the coordinator's
+  tree that day (346, 358, 463 and 467-474), with 0 of 85 spec-agent commits yet sweeping another's file (467 T32's line).
+- **Taken**: the guard (commit 5314d32a67), for the reason why.md's `spec_commits_own_feature` gives; the refusal names the
+  command that unstages a path staged by mistake, as 467 T32's line asks.
+- **Reopens**: a spec agent's commit found carrying another cycle's file, or one refused that carried only its own.
 
-## 2026-12-07
+## The review ledger: a cycle's pathspec commit, its own hunks, or its own file (2026-12-02, 467 T42)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "everything runs through make" (line 48) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/make_only_hooks.rs`. Made for 481 T20 (finding f354): the GM's approved grouping brings the make-only, coordinator-edit and builder-tree rows to this one ident, each keeping its narrower one; T09 and T10 add the other two rows.
+- **Weighed**: the two routes 467 T42's line names for a cycle's pathspec commit of the one ledger, which carries the other
+  cycle's uncommitted rows - staging only its own hunks, or each cycle its own ledger file merged at landing.
+- **Rejected**: a ledger file a cycle, merged at landing: one ledger stays for every reader, with no merge at landing (commit
+  ca1daa8920's decisions).
+- **Taken**: its own rows alone, written by `make ledger-owed ... COMMIT=` in a private index and moved onto HEAD, since staging
+  hunks in the shared index cannot be the commit itself (a pathspec commit takes the working tree's text; commit ca1daa8920);
+  the guard then refuses any git commit of the ledger by a spec agent, `ledger_by_tool` (why.md).
+- **Reopens**: a cycle's rows lost or carried by another cycle's commit.
 
-Extended by feature 481 T09 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/04-guard-table.md` at 36af3c77ed, its relative links rewritten for this directory: the builder-tree row, opening "a builder's worktree comes from the pool and nothing else (f" (line 4), which also stands in `BUILDER_TREES_FROM_POOL` and `LANE_STOPPED_BY_COMMAND`. Cited by `rust/guard/src/guards/builder_pool_hooks.rs`.
+## A builder's writes: anywhere, or its own tree (2026-12-01, 470 T06)
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "THE THIN COORDINATOR, HELD BY A GUARD (feature 461 T129; t" (line 14). Cited by `rust/guard/src/guards/coordinator_hooks.rs`, added to its enforcement list.
+- **Weighed**: a builder writing where its shell happens to stand against a guard refusing a subagent's Edit, Write or shell
+  write outside the tree the pool's registry holds for its task, the scratchpad, `/tmp/l7r-check` and the common git
+  directory's tooling state through the tooling's own commands left open (470 T06's line, part 3), from 66 of 128 landings
+  taking the path for a tree with uncommitted work while builders shared the coordinator's tree, and 1 of the 11 since builders moved to worktrees, the mistaken
+  landing whose uncommitted work was its task's own code.
+- **Taken**: the guard, `builder_confined` (why.md; commit 56f48cd768); its replay of 2026-12-01's 260 builders' 4,753 writes
+  refused 6, none a write into the coordinator's tree, and the fixes it found cut the wrongly refused to 2.
+- **Reopens**: a builder's correct work refused, or a write landing outside its tree unrefused.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## The lane runner's headless builder: unseen, or confined (2026-12-02, 468 T92)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 21 of `docs/process/guards/10-old-claude-md.md`; line 27 of `docs/process/guards/10-old-claude-md.md`; line 29 of `docs/process/guards/10-old-claude-md.md`; line 33 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-21: cited, both: the row states both; 10-27: cited, both: the row states both; 10-29: sorted: builder_confine_hooks.rs cites no ident; a builder writes only in its pool tree is WHO_MAY_WRITE_WHERE's decision; 10-33: sorted: spec_commit_hooks.rs cites no ident; a spec cycle commits only in its own feature directory.
+- **Weighed**: the guards keyed on a subagent's agent id, which a headless session has none of, against reading a session that
+  carries `L7R_LANE_AGENT` and a `BUILDER-BRIEF` first prompt as a builder too (468 T92's line).
+- **Taken**: read as a builder (commit 23ff85f6d2), so `builder_confined` holds the lane runner's builder as a dispatched one.
+- **Reopens**: a builder the lane starts some other way, unseen.
 
-| guard | what it does | escape |
-|---|---|---|
-| `make_only_hooks.rs` | refuses an engine entry point, a bare cargo or binary, a foreign makefile, and a guard file written from the shell - each write resolved through the command's own `cd`s (`shared/tree.rs`: a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, `rsync`'s destination, `dd of=`, `truncate`, a git subcommand's tree write - 451 T50, the main-tree row's) and judged by `guard_file_hooks::held`, the one list (a guard file's name in scratch is none, 451 T87; it overrules the text patterns hit by hit, each for its own statement only, and the Python patterns for a program the walk placed there, so a write beside it the walk cannot place or cannot see - `printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile`, `cp Makefile /tmp/q/Makefile; ls | xargs sed -i s/a/b/ Makefile` - stays refused, and a command naming a `CDPATH` or a `worktree add`, which can carry a write out of scratch or make a project's worktree there unseen, keeps the reading by name), with a `python3` write and what the walk cannot reach (`find -exec`, a loop's body) matched by pattern, a program `shared/tree/py_c.rs` judges a read writing nothing - its subprocess argv's f-string long option whose name is literal and whose value calls nothing (`f'--since={x}'`) judged as that option, a writing one (`f'--output={p}'`) still a write (451 T63) - not seen: names fed through `xargs`, and a target in a variable the command does not set (feature 449 T227); not seen, the text patterns' limits: `rsync`, `dd of=`, `truncate`, names fed through `xargs`, a target written through a variable the command does not set; rewrites an entry point a target wraps (its pytest branch left with pytest, feature 449 T213) | - |
-| `builder_pool_hooks.rs` | a worktree made by hand under `/diagram/.worktrees/`; a pool tree or its build cache removed by hand | `BUILDER_TREE_OK` |
-| `builder_confine_hooks.rs` (470 T06) | a pool builder's (a subagent whose brief holds the `BUILDER-BRIEF` marker) Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for its task, the scratch (`/tmp/claude-*`), `/tmp/l7r-check`, `/dev` and the common git dir's `l7r-handoffs/` and `l7r-reports/`; the refusal names the same path in its tree and the `cd` its reset shell needs; REWRITTEN, not refused (468 T263, `builder_confine_hooks/background.rs`): a builder's `run_in_background` Bash call of `make crate-checks`, `lint-fix`, `builder-checks` or `rust-test` - the harness kills a headless run's background call at 10 minutes, lane-224's fix-up r273 losing 9.9 min to one - is run as the same call in the foreground at timeout 600000 ms, a notice naming the `timeout 170 tail --pid` wait for a call the harness moves to the background | `BUILDER_CONFINE_OK="<reason>"` in the command; a brief line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write tools |
-| `spec_commit_hooks.rs` | a `spec-amend` or `spec-cycle` commit carrying a path outside its own `specs/<feature>-*/` (the cycle's `docs/records/review-ledger.md` its one other), asked of git - the staged paths, `-a`'s tracked changes, a pathspec's changed paths - so two cycles side by side in one clone cannot sweep in each other's staged files (467 T32; 0 of 85 had yet, 2026-12-01); the refusal names the commit limited by pathspec, which leaves the rest staged; [`tests/hooks/test-spec-commit-hooks.sh`](../../../tests/hooks/test-spec-commit-hooks.sh) (13 cases) | `SPEC_COMMIT_OK` |
+## A builder's git write: judged by the path it names, or where git runs (2026-12-08, 477 T232)
+
+- **Weighed**: judging a git write by the files it names, against judging it where git runs, from a builder's repro whose `cd`
+  failed so that its `git add` and `git commit` ran three times in the coordinator's tree, the commits blocking every handout
+  once filed (477 T232's line, ask:handouts-blocked-stray-test-commits).
+- **Taken**: where git runs, and every write after a `cd` whose failure the command does not stop placed in the coordinator's
+  tree too (commit cebe51ab85), the message naming `git -C <path>` and `mkdir -p X && cd X || exit 1` as 477 T232's line asks:
+  `git_writes_placed` (why.md).
+- **Reopens**: a builder's git write landing outside its tree unrefused, or a sure `cd` refused.
+
+## One who-may-write-where decision, or three (2026-12-07, 481 T06, T09, T10, T20)
+
+- **Weighed**: the make-only, builder-tree and coordinator-edit guards as three idents, as 481 T02's sort gave them, against one
+  decision, the grouping the GM approved (481 request.md item 2; spec FR-003, which lets one guard serve two).
+- **Rejected**: three idents alone: the sort's record gave no reason to depart from the grouping (481 T20, tier-review
+  finding f354).
+- **Taken**: both: the three guards' rows brought to this ident (481 T06, T09, T10), each guard keeping its narrower ident.
+- **Reopens**: the three guards found not one decision, brought to spec-fidelity as an exception, as 481 T20's line asks.
+
+## The old root CLAUDE.md's rows: which decision each covers (2026-12-07, 481 T16)
+
+- **Weighed**: sending each row of the old root `CLAUDE.md`'s guard table to the idents of the decision it covers, or to the
+  feature's archive where it covers none (481 T16's line).
+- **Taken**: the make-only and builder-tree rows to this ident beside their narrower ones, and the builder-confine and
+  spec-commit rows, whose guards cited no ident, to this ident alone, as a builder writing only in its tree and a spec cycle
+  committing only in its own feature are who may write where; the rows were moved verbatim here then, read at 5657917e50.
+- **Reopens**: either guard's rules claimed by a narrower ident of their own.
+
+## The guards' rows: kept here, or pointed to their narrower idents (2026-12-16, 485 T140)
+
+- **Weighed**: keeping the three guard rows 481 T06, T09 and T10 moved here, which recorded each of the make-only,
+  builder-tree and coordinator rules a second time beside its narrower ident (485 T50's line), against card rules pointing to
+  those idents and the rules of the two guards no narrower ident holds written here.
+- **Rejected**: keeping the rows: a rule recorded twice drifts in one copy, as this ident's coordinator row had, still naming
+  the letters (a) to (g) its narrower ident had replaced by named rules.
+- **Taken**: the pointers `make_only`, `pool_trees` and `coordinator`, cited at each guard's file after its owner, and
+  `builder_confined`, `git_writes_placed`, `spec_commits_own_feature` and `ledger_by_tool` as this ident's own.
+- **Reopens**: a narrower ident made for either guard, which takes its rules from this card.
+- **Measurements**:
+  - `results/2026-12-16T12-18-38Z/` - the two guards' firings by case since each was first logged and over the last 50
+    landed tasks: `builder_confined` and `git_writes_placed` refused 985 writes (74 in the window) and were escaped 14 times
+    (none in the window); `spec_commits_own_feature` and `ledger_by_tool` logged no refusal and no escape, so the trigger
+    stands unmet.

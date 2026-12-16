@@ -1,3 +1,5 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
+//
 // A builder's STRAY git writes (477 T232): `shared::tree::written` names the files a command writes and leaves out a directory, so
 // a git write that changes a repository where it runs (`add`, `commit`, `reset`, `init`, every subcommand the walk reads as a
 // write) named nothing, and a line after a `cd` that failed was read where the `cd` would have gone. WHY: on 2026-12-08 at

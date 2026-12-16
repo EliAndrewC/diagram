@@ -1,3 +1,6 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature
+// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool
+//
 // `spec-commit-hooks` (467 T32): A SPEC AGENT'S COMMIT CARRIES ONLY ITS OWN FEATURE'S FILES. `spec-amend` and `spec-cycle` commit in
 // the coordinating clone, and on 2026-12-01 several cycles ran there side by side (346, 358, 463 and 467-474): a plain `git commit`
 // takes everything staged, so one cycle's commit could sweep in the files another had just staged (0 of 85 spec-agent commits had

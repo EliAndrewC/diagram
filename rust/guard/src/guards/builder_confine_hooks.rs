@@ -1,3 +1,5 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+//
 // `builder-confine-hooks` (feature 470 T06, part 3 of 451 T302; the GM 2026-11-26, confirming "Every session does indeed have its own
 // clone"): A BUILDER WRITES ONLY IN ITS OWN TREE. WHY: a builder's shell is reset to the session's clone between calls, so a relative
 // write, or an absolute one copied from the session's paths, lands in the clone, where the landing then finds it uncommitted and

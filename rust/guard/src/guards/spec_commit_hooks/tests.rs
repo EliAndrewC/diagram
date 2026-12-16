@@ -75,6 +75,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// States `WHO_MAY_WRITE_WHERE.spec_commits_own_feature`.
 #[test]
 fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
     let r = repo("sweep");
@@ -103,6 +104,7 @@ fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
     assert!(run_as("spec-amend", &cmd, at).is_empty());
 }
 
+// States `WHO_MAY_WRITE_WHERE.spec_commits_own_feature` and `WHO_MAY_WRITE_WHERE.ledger_by_tool`.
 #[test]
 fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     let r = repo("code");
@@ -140,6 +142,7 @@ fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     assert!(refused(&run_as("spec-amend", &outside, at), "rust/a.rs"));
 }
 
+// States `WHO_MAY_WRITE_WHERE.spec_commits_own_feature`.
 #[test]
 fn other_sessions_and_agents_and_the_escape_pass() {
     let r = repo("others");
@@ -164,6 +167,7 @@ fn other_sessions_and_agents_and_the_escape_pass() {
     assert!(run_as("spec-amend", "echo git commit", at).is_empty());
 }
 
+// States `WHO_MAY_WRITE_WHERE.spec_commits_own_feature`.
 #[test]
 fn with_no_message_the_one_feature_the_paths_name_is_the_agents() {
     let r = repo("nomsg");

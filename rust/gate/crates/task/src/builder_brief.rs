@@ -431,6 +431,9 @@ fn block(
         ),
     };
     let replaced = a.procedure.is_some_and(|p| p.replaces);
+    // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+    // PROCESS: BUILDER_TREES_FROM_POOL
+    // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
         "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Prefix scratch files `{}-`.\n{}",
         marker.line(),

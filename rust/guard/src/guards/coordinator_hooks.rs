@@ -1,5 +1,5 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
-// PROCESS: `WHO_MAY_WRITE_WHERE`
+// PROCESS: WHO_MAY_WRITE_WHERE.coordinator
 //
 // `coordinator-hooks` (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed
 // that you cannot \"simply just remember to be correct in the future\" without structural tooling-based enforcement"): THE THIN
