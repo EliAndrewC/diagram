@@ -58,6 +58,7 @@ mod tests {
     use super::kept_path;
 
     // 477 T330: a tasks.md rolled over into `tasks/` parts is kept in its parts too, its boxes the session's to file there.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_rolled_over_tasks_md_s_part_is_kept() {
         assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));
@@ -65,6 +66,7 @@ mod tests {
         assert!(!kept_path("specs/477-x/plan/01-t01.md"));
     }
 
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn the_kept_files_and_nothing_beside_them() {
         for rel in [

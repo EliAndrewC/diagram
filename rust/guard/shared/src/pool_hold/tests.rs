@@ -7,6 +7,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use super::*;
 use crate::tempdir::TempDir;
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_tasks_are_read_with_their_feature() {
     assert_eq!(
@@ -35,6 +36,7 @@ fn the_tasks_are_read_with_their_feature() {
     assert!(parse(":T1").is_err());
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_is_set_beside_what_stands_and_lifted_by_name_or_whole() {
     let dir = TempDir::new("pool-hold");
@@ -111,6 +113,7 @@ fn a_damaged_file_holds_nothing() {
 
 // 468 T140: the pool's pause stands beside the hold and is lifted alone; a task filed under it is held with the pause's reason, and
 // none where no pause stands; a damaged pause is none.
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
     let dir = TempDir::new("pool-hold-pause");
@@ -170,6 +173,7 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
 
 // 468 T146: the hold on filing stands beside the pause and the hold and is lifted alone; while it stands a task filed is held as it
 // is filed with its reason, the pool not paused; a pause over it gives the pause's reason; a damaged one is none.
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     let dir = TempDir::new("pool-hold-filings");
@@ -242,6 +246,7 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
 }
 
 // GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK the retired rule remembered (468 T163) holds nothing, and the next write drops it
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
     let dir = crate::tempdir::TempDir::new("pool-hold-remembered");
@@ -266,6 +271,7 @@ fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
 // cap's pause stands while its account's cap is at or under the figure it was made at, and stands no more - for every reader - once
 // the cap is raised above it; the lift takes it out of the file and says so once, the tasks held and the hold on filing kept. A
 // pause the GM made with a reason alone never lifts itself, whatever the cap; nor does any with no cap's directory.
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     let dir = TempDir::new("pool-hold-soft-cap");

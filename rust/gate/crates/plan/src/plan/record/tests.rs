@@ -20,6 +20,7 @@ fn refusal<T: std::fmt::Debug>(got: Result<T, Stop>) -> String {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_malformed_decision_is_refused() {
     for (decision, why) in [
@@ -44,6 +45,7 @@ fn a_malformed_decision_is_refused() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_verdict_is_derived_from_the_rulings() {
     assert_eq!(derive_verdict(&[]), Ok("CLEAR"));
@@ -51,6 +53,7 @@ fn the_verdict_is_derived_from_the_rulings() {
     assert_eq!(derive_verdict(&[within(), narrow_bad()]), Ok("BLOCKED"));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn recording_declines_without_the_reviewer_and_refuses_what_it_cannot_trust() {
     let dir = feature(Some(PLAN), None);
@@ -103,6 +106,7 @@ fn recording_declines_without_the_reviewer_and_refuses_what_it_cannot_trust() {
     assert_eq!(owed(&dir), None);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_task_section_carries_its_own_decision_verdict() {
     let dir = feature(Some(PLAN_TASKS), None);
@@ -188,6 +192,7 @@ fn a_task_section_carries_its_own_decision_verdict() {
     assert!(read(&dir)["tasks"].get("T05").is_some());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_clear_task_section_records_its_blocks_reviewed() {
     let dir = feature(Some(PLAN_TASKS), None);
@@ -228,6 +233,7 @@ fn a_clear_task_section_records_its_blocks_reviewed() {
 // 451 T240: a BLOCKED section verdict is a round of the review-round guard's count, a row of `block_reviews` naming the section's
 // blocks - 449 T432's two BLOCKED `make decide` rounds left none, so its third dispatch went unheld - while its blocks' own verdicts
 // stay unrecorded (only a CLEAR is their review); the same verdict recorded again on the same section is the same round.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_blocked_task_section_is_a_round_of_its_blocks() {
     let dir = feature(Some(PLAN_TASKS), None);
@@ -271,6 +277,7 @@ fn a_blocked_task_section_is_a_round_of_its_blocks() {
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
     let brit = format!("gr{}", "ey");
@@ -286,6 +293,7 @@ fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
 // Feature 449 T242: spec-fidelity's British spelling in a decision id (2026-11-20, three times) landed in plan-review.json and turned
 // `make quick` red; the id, a straight-quoted word (the delta check holds straight quotes only in a prose file) and a nested list
 // are written in the house style, a curly quotation and a code span as given.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_too() {
     let (brit, en) = (format!("behavio{}", "ur"), '\u{2013}');
@@ -310,6 +318,7 @@ fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_t
     assert!(!written.contains(en), "{written}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_block_review_names_each_block_and_a_removal_leaves_the_record() {
     let plan = "# p\n\n## A\n\nx\n\n## B\n\ny\n";
@@ -468,6 +477,7 @@ fn a_changed_decisions_block_owes_the_approach_answered_again() {
         .is_none());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_arbiter_s_accept_is_the_plan_s_verdict() {
     let plan = "# p\n\n## A\n\nx\n";
@@ -516,6 +526,7 @@ fn the_arbiter_s_accept_is_the_plan_s_verdict() {
     assert!(read(&dir)["blocks"].get("## A").is_none());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_record_from_before_block_verdicts_is_slimmed_its_verdicts_kept() {
     let review = json!({"plan_text": "# p\n", "verdict": "CLEAR", "reviewed": "2026-01-01", "tasks": {"T1": {"verdict": "CLEAR", "section_text": "x"}}});

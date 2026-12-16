@@ -40,6 +40,7 @@ fn open(tree: &Path) -> String {
 // RED FIRST (477 T588): the clone's tick commit holds its box ticked in tasks.md alone; the archive move is the filing's, on the commit
 // `staging` takes after its merge, so the clone never writes tasks-done.md or a part another side writes too. Old code: the tick
 // commit held tasks-done.md, `staging` at it.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     let w = world("tick-filed", STAGED);
@@ -81,6 +82,8 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     assert_eq!(subject, "451 T11 ticked (make tick): seen");
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
     let w = world("tick-pool", STAGED);
@@ -100,6 +103,7 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
     assert!(open(&w.tool).contains("- [ ] T9"));
 }
 
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn off_staged_the_tick_alone_commits_nothing() {
     let w = world(
@@ -113,6 +117,7 @@ fn off_staged_the_tick_alone_commits_nothing() {
     assert_eq!(w.rev("HEAD"), head);
 }
 
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
     let w = world("tick-forms", STAGED);
@@ -154,6 +159,7 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
     assert!(said.stderr.starts_with("tick: "), "{}", said.stderr);
 }
 
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_filing_that_stops_leaves_the_tick_committed_and_says_how_to_file_it() {
     let w = world("tick-stopped", STAGED);
@@ -180,6 +186,7 @@ fn a_filing_that_stops_leaves_the_tick_committed_and_says_how_to_file_it() {
     assert!(subject.starts_with("451 T9 ticked"), "{subject}");
 }
 
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn the_archive_step_alone_is_filed_as_a_tick_is() {
     let w = world("tick-archive", STAGED);
@@ -201,6 +208,7 @@ fn the_archive_step_alone_is_filed_as_a_tick_is() {
 
 // A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with
 // nothing to archive: each the tick's own answer, nothing committed or filed.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_writes_nothing_commits_and_files_nothing() {
     let w = world("tick-nothing", STAGED);

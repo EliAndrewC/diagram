@@ -9,6 +9,7 @@ use super::*;
 const FAITHFUL: &str =
     "**Status**: Open\n\n## Review history\n\n- 2026-12-14, round 1: FAITHFUL.\n";
 
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
     let (_dir, clone) = world("tick-only", "");
@@ -45,6 +46,7 @@ fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
     );
 }
 
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_queue_entry_of_tick_only_tasks_is_offered_with_the_session_s_make_tick() {
     let (_dir, clone) = world("tick-entry", "");
@@ -76,6 +78,7 @@ fn a_queue_entry_of_tick_only_tasks_is_offered_with_the_session_s_make_tick() {
     );
 }
 
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_tick_only_reading_of_a_line() {
     use crate::builder_brief::tick_only;
@@ -96,6 +99,7 @@ fn the_tick_only_reading_of_a_line() {
 }
 
 // The idle offer's kind of an unlisted pick: its `make tick` names no `KIND=`, so it is said `tick`, not the command's `make`.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn an_unlisted_pick_s_kind_is_read_off_its_command() {
     use crate::builder_queue::idle::kind_of;

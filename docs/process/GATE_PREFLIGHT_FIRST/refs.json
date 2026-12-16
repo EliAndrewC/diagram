@@ -85,12 +85,14 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
     "docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
-    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/land/src/land/hand_in/generated.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/regenerated.rs",
     "rust/gate/crates/measure/src/preflight.rs",
+    "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/guard/src/guards/gate_write_hooks.rs",
+    "rust/guard/src/guards/gate_write_hooks/tests.rs",
+    "rust/guard/src/guards/gate_write_hooks/tests/shell.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -126,7 +128,8 @@
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/486-one-writer-one-home/request.md",
-    "specs/486-one-writer-one-home/spec.md"
+    "specs/486-one-writer-one-home/spec.md",
+    "tests/hooks/test-gate-write-hooks.sh"
   ],
   "names": [
     {
@@ -244,6 +247,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/measure/src/preflight.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/gate/crates/measure/src/preflight/tests.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T11-42-01Z/answers-reader.md",
@@ -588,8 +595,28 @@
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
+      "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
       "file": "rust/guard/src/guards/gate_write_hooks.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "rust/guard/src/guards/gate_write_hooks/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "rust/guard/src/guards/gate_write_hooks/tests/shell.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
       "file": "specs/483-process-ident-format/archive/tasks-done/047-T60-T60.md",
@@ -609,6 +636,14 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "tests/hooks/test-gate-write-hooks.sh",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "tests/hooks/test-gate-write-hooks.sh",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     }
   ]

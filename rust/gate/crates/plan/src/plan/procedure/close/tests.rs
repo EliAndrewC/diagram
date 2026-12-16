@@ -24,6 +24,7 @@ fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extr
 const CONV: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
 
 // RED FIRST: the command end to end - refused on each missing piece with the record untouched, then written and read by the tick.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     let root = repo();
@@ -107,6 +108,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
 }
 
 // Each piece's refusal, one a piece, and each pass, in the forms the pieces' writers give them.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -234,6 +236,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_ident_and_the_row() {
     assert_eq!(
@@ -283,6 +286,7 @@ fn broken(file: &str, words: &str) -> String {
 // RED FIRST (485 T13): the stopping rule's third run, its findings all new ground (text a fix wrote, or a file new to the
 // bundle), fixed with no further run (`new_ground_fixed`), passes; one on text an earlier run saw is the round arbiter's, and a
 // first or second run's findings are fixed and run again.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_third_run_whose_findings_are_all_new_ground_passes() {
     let root = repo();
@@ -371,6 +375,7 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
 // 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
 // on the format trigger bind whatever its value, so `continue` (ask:gpf-format-run3's: no fourth run, the fixes made) and
 // `process-fault` stand as the format verdict as `accept` does; an hour's `change-route`, or JSON with no ruling, is no ruling on it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     let root = repo();
@@ -428,6 +433,7 @@ fn commit_out_of_scope(root: &std::path::Path) {
 // 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
 // by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format and
 // triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let root = repo();
@@ -511,6 +517,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
 }
 
 // 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_names_its_task_as_a_whole_word() {
     let root = repo();
@@ -529,6 +536,7 @@ fn a_waiver_names_its_task_as_a_whole_word() {
 // 485 T120 (485 T66's close-out refused twice on ask:t66-procedure-close, an accept writing the task `T66's` and `F=485
 // T=T66`): a waiver reads its task bare (`T06`), as `375 T06` or as `F=375 T=T06`, a whole word each; a task named under another
 // feature's number, or a longer id, is none of them.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_reads_its_task_bare_or_under_its_feature() {
     let root = repo();
@@ -562,6 +570,7 @@ fn a_waiver_reads_its_task_bare_or_under_its_feature() {
 // 485 T126 (485 T68's ask:485-T68-scope waived nothing, its paths written under `/diagram/.worktrees/coordinator/`): a waiver
 // names a path tree-relative or absolute under any tree of the repository - its main checkout, or a tree in its trees directory -
 // and never under another directory, a second tree level or a path that only ends with it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
     let root = repo();
@@ -613,6 +622,7 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
 // 485 T79 (485 T57's close-out, process-drift DRIFTED): a ruling given as FORMAT stands only as the ruling recorded on the
 // ident's format trigger - an ask whose id says `format` and which names the ident, in its id or its `asked` - never a reply
 // recorded on another ask or ident, or recorded nowhere.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
     let root = repo();
@@ -656,6 +666,7 @@ fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
 
 // RED FIRST (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): the close-out records on its format
 // verdict and triage alone - no quiz asked, and none in the row.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn procedure_close_records_with_no_quiz() {
     let root = repo();

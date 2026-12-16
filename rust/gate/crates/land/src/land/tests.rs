@@ -472,6 +472,7 @@ pub(super) const OWED_T1: &str = "land: T1 not ticked - a landing ticks nothing 
 
 // RED FIRST (486 T07, plan D3; FR-003): a landing ticks nothing - T1's box stays open, said as owed, and no tick commit is made;
 // the old landing ticked T1, archived it and committed `449-x: T1 ticked (make land)`.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_clean_landing_pushes_once_and_ticks_nothing() {
     let fx = fx("land-clean");
@@ -525,6 +526,7 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     assert!(!fx.log().contains("stamp --check"));
 }
 
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_first_pass_alone_runs_no_gate_and_ticks_nothing() {
     // the lane's gated attempt asks the first pass beside its own `make done` (464 T67): clean, it ends 0 having run nothing long
@@ -629,6 +631,7 @@ fn the_landing_gate_lints_only_its_own_crates() {
 
 // RED FIRST (486 T07): a change the tick would have refused, made after the first pass asked everything - T2's closing tick, its
 // report gone - meets no tick: the landing ticks nothing, so it lands, both boxes open. The old landing refused T2's tick (exit 2).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_change_after_the_first_pass_meets_no_tick() {
     let fx = fx("land-tick");

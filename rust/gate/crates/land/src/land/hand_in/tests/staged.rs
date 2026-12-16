@@ -218,6 +218,7 @@ fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
     assert_eq!(events(&root, "hand-in-conflict").len(), 1);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
     let (_dir, root, t01, _t02) = two("staged-build-half");

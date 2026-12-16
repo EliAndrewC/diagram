@@ -59,6 +59,7 @@ const TAGGED: &str = "# Tasks\n\n- [ ] T05 the bath\n- [x] T06 [procedure: conv]
 
 // RED FIRST: the tick of a procedure task is held on its close-out record, its plan review CLEAR; once the record stands, its own
 // section's change holds nothing - while the same change under an untagged task is owed, as before.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     let (root, dir) = reviewed(TAGGED);
@@ -87,6 +88,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
 
 // RED FIRST: `l7r-gate plan decided` - the landing's first pass's ask - refuses an unrecorded procedure task with its close-out
 // command and passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
     let (root, dir) = reviewed(TAGGED);
@@ -109,6 +111,7 @@ fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
 }
 
 // RED FIRST: `make plan-delta` bundles none of a procedure task's own blocks, recorded or not; untagged, it bundles them.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
     let (_root, dir) = reviewed(TAGGED);
@@ -128,6 +131,7 @@ fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
 
 // Only a file saying `replaces: plan review` replaces it: `replaces: nothing`, a listed kind with no file, a name with neither and a
 // tag not written as one all run the default.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn only_a_procedure_replacing_the_review_is_read_as_one() {
     let (root, _dir) = reviewed(TAGGED);
@@ -153,6 +157,7 @@ fn only_a_procedure_replacing_the_review_is_read_as_one() {
 
 // The crate's own asks (`plan::procedure_owed`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
 // stands and replacing the review either way, an untagged one neither; a bare directory name stands in the working tree.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     let (_root, dir) = reviewed(TAGGED);
@@ -169,6 +174,7 @@ fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
 
 // A push landing two procedure tasks, neither closed out, holds the first naming the other; T06's section removed by the push is
 // one of its own blocks, owed nothing.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
 fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_nothing() {
     let (root, dir) = reviewed(
@@ -196,6 +202,7 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
 // RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
 // section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
 // section refused every builder's `make plan-delta` on feature 483 for its missing block.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
@@ -215,6 +222,7 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
 
 // RED FIRST (485 T82, T57's process-drift rerun): past review-tier builder the push asked only the tier's batched review, so a
 // hand-ticked procedure task with no close-out row reached main; it is held there as at `builder`, and passes once closed out.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
 fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     let (root, dir) =
@@ -243,6 +251,7 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
 
 // 485 T80 (`escape_when_held`): the tick's ask of a procedure task - held on its close-out with no reason, a bare token refused,
 // a reason honored and recorded with the hold; nothing owed, a reason told to go and nothing written.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.escape_when_held.
 #[test]
 fn plan_review_ok_opens_the_close_out_hold_recorded() {
     let (root, dir) = reviewed(TAGGED);

@@ -32,6 +32,7 @@ fn under_batch(fx: &mut Fx, snapshot: Option<&str>) {
 
 // T7 filed in the snapshot alone is landed beside T1, neither ticked (486 T07: a landing ticks nothing) - the first pass refused it
 // before 477 T187. RED FIRST (486 T07): the snapshot's owed-tick note is gone, and the batch says each box left open once.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     let mut fx = fx("land-snapshot-box");
@@ -62,6 +63,7 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
 // RED FIRST (486 T07): a lane batch asks no tick check, so a task no box holds - no `snapshot` on the batch line, or a snapshot that
 // never filed it - lands unticked (the old first pass refused `no open task T7`); a hand landing still asks it and is refused. One
 // the snapshot holds ticked (its promotion's tick) is dropped from the landing's tasks (477 T480).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     let landed = |tag: &str, line: Option<&str>, batch: bool, named: bool| {
@@ -104,6 +106,7 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
 // RED FIRST (477 T192, the tier review's f393 on lane-328): a task let through on the snapshot's box still answers the first pass's
 // checks, read against the snapshot's tasks.md - here 451 T294's, for a file its snapshot line names that the candidate lacks. The
 // old `continue` skipped them all, and T7 landed without the file.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
     let mut fx = fx("land-snapshot-box-named");
@@ -121,6 +124,7 @@ fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
 
 // RED FIRST (486 T07): a lane batch asks no tick refusal of a task let through on the snapshot's box - here a research box left
 // unticked, which 477 T200 refused (exit 2): the tick is its hand-in's, which asked it, so the landing lands it.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_snapshot_task_with_a_research_box_unticked_lands() {
     let mut fx = fx("land-snapshot-box-refusal");

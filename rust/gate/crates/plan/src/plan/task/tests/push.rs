@@ -63,6 +63,7 @@ fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) ->
         .collect()
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn the_push_asks_the_sections_it_lands_and_what_they_cite_never_the_rest_of_the_plan() {
     // T05 lands citing nothing: the stale preamble, summary and open T06, unchanged by the push, refuse nothing
@@ -87,6 +88,7 @@ fn the_push_asks_the_sections_it_lands_and_what_they_cite_never_the_rest_of_the_
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn the_push_asks_every_block_outside_a_task_s_section_it_changes_and_every_ticked_section() {
     // a summary the push itself changes is asked, the preamble it leaves is not
@@ -126,6 +128,7 @@ fn the_push_asks_every_block_outside_a_task_s_section_it_changes_and_every_ticke
     assert!(found.is_empty(), "{found:?}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
     let (root, _dir, base) = base_of(T05);
@@ -142,6 +145,7 @@ fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
     assert_eq!(range_base(&root, "nosuch"), None);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let (_root, dir, _) = base_of(T05);

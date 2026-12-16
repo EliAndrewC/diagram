@@ -19,6 +19,7 @@ fn owed_of(review: &Value, plan: &str, done: &str) -> Vec<String> {
     block_status(review, plan, &none(), None, done).0
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn each_reason_a_feature_owes_a_review() {
     assert_eq!(owed(&feature(None, None)).unwrap().0, "plan-missing");
@@ -60,6 +61,7 @@ fn each_reason_a_feature_owes_a_review() {
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_whole_plan_blocked_with_no_ruling_named_and_more_than_five_owed() {
     let plan = "# p\n";
@@ -77,6 +79,7 @@ fn a_whole_plan_blocked_with_no_ruling_named_and_more_than_five_owed() {
 
 const PLAN_375: &str = "# plan\n\n**D1 - the gatehouse.** Each sheet draws its gatehoue at 12 ft, and every tub stands by a door.\n**D2 - the bath.** The bath is 10 x 8 ft.\n";
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_verdict_survives_a_typo_and_nothing_more() {
     // one reviewed, committed plan for every edit, each put back after it is judged: `owed` reads the tree and writes nothing, so each
@@ -118,6 +121,7 @@ fn a_verdict_survives_a_typo_and_nothing_more() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn an_archived_block_a_typo_from_its_reviewed_text_is_not_owed() {
     let body =
@@ -141,6 +145,7 @@ fn an_archived_block_a_typo_from_its_reviewed_text_is_not_owed() {
     assert_eq!(moved_whole, Vec::<String>::new(), "archived byte for byte");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn ids_appended_to_the_lands_open_line_owe_no_review_and_a_reorder_does() {
     let body = "## Landing\n\n**Lands open**: T02, T03\n\nEach task lands when it closes.\n";
@@ -166,6 +171,7 @@ fn part_b(four: &str, five: &str, extra: &str) -> String {
     format!("### T05 part B (2026-10-19T00:30Z)\n\n1. **What is refusing?** Nothing.\n4. **Moving something earlier?** {four}\n5. **Tuning or changing?** {five}\n{extra}")
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_part_b_that_decides_nothing_owes_no_review_and_one_that_decides_does() {
     let plan = "# Plan\n\n**D10 - a rule.** x\n\n";
@@ -202,6 +208,7 @@ fn task_review(sec: &str, task: &str) -> Value {
     json!({"tasks": {task: {"verdict": "CLEAR", "section_sha256": digest(sec.as_bytes()), "section_text": sec}}})
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_quiet_part_b_leaves_its_task_s_section_reviewed() {
     let sec = "## T05 - x\n\n### T05 Approach (checklist part A)\n\n1. **G.** y\n\n### T05 Decisions\n\n**D10 - a rule.** z\n\n";
@@ -213,6 +220,7 @@ fn a_quiet_part_b_leaves_its_task_s_section_reviewed() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_pointer_repointed_to_a_recorded_split_leaves_the_section_reviewed() {
     let sec = "## T31 - x\n\n### T31 Decisions\n\n**D113 - a rule.** Row 841 is its own task, T32 (FR-015).\n\n";
@@ -250,6 +258,7 @@ fn a_pointer_repointed_to_a_recorded_split_leaves_the_section_reviewed() {
     ));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_repoint_to_a_split_already_archived_leaves_the_section_reviewed() {
     let dir = scratch("archived-split");
@@ -268,6 +277,7 @@ fn a_repoint_to_a_split_already_archived_leaves_the_section_reviewed() {
     assert!(!task_current(&review, &text, "T31", Some(&history)));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn an_archive_line_inside_a_task_s_section_leaves_it_reviewed() {
     let sec = "## T05 - x\n\n### T05 Decisions\n\n**D10 - a rule.** z\n\n";
@@ -287,6 +297,7 @@ fn an_archive_line_inside_a_task_s_section_leaves_it_reviewed() {
     ));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_blocked_or_absent_task_verdict_is_not_current() {
     assert!(!task_current(
@@ -311,6 +322,7 @@ fn a_blocked_or_absent_task_verdict_is_not_current() {
     ));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_wording_only_section_owes_no_review_but_a_decision_or_a_deciding_part_b_does() {
     let sec = "## T05 - x\n\n### T05 Approach (checklist part A)\n\n1. **G.** y\n\n### T05 Decisions\n\n**Wording only.** a claim relabeled.\n\n";
@@ -330,6 +342,7 @@ fn a_wording_only_section_owes_no_review_but_a_decision_or_a_deciding_part_b_doe
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_decide_guard_reads_a_block_as_plan_delta_does() {
     let reviewed = "### T77 Decisions\n\n**D55 - carries filed.** As written.\n";
@@ -349,6 +362,7 @@ fn the_decide_guard_reads_a_block_as_plan_delta_does() {
     assert!(!section_clear(&keyless, reviewed, None));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_re_dated_heading_with_its_text_unchanged_is_the_same_block() {
     let old = "### T9 Approach (checklist part A)\n\n1. **The goal.** the bath\n";
@@ -374,6 +388,7 @@ fn a_re_dated_heading_with_its_text_unchanged_is_the_same_block() {
         .contains(&format!("{REMOVED}### T9 Approach (checklist part A)")));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_re_dated_heading_archived_at_the_tick_is_the_same_block() {
     let old = "### T9 Approach (checklist part A)\n\n1. **The goal.** the bath\n";
@@ -384,6 +399,7 @@ fn a_re_dated_heading_archived_at_the_tick_is_the_same_block() {
     assert!(owed_of(&review, "# Plan\n", &done.replace("bath", "wells")).contains(&key));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_record_from_before_block_verdicts_is_read_block_by_block() {
     let plan = "# p\n\n## A\n\nx\n";
@@ -398,6 +414,7 @@ fn a_record_from_before_block_verdicts_is_read_block_by_block() {
     assert_eq!(block_status(&blocked, plan, &none(), None, "").1, ["## A"]);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_ticked_task_s_block_may_be_repointed_too() {
     let was = "## T31 - x\n\nRow 841 is T32.\n";
@@ -408,6 +425,7 @@ fn a_ticked_task_s_block_may_be_repointed_too() {
     assert_eq!(owed_of(&review, now, ""), ["## T31 - x"]);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_truth_of_a_recorded_digest() {
     assert_eq!(super::sha_of(&json!({"sha256": 5})), Some("5".to_owned()));
@@ -439,6 +457,7 @@ fn read_review(dir: &std::path::Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap()).unwrap()
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn an_edit_to_one_block_owes_that_block_alone() {
     let dir = reviewed();
@@ -454,6 +473,7 @@ fn an_edit_to_one_block_owes_that_block_alone() {
     assert_eq!(owed_of(&read_review(&dir), &edited, ""), ["## Notes"]);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     let dir = reviewed();
@@ -484,6 +504,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     assert_eq!(owed(&dir), None);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_block_deleted_by_hand_is_owed_and_its_removal_reviewed() {
     let dir = reviewed();
@@ -504,6 +525,7 @@ fn a_block_deleted_by_hand_is_owed_and_its_removal_reviewed() {
     assert_eq!(owed(&dir), None);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_typo_since_an_accept_is_forgiven_before_the_accepted_text_is_committed() {
     let dir = feature(
@@ -537,6 +559,7 @@ fn a_typo_since_an_accept_is_forgiven_before_the_accepted_text_is_committed() {
     ));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_task_verdict_survives_a_typo_committed_or_not() {
     // decide's notice states it (feature 451 T308): `record_task` keeps the section's text with its digest (467 T15, so the next round's
@@ -570,6 +593,7 @@ fn a_task_verdict_survives_a_typo_committed_or_not() {
 
 // RED FIRST (451 T472): a red gate's ruling now owes ONE section for the batch, `### T05, T06 part B (<UTC>)`; quiet, it leaves its
 // first task's section reviewed as a one-task part B does, or every red would cost that task a re-review.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_quiet_bundle_part_b_leaves_its_first_task_s_section_reviewed() {
     let sec = "## T05 - x\n\n### T05 Approach (checklist part A)\n\n1. **G.** y\n\n### T05 Decisions\n\n**D10 - a rule.** z\n\n";
@@ -580,6 +604,7 @@ fn a_quiet_bundle_part_b_leaves_its_first_task_s_section_reviewed() {
     assert!(task_current(&review, &text, "T05", None));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
     // 451 T487: T475's removed stub heading, answered by T475's CLEAR task verdict, was owed by `make plan-delta` and by no tick
@@ -609,6 +634,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
 // RED FIRST (477 T388): `make plan-delta` and a tick read what a plan owes through one reader ([`super::read_base`], [`super::owed_in`]):
 // a record of the whole plan's era (`plan_sha256`, no `blocks`), CLEAR at the plan's digest, owes neither. Before, plan-delta read
 // the record without the blocks [`super::base`] gives it, and owed every block a tick held CLEAR.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
     let dir = feature(Some(PLAN_TASKS), Some(&current(&[], "CLEAR", PLAN_TASKS)));
@@ -626,6 +652,7 @@ fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
 // RED FIRST (477 T388, from 483 T17's refused tick of 2026-12-12): a tick of a task whose section is the unfilled `make task-add`
 // stub is held for it and says so - never that `make plan-delta` builds the review, which bundles no unwritten section (451 T462)
 // and owes nothing there.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing() {
     let [_, plain, ..] = super::super::template::stubs("T07");
@@ -642,6 +669,7 @@ fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing(
 
 // 477 T388: a tick held on changed blocks and on two unfilled stubs names each apart - the changed ones plan-delta's to bundle, the
 // stubs their own tasks' to write.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
     let [_, t07, ..] = super::super::template::stubs("T07");
@@ -658,6 +686,7 @@ fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
 }
 
 // 477 T388: a [`super::Base::Missing`] owes no key - its answer is the base's own hold, which [`super::finish`] gives back.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_missing_base_owes_no_key() {
     let held = ("plan-missing", "no plan.md".to_owned(), Vec::new());
@@ -670,6 +699,7 @@ fn a_missing_base_owes_no_key() {
 // sibling task's review wrote on staging, so `make plan-delta` judged 9 blocks where 2 were its own. It reads staging's record as
 // its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
 // another digest is still owed, and the tree's own verdict at the plan's digest stands over staging's.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn plan_delta_takes_staging_s_verdicts_on_blocks_whose_digests_match() {
     let plan = "# p\n\n## Shared\n\nthe well\n\n## D3 - a rule\n\nz\n\n## D4 - another\n\ny\n\n### T05 the bath\n\n- a tub\n";

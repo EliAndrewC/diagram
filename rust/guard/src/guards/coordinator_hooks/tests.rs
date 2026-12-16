@@ -65,6 +65,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     let (_dir, clone) = world("held");
@@ -97,6 +98,8 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     assert_eq!(named, Some((Rule::Code, "rust/b.rs".to_owned())));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.code_writes.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
 #[test]
 fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route() {
     let (_dir, clone) = world("edit");
@@ -145,6 +148,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn what_the_coordinator_records_and_files_is_never_refused() {
     let (dir, clone) = world("free");
@@ -194,6 +198,8 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     assert!(ask(&plain, &clone, 0.0).is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.pool_required.
 #[test]
 fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
     let (_dir, clone) = world("who");
@@ -212,6 +218,7 @@ fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
     assert!(bash(&clone, "make carry FROM=/x").is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
     let (_dir, clone) = world("shell");
@@ -244,6 +251,7 @@ fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
     assert!(bash(&clone, "grep -n D13 specs/461-lane/plan.md > /tmp/d13.txt").is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
 #[test]
 fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_it_is_refused() {
     let (_dir, clone) = world("escape");
@@ -282,6 +290,7 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
     assert_eq!(permit(&clone, 5001.0), None);
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
 #[test]
 fn make_carry_in_the_clone_needs_its_recorded_reason() {
     let (dir, clone) = world("carry");
@@ -330,6 +339,7 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
     assert!(refused(&edit_only, "BLOCKED: make carry"));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 #[test]
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     let clone = Path::new("/diagram/.worktrees/coordinator");
@@ -377,6 +387,7 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
 // 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`: a git write of a held file in the clone is judged by
 // the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
 // the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
 #[test]
 fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     let (dir, clone) = world("git-paths");
@@ -476,6 +487,7 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
 // 461 T203 (the round arbiter's ask:lane-24-fixup): a patch the same command writes by a lone `git diff -- <files> > p` is read
 // by those files - 2026-11-28T17:03:53Z's, a pool tree's held plan.md diffed into the clone, stays refused; 2026-11-29T04:44:24Z's,
 // a free file's, passes; what the diff's paths cannot vouch for stays a write of the clone.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
 #[test]
 fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     let (dir, clone) = world("git-diffed");
@@ -584,6 +596,7 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
 // 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
 // or Write of any file of its clone but those it keeps is a builder's - the day's docs/process/audits entry written by hand among them -
 // and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
@@ -641,6 +654,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
 
 // 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
 // read agent's; a one-line read, a sanctioned make target and a mention pass.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.log_scripts.
 #[test]
 fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     let (_dir, clone) = world("logs");
@@ -711,6 +725,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
 // 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
 // program or git write of any file of the clone but those it keeps - its git directory, scratch and a pool tree still free,
 // and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
     let (dir, clone) = world("shell-other");
@@ -812,6 +827,7 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
     (dir, checkout, coord)
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     let (_dir, checkout, coord) = layout_world("held", true);
@@ -844,6 +860,7 @@ fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     assert!(edit(&coord, "rust/guard/src/lib.rs").is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.pool_required.
 #[test]
 fn a_registry_holding_only_the_coordinators_tree_is_no_pool() {
     // the coordinator's own entry is no builder to hand the work to (the rule a clone with no pool passes by)
@@ -864,6 +881,7 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
 
 // RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator,
 // as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
@@ -878,120 +896,8 @@ fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     assert!(carry.is_empty(), "{carry:?}");
 }
 
-// A subagent's Edit of `file` in `clone`, its type `kind`, dispatched with `brief` (its own transcript's first row; none written
-// where `brief` is None).
-fn sub_edit(clone: &Path, file: &str, kind: &str, brief: Option<&str>, at: f64) -> Vec<Answer> {
-    let session = clone.parent().unwrap().join("sess.jsonl");
-    let agent = "a5dd43c87068bca07";
-    if let Some(text) = brief {
-        let row = json!({"type": "user", "message": {"role": "user", "content": text}});
-        put(
-            &clone
-                .parent()
-                .unwrap()
-                .join(format!("sess/subagents/agent-{agent}.jsonl")),
-            &format!("{row}\n"),
-        );
-    }
-    let input = json!({"file_path": clone.join(file), "old_string": "x", "new_string": "y"});
-    let mut e = event("Edit", &input, clone);
-    e.input["agent_id"] = json!(agent);
-    e.input["agent_type"] = json!(kind);
-    e.input["transcript_path"] = json!(session);
-    ask(&e, clone, at)
-}
-
-// 470 T13 (451 T484): an ad-hoc subagent dispatched with no BUILDER-BRIEF line - a builder briefed by hand, with no STOP POINT
-// line and no pool tree named, which builder-brief-hooks cannot see - is refused its first Edit or Write of a held file of the
-// coordinator's tree; a briefed builder, a defined agent, a dispatch that escaped builder-brief, the clone's permit, a kept file
-// and a subagent whose brief cannot be read pass.
-#[test]
-fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
-    let (_dir, clone) = world("unbriefed");
-    let hand = "Fix the barracks Guesses tab in /c. Run make quick, then commit.";
-    let got = sub_edit(
-        &clone,
-        "rust/guard/src/lib.rs",
-        "general-purpose",
-        Some(hand),
-        0.0,
-    );
-    assert!(refused(
-        &got,
-        "BLOCKED: rust/guard/src/lib.rs - this subagent was dispatched with no BUILDER-BRIEF line"
-    ));
-    assert!(refused(
-        &got,
-        "make builder-brief T=<task> F=<feature> KIND=fix"
-    ));
-    assert!(refused(
-        &sub_edit(&clone, "docs/x.md", "", Some(hand), 0.0),
-        "BLOCKED: docs/x.md"
-    ));
-    // kept files, scratch and a pool tree's files are no rule's
-    assert!(sub_edit(&clone, "specs/461-lane/tasks.md", "", Some(hand), 0.0).is_empty());
-    let report = common(&clone).join("l7r-reports/461-T1.md");
-    assert!(sub_edit(&clone, &report.to_string_lossy(), "", Some(hand), 0.0).is_empty());
-    // a briefed builder, a defined agent, an escaped dispatch, the permit, an unreadable brief
-    let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/.worktrees/b1\nbuild it";
-    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(marked), 0.0).is_empty());
-    put(&clone.join(".claude/agents/spec-amend.md"), "x\n");
-    // 470 T103: the builder's own defined agent, unbriefed, is held as an ad-hoc one is
-    put(&clone.join(".claude/agents/builder.md"), "x\n");
-    assert!(refused(
-        &sub_edit(&clone, "rust/guard/src/lib.rs", "builder", Some(hand), 0.0),
-        "BLOCKED: rust/guard/src/lib.rs"
-    ));
-    assert!(sub_edit(
-        &clone,
-        "rust/guard/src/lib.rs",
-        "spec-amend",
-        Some(hand),
-        0.0
-    )
-    .is_empty());
-    let escaped = format!("{hand}\nBUILDER_BRIEF_OK: a docs sweep, no task");
-    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(&escaped), 0.0).is_empty());
-    let bare = format!("{hand}\nBUILDER_BRIEF_OK: x");
-    assert!(refused(
-        &sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(&bare), 0.0),
-        "BLOCKED"
-    ));
-    put(
-        &common(&clone).join(PERMIT_FILE),
-        &json!({"at": 500.0, "reason": "a typo fixed"}).to_string(),
-    );
-    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 600.0).is_empty());
-    std::fs::remove_file(common(&clone).join(PERMIT_FILE)).unwrap();
-    std::fs::remove_dir_all(clone.parent().unwrap().join("sess")).unwrap();
-    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", None, 0.0).is_empty());
-    // a subagent's shell write is not read (only the Edit and Write tools)
-    std::fs::create_dir_all(clone.parent().unwrap().join("sess/subagents")).unwrap();
-    let _ = sub_edit(&clone, "x", "", Some(hand), 0.0);
-    let mut sh = event(
-        "Bash",
-        &json!({"command": "echo y > rust/guard/src/lib.rs"}),
-        &clone,
-    );
-    sh.input["agent_id"] = json!("a5dd43c87068bca07");
-    sh.input["transcript_path"] = json!(clone.parent().unwrap().join("sess.jsonl"));
-    assert!(ask(&sh, &clone, 0.0).is_empty());
-}
-
-// 470 T13: an unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
-#[test]
-fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
-    let (_dir, clone) = world("unbriefed-none");
-    let hand = "Fix the barracks Guesses tab in /c. Run make quick, then commit.";
-    let input = json!({"file_path": clone.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
-    let mut e = event("Edit", &input, &clone);
-    e.input["agent_id"] = json!("a5dd43c87068bca07");
-    crate::shared::log::quiet();
-    assert!(judge(&e, &Session::from_input(&e.input), None, 0.0).is_empty());
-    std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
-    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());
-}
-
 mod archive_merge;
 mod doc;
 mod plan_dir;
+// GUARD_EDIT_OK: feature 485 T143 - the unbriefed subagent's cases, their own module (the file-scale bar)
+mod unbriefed;

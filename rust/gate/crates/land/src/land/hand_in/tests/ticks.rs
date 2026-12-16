@@ -87,6 +87,7 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
 
 // 486 T05 (FR-002, SC-005): a hand-in whose tick refuses commits nothing - the work stands applied, uncommitted, the tick's words
 // said; a task its message builds inside it that its tasks.md does not hold is such a refusal.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_hand_in_whose_tick_refuses_commits_nothing() {
     let (_dir, root, tree) = super::pool("hand-in-tick-refused");

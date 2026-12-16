@@ -4,6 +4,7 @@
 use super::*;
 
 // The landing of no task: gated and pushed, no tick commit made, and it says it ticked nothing.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     let fx = fx("land-tickless");
@@ -24,6 +25,7 @@ fn a_landing_of_no_task_pushes_and_ticks_nothing() {
 
 // `main` takes an empty `T=` only under `L7R_LANE_BATCH` and only in the lane's tree, never by `LAND_HERE_OK`: there it reaches
 // the landing (whose first pass raises on the unreadable tasks.md), elsewhere a refusal (2).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     let fx = fx("land-tickless-main");

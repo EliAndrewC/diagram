@@ -779,6 +779,7 @@ fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
 // AN INTEGRATE REPAIR'S COMMIT IS REVIEW-ONLY (464 T28, the tier review's 0118756191): its hand-in asked no first pass on the ground
 // that this review reads it, and with no `handed_in` it is no change of the batch - so the snapshot's batch line lists it under
 // `review_only`, the bundle shows it with its repair, a finding may name it, and it is never ticked.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never_ticked() {
     let w = review_world("lane-snapshot-review-integrate");

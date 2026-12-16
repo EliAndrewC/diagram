@@ -83,13 +83,17 @@
     "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
     "docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
     "docs/records/review-ledger/2026-12-30.md",
-    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/drain.rs",
     "rust/gate/crates/rustc/src/rustc/left.rs",
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/stale.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/left.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
     "specs/484-docs-dev-cleanup/moved.md",
@@ -231,6 +235,18 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/stale.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/cover.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/stale.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
@@ -573,6 +589,26 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/stale.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.pipes_drained"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/left.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",

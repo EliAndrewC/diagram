@@ -95,6 +95,7 @@ fn woke(common: &Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_report() {
     let h = held(
@@ -166,6 +167,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
     // the hand-in refused: the session's
@@ -210,6 +212,7 @@ fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
     assert_eq!(woke(&h.common).len(), 1);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_re_brief_that_does_not_start_wakes_the_session_with_its_end() {
     let mut h = held("t522-unstarted", "477 T16; NOT met: plan review BLOCKED");
@@ -226,6 +229,7 @@ fn a_re_brief_that_does_not_start_wakes_the_session_with_its_end() {
     assert!(h.report.is_file());
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_changes() {
     let h = held("t522-bare", "477 T16; NOT met: its context cap");

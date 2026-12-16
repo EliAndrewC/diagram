@@ -46,6 +46,7 @@ fn why_of(r: &Ranking, name: &str) -> Option<String> {
         .map(|p| p.why.clone())
 }
 
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn the_2026_12_05_case_a_task_whose_line_develop_lacks_is_passed_over_with_its_wait_named() {
     let (_dir, clone) = world("unpromoted", &format!("461 all{WORDS}\n"));
@@ -96,6 +97,7 @@ fn the_2026_12_05_case_a_task_whose_line_develop_lacks_is_passed_over_with_its_w
     assert!(offered.contains(&"461 T90".to_owned()), "{offered:?}");
 }
 
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line() {
     let (_dir, clone) = world("unpromoted-origin", &format!("461 all{WORDS}\n"));
@@ -120,6 +122,7 @@ fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line()
 
 // A lane repair is never held for its line: at `start-base` `develop` with a task line `develop` lacks beside it, the world's repair
 // r1 is still offered, its entry the lane's own.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
     let (_dir, clone) = world("unpromoted-repair", &format!("461 all{WORDS}\n"));
@@ -140,6 +143,7 @@ fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
 }
 
 // A task on neither branch waits first for its filing or hand-in to reach `staging`.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     let (_dir, clone) = world("unpromoted-neither", "");
@@ -155,6 +159,7 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
 // `develop`), as `KIND=build-half` - a new mechanism, for the clone's Makefile lacking it - and the brief refused T152, naming `make
 // lane-eject` on `staging` alone, the same way. At `start-base` `develop` a task whose line names a target `staging` holds and
 // `develop` lacks is passed over with its wait, the hand-in's promotion; once `develop` holds it, it is offered as a fix.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_fix() {
     let (_dir, clone) = world("unpromoted-target", &format!("461 all{WORDS}\n"));

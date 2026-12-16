@@ -19,6 +19,7 @@ fn filed(got: &[Answer], rel: &str) -> bool {
     matches!(got, [Answer::Notice(t)] if t.contains(&format!("make file-staged MSG=\"<subject>\" FILES=\"{rel}\"")))
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_small_edit_of_a_md_doc_passes_and_is_told_its_filing() {
     let (_dir, clone) = world("doc-small");
@@ -59,6 +60,7 @@ fn a_small_edit_of_a_md_doc_passes_and_is_told_its_filing() {
     ));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_doc_edit_past_small_is_refused_naming_the_direct_route_first() {
     let (_dir, clone) = world("doc-large");
@@ -116,6 +118,7 @@ fn a_doc_edit_past_small_is_refused_naming_the_direct_route_first() {
     assert!(refused(&got, "before the command"));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
     let (_dir, clone) = world("doc-held");
@@ -177,6 +180,7 @@ fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
     assert!(edit_of(&clone, "docs/generated/x.md", "x", "y").is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_part() {
     // 477 T306 (the tier review's f427): the usual minimal Edit names a fragment of the GM's words, not the whole quotation, so the
@@ -243,6 +247,7 @@ fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_pa
 
 // 483 T44: the pilot's quiz asked of a rewrap (2026-12-12T14-37-41Z, Q19) and no test asserted it - a quotation is compared with
 // each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every quotation it holds.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_rewrap_of_a_quotation_over_new_lines_passes() {
     // a quoted span's line breaks moved and its paragraph rewrapped: each whitespace run is one space, no quotation changed
@@ -262,6 +267,7 @@ fn a_rewrap_of_a_quotation_over_new_lines_passes() {
     ));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_quotation_added_by_the_edit_alone_is_refused() {
     // 477 T306: the decision "Adding a quotation passes" let a new, unchecked quotation of the GM be written as a small edit
@@ -282,6 +288,7 @@ fn a_quotation_added_by_the_edit_alone_is_refused() {
     assert!(slipped.is_empty(), "{slipped:?}");
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_quote_in_code_is_no_quotation_and_a_blockquote_still_is() {
     // 477 T334: a quoted shell command or JSON string in a fenced block - one holding a blank line, or a line opening `>` - or in

@@ -32,6 +32,7 @@ pub(super) fn memory(clone: &std::path::Path, used: f64) {
 // RED FIRST, the count: the old code passed this already (`builder_queue::idle`'s count reads the handout's own, 470 T66), so the
 // 21:46Z hold was no misread count - 468 T222 handed in at 21:45:31, between the brief's count refusal (21:45:12) and the Stop, and
 // b3's slot was free (470 T140 itself took it at 21:48:22). What is new is the pass recorded with the handout's reason.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_full_count_with_a_free_tree_passes_the_first_stop_quoting_the_count() {
     let (_dir, clone) = world("full-count", "T3 fix crates=rust/guard files=-\n");
@@ -45,6 +46,7 @@ fn a_full_count_with_a_free_tree_passes_the_first_stop_quoting_the_count() {
 
 // RED FIRST, the memory line: past it the handout refuses every tree, and the old code held the Stop over the pick (`Said::Held`,
 // 1 of 1 stops held), a forced turn for a brief certain to be refused.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn past_the_memory_line_every_pick_is_refused_and_the_stop_passes() {
     let (_dir, clone) = world("full-memory", "T3 fix crates=rust/guard files=-\n");
@@ -65,6 +67,7 @@ fn past_the_memory_line_every_pick_is_refused_and_the_stop_passes() {
 
 // A measurement's handout stands on its share past the line (470 T47), so the Stop over a measurement pick is held there, and passes
 // only past the share too.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_measurement_pick_is_held_on_its_share_and_passes_past_it() {
     let (_dir, clone) = world("full-share", "T3 measurement measures=1 files=-\n");
@@ -82,6 +85,7 @@ fn a_measurement_pick_is_held_on_its_share_and_passes_past_it() {
 // one (`builder_tree/memuse.rs`, `Share::cold`), so with only cold trees free the Stop holds nothing over the measurement pick. Never
 // red: the pick is ranked only beside a free tree on disk (`builder_queue::idle_past`), the handout's warm one, so `full::after` needs
 // no reading of its own; pinned here so a pick ranked without one is caught.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_measurement_pick_past_the_line_with_only_cold_trees_free_holds_no_stop() {
     let (dir, clone) = world("full-cold", "T3 measurement measures=1 files=-\n");
@@ -95,6 +99,7 @@ fn a_measurement_pick_past_the_line_with_only_cold_trees_free_holds_no_stop() {
 // RED FIRST, the one `SCHED_OK`: it named the tool's refusal for one pick, and the old code named the next (1 of 1 stops held, the
 // list walked a Stop a pick); now, while the refusal stands in the pool's log - no tree released since - the one line passes them all.
 // A release after it is a slot freed: the next pick is held as before, as at 21:46Z.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands() {
     let (_dir, clone) = world(
@@ -131,6 +136,7 @@ fn one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands() {
 }
 
 // The guard run whole: past the memory line the Stop passes with nothing said, the pass recorded with the handout's reason.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_guard_passes_a_stop_the_handout_would_refuse_and_holds_nothing() {
     crate::shared::log::quiet();

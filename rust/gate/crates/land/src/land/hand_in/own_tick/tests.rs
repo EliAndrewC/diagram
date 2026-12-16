@@ -10,6 +10,7 @@ fn tasks(list: &[&str]) -> Vec<String> {
     list.iter().map(|t| (*t).to_owned()).collect()
 }
 
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_fix_ticks_its_own_tasks_and_each_it_builds_inside_it() {
     let message = "900 T01: the work\n\nBuilt here: T07 - built in full by this hand-in (make builder-done ALSO=)\nBuilt here: 481:T22 - its rest\n\nDecisions: none\n";
@@ -24,6 +25,7 @@ fn a_fix_ticks_its_own_tasks_and_each_it_builds_inside_it() {
     );
 }
 
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_measurement_ticks_what_it_completes_alone_and_a_repair_s_id_is_no_task() {
     let message = "900 T01: measured\n\nCompletes: T01\nLeaves open: T02 -> T09\n";
@@ -37,6 +39,7 @@ fn a_measurement_ticks_what_it_completes_alone_and_a_repair_s_id_is_no_task() {
     );
 }
 
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_task_named_twice_is_ticked_once() {
     let message = "900 T01: the work\n\nBuilt here: T01 - itself\n";
@@ -47,6 +50,7 @@ fn a_task_named_twice_is_ticked_once() {
 }
 
 // A feature number naming two spec directories is refused, its box not to be told; one naming none is said and not ticked.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-dirs");
@@ -63,6 +67,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
 
 // 486 T15: where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing
 // ticked; where they leave a box open, no report is asked.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-report");
@@ -78,6 +83,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 }
 
 // A tick the task's own refusal stops refuses them with its words; its feature left open, no report is asked.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-refused");

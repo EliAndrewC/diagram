@@ -1521,6 +1521,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T143 (tested_behaviors_stated's baseline: 2,657 tests in 342 rows of the ten new-layout idents' citing code named no card rule, 485 T131; measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied))": {
+   "sha256": "cbc63f7f2baaef476ccaa2bda59943b8d95a516142f345a9d073f974f7e18fcc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T143 Approach (checklist part A)": {
+   "sha256": "4e457003ce643cb0ec33046368cbe9bde928c0867d12cf93a89de0e45dbf9e6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7183,6 +7195,113 @@
      "summary": "Ordered after T145 and before T136-T140; green on the new case and the crate's tests; a can't-be-done claim goes to make arbiter-ask.",
      "class": "within",
      "why": "Sequencing and exit criteria; decides nothing about scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T143 (tested_behaviors_stated's baseline: 2,657 tests in 342 rows of the ten new-layout idents' citing code named no card rule, 485 T131; measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied))",
+    "### T143 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1-baseline-emptied",
+     "summary": "Every counted test is sorted (cited or listed by design) and docs/settings/tested-behaviors-baseline.jsonl is left empty; done measured as check process-idents 0 problems on an empty baseline.",
+     "class": "within",
+     "why": "The task line asks each test to cite its rule or be listed with a why and its row lowered or taken out; emptying the baseline is the whole of that, and it serves the GM's 2026-12-16 'tested_behaviors_stated made a mechanical check ... let's try doing all of that'."
+    },
+    {
+     "id": "A2-other-ident-listed",
+     "summary": "A test that asserts none of this card's rules (citing code's other behavior, a seam, a parser corner, another ident's rule) is listed in untested_by_design with its why.",
+     "class": "within",
+     "why": "That is the listing the rule provides for: the statement 'asserts no rule of this card' is true of such a test."
+    },
+    {
+     "id": "A3-refs-regenerated",
+     "summary": "Each ident's refs.json regenerated with make process-refs.",
+     "class": "within",
+     "why": "Mechanical consequence of the added citation lines; the check reads stale refs as a problem."
+    },
+    {
+     "id": "A4-last-resort-order",
+     "summary": "After 485 T131 and before later edits add tests; red exit records the failure and routes a cannot-be-done claim through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Ordering and exits decide nothing the request or task line leaves open in a way that narrows it."
+    },
+    {
+     "id": "D1-sort-by-name-and-doc-not-body",
+     "summary": "A test's rule is read from its name and doc, never its body; a test whose name and doc assert no card rule is listed by design as asserting none. Why given: 2,657 tests, names state behavior, a wrong sort is cheap to mend.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It changes the outcome for a class of tests: one whose body asserts a card rule but whose name and doc do not say so is recorded as asserting none, a false 'why none' beside the test - the opposite of the plan's own goal (checklist item 1: every test says which card rule it asserts or why none, so the format review reads the claim beside the test) and of the task line ('each test should cite the rule it asserts'). The supports are a count (cost) and 'cheap to mend', and nothing mechanical finds a mis-listed test, so nothing mends it; 'the names in this project state the behavior asserted' is an unmeasured premise. Not impossible, not implied by the GM's words, and the literal rule does not defeat the purpose. Fix: where a test's name and doc assert no card rule, read its body before listing it as asserting none (name and doc may decide the clear cases)."
+    },
+    {
+     "id": "D2-whole-file-entry-in-mixed-files",
+     "summary": "A whole file is listed by design where its tests assert other idents' rules or the citing code's mechanics, the tests in it that do assert the card cited beside the entry; why: one entry a file keeps ident.json short.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Adjudicated in two parts. (a) A whole-file entry for a file NONE of whose tests asserts the card is what the plan's own Approach says and is within. (b) This decision extends it to files that DO hold card tests, contradicting the Approach's 'one test where its file's others do'. Because the check reads a file entry as covering every test in the file, any later test added there that asserts a card rule without citing it passes silently - in exactly the files where card tests live, so the mechanical check the GM asked for (2026-12-16) stops enforcing there; the plan's own order (item 5: before any later edit adds a test) assumes later tests are caught. The why is brevity of ident.json, a convenience. Fix: in a file holding cited tests, list each uncited test by name, as the Approach paragraph states; keep whole-file entries for files with no card test."
+    },
+    {
+     "id": "D3-unsectioned-guard-suites-listed",
+     "summary": "The two guard suites with no numbered sections (test-gate-write-hooks.sh, test-finished-run-hooks.sh) are listed by design because their cases have no section comment to cite from and adding sections changes the suite's output; their Rust twins carry the citations.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A carve-out: the listing reason is not that the cases assert no card rule (the Approach's ground for listing) but that citing is awkward, so cases that assert card rules are recorded as not stating them. Each support separately: 'no section comment to cite from' - awkward, not impossible (sections or a # Asserts comment can be added); 'adding sections changes the suite's output' - a differing output is not a regression where everything works (constitution XIII, the GM 2026-11-18), so this is a struck standard, not a reason; 'the Rust twins carry the citations' - an unmeasured premise, nothing in the bundle shows every case of both suites has a cited twin. The same justification is given for both suites and fails for both alike. Fix: cite each suite case that asserts a card rule (adding the section structure or # comment the check reads; the changed output is acceptable), and list only cases that assert none, with that why."
+    },
+    {
+     "id": "D4-split-files-past-bar",
+     "summary": "Three files the citation lines carried past the 1,000-line bar (owed_tick.rs, unbriefed.rs, pause.rs) are split by moving cited tests whole into modules of their own, never by trimming comments.",
+     "class": "within",
+     "why": "Follows check file-scale's own rule and keeps the citations the task asks for; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T143 (tested_behaviors_stated's baseline: 2,657 tests in 342 rows of the ten new-layout idents' citing code named no card rule, 485 T131; measured 2026-12-16 (l7r-gate check process-idents with the baseline emptied))",
+    "### T143 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-rule-read-from-name-doc-and-screened-body",
+     "class": "within",
+     "summary": "A test's rule is read from its name and doc where they decide it and from its body where they do not: every listed Rust test's body screened for its card's rule words, each hit whose name left it open read; ten found asserting a rule are cited.",
+     "why": "Answers round 1's NOT LEGITIMATE ruling on D1: the body is now read where name and doc leave the rule open, so no class of test is placed outside the task line's 'cite the rule it asserts, or be listed with why'. How the sort is carried out is method, not a narrowing of what is sorted."
+    },
+    {
+     "id": "D2-file-entry-only-where-no-test-asserts-card",
+     "class": "within",
+     "summary": "A whole file is listed in untested_by_design only where none of its tests asserts the card; in a file holding a cited test each uncited test is listed by name. Four files moved from a file entry to named tests; committed.rs's entry dropped, all its tests cited.",
+     "why": "Answers round 1's NOT LEGITIMATE ruling on D2 and matches the block's own Approach and the task line: every test either cites its rule or is listed with a why, and no file entry can cover a later uncited card test."
+    },
+    {
+     "id": "D3-suite-headings-renumbered-and-cited",
+     "class": "within",
+     "summary": "The two guard suites' section headings change from '--- <n>.' to '<n>.' so the check reads them as sections; each section asserting a card rule is cited under its heading; the finished-run suite's other cases are listed by name under WAIT_BOUNDED_BY_PRODUCER, and the file whole under GUARD_MESSAGE_TERSE where none of its cases asserts that card.",
+     "why": "Answers round 1's NOT LEGITIMATE ruling on D3: the suites are no longer excused wholesale; they are cited where they assert and listed by name otherwise. A changed printed heading is a differing output, not a regression (constitution XIII)."
+    },
+    {
+     "id": "D4-split-files-past-bar-by-moving-cited-tests",
+     "class": "within",
+     "summary": "The three test files the citations carried past the 1,000-line bar are split by moving cited tests whole into modules of their own, never by trimming comments.",
+     "why": "Follows file-scale's own rule; it removes nothing from what T143 owes."
+    },
+    {
+     "id": "D5-baseline-emptied-refs-regenerated",
+     "class": "within",
+     "summary": "The baseline file is left empty, process-idents reading 0 problems with no baseline row; each ident's refs.json regenerated with make process-refs; the 2 owed date triggers left as they are.",
+     "why": "The task line's goal ('its row lowered or taken out') carried to its end; the date triggers are not rows of the tested_behaviors baseline and are outside T143."
+    },
+    {
+     "id": "D6-exits-and-order",
+     "class": "within",
+     "summary": "Exits: green when process-idents is clean on an empty baseline and the first tier is green; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask. Order: after 485 T131, before later edits add tests to the citing code.",
+     "why": "Process sequencing that narrows nothing asked."
     }
    ]
   }

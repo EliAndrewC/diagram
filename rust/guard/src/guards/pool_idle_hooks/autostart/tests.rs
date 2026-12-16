@@ -29,6 +29,7 @@ fn start(cwd: &Path) -> Value {
     json!({"hook_event_name": "SessionStart", "session_id": "s1", "cwd": cwd, "source": "startup"})
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 #[test]
 fn only_the_coordinator_s_own_session_is_watched() {
     let (_dir, coord, builder) = world("who");
@@ -47,6 +48,7 @@ fn only_the_coordinator_s_own_session_is_watched() {
     assert_eq!(coordinator_tree(&json!({}), false), None);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_wake_reaches_the_session_and_a_stop_a_refusal_or_an_error_is_silent() {
     let woke = answer(
@@ -78,6 +80,7 @@ fn stub(path: &Path) {
     );
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     let (dir, coord, builder) = world("run");
@@ -109,6 +112,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
 }
 
 // A tree the registry names that is gone is compared as written (it cannot be resolved), so it holds no session's tree.
+// Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 #[test]
 fn a_gone_tree_the_registry_names_holds_no_session() {
     let (dir, coord, _builder) = world("gone");
@@ -120,6 +124,7 @@ fn a_gone_tree_the_registry_names_holds_no_session() {
 }
 
 // The entry that runs it: a `SessionStart` hook of the project's settings, `asyncRewake`, so its exit 2 wakes the session.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_session_start_entry_runs_it_with_async_rewake() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
@@ -145,6 +150,7 @@ fn a_session_start_entry_runs_it_with_async_rewake() {
 // RED FIRST (477 T515): the watchdog exits once it has woken the session, and only `SessionStart` started it - on 2026-12-14 it
 // was down from 01:25Z, so nothing flagged three runner builders hung from ~04:10Z. A `Stop` entry of the project's settings
 // runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
@@ -178,6 +184,7 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
 // GUARD_EDIT_OK: feature 477 T569 - the restart's stand-by, its cases
 // THE STAND-BY (477 T569): a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a
 // stop, a log with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let (_dir, coord, _builder) = world("standby");
@@ -210,6 +217,7 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
 // Stop's restart started the watchdog again at the next turn end, and it woke the session on free trees each turn while no new
 // work could start. A stop standing - the log's last start or stop a stop - starts nothing and is named; a later start (`make
 // watchdog`) or a cap set in `caps.json` after it lifts it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     let (dir, coord, _builder) = world("held");

@@ -87,6 +87,7 @@ fn caught(root: &Path, line: &Value, crate_dir: &Path) {
     assert!(text.starts_with("=== "), "{text}");
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     // one binary for the crate, so no quick binary beside it can pass the short bound on a loaded machine and be caught too
@@ -106,6 +107,7 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
 // 451 T470: a built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
 // run past its bound has them on the end of its record, slowest first, a test with no time (ignored) last; the test lines are out of
 // the crate's output, its summary kept.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
     let (root, _, _) = kept_crates();
@@ -134,6 +136,7 @@ fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
 
 // 451 T473: a record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
 // just written.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_record_written_keeps_only_the_newest_records() {
     let (root, _, _) = kept_crates();
@@ -173,6 +176,7 @@ fn a_record_written_keeps_only_the_newest_records() {
     assert!(named.exists());
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     let (root, _, _) = kept_crates();
@@ -195,6 +199,7 @@ fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
 }
 
 // 468 T80: a run that ends before its gate is made records nothing, though past its bound.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_run_ended_before_its_gate_records_nothing() {
     let (root, _, _) = kept_crates();
@@ -210,6 +215,7 @@ fn a_run_ended_before_its_gate_records_nothing() {
     assert!(!alive_dir(&root).exists());
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_run_inside_its_bound_records_nothing() {
     let (root, world) = built("alive-quick");
@@ -244,6 +250,7 @@ fn fake(proc: &Path, pid: &str, parent: u32, start: u32) -> PathBuf {
     at
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
     use super::super::alive::{bounded, record};

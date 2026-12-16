@@ -59,6 +59,9 @@ check "make builder-done"                ok "$(bash_ev 'make builder-done T=T1 F
 
 echo
 echo "4. NEVER REFUSED"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.log_scripts.
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
 check "Edit of the reviewer notes"       ok "$(edit_ev "$C/docs/process/reviewer-notes.md")"
@@ -100,6 +103,7 @@ check "a subagent's script passes"       ok "$(bash_ev "jq -s length .git/l7r-la
 
 echo
 echo "5. A SUBAGENT'S EVERY CALL PASSES"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 check "a builder's Edit under rust/"     ok "$(edit_ev "$C/rust/guard/src/lib.rs" Edit a5dd43c87068bca07)"
 check "an agent's Edit of spec.md"       ok "$(edit_ev "$C/specs/461-lane/spec.md" Edit a5dd43c87068bca07)"
 check "an agent's sed on plan.md"        ok "$(bash_ev "sed -i 's/a/b/' specs/461-lane/plan.md" "$C" a5dd43c87068bca07)"
@@ -107,6 +111,8 @@ check "an agent's make carry"            ok "$(bash_ev 'make carry FROM=/x' "$C"
 
 echo
 echo "6. THE ESCAPES: a reason of two words passes and is recorded, a bare token is refused"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 check "CARRY_HERE_OK bare"               blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
 check "CARRY_HERE_OK with a reason"      ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
 check "COORDINATOR_EDIT_OK bare"         blocked "$(bash_ev "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/461-lane/plan.md")" 'COORDINATOR_EDIT_OK with no reason given'
@@ -136,6 +142,7 @@ ROWS
 
 echo
 echo "7. A CLONE WITH NO POOL: nobody to hand the work to"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.pool_required.
 rm -f "$C/.git/builder-pool.json"
 check "Edit under rust/"                 ok "$(edit_ev "$C/rust/guard/src/lib.rs")"
 check "Edit of spec.md"                  ok "$(edit_ev "$C/specs/461-lane/spec.md")"
@@ -145,6 +152,9 @@ check "the pool back: refused again"     blocked "$(edit_ev "$C/rust/guard/src/l
 
 echo
 echo "8. LIVE IN THE FULL CHAIN: every guard of the dispatcher on the same call (l7r-guard PreToolUse, no --only)"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.code_writes.
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
 CHAIN="$(dirname "$HOOK")/../../scripts/hooks/l7r-guard.sh"
 PERMIT="$C/.git/l7r-coordinator-permit.json"
 chain() { # label expected payload [words the refusal holds]

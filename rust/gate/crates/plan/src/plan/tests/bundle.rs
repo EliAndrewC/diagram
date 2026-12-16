@@ -18,6 +18,7 @@ fn bundle_feature(plan: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathB
     (root, dir)
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn decide_on_a_bundle_prints_one_dispatch_judging_every_task() {
     let (root, _dir) = bundle_feature(BUNDLE);
@@ -44,6 +45,7 @@ fn decide_on_a_bundle_prints_one_dispatch_judging_every_task() {
     assert_eq!(sha_lead, sha_bundle);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn an_empty_task_word_names_itself_in_the_no_section_refusal() {
     // no member is missing, yet no section is the lead's: the refusal names the word as given
@@ -56,6 +58,7 @@ fn an_empty_task_word_names_itself_in_the_no_section_refusal() {
     assert!(named, "{}", refused.stderr);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn decide_refuses_a_bundle_whose_members_do_not_share_its_section() {
     let apart = BUNDLE.replace(
@@ -94,6 +97,7 @@ fn decide_refuses_a_bundle_whose_members_do_not_share_its_section() {
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_bundle_s_one_verdict_is_each_task_s() {
     // the plan reviewed at its stage while each task held its own template; the builder then made them one bundle section
@@ -159,6 +163,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     assert_eq!(waits.code, 0, "{}", waits.stdout);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_bundle_s_approach_block_answers_for_each_task() {
     let (root, dir) = bundle_feature(BUNDLE);

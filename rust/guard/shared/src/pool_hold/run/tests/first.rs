@@ -21,6 +21,7 @@ fn five(tag: &str) -> (crate::tempdir::TempDir, std::path::PathBuf) {
     (d, common)
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_block_put_first_moves_to_the_head_and_is_carried() {
     let (_d, common) = five("first");
@@ -61,6 +62,7 @@ fn a_block_put_first_moves_to_the_head_and_is_carried() {
     assert_eq!(read(&common), None);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_prioritized_task_s_follow_up_joins_beside_it_not_at_the_end() {
     let (_d, common) = five("beside");
@@ -91,6 +93,7 @@ fn a_prioritized_task_s_follow_up_joins_beside_it_not_at_the_end() {
 
 // 477 T436 round 2: with no run standing, a prioritized task's follow-up joins the priority beside it, after its follow-ups
 // already there, and is prioritized in turn; a filing by no prioritized task's builder is left as it was.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {
     let (_d, common) = common("alone");

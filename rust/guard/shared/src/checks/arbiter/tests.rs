@@ -543,6 +543,7 @@ fn a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_b
 }
 
 // 451 T170: a refusal's list of triggers reached a session at 1,358 characters; past the first few it names the file holding them all.
+// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
     let d = clone_at("many-triggers");

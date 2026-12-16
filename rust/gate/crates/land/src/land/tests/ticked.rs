@@ -44,6 +44,7 @@ fn of(fx: &Fx, pairs: &[(&str, &[&str])]) -> Vec<Group> {
     groups::of(found)
 }
 
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_lands() {
     let fx = lane_43("ticked-dropped");
@@ -61,6 +62,7 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
     assert_eq!(*fx.land.landing_tasks.borrow(), tasks(&["T1", "450:T1"]));
 }
 
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() {
     let fx = lane_43("ticked-group");
@@ -74,6 +76,7 @@ fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() 
 
 // RED FIRST (486 T07): a hand landing whose every task is ticked lands tickless as a lane batch does - since 486 T05 a hand-in ticks
 // its own box, so every landing of handed-in work finds its boxes ticked; the old landing refused `T3 is already ticked` (exit 2).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
     let fx = lane_43("ticked-all");
@@ -92,6 +95,7 @@ fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
 
 // 477 f398: a lane batch whose every task its promotion onto `develop` ticked (477 T198) - the normal case since, the candidate
 // carrying those tick commits - drops them all and lands tickless (461 T262), never refused `already ticked` (lane-42/43's ejection).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
@@ -116,6 +120,7 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
 // 477 T229 (ask:lane-ejects-develop-ticks): a lane batch whose boxes stand ticked only in an archive part
 // (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix `drop_ticked`, reading the
 // root files alone, kept them and the first pass refused `T3 is already ticked`; now dropped, the batch lands tickless.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     let mut fx = fx("ticked-archive-part");
@@ -161,6 +166,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
 // 486 T15 (plan D2): a landing writes no feature report - the hand-in whose tick closes the feature writes it into its commit
 // (`hand_in/own_tick.rs`); a hand landing of the last open boxes with none is refused by its first pass's closing check, naming
 // the command, as before 468 T148, nothing written or committed.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_landing_of_the_last_boxes_writes_no_feature_report() {
     let fx = fx("land-closing-report");
@@ -178,6 +184,7 @@ fn a_landing_of_the_last_boxes_writes_no_feature_report() {
 
 // 477 T227 (the tier review of lane-332's f405): a task ticked and folded into an archive part (`archive/tasks-done/*.md`, the
 // feature with no flat tasks-done.md) is ticked as the lane's hold reads it, so it is dropped from the tick as a flat one is.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
     let fx = lane_43("ticked-archived");
@@ -204,6 +211,7 @@ fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
 // the batch's snapshot, holds 485 T17's box open beside its unfilled plan stub; the snapshot (develop's) holds it ticked at its
 // promotion, its box archived. Before the fix the tick read the candidate's tasks alone, asked T17 its tick and refused it (`no current
 // CLEAR review`, the section the stub), and the lane ejected work the correctness tier had passed. Now the snapshot's tick drops it.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() {
     let mut fx = super::fx("ticked-at-promotion");

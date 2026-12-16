@@ -883,6 +883,7 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
 // 464 T69 (2): while the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused,
 // naming the filing onto `staging` - the coordinator ticked and committed on main on 2026-11-29 under the tiers, so main and
 // `staging` diverged in tasks.md; a landing's tick (the lane's) and a tick in a tree detached at `staging`'s tip still tick.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks() {
     let dir = repo("tick-on-main");

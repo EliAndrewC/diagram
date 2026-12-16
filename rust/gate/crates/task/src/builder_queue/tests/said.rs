@@ -35,6 +35,7 @@ fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str
 }
 
 // RED FIRST (477 T240): a pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
@@ -57,6 +58,7 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
 
 // RED FIRST (477 T247, the tier review of lane-355's finding f419): a pass kept two hours whose pick's state has changed since
 // stands no more - the ranking offers the pick - so it is not listed as set aside beside it; nor is one over work not offered.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
@@ -73,6 +75,7 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     assert!(said.contains("T02"), "{said}");
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn the_lane_s_runners_builders_are_said_outside_the_count() {
     // 468 T219: a tree the runner's fix-up builder holds is no place of the count's, said apart
@@ -98,6 +101,7 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
 
 // 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry
 // reading the same, is passed over by the repairs' offer rather than the ranking - and still listed as set aside.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-repair-aside");
@@ -120,6 +124,7 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
 
 // 477 T344: a run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every
 // listed task ticked), it is said done and nothing is picked.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn builder_next_says_the_run_list_left_and_done() {
     let (_dir, root, _e, _tree) = queued("queue-next-run");
@@ -147,6 +152,7 @@ fn builder_next_says_the_run_list_left_and_done() {
 
 // 477 T419: at `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs
 // itself - it says it passed over, and names it again once no runner lives.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let (_dir, root, _e, _tree) = queued("queue-next-runner");

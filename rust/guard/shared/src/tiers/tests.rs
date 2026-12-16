@@ -522,6 +522,7 @@ fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
 }
 
 // 468 T78: the lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_dispatches_only_where_the_record_says_runner() {
     let (t, common) = recorded("tiers-dispatch", &json!({}));
@@ -540,6 +541,7 @@ fn the_runner_dispatches_only_where_the_record_says_runner() {
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob's test
 // 477 T416: the lane's runner takes the run list's next task only where the record says `runner`; no record, `session`, or one
 // that does not read is the session's, and the knob stands apart from `lane-dispatch`.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
     let (t, common) = recorded("tiers-run-dispatch", &json!({}));

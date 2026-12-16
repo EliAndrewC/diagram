@@ -21,6 +21,7 @@ fn lane(clone: &Path, text: &str) {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_wait_names_a_batch_or_a_repair() {
     let q = parse("T3 fix files=a waits=lane:r164,T1\nT4 fix files=b waits=lane:lane-9,lane:r2\n")
@@ -37,6 +38,7 @@ fn a_lane_wait_names_a_batch_or_a_repair() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_wait_on_a_batch_holds_until_the_batch_lands() {
     let (_d, clone) = world("lane-batch", "T3 fix files=a waits=lane:lane-9\n", POOL);
@@ -84,6 +86,7 @@ fn a_lane_wait_on_a_batch_holds_until_the_batch_lands() {
     assert_eq!(flagged(&b, 0, &BTreeSet::new(), "  "), "");
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_wait_on_a_repair_holds_until_its_batch_lands() {
     let (_d, clone) = world("lane-repair", "T3 fix files=a waits=lane:r4\n", POOL);
@@ -106,6 +109,7 @@ fn a_lane_wait_on_a_repair_holds_until_its_batch_lands() {
     assert_eq!(board_of(&clone).states[0], State::Ready);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
     // 477 T265: each lane wait formed the lane's batches again, beside the pool-idle Stop's reading that formed them already (37M a
@@ -140,6 +144,7 @@ fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_wait_the_facts_never_read_is_named_by_its_id() {
     let q = parse("T3 fix files=a waits=lane:lane-9\n").unwrap();

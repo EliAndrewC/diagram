@@ -100,7 +100,6 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/39-t134-to-t137.md`
 - `plan/40-t138.md`
 - `plan/41-t139-to-t141.md`
-- `plan/42-t142-to-t143.md`
 - `plan/43-t144-to-t147.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

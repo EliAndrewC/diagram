@@ -19,6 +19,7 @@ fn put(path: &Path, lines: &[String]) {
     std::fs::write(path, format!("{}\n", lines.join("\n"))).unwrap();
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_launch_line_at_or_after_the_owed_line_naming_the_bundle_is_the_mark() {
     let d = TempDir::new("t85-owed-mark");
@@ -52,6 +53,7 @@ fn a_launch_line_at_or_after_the_owed_line_naming_the_bundle_is_the_mark() {
     assert!(!logged(d.path(), BUNDLE, SINCE));
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_log_is_read_back_chunk_by_chunk_and_stops_at_lines_older_than_the_owed_line() {
     let d = TempDir::new("t85-owed-chunks");
@@ -72,6 +74,7 @@ fn a_log_is_read_back_chunk_by_chunk_and_stops_at_lines_older_than_the_owed_line
     assert!(!logged(d.path(), BUNDLE, SINCE));
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_none() {
     let d = TempDir::new("t85-owed-none");
@@ -88,6 +91,7 @@ fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_no
 // 464 T155: the dispatch a lane owes - none with no lane, a batch past review or a reply recorded; the review's bundle, line and
 // time while its open batch awaits a tier review no `reviewed` line answers, or a fix-up check no `fixed` or `voided` line of its
 // commit does.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     use super::super::dir;
@@ -136,6 +140,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
 }
 
 // 464 T155: a log read to its start with no mark and no line older than the owed one is no mark.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_log_read_through_with_no_mark_is_none() {
     let d = TempDir::new("t155-owed-through");
@@ -152,6 +157,7 @@ fn a_log_read_through_with_no_mark_is_none() {
 
 // 464 T155: a transcript's Agent or Task call whose prompt names the bundle is its dispatch; a mention, another tool, a user line
 // or an unreadable transcript is none.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_transcript_s_agent_or_task_call_naming_the_bundle_is_the_dispatch() {
     use super::dispatched;
@@ -194,6 +200,7 @@ fn stamped(at: &str, prompt: &str) -> String {
 
 // 477 T323: the dispatch is read from the transcript's END back to the owed line's time (`since`), never the whole file - the
 // coordinator's 770 MB transcript was read into memory whole at every Stop an owed line stood (the pool-idle lane rule).
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
     use super::dispatched_read;
@@ -221,6 +228,7 @@ fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
 
 // 477 T323: a dispatch stamped before the owed line is an earlier ask's (a second fix-up's bundle repeats), as the event logs'
 // mark is read (`logged`); one in the owed line's own second counts.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
     let d = TempDir::new("t323-dispatched-before");

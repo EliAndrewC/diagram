@@ -560,6 +560,7 @@ fn after_a_compaction_the_run_refusal_is_said_in_full_again() {
     assert_eq!(refused(&w.stop_in(&tr)), first);
 }
 
+// Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn a_waiter_on_a_dead_producer_is_reported_and_the_marker_cleared() {
     let w = world("stale");
@@ -623,6 +624,7 @@ fn the_command_line_answers_each_mode() {
 // THE IDLE CHECK'S PROCESS TABLE (451 T193): a session's background shell is the one whose stdout or stderr is its
 // `<session>/tasks/<id>.output`, another session's or a file elsewhere is none; a waiter on a dead producer is its pid and file; a
 // table with no process cannot be read.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
     use crate::guards::set_down_hooks::Procs as _;
