@@ -2692,6 +2692,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T597": {
+   "section_sha256": "0fccc1c1017523f7ccdc6a091bd4e60037311dbf112e48df724d5887362faabb",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 cap change = any account's caps.json set_at after the stop's t",
+     "summary": "A usage-cap change that lifts a recorded stop is read as any account's caps.json set_at later than the stop line's t, whatever its direction, since the stop line names no account and records no usage figure.",
+     "class": "within",
+     "why": "The task line's own words are 'holds until make watchdog (or a usage-cap change) lifts it'; reading a change as a set_at later than the stop is the literal reading, and taking any account because the stop names none adds no case the line excludes. A lowered cap lifting the stop only restarts the watchdog, which then wakes only on its own conditions (GM 2026-12-12, 'if it wakes you when the proper conditions are met, then that's great'), so it does not reintroduce a wake every turn. Note: a weekly usage window resetting writes no set_at, so it does not lift a stop recorded for the cap; the task line names make watchdog or a cap change as the lifts, so this is within what was asked, not a defect left."
+    },
+    {
+     "id": "D2 the skipped start is named on stdout with exit 0",
+     "summary": "Where a stop stands, the Stop/SessionStart watchdog entry exits 0 with nothing on stderr and one stdout line naming the stop's reason and what lifts it.",
+     "class": "within",
+     "why": "The task line asks that the Stop entry 'names the stop instead of starting it'; it sets no channel. Exit 2 with stderr is the asyncRewake wake, which would undo the stop's purpose of leaving the coordinator idle (the GM 2026-12-12: the check must not wake the coordinator every time, and a genuinely stopped coordinator may cancel it). The reason also stands in watchdog.jsonl for make watchdog-report."
+    },
+    {
+     "id": "D3 the stop also holds at SessionStart",
+     "summary": "The same entry runs at SessionStart, so a resume or new session after a recorded stop stays idle until a start line or a cap change lifts it.",
+     "class": "within",
+     "why": "'A recorded stop holds until make watchdog (or a usage-cap change) lifts it' is unconditional; a session start restarting the watchdog would undo the stop exactly as the Stop restart did, which is the defect the task names. The session still sees nothing new is started only if it looks, but the GM's 2026-12-12 words contemplate a genuinely stopped coordinator cancelling the watch, and make watchdog by hand lifts it with no new command."
+    },
+    {
+     "id": "D4 lift by a later start line in the log",
+     "summary": "A start line in watchdog.jsonl after the stop lifts it; make watchdog by hand writes one, so no new command is added.",
+     "class": "within",
+     "why": "Implements the task line's 'until make watchdog ... lifts it' by reading the log make watchdog already writes. It assumes only make watchdog-stop writes stop lines (if the watchdog's own exit wrote one, 477 T515's restart would be gutted); the plan's constraint 2 keeps T515 and T569 unchanged where no stop stands and its done-measure covers a start after a stop, so this is a premise for the build to hold, not a narrowing."
+    },
+    {
+     "id": "D5 T515 and T569 unchanged where no stop stands",
+     "summary": "The restart at each Stop (T515) and the stand-by (T569) keep their behavior when the log's last start/stop line is not a stop.",
+     "class": "within",
+     "why": "The task asks only that a recorded stop hold; behavior with no stop recorded is not touched."
+    },
+    {
+     "id": "D6 Makefile watchdog-stop help states the hold and its lifts",
+     "summary": "The help text of make watchdog-stop says the stop holds until make watchdog or a cap change.",
+     "class": "within",
+     "why": "Documents the requested behavior; no new behavior."
+    },
+    {
+     "id": "D7 red-first test a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it",
+     "summary": "One new autostart test: a standing stop answers exit 0 naming its reason at Stop and SessionStart; a cap set_at before the stop lifts nothing, one after starts the watchdog; a start line after the stop starts it.",
+     "class": "within",
+     "why": "The task line asks 'with a test'; the case only fails when the requested hold or its lifts are absent - enforcement of the request."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5313,6 +5363,18 @@
   },
   "### T599 Approach (checklist part A)": {
    "sha256": "2e03462648f42d2148f78ba60cfc8ac17513691d7205d6732839de1d69c01563",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T597 (a recorded watchdog-stop did not hold across turns: the Stop's restart started the watchdog again after make watchdog-stop, 2026-12-16 ~02:5xZ and ~03:5xZ)": {
+   "sha256": "0a48cf7bc4b8d9f1022e80e12bc01ee44652967feda0cee16df2d1d39a6246a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T597 Approach (checklist part A)": {
+   "sha256": "0bd86bcabf17ab6dfc19644d192d7c41a7692fbb0d86e0b8e652cf15c1a1d349",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -21486,6 +21548,58 @@
      "summary": "(b) first, then (a), then the wait tests; green is make builder-checks over land, task and lane; red is recorded and a cannot-be-done claim goes through make arbiter-ask; one landing.",
      "class": "within",
      "why": "Sequencing and exits only; nothing asked for is narrowed. (Minor: the task line names three Cargo.toml files, the plan four, from reading the r560 report - no effect on scope.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T597 (a recorded watchdog-stop did not hold across turns: the Stop's restart started the watchdog again after make watchdog-stop, 2026-12-16 ~02:5xZ and ~03:5xZ)",
+    "### T597 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 cap change = any account's caps.json set_at after the stop's t",
+     "summary": "A usage-cap change that lifts a recorded stop is read as any account's caps.json set_at later than the stop line's t, whatever its direction, since the stop line names no account and records no usage figure.",
+     "class": "within",
+     "why": "The task line's own words are 'holds until make watchdog (or a usage-cap change) lifts it'; reading a change as a set_at later than the stop is the literal reading, and taking any account because the stop names none adds no case the line excludes. A lowered cap lifting the stop only restarts the watchdog, which then wakes only on its own conditions (GM 2026-12-12, 'if it wakes you when the proper conditions are met, then that's great'), so it does not reintroduce a wake every turn. Note: a weekly usage window resetting writes no set_at, so it does not lift a stop recorded for the cap; the task line names make watchdog or a cap change as the lifts, so this is within what was asked, not a defect left."
+    },
+    {
+     "id": "D2 the skipped start is named on stdout with exit 0",
+     "summary": "Where a stop stands, the Stop/SessionStart watchdog entry exits 0 with nothing on stderr and one stdout line naming the stop's reason and what lifts it.",
+     "class": "within",
+     "why": "The task line asks that the Stop entry 'names the stop instead of starting it'; it sets no channel. Exit 2 with stderr is the asyncRewake wake, which would undo the stop's purpose of leaving the coordinator idle (the GM 2026-12-12: the check must not wake the coordinator every time, and a genuinely stopped coordinator may cancel it). The reason also stands in watchdog.jsonl for make watchdog-report."
+    },
+    {
+     "id": "D3 the stop also holds at SessionStart",
+     "summary": "The same entry runs at SessionStart, so a resume or new session after a recorded stop stays idle until a start line or a cap change lifts it.",
+     "class": "within",
+     "why": "'A recorded stop holds until make watchdog (or a usage-cap change) lifts it' is unconditional; a session start restarting the watchdog would undo the stop exactly as the Stop restart did, which is the defect the task names. The session still sees nothing new is started only if it looks, but the GM's 2026-12-12 words contemplate a genuinely stopped coordinator cancelling the watch, and make watchdog by hand lifts it with no new command."
+    },
+    {
+     "id": "D4 lift by a later start line in the log",
+     "summary": "A start line in watchdog.jsonl after the stop lifts it; make watchdog by hand writes one, so no new command is added.",
+     "class": "within",
+     "why": "Implements the task line's 'until make watchdog ... lifts it' by reading the log make watchdog already writes. It assumes only make watchdog-stop writes stop lines (if the watchdog's own exit wrote one, 477 T515's restart would be gutted); the plan's constraint 2 keeps T515 and T569 unchanged where no stop stands and its done-measure covers a start after a stop, so this is a premise for the build to hold, not a narrowing."
+    },
+    {
+     "id": "D5 T515 and T569 unchanged where no stop stands",
+     "summary": "The restart at each Stop (T515) and the stand-by (T569) keep their behavior when the log's last start/stop line is not a stop.",
+     "class": "within",
+     "why": "The task asks only that a recorded stop hold; behavior with no stop recorded is not touched."
+    },
+    {
+     "id": "D6 Makefile watchdog-stop help states the hold and its lifts",
+     "summary": "The help text of make watchdog-stop says the stop holds until make watchdog or a cap change.",
+     "class": "within",
+     "why": "Documents the requested behavior; no new behavior."
+    },
+    {
+     "id": "D7 red-first test a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it",
+     "summary": "One new autostart test: a standing stop answers exit 0 naming its reason at Stop and SessionStart; a cap set_at before the stop lifts nothing, one after starts the watchdog; a start line after the stop starts it.",
+     "class": "within",
+     "why": "The task line asks 'with a test'; the case only fails when the requested hold or its lifts are absent - enforcement of the request."
     }
    ]
   }

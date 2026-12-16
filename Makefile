@@ -1000,7 +1000,7 @@ watchdog:       ## [project] the coordinator watchdog, run with run_in_backgroun
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check (477 T398)   REASON="<why, two words or more>"
+watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597)   REASON="<why, two words or more>"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog stop
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`

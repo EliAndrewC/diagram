@@ -8,9 +8,10 @@
 // starts: an agent's or a sub-agent's session, a session the lane's runner started (`lane_wake::agent`), a session in any tree but
 // the coordinator's (a builder's, the lane's) - each exits 0 at once. Idempotent by the watchdog's lock: one held (a watchdog of
 // the clone already runs, after a resume, a clear or a compaction) starts none, and a lock the watchdog refuses is said nowhere.
-// A watchdog stopped by `make watchdog-stop` or ended by an error wakes nothing. WHY: nothing launched the watchdog at a session's
-// start and the pool-idle Stop named `make lane-wait` first, so the coordinator ran the wait alone and the watchdog stood unstarted
-// from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251).
+// A watchdog stopped by `make watchdog-stop` or ended by an error wakes nothing, and a recorded stop starts none until `make
+// watchdog` or a soft cap set since lifts it ([`stop_standing`], 477 T597; GUARD_EDIT_OK: 477 T597 the header names it). WHY:
+// nothing launched the watchdog at a session's start and the pool-idle Stop named `make lane-wait` first, so the coordinator ran
+// the wait alone and the watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251).
 //
 // AND RESTARTED AT EACH STOP (477 T515): the watchdog exits once it has woken the session, so a second `asyncRewake` entry, on
 // `Stop` beside the idle check (what starts the session's waits as its turn ends), runs the same `--watchdog-start`: where the
@@ -96,6 +97,34 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
         .is_some_and(|l| l["event"] == "wake")
 }
 
+// GUARD_EDIT_OK: feature 477 T597 - fixing a guard that fires on correct work: a recorded stop held across turn ends
+// A STOP STANDS (477 T597): the reason of the stop `make watchdog-stop` recorded under `common`, where the log's last start or stop
+// is that stop and no soft cap was set in `caps.json` under `caps` (its accounts' `set_at`) after it; none otherwise. A start
+// (`make watchdog`, by hand) or a cap change lifts it. WHY: after `make watchdog-stop REASON='the weekly soft cap is reached'`
+// (2026-12-16 ~02:5xZ and again ~03:5xZ) this entry started the watchdog again at the next turn end, and it woke the session on
+// free trees each turn (T586, T587, r560) while no new work could start.
+pub(crate) fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<String> {
+    let log = std::fs::read_to_string(lane_wake::dir(common).join(LOG)).unwrap_or_default();
+    let last = log
+        .lines()
+        .rev()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .find(|l| l["event"] == "start" || l["event"] == "stop")?;
+    let at = last["t"].as_f64().unwrap_or_default();
+    // GUARD_EDIT_OK: feature 477 T597 - caps.json read for its set_at, a cap change lifting the stop
+    let caps = caps.and_then(|d| std::fs::read_to_string(d.join("caps.json")).ok());
+    let caps: serde_json::Map<String, Value> = caps
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let cap_set_after = caps.values().any(|c| {
+        c.get("set_at")
+            .and_then(Value::as_f64)
+            .is_some_and(|s| s > at)
+    });
+    (last["event"] == "stop" && !cap_set_after)
+        .then(|| last["reason"].as_str().unwrap_or_default().to_owned())
+}
+
 // The hook's answer to the watchdog's exit `code` and `stdout`: its wake (exit 0, lines that are no stop's) on stderr, exit 2,
 // which `asyncRewake` hands the session; a stop, a refusal (its lock held, a knob) or an error silent, exit 0.
 pub(crate) fn answer(code: Option<i32>, stdout: &str) -> Reply {
@@ -126,6 +155,15 @@ pub(crate) fn cli(stdin: &str) -> Reply {
         && !stand_by(&common_of(&tree), standby_s())
     {
         return answer(None, "");
+    }
+    let caps = crate::shared::pool_hold::soft_cap::cap_dir(&crate::shared::env::opt);
+    if let Some(why) = stop_standing(&common_of(&tree), caps.as_deref()) {
+        // GUARD_EDIT_OK: feature 477 T597 - the stop named, nothing started and no one woken (exit 0)
+        return Reply {
+            stdout: format!("watchdog: not started - a recorded stop stands ({why}); make watchdog, or a soft cap set since, lifts it\n"),
+            stderr: String::new(),
+            code: 0,
+        };
     }
     let gate = crate::shared::env::opt(GATE_VAR)
         .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);

@@ -204,3 +204,56 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     drop(held);
     assert!(stand_by(&common, 0.3));
 }
+
+// GUARD_EDIT_OK: feature 477 T597 - a recorded stop held across turn ends, its case
+// RED FIRST (477 T597): after `make watchdog-stop REASON='the weekly soft cap is reached'` (2026-12-16 ~02:5xZ and ~03:5xZ) the
+// Stop's restart started the watchdog again at the next turn end, and it woke the session on free trees each turn while no new
+// work could start. A stop standing - the log's last start or stop a stop - starts nothing and is named; a later start (`make
+// watchdog`) or a cap set in `caps.json` after it lifts it.
+#[test]
+fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
+    let (dir, coord, _builder) = world("held");
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    crate::shared::env::set(GATE_VAR, &gate);
+    let caps = dir.path().join("usage-cap");
+    std::fs::create_dir_all(&caps).unwrap();
+    crate::shared::env::set("USAGE_CAP_DIR", &caps);
+    let lane = crate::shared::lane_wake::dir(&coord.join(".git"));
+    std::fs::create_dir_all(&lane).unwrap();
+    let log = lane.join("watchdog.jsonl");
+    let stopped = "{\"event\":\"start\",\"t\":100}\n{\"event\":\"wake\",\"t\":150}\n{\"event\":\"stop\",\"t\":200,\"reason\":\"the weekly soft cap is reached\"}\n";
+    std::fs::write(&log, stopped).unwrap();
+    let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
+    let said = cli(&stop.to_string());
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""), "{said:?}");
+    let named = said.stdout.contains("the weekly soft cap is reached");
+    assert!(named, "{said:?}");
+    assert!(said.stdout.contains("make watchdog"), "{said:?}");
+    // a session's start holds to it too
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+    // a cap set before the stop lifts nothing; one set after it does
+    std::fs::write(
+        caps.join("caps.json"),
+        "{\"a1\":{\"cap\":85,\"set_at\":150}}",
+    )
+    .unwrap();
+    assert_eq!(cli(&stop.to_string()).code, 0);
+    std::fs::write(
+        caps.join("caps.json"),
+        "{\"a1\":{\"cap\":85,\"set_at\":250}}",
+    )
+    .unwrap();
+    assert_eq!(cli(&stop.to_string()).code, 2);
+    // a start after the stop (`make watchdog`) lifts it
+    std::fs::remove_file(caps.join("caps.json")).unwrap();
+    assert_eq!(cli(&stop.to_string()).code, 0);
+    std::fs::write(
+        &log,
+        format!("{stopped}{{\"event\":\"start\",\"t\":300}}\n"),
+    )
+    .unwrap();
+    assert_eq!(cli(&stop.to_string()).code, 2);
+    crate::shared::env::unset(GATE_VAR);
+    crate::shared::env::unset("USAGE_CAP_DIR");
+}
