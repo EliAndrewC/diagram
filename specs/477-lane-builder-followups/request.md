@@ -85,3 +85,11 @@ On the session's estimate that a fix takes 20-40 minutes from staging to develop
 > Incidentally, we should probably add this to our process reviewer notes, because this is exactly the kind of thing that I would want a process reviewer to be periodically looking at and seeing whether or not our entire system has slowed to a crawl because a bottleneck has emerged without any individual task paying attention to it, you know?
 
 (the GM, 2026-12-16 ~14:5xZ)
+
+## 2026-12-16: a check on slow tests, and the reviewer watching test time
+
+On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier run on 2026-12-12 (477 T622):
+
+> Okay. Um, I think we have some kind of checks that are automated to test whether any individual unit test ends up taking a long time, don't we? Or is that something that I'm misremembering, and therefore it didn't catch this because it doesn't exist? Or is this a case where, like, there are just a whole bunch of tests, and so the number of tests somehow made it take this long? Like, what actually is making it take that long? And, uh, I think as we go and figure this out, you should add it to the process reviewer notes, just so that we know that it's the kind of thing that the process reviewer will eventually be able to handle.
+
+(the GM, 2026-12-16 ~15:1xZ)

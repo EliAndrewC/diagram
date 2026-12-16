@@ -74,3 +74,10 @@ A bottleneck no task owns (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: promotion's time, and a reviewer that watches for an emerging bottleneck", from "Incidentally, we should probably add this".
 
 Context: the session told the GM a fix takes 20-40 minutes from its hand-in on staging to develop (the correctness tier's promotion), against the design's fast builders, a somewhat slower promotion and the slow checks kept for validation; nobody had watched that figure grow. The same day the tier stood red about two hours (the hook fixtures, 485 T165), main went unmoved four hours, and the memory gate held builders while 6.6 GB read free. The reviewer looks periodically at each stage's own time - a builder's task, promotion's hand-in-to-develop latency and its parts (queue wait, build-slot wait, each check's minutes, red and bisection re-runs), validation's batch - against its earlier weeks, and flags a stage that has slowed or a queue that grows with no task watching it.
+
+Test time that grows unseen (the GM, 2026-12-16):
+
+<!-- item: RN-193 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: a check on slow tests, and the reviewer watching test time", from "I think we have some kind of checks".
+
+Context: the reviews crate's 345 tests went from about 9 s to about 487 s a correctness-tier run on 2026-12-12 (check-2921: 8.12 of a 12.0-minute snapshot; the next slowest test crate 11 s) and no check said so: none exists for a test's or a crate's run time beyond cargo's own "running for over 60 seconds" line, which fired for none of them (so no one test passed 60 s). The reviewer looks periodically at each crate's and each hook suite's test time per run against its earlier weeks, names the tests behind a jump, and asks whether a mechanical check (a per-test or per-crate time budget the tier enforces, as the file-scale bar does for size) should hold it; 477 T622 finds this one's cause.
