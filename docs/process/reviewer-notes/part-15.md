@@ -81,3 +81,10 @@ Test time that grows unseen (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: a check on slow tests, and the reviewer watching test time", from "I think we have some kind of checks".
 
 Context: the reviews crate's 345 tests went from about 9 s to about 487 s a correctness-tier run on 2026-12-12 (check-2921: 8.12 of a 12.0-minute snapshot; the next slowest test crate 11 s) and no check said so: none exists for a test's or a crate's run time beyond cargo's own "running for over 60 seconds" line, which fired for none of them (so no one test passed 60 s). The reviewer looks periodically at each crate's and each hook suite's test time per run against its earlier weeks, names the tests behind a jump, and asks whether a mechanical check (a per-test or per-crate time budget the tier enforces, as the file-scale bar does for size) should hold it; 477 T622 finds this one's cause.
+
+Unit tests, end-to-end tests, and where each runs (the GM, 2026-12-16):
+
+<!-- item: RN-194 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: unit tests apart from end-to-end tests; hook tests chosen by what changed", from "it probably makes sense to distinguish".
+
+Context: the project's tests mix fast unit tests with end-to-end tests that run real git, subprocesses and waits, all run alike at promotion (the crates a change touches and those built on them; hook suites by what changed), with no tier of slow tests kept for validation. The reviewer watches the balance: tests that could be unit tests behind a trait fake (full branch coverage, one end-to-end test kept), whether so much is faked that a test proves nothing, which end-to-end tests the hooks need at promotion because the tools run from develop, and how selectively a change's hook suites are chosen (477 T624 measures each first).
