@@ -11,3 +11,9 @@ On 477's 600+ tasks (99 open) and 485's 179 (87 open), and files of megabytes so
 > I mean, I do understand what you're saying about trying to make a more systemic fix, but I'm just concerned that, like, if we end up splitting up the large files or archiving things off, but it's still part of the feature that our sub-agents might end up loading in, then it's just kind of a rake to step on or a pit to fall in, or whatever. You know? It's, it's a foot gun, potentially. That's my concern. What do you think?
 
 (the GM, 2026-12-16 ~16:5xZ)
+
+## 2026-12-16: moving the open tasks while they are being worked
+
+> Okay, that sounds good. Thanks. And I guess those new filed tasks are going to end up moving into that new feature that we file once that happens, right? Since I know that we've got that one task that is, I guess, is in progress somehow that's about splitting up the larger features and closing things out and whatnot. Which I realize might be a little difficult to manage while we're in the middle of working tasks from that feature, so I don't know how you're gonna handle that. But presumably, you will do something sensible, like even if it involves not assigning new tasks to builders until you are able to close out the feature so that it doesn't lag forever or something.
+
+(the GM, 2026-12-16 ~17:3xZ; the session's answer: pool-hold every open task of the closing feature, let in-flight builders and repairs hand in under old numbers, run the move once when none holds a tree, resume from the successors, close the old feature - and he replied "Okay, that sounds good")
