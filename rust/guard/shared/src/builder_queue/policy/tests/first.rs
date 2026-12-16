@@ -86,4 +86,6 @@ fn the_first_form_is_a_record_line_and_its_plain_task_is_class_work() {
         "",
     );
     assert!(r[0].class.is_some());
+    // the class's word: a `first` task's own why names its form, never this word, so it is asserted here
+    assert_eq!(Class::First.word(), "first");
 }
