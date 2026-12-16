@@ -14,6 +14,7 @@
 // and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -308,7 +309,7 @@ pub(super) fn check(root: &Path, name: &str, dir: &Path, v: &Value, problems: &m
             names.join(", ")
         );
         if allowed > 0 {
-            said.push_str(&format!("the baseline ({BASELINE}) admits {allowed}; "));
+            let _ = write!(said, "the baseline ({BASELINE}) admits {allowed}; ");
         }
         problems.push(format!(
             "{said}{cite}, or list it in {json}'s {DESIGN} with why {}",
