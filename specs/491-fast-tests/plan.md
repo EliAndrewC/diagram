@@ -151,8 +151,8 @@ should obviously always be in the front of the queue"; `[blocking]` is his "show
 count among the showstoppers by this plan's reading, from that section's note of the policy's order (owed lane repairs,
 `[detection]`, `[blocking]`); (b) the measurement class (477 T649) - FR-008's own "after the scheduling policy's measurement
 class", on his words in the same section: "I would want measurement tasks to happen as the next priority down, even in advance of
-other bug fixes or tooling tasks or process improvements". Until T649 lands the class does not stand, and this feature's tasks rank
-right after `[blocking]` (SC-006's "until then"). `PERF_OVER_BUGFIX_MIN` (5 min/day, 461 T248) does not apply to this feature's
+other bug fixes or tooling tasks or process improvements". Until T649 lands the class does not stand, and the form below ranks this
+feature's tasks right after `[blocking]` (SC-006's "until then"). `PERF_OVER_BUGFIX_MIN` (5 min/day, 461 T248) does not apply to this feature's
 tasks: that line ranks within class perf, and this feature's tasks rank ahead of the class.
 
 Within the feature each task is filed `[perf]` (451 FR-013: it makes the checks faster or measures where time goes) with its
@@ -170,12 +170,16 @@ header; `rust/guard/shared/src/builder_queue/policy.rs`), so a `491 all` line wo
 feature's first task adds a feature form, `<key> first` (the plan's choice: a feature form, not a class line, keyed by the
 feature's number as `all`, `floor` and `share` are): a feature with `first` ranks every one of its tasks after the showstoppers
 and class measurement and ahead of class perf, class bugfix and every other feature's form, its own tasks in class perf's order;
-tested on a task of this feature with the smaller benefit ranking above another feature's larger-benefit `[perf]` task and a
-`[bugfix]` task, and below a `[blocking]` task and a measurement task; BUILDER_SCHEDULING_POLICY's card, why and history updated
+tested on a task of this feature whose benefit is under `PERF_OVER_BUGFIX_MIN` ranking above another feature's larger-benefit
+`[perf]` task and its `[bugfix]` task, and below a `[blocking]` task and a measurement task; BUILDER_SCHEDULING_POLICY's card, why and history updated
 in the same change (RN-204). The file gains, only his words setting it, `491 first note=the GM 2026-12-16: "making our tests
 faster is going to yield such enormous speed up on all of our ability to iterate on everything, that that should be our primary
-focus at the moment"`. Until that task lands, this feature's tasks rank where their `[perf]` filing puts them. At the GM's word to
-stop (FR-007) the session removes the line, his words recorded: a change he directs changes the file.
+focus at the moment"`. An exception, named for review: until that task lands no route
+gives the rank - `make prioritize` (477 T436) puts one task first, ahead of `[detection]`, `[blocking]` and the measurement class
+- so this feature's tasks rank where their `[perf]` filing puts them, another feature's larger-benefit `[perf]` task ahead and a
+task under `PERF_OVER_BUGFIX_MIN` after class bugfix; the form's task is filed first, so the window is that one task's. The line
+stays past the test work's stop (FR-007) while compilation's amendment follows, and the session removes it when the GM says
+otherwise (FR-008's "until he says otherwise"), his words recorded: a change he directs changes the file.
 
 ## Review history
 
