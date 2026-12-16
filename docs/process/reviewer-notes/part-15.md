@@ -116,3 +116,17 @@ Should each hook still exist? (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the per-turn scheduler demand (SCHED_OK) - should it exist?", from "is this a type of hook that should exist?".
 
 Context: the pool-idle Stop guard still makes the coordinating session brief the scheduling policy's pick or write `SCHED_OK` at turn ends, from before the lane's runner dispatched the run list itself (run-dispatch=runner) and before the watchdog's stall wakes (477 T617) and the hourly check; on 2026-12-16 it fired on dozens of the session's turns, each an extra turn that re-read the whole context, and nearly every answer was SCHED_OK or a brief the runner had already made. Apart from a hook's time (RN-196), the reviewer asks of each hook: what failure it was built for, whether that failure is still possible or now caught elsewhere more cheaply (a timer, the runner, a later check), what its firings led to (an action taken against a restatement), and whether to retire, narrow or keep it - each hook's firings and outcomes read from the guard log.
+
+How large a feature may grow (the GM, 2026-12-16):
+
+<!-- item: RN-199 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks", from "hand this general question off to the process reviewer".
+
+Context: 477 reached 600+ tasks (99 open) and 485 179; measured 2026-12-16, what agents are handed stayed flat (plan-review bundles 24-37 KB, builder first turns 2-4 KB) except request.md, copied whole into every plan-review and arbiter bundle (9 KB to 39 KB, about 4K tokens a review); the megabyte files (477 plan-review.json 1.6 MB, archive/ 2.6 MB) were read once a dispatch or less, by no per-turn hook. The GM closed both as a precaution - history that sits in a feature's directory is a rake an agent can step on however the tools avoid it - and set a 100-task cap until the reviewer looks. The reviewer rules on the number, on whether anything an agent reads still grows with a feature's age, and on whether a closed feature's directory is ever read by live work.
+
+Rules that deadlock together (the GM, 2026-12-16):
+
+<!-- item: RN-200 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: why the session intervenes so much", from "why are you having to intervene so much?".
+
+Context: on 2026-12-16 promotion froze over an hour on a chain of rules each sound alone: feature 477's hand-ins held until its open arbiter tooling fix was built (feature 379); that fix's task (477 T625) refused a tree by the builder count, stepped down to 2 by instant memory readings; the trees held by 477 builders whose hand-ins the same rule refused; repairs ranked first and unheld by make pool-hold, so repair r576 was re-briefed three times, each refused for the same open fix. The session broke it by hand. The reviewer looks for combinations of rules (holds, ranks, counts, gates) that can wait on each other in a cycle, by reading each rule's preconditions against the others' effects, and by the session's hand interventions (tree releases, hand briefs past a policy) as the symptom to trace; 477 T643 fixes this one.
