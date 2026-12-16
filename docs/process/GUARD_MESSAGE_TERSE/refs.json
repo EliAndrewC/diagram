@@ -162,13 +162,14 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/066-T124-T124.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/081-T76-T125.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/058-T117-T117.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/065-T124-T124.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/068-T68-T68.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/079-T125-T125.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan/35-t123-to-t126.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
@@ -520,16 +521,16 @@
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/081-T76-T125.md",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan/35-t123-to-t126.md",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
     }
   ]
 }
