@@ -68,3 +68,9 @@ Load this file when: you need feature 477's request - the GM's words verbatim, t
 > won't that cause the same issue? ... should the plan itself perhaps be split into multiple files?
 
 (the GM, 2026-12-16 ~16:2xZ, on plan.md stubs, as 477 T625's and T626's task lines quote him, the ellipsis theirs; the shape he then accepted is T589's, above)
+
+## 2026-12-16: cargo fmt on every commit (477 T658)
+
+The GM, 2026-12-16 ~19:1xZ, on cargo fmt, as T658's filing quoted him:
+
+> basically on every commit, and certainly like not in a way where we have to remember to run it

@@ -2863,6 +2863,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T658": {
+   "section_sha256": "1eb5c6cf1cfb2acce5080c95a62c0f949d021cddc0f81b0f9d1a22f7f0cacb57",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-split",
+     "summary": "T658 is part (1) of its task line only, a measurement with no code; the rest (the pre-commit hook, the workspace format check, its process decision) is filed as T665, the block saying 'Filed as T665; lands before T658 (left open on it)'.",
+     "class": "within",
+     "why": "Nothing in the GM's words ('basically on every commit, and certainly like not in a way where we have to remember to run it') is dropped: the hook is still owed as an open task, T665, and FR-010 keeps the feature open until every task is ticked. This is a task split, not a narrowing. The block is ambiguous about whether T658's own box waits on T665 ('One landing', 'nothing follows here' beside 'left open on it'), and T665's line is not in this bundle, so this ruling covers the split as the block describes it: T665 carries the whole hook."
+    },
+    {
+     "id": "D2-measure-first",
+     "summary": "A measurement over the lane's attempt logs, lane.jsonl, repairs.jsonl, l7r-events and tool-usage.jsonl from 2026-12-09 to 2026-12-16 ~21Z: of 160 gate format checks, 1 was red, together with lint and coverage; there were 0 formatting-only reds and 0 formatting-only fix-up rounds, and formatting's own minutes were about 0.",
+     "class": "within",
+     "why": "A measurement removes nothing from the GM's ask and sets no condition on it: the hook is owed whatever the numbers say. Measuring first is the project's standing practice, not a carve-out from 'on every commit'."
+    },
+    {
+     "id": "D3-hook-case-not-minutes",
+     "summary": "Conclusion: the hook's case rests on the GM's ask and on the hand-made commits that only a hook covers, not on lane minutes.",
+     "class": "within",
+     "why": "The near-zero minutes are not turned into an argument against the hook. The plan keeps the hook because the GM asked for it, which matches his purpose: formatting on every commit with nobody having to remember to run it."
+    },
+    {
+     "id": "D4-gate-check-kept",
+     "summary": "Declined: dropping the lane gate's `rust format --check` once the hook exists; recorded in docs/process/audits/format-check-kept.md, which names the measurement record.",
+     "class": "within",
+     "why": "The GM asked for formatting on every commit. Neither his cargo fmt words nor any amendment in request.md (grepped for gate, lint, static, redundant, twice) asks for the gate's check to be removed. Keeping it removes nothing he asked for and keeps no behavior he asked to change."
+    },
+    {
+     "id": "D5-nothing-fixed",
+     "summary": "No fix in T658: the one format red (from hand commit 90f1884a89) was caught by the lane's check and repaired in r523; the workspace-wide check and formatting commit are among the work filed as T665.",
+     "class": "within",
+     "why": "The red was caught and repaired, so no defect is left behind, and the workspace sweep has moved to T665 rather than been dropped."
+    },
+    {
+     "id": "D6-red-first-na",
+     "summary": "Red-first n/a: a measurement changes no behavior.",
+     "class": "within",
+     "why": "Nothing is built here, so there is nothing to test red-first. Any test of the hook goes with the hook in T665."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5820,6 +5864,18 @@
   },
   "### T655 Approach (checklist part A)": {
    "sha256": "e3eec0d5c2c3d9d5129d4fc1b05546b6cdf7485ba12913ef34c128491745943b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T658 (the GM, 2026-12-16 ~19:1xZ, on cargo fmt: asking that the formatter run on every commit with nothing to remember; the task line's part (1) measured first)": {
+   "sha256": "6391aef105ebf62b34a6abbd35c94aa653b622b07650b09cdea4e801011e503b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T658 Approach (checklist part A)": {
+   "sha256": "3a22202d9db6905e4643c3dac7011fea36fe461815a27f7b9d6bb9ef63a24e93",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -23690,6 +23746,52 @@
      "summary": "Other items on the passed-along list (dependency and feature hygiene, dyn Trait at crate boundaries, written guidelines, test-binary consolidation) are not measured in these blocks.",
      "class": "within",
      "why": "The GM made none of them a directive. The 489 request note marks lld, debug = 0 and incremental builds as already in force and tests/*.rs as not applicable, and the filed task line scopes T655 to its four items. Leaving a non-directive suggestion unmeasured narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T658 (the GM, 2026-12-16 ~19:1xZ, on cargo fmt: asking that the formatter run on every commit with nothing to remember; the task line's part (1) measured first)",
+    "### T658 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-split",
+     "summary": "T658 is part (1) of its task line only, a measurement with no code; the rest (the pre-commit hook, the workspace format check, its process decision) is filed as T665, the block saying 'Filed as T665; lands before T658 (left open on it)'.",
+     "class": "within",
+     "why": "Nothing in the GM's words ('basically on every commit, and certainly like not in a way where we have to remember to run it') is dropped: the hook is still owed as an open task, T665, and FR-010 keeps the feature open until every task is ticked. This is a task split, not a narrowing. The block is ambiguous about whether T658's own box waits on T665 ('One landing', 'nothing follows here' beside 'left open on it'), and T665's line is not in this bundle, so this ruling covers the split as the block describes it: T665 carries the whole hook."
+    },
+    {
+     "id": "D2-measure-first",
+     "summary": "A measurement over the lane's attempt logs, lane.jsonl, repairs.jsonl, l7r-events and tool-usage.jsonl from 2026-12-09 to 2026-12-16 ~21Z: of 160 gate format checks, 1 was red, together with lint and coverage; there were 0 formatting-only reds and 0 formatting-only fix-up rounds, and formatting's own minutes were about 0.",
+     "class": "within",
+     "why": "A measurement removes nothing from the GM's ask and sets no condition on it: the hook is owed whatever the numbers say. Measuring first is the project's standing practice, not a carve-out from 'on every commit'."
+    },
+    {
+     "id": "D3-hook-case-not-minutes",
+     "summary": "Conclusion: the hook's case rests on the GM's ask and on the hand-made commits that only a hook covers, not on lane minutes.",
+     "class": "within",
+     "why": "The near-zero minutes are not turned into an argument against the hook. The plan keeps the hook because the GM asked for it, which matches his purpose: formatting on every commit with nobody having to remember to run it."
+    },
+    {
+     "id": "D4-gate-check-kept",
+     "summary": "Declined: dropping the lane gate's `rust format --check` once the hook exists; recorded in docs/process/audits/format-check-kept.md, which names the measurement record.",
+     "class": "within",
+     "why": "The GM asked for formatting on every commit. Neither his cargo fmt words nor any amendment in request.md (grepped for gate, lint, static, redundant, twice) asks for the gate's check to be removed. Keeping it removes nothing he asked for and keeps no behavior he asked to change."
+    },
+    {
+     "id": "D5-nothing-fixed",
+     "summary": "No fix in T658: the one format red (from hand commit 90f1884a89) was caught by the lane's check and repaired in r523; the workspace-wide check and formatting commit are among the work filed as T665.",
+     "class": "within",
+     "why": "The red was caught and repaired, so no defect is left behind, and the workspace sweep has moved to T665 rather than been dropped."
+    },
+    {
+     "id": "D6-red-first-na",
+     "summary": "Red-first n/a: a measurement changes no behavior.",
+     "class": "within",
+     "why": "Nothing is built here, so there is nothing to test red-first. Any test of the hook goes with the hook in T665."
     }
    ]
   }
