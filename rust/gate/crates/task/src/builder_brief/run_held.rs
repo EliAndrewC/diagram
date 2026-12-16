@@ -200,11 +200,7 @@ mod tests {
         let held = briefing(&common, "477 T01,T02 (repair r9)", 7);
         assert_eq!(held.0.len(), 2);
         let path = briefing_path(&common, "477", "T02");
-        assert!(
-            path.ends_with("l7r-lane/agents/briefing/477-T02.lock"),
-            "{}",
-            path.display()
-        );
+        assert!(path.ends_with("l7r-lane/agents/briefing/477-T02.lock"));
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "7");
         let taken = |p: &std::path::Path| {
             let f = std::fs::File::open(p).unwrap();

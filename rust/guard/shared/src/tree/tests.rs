@@ -960,3 +960,12 @@ mod git_clone;
 mod layout;
 mod make_dir;
 mod scripts;
+
+// 485 T157: a walk that knows only where a place starts reads the project's records in the common directory as elsewhere too.
+#[test]
+fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
+    assert_eq!(
+        super::class_under("/m/.git/l7r-reports/", "/m"),
+        Some("elsewhere")
+    );
+}

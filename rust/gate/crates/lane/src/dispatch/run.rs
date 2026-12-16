@@ -310,16 +310,14 @@ fn started(
     let fed = format!("{}{then}", prompt(&block, name));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
     let go = || super::alone::start(common, &tree, &mark, &argv, &fed);
-    let sent = match go() {
+    // tried once more where the first started nothing
+    let sent = match go().or_else(|first| go().map_err(|second| (first, second))) {
         Ok(sent) => sent,
-        Err(first) => match go() {
-            Ok(sent) => sent,
-            Err(second) => {
-                let kept = launch::kept(!then.is_empty(), before.contains(&tree));
-                let at = (block.as_str(), tree.as_path());
-                return Err(launch::unlaunched(common, env, at, (&first, &second), kept));
-            }
-        },
+        Err((first, second)) => {
+            let kept = launch::kept(!then.is_empty(), before.contains(&tree));
+            let at = (block.as_str(), tree.as_path());
+            return Err(launch::unlaunched(common, env, at, (&first, &second), kept));
+        }
     };
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
     Ok(
