@@ -92,7 +92,6 @@ fn idle(tasks: &str, command: &str, unlisted: &[(&str, &str)]) -> Idle {
     }
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder_brief() {
     let run = Run {
@@ -128,7 +127,6 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_marker_prompt_and_report_are_read_from_the_task_and_its_block() {
     assert_eq!(marker("477 T416"), "run-477-T416");
@@ -185,7 +183,6 @@ fn a_report_owes_nothing_only_where_it_handed_in_and_says_nothing_owed() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_started_in_its_tree()
 {
@@ -246,7 +243,6 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     assert!(within(|| !in_flight(&common, proc)));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
     let (t, common) = repo("t416-refused");
@@ -352,7 +348,6 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     assert!(!in_flight(&common, &proc));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     let (t, common) = repo("t416-landed");
@@ -418,7 +413,6 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert!(landed(&common, now).is_empty());
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let (t, common) = repo("t468-replaced");
@@ -456,7 +450,6 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     assert_eq!(listed[0]["tasks"], json!(["477 T450", "477 T451"]));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     let (t, common) = repo("t416-sweep");
@@ -482,7 +475,6 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
     let (_t, common) = repo("t416-pick");
@@ -507,7 +499,6 @@ fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
 // RED FIRST (477 T420): `make pool-run` setting a run list at `run-dispatch=runner` starts the lane's runner where none lives, as a
 // hand-in does, so the run list's next task is taken with no hand-in to start it; nothing at the knob's default, at the `clone`
 // base, with no run list standing, for a refused verb or another verb.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     use l7r_shared::tiers::HAND_IN_BASE;

@@ -107,8 +107,6 @@ bg_case() {  # label, expected (cron|pass), command
 
 case_1() {
 echo "1. the exact 2026-07-25 bug and its relatives are blocked"
-# Asserts NO_POLLING.busy_waits.
-# Asserts NO_POLLING.disguised_sleeps.
 check "the real one: pgrep-self-match poll loop" blocked \
   'for i in $(seq 1 80); do if ! pgrep -f "make done" >/dev/null 2>&1; then break; fi; command sleep 5; done; tail -18 /tmp/out'
 # GUARD_EDIT_OK: feature 164 - a STANDALONE self-matching pattern is now CORRECTED rather than
@@ -137,7 +135,6 @@ check "backslash-escaped sleep bypass" blocked '\sleep 12'
 
 case_2() {
 echo "2. the block explains the fault and the alternative"
-# Asserts NO_POLLING.busy_waits.
 # GUARD_EDIT_OK: feature 164 - the self-match is CORRECTED now, so its explanation travels as the
 # rewrite's own context rather than as a refusal. The busy-wait block below still owes its message.
 SELF=$(run 'pgrep -f "cherryd"' 2>/dev/null)
@@ -181,7 +178,6 @@ while :; do sleep 5; done'
 
 case_5() {
 echo "5. the detached-run wait, and nothing wider (feature 165)"
-# Asserts NO_POLLING.periodic_reports.
 bgcheck "a backgrounded watch on a log file" ok "until grep -q 'gate green' /tmp/gate.log; do sleep 10; done" 1
 bgcheck "a backgrounded file test" ok "until [ -s /tmp/gate.log ]; do sleep 5; done" 1
 # GUARD_EDIT_OK: feature 212 - the qualifier reads the permitted shape the way the record writes it
@@ -215,8 +211,6 @@ bgcheck "a disguised bare sleep, backgrounded" blocked "command sleep 30" 1
 
 case_3() {
 echo "3. legitimate commands are NOT blocked (no false positives)"
-# Asserts NO_POLLING.every_session.
-# Asserts NO_POLLING.file_waits.
 check "the gate itself" ok 'make done'
 check "pytest" ok 'python3 -m pytest test_settlement.py -n auto'
 check "a loop with no sleep" ok 'while read -r line; do echo "$line"; done < /tmp/f'
@@ -234,7 +228,6 @@ check "the word sleep inside a string, not invoked" ok 'echo "do not sleep 5 her
 
 case_4() {
 echo "4. the escape hatch works for genuine external waits"
-# Asserts NO_POLLING.escape_still_corrects.
 check "POLL_OK allows a real port wait" ok '# POLL_OK: waiting for the dev server port to open
 until curl -s localhost:8080 >/dev/null; do sleep 2; done'
 check "POLL_OK allows a bare sleep bypass" ok 'command sleep 5  # POLL_OK: external deploy settling'
@@ -311,9 +304,6 @@ rm -rf "$PROBE_A" "$PROBE_B"
 
 case_6() {
 echo "6. the proof of life (feature 227)"
-# Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
-# Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
-# Asserts NO_POLLING.file_waits.
 bgrewritten "a backgrounded log watch gains the liveness clause" \
   'until grep -qE "^wrote |Error|Traceback" /tmp/stages.log; do sleep 15; done; tail -5 /tmp/stages.log' 1 'writer-alive.sh "/tmp/stages.log"'
 bgrewritten "...an UNTIL loop gets it ORed as a false that exits 3, so the wait ends when the writer is gone" \
@@ -361,10 +351,6 @@ bgcheck "a liveness test beside a NETWORK call is still refused" blocked \
 
 case_7() {
 echo "7. a wait that finds itself is refused, a make wait with a path is scoped, and every wait ends"
-# Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
-# Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
-# Asserts NO_POLLING.make_waits_scoped.
-# Asserts NO_POLLING.patterns_bracketed.
 check "a launch-and-wait whose pattern matches the launch is refused (bracketed or not)" blocked \
   'nohup resvg --width 10 a.svg > /tmp/r.log 2>&1 & until ! pgrep -f "[r]esvg --width" >/dev/null; do sleep 5; done  # POLL_OK: a detached render'
 check "...and so is a pkill whose pattern names a file the same command reads (it killed its own shell)" blocked \
@@ -531,7 +517,6 @@ check "...and inside a nested loop, after a done that only echoes" blocked 'whil
 
 case_8() {
 echo "8. a make or cargo run the harness cannot track is refused, naming run_in_background (feature 451 T15, D12)"
-# Asserts NO_POLLING.untracked_runs.
 check "R4's run: a make detached by a lone & with no wait" blocked \
   '(make static > /tmp/t225-static.log 2>&1; echo END >> /tmp/t225-static.log) & sleep 1'
 grep -q 'run_in_background: true; its completion notice wakes you' "$HOOK_ERR" \
@@ -561,7 +546,6 @@ agent_check() { # label, expected(ok|blocked), command - from a subagent, its pa
 
 case_9() {
 echo "9. a main-session wait slower than its check is refused, naming the 60 s form (feature 451 T16, D13)"
-# Asserts NO_POLLING.slow_waits.
 # R5's wait, verbatim from the main session's transcript
 R5='POLL_OK="the resumed T227 agent'"'"'s report"; f=/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; do sleep 60; n=$(stat -c %s $f); if [ "$n" = "$s" ]; then sleep 420; m=$(stat -c %s $f); [ "$m" = "$n" ] && break; s=$m; else s=$n; fi; done; echo "agent output idle"'
 check "R5's wait: checked every 60 s, then 420 s more" blocked "$R5"

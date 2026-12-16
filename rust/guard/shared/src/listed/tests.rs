@@ -11,7 +11,6 @@ fn long_items(n: usize) -> Vec<String> {
         .collect()
 }
 
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_cap_that_would_not_shorten_the_list_says_every_item() {
     let rest = "cat /a/long/path/to/the/kept/list/of/every/item.txt";
@@ -20,7 +19,6 @@ fn a_cap_that_would_not_shorten_the_list_says_every_item() {
     assert_eq!(inline(&three, rest), "t1, t2, t3");
 }
 
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_short_list_is_said_whole_and_a_long_one_its_first_few_and_the_command_for_the_rest() {
     assert_eq!(
@@ -37,7 +35,6 @@ fn a_short_list_is_said_whole_and_a_long_one_its_first_few_and_the_command_for_t
     );
 }
 
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn the_rest_kept_in_a_file_is_one_cat_away_and_an_unwritable_one_says_every_item() {
     let tmp = crate::tempdir::TempDir::new("listed");
@@ -65,7 +62,6 @@ fn the_rest_kept_in_a_file_is_one_cat_away_and_an_unwritable_one_says_every_item
     assert_eq!(capped_kept(&all, "  ", &blocked), all.join("\n"));
 }
 
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn an_inline_list_names_its_first_few_and_the_command_for_the_rest() {
     let five: Vec<String> = (1..=5).map(|i| format!("task-{i:03}")).collect();

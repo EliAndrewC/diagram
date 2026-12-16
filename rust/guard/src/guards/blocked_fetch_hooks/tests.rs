@@ -262,7 +262,6 @@ fn the_small_readers() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() {
     let head = "attempts: https://a.org/1 - 40 earlier attempt(s):".to_owned();
@@ -296,7 +295,6 @@ fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() 
 
 // 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file (three
 // URLs, so the cap shortens whatever the temporary tree's path, 485 T125).
-// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
     let row = |n: u32| {

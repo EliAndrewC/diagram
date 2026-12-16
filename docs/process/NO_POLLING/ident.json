@@ -15,23 +15,5 @@
     {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks.rs refuses a busy-wait and corrects a self-matching pattern"},
     {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"}
   ],
-  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"}],
-  "untested_by_design": [
-    {"tests": "rust/gate/crates/checks/src/checks/process_idents/tests/expand.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"},
-    {"tests": "rust/gate/crates/checks/src/checks/process_idents/tests/rewrite.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"},
-    {"tests": "rust/gate/crates/pages/src/runner/tests.rs", "why": "the page-session runner's plumbing (flags, the write cap, the queue's launch); its printed wait is cited, no rule of the card asserted"},
-    {"tests": "rust/guard/shared/src/wait_for/tests.rs", "why": "the wait-for conditions' own reader (task lines, refs, the ceiling knobs); waiter_backgrounded, the rule naming make wait-for, is the guard's, tested in no_poll_hooks/waiter/tests.rs"},
-    {"tests": "rust/guard/src/guards/no_poll_hooks/tests.rs::decide_reads_the_command_and_skips_an_empty_one", "why": "a seam: the hook's entry with an empty command"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::a_second_gate_is_refused_while_the_first_lives_and_its_owner_never_is", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::a_dead_or_unrelated_owner_holds_nothing", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::the_running_gate_is_read_from_the_command_line", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::held_says_whether_a_live_gate_owns_the_clone", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::the_command_line_acquires_refuses_and_says_how_to_use_it", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/gate/crates/tree/src/lock/tests.rs::outside_a_repository_the_tree_is_where_it_was_asked", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_loop_gets_a_ceiling_once", "why": "the shared reader's ceiling and proof-of-life shapes, WAIT_BOUNDED_BY_PRODUCER's rules, cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::quoted_words_before_a_wait_leave_its_proof_of_life_in_place", "why": "the shared reader's ceiling and proof-of-life shapes, WAIT_BOUNDED_BY_PRODUCER's rules, cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::the_ceiling_fires_under_sh_as_under_bash", "why": "the shared reader's ceiling and proof-of-life shapes, WAIT_BOUNDED_BY_PRODUCER's rules, cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_for_loop_is_ceiled_in_its_body_never_its_header", "why": "the shared reader's ceiling and proof-of-life shapes, WAIT_BOUNDED_BY_PRODUCER's rules, cited there"},
-    {"tests": "rust/gate/crates/checks/src/checks/process_idents/tests/summary.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"}
-  ]
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"}]
 }

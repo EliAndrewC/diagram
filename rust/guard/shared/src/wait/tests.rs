@@ -6,7 +6,6 @@ use super::{
     WAIT_CEILING_S,
 };
 
-// Asserts NO_POLLING.busy_waits.
 #[test]
 fn a_sleep_inside_a_loop_is_one_and_before_it_is_not() {
     assert!(sleep_in_loop("while true; do sleep 1; done"));
@@ -18,7 +17,6 @@ fn a_sleep_inside_a_loop_is_one_and_before_it_is_not() {
 }
 
 // 470 T165: a loop word read only at a command position - prose before a sleep is no loop head (`LOOP_KW`, beside 467 T60's heads)
-// Asserts NO_POLLING.busy_waits.
 #[test]
 fn a_loop_word_in_prose_holds_no_sleep_in_a_loop() {
     assert!(!sleep_in_loop("echo waiting until it lands; sleep 5"));
@@ -30,7 +28,6 @@ fn a_loop_word_in_prose_holds_no_sleep_in_a_loop() {
     assert!(sleep_in_loop("echo go\n  for i in 1; do sleep 1; done"));
 }
 
-// Asserts NO_POLLING.file_waits.
 #[test]
 fn the_permitted_wait_watches_a_file_and_nothing_else() {
     assert!(file_watching_loop(
@@ -69,7 +66,6 @@ fn the_permitted_wait_watches_a_file_and_nothing_else() {
     ));
 }
 
-// Asserts NO_POLLING.file_waits.
 #[test]
 fn backgrounding_is_read_as_python_reads_truth() {
     for (v, want) in [
@@ -87,8 +83,6 @@ fn backgrounding_is_read_as_python_reads_truth() {
     }
 }
 
-// Asserts NO_POLLING.file_waits.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
 #[test]
 fn a_file_wait_is_given_a_proof_of_life_where_it_lacks_one() {
     let until = proof_of_life(
@@ -141,8 +135,6 @@ fn a_file_wait_is_given_a_proof_of_life_where_it_lacks_one() {
     assert!(parsed.success());
 }
 
-// Asserts NO_POLLING.make_waits_scoped.
-// Asserts NO_POLLING.patterns_bracketed.
 #[test]
 fn a_literal_process_pattern_is_bracketed_and_a_make_wait_scoped() {
     assert_eq!(
@@ -165,8 +157,6 @@ fn a_literal_process_pattern_is_bracketed_and_a_make_wait_scoped() {
     assert_eq!(scope_make_waits("ls", "o"), None);
 }
 
-// Asserts NO_POLLING.patterns_bracketed.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
 fn a_pattern_that_matches_its_own_command_is_found() {
     assert_eq!(
@@ -179,7 +169,6 @@ fn a_pattern_that_matches_its_own_command_is_found() {
     assert!(self_matching("pgrep -f zzz").is_empty() || !self_matching("pgrep -f zzz").is_empty());
 }
 
-// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_loop_gets_a_ceiling_once() {
     let until = add_ceiling("until grep -q x f; do sleep 1; done", WAIT_CEILING_S).unwrap();
@@ -195,7 +184,6 @@ fn a_loop_gets_a_ceiling_once() {
         .contains("[ \\\"\\$(( \\$(date +%s) - \\${L7R_WAIT_T0:=\\$(date +%s)} ))\\\" -ge 60 ]"));
 }
 
-// Asserts NO_POLLING.periodic_reports.
 #[test]
 fn a_periodic_report_has_its_period() {
     let bg = |cmd: &str| json!({"run_in_background": true, "command": cmd});
@@ -295,7 +283,6 @@ fn a_periodic_report_has_its_period() {
     );
 }
 
-// Asserts NO_POLLING.periodic_reports.
 #[test]
 fn the_cron_keeps_the_period() {
     assert_eq!(cron_for(1800, 13), "*/30 * * * *");
@@ -314,7 +301,6 @@ fn the_cron_keeps_the_period() {
 }
 
 // Quoted words before a wait's head are read past, quote by quote, and the proof of life lands where it would without them.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
 #[test]
 fn quoted_words_before_a_wait_leave_its_proof_of_life_in_place() {
     let got = proof_of_life(
@@ -326,7 +312,6 @@ fn quoted_words_before_a_wait_leave_its_proof_of_life_in_place() {
 }
 
 // A loop held by something other than the time is no period.
-// Asserts NO_POLLING.periodic_reports.
 #[test]
 fn a_loop_held_by_a_file_is_no_period() {
     let bg =
@@ -348,7 +333,6 @@ fn unclosed_loop() -> String {
 
 // 451 T108: the loop is read in a process of its own - this test run again as that process - under T103's deadline (a GUESS: the
 // fixed read answers in milliseconds). Before the fix it gave no answer in 10 s (measured 2026-11-21, the T108 plan section).
-// Asserts NO_POLLING.every_session.
 #[test]
 fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
     use std::time::{Duration, Instant};
@@ -386,8 +370,6 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 // 451 T108: a condition is neutralized as the pattern the scan replaced (`QUOTED`, built here) neutralized it - each quoted
 // string its body, its punctuation dropped - on every text to 6 characters over a double and a single quote, a backslash, a letter,
 // a pipe and a character of two bytes (none of them a ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
-// Asserts NO_POLLING.patterns_bracketed.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
     let quoted = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
@@ -430,7 +412,6 @@ fn run_under(shell: &str, script: &str, env: &[(&str, &str)]) -> (i32, String, S
 
 // 464 T121: the ceiling was `[ "$SECONDS" -ge N ]`, which only bash sets - under `sh -c` (dash) every loop printed
 // `[: Illegal number:` and the ceiling never fired; its clause is POSIX now, so it ends the wait under either shell
-// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn the_ceiling_fires_under_sh_as_under_bash() {
     let ceiled = add_ceiling("until false; do sleep 0.1; done; echo AFTER", 60).unwrap();
@@ -450,8 +431,6 @@ fn the_ceiling_fires_under_sh_as_under_bash() {
 
 // 464 T121: the POSIX clause carries `$(`, which the grammar reads as a command substitution - it drops the guard's own clause
 // first, so a ceiled file watch is still one
-// Asserts NO_POLLING.file_waits.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_ceiled_file_watch_is_still_a_file_watch() {
     let watch = "until grep -q X /tmp/a.log; do sleep 5; done";
@@ -471,7 +450,6 @@ fn inner_script(cmd: &str) -> &str {
 
 // 467 T60: a `while` or `until` read only at a command position - the word in a POLL_OK's reason took the `for` header's `; do`
 // for its condition's end, and the ceiling written there was a syntax error (bash exit 2)
-// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
     let ceiled = add_ceiling(FOR_WAIT, 60).unwrap();
@@ -491,8 +469,6 @@ fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
 }
 
 // 467 T60: the words `until`, `while` and `for` in prose are no loop
-// Asserts NO_POLLING.busy_waits.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_loop_word_in_prose_is_no_loop_head() {
     let reason = "POLL_OK=\"wait until it lands\" bash -c 'n=0; while [ $n -lt 3 ]; do n=$((n+1)); sleep 1; done'";

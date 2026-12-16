@@ -17,7 +17,6 @@ fn of(session: &str, message: &str) -> Value {
     s
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_pool_idle_ok_over_a_standing_undecided_pick_is_held_naming_it() {
     let (_dir, clone) = world("undecided", "T3 fix crates=rust/guard files=-\n");
@@ -36,7 +35,6 @@ fn a_pool_idle_ok_over_a_standing_undecided_pick_is_held_naming_it() {
     assert!(block.contains("SCHED_OK: <N TN>"), "{block}");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_pool_idle_ok_given_once_does_not_stand_over_later_stops() {
     let (_dir, clone) = world("undecided-later", "T3 fix crates=rust/guard files=-\n");
@@ -45,7 +43,6 @@ fn a_pool_idle_ok_given_once_does_not_stand_over_later_stops() {
     assert!(refusal(&at("done")).is_some_and(|r| r.contains("451 T3")));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_recorded_decision_passes_where_pool_idle_ok_alone_does_not() {
     let (_dir, clone) = world("decided", "T3 fix crates=rust/guard files=-\n");
@@ -86,7 +83,6 @@ fn a_recorded_decision_passes_where_pool_idle_ok_alone_does_not() {
     assert!(!clone.join(".git/pool-hold.json").exists());
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn the_guard_blocks_a_pool_idle_ok_over_a_standing_pick() {
     crate::shared::log::quiet();
@@ -107,7 +103,6 @@ fn the_guard_blocks_a_pool_idle_ok_over_a_standing_pick() {
 // GUARD_EDIT_OK: feature 468 T130 - a pick the session holds for the GM's go (make pool-hold) is passed over by the policy
 // 468 T130: a pick the session holds for the GM's go (`make pool-hold`) is passed over, the next named in its place; with every pick
 // held, nothing holds the stop - and no `POOL_IDLE_OK` is asked, turn after turn; the hold cleared, the pick is named again.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_pick_held_for_the_gm_s_go_is_passed_over_with_no_escape_said() {
     use crate::shared::pool_hold;
@@ -152,7 +147,6 @@ fn a_pick_held_for_the_gm_s_go_is_passed_over_with_no_escape_said() {
 }
 
 // An unlisted pick under a `POOL_IDLE_OK`: named by its task, with the `make queue-add` that records what it waits on.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn an_unlisted_pick_under_a_pool_idle_ok_is_named_with_its_queue_add() {
     let (_dir, clone) = world("undecided-unlisted", "T3 fix files=- waits=session\n");
@@ -174,7 +168,6 @@ fn an_unlisted_pick_under_a_pool_idle_ok_is_named_with_its_queue_add() {
 // GUARD_EDIT_OK: feature 470 T139 - the queue-add route of an unlisted measurement pick carries its MEASURES=, as queue-add asks
 // 470 T139 (lane-217's f267): an unlisted MEASUREMENT pick's `make queue-add` carries `MEASURES=` - its brief's own, since
 // `queue-add` refuses a measurement without it ("a measurement names measures=...").
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn an_unlisted_measurement_pick_s_queue_add_carries_its_measures() {
     let (_dir, clone) = world("undecided-measure", "T3 fix files=- waits=session\n");
@@ -201,7 +194,6 @@ fn an_unlisted_measurement_pick_s_queue_add_carries_its_measures() {
 }
 
 // GUARD_EDIT_OK: feature 470 T133 - the escape's form, moved here from tests.rs (the file-scale bar)
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn the_escape_is_a_line_of_the_final_message_with_a_reason() {
     // GUARD_EDIT_OK: feature 470 T133 - the escape passes where no pick stands (the one entry waits); over a pick it is held

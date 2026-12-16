@@ -48,7 +48,6 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(super::super::dir(common).join(super::super::FILE), text).unwrap();
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_on() {
     let t = TempDir::new("heartbeat-ahead");
@@ -103,7 +102,6 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
     assert!(!next.said(&[owed]));
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn an_open_batch_awaiting_its_fix_up_stands_with_main_level_and_an_idle_lane_does_not() {
     let t = TempDir::new("heartbeat-batch");
@@ -121,7 +119,6 @@ fn an_open_batch_awaiting_its_fix_up_stands_with_main_level_and_an_idle_lane_doe
     );
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn no_origin_main_says_nothing() {
     let t = TempDir::new("heartbeat-none");
@@ -131,7 +128,6 @@ fn no_origin_main_says_nothing() {
 }
 
 // A waiting hand-in `origin/main` does not contain stands as work, one it contains does not; a standing hold is named beside it.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
     let t = TempDir::new("heartbeat-hand-in");
@@ -165,7 +161,6 @@ fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
 }
 
 // The ceiling's knob: a positive number of seconds, else the default.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     for (value, want) in [
@@ -182,7 +177,6 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
 
 // 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
 // written, the ceiling is said and a second call writes nothing.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_shown_stall_is_recorded_once_a_ceiling() {
     let t = TempDir::new("heartbeat-shown");
@@ -228,7 +222,6 @@ fn utc(s: f64) -> String {
 // RED FIRST (468 T145): main idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
 // oldest waiting work's arrival, not main's last move, so it is quiet until that work has waited the ceiling; then it stands, its
 // minutes and its ceiling counted from the arrival, and its key carries that arrival.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
     let t = TempDir::new("heartbeat-arrival");
@@ -256,7 +249,6 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
 
 // 468 T145: a batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a
 // batch carrying past the ceiling is stuck, and stands.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_batch_forming_wakes_no_one() {
     let t = TempDir::new("heartbeat-forming");
@@ -273,7 +265,6 @@ fn a_batch_forming_wakes_no_one() {
 // RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` already holds - cost the same git
 // spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns, 20.9 s of a 44 s
 // pool-idle Stop on 2026-12-09); every hand-in but the tip is on main, and the tip alone is named waiting by both readers.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
     let spawns = |k: usize| {
@@ -329,7 +320,6 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
 // RED FIRST (477 T515): on 2026-12-14 lane-469 owed its fix-up 320 minutes, its builder hung since ~04:10Z on a DNS outage, and
 // the stall line named the batch alone. A stall whose open batch's fix-up builder lives with its transcript unwritten past the
 // bound names that builder, its tree, pid and silent minutes.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     use std::os::unix::process::CommandExt as _;

@@ -68,7 +68,6 @@ fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
     (w, change)
 }
 
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_eject_of_a_ticked_task_unticks_its_box_and_reopens_the_fix_its_tick_settled() {
     let (w, change) = ticked_world("eject-untick", &["T2"]);
@@ -107,7 +106,6 @@ fn an_eject_of_a_ticked_task_unticks_its_box_and_reopens_the_fix_its_tick_settle
     assert!(message.contains("T2 unticked"), "{message}");
 }
 
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopens() {
     let (w, change) = ticked_world("eject-untick-two", &["T2", "T3"]);
@@ -137,7 +135,6 @@ fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopen
 }
 
 // A task of another feature the change names `<key>:<id>` is unticked in that feature's own spec directory, its fix reopened there.
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
     let (tasks, arbiter) = ("specs/452-y/tasks.md", "specs/452-y/arbiter.jsonl");
@@ -167,7 +164,6 @@ fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
     assert_eq!(w.log()[1]["reopened"], serde_json::json!(["ask:t5-fix"]));
 }
 
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_task_ticked_before_the_change_stays_ticked() {
     let w = World::new("eject-untick-before", &[(TASKS_MD, "- [ ] T2 c\n")]);
@@ -182,7 +178,6 @@ fn a_task_ticked_before_the_change_stays_ticked() {
     assert_eq!(w.log()[1]["ticked"], "T2");
 }
 
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_line_break() {
     let done = "specs/451-x/tasks-done.md";
@@ -206,7 +201,6 @@ fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_
 }
 
 // Two tasks of the change ticked by one commit are both unticked, that tick taken back once and both their fixes reopened.
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
     let (w, change) = ticked_world("eject-untick-both", &["T2", "T3"]);
@@ -242,7 +236,6 @@ fn git_message(w: &World, rev: &str) -> String {
 
 // A block put back orders among lettered ids (`T1a`), and a tick's `arbiter.jsonl` line that is no row of its task (a torn line)
 // is kept: nothing reopened.
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
     let done = "specs/451-x/tasks-done.md";
@@ -276,7 +269,6 @@ fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
 
 // A tick whose open block cannot be found - it changed no tasks.md, or the tasks.md it took the block from is gone at the tip - is
 // left ticked and named `ticked` (477 T264).
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
     let done = "specs/451-x/tasks-done.md";
@@ -306,7 +298,6 @@ fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
 }
 
 // An untick that cannot write (the archive's note a directory) stops the eject, nothing moved and the tree back at the tip.
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
     let w = World::new("eject-untick-unwritable", &[(TASKS_MD, OPEN)]);
@@ -347,7 +338,6 @@ fn git_status(w: &World) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-// Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_write_that_fails_is_named_with_its_path() {
     let dir = l7r_shared::tempdir::TempDir::new("eject-untick-put");

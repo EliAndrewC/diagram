@@ -290,7 +290,6 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
 mod rows {
     // 486 T16: the hand-in's own row, done or pending, naming its task by its feature's number or its directory's name, is the
     // task's; another task's, a ruling's or an unread line is not.
-    // Asserts TASK_TICK_BRANCH.eject_unticks.
     #[test]
     fn a_hand_in_s_own_row_done_or_pending_is_its_task_s() {
         let mine = [("486-one".to_owned(), "T16".to_owned())];

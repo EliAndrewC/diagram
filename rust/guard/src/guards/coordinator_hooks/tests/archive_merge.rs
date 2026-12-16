@@ -19,7 +19,6 @@ fn merging(tag: &str) -> (crate::shared::tempdir::TempDir, std::path::PathBuf) {
     (dir, clone)
 }
 
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 #[test]
 fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped() {
     let (_dir, clone) = merging("archive-merge");
@@ -49,7 +48,6 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
     ));
 }
 
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 #[test]
 fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     let (_dir, clone) = merging("archive-no-merge");
@@ -70,7 +68,6 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
 // 477 T562 (485 T47's process-drift DRIFTED): a git write naming the archive directory `specs/<f>/archive` itself - a checkout
 // of one side, an escaped one or a bare discard - hand-merges every part under it, so a merge in progress refuses it as it does
 // a file under it, naming the route.
-// Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 #[test]
 fn a_git_write_of_the_archive_directory_itself_while_a_merge_is_in_progress_is_refused() {
     let (_dir, clone) = merging("archive-merge-dir");

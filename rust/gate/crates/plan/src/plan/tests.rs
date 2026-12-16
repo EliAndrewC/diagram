@@ -203,7 +203,6 @@ fn the_record_verbs_resolve_a_feature_and_report() {
     assert_eq!(run(&root, &["record", &spec, &src, "--bad", "x"]).code, 2);
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_task_and_block_verdict_verbs() {
     let root = repo();
@@ -270,7 +269,6 @@ fn the_task_and_block_verdict_verbs() {
     assert!(without.is_dir());
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn the_decide_commands_and_the_guard_that_waits_for_them() {
     let root = repo();
@@ -362,7 +360,6 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     );
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.other_holds.
 #[test]
 fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     let root = repo();
@@ -439,7 +436,6 @@ fn a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle() {
     assert!(delta.stderr.contains("request.md is missing"));
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_delta_owes_changed_blocks_and_says_when_none_is() {
     let root = repo();
@@ -559,7 +555,6 @@ fn archive_and_accept_verbs() {
     assert_eq!(run(&root, &["arbiter-accept", "375", "no-such"]).code, 1);
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn the_push_verb_lists_what_it_owes() {
     let root = repo();
@@ -583,7 +578,6 @@ fn the_push_verb_lists_what_it_owes() {
     assert_eq!(run(&root, &["push", "HEAD..HEAD"]).code, 0);
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     let dir = feature(Some(PLAN), None);
@@ -634,7 +628,6 @@ fn bypass_records(root: &Path) -> Vec<Value> {
         .collect()
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.escape_when_held.
 #[test]
 fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_was_held() {
     // feature 451 T262: 155 of 160 escape records of 2026-11-25/26 named a cause the gate never had (a standing reason carried on
@@ -895,7 +888,6 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
 // replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 8
 // of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
 // 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let root = repo();

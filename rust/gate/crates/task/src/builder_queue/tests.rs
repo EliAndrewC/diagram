@@ -39,7 +39,6 @@ fn queued(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
     (dir, root, e, tree)
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn the_queue_is_listed_with_each_state_computed() {
     let (_dir, root, _e, tree) = queued("queue-list");
@@ -64,7 +63,6 @@ fn the_queue_is_listed_with_each_state_computed() {
         .contains("  line   3  T02            fix           built (carried, its landing owed)\n"));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     let (_dir, root, e, _tree) = queued("queue-next");
@@ -115,7 +113,6 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
 
 // 470 T68: with no pick, each open task the ranking passed over is said by reason - on 2026-12-02 `make builder-next` named only
 // its queues' lines while some 80 open tasks stood.
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
     let (_dir, root, _e, _tree) = queued("queue-no-pick");
@@ -148,7 +145,6 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
     assert!(said.contains("and 3 open task(s) passed over, by reason:\n") && said.contains("  2 passed over - its feature's spec Status closes it (Done, Superseded by or Withdrawn), so no walk offers it: reopen the Status (a spec amendment), or tick, withdraw or move the box: 9004 T2, 9003 T2\n"), "{said}");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
     let (_dir, root) = layout_world("queue-bad");
@@ -186,7 +182,6 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_wait_on_an_archived_task_is_no_refusal() {
     // 470 T37: a waited-on task ticked and archived in tasks-done.md is the feature's
@@ -205,7 +200,6 @@ fn a_wait_on_an_archived_task_is_no_refusal() {
     assert!(said.stdout.ends_with(" waits=T26\n"), "{}", said.stdout);
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn an_entry_is_appended_as_one_line_or_refused() {
     let (dir, root) = layout_world("queue-add");
@@ -318,7 +312,6 @@ fn an_entry_is_appended_as_one_line_or_refused() {
 // 477 T64: `make queue-add` refuses a second line of an entry already open in the queue (its tasks and kind, not landed or built),
 // naming the line; another kind of the same task (a closing half after its build half) is still appended. WHY: 479 T18 run twice
 // on 2026-12-07 left `T18 fix ... waits=T17` twice in its queue.txt.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     let (_dir, root) = layout_world("queue-add-twice");
@@ -383,7 +376,6 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
 // 451 T313's round-3 ruling (T421): `make builder-next` and `make queue` name an open performance task no queue line names FIRST;
 // since 461 T178 it is the policy's pick, offered as a READY entry is, by the `make builder-brief` command that briefs it (FR-012's
 // builder tier queues nothing), and that command runs as printed. A line written for it, `make queue-add`'s, makes it an entry.
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_printed() {
     let (dir, root, mut e) = with_perf("queue-unlisted", QUEUE);
@@ -418,7 +410,6 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
 // (neither it nor builder-tree calls it), and the refusal passes any task FR-013's own test calls performance work. Since 461 T104
 // the start asks the scheduling policy, whose pick is work a FREE builder could take: once the brief holds T06's tree, T06 is no
 // pick, and a start of T02 beside it departs from nothing (the converse, a start below an open pick, is task-start's own test).
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
     let (dir, root, mut e) = with_perf(
@@ -465,7 +456,6 @@ fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
 // 451 T408: a tree handed out by hand - `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it -
 // names on stderr each task in flight its queue entry overlaps, a notice and never a refusal; nothing where it overlaps none or
 // the task has no entry.
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-overlap");
@@ -496,7 +486,6 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
 
 // 470 T30: the notice reads every held tree by the paths `policy::held` reads (470 T27) - a task no queue line names by its box line's
 // paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
@@ -540,7 +529,6 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
 
 // 470 T35: a held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking
 // reads it (`policy::held`).
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let (dir, root, mut e, _held) = queued("queue-take-brief-crates");
@@ -595,7 +583,6 @@ const FIX10: &str =
 
 // 451 T412: `make queue` and `make builder-next` flag a fix entry `make builder-brief` would refuse, by the brief's own mechanism
 // test, naming what it read, the build-half command and the escape a misread line takes; the entry stays READY and is still named.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_command() {
     let (dir, root) = mechanisms("queue-flag");
@@ -637,7 +624,6 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
 }
 
 // 451 T412: `make queue-add` says the same flag when the entry it writes is a fix its brief would refuse, and writes it.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     let (_dir, root) = mechanisms("queue-add-flag");
@@ -668,7 +654,6 @@ fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
 // 451 T418: with no feature named, `make queue` and `make builder-next` pass over another feature's `queue.txt` of another form
 // (a page session's, features 269 and 280), saying so once on stderr, and list the builders' queues; named, it is still an error,
 // and where no queue parses the first one's error stands.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn with_no_feature_named_a_queue_of_another_form_is_passed_over_once() {
     let (_dir, root, _e, _tree) = queued("queue-foreign");
@@ -724,7 +709,6 @@ fn repaired(root: &Path) {
 // 461 T16 (D7), T82: `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry where the
 // scheduling policy ranks it first - its own feature's oldest built work, before its queue's entries (T81 D6; `LANE_REPAIR_FIRST`
 // is retired) - each other open entry passed over with why; and with no queue to read, alone.
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let (_dir, root, _e, tree) = queued("queue-repair");
@@ -785,10 +769,85 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix ENTRY=1   (9001 T03, line 1 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n"));
 }
 
+// 464 T37: a task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
+#[test]
+fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
+    let (_dir, root, _e, _tree) = queued("queue-owed");
+    let git = |args: &[&str]| {
+        let o = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args),
+        )
+        .unwrap();
+        assert!(o.status.success());
+        String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    };
+    let sha = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
+    let lines = std::fs::read_to_string(&log).unwrap()
+        + &format!(
+            "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
+        );
+    std::fs::write(&log, lines).unwrap();
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    let want = format!("  owed its tick, passed over - its hand-in already on develop or origin/main, its box open:\n    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on origin/main)\n", &sha[..10]);
+    assert!(said.contains(&want), "{said}");
+}
+
+// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart - owed its promotion
+// since 477 T198 ticks a box when its work reaches develop (477 T203); once develop holds it, its box still open, it is owed its tick.
+#[test]
+fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick() {
+    let (_dir, root, _e, _tree) = queued("queue-landing");
+    let git = |args: &[&str]| {
+        let o = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args),
+        )
+        .unwrap();
+        assert!(o.status.success());
+        String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    };
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "9001 T05: handed in",
+    ]);
+    let sha = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
+    let lines = std::fs::read_to_string(&log).unwrap()
+        + &format!(
+            "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
+        );
+    std::fs::write(&log, lines).unwrap();
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    let want = format!("  handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:\n    9001 T05: its done line's {} is on staging, not yet on develop\n", &sha[..10]);
+    assert!(said.contains(&want), "{said}");
+    assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
+    // develop takes it, its box still open: the promotion's tick was refused, so it is owed its tick
+    git(&["update-ref", "refs/heads/develop", "HEAD"]);
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    let want = format!("    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on develop)\n", &sha[..10]);
+    assert!(said.contains(&want), "{said}");
+    assert!(!said.contains("owed its promotion"), "{said}");
+}
+
 // 461 T200: an entry whose own brief the sizing refuses (a measurement past `MEASURES_MAX`) is never named the next dispatch -
 // `make builder-next` names the next entry the brief takes, and lists the one set aside with its command and why, so its line
 // is mended or the task split; the brief refuses that command as listed.
-// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     let (dir, root) = layout_world("queue-oversized");
@@ -817,7 +876,6 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
 
 // 468 T90: `make queue-add` refuses a `waits=GM` no open GM question names, and `make queue` says how long each waiting line with
 // `waits=` has held, by its line's last commit. Found 2026-12-03: 468 T87 sat ~4 h on a `waits=GM` written for a lane condition.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     let (_dir, root) = layout_world("queue-gm");
@@ -862,7 +920,6 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
 }
 
 // 468 T94: a lane wait holds while its batch (a repair's, its own) is not landed, ends on its own, and says how long it has held.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_how_long() {
     let (_dir, root) = layout_world("queue-lane");
@@ -917,7 +974,6 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
 }
 
 mod amend;
-mod owed_tick;
 mod procedure;
 mod said;
 mod staged_box;

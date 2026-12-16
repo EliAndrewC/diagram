@@ -6,7 +6,6 @@ use super::*;
 // the process that still holds the pipe; the 30 s the pipe stays open is not waited (measured 2026-11-26 on the old 5 s pipe:
 // binary exit 2.0 s, pipe end 5.2 s). The 15 s bound is half the pipe's 30 s: a 2 s bound on a 5 s pipe was red under load
 // (468 T79: 2.22 s, 1 of 40 crate runs under make under-load, load peak 181), the shell's own start that slow.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe() {
     let began = std::time::Instant::now();
@@ -25,7 +24,6 @@ fn a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe() {
 }
 
 // What a program writes past a pipe's buffer, and its exit code, all come back, and a run whose pipes end names nothing.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_run_reads_past_the_pipe_s_buffer_and_keeps_the_exit_code() {
     let ran = run(
@@ -40,7 +38,6 @@ fn a_run_reads_past_the_pipe_s_buffer_and_keeps_the_exit_code() {
 }
 
 // A run killed by a signal has no exit code, and is a failure.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_run_killed_by_a_signal_fails() {
     let ran = run("sh", &own(&["-c", "kill -9 $$"]), &BTreeMap::new());
@@ -49,7 +46,6 @@ fn a_run_killed_by_a_signal_fails() {
 
 // A pipe still open past `DRAIN` that no other process holds is a late reader, never a leak: the run waits for its end, every byte
 // read, and names nothing.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_late_reader_with_no_holder_is_waited_for_not_cut() {
     let (out, err) = (
@@ -64,7 +60,6 @@ fn a_late_reader_with_no_holder_is_waited_for_not_cut() {
 // pipe's ends among them, close-on-exec or not: it is no holder of the pipe, and the late reader is still waited for, not cut (451
 // T535; the batch gate of 2026-11-27 19:10Z failed the test above once so). The child here parks in that window past `DRAIN`, and
 // says when it is there.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_late_reader_is_not_cut_for_a_child_of_this_process_between_its_fork_and_its_exec() {
     use std::io::{Read as _, Write as _};
@@ -91,7 +86,6 @@ fn a_late_reader_is_not_cut_for_a_child_of_this_process_between_its_fork_and_its
 }
 
 // A crate whose test run left a process on its output says so, is red for it (451 T363, `left.rs`), and the run does not wait for it.
-// Asserts COMPILER_RUNS_SUPERVISED.pipes_drained.
 #[test]
 fn a_crate_whose_run_left_a_holder_names_it_and_is_red() {
     let (root, _, _) = two_crates();

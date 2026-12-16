@@ -210,7 +210,6 @@ fn the_hooks_own_tree_is_never_a_waiter_and_a_claude_ancestor_ends_the_chain() {
         .is_empty());
 }
 
-// Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn only_a_live_file_of_this_clone_makes_a_waiter_stale() {
     let w = world("waiters");
@@ -257,7 +256,6 @@ fn only_a_live_file_of_this_clone_makes_a_waiter_stale() {
 // between them - is the run of that summary, since its text WRITES it; the waiters, the waiter's `grep`, the readers - the Monitor
 // tool's `tail -f | grep` and a file-test wait, each inside the harness's wrapper that names the file - and the asker's own ancestry
 // name it too and are none of its run, and a stand-in table whose parents loop ends its walk.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
     let w = world("runner");
@@ -352,7 +350,6 @@ fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
 // by path, named the summary they appended to only inside): a relative script is read against the run's cwd; a waiter's script, a
 // script that only reads the file, a file past `SCRIPT_BYTES`, a binary, and a run's log that a reader follows (its echoed recipe
 // writes the file, but a `tail` runs no script) are read as no run of it.
-// Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn a_quiet_file_is_run_by_the_script_that_writes_it() {
     let w = world("script");

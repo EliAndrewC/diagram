@@ -13,7 +13,6 @@ use crate::shared::base_refused::{record, DEVELOP, MAIN};
 
 // RED FIRST, the memory line: past it the fix ranked first is refused, and the measurement ranked after it takes a warm tree on
 // its share (470 T47) - the old code passed the Stop on the fix's refusal.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn past_the_line_a_measurement_ranked_below_a_refused_fix_is_held() {
     let (_dir, clone) = world(
@@ -69,7 +68,6 @@ fn git(clone: &Path, args: &[&str]) -> String {
 // RED FIRST, the base: with `origin/main`'s merge onto `develop` refused, the fix ranked first starts at `develop` and is refused,
 // and the one after it names a commit `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip
 // (`staging_start`, 468 T49) - the old code passed the Stop on the first pick's wait.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn over_a_refused_base_a_pick_starting_at_stagings_tip_ranked_below_is_held() {
     let (_dir, clone) = world(

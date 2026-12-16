@@ -30,7 +30,6 @@ fn run(cmd: &str, background: bool) -> Vec<Answer> {
     })
 }
 
-// Asserts NO_POLLING.waiter_backgrounded.
 #[test]
 fn a_foreground_wait_is_backgrounded_and_told() {
     for cmd in [
@@ -47,7 +46,6 @@ fn a_foreground_wait_is_backgrounded_and_told() {
     assert!(WAITER.contains("backgrounded") && WAITER.len() <= 200);
 }
 
-// Asserts NO_POLLING.waiter_backgrounded.
 #[test]
 fn a_backgrounded_wait_and_an_owe_on_no_condition_pass_untouched() {
     for (cmd, bg) in [

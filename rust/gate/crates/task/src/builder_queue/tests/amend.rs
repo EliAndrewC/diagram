@@ -6,7 +6,6 @@
 use super::ask;
 use crate::builder_tree::tests::layout_world;
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn waits_on_an_entry_already_queued_amend_its_line_in_place() {
     let (_dir, root) = layout_world("queue-add-amend");

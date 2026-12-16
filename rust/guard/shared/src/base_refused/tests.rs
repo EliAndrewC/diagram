@@ -12,7 +12,6 @@ fn put(at: &std::path::Path, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_tip_is_read_loose_else_packed_and_none_where_neither_holds_it() {
     let dir = TempDir::new("base-refused-tips");
@@ -34,7 +33,6 @@ fn a_tip_is_read_loose_else_packed_and_none_where_neither_holds_it() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_refusal_stands_over_its_pair_and_holds_nothing_once_a_tip_moves() {
     let dir = TempDir::new("base-refused-standing");

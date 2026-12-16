@@ -92,7 +92,6 @@ fn order_problems(makefile: &str) -> Vec<String> {
         .collect()
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
 #[test]
 fn make_quick_runs_its_cheap_checks_before_the_engine_build() {
     assert_eq!(
@@ -101,7 +100,6 @@ fn make_quick_runs_its_cheap_checks_before_the_engine_build() {
     );
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
 #[test]
 fn a_cheap_check_after_the_engine_line_is_named() {
     let g = "\t@\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"";
@@ -114,7 +112,6 @@ fn a_cheap_check_after_the_engine_line_is_named() {
     assert!(order_problems(&format!("_quick:\n{g} check md-size\n")).is_empty());
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
 #[test]
 fn make_quick_checks_every_derived_file_preflight_regenerates() {
     let r = root();
@@ -125,7 +122,6 @@ fn make_quick_checks_every_derived_file_preflight_regenerates() {
     assert_eq!(said.join("\n"), "");
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
 #[test]
 fn a_missing_check_line_and_an_unknown_derived_target_are_named() {
     let pre = r#"const DERIVED: [&str; 2] = ["glossary", "footnote-census"];"#;

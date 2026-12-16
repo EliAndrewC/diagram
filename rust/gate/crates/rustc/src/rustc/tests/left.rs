@@ -21,7 +21,6 @@ fn ends(pid: &str) -> bool {
 
 // A test run whose stand-in starts a `sleep` that holds none of its output and does not wait on it: the crate is red, the line names
 // the process, and the process has been ended when the run returns.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
 #[test]
 fn a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended() {
     let (root, _, _) = two_crates();
@@ -46,7 +45,6 @@ fn a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ende
 }
 
 // A run that ends everything it started leaves nothing to name.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
 #[test]
 fn a_test_run_that_waits_on_its_child_is_green() {
     let (root, _, _) = two_crates();
@@ -58,7 +56,6 @@ fn a_test_run_that_waits_on_its_child_is_green() {
 
 // `marked` over a fake `/proc`: a process holding the run's `TMPDIR` is named; a zombie, one gone mid-read, one whose `TMPDIR` only
 // starts with the run's, this process, and an entry that is no pid are not.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
 #[test]
 fn the_left_processes_are_read_from_proc_by_the_run_s_tmpdir() {
     use super::super::left::marked;

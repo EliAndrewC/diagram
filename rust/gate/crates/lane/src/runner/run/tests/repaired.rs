@@ -53,7 +53,6 @@ fn answered(w: &World, base: &str) -> String {
 
 // 468 T93's shape, the repair made FORWARD over the ejected change, both on main: the step ticks nothing - the task's box stands as
 // the repair's own commit holds it - and writes no line.
-// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_forward_repair_on_main_is_ticked_by_no_step() {
     let w = world("lane-repaired-forward");

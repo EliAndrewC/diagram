@@ -33,13 +33,11 @@ ADD='{"tool_name":"Bash","tool_input":{"command":"git -C . add -A"}}'
 RECORD='{"tool_name":"Bash","tool_input":{"command":"make record-checked CHECK=quote-check BUNDLE=/tmp/b RESULT=ok"}}'
 READ='{"tool_name":"Bash","tool_input":{"command":"tail -3 .git/verify-gate.log"}}'
 
-echo "1. no gate running: nothing is refused"
-# Asserts GATE_PREFLIGHT_FIRST.tree_still.
+echo "--- 1. no gate running: nothing is refused ---"
 check "an Edit with no gate running" 0 "$(run "$R" "$EDIT")"
 check "a commit with no gate running" 0 "$(run "$R" "$COMMIT")"
 
-echo "2. this tree's make done running"
-# Asserts GATE_PREFLIGHT_FIRST.tree_still.
+echo "--- 2. this tree's make done running ---"
 ( cd "$R" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
 # THE FIXTURE'S OWN GATE, AS THE GUARD SEES IT (405 T61): `pgrep -f "make done"` also matched a real gate running elsewhere on the
 # machine - the landing's, beside its cohort - so the wait ended before this fixture's started and three cases read "let through"
@@ -76,9 +74,7 @@ check "a cp into the gated tree, from another tree: refused (451 T430)" 2 "$(run
 check "a cp in another tree, from it: let through (451 T430)" 0 "$(run "$OTHER" '{"tool_name":"Bash","tool_input":{"command":"cp /tmp/x a.txt"}}')"
 pkill -f "sleep $NAP" 2>/dev/null
 
-echo "3. a change the gate does not see (feature 405 T41, D15)"
-# Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
-# Asserts GATE_PREFLIGHT_FIRST.tree_still.
+echo "--- 3. a change the gate does not see (feature 405 T41, D15) ---"
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
 S=$(mktemp -d); git -C "$S" init -q
@@ -125,8 +121,7 @@ rm -rf "$S"
 
 # (section 4, a write while `make cache-audit` ran, left with that target - deleted by feature 449 T218 - and its guard, T223)
 
-echo "5. the clone free while the lane's tree gates (461 T27, plan D10, FR-001)"
-# Asserts GATE_PREFLIGHT_FIRST.tree_still.
+echo "--- 5. the clone free while the lane's tree gates (461 T27, plan D10, FR-001) ---"
 # GUARD_EDIT_OK: 461 T27 - the lane's tree a worktree of the clone beside it, its gate `make --no-print-directory done NO_CUTOFF=1`
 # standing in it, as the lane's landing runs it; a `make task-add` writes the feature's tasks.md and plan.md, which its gate sees
 C=$(mktemp -d); L="$C-land"

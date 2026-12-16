@@ -17,7 +17,6 @@ fn board_of(clone: &Path) -> Board {
 
 const TASKS: &str = "- [ ] T1 open\n- [ ] T2 (waits: T1 lands) bundled with T1\n- [ ] T3 (waits: T1-T2 land) the closing audit\n- [x] T4 landed\n- [ ] T6 [perf] (waits: T4 lands) its wait met\n- [ ] T7 comes after T1\n- [ ] T8 lands before T7\n- [ ] T10 (waits: a full day after T20-T21 land) no box in its range\n";
 
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_queue_line_s_waits_add_to_its_task_line_s_own() {
     let queue = "T3 fix files=a waits=T9\nT6 fix files=b\nT1,T2 fix files=c\nT7 fix files=d waits=T1\nT10 fix files=e\n";
@@ -47,7 +46,6 @@ fn a_queue_line_s_waits_add_to_its_task_line_s_own() {
 
 // The plan review's round 1 (BLOCKED, T526-day-form): a `(waits: a full day after ...)` clause holds its entry a day past its tasks'
 // latest landing, as the set-down hook holds an unlisted task (451 T102), not only until they land.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_day_after_clause_holds_its_entry_through_the_day() {
     let (_d, clone) = world("lined-day", "T11 fix files=f\n", POOL);

@@ -44,7 +44,6 @@ fn stop_in(transcript: &Path) -> Value {
 
 // RED FIRST (470 T33): the lane holds an open batch, `/proc` shows no wait (it has just exited), and the transcript holds the
 // background `make -C <clone> -s lane-wait 2>&1 | tail -3` with no notice yet - the Stop passes; with its notice, it is held.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_background_lane_wait_with_no_notice_yet_passes_the_lane_rule() {
     let dir = TempDir::new("guard-pool-idle-launched");
@@ -77,7 +76,6 @@ fn a_background_lane_wait_with_no_notice_yet_passes_the_lane_rule() {
 
 // Which calls count: the clone's wait by `-C` or by the record's working directory (or a `cd` before it), in the background, its
 // result's task with no notice; never another clone's, a foreground call, another target, or a call with no background result.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn only_a_running_background_wait_of_this_clone_counts() {
     let dir = TempDir::new("guard-pool-idle-launched-which");
@@ -491,7 +489,6 @@ fn result_at(id: &str, task: &str, output: &Path) -> String {
 // unnoticed. With no wait in `/proc`, a launch the transcript reads as running counts only while its output file was written
 // within `launched::GONE_S` - the moment 470 T33 kept (the make just exited, its notice on its way); an output file stale or
 // gone is a dead wait, and the Stop is held. A result naming no output file reads as before.
-// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_launch_whose_output_is_stale_or_gone_with_no_wait_in_proc_is_no_wait() {
     let dir = TempDir::new("guard-pool-idle-launched-dead");

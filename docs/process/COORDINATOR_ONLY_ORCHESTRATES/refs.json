@@ -247,7 +247,6 @@
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/workflows/close-out.js",
-    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/decision.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/coordinator-guard.md",
@@ -265,15 +264,12 @@
     "docs/records/measurements/2026-12-12/483-t31/verdict-3.md",
     "docs/records/measurements/2026-12-12/483-t31/verdict-4.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
     "rust/gate/crates/land/src/land/file_staged.rs",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/committed.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
     "rust/guard/shared/src/coordinator.rs",
@@ -289,7 +285,6 @@
     "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
     "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
-    "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/114-T362-T362.md",
@@ -526,74 +521,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/archive_stop.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/by_ref.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/coverage.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/develop.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/guides.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/held.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/locked.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/one_writer.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/pages.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/plan.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/refs.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/replay.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/request.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/tick.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/verified.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/shared/src/lane_wake/agent/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
     },
     {
@@ -603,14 +530,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks/logs.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
@@ -1551,22 +1470,6 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/committed.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
       "file": "rust/guard/guide/03-guards.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
@@ -1593,10 +1496,6 @@
     {
       "file": "rust/guard/shared/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
-    },
-    {
-      "file": "rust/guard/shared/src/tree/written.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -1688,51 +1587,11 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
@@ -1745,14 +1604,6 @@
     {
       "file": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
@@ -1836,27 +1687,11 @@
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",

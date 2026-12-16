@@ -236,7 +236,6 @@ pub(super) fn main_boxes(w: &World) -> String {
 // 486 T06, the step (was 461 T235's tick): a waiting hand-in whose COMMIT `origin/main` holds by another route (a hand push) is read
 // landed - no batch, no gate - its done ref deleted, and the lane ticks nothing: its box stands as its own commit holds it (486 T05
 // ticks it there), and no `owed` line names a tick.
-// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_waiting_hand_in_main_holds_by_a_hand_push_is_landed_with_no_batch_and_no_tick() {
     let w = world("lane-run-hand-pushed");
@@ -260,7 +259,6 @@ fn a_waiting_hand_in_main_holds_by_a_hand_push_is_landed_with_no_batch_and_no_ti
 
 // 486 T06, the resume (was 461 T235's tick): an open batch's change whose commit reached `origin/main` by a hand push while it stood
 // is landed with no run, as before, and ticked by no one but its own commit.
-// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_resumed_change_main_holds_by_a_hand_push_is_landed_with_no_run_and_no_tick() {
     let w = world("lane-run-hand-pushed-resume");

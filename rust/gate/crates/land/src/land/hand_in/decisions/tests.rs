@@ -52,7 +52,6 @@ fn a_list_is_a_decisions_line_and_an_item_or_words_on_its_own_line() {
     assert!(!listed("461 T171: the knob\n"));
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_accepted() {
     for tier in [None, Some("develop-to-main")] {
@@ -78,7 +77,6 @@ fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_acc
 // reading, `l7r_gate_task::tick::briefed`), not the tier in force at the hand-in - a task briefed at develop-to-main and handed in
 // after the switch to builder owes its list, one briefed at builder handed in after a switch back owes none. A line with no tier
 // reads by its time against 477 T308's brief (2026-12-09T14:48:38Z); a task no brief names is asked as the tier in force says.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
     let brief = |detail: &str, tier: Option<&str>, utc: &str| {

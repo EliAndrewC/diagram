@@ -9,7 +9,6 @@ use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 
 // RED FIRST: three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan
 // changed judges it again.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     let root = repo();

@@ -12,7 +12,6 @@ use crate::shared::tool::ask;
 // 451 T33: a SHELL write into the tree is refused while its gate runs, as an Edit and a commit are - on 2026-11-20 a builder's
 // `git apply` and `cp` of guard files under T34's `make land` put unfinished code under its gate - asked of the same tree check;
 // a write outside the tree, into `.git` or a path git ignores, and every read, pass.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     let w = world("shell");
@@ -123,7 +122,6 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
 // rows the shell-write check newly refused, these shapes write OUTSIDE the tree and were refused for a word that is not where
 // they write - a mode read as a file, the text between two string literals, an f-string's placeholder, a URL, an anchor, and a
 // literal joined onto a base the guard cannot resolve (`sys.argv[1]`, a temporary directory, a constant imported).
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     let w = world("outside");
@@ -215,7 +213,6 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
 // literals) or joined onto a module-level root (window#170's `R = pathlib.Path(..)`, `p = R / path`) - and every other literal of
 // such a call stays blanked: one only read, one that is text the function writes, one the function rebinds its parameter onto
 // a base outside the tree (window#72's class).
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
     let w = world("t49");
@@ -251,7 +248,6 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
 // reads through a join (window#306), runs a hook's argv list bound to a name (t67's `corpus.py`), tests a dotted word (window#305,
 // t46's `resid.py`) or names a directory (t79's `stream.py`) - and still refuses one that writes through a join, writes a new
 // file it names by its extension, or writes each literal a `for` iterates.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
     let w = world("t118");
@@ -300,7 +296,6 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
 
 // 451 T118: gate-write's file test takes a file - one there, or a name with an extension it would make - and a directory only
 // beside a write the program computes; never a word with no extension that is not there.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_file_test_takes_a_file_not_a_directory() {
     let w = world("t118-file");
@@ -328,7 +323,6 @@ fn the_file_test_takes_a_file_not_a_directory() {
 // 451 T33 (window#72): `own_args` blanks the strings of a call to a function the program defines, to its closing parenthesis
 // past nested calls, comments, escapes and triple quotes, and leaves every other literal - a method of the same name, a string
 // outside the call - as it was; with no `def` the program is untouched.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_literal_handed_to_the_programs_own_function_is_blanked() {
     let body = "def f(a, b='w'):\n    pass\nf(g('ab'), # it's\n  '''x\"y''', \"c\\\"d\", '\u{3010}')\nx.f('k')\nopen('z')";
@@ -346,7 +340,6 @@ fn a_literal_handed_to_the_programs_own_function_is_blanked() {
 }
 
 // 451 T295: a head's command is read past its wrappers and their options, by its name however spelled.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_head_is_read_past_its_wrappers_and_their_options() {
     use super::super::head_of;
@@ -366,7 +359,6 @@ fn a_head_is_read_past_its_wrappers_and_their_options() {
 // <<'EOF'`, 38 of T33's 48 script-and-writer pairs), else the file there at the call - so a running gate refuses a script that
 // rewrites a tracked file, and lets through one that reads, writes elsewhere, reads through a join (window#306), or whose path is
 // computed or absent (window#302's `$S/walk.py`), which fails open.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     let w = world("t02-script");
@@ -426,7 +418,6 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
 
 // 467 T36 (467 T11's flaw in the shared reader): a running gate reads a Python program's code, not its strings or comments - a
 // tracked file's path quoted inside another string, or in a comment, is no write of it; the same path written stays refused.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
     let w = world("t36-quoted");
@@ -460,7 +451,6 @@ fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
 // argument of a local wrapper of subprocess (`git = lambda *a: subprocess.run(["git", *a])`, `git(.., "add", ".gitignore")`) - and
 // still refuses the directory's f-string written, a copy's literal destination, a literal opened by that name, and a lambda that
 // writes its argument.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_t79s_three_names() {
     let w = world("t17");
@@ -519,7 +509,6 @@ fn a_running_gate_lets_through_t79s_three_names() {
 // temporary directory, window#305 and #309's read through a join and `"gm-request.md" in path`, t67's argv list run, a dotted word
 // tested, a directory listed or read through an f-string, a tempfile's affix and a lambda wrapping git - each let through, and their
 // writing twins refused.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
     let w = world("t45-script");

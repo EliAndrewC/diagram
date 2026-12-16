@@ -6,7 +6,6 @@ use super::{policy, put, world, POOL};
 
 // RED FIRST (477 T240; 477 T193, T197 and T206 set aside at 15:07Z, 16:03Z and 18:12Z on 2026-12-08 sat passed over until the
 // session cleared them by hand ~03:30Z): a pass kept past its bound at the pick's own state passes it over no more.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_pass_older_than_its_bound_lapses_at_the_ranking_and_a_fresh_one_stands() {
     let (_dir, clone) = world("sched-lapse", "T3 fix files=a\nT6 fix files=b\n", POOL);

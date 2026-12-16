@@ -31,7 +31,6 @@ fn pick(tasks: &[&str], repair: bool) -> Pick {
     }
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_memory_clears_yields_shares_and_refuses_as_the_handout_does() {
     let line = 7 * G;
@@ -63,7 +62,6 @@ fn the_memory_clears_yields_shares_and_refuses_as_the_handout_does() {
     assert_eq!(share_to(line), 8 * G);
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_count_refuses_all_but_an_owed_repair_s_own() {
     assert!(!counted(1, 2, || unreachable!()));
@@ -71,7 +69,6 @@ fn the_count_refuses_all_but_an_owed_repair_s_own() {
     assert!(!counted(3, 2, || true));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn each_refusal_is_said_in_the_handout_s_words() {
     let count = Refusal::Count {
@@ -121,7 +118,6 @@ fn owe(common: &Path) {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_decision_asks_the_memory_then_the_count_then_the_base() {
     let dir = TempDir::new("handout-refusal");
@@ -180,7 +176,6 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
 // open was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet", the very repairs
 // that fix answers - the session mooted all twelve to break the deadlock. It yields to none; a line naming a trigger whose fix is
 // settled, or none, still yields; the line itself still refuses it.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
     let dir = TempDir::new("handout-arbiter-fix");
@@ -231,7 +226,6 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
 // (`ask:handouts-blocked-stray-test-commits`, filed in 484's `arbiter.jsonl`) was found by `arbiter::asked_feature` alone, which
 // has no directory for it, so its fix's brief still yielded to the repairs it answers. It is read in every feature's file; one
 // settled there, or filed nowhere, still passes nothing.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn an_arbiter_tooling_fix_naming_no_feature_is_found_in_the_file_that_filed_it() {
     let dir = TempDir::new("handout-arbiter-fix-unnumbered");
@@ -260,7 +254,6 @@ fn an_arbiter_tooling_fix_naming_no_feature_is_found_in_the_file_that_filed_it()
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests
 // 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
 // handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them() {
     let base = Refusal::Base(Refused {
@@ -293,7 +286,6 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
 
 // 470 T164: the handout's reading under the git common directory - none unread, the sampler's fresh row with its line, the
 // runners' reserve walked only from a compile under the line - and the cgroup a test never reads live.
-// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_reading_is_the_sampler_s_row_with_its_handout_line() {
     let t = TempDir::new("handout-reading");

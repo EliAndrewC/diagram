@@ -56,7 +56,6 @@ fn git(root: &Path, args: &[&str]) {
 
 const QUEUE: &str = "# the queue\n\nT1 fix crates=rust/guard files=- note=the first, with files=none\nT2,T3 build-half jobs=2 crates=rust/gate/crates/task/ files=Makefile,docs/guards.md waits=T1,GM,alone\nT4\tmeasurement measures=4 load=1 files=-\n";
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
     let q = parse(QUEUE).unwrap();
@@ -104,7 +103,6 @@ fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
     // 485 T02: the procedure its task's line names, copied by make queue-add
@@ -117,7 +115,6 @@ fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
     assert!(refused.contains("`procedure=Big` is no field of an entry"));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn an_entry_s_command_is_the_brief_it_asks_for() {
     let q = parse(QUEUE).unwrap();
@@ -135,7 +132,6 @@ fn an_entry_s_command_is_the_brief_it_asks_for() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_malformed_line_is_an_error_naming_the_line() {
     let bad = [
@@ -179,7 +175,6 @@ fn a_malformed_line_is_an_error_naming_the_line() {
 // A TASK THE COORDINATING SESSION RUNS ITSELF (470 T72; 463 T139's pause and drain and T140's cutover, plan D7: every pool tree
 // free): `waits=session` holds it whatever lands - never READY to `make builder-next`, its wait named as the session's - and is
 // written back as read.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_session_entry_waits_on_the_session_whatever_lands() {
     let q =
@@ -199,7 +194,6 @@ fn a_session_entry_waits_on_the_session_whatever_lands() {
     assert!(n.pick.is_none(), "{n:?}");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn two_entries_overlap_by_crate_and_by_path_prefix() {
     let q = parse("T1 fix crates=rust/guard files=Makefile\nT2 fix files=rust/guard/src/lib.rs\nT3 fix crates=rust/guardian files=docs/\nT4 fix files=docs/guards.md,Makefile\nT5 measurement measures=1 files=-\n").unwrap();
@@ -217,7 +211,6 @@ fn two_entries_overlap_by_crate_and_by_path_prefix() {
     assert_eq!(overlap(&q[0], &q[4]), None);
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn each_state_is_computed() {
     let q = parse("T1 fix files=a\nT2 fix files=b\nT3 fix files=c waits=T1,T2\nT4 fix files=d waits=GM\nT5 fix files=e waits=T4\nT6,T7 fix files=f\nT8 fix files=g waits=T9\nT10 fix files=h waits=T11\n").unwrap();
@@ -242,7 +235,6 @@ fn each_state_is_computed() {
     assert_eq!((&all[2], &all[5]), (&State::Ready, &State::Landed));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_task_just_done_and_the_two_halves_of_one_task_are_never_ready_too_soon() {
     let q = parse("T1 build-half files=a\nT1 closing-half files=a\nT2 fix files=b\n").unwrap();
@@ -302,7 +294,6 @@ fn a_task_just_done_and_the_two_halves_of_one_task_are_never_ready_too_soon() {
     assert_eq!(s[2], State::Built("carried, its landing owed".to_owned()));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn the_next_entry_is_the_first_ready_one_overlapping_nothing_in_flight() {
     let q = parse("T1 fix crates=rust/guard\nT2 fix files=rust/guard/src/lib.rs\nT3 fix files=docs/a.md waits=alone\nT4 fix files=docs/b.md\n").unwrap();
@@ -336,7 +327,6 @@ fn the_next_entry_is_the_first_ready_one_overlapping_nothing_in_flight() {
     assert_eq!(next(&q, &states(&q, &f), &f).pick, Some(2));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_alone_task_in_flight_holds_every_other_back_and_no_ready_entry_says_why() {
     let q = parse("T1 fix files=a waits=alone\nT2 fix files=b\nT3 fix files=c waits=GM\n").unwrap();
@@ -390,7 +380,6 @@ fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
 
 const POOL: &str = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "451", "tasks": ["T5"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
 
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn the_facts_are_read_from_the_clone() {
     let (_dir, clone) = world("facts", "T3 fix files=a\n", POOL);
@@ -499,7 +488,6 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     crate::env::unset("L7R_BUILDERS");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     let (_dir, clone) = world(
@@ -541,7 +529,6 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
 
 // 461 T48: a closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
 // `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
     let (_dir, clone) = world(
@@ -574,7 +561,6 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     // no pool: not this feature's coordinator
