@@ -85,6 +85,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
     "docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+    "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/land/src/land/hand_in/generated.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/regenerated.rs",
