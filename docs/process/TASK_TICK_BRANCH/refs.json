@@ -114,6 +114,7 @@
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/review-ledger/2026-12-30.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land/guide/08-ticks-rows.md",
     "rust/gate/crates/land/src/land.rs",
     "rust/gate/crates/land/src/land/carry/union.rs",
@@ -161,6 +162,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/059-T76-T76.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/079-T121-T121.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/086-T119-T119.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md",
@@ -169,7 +171,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/077-T121-T121.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",
+    "specs/485-task-procedures-by-kind/plan/37-t129-to-t131.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
@@ -671,11 +673,11 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {

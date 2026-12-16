@@ -223,6 +223,7 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/decision_quiz/CLAUDE.md",
     "rust/gate/crates/lane/src/wake.rs",
     "rust/gate/crates/lane/src/wake/step.rs",

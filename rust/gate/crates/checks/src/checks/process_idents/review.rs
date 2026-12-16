@@ -8,11 +8,13 @@
 // repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
 // ledger rows, as every reviewer's (`ledger.rs`'s `CHECKS`), never a file here.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::format::{CHECKED_HERE, HELD_ELSEWHERE, STANDARDS};
+use super::later::Previous;
 use super::{place, DIR};
 use crate::checks::Outcome;
 
@@ -74,8 +76,14 @@ fn fenced(text: &str) -> String {
     format!("{fence}text\n{text}\n{fence}\n")
 }
 
-// One ident's bundle, written to `path`.
+// One ident's bundle, written to `path`: a first run's, as the tests build it.
+#[cfg(test)]
 pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
+    bundle_with(root, name, path, None)
+}
+
+// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131).
+fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>) -> String {
     let standards = std::fs::read_to_string(root.join(STANDARDS)).unwrap_or_default();
     let mut md = format!(
         "# process-format, {name} (483 T14)\n\nBUNDLE: {}\nIDENT: {name}\n\nRule every judged rule of the standards below on this ident's files, by your agent file, and reply in its form. The checked rules ({}) are check-process-idents'; report one only where these files show it broken.\n\n## The standards ({STANDARDS})\n\n{}",
@@ -86,8 +94,8 @@ pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
     let dir = root.join(DIR).join(name);
     let mut all = Vec::new();
     files(&dir, &mut all);
-    let _ = write!(md, "\n## The ident's files ({})\n", place(name));
     let mut runs = Vec::new();
+    let mut now = BTreeMap::new();
     for p in all {
         let rel = p.strip_prefix(&dir).unwrap_or(&p).display().to_string();
         // a run is a directory of its own there; a file beside the runs (the quiz's questions) is bundled
@@ -104,7 +112,36 @@ pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
             continue;
         }
         let text = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
-        let _ = write!(md, "\n### {}{rel}\n\n{}", place(name), fenced(&text));
+        now.insert(format!("{}{rel}", place(name)), text);
+    }
+    // a later run's verdict and diff, and the files it carries whole: those changed since or its verdict names (485 T131)
+    let before = previous.map(|p| super::later::files(&p.bundle, &place(name)));
+    if let Some(prev) = previous {
+        md.push_str(&super::later::section(name, prev, &now, &place(name)));
+    }
+    let _ = write!(md, "\n## The ident's files ({})\n", place(name));
+    let mut unchanged = Vec::new();
+    for (at, text) in &now {
+        let rel = at.strip_prefix(&place(name)).unwrap_or(at);
+        let (carried, same) = match (previous, &before) {
+            (Some(prev), Some(before)) => (
+                super::later::carried(prev, before, at, rel, text),
+                before.get(at).is_some_and(|b| super::later::same(b, text)),
+            ),
+            _ => (true, false),
+        };
+        if carried {
+            let _ = write!(md, "\n### {at}\n\n{}", fenced(text));
+        } else if same {
+            unchanged.push(rel.to_owned());
+        }
+    }
+    if !unchanged.is_empty() {
+        let _ = writeln!(
+            md,
+            "\nUNCHANGED SINCE THE PREVIOUS RUN AND NAMED BY NO FINDING OF IT, NOT BUNDLED: {}",
+            unchanged.join(", ")
+        );
     }
     if !runs.is_empty() {
         let _ = writeln!(
@@ -113,16 +150,29 @@ pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
             runs.join(", ")
         );
     }
-    // each entry's named source, so `reasons_sourced` judges a reason against its text (483 T29, plan D16)
+    // each entry's named source, so `reasons_sourced` judges a reason against its text (483 T29, plan D16); a later run's of
+    // the entries new or changed since alone
     if let Ok(history) = std::fs::read_to_string(dir.join("history.md")) {
+        let judged = match previous {
+            Some(prev) => {
+                let before = super::later::files(&prev.bundle, &place(name))
+                    .remove(&format!("{}history.md", place(name)))
+                    .unwrap_or_default();
+                super::later::changed_entries(&before, &history)
+            }
+            None => history,
+        };
+        let listed = if judged.is_empty() {
+            "\nNo entry of history.md changed since the previous run: `reasons_sourced` has nothing new to judge.\n".to_owned()
+        } else {
+            super::capture::sources(root, &judged)
+        };
         let _ = write!(
             md,
-            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names and the ruling of each `ask:` trigger, for `reasons_sourced`.\n{}",
-            super::capture::sources(root, &history)
+            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names and the ruling of each `ask:` trigger, for `reasons_sourced`{}.\n{listed}",
+            if previous.is_some() { " - on a later run, the entries new or changed since alone" } else { "" }
         );
     }
-    // the tests of the code citing it, for `tested_behaviors_stated` (483 T44)
-    md.push_str(&super::tested::section(root, &dir));
     md
 }
 
@@ -154,7 +204,7 @@ fn common(root: &Path) -> Option<PathBuf> {
 }
 
 // `--format-bundle [--idents A,B] [ROOT]`.
-fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
+fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outcome {
     let idents: Vec<String> = match named {
         Some(list) => list
             .split([',', ' '])
@@ -168,6 +218,13 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
             return Outcome::usage(&format!("process-format-bundle: {n} is no new-layout ident ({DIR}/{n}/ holding CLAUDE.md and why.md) - an old-layout ident is reviewed once the roll-out rewrites it (483 spec FR-001)\n"));
         }
     }
+    if previous.is_some() && idents.len() != 1 {
+        return Outcome::usage("process-format-bundle: --previous carries one ident's verdict - name that ident alone (IDENTS=<IDENT> PREVIOUS=<its last verdict file>)\n");
+    }
+    let previous = match previous.map(super::later::read).transpose() {
+        Ok(p) => p,
+        Err(e) => return Outcome::refuse(format!("process-format-bundle: {e}\n")),
+    };
     if idents.is_empty() {
         return Outcome::out("process-format-bundle: no new-layout ident in the delta and none named (IDENTS=) - nothing to bundle\n".to_owned());
     }
@@ -198,7 +255,7 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
     }
     for n in &idents {
         let path = out.join(format!("{n}.md"));
-        if let Err(e) = std::fs::write(&path, bundle_text(root, n, &path)) {
+        if let Err(e) = std::fs::write(&path, bundle_with(root, n, &path, previous.as_ref())) {
             return Outcome::refuse(format!(
                 "process-format-bundle: {} cannot be written: {e}\n",
                 path.display()
@@ -213,7 +270,7 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
 // The two modes, `args` after the mode word: `--idents <list>` (bundle alone) and the root.
 pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     let usage = || {
-        Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B] [ROOT]\n")
+        Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B [--previous <verdict file>]] [ROOT]\n")
     };
     let mut rest = args;
     let mut named = None;
@@ -224,6 +281,14 @@ pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
         named = Some(list.as_str());
         rest = &rest[2..];
     }
+    let mut previous = None;
+    if named.is_some() && rest.first().map(String::as_str) == Some("--previous") {
+        let Some(file) = rest.get(1) else {
+            return usage();
+        };
+        previous = Some(file.as_str());
+        rest = &rest[2..];
+    }
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
         return usage();
     }
@@ -231,6 +296,6 @@ pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     if mode == "--format-owed" {
         owed_cli(&root)
     } else {
-        bundle_cli(&root, named)
+        bundle_cli(&root, named, previous)
     }
 }

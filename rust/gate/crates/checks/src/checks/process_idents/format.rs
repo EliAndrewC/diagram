@@ -33,13 +33,15 @@ pub(super) const CHECKED_HERE: [&str; 8] = [
 ];
 
 // The checked rules held where they were built: `summary_first` by `summary.rs` (and an absent summary here), `measured_runs` by
-// `ident.rs`, `refs_generated` by `refs.rs`, `rule_names` by `rules.rs`, `measurement_recorded` by `measurement.rs`.
-pub(super) const HELD_ELSEWHERE: [&str; 5] = [
+// `ident.rs`, `refs_generated` by `refs.rs`, `rule_names` by `rules.rs`, `measurement_recorded` by `measurement.rs`,
+// `tested_behaviors_stated` by `tested.rs` (485 T131).
+pub(super) const HELD_ELSEWHERE: [&str; 6] = [
     "summary_first",
     "measured_runs",
     "refs_generated",
     "rule_names",
     "measurement_recorded",
+    "tested_behaviors_stated",
 ];
 
 // The decision's own prose files, each read for the rules of its text; `measurements/CLAUDE.md` is its tools' card.

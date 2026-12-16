@@ -104,6 +104,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
     "docs/records/review-ledger/2026-12-30.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/guard/shared/src/guards/set_down_hooks/idle.rs",
     "rust/guard/shared/src/wait.rs",
     "rust/guard/src/guards/finished_run_hooks.rs",

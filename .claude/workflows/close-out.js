@@ -147,6 +147,7 @@ const arbiter = async (subject, why, phaseName) => {
 }
 
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
+// Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
 let format = null
 let ruled = ''
 let formatRuled = ''
@@ -156,7 +157,7 @@ let firstBundle = ''
 let base = ''
 let classed = false
 for (; runNo <= 3; runNo++) {
-  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}\nReturn the dispatch line it printed in prompt, the bundle's directory in path.`, 'Format')
+  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the dispatch line it printed in prompt, the bundle's directory in path.`, 'Format')
   if (failed(b)) return stopped(1, said(b))
   if (!firstBundle) firstBundle = b.path
   // the third run's sort reads the fix rounds' added lines against the tree as this close-out found it (a resume: as run `run` found it)

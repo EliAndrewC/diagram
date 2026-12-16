@@ -81,7 +81,10 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 483 T31 (spec US8 scenario 6, FR-033, SC-020; plan D17), from the pilot's four runs (`docs/records/measurements/2026-12-12/483-t31/`:
 after the first run, 4 of 31 findings fell on text a fix wrote and 27 on text an earlier run had read whole; none on a file new
-to its bundle). The session applies it; the agent judges each bundle whole, whatever its run.
+to its bundle). The session applies it. A first run's bundle is judged whole; a later run's (`make process-format-bundle
+IDENTS=<IDENT> PREVIOUS=<the last run's verdict file>`, 485 T131) carries that verdict and the diff of the ident's files since
+its bundle, and is judged on the changed text and the previous run's BROKEN items only (of 520 findings on ten decisions, 65
+of run 3's 103 fell on text there from the start).
 
 - `fix_rounds`: an ident is run and fixed at most twice; its third run is its last (2, a GUESS against the pilot's runs 2 to 4:
   15 of 16, 4 of 5 and 8 of 10 findings on text an earlier run saw).
@@ -136,10 +139,15 @@ each says what breaks it.
   make and cargo alone because the census found only those left untracked) - not the rule's reason restated; where no source
   gives one, `why.md` says the boundary is unexplained rather than supplying one. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).
-- `tested_behaviors_stated` (judged): each behavior the tests of the code citing the ident assert - the bundle's section "The
-  tests of the code citing it" lists each test's name, doc comment, comments and cases, and each guard suite's cases with
-  the outcome each expects - is stated by the card or `why.md`, or is a code-level edge a session would rightly look up in
-  the code (the finding says which). An ident citing no code, or code with no test found, is ruled on history.md's decided
-  cases (its Taken bullets) instead, and the verdict says so. Scenario: the guard's tests refuse a `replace_all` Edit, pass a
-  rewrap, judge a diff then an apply by the diff's paths and pass a subagent's report under the git directory, and neither
-  file says so; the agent names each (483 T44, from the pilot's quiz of 2026-12-12, its last four cannot-tells).
+- `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
+  `refs.json`'s code (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
+  suite `tests/hooks/test-<guard>.sh`) or a suite's case - names the rule of the card it asserts, as `<IDENT>.<rule>`: a Rust
+  test in its doc comment or a body comment, a suite case in a `#` comment of its numbered section. A test that states no
+  rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>" or
+  "<file>::<test>", "why": "<why>"}`, a file's entry covering each of its tests; an entry with no why, or naming no test
+  found, is refused. The tests standing unstated when the rule was made checked are counted by file in
+  `docs/settings/tested-behaviors-baseline.jsonl`, which only shrinks: a file past its row is refused, and a row above what
+  is found is refused until lowered. Scenario: the guard's tests refuse a `replace_all` Edit, pass a rewrap, judge a diff
+  then an apply by the diff's paths and pass a subagent's report under the git directory, and neither file says so (483
+  T44, from the pilot's quiz of 2026-12-12, its last four cannot-tells). Judged from the bundle, the rule's tests section
+  was 107 KB of GUARD_MESSAGE_TERSE's 173 KB bundle and drew 131 of 520 findings, so 485 T131 made it a check.

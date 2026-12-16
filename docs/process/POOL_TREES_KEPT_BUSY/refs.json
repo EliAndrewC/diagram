@@ -149,6 +149,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/review-ledger/2026-12-30.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/dispatch/run.rs",
     "rust/gate/crates/lane/src/watchdog.rs",
@@ -180,6 +181,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/054-T65-T65.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/075-T116-T116.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/37-t129-to-t131.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md"

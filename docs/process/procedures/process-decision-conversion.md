@@ -160,7 +160,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 
-- process-format under its stopping rule: `make process-format-bundle IDENTS=<IDENT>`, one `process-format` dispatch on it,
+- process-format under its stopping rule: `make process-format-bundle IDENTS=<IDENT>` (later runs `PREVIOUS=`), one `process-format` dispatch on it,
   each BROKEN finding applied by the verdict-apply step (`docs/process/procedures/verdict-apply.md`, 485 T132), a finding it
   sets aside fixed by a fix-round builder briefed from the verdict (it reads the source notes first). At most two fix
   rounds (`fix_rounds`); the third run's findings are classed (`third_run_classed`), those on text a fix wrote or on a file new

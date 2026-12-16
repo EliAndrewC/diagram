@@ -1,140 +1,216 @@
-// The test-derived scenario check (feature 483 T44; the GM 2026-12-12, 483 request.md): the `process-format` bundle lists, for an
-// ident whose rules cite code, the tests of that code - each Rust test's name, doc comment, comments and the cases its body
-// asserts on, each guard suite's cases with the outcome each expects - for the judged rule `tested_behaviors_stated`; an ident
-// citing no code, or code with no test found, is told the rule reads history.md's decided cases instead.
+// The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check, made mechanical by 485 T131; the GM
+// 2026-12-16, 485 tasks.md T131): each test of the code citing a new-layout ident - a Rust `#[test]` of the files found from its
+// citing code, or a guard suite's case - names a rule of the ident's card as `<IDENT>.<rule>`, or the ident's `ident.json`
+// lists it `untested_by_design` with why, or the shrink-only baseline counts it; else `check process-idents` refuses its file.
 
 use std::path::Path;
 
-use super::super::review::bundle_text;
+use super::super::tested::{listed, BASELINE};
 use super::super::DIR;
 use super::layouts::new_ident;
+use super::{cite, run};
 use crate::checks::tests::{put, repo};
 
-// The section of `md` the tests stand in.
-fn section(md: &str) -> &str {
-    md.split_once("\n## The tests of the code citing it\n")
-        .map_or("", |(_, s)| s)
-}
+// The ident's name, joined so this file is not among a real ident's `named_by` (it names no real ident).
+const ID: &str = "NEW_RULE";
 
-// The test or case block of `section` naming `words`, whole.
-fn block<'a>(section: &'a str, words: &str) -> &'a str {
-    section
-        .split("\n- ")
-        .find(|b| b.contains(words))
-        .unwrap_or("")
-}
-
-// 483 T44's pin: the pilot's four last gaps in its quiz of 2026-12-12T14-37-41Z (`grades.md`: Q17 `replace_all` refused, Q19 a
-// rewrap passing, Q24 a diff-then-apply judged by its paths, Q28 the git directory not held against a subagent), each a tested
-// behavior its bundle lists, so the agent ruling `tested_behaviors_stated` sees each and asks where its card or why.md states it.
-// The ident's name is joined here, never written whole, so this file is not among its `refs.json` `named_by`.
-#[test]
-fn the_pilot_s_bundle_lists_the_four_behaviors_its_quiz_left_cannot_tell() {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let pilot = ["COORDINATOR", "ONLY", "ORCHESTRATES"].join("_");
-    let md = bundle_text(&top, &pilot, Path::new("pilot.md"));
-    let tests = section(&md);
-    // Q17: a replace_all Edit of a doc refused, a case of the test refusing an edit past small
-    assert!(
-        block(
-            tests,
-            "a_doc_edit_past_small_is_refused_naming_the_direct_route_first"
-        )
-        .contains("\"replace_all\""),
-        "{tests}"
-    );
-    // Q19: a rewrap passes
-    assert!(
-        block(tests, "a_rewrap_of_a_quotation_over_new_lines_passes").contains("one space"),
-        "{tests}"
-    );
-    // Q24: a diff then an apply in one command judged by the diff's paths
-    assert!(
-        tests.contains("`a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files`"),
-        "{tests}"
-    );
-    // Q28: a hand-briefed subagent's report under the git directory passes
-    assert!(
-        tests.contains("its Write of a report under the git directory: ok"),
-        "{tests}"
-    );
-}
-
-// `NEW_RULE`'s refs.json naming `code` as its citing files.
-fn cited_by(root: &Path, code: &[&str]) {
-    let citations: Vec<serde_json::Value> = code
-        .iter()
-        .map(|f| serde_json::json!({"file": f, "citation": "c"}))
-        .collect();
+// `NEW_RULE` with a card naming the rule `bites`, its code `rust/gate/crates/y/src/q.rs` citing it, the test file `tests_rs`
+// beside that code, and its references written as `make process-refs` writes them.
+fn tested_ident(root: &Path, tests_rs: &str) {
+    new_ident(root, ID);
     put(
         root,
-        &format!("{DIR}/NEW_RULE/refs.json"),
-        &serde_json::json!({"citations": citations, "rules": []}).to_string(),
+        &format!("{DIR}/{ID}/CLAUDE.md"),
+        "the rule's summary\n\n- `bites`: it bites.\n",
     );
+    put(
+        root,
+        "rust/gate/crates/y/src/q.rs",
+        &format!("fn q() {{}}\n{}", cite("//", ID)),
+    );
+    put(root, "rust/gate/crates/y/src/q/tests.rs", tests_rs);
+    refs(root);
 }
 
-// The `NEW_RULE` bundle's tests section.
-fn tests_of(root: &Path) -> String {
-    let md = bundle_text(root, "NEW_RULE", Path::new("b.md"));
-    section(&md).to_owned()
+fn refs(root: &Path) {
+    assert_eq!(run(root, &["--refs", ID]).code, 0);
+}
+
+// `NEW_RULE`'s ident.json with `key` set to `value` (JSON).
+fn json_with(root: &Path, key: &str, value: &str) {
+    let path = root.join(format!("{DIR}/{ID}/ident.json"));
+    let mut v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    v[key] = serde_json::from_str(value).unwrap();
+    put(root, &format!("{DIR}/{ID}/ident.json"), &v.to_string());
+}
+
+// The run's refusals naming `tested_behaviors_stated`.
+fn tested_problems(root: &Path) -> Vec<String> {
+    run(root, &[])
+        .stderr
+        .lines()
+        .filter(|l| l.contains("`tested_behaviors_stated`"))
+        .map(|l| l.trim_start_matches("check-process-idents: ").to_owned())
+        .collect()
 }
 
 #[test]
-fn an_ident_citing_no_code_or_untested_code_reads_its_decided_cases() {
-    let root = repo("pf-tested-none");
-    new_ident(&root, "NEW_RULE");
-    cited_by(&root, &[]);
-    assert!(
-        tests_of(&root).starts_with("\nNo code cites this ident"),
-        "{}",
-        tests_of(&root)
+fn a_test_naming_no_rule_of_the_card_is_refused_at_its_file_and_one_citing_a_rule_passes() {
+    let root = repo("pf-tested-refused");
+    tested_ident(
+        &root,
+        &format!("#[test]\nfn unstated() {{}}\n\n// it bites, {ID}.bites\n#[test]\nfn stated_in_its_doc() {{}}\n\n#[test]\nfn stated_in_its_body() {{\n    // {ID}.bites\n}}\n"),
     );
-    put(&root, "scripts/w.sh", "echo w\n");
-    put(&root, "rust/gate/crates/y/src/q.rs", "fn q() {}\n");
-    cited_by(&root, &["scripts/w.sh", "rust/gate/crates/y/src/q.rs"]);
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].starts_with("rust/gate/crates/y/src/q/tests.rs: 1 test of the code citing NEW_RULE names no rule of its card: unstated - "), "{}", got[0]);
     assert!(
-        tests_of(&root).contains("The code citing it - scripts/w.sh, rust/gate/crates/y/src/q.rs - has no test found: `tested_behaviors_stated` reads history.md's decided cases instead"),
+        got[0].contains("NEW_RULE.bites") && got[0].contains("untested_by_design"),
         "{}",
-        tests_of(&root)
+        got[0]
     );
+    // the one unstated test cites the rule: the run passes
+    tested_ident(
+        &root,
+        &format!("// {ID}.bites\n#[test]\nfn unstated() {{}}\n"),
+    );
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
 #[test]
-fn the_tests_are_found_from_each_citing_file_and_listed_with_their_cases() {
-    let root = repo("pf-tested-found");
-    new_ident(&root, "NEW_RULE");
-    // a guard's file with a test of its own, and its suite
+fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section_is_not() {
+    let root = repo("pf-tested-suite");
+    tested_ident(&root, "");
     put(
         &root,
         "rust/guard/src/guards/x_hooks.rs",
-        "fn f() {}\n#[cfg(test)]\nmod t {\n    // the doc, its first line\n    // and its second\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n        let _ = ('\"', '\\n', r#\"a raw \"quoted\" case\"#, \"an \\\"escaped\\\" case\");\n    }\n}\n",
+        &format!("fn f() {{}}\n{}", cite("//", ID)),
     );
     put(
         &root,
         "tests/hooks/test-x-hooks.sh",
-        "#!/usr/bin/env bash\n# proves x bites\n# and passes the rest\nset -u\necho \"1. WHAT IS REFUSED\"\ncheck \"a write\" blocked \"$(e)\" 'BLOCKED'\nA=1 check \"a read\" ok \"$(e)\"\necho \"done\" ok\n",
+        &format!("#!/usr/bin/env bash\n# proves x bites\necho \"1. WHAT IS REFUSED\"\n# {ID}.bites\ncheck \"a write\" blocked \"$(e)\"\necho \"2. WHAT PASSES\"\nA=1 check \"a read\" ok \"$(e)\"\n"),
+    );
+    refs(&root);
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(
+        got[0].starts_with("tests/hooks/test-x-hooks.sh: 1 test of the code citing NEW_RULE names no rule of its card: a read - "),
+        "{}",
+        got[0]
+    );
+}
+
+#[test]
+fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_none_is_refused() {
+    let root = repo("pf-tested-design");
+    tested_ident(
+        &root,
+        "#[test]\nfn a_seam() {}\n#[test]\nfn a_parser_corner() {}\n",
+    );
+    put(
+        &root,
+        "rust/gate/crates/y/src/q/tests/more.rs",
+        "#[test]\nfn one() {}\n#[test]\nfn two() {}\n",
+    );
+    json_with(
+        &root,
+        "untested_by_design",
+        r#"[{"tests": "rust/gate/crates/y/src/q/tests.rs::a_seam", "why": "a seam"}, {"tests": "rust/gate/crates/y/src/q/tests/more.rs", "why": "the module's plumbing"}]"#,
+    );
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(
+        got[0].contains("tests.rs: 1 test of the code citing NEW_RULE names no rule of its card: a_parser_corner"),
+        "{}",
+        got[0]
+    );
+    json_with(
+        &root,
+        "untested_by_design",
+        r#"[{"tests": "rust/gate/crates/y/src/q/tests.rs"}, {"tests": "rust/gate/crates/y/src/q/gone.rs", "why": "gone"}]"#,
+    );
+    let got = tested_problems(&root).join("\n");
+    assert!(got.contains("docs/process/NEW_RULE/ident.json: the untested_by_design entry rust/gate/crates/y/src/q/tests.rs gives no why"), "{got}");
+    assert!(got.contains("docs/process/NEW_RULE/ident.json: the untested_by_design entry rust/gate/crates/y/src/q/gone.rs names no test of the code citing NEW_RULE - take it out"), "{got}");
+    // the entry with no why still covers nothing; more.rs's two tests are unstated again
+    assert!(
+        got.contains(
+            "more.rs: 2 tests of the code citing NEW_RULE names no rule of its card: one, two"
+        ),
+        "{got}"
+    );
+}
+
+#[test]
+fn the_baseline_counts_a_file_s_unstated_tests_and_only_shrinks() {
+    let root = repo("pf-tested-baseline");
+    tested_ident(&root, "#[test]\nfn one() {}\n#[test]\nfn two() {}\n");
+    let row = |n: usize| {
+        format!("{{\"ident\":\"{ID}\",\"file\":\"rust/gate/crates/y/src/q/tests.rs\",\"unstated\":{n}}}\n")
+    };
+    put(&root, BASELINE, &row(2));
+    assert!(
+        tested_problems(&root).is_empty(),
+        "{:?}",
+        tested_problems(&root)
+    );
+    // one more unstated than the row admits is refused
+    put(&root, BASELINE, &row(1));
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].contains("2 tests of the code citing NEW_RULE names no rule of its card: one, two - the baseline (docs/settings/tested-behaviors-baseline.jsonl) admits 1"), "{}", got[0]);
+    // a row above what is found is refused: lower it
+    put(&root, BASELINE, &row(3));
+    let got = tested_problems(&root);
+    assert!(got[0].contains("docs/settings/tested-behaviors-baseline.jsonl: NEW_RULE's row for rust/gate/crates/y/src/q/tests.rs admits 3 unstated tests, 2 are - lower it to 2"), "{got:?}");
+    // a row for a file whose tests are all stated: take it out
+    tested_ident(&root, &format!("// {ID}.bites\n#[test]\nfn one() {{}}\n"));
+    let got = tested_problems(&root);
+    assert!(
+        got[0].contains("admits 3 unstated tests, 0 are - take the row out"),
+        "{got:?}"
+    );
+}
+
+#[test]
+fn an_ident_citing_no_code_owes_nothing() {
+    let root = repo("pf-tested-none");
+    new_ident(&root, ID);
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(listed(&root, &root.join(DIR).join(ID)).is_empty());
+}
+
+#[test]
+fn the_tests_are_found_from_each_citing_file() {
+    let root = repo("pf-tested-found");
+    new_ident(&root, ID);
+    // a guard's file with a test of its own, and its suite
+    put(
+        &root,
+        "rust/guard/src/guards/x_hooks.rs",
+        "fn f() {}\n#[cfg(test)]\nmod t {\n    // the doc\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n    }\n}\n",
+    );
+    put(
+        &root,
+        "tests/hooks/test-x-hooks.sh",
+        "#!/usr/bin/env bash\n# proves x bites\necho \"1. WHAT IS REFUSED\"\ncheck \"a write\" blocked \"$(e)\" 'BLOCKED'\necho \"done\" ok\n",
     );
     // a library's root: its module is its directory, the tests.rs and tests/ beside it, a file there no test file
     put(&root, "rust/gate/crates/y/src/lib.rs", "mod z;\n");
-    let many: String = (0..18)
-        .flat_map(|n| {
-            [
-                "\"case number ".to_owned(),
-                n.to_string(),
-                "\", ".to_owned(),
-            ]
-        })
-        .collect();
     put(
         &root,
         "rust/gate/crates/y/src/tests.rs",
-        &format!("#[test]\nfn many_cases() {{\n    let _ = [{many}\"x\", \"docs/x.md\", \"--flag\", \"{{}} words\", \"a\\nb\", \"1234\"];\n}}\n"),
+        "#[test]\nfn a_root_case() {}\n",
     );
     put(&root, "rust/gate/crates/y/src/tests/notes.txt", "#[test]\n");
     put(
         &root,
         "rust/gate/crates/y/src/tests/deep/b.rs",
-        "#[test]\nfn an_open_string() {\n    let s = \"never closed;\n}\n#[test]\n",
+        "#[test]\nfn an_open_body() {\n    let s = 1;\n#[test]\n",
     );
     // a module whose tests stand in its parent's tests/<stem>.rs, found once though tests/ was walked
     put(&root, "rust/gate/crates/y/src/z.rs", "fn z() {}\n");
@@ -143,32 +219,35 @@ fn the_tests_are_found_from_each_citing_file_and_listed_with_their_cases() {
         "rust/gate/crates/y/src/tests/z.rs",
         "#[test]\nfn the_z_case() {}\n",
     );
-    cited_by(
+    // cited code with no test of its own, and a script
+    put(&root, "scripts/w.sh", "echo w\n");
+    let citations: Vec<serde_json::Value> = [
+        "rust/guard/src/guards/x_hooks.rs",
+        "rust/gate/crates/y/src/lib.rs",
+        "rust/gate/crates/y/src/z.rs",
+        "scripts/w.sh",
+    ]
+    .iter()
+    .map(|f| serde_json::json!({"file": f, "citation": "c"}))
+    .collect();
+    put(
         &root,
-        &[
-            "rust/guard/src/guards/x_hooks.rs",
-            "rust/gate/crates/y/src/lib.rs",
-            "rust/gate/crates/y/src/z.rs",
+        &format!("{DIR}/{ID}/refs.json"),
+        &serde_json::json!({"citations": citations, "rules": []}).to_string(),
+    );
+    let got: Vec<String> = listed(&root, &root.join(DIR).join(ID))
+        .iter()
+        .map(|t| format!("{} {} [{}]", t.file, t.name, t.text.trim()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            "tests/hooks/test-x-hooks.sh a write [1. WHAT IS REFUSED]",
+            "rust/guard/src/guards/x_hooks.rs an_inline_case [the doc it says so]",
+            "rust/gate/crates/y/src/tests.rs a_root_case []",
+            "rust/gate/crates/y/src/tests/deep/b.rs an_open_body []",
+            "rust/gate/crates/y/src/tests/z.rs the_z_case []",
         ],
-    );
-    let got = tests_of(&root);
-    assert!(got.contains(": tests/hooks/test-x-hooks.sh, rust/guard/src/guards/x_hooks.rs, rust/gate/crates/y/src/tests.rs, rust/gate/crates/y/src/tests/deep/b.rs, rust/gate/crates/y/src/tests/z.rs. Each Rust test"), "{got}");
-    assert!(got.contains("\n- suite `tests/hooks/test-x-hooks.sh` - proves x bites and passes the rest\n  - section 1. WHAT IS REFUSED\n  - a write: blocked\n  - a read: ok\n- `an_inline_case`"), "{got}");
-    assert!(got.contains("- `an_inline_case` (rust/guard/src/guards/x_hooks.rs) - the doc, its first line and its second\n  - says: it says so\n  - cases: \"a raw \"quoted\" case\", \"an \\\"escaped\\\" case\"\n"), "{got}");
-    assert!(
-        got.contains(
-            "- `many_cases` (rust/gate/crates/y/src/tests.rs)\n  - cases: \"case number 0\","
-        ),
-        "{got}"
-    );
-    assert!(got.contains("\"case number 15\", and 2 more\n"), "{got}");
-    assert!(got.contains("- `an_open_string` (rust/gate/crates/y/src/tests/deep/b.rs)\n  - cases: \"never closed;\n\"\n"), "{got}");
-    assert!(
-        got.contains("- `the_z_case` (rust/gate/crates/y/src/tests/z.rs)\n"),
-        "{got}"
-    );
-    assert!(
-        !got.contains("docs/x.md") && !got.contains("--flag") && !got.contains("words\""),
-        "{got}"
+        "{got:#?}"
     );
 }

@@ -1,29 +1,34 @@
-// The test-derived scenario check's bundle part (feature 483 T44; the GM 2026-12-12, 483 request.md, after the pilot's quiz of
-// 2026-12-12T14-37-41Z left four behaviors its files never stated - a `replace_all` Edit refused, a rewrap passing, a diff then an
-// apply judged by the diff's paths, the git directory not held against a subagent - each one the guard's tests assert): the
-// `process-format` bundle lists the tests of the code citing the ident, so the judged rule `tested_behaviors_stated` asks of each
-// tested behavior whether the card or why.md states it. An ident citing no code, or code with no test found, is told the rule
-// reads history.md's decided cases instead.
+// The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check; made a checked rule by 485 T131, the GM
+// 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
+// for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
+// as `<IDENT>.<rule>` - a Rust `#[test]` in its doc comment or a body comment, a guard suite's case in a `#` comment of its
+// numbered section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>" or "<file>::<test>",
+// "why": ...}`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
+//
+// THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
+// tests standing unstated when the rule was made checked; it only shrinks - a file past its row is refused, and a row above what
+// is found is refused until lowered or taken out.
 //
 // The tests are found from `refs.json`'s code files (`decision_quiz`'s `citing`: its citations and its rules' files under `rust/`
 // or `scripts/`): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
 // and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
-use std::fmt::Write as _;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::comment_form;
+use serde_json::Value;
 
 use super::super::decision_quiz::bundles::citing;
+use super::format::rule;
+use super::place;
 
-// The most string literals listed for one test, its first in order: a table of 30 commands is a test's data, not its behaviors.
-// PROCESS: GUESS
-const MOST_CASES: usize = 16;
-// The fewest characters a listed literal holds (`"x"`, `"y"` are placeholders) and the most (a fixture's text is no case).
-// PROCESS: GUESS
-const CASE_CHARS: (usize, usize) = (4, 100);
+// The baseline of the tests standing unstated when the rule was made checked (485 T131).
+pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
+// The ident.json key listing tests untested by design.
+const DESIGN: &str = "untested_by_design";
 
 // The guards' own directory: a file under it has a suite under `tests/hooks/`.
 const GUARDS: &str = "rust/guard/src/guards/";
@@ -42,6 +47,13 @@ static SECTION: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
+// One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
+// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments.
+pub(super) struct Listed {
+    pub file: String,
+    pub name: String,
+    pub text: String,
+}
 // The test files of `code`, each once, in the order found.
 fn test_files(root: &Path, code: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -105,70 +117,15 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// The string literals of `body` in source form, a raw string's too; a char literal's quote is no string.
-fn literals(body: &str) -> Vec<String> {
-    let chars: Vec<char> = body.chars().collect();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while let Some(&c) = chars.get(i) {
-        match c {
-            '\'' if chars.get(i + 1) == Some(&'"') => i += 3,
-            '\'' if chars.get(i + 1) == Some(&'\\') => i += 4,
-            '"' => {
-                // a raw string's hashes stand between its `r` and its quote
-                let hashes = chars[..i].iter().rev().take_while(|c| **c == '#').count();
-                let raw = i > hashes && chars[i - hashes - 1] == 'r';
-                let close: String = std::iter::once('"')
-                    .chain(std::iter::repeat_n('#', hashes))
-                    .collect();
-                let mut j = i + 1;
-                let mut text = String::new();
-                while j < chars.len() {
-                    if !raw && chars[j] == '\\' {
-                        text.extend(chars.get(j..j + 2).unwrap_or(&chars[j..]));
-                        j += 2;
-                        continue;
-                    }
-                    if chars[j..]
-                        .iter()
-                        .take(close.len())
-                        .copied()
-                        .eq(close.chars())
-                    {
-                        break;
-                    }
-                    text.push(chars[j]);
-                    j += 1;
-                }
-                out.push(text);
-                i = j + close.len();
-            }
-            _ => i += 1,
-        }
-    }
-    out
-}
-
-// Whether a test's literal `lit` reads as a case it asserts on: within [`CASE_CHARS`], holding a letter, and none of a fixture's
-// marks - a line break, a format template's `{`, a flag's leading `-`, or a path's `/` with no word beside it.
-fn case(lit: &str) -> bool {
-    (CASE_CHARS.0..=CASE_CHARS.1).contains(&lit.chars().count())
-        && lit.chars().any(char::is_alphabetic)
-        && !lit.contains("\\n")
-        && !lit.contains('{')
-        && !lit.starts_with('-')
-        && (!lit.contains('/') || lit.contains(' '))
-}
-
-// Each `#[test]` of a Rust file's `text`: its name, doc comment, body comments and its cases.
-fn rust_tests(rel: &str, text: &str, md: &mut String) {
+// Each `#[test]` of a Rust file's `text`: its name and its doc and body comments.
+fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
     let lines: Vec<&str> = text.lines().collect();
     for (at, line) in lines.iter().enumerate() {
         if line.trim() != "#[test]" {
             continue;
         }
         // its doc: the comment run above it in any form (477 T576)
-        let doc: Vec<&str> = comment_form::item_doc(&lines, at)
+        let mut said: Vec<&str> = comment_form::item_doc(&lines, at)
             .into_iter()
             .map(str::trim)
             .collect();
@@ -186,102 +143,187 @@ fn rust_tests(rel: &str, text: &str, md: &mut String) {
             .unwrap_or_default()
             .trim();
         let indent = &sig[..sig.len() - sig.trim_start().len()];
-        let end = lines
-            .iter()
-            .skip(head + 1)
-            .position(|l| *l == format!("{indent}}}"))
-            .map_or(lines.len(), |n| head + 1 + n);
-        let body = &lines[head + 1..end];
-        let says: Vec<&str> = body
-            .iter()
-            .filter_map(|l| comment_form::text(l))
-            .map(str::trim)
-            .collect();
-        let code: String = body
-            .iter()
-            .filter(|l| !l.trim_start().starts_with("//"))
-            .flat_map(|l| [*l, "\n"])
-            .collect();
-        let mut cases: Vec<String> = Vec::new();
-        for lit in literals(&code) {
-            if case(&lit) && !cases.contains(&lit) {
-                cases.push(lit);
-            }
-        }
-        let _ = write!(md, "\n- `{name}` ({rel})");
-        if !doc.is_empty() {
-            let _ = write!(md, " - {}", doc.join(" "));
-        }
-        if !says.is_empty() {
-            let _ = write!(md, "\n  - says: {}", says.join("; "));
-        }
-        if !cases.is_empty() {
-            let more = cases.len().saturating_sub(MOST_CASES);
-            let shown: Vec<String> = cases
+        // its body to its closing brace at its own indent, none where it closes on its signature's line, and never past the
+        // next test (a body read on past a one-line test took the next test's doc as its own)
+        let end = if sig.trim_end().ends_with('}') {
+            head + 1
+        } else {
+            lines
                 .iter()
-                .take(MOST_CASES)
-                .map(|c| format!("\"{c}\""))
-                .collect();
-            let _ = write!(md, "\n  - cases: {}", shown.join(", "));
-            if more > 0 {
-                let _ = write!(md, ", and {more} more");
-            }
-        }
+                .skip(head + 1)
+                .position(|l| *l == format!("{indent}}}") || l.trim() == "#[test]")
+                .map_or(lines.len(), |n| head + 1 + n)
+        };
+        said.extend(
+            lines[head + 1..end]
+                .iter()
+                .filter_map(|l| comment_form::text(l))
+                .map(str::trim),
+        );
+        out.push(Listed {
+            file: rel.to_owned(),
+            name: name.to_owned(),
+            text: said.join(" "),
+        });
     }
 }
 
-// A guard suite's header, its sections and each case with the outcome it expects.
-fn suite(rel: &str, text: &str, md: &mut String) {
-    let header: Vec<&str> = text
-        .lines()
-        .skip(1)
-        .map_while(|l| l.strip_prefix('#'))
-        .map(str::trim)
-        .collect();
-    let _ = write!(md, "\n- suite `{rel}` - {}", header.join(" "));
+// A guard suite's cases, each with its section's heading and that section's comments; the header above the first section is
+// no case's.
+fn suite(rel: &str, text: &str, out: &mut Vec<Listed>) {
+    let mut section: Option<String> = None;
+    let mut cases: Vec<String> = Vec::new();
+    let close = |section: &Option<String>, cases: &mut Vec<String>, out: &mut Vec<Listed>| {
+        for name in cases.drain(..) {
+            out.push(Listed {
+                file: rel.to_owned(),
+                name,
+                text: section.clone().unwrap_or_default(),
+            });
+        }
+    };
     for line in text.lines() {
         if let Ok(Some(c)) = SECTION.captures(line) {
-            let _ = write!(md, "\n  - section {}", &c[1]);
+            close(&section, &mut cases, out);
+            section = Some(c[1].to_owned());
         } else if let Ok(Some(c)) = CASE.captures(line) {
             if &c[1] != "echo" {
-                let _ = write!(md, "\n  - {}: {}", &c[2], &c[3]);
+                cases.push(c[2].to_owned());
             }
+        } else if let (Some(s), Some(said)) =
+            (section.as_mut(), line.trim_start().strip_prefix('#'))
+        {
+            s.push(' ');
+            s.push_str(said.trim());
         }
     }
+    close(&section, &mut cases, out);
 }
 
-// The bundle's section of the tests of the code citing the ident at `dir`, or why the rule reads its decided cases instead.
-pub(super) fn section(root: &Path, dir: &Path) -> String {
-    let mut md = String::from("\n## The tests of the code citing it\n\n");
-    let code = citing(dir);
-    if code.is_empty() {
-        md.push_str("No code cites this ident (refs.json names no citation and no rule's file under rust/ or scripts/): `tested_behaviors_stated` reads history.md's decided cases - its Taken bullets - instead, and says so.\n");
-        return md;
-    }
-    let found = test_files(root, &code);
-    if found.is_empty() {
-        let _ = writeln!(md, "The code citing it - {} - has no test found: `tested_behaviors_stated` reads history.md's decided cases instead, says so and names that code untested.", code.join(", "));
-        return md;
-    }
-    let _ = writeln!(
-        md,
-        "For `tested_behaviors_stated`. The code citing it: {}. Its tests, found from each: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, and a guard's suite `tests/hooks/test-<guard>.sh`: {}. Each Rust test: its name, file and doc comment, its body's comments (says) and the string literals it asserts on (cases, at most {MOST_CASES} of {} to {} characters); each suite: its header, its sections and each case with the outcome it expects.",
-        code.join(", "),
-        found.join(", "),
-        CASE_CHARS.0,
-        CASE_CHARS.1
-    );
-    for rel in &found {
-        let text = std::fs::read_to_string(root.join(rel)).unwrap_or_default();
-        if Path::new(rel)
+// The tests of the code citing the ident at `dir`, in the order found.
+pub(super) fn listed(root: &Path, dir: &Path) -> Vec<Listed> {
+    let mut out = Vec::new();
+    for rel in test_files(root, &citing(dir)) {
+        let text = std::fs::read_to_string(root.join(&rel)).unwrap_or_default();
+        if Path::new(&rel)
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("sh"))
         {
-            suite(rel, &text, &mut md);
+            suite(&rel, &text, &mut out);
         } else {
-            rust_tests(rel, &text, &mut md);
+            rust_tests(&rel, &text, &mut out);
         }
     }
-    md.push('\n');
-    md
+    out
+}
+
+// The baseline's rows for `ident`: each file's admitted count.
+fn baseline(root: &Path, ident: &str) -> BTreeMap<String, u64> {
+    std::fs::read_to_string(root.join(BASELINE))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| v["ident"].as_str() == Some(ident))
+        .filter_map(|v| Some((v["file"].as_str()?.to_owned(), v["unstated"].as_u64()?)))
+        .collect()
+}
+
+// `tested_behaviors_stated` of the new-layout ident `name` at `dir`, its `ident.json` `v`.
+pub(super) fn check(root: &Path, name: &str, dir: &Path, v: &Value, problems: &mut Vec<String>) {
+    let mut scratch = Vec::new();
+    let rules: Vec<String> = super::rules::card(root, name, &mut scratch)
+        .into_iter()
+        .map(|(r, _)| format!("{name}.{r}"))
+        .collect();
+    let tests = listed(root, dir);
+    // the entries listed untested by design, each with whether it gives a why and whether it names a test found
+    let json = format!("{}ident.json", place(name));
+    let mut design: Vec<(String, bool, bool)> = Vec::new();
+    for entry in v
+        .get(DESIGN)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let Some(tests) = entry.get("tests").and_then(Value::as_str) else {
+            problems.push(format!("{json}: an {DESIGN} entry names no tests - write {{\"tests\": \"<file>\" or \"<file>::<test>\", \"why\": \"<why>\"}} {}", rule("tested_behaviors_stated")));
+            continue;
+        };
+        let why = entry
+            .get("why")
+            .and_then(Value::as_str)
+            .is_some_and(|w| !w.trim().is_empty());
+        if !why {
+            problems.push(format!("{json}: the {DESIGN} entry {tests} gives no why - say why its tests state no rule of the card (a seam, a parser's corner, plumbing) {}", rule("tested_behaviors_stated")));
+        }
+        design.push((tests.to_owned(), why, false));
+    }
+    // the unstated tests, by file
+    let mut unstated: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for t in &tests {
+        if super::rules::in_line(name, &t.text)
+            .iter()
+            .any(|r| rules.contains(r))
+        {
+            continue;
+        }
+        let whole = format!("{}::{}", t.file, t.name);
+        let mut covered = false;
+        for (entry, why, used) in &mut design {
+            if *entry == t.file || *entry == whole {
+                *used = true;
+                covered |= *why;
+            }
+        }
+        if !covered {
+            unstated
+                .entry(t.file.clone())
+                .or_default()
+                .push(t.name.clone());
+        }
+    }
+    for (entry, _, used) in &design {
+        if !used {
+            problems.push(format!("{json}: the {DESIGN} entry {entry} names no test of the code citing {name} - take it out {}", rule("tested_behaviors_stated")));
+        }
+    }
+    let admitted = baseline(root, name);
+    let cite = if rules.is_empty() {
+        format!(
+            "its card names no rule - name the rule each states on {}CLAUDE.md",
+            place(name)
+        )
+    } else {
+        format!("cite the rule each asserts ({}) in its doc or body comment, a suite case in its section's `#` comment", rules.join(", "))
+    };
+    for (file, names) in &unstated {
+        let count = names.len();
+        let allowed = admitted.get(file).copied().unwrap_or(0);
+        if count as u64 <= allowed {
+            continue;
+        }
+        let plural = if count == 1 { "test" } else { "tests" };
+        let mut said = format!(
+            "{file}: {count} {plural} of the code citing {name} names no rule of its card: {} - ",
+            names.join(", ")
+        );
+        if allowed > 0 {
+            said.push_str(&format!("the baseline ({BASELINE}) admits {allowed}; "));
+        }
+        problems.push(format!(
+            "{said}{cite}, or list it in {json}'s {DESIGN} with why {}",
+            rule("tested_behaviors_stated")
+        ));
+    }
+    for (file, allowed) in &admitted {
+        let count = unstated.get(file).map_or(0, Vec::len) as u64;
+        if count < *allowed {
+            let fix = if count == 0 {
+                "take the row out".to_owned()
+            } else {
+                format!("lower it to {count}")
+            };
+            problems.push(format!("{BASELINE}: {name}'s row for {file} admits {allowed} unstated tests, {count} are - {fix} {}", rule("tested_behaviors_stated")));
+        }
+    }
 }

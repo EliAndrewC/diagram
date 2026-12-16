@@ -472,6 +472,8 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
     assert!(!script.contains("decision-quiz"));
     let take = script.find("make procedure-take F=${F} T=${T}").unwrap();
     assert!(take < script.find("make process-format-bundle").unwrap());
+    // 485 T131: runs 2 and 3 are built from the last run's verdict, judging the diff since and its BROKEN items alone
+    assert!(script.contains(" PREVIOUS=${verdictFile(runNo - 1)}"));
     assert!(!root.join(".claude/agents/close-out-cycle.md").exists());
     for name in [
         "decision-quiz-writer.md",

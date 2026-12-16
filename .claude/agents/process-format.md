@@ -26,7 +26,11 @@ weighed).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 An ident is run at most three times, its third run's findings on text an earlier run saw going to the round arbiter
-(`docs/process/process-format.md`, "The stopping rule", 483 T31): the session applies it; judge each bundle whole, whatever its run.
+(`docs/process/process-format.md`, "The stopping rule", 483 T31): the session applies it. A first run's bundle is judged whole.
+A LATER RUN's bundle (485 T131: its section `## LATER RUN of <IDENT>`) carries the previous run's verdict and the diff since:
+rule each judged rule on the text the diff adds or changes, and each BROKEN item of that verdict again - HOLDS where the fix
+answered it, BROKEN where it did not; text the diff leaves unchanged is context, and no finding of yours. A rule that neither
+the diff nor a previous BROKEN item touches is `<rule>: HOLDS` on its one line.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 
@@ -88,12 +92,8 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
 
 The test-derived check (483 T44), what the code's tests say the rule does:
 
-- `tested_behaviors_stated` - read the bundle's section "The tests of the code citing it": for each test and suite case, could a
-  reader of the card and why.md alone say what the guard does in that case? Where they could not, it is BROKEN - one block a
-  behavior, AT naming the test or case - unless it is a code-level edge a session would rightly look up in the code (a
-  parser's corner, a seam, a log row), which you name in one line as `<test>: code-level - <why>`. A behavior the card states
-  in general words (a rule covering the case by its own terms) holds. Where the section says the ident cites no code or has
-  no test found, rule on history.md's decided cases (its Taken bullets) and say so on the rule's line.
+- `tested_behaviors_stated` is checked since 485 T131 (each test of the citing code names the card's rule it asserts, or is
+  listed untested by design): the bundle carries no tests, and you rule it not.
 
 The checked rules are the program's: report one only where the bundle shows it broken (the check missed it, or the text slipped past
 its pattern), under the rule's name. Never rule on what the standards file does not say; a preference is not a finding.

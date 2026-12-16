@@ -1497,6 +1497,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T131 (GUARD_MESSAGE_TERSE's 2026-12-15T23:31Z process-format bundle 62% the tests of the code citing the ident, 107 KB of 173 KB for the one rule tested_behaviors_stated, which drew 131 of 520 findings, 25%, measured 2026-12-16 (scratchpad format-findings.md, the bundle and findings counted); the GM, 2026-12-16 ~05:20Z: 'Okay sure let's try doing all of that')": {
+   "sha256": "af0825a40707ea48cb0f6711ee8c07c2a744d0990dbcee2473ea7f518d74352d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T131 Approach (checklist part A)": {
+   "sha256": "85172c8466432907e8de46b759a76c9c69360fcb30ab1de7ac78ea64e677d365",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6922,6 +6934,203 @@
      "summary": "Done when the new test's absolute cases (main checkout, coordinator tree, builder tree, rootless) pass, its six refused cases stay refused, and the crate suite passes; red-first recorded (1 of 1 failed on old code, 2026-12-16, make rust-test).",
      "class": "within",
      "why": "Enforcement of exactly the requested behavior and the constraint it must keep; the figures carry a date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T131 (GUARD_MESSAGE_TERSE's 2026-12-15T23:31Z process-format bundle 62% the tests of the code citing the ident, 107 KB of 173 KB for the one rule tested_behaviors_stated, which drew 131 of 520 findings, 25%, measured 2026-12-16 (scratchpad format-findings.md, the bundle and findings counted); the GM, 2026-12-16 ~05:20Z: 'Okay sure let's try doing all of that')",
+    "### T131 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "b-checked-rule",
+     "summary": "tested_behaviors_stated becomes a checked rule of check process-idents (tested.rs, called from ident.rs for each new-layout ident), over every test of the code citing the ident; the bundle's tests section and its renderer dropped",
+     "class": "within",
+     "why": "The GM's 05:20Z 'let's try doing all of that' answered the proposal 'tested_behaviors_stated made a mechanical check'; the task line settles it as a checked rule of process-idents with the tests section dropped. The test set (refs.json code, own tests, tests.rs/tests/, parent tests/<stem>.rs, guard suite cases) is 'each test the bundle would list'."
+    },
+    {
+     "id": "citation-form",
+     "summary": "A test names its card rule as <IDENT>.<rule> in its doc or body comment (a suite case in its heading or # comment), so rule_names refuses one naming no card rule",
+     "class": "within",
+     "why": "How a test 'names a behavior the card states' is an implementation choice; it uses the project's existing rule-name form and narrows nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "ident.json's new untested_by_design {tests, why}; no whole-file citation",
+     "class": "within",
+     "why": "The task line's own second escape ('or is listed as untested by design'); refusing a whole-file citation is stricter than asked, not narrower."
+    },
+    {
+     "id": "baseline",
+     "summary": "docs/settings/tested-behaviors-baseline.jsonl counts the existing uncited tests per (ident, file), 342 rows / 2,657 tests; a file past its row refused, a stale row refused; their sort left to open task T143",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A third escape the task line does not name, so a narrowing of when the rule bites, presumed wrong. It holds on purpose: the new rule's citation form did not exist before T131, so every existing test of every already-converted ident fails it; refusing them all at once would turn the check red across the tree and block the GM's next step in the same words ('then ... do 5 more process conversions with the new system and measure its token spend'), defeating the request's stated purpose. The rule is not gutted: every new test, every test past a file's count, and every ident converted from here on (no baseline row) is held to it in full, so the five conversions the GM asked to measure run under the whole rule; the baseline only shrinks (stale rows refused); and the left tests are a filed task (T143), not dropped. Not a defect left: a test lacking a citation comment is no wrong outcome under constitution XIV."
+    },
+    {
+     "id": "no-merge-base-check",
+     "summary": "No merge-base check of the baseline, unlike process-citation-baseline; a hand-raised row is visible in its diff",
+     "class": "within",
+     "why": "A design choice about how the ratchet is guarded; it changes no behavior the GM asked for. Cost/robustness is not a fidelity finding."
+    },
+    {
+     "id": "integrate-row-raised",
+     "summary": "Baseline row land/src/land/hand_in/tests/integrate.rs raised 16 to 17 for a test 477 T587 landed after the build half wrote the baseline",
+     "class": "within",
+     "why": "The baseline is the tree's state when the check lands; T587's test was already on main before the rule existed, so it is existing code like the other 2,657, covered by the baseline ruling above, not a new test let through after the check."
+    },
+    {
+     "id": "a-later-run",
+     "summary": "make process-format-bundle IDENTS= PREVIOUS=<verdict> (later.rs, review.rs): standards whole, the previous verdict verbatim, each changed file once as a whole-file diff, the unchanged files the verdict names, the rest listed unbundled",
+     "class": "within",
+     "why": "Carries out 'rulings carried forward between runs' and the task line's (a): runs 2 and 3 carry the previous verdict and the diff since and judge the changed text and the previous BROKEN items. Whole-file diffs over 3-line diffs is a measured size choice inside that."
+    },
+    {
+     "id": "verdict-names-substring",
+     "summary": "Unchanged files a verdict names found by substring test of each path, over-inclusive never under",
+     "class": "within",
+     "why": "Errs toward carrying every file the previous BROKEN items need; narrows nothing."
+    },
+    {
+     "id": "close-out-previous",
+     "summary": "close-out.js (485 T133) passes PREVIOUS= the last run's verdict on runs 2 and 3; close-out-cycle.md's step moved there since T133 retired it",
+     "class": "within",
+     "why": "Makes the requested later-run behavior actually happen in the scripted close-out the GM asked for ('scripting the close-out sequence')."
+    },
+    {
+     "id": "bundle-text-cfg-test",
+     "summary": "review.rs bundle_text made #[cfg(test)] (dead in the library build)",
+     "class": "within",
+     "why": "Code hygiene with no effect on requested behavior."
+    },
+    {
+     "id": "one-line-test-body-fix",
+     "summary": "A one-line test fn x() {} no longer takes the following lines as its body",
+     "class": "within",
+     "why": "A defect (wrong test boundaries, so wrong citation attribution) fixed in passing, which the fix-as-we-go rule asks for."
+    },
+    {
+     "id": "tokens-measured-by-t136",
+     "summary": "Bundle bytes measured before/after here; a run's weighted tokens before/after owed by T136's close-out, beside 485 T68's runs",
+     "class": "within",
+     "why": "The GM's own words place the token measurement after the changes, on the next conversions: 'after making all of these changes do 5 more process conversions with the new system and measure its token spend'. T136 is the first of those; the bytes are measured here."
+    },
+    {
+     "id": "order",
+     "summary": "After T133 (the workflow it edits), before T136-T140 (which run it)",
+     "class": "within",
+     "why": "Follows the GM's 'after making all of these changes do 5 more process conversions'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T131 (GUARD_MESSAGE_TERSE's 2026-12-15T23:31Z process-format bundle 62% the tests of the code citing the ident, 107 KB of 173 KB for the one rule tested_behaviors_stated, which drew 131 of 520 findings, 25%, measured 2026-12-16 (scratchpad format-findings.md, the bundle and findings counted); the GM, 2026-12-16 ~05:20Z: 'Okay sure let's try doing all of that')",
+    "### T131 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "checked-rule",
+     "summary": "tested_behaviors_stated becomes a checked rule of check process-idents (tested.rs, from ident.rs per new-layout ident); the bundle's tests section and renderer dropped",
+     "class": "within",
+     "why": "Exactly the GM's 'let's try doing all of that' on the proposal to make tested_behaviors_stated mechanical, as the task line settles it."
+    },
+    {
+     "id": "tests-in-reach",
+     "summary": "the tests checked are those of the code citing the ident: refs.json's code, its file's own tests, module tests.rs and tests/, parent's tests/<stem>.rs, guard suite cases",
+     "class": "within",
+     "why": "The task line's 'each test the bundle would list'; the reach is that set, not a narrowing of it."
+    },
+    {
+     "id": "citation-form",
+     "summary": "a test names a card rule as <IDENT>.<rule> in its doc/body comment (suite case: section heading or # comment)",
+     "class": "within",
+     "why": "A form for 'names a behavior the card states'; reuses rule_names so a citation naming no card rule is refused."
+    },
+    {
+     "id": "no-whole-file-citation",
+     "summary": "no file-level citation; a whole file escapes only via untested_by_design with a why",
+     "class": "within",
+     "why": "Stricter reading of 'each test ... names a behavior'; narrows nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "ident.json gains untested_by_design ({tests, why})",
+     "class": "within",
+     "why": "The task line's 'or is listed as untested by design'."
+    },
+    {
+     "id": "baseline",
+     "summary": "tested-behaviors-baseline.jsonl counts existing uncited tests per (ident, file), 342 rows / 2,657 tests; a file past its row and a stale row refused; their sort left to open task T143",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling: the rule's purpose (new tests cite what the card states, so the bundle need not carry tests) is kept for every test written after the check; the pre-existing ones are carried to a named open task, not exempted for good, and the ratchet only shrinks."
+    },
+    {
+     "id": "baseline-rows-raised",
+     "summary": "rows raised for tests other lanes added on the base before this landed: integrate.rs 16->17 (477 T587), edges.rs 10->11, two new rows of 1 for task/src/builder_queue/tests/amend.rs (POOL_TREES_KEPT_BUSY, TASK_TICK_BRANCH)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated per file: each is a test written by another task before this check existed and present on the base it lands on, so each is of the baseline's own class (uncited tests existing when the check arrives), not a test this task wrote; the integrate.rs case was in the round-1 CLEAR text, and edges.rs and amend.rs are the same case on a moved base, each with its observation and method. None is a test written after the check, which is the only case that would gut the rule."
+    },
+    {
+     "id": "no-merge-base-check",
+     "summary": "no merge-base check of the baseline, unlike process-citation-baseline",
+     "class": "within",
+     "why": "A design choice on enforcement strength; the GM asked for no such check, and a hand-raised row stays visible in its diff."
+    },
+    {
+     "id": "later-run",
+     "summary": "make process-format-bundle IDENTS= PREVIOUS=<verdict>: standards whole, previous verdict verbatim, each changed file once as a whole-file diff, unchanged files the verdict names, the rest listed unbundled; close-out.js passes PREVIOUS= on runs 2 and 3",
+     "class": "within",
+     "why": "The GM's 'rulings carried forward between runs', as the task line's (a) states it; the whole-file-diff choice is measured smaller than the first form."
+    },
+    {
+     "id": "verdict-named-files",
+     "summary": "unchanged files the verdict names found by substring match of path against the verdict, over-inclusive",
+     "class": "within",
+     "why": "Errs toward carrying more of what the previous run judged; narrows nothing."
+    },
+    {
+     "id": "close-out-cycle-retired",
+     "summary": "close-out-cycle.md retired by T133; the PREVIOUS= step moved to the workflow that replaced it",
+     "class": "within",
+     "why": "Follows the GM's 2026-12-16 'scripting the close-out sequence'; the step lands where the close-out now lives."
+    },
+    {
+     "id": "docs-checklist-dropped",
+     "summary": "the conversion procedure gets the PREVIOUS= close-out step alone; the earlier-planned edit to its checklist dropped, the file standing 28 bytes under the 20,000-byte md bar",
+     "class": "within",
+     "why": "T131's task line asks (a) and (b) and neither requires the conversion checklist to restate the citation rule: the check itself refuses an uncited test at the test file, so the GM's requested behavior happens with or without the prose. The GM's separate item (top content rules as checklist pitfalls) is not this task's line."
+    },
+    {
+     "id": "bundle-text-cfg-test",
+     "summary": "review.rs's bundle_text, called only by tests, made #[cfg(test)]",
+     "class": "within",
+     "why": "Housekeeping of dead library code; no scope change."
+    },
+    {
+     "id": "one-line-test-body-fix",
+     "summary": "a one-line test fn x() {} no longer swallows following lines as its body",
+     "class": "within",
+     "why": "A wrong outcome in the parser this check relies on (another test's doc read as its own), fixed in passing as XIV asks."
+    },
+    {
+     "id": "tokens-owed-by-T136",
+     "summary": "a run's weighted tokens before/after measured by T136's close-out, the first to run the slim bundles, beside 485 T68's runs",
+     "class": "within",
+     "why": "Bundle bytes are measured here; tokens of a run can only be measured by a run, and the GM's own words order those five runs measured. Deferred to a named task, not dropped."
+    },
+    {
+     "id": "order",
+     "summary": "after T133, before T136-T140",
+     "class": "within",
+     "why": "The GM: make all the changes, then run the five conversions."
     }
    ]
   }

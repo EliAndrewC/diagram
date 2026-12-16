@@ -1,0 +1,296 @@
+// A later process-format run (485 T131, the GM 2026-12-16 as 485 tasks.md T131 records it): `--format-bundle --idents <IDENT>
+// --previous <the last run's verdict file>` carries that verdict and the diff of the ident's files since the bundle it names
+// (its `BUNDLE:` line), and the sources of the history.md entries changed since alone, so runs 2 and 3 judge the changed text and
+// the previous run's BROKEN items only; and no bundle carries the tests of the citing code, `tested_behaviors_stated` now checked.
+
+use std::path::{Path, PathBuf};
+
+use super::super::review::bundle_text;
+use super::super::DIR;
+use super::layouts::new_ident;
+use super::run;
+use crate::checks::tests::{put, repo};
+
+// The previous run of `NEW_RULE` at `root`: its bundle written under the git directory's `l7r-process-format/OLD/`, and a verdict
+// naming it, whose path is returned.
+fn previous(root: &Path, verdict: &str) -> PathBuf {
+    let bundle = root.join(".git/l7r-process-format/OLD/NEW_RULE.md");
+    std::fs::create_dir_all(bundle.parent().unwrap()).unwrap();
+    std::fs::write(&bundle, bundle_text(root, "NEW_RULE", &bundle)).unwrap();
+    let path = root.join(".git/verdict1.md");
+    std::fs::write(&path, format!("BUNDLE: {}\n{verdict}", bundle.display())).unwrap();
+    path
+}
+
+// The bundle `out` names, read.
+fn written(out: &crate::checks::Outcome) -> String {
+    let path = out
+        .stdout
+        .lines()
+        .find_map(|l| l.split("Read the bundle ").nth(1))
+        .and_then(|l| l.split(" and rule").next())
+        .unwrap_or_else(|| panic!("{} {}", out.stdout, out.stderr));
+    std::fs::read_to_string(path).unwrap()
+}
+
+const VERDICT: &str = "process-format: NEW_RULE - 1 finding(s)\nterse_card: BROKEN\nAT: why.md, Why.\nWORDS: \"Why.\"\nWHY: bare.\nFIX: say why.\n";
+
+#[test]
+fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_alone() {
+    let root = repo("pf-later");
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/history.md"),
+        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n\n## Another (2026-12-10, 483 T07)\n\n- **Taken**: another.\n",
+    );
+    let verdict = previous(&root, VERDICT);
+    let first =
+        std::fs::read_to_string(root.join(".git/l7r-process-format/OLD/NEW_RULE.md")).unwrap();
+    // run 1's bundle holds no tests section, and no later-run part
+    assert!(
+        !first.contains("## The tests of the code citing it"),
+        "{first}"
+    );
+    assert!(!first.contains("LATER RUN"), "{first}");
+    // the fix rewrites why.md and the second entry
+    put(&root, &format!("{DIR}/NEW_RULE/why.md"), "Why, now said.\n");
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/history.md"),
+        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n\n## Another (2026-12-10, 483 T07)\n\n- **Taken**: another, reasoned.\n",
+    );
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &verdict.display().to_string(),
+        ],
+    );
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let md = written(&out);
+    assert!(
+        md.contains(
+            "LATER RUN of NEW_RULE: judge the diff below and the previous run's BROKEN items only"
+        ),
+        "{md}"
+    );
+    assert!(
+        md.contains(&format!(
+            "## The previous run's verdict ({})\n",
+            verdict.display()
+        )),
+        "{md}"
+    );
+    assert!(md.contains("terse_card: BROKEN\nAT: why.md, Why."), "{md}");
+    assert!(md.contains("## The diff since the previous run\n"), "{md}");
+    assert!(
+        md.contains(&format!("--- {DIR}/NEW_RULE/why.md (previous)\n+++ {DIR}/NEW_RULE/why.md (now)\n@@ -1 +1 @@\n-Why.\n+Why, now said.\n")),
+        "{md}"
+    );
+    assert!(md.contains("+- **Taken**: another, reasoned."), "{md}");
+    // CLAUDE.md is unchanged: no hunk of its own, and, named by no finding, not bundled; why.md and history.md whole
+    assert!(
+        !md.contains(&format!("--- {DIR}/NEW_RULE/CLAUDE.md")),
+        "{md}"
+    );
+    assert!(
+        !md.contains(&format!("### {DIR}/NEW_RULE/CLAUDE.md\n")),
+        "{md}"
+    );
+    // a changed file stands whole in the diff alone, its unchanged lines marked
+    assert!(
+        !md.contains(&format!("### {DIR}/NEW_RULE/why.md\n")),
+        "{md}"
+    );
+    assert!(
+        md.contains("\n ## A choice (2026-12-08, 483 T06)\n"),
+        "{md}"
+    );
+    assert!(md.contains("UNCHANGED SINCE THE PREVIOUS RUN AND NAMED BY NO FINDING OF IT, NOT BUNDLED: CLAUDE.md, ident.json, refs.json\n"), "{md}");
+    // the sources of the changed entry alone
+    let sources = md
+        .split_once("## The sources history.md's entries name")
+        .map_or("", |(_, s)| s);
+    assert!(
+        sources.contains("Another (2026-12-10, 483 T07)"),
+        "{sources}"
+    );
+    assert!(!sources.contains("A choice (2026-12-08"), "{sources}");
+    // no entry changed: said so
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/history.md"),
+        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n\n## Another (2026-12-10, 483 T07)\n\n- **Taken**: another.\n",
+    );
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &verdict.display().to_string(),
+        ],
+    );
+    let md = written(&out);
+    assert!(
+        md.contains("No entry of history.md changed since the previous run"),
+        "{md}"
+    );
+    // a file the verdict names is carried though unchanged, and regenerated references are named, never diffed nor carried
+    let named = previous(&root, &format!("{VERDICT}AT: ident.json, label\n"));
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/refs.json"),
+        "{\"citations\": []}\n",
+    );
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &named.display().to_string(),
+        ],
+    );
+    let md = written(&out);
+    assert!(
+        md.contains(&format!("### {DIR}/NEW_RULE/ident.json\n")),
+        "{md}"
+    );
+    assert!(md.contains(&format!("{DIR}/NEW_RULE/refs.json: regenerated since (`refs_generated` checks it) - its diff is not carried")), "{md}");
+    assert!(
+        !md.contains(&format!("### {DIR}/NEW_RULE/refs.json\n")),
+        "{md}"
+    );
+    assert!(
+        !md.contains("No file of the ident changed since the previous run"),
+        "{md}"
+    );
+    // nothing changed since: said so
+    let fresh = previous(&root, VERDICT);
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &fresh.display().to_string(),
+        ],
+    );
+    assert!(written(&out).contains("No file of the ident changed since the previous run.\n"));
+    // a file new since, and one gone
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/measurements/CLAUDE.md"),
+        "its tools\n",
+    );
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &verdict.display().to_string(),
+        ],
+    );
+    let md = written(&out);
+    assert!(md.contains(&format!("--- {DIR}/NEW_RULE/measurements/CLAUDE.md (previous)\n+++ {DIR}/NEW_RULE/measurements/CLAUDE.md (now)\n@@ -0,0 +1 @@\n+its tools\n")), "{md}");
+}
+
+#[test]
+fn a_previous_verdict_with_two_idents_or_no_bundle_behind_it_is_refused() {
+    let root = repo("pf-later-bad");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "ALSO_RULE");
+    let verdict = previous(&root, VERDICT).display().to_string();
+    let args = |idents: &str, v: &str| -> Vec<String> {
+        ["--format-bundle", "--idents", idents, "--previous", v]
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect()
+    };
+    let two = run(
+        &root,
+        &args("NEW_RULE,ALSO_RULE", &verdict)
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+    );
+    assert_eq!(two.code, 2, "{}", two.stdout);
+    assert!(
+        two.stderr
+            .contains("--previous carries one ident's verdict - name that ident alone"),
+        "{}",
+        two.stderr
+    );
+    let bare = super::super::cli(&[
+        "--format-bundle".to_owned(),
+        "--idents".to_owned(),
+        "NEW_RULE".to_owned(),
+        "--previous".to_owned(),
+    ]);
+    assert_eq!(bare.code, 2, "{}", bare.stdout);
+    let missing = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            "/nonexistent/v.md",
+        ],
+    );
+    assert_eq!(missing.code, 1, "{}", missing.stdout);
+    assert!(
+        missing
+            .stderr
+            .contains("the previous verdict /nonexistent/v.md cannot be read"),
+        "{}",
+        missing.stderr
+    );
+    let unnamed = root.join(".git/verdict2.md");
+    std::fs::write(&unnamed, VERDICT).unwrap();
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &unnamed.display().to_string(),
+        ],
+    );
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(
+        out.stderr
+            .contains("names no bundle on its first line (BUNDLE: <path>)"),
+        "{}",
+        out.stderr
+    );
+    std::fs::write(&unnamed, "BUNDLE: /nonexistent/b.md\n").unwrap();
+    let out = run(
+        &root,
+        &[
+            "--format-bundle",
+            "--idents",
+            "NEW_RULE",
+            "--previous",
+            &unnamed.display().to_string(),
+        ],
+    );
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(
+        out.stderr
+            .contains("the bundle it names, /nonexistent/b.md, cannot be read"),
+        "{}",
+        out.stderr
+    );
+}
