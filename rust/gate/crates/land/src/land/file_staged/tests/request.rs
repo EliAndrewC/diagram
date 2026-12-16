@@ -144,6 +144,18 @@ fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_ov
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("md-size bar"), "{}", said.stdout);
+    // carried within the bar and edited since: left as it stands, the filing going on
+    put(&w.root, REQUEST_MD, &request_of(2, 5_000));
+    git(&w.root, &["commit", "-qam", "451: still within the bar"]);
+    let within = request_of(2, 5_000) + "## 2026-12-09: an edit\n";
+    put(&w.root, REQUEST_MD, &within);
+    let said = super::super::file_committed(&w.root, None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(!said.stdout.contains("md-size bar"), "{}", said.stdout);
+    assert_eq!(
+        std::fs::read_to_string(w.root.join(REQUEST_MD)).unwrap(),
+        within
+    );
     put(&w.root, REQUEST_MD, &request_of(3, 9_000));
     git(&w.root, &["commit", "-qam", "451: past the bar"]);
     let edit = request_of(3, 9_000) + "## 2026-12-09: more\n";
