@@ -19,8 +19,8 @@
   any ruling.
 - **Taken**: the hook's own count, commit 6ae1baf407, no source weighing why the review checks are left out; the wire live
   after any ruling, its trigger advancing and firing again only once `CASCADE_MIN` more dispatches since still pass the ratio,
-  "one round's worth of checks, after a `continue` or an `accept` alike" (375 plan amendment 1; 375 T16's line, "raised per
-  ruling"), commit 2d81ceb0c7.
+  "one round's worth of checks, after a `continue` or an `accept` alike" (375 plan amendment 1; 375 T16's verify note,
+  "raised per ruling"), commit 2d81ceb0c7.
 - **Rejected**: a ruled cascade silent for the rest of the feature, by amendment 1.
 - **Reopens**: a review-check loop the count misses: more than one review dispatch a changed line over `CASCADE_MIN` with no
   trigger.
@@ -28,8 +28,8 @@
 ## The escape only where the arbiter is missing (2026-10-10, commit f997b79add; no task records it)
 
 - **Weighed**: `ARBITER_OK` as the arbiter's holds' open escape, as 375 plan amendment 1 lists it, against taken only where
-  `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent file mid-session (it did on
-  2026-10-10), the one case the arbiter cannot be dispatched.
+  `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent file mid-session (it picked
+  up `round-arbiter`'s own on 2026-10-10, as that commit's refusal says), the one case the arbiter cannot be dispatched.
 - **Taken**: the narrowing, in the refusal's words, commit f997b79add, a 375 follow-up; its restart advice cut by 451 T170's
   message budget (commit a231b80c2c), the limit kept.
 - **Reopens**: an `ARBITER_OK` escape with `round-arbiter` in the agent list.

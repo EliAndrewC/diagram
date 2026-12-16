@@ -1760,6 +1760,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T170 (the round arbiter's accept at T136's close-out, ask:ROUND_ARBITER_RULES_AT_TRIPWIRE-format: two history.md clauses to check against their named sources)": {
+   "sha256": "6656f12a152144ba1df56313da8220c98c57a91784ff0d7b03dc2fede5b4a33b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T170 Approach (checklist part A)": {
+   "sha256": "845398dcc8ee10ddade8e4208b345bfb951f72a512bef197dfad66ad5dc5765f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7928,6 +7940,46 @@
      "summary": "The red was the two lines alone; nothing is left unfixed.",
      "class": "within",
      "why": "No defect is carried forward; the earlier cross-tree skew remains filed as T171 per round 2's CLEAR."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T170 (the round arbiter's accept at T136's close-out, ask:ROUND_ARBITER_RULES_AT_TRIPWIRE-format: two history.md clauses to check against their named sources)",
+    "### T170 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T170-restate-both",
+     "summary": "Both history.md clauses kept and restated (pointer '375 T16's line' -> '375 T16's verify note'; bare 'it did' -> names round-arbiter's file as commit f997b79add's refusal says), neither dropped",
+     "class": "within",
+     "why": "The arbiter's what orders exactly this: check each clause against its named source and restate or drop a clause the source does not bear out. The block reports each source bears the claim out and only the pointer and subject were loose, so restating is the ordered remedy, not a narrowing of it."
+    },
+    {
+     "id": "T170-sources-read",
+     "summary": "Sources: T136's source notes plus the sources themselves (375 plan.md Amendment 1, 375 tasks.md T16 verify sub-line, commits 2d81ceb0c7 and f997b79add, arbiter.rs), read on this tree 2026-12-16",
+     "class": "within",
+     "why": "The ruling says use T136's source notes where they hold them; reading the named sources themselves is the check the ruling asks for."
+    },
+    {
+     "id": "T170-process-refs",
+     "summary": "make process-refs rerun for the ident after the edit; green exit is check process-idents clean",
+     "class": "within",
+     "why": "Keeps the decision's generated refs current with the edit; enforcement/consistency of the requested change, no new behavior."
+    },
+    {
+     "id": "T170-stubs-removed",
+     "summary": "Three duplicate unfilled T170 plan stubs (from the filing run four times) removed",
+     "class": "within",
+     "why": "Plan housekeeping of an artifact of this very task's filing; changes no requested behavior and narrows nothing asked."
+    },
+    {
+     "id": "T170-filing-bug-T172",
+     "summary": "The coordinator-tree filing's repeat-stub defect not fixed in this docs task; filed as T172 to land before T149",
+     "class": "within",
+     "why": "Outside what the arbiter's row asked (two history.md clauses); the defect is filed and ordered ahead of the work it would affect (T149), not carried silently past it, so nothing asked is narrowed."
     }
    ]
   }
