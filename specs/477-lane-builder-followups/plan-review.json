@@ -5486,6 +5486,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T573 (test-l7r-guard.sh's detached-build and link-heal checks red in the correctness tier alone, the detached build's stderr /dev/null: 28 of 192 in check-2760, 14:19Z 2026-12-15, ejecting 485 T58; 30 in the kept log of 2026-12-14T01:56Z; the same reds again in `/diagram/.git/l7r-hooks-failed/` at 10:57Z and 11:03Z 2026-12-16)": {
+   "sha256": "ce9b139c8c9374182d5c3ae809de8423d8dcb1199f07b76d6ca7664e4c55969d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T573 Approach (checklist part A)": {
+   "sha256": "634beb5ed7de796bd6820c9ec97fbccafca26c47ac7284982184fd9cc883f84d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22145,6 +22157,40 @@
      "summary": "Red-first cases: hand brief under the lock refused and the runner's own passing; hand brief into a tree with a live launch refused, passing once a zombie; next holding the lock during its brief; the guard refusing a marker whose tree its own live child works, passing once killed (the test signals only its own child's group, 468 T190).",
      "class": "within",
      "why": "The task line asks for a test; these only fail when the requested refusals are absent, so they enforce the request (GM 2026-09-20)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T573 (test-l7r-guard.sh's detached-build and link-heal checks red in the correctness tier alone, the detached build's stderr /dev/null: 28 of 192 in check-2760, 14:19Z 2026-12-15, ejecting 485 T58; 30 in the kept log of 2026-12-14T01:56Z; the same reds again in `/diagram/.git/l7r-hooks-failed/` at 10:57Z and 11:03Z 2026-12-16)",
+    "### T573 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T573-D1",
+     "summary": "Fix in the detached build's close loop (drop the 2>/dev/null on eval \"exec $f>&-\"), not in the descriptors the tier hands down; a red-first case pins the inherited set 3-8, 9, 10 that broke it.",
+     "class": "within",
+     "why": "The task line asks to find what turns fd 2 to /dev/null in the tier's environment and fix it, naming the close loop as a suspect. The plan names that mechanism, shows it red-first on the old code and green on the new; fixing it where any caller's descriptors are handled is the fix asked, and the pinning case only enforces it."
+    },
+    {
+     "id": "T573-D2",
+     "summary": "No exemption stopping the tier ejecting a task for this suite's red; the task line's 'stop the tier ejecting a task for this red' is met by the false red no longer occurring.",
+     "class": "within",
+     "why": "'This red' is the false red caused by the lost stderr; with its cause removed the tier no longer ejects for it, which is the clause carried out. An exemption would be new behavior not asked for and would let a genuine red guard reach develop, against the purpose of the correctness tier. Nothing the task asked for is left undone."
+    },
+    {
+     "id": "T573-D3",
+     "summary": "Keep 477 T82's diagnostic (the build's stderr named in build.log).",
+     "class": "within",
+     "why": "Leaves existing requested behavior (477 T82) in place; the task line itself relies on it ('T82's diagnostic now names why'). Nothing is narrowed."
+    },
+    {
+     "id": "T573-A",
+     "summary": "Checklist part A: goal, constraints, order after 477 T82, exits (green: red-first case and whole suite; red: recorded, cannot-be-done ruled via arbiter-ask), done measured as no tier log saying 'its stderr is /dev/null'.",
+     "class": "within",
+     "why": "Restates the task line's goal and exit conditions; it adds no scope and cuts none."
     }
    ]
   }

@@ -124,6 +124,15 @@ L7R_GUARD_DETACHED=0.3 BUILD=broken VERSION=vx "$T/scripts/hooks/l7r-guard.sh" <
 grep -q "^l7r-guard: the detached build (pid [0-9]*) began; its stderr is $W/elsewhere (NOT build.log)$" "$W/target/build.log" && ok \
   || bad "detached: a stderr elsewhere named in build.log [$(cat "$W/target/build.log" 2>&1)]"
 grep -q E0308 "$W/elsewhere" && ok || bad "detached: its build's output where its stderr goes [$(cat "$W/elsewhere")]"
+# ...and ITS STDERR SURVIVES THE CLOSE LOOP WHATEVER IT INHERITS (477 T573): with 3-8, 9 and 10 open (a caller's descriptors, as the
+# correctness tier's runner hands down), each closing `eval` under a `2>/dev/null` saved stderr in the lowest free descriptor from 10
+# up, which was the number the loop closed next, so fd 2 stayed /dev/null - 28 reds in check-2760, the build's output lost
+rm -f "$W/target/build.log"
+L7R_GUARD_DETACHED=0.3 BUILD=broken VERSION=vx "$T/scripts/hooks/l7r-guard.sh" < /dev/null > /dev/null 2> "$W/inherited" \
+  3> /dev/null 4> /dev/null 5> /dev/null 6> /dev/null 7> /dev/null 8> /dev/null 9> /dev/null 10> /dev/null
+grep -q "^l7r-guard: the detached build (pid [0-9]*) began; its stderr is $W/inherited (NOT build.log)$" "$W/target/build.log" && ok \
+  || bad "detached, fds 3-10 inherited: its stderr kept [$(cat "$W/target/build.log" 2>&1)]"
+grep -q E0308 "$W/inherited" && ok || bad "detached, fds 3-10 inherited: its build's output kept [$(cat "$W/inherited")]"
 rm -rf "$W/target"; mkdir -p "$W/target"; : > "$CALLS"; echo "the running build's log" > "$W/target/build.log"
 # THE CALL'S OWN WORK UNDER ANOTHER'S LOCK - its notice and the real gate's guard-log entry - and no wait for the lock (hold_lock above)
 hold_lock "$W/target/guard.lock"

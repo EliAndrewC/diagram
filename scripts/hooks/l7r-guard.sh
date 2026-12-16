@@ -203,7 +203,11 @@ detached_build() {
   # never under the limit its call waits: a caller that waits longer (`make builder-tree`'s 1800 s, hooks-test's 600 s) keeps its bound
   secs=$(awk -v c="$secs" -v h="$hook" 'BEGIN { print (h + 0 > c + 0) ? h : c }')
   # every descriptor but its stdio and the lock closed: one inherited from the caller (a harness pipe, a test's lock) is not held to its end
-  for f in /proc/$$/fd/*; do f=${f##*/}; case $f in 0|1|2|9|255) ;; *) eval "exec $f>&-" 2>/dev/null ;; esac; done
+  # NO `2>/dev/null` ON THE CLOSE (477 T573): under a temporary redirection bash keeps stderr's copy in the lowest free descriptor
+  # from 10 up: with 3-8, 9 and 10 inherited, /dev/null opened at 10 (freed by the close before), the copy took 11 and the `exec`
+  # closed 11, the glob's own listing named there: fd 2 stayed /dev/null and every line of the build was lost - 28 reds in the tier's
+  # check-2760 (2026-12-15). Closing a descriptor no longer open is silent in bash, so nothing needs hushing
+  for f in /proc/$$/fd/*; do f=${f##*/}; case $f in 0|1|2|9|255) ;; *) eval "exec $f>&-" ;; esac; done
   # WHERE ITS OUTPUT GOES, SAID IN build.log BY PATH (477 T82): in the correctness tier's tree alone (check-1591..1594, 10 kept logs,
   # 477 T73) every line this build wrote to stderr was missing from build.log while its call's lines were there, and nothing said where
   # they went. So its first line, written to the log by name, not through its stderr, names that stderr and whether it is build.log
