@@ -1,3 +1,40 @@
+# Tasks - feature 491, fast tests: the slowest modules first, decided from a description of the repository
+
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
+**Input**: `request.md`; `spec.md` (FAITHFUL, 2026-12-16 round 3, 09eb550aeb); `plan.md` (CLEAR, 63182d7f48), its decisions D1 to D12 and its parts `plan/m1-runner-run.md` to `plan/m4-snapshot.md`.
+
+**What is filed now** (plan D12, D10, D11): the feature form that ranks this feature's tasks (D12, filed first), the first
+census with the tier's baseline split (D2, D3), and lane `runner::run`'s tasks, the module the record puts first (D6), each
+split along its part's group order, slowest group first (D2). Land `hand_in`, land `file_staged`, lane `snapshot` and the
+suites get their tasks when a census picks them ("a module's tasks are filed when the census picks it", D12; a suite's plan
+section first, D10). No compile-lever task yet: 477 T655 has not reported, and a lever is filed with FR-009's amendment once
+its saving is measured (D11).
+
+**The order**: T01 first (D12, "the form's task is filed first"); T02 after T01; T03 after T02 (the census picks the module);
+T04-T08 after T03, in the part's group order (snapshot's review, the rest of snapshot, fixup, stream, then halving, flaky and
+the rest); T09 after T04-T08; T10 after T09, its after-window `WINDOW_D` days past the landing.
+
+**Each task's queue line** (`make queue-add F=491 T=<id> ...`, written by the session): T01 `KIND=fix CRATE="rust/guard/shared"`;
+T02 `KIND=measurement MEASURES=1 WAITS="T01"`; T03 `KIND=fix CRATE="rust/gate/crates/lane" WAITS="T02"`; T04-T08 each `KIND=fix
+CRATE="rust/gate/crates/lane" WAITS="T03"`; T09 `KIND=fix CRATE="rust/gate/crates/lane" WAITS="T04 T05 T06 T07 T08"`; T10
+`KIND=measurement MEASURES=1 WAITS="T09"`.
+
+**Benefit and effort** (plan D12): each `[benefit: <n> min/day, ...]` is the group's serial seconds in 477 T624's record
+(`docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) times 15.25 tier runs a day that held the lane crate
+(122 runs 2026-12-09..16, 477 T642's line), provisional until T02's census; each `[effort: <n> builder-hours, GUESS]` is the
+drafter's guess, written ahead of 477 T659 (open), which will read it.
+
+Every task is tooling or documentation, so every task is `research: rendering`. A task whose files include a HELD file
+(`rust/guard/shared/src/**` but its tests, `scripts/*.sh`, the root `Makefile`) says so; its builder runs `make guard-edit
+FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
+
+## Occasions
+
+- none: tooling and documentation only - no map feature, sheet, glyph, placement rule or research page changes.
+
+## Tasks
+
 - [ ] T01 [effort: 4 builder-hours, GUESS] [kind: mechanism/tooling] [benefit: unknown, GUESS] the scheduling policy's feature form '<key> first' (plan D12): a feature with 'first' ranks every one of its tasks after the showstoppers (owed lane repairs, [detection], [blocking]) and class measurement and ahead of class perf, class bugfix and every other feature's form, its own tasks in class perf's order - rust/guard/shared/src/builder_queue/policy.rs (HELD); tested on a task of this feature whose benefit is under PERF_OVER_BUGFIX_MIN ranking above another feature's larger-benefit [perf] task and its [bugfix] task, and below a [blocking] task and a measurement task; docs/settings/builder-policy.txt gains the line D12 gives verbatim (491 first note=the GM 2026-12-16: ...); BUILDER_SCHEDULING_POLICY's card, why and history updated in the same change (RN-204); red-first
       research: rendering
 - [ ] T02 [measurement] [effort: 3 builder-hours, GUESS] [kind: local/tooling] [benefit: unknown, GUESS] the first census and the tier's baseline split (plan D2, D3): the record's method (run-binaries.sh, tests-tsv.sh, suite-cases.sh) over every Rust test binary and every tests/hooks/test-*.sh suite, the host's load beside it, taken, not read from the record; the tier's test-side minutes over WINDOW_D days and its step split, test-side beside build-side, each with its load; all under docs/records/measurements/<date>/491-<module>/ for the module it picks (expected lane runner::run, plan D6), the event-log scripts beside them; the slowest not yet refactored named, and the plan's provisional order (D2) confirmed or the session told it moved; reported for the GM's next check-in (US3)
