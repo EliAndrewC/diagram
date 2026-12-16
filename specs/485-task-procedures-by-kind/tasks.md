@@ -60,6 +60,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T145 [kind: local/tooling] the close-out workflow (485 T133) cannot run in a session started before its agent types existed: the coordinating session (started 2026-12-15) dispatching verdict-apply gets 'Agent type verdict-apply not found' (2026-12-16 ~07:0xZ), and close-out-runner is the same - so tonight's five conversions (T136-T140) would fail at their first new-type stage - the workflow takes an arg (fallback: true, or set when a probe of the type fails) under which each stage of a type the session lacks runs as agentType general-purpose, its prompt opening 'Read .claude/agents/<type>.md and act as that agent.' (the brief's SESSION_MODEL line kept), its figures noting the fallback; the workflow guard (rust/guard/src/guards/workflow_hooks.rs) admits the saved close-out workflow with it; tested on a dry run
       research: rendering
+- [ ] T146 [kind: local/tooling] check-procedures' recorder test is wrap-blind: rust/guard/shared/src/procedure.rs:138's contains(RECORDER) misses a make procedure-close mention wrapped across a line break (verdict-apply.md refused on lane-535, repair r564) - match on whitespace-normalized text, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

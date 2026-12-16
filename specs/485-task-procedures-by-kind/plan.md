@@ -162,3 +162,35 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T132 repair r564 (lane-535's preflight red: check-procedures refused docs/process/procedures/verdict-apply.md, observed 2026-12-16, method: /diagram/.git/l7r-lane/attempts/lane-535-1.log)
+
+- **Approach**: T132's `verdict-apply.md` names `make procedure-close` in its `## Close-out`, but its line wrap split that code
+  span between lines 52 and 53 (observed 2026-12-16, method: the file on staging's tip 9958611e56), so `l7r_shared::procedure`'s
+  check, a plain `contains(RECORDER)` over the section, found no `make procedure-close` and refused the file. Fix: the sentence
+  rewrapped so `` `make procedure-close` `` stands on one line; no code changed. Red first: on staging's tip `check procedures`
+  refused 1 file, after the rewrap it reports 2 procedure files whole and `make quick` is clean (observed 2026-12-16, method:
+  `scripts/gates/l7r-gate.sh check procedures .` and `make quick` in the tree). The log's two `check-process-idents: owed:
+  BUILDER_PRE_REVIEW` lines are date-trigger notices, not the red (observed 2026-12-16, method: `make quick` passes with them).
+  Decisions: (1) the doc rewrapped rather than the check taught to read across a line wrap - the repair's red is the doc's, the
+  smallest change that turns it green; the check's wrap blindness is filed (below), not fixed here.
+
+### T132 Approach (checklist part A, repair r564)
+
+1. **The goal, in the world.** lane-535's batch lands: its preflight's `check procedures` passes on T132's procedure file.
+2. **The constraints.** 485 D3: a `replaces: plan review` procedure's close-out names `make procedure-close`
+   (`rust/guard/shared/src/procedure.rs`); the repair is one commit on staging's tip.
+3. **Where each comes from.** O: the gate's log /diagram/.git/l7r-lane/attempts/lane-535-1.log; the check's code.
+4. **Do they describe the world here?** Yes: the file did name the recorder, wrapped across a line break.
+5. **The order.** Before lane-535 lands again; independent of T146.
+6. **The exits.** Green: `check procedures` and `make quick` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One commit.
+9. **Done, measured.** `check procedures` whole on both files (observed 2026-12-16, method: the command above).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+
+**Found and left?**
+
+- the procedure check's `contains(RECORDER)` misses a recorder name wrapped across lines
+  (`rust/guard/shared/src/procedure.rs:138`). Not fixed here: a guard-shared change beyond a doc repair. Filed as T146.

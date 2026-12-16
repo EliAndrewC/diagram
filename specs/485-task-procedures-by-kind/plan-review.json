@@ -1437,6 +1437,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T132 repair r564 (lane-535's preflight red: check-procedures refused docs/process/procedures/verdict-apply.md, observed 2026-12-16, method: /diagram/.git/l7r-lane/attempts/lane-535-1.log)": {
+   "sha256": "d772bd2be309f488449d5be61585c58bddc332053249b3f5d94017129cb972ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T132 Approach (checklist part A, repair r564)": {
+   "sha256": "756681fd2e361dfccb0b6ad501b4e07ee22e14ec1e842dc24711e555f2d6754d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6629,6 +6641,34 @@
      "summary": "green on make builder-checks for the task crate and the red-first test; red recorded and set down, a claim that it cannot be done ruled through make arbiter-ask; one landing",
      "class": "within",
      "why": "The standard exits and budget. The red-first test checks only the requested refusal, so it is enforcement and not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T132 Approach (checklist part A, repair r564)",
+    "### T132 repair r564 (lane-535's preflight red: check-procedures refused docs/process/procedures/verdict-apply.md, observed 2026-12-16, method: /diagram/.git/l7r-lane/attempts/lane-535-1.log)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r564-1",
+     "summary": "The repair rewraps verdict-apply.md so `make procedure-close` stands on one line in its Close-out; no code changes",
+     "class": "within",
+     "why": "The procedure file is T132's deliverable and D3 requires a plan-review-replacing procedure's close-out to name make procedure-close; the file already named it and the rewrap only makes the existing check see it. Nothing the GM asked (procedures by kind, the format fix round as a kind, 2026-12-16 05:04Z) is narrowed by a doc rewrap."
+    },
+    {
+     "id": "r564-2",
+     "summary": "The check's blindness to a recorder name split across a line wrap (procedure.rs contains(RECORDER)) is not fixed in this repair but filed as T146",
+     "class": "within",
+     "why": "The request says nothing about how the procedure check reads its section; the defect (a check refusing good work) is not left unaddressed but filed as its own task, and no port step is gated on it, so the fix-as-we-go rule for a port's next step is not engaged. Splitting a guard-shared code fix from a one-commit doc repair narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "approach-order",
+     "summary": "The repair is one commit on staging's tip, landed before lane-535 retries, independent of T146; exits green on check procedures and make quick, red recorded and ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exit conditions of a repair; they settle nothing the request or spec left open about the feature's behavior."
     }
    ]
   }

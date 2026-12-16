@@ -49,6 +49,6 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
 
 - The next `process-format` run on the ident, under process-format.md's stopping rule (`fix_rounds`, `third_run_classed`), or
   the round arbiter's ruling on its format trigger, judges the edit: the close-out cycle runs the bundle and the dispatch again
-  after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to `make
-  procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
+  after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to
+  `make procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
   - Pitfall: a set-aside finding is still open: it goes to a fix-round builder before the next run, or that run finds it again.
