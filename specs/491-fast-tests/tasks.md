@@ -12,3 +12,5 @@
       research: rendering
 - [ ] T07 [effort: 6 builder-hours, GUESS] [kind: structural/tooling] [benefit: 13.1 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over the stream's readings (plan D1, D6; plan/m1-runner-run.md 'The order inside it'): the paced stand-in gate's readings become outcomes stamped by a clock the description holds, no real time; tests::stream (35 tests, 51.7 s serial in the record) rewritten on descriptions, each removed test mapped (D4)
       research: rendering
+- [ ] T08 [effort: 7 builder-hours, GUESS] [kind: structural/tooling] [benefit: 23.5 min/day, 477 T624 record serial s x 15.25 tier runs/day, provisional until T02] lane runner::run's decider over halving, the flaky rerun and the remaining steps (forming, carrying, a push, a hold, ejection) (plan D1, D6), and tests::halving (6, 14.7 s), tests::flaky (11, 10.3 s) and the rest of runner::run's tests (about 67.5 s serial in the record) rewritten on descriptions, each removed test mapped (D4)
+      research: rendering
