@@ -82,6 +82,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T127 [kind: local/tooling] procedure/close.rs format_refusal takes any JSON whose ruling is in RULINGS without checking it was ruled on the ident's format trigger, where PLAN_REVIEWED_BEFORE_TICK's why.md takes a round arbiter's ruling on the format trigger (process-drift DRIFTED fix: code, /diagram/.git/l7r-close-out/485-T57-drift2.md; found by 485 T83): a scope accept could stand as the FORMAT evidence
       research: rendering
+- [ ] T128 [kind: local/tooling] a close-out's passing process-format verdict never reaches builder-brief's T44 check: close-out-cycle.md step 1 saves it under l7r-close-out/ (485 T94, the mirror guard refusing a copy beside the bundle), while rust/gate/crates/task/src/builder_brief/procedure.rs unformatted (line 271) reads only l7r-process-format/<run>/<IDENT>-verdict.md, so a later citation task on a converted ident is refused its brief until the verdict is copied where the guard refuses it - read l7r-close-out/ too, or let the close-out write the bundle's copy
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

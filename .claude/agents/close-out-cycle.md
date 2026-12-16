@@ -16,7 +16,9 @@ running the close-out itself: citation trial 4's close-out took about 25 main-se
 The procedure's `## Close-out` (`docs/process/procedures/<name>.md`) says what is run; this file says how one agent runs it. The
 prompt carries:
 
-- `TREE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; `<TREE>` below);
+- `TREE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; `<TREE>` below), or the builder's HELD tree (a pool tree
+  holding the task's work staged, not yet handed in, as the from-scratch conversions 485 T64-T67 ran) - then step 0 is skipped,
+  a fix round is a resume (step 1) and the ledger and figures go to the coordinator's tree (steps 6 and 7);
 - `FEATURE=<the number>`, `TASK=T<n>` (the task handed in), `IDENT=<the ident it converts or cites>`;
 - `PROCEDURE=<name>` (`process-decision-conversion`), and `BRIEF_AT=<the UTC minute of the task's first brief>` for the figures.
 
@@ -71,10 +73,20 @@ cycle.
    lacked T57's commit, so `make claims-bundle IDENT=` found 9 claims of 54 and the quiz wrote its `refs.json` from the stale
    tree.
 1. **process-format, under its stopping rule.** `cd <TREE> && make process-format-bundle IDENTS=<IDENT>`; dispatch ONE
-   `process-format` on the dispatch line it prints, wait (`FORM=process-format`), and save its reply beside the bundle as
-   `<IDENT>-verdict.md`. Zero findings: on to step 2 with that file. BROKEN findings, fix rounds 1 and 2 (`fix_rounds`):
-   - file the round: `cd <TREE> && make task-add F=<FEATURE> KIND=local/docs TITLE="<IDENT> process-format fix round <r> of
-     <TASK>: <the verdict file's path>, <n> BROKEN"`, its id `<FIX>`;
+   `process-format` on the dispatch line it prints, wait (`FORM=process-format`) with `REPLY=<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`:
+   that file is the run's verdict, never a copy beside the bundle under `l7r-process-format/`, which the mirror guard refuses
+   (485 T67). Zero findings: on to step 2 with that file. BROKEN findings, fix rounds 1 and 2 (`fix_rounds`):
+   - IN A HELD TREE, the trials' route (citation trials 1-4, 485 T64-T67): dispatch ONE `builder` as a RESUME of `<TASK>` itself
+     into `<TREE>`, its prompt these lines: `BUILDER-BRIEF <FEATURE> <TASK> KIND=fix JOBS=1 TREE=<TREE>`, `BUILDER_BRIEF_OK:
+     close-out fix round resumed into the task's held tree`, and `Resume <FEATURE> <TASK> in <TREE> as its close-out's fix round
+     <r>: fix each BROKEN finding of <the verdict file's path>, read the source notes
+     (<COMMON>/l7r-handoffs/<FEATURE>-<TASK>-sources.md) first and append the round to them, stage your edits, commit nothing and
+     run no make builder-done.`; wait (`FORM=builder`); a headline not saying fixed and staged stops the cycle; then run the
+     bundle and the dispatch again. No task is filed or briefed: `make builder-brief` reads the task line from
+     `staging`, which lacks a line filed in the held tree, and a new task's pool tree lacks the held tree's uncommitted work
+     (485 T67: "tasks.md has no task T90"). The rest of this list is the coordinator's tree's.
+   - file the round: `cd <TREE> && make task-add F=<FEATURE> KIND=docs/tooling TITLE="<IDENT> process-format fix round <r> of
+     <TASK>: <the verdict file's path>, <n> BROKEN"`, its id `<FIX>` (`KIND=` is `<kind>/<domain>`, 477 T343);
    - brief it: `cd <TREE> && make builder-brief T=<FIX> F=<FEATURE> KIND=fix`, and dispatch ONE `builder` with the printed
      block whole and, after it, the line `The verdict to fix, verbatim: <the verdict file's path>; read the source notes
      (<COMMON>/l7r-handoffs/<FEATURE>-<TASK>-sources.md) first.`; wait (`FORM=builder`);
@@ -106,6 +118,9 @@ cycle.
    names the evidence missing: supply it from the steps above once, else stop with it. Then tick the task, whose hand-in
    left its box open (`Leaves open:`, 485 T75): `cd <TREE> && make tick F=<FEATURE> T=<TASK> NOTE="close-out recorded by make
    procedure-close (<its line>)"`.
+   In a held tree, the record is made before the hand-in, and the session runs `make builder-done`, which resets that tree: so
+   steps 6 and 7 run in the coordinator's tree (`/diagram/.worktrees/coordinator`), and their paths and `git -C` calls name it.
+   The round arbiter's rulings land in that tree's `arbiter.jsonl` whichever tree asked (485 T67).
 6. **The ledger.** `cd <TREE> && make ledger-owed WRITE="the close-out of <FEATURE> <TASK>, recorded by make procedure-close"
    AGENT="<each check dispatch's agentId, space-separated>" COMMIT="<FEATURE> <TASK>: its close-out's ledger rows"` - `AGENT=`
    writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it.

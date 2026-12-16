@@ -1130,6 +1130,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T94 (485 T67's close-out: close-out-cycle.md's fix round stopped on a held tree, its KIND refused, its verdict path refused)": {
+   "sha256": "1af41403e76ff1f73a5ad327d7b417e9f328f3c5337975fe6a2d39048852a053",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "bf4d7437073ae4fcef3fe253e0fb288ecee2d905f1c9621b813732ff24893426",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5269,6 +5281,71 @@
      "summary": "close.rs format_refusal taking any-trigger arbiter ruling as FORMAT evidence (a drift fix: code DRIFTED) is not fixed here; filed as T127, landing before T120.",
      "class": "within",
      "why": "It is a behavior defect outside T83's claims-only task line, and it is not left: it is filed as its own task with an order fixed ahead of the task that depends on the same file. Nothing the GM asked of T83 or of feature 485 is narrowed by routing a code fix to its own task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T94 (485 T67's close-out: close-out-cycle.md's fix round stopped on a held tree, its KIND refused, its verdict path refused)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T94-scope",
+     "summary": "Scope is .claude/agents/close-out-cycle.md alone, prose; no test (no code path reads it); one landing, after T76 and T75.",
+     "class": "within",
+     "why": "The task line names this file and four points of its prose; no requirement asks for code or a test here, and nothing the task line asks is left out of the file's edits."
+    },
+    {
+     "id": "T94-held-tree-route",
+     "summary": "The TREE= bullet names the held tree; there step 0 is skipped and a fix round is ONE builder resumed into the held tree (BUILDER-BRIEF ... KIND=fix JOBS=1 TREE=<TREE> marker, fix the findings, stage, commit nothing, no make builder-done).",
+     "class": "within",
+     "why": "This is the task line's 'say the trials' route (a builder resumed into the held tree, staging its edits, no commit)' and serves the GM's 2026-12-15 ask that the close-out run in one subagent rather than in the main session: the round stays in the close-out's own dispatch. Step 0 (the take) skipped is a consequence of the task being already held in that tree, not a cut of anything asked."
+    },
+    {
+     "id": "T94-builder-brief-ok",
+     "summary": "The agent file gives the close-out subagent a BUILDER_BRIEF_OK: line for the held-tree resume, since it uses no escape token it was not given.",
+     "class": "within",
+     "why": "The block attributes it to T92's ask (the marker plus BUILDER_BRIEF_OK), which T94 builds; T92's line is not in the bundle, so that attribution is taken as the block states it. It is the trials' route made dispatchable, scoped to the held-tree fix round, not a new bypass beyond it."
+    },
+    {
+     "id": "T94-no-task-filed",
+     "summary": "No task is filed for a held-tree fix round (builder-brief reads the task line from staging and a new tree lacks the held work).",
+     "class": "within",
+     "why": "The task line names exactly this failure of step 1's filing ('refused for a line staging lacks and blind to the held tree's uncommitted work') and asks for the resume route in its place."
+    },
+    {
+     "id": "T94-kind",
+     "summary": "The coordinator-tree round is filed KIND=docs/tooling in place of local/docs.",
+     "class": "within",
+     "why": "The task line asks that the refused KIND=local/docs be replaced; docs/tooling follows task-add's <kind>/<domain> form (477 T343), checked against common.md's list."
+    },
+    {
+     "id": "T94-verdict-path",
+     "summary": "Step 1 waits each run's reply into <COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md and that file is the verdict, in place of a copy beside the bundle.",
+     "class": "within",
+     "why": "The task line's 'keep it under l7r-close-out/'. FR-005/SC-001 ask that process-format verdicts be recorded; the spec index pins no location (first sentences only were available), so the move contradicts nothing."
+    },
+    {
+     "id": "T94-ledger-tree",
+     "summary": "A note before step 6: make builder-done resets the held tree, so steps 6 and 7 (ledger rows, figures) run in the coordinator's tree, where arbiter rulings land.",
+     "class": "within",
+     "why": "The task line's fourth point verbatim in substance; the close-out subagent still runs them, so nothing returns to the main session."
+    },
+    {
+     "id": "T94-T44-check-deferred",
+     "summary": "Found and left: builder-brief's T44 check (procedure.rs unformatted) reads a passing verdict only beside the bundle, where step 1 no longer writes it; not fixed in T94, filed as T128, landing before T95.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A check that would refuse a valid first brief is a defect, and this block's own path move causes it, so leaving it is a narrowing. The plan's stated reason (Rust in the task crate) is a cost argument and does not carry the ruling. What does is fix-as-we-go: the defect bites only a later citation task's first brief on a converted ident, and the block commits T128 to land before T95, so it is fixed before the next step that would hit it rather than carried into it. T128's and T95's lines are not in the bundle; the ruling rests on the commitment as written under this block's digest, and changes to it change the digest and reopen the block."
+    },
+    {
+     "id": "T94-done-measure",
+     "summary": "Exits and done-measure: green when the file says the task line's four points; done measured by the next held-tree close-out's main-session turns (1 against T67's 2).",
+     "class": "within",
+     "why": "Measures the GM's 2026-12-15 concern (chatter in the main session) directly; figures carry their source (COMPILER_RUNS_SUPERVISED.md, read 2026-12-15)."
     }
    ]
   }
