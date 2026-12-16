@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T593 [kind: mechanism/tooling] a tree-wide sweep (477 T580's comment form, 2,930 files) is handed in alone on a drained pool, and the carry resolves a ///-or-//! conflict by taking the other side and running make comment-form-fix - 477 T577 (docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md): the sweep's own hand-in stopped on 20+ files, 485 T77's after it on ///, and r554's eject revert would have touched 2,917 files
       research: rendering
+- [ ] T594 [kind: local/tooling] the run list hands out a task already built and ticked: 485 T92 was built and ticked inside 485 T94 (c0d2e7a01d), yet the runner briefed T92 a builder and a tree (2026-12-16 ~00:48Z), which found nothing to do - a task whose box is ticked on staging, or whose done ref stands, is never offered, whether or not its done ref has been carried, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
