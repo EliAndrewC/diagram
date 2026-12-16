@@ -1748,6 +1748,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T166 repair r571 (the correctness tier's snapshot check-2907, 8cf0e1dadf, red in the checks crate's regex scan over T166's dry test)": {
+   "sha256": "fe4016414762763489cacaa916b8f597596a803631ae2010a08b34ef7cb6f6ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T166 Approach (checklist part A, repair r571)": {
+   "sha256": "b18534c2ba6c0a5215deb4e6b7e170a7aa8d2bbc912e8a075e177feba03bf58a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7882,6 +7894,40 @@
      "summary": "Run with 485 T157, no order; red-first tests, make builder-checks; one landing; a cannot-be-done claim through make arbiter-ask.",
      "class": "within",
      "why": "Each fix with a test, as the task line asks; procedural, decides nothing the request left open in a narrowing direction."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T166 Approach (checklist part A, repair r571)",
+    "### T166 repair r571 (the correctness tier's snapshot check-2907, 8cf0e1dadf, red in the checks crate's regex scan over T166's dry test)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1 fix on top of staging, not an eject",
+     "summary": "The revert of 8cf0e1dadf could not be made cleanly (reaches four files T166 never changed), so the repair lands as a new commit on staging's tip.",
+     "class": "within",
+     "why": "How a red snapshot is repaired is process mechanics; it keeps T166's dry test (the test that enforces the GM-approved scripted close-out) rather than dropping it, and narrows nothing the request or spec asks."
+    },
+    {
+     "id": "R2 regex built with l7r_shared::regex::build",
+     "summary": "The test's fancy_regex::Regex::new (1,000,000-step limit) is replaced by the crate's standard unlimited builder, as census.rs and agent_sync.rs do; no other option needed.",
+     "class": "within",
+     "why": "Conforms the test to the gate's own regex-scan rule; the pattern and what it matches are unchanged, so the test enforces the same thing."
+    },
+    {
+     "id": "R3 scan ended on its first error with map_while(Result::ok)",
+     "summary": "captures_iter(..).map(|c| c.unwrap()[1]) becomes .map_while(Result::ok).map(|c| c[1]), as owed.rs and prereq.rs do.",
+     "class": "within",
+     "why": "Required by the same gate rule; the test's assertion (every type the close-out names is admitted by the Workflow guard) is unchanged. Nothing in the request or the cited spec is narrowed."
+    },
+    {
+     "id": "R4 found and left: none",
+     "summary": "The red was the two lines alone; nothing is left unfixed.",
+     "class": "within",
+     "why": "No defect is carried forward; the earlier cross-tree skew remains filed as T171 per round 2's CLEAR."
     }
    ]
   }

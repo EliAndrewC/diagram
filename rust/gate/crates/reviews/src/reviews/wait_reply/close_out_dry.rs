@@ -277,10 +277,11 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
         .filter_map(|l| l.trim().strip_prefix('"')?.strip_suffix("\","))
         .collect();
     assert!(admitted.contains(&"close-out-runner"), "{list}");
-    let named = fancy_regex::Regex::new(r"agentType: '([\w-]+)'").unwrap();
+    let named = l7r_shared::regex::build(r"agentType: '([\w-]+)'").unwrap();
     let mut types: Vec<String> = named
         .captures_iter(&script)
-        .map(|c| c.unwrap()[1].to_owned())
+        .map_while(Result::ok)
+        .map(|c| c[1].to_owned())
         .filter(|t| t != "general-purpose")
         .collect();
     types.sort();
