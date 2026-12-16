@@ -176,7 +176,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
     {
         return Ok(None);
     }
-    let moved = if moves {
+    let placed = if moves {
         moved_plain(tree, from, &tip)?.unwrap_or_else(|| {
             format!(
                 "file-staged: the clone moved onto {STAGING}'s {} (477 T619)\n",
@@ -191,7 +191,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
     };
     Ok(Some(said(
         format!(
-            "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n{moved}",
+            "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n{placed}",
             short(from)
         ),
         String::new(),

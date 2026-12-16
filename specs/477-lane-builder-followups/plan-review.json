@@ -5687,7 +5687,7 @@
    "declared": "spec-fidelity"
   },
   "### T620 Approach (checklist part A)": {
-   "sha256": "9c46f8abdf7427a3c695e3758900c8c2e98b96fe66b8cb8794bf09fc1425ce17",
+   "sha256": "a0fca8507f2254ba7b7ca0d4fca799e602ddfff2996256c1ec5f4ffba230aa62",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -5724,6 +5724,48 @@
   },
   "### T622 Approach (checklist part A)": {
    "sha256": "cf25d679b9d601eee1b95e3570d5c527ae2d2b233226563913acb0620fef86c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T626 (the GM 2026-12-16, request.md 'a gap found by hand': a gap found by hand gets a task that is \"immediately worked\")": {
+   "sha256": "8c445df5af6512e18741d46d6975262a43cac09636f5b23c20b633d372d59823",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T626 Approach (checklist part A)": {
+   "sha256": "fd0bdfa356f638f97cc1a03f88ffaf7b253a7ef193c56abbeb677329e9e62ec4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T625 (the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's fix-up r573 refused for good on a gate that had ended)": {
+   "sha256": "b2a2d26623f6a64969cc6f327a8f67d3df382489a5afd32a476ca1649222f19d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T625 Approach (checklist part A)": {
+   "sha256": "eca72621d563d6f6f32b024cd5934fbc28a893db1cf00f960e737c9cf364d735",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 repair r577 (origin/main 19b2472aa2, T620's eject, could not be merged into staging)": {
+   "sha256": "18a7b868568343deda11a21ef21e9f1b0f93bd1501fc6bd7e0970d6b97be6126",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)": {
+   "sha256": "1db0bd080b3e885860f1ab4b08187c49c2149778a95824f4e4d3a4baf3ee5fdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T624 Approach (checklist part A)": {
+   "sha256": "3b261ba4a61ab4f27b7618f768a8186c2cffac1eedc9590283efa395ebcef5bd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -22935,6 +22977,345 @@
      "summary": "Green is the crate under 0.15 min with 345 tests passing (measured 3.50 s). Red records what failed, and any claim that it cannot be done goes to the arbiter. It is tagged [perf].",
      "class": "within",
      "why": "The green line is the task line's own target ('under its old time', every case kept, measured before and after). The [perf] tag matches 451 FR-013's definition of work that makes the checks faster."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T626 (the GM 2026-12-16, request.md 'a gap found by hand': a gap found by hand gets a task that is \"immediately worked\")",
+    "### T626 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "tag-and-flag",
+     "summary": "A [detection] class mark beside [bugfix]/[blocking], written by make task-add DETECTION=1 (also a builder's filing), read by the policy's one tag scan; 'class detection' refused as a record line as 'class blocking' is",
+     "class": "within",
+     "why": "The mechanism by which a filed gap task is recognized so it can be worked at once (the GM 2026-12-16: the task 'gets, like, immediately worked, or at least immediately added to the queue of tasks that we are actively working now'). Refusing it as a record line keeps the policy record from demoting the class the GM asked to be worked first; it adds no behavior beyond that."
+    },
+    {
+     "id": "never-held",
+     "summary": "A [detection] filing is held by no filing hold: not the pause, not FILINGS=on, not the run list's end",
+     "class": "within",
+     "why": "The direct mechanism of 'immediately worked, or at least immediately added to the queue'. No standing GM instruction is overridden: the 2026-12-13 root-cause pause was a one-off, and the 2026-12-10 'nothing else' bounded that night's run; the 2026-12-16 words are the later and specific ask for these tasks."
+    },
+    {
+     "id": "run-list-insertion",
+     "summary": "Under a run list, a detection task is inserted after the head of make prioritize's names and the detection tasks filed before it, its kind's follow depth recorded",
+     "class": "within",
+     "why": "'Immediately added to the queue of tasks that we are actively working now' is the run list (477 T344) read literally; recording the kind's follow depth applies the GM's 2026-12-10 per-category defaults, unchanged."
+    },
+    {
+     "id": "owed-repairs-first",
+     "summary": "An owed repair still ranks above a detection task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'immediately worked' to second place behind an owed repair, but the GM's own words supply the floor: 'or at least immediately added to the queue of tasks that we are actively working now'. The task is in the active queue at once and is next after a repair that is itself owed before any work; the purpose (the gap's detection gets built now, not left) is intact."
+    },
+    {
+     "id": "prioritize-before-detection",
+     "summary": "make prioritize's names stand before a detection task (slot 1), detection after them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from the task line's 'first after owed repairs' and from 'immediately worked' when a GM priority is set. Ruled on the GM's words, not the plan's WHY: the same sentence gives 'or at least immediately added to the queue of tasks that we are actively working now', which this meets (never held, at the head of the run list after the prioritized names), and make prioritize carries the GM's own named priority (2026-12-12, 'a priority the tools carry'). The purpose - a gap's detection is worked now rather than waiting behind ordinary work - is not gutted."
+    },
+    {
+     "id": "above-blocking",
+     "summary": "Detection ranks above [blocking] (rank_of slot 1 detection, slot 2 blocking; record classes unmoved)",
+     "class": "within",
+     "why": "'Immediately worked' read literally; no other slot moves."
+    },
+    {
+     "id": "filing-order",
+     "summary": "Among detection tasks, filing order (earlier ahead)",
+     "class": "within",
+     "why": "The request and the task line leave the order between two detection tasks open; filing order keeps each one 'immediately added' rather than pushed back by every later one."
+    },
+    {
+     "id": "builder-filing-at-head",
+     "summary": "A builder's detection filing reads no parents and joins at the head, never as a follow-up at the run list's end",
+     "class": "within",
+     "why": "Implements 'immediately' for a gap a builder finds; the task line names a builder's filing."
+    },
+    {
+     "id": "open-where-offers",
+     "summary": "set_down_hooks::open_where walks a [detection] box as a [blocking] one, so an unlisted one of a feature no form puts forward is offered",
+     "class": "within",
+     "why": "Without it a detection task in an unlisted feature would wait; it serves 'immediately worked'."
+    },
+    {
+     "id": "age-from-record",
+     "summary": "Age comes from pool-detection.json written at filing; a box tagged by hand (no DETECTION=1) is ranked first but has no make lane line",
+     "class": "within",
+     "why": "The GM's words ask for no listing and no age; the make lane line is the session's addition in the task line, which is not the GM's request or an accepted spec. The hand-tagged box still gets both things the GM named (ranked first by its tag; a title carrying the tag through task-add is read by paused()). So the gap in the listing narrows nothing that was asked; the cost reason given is not what decides it."
+    },
+    {
+     "id": "morning-summary",
+     "summary": "The morning summary gets no tool: it is the session's writing, listing from make lane's detection line, as FOR THE SESSION says",
+     "class": "within",
+     "why": "The GM's words ask for no summary; it is the task line's addition, and it is still carried, as guidance."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T625 (the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's fix-up r573 refused for good on a gate that had ended)",
+    "### T625 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T625-scope-adoption",
+     "summary": "Build the arbiter's fix only; the task line's first half (the restarted runner adopts an orphaned attempt and writes its run line or re-runs the gate, tested by killing the runner mid-gate) is not built here but filed as 477 T646, landing before T589.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line is the session's build; the GM's words on a deadlock found by hand (2026-12-16 ~15:3xZ) ask that it be filed and 'immediately worked, or at least immediately added to the queue of tasks that we are actively working now'. The adoption is not dropped or left as a known defect: it stays in this feature as T646, in the active queue, ordered ahead of T589. What the arbiter's ruling ask:lane-551-dead-attempt requires as its tooling_fix (running() keyed to the attempt's own runner and the log's gate-ended line, with the restarted-runner-then-red test) is built here in full, so the deadlock that refused r573 for good is fixed by this task."
+    },
+    {
+     "id": "T625-scope-also",
+     "summary": "The task line's ALSO (plan sections, approach blocks, plan-review.json records and queue.txt entries one file per task; collision-free task ids) is not built here; it is T589's, and T645 filed for it is withdrawn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's ~16:2xZ question ('should the plan itself perhaps be split into multiple files?') was answered by his ~16:4xZ acceptance of T589's shape: each task's plan section, review record and queue entry its own file, T<n> from one locked counter unique at filing. Carrying the work under T589 follows the shape the GM accepted (the locked counter replaces the task line's short-id/display-number idea by his own words); nothing he asked for is dropped, and withdrawing T645 only removes a duplicate."
+    },
+    {
+     "id": "T625-attempt-runner",
+     "summary": "The attempt's runner is the pid of the last lane start line (not a correctness-tier start) before the repair's last early fixup line, read from the whole lane log; no writer changes.",
+     "class": "within",
+     "why": "How 'the pid that started it' in the arbiter's tooling_fix is found; an implementation choice inside the ruling."
+    },
+    {
+     "id": "T625-no-start-line",
+     "summary": "No start line before the early line: not held.",
+     "class": "within",
+     "why": "Follows the ruling: held only while the attempt's own runner lives; with no runner of its own there is nothing to hold on."
+    },
+    {
+     "id": "T625-liveness",
+     "summary": "The own runner lives only if its pid is the one the lane's lock file names, /proc/<pid> exists and the lock is held; another runner holding the lock is not a live attempt.",
+     "class": "within",
+     "why": "Implements 'that attempt's own runner lives' and 'must not count any runner holding the lane lock'; the lock-pid comparison guards against pid reuse."
+    },
+    {
+     "id": "T625-gate-ended",
+     "summary": "The gate-ended line is 'gate green', a line opening 'GATE FAILED:', or 'make: ***', bold codes stripped, read from the log's own make output; no new marker.",
+     "class": "within",
+     "why": "Defines the ruling's 'gate-ended line' from the logs as measured; a gate killed with no line falls to the dead-runner test."
+    },
+    {
+     "id": "T625-tests-order",
+     "summary": "Red-first test of a restarted runner with the gate ended red; the cases in item 9; existing fixtures gain start lines and lock pid; lands before every 477 hand-in, with T626; green by make builder-checks on the land crate.",
+     "class": "within",
+     "why": "The test is the one the ruling names; ordering and exits are scheduling and verification of the requested fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T620 Approach (checklist part A)",
+    "### T620 repair r577 (origin/main 19b2472aa2, T620's eject, could not be merged into staging)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r577-D1 staging's side of tasks.md",
+     "summary": "The one conflict (staging's T644 below the parts' end marker against main's re-added T620/T622) is resolved by taking staging's tasks.md; T620 and T622 already stand open in tasks/13, so main's lines would duplicate the ids; r575's twelve Rust files kept as main has them.",
+     "class": "within",
+     "why": "Merge mechanics of a repair: nothing the GM asked for is dropped - T620, T622 and T644 all stay open, the eject and r575 both land. No request clause is narrowed."
+    },
+    {
+     "id": "r577-D2 strip the stray T589 ALSO text from all 63 lines",
+     "summary": "Two T589 amendments appended T589's ALSO text to every line of tasks.md (carried into parts 13-17); both versions stripped wherever they stood as a line's whole tail, the later version kept on T589's box in tasks/11, header lines restored to 8dff008b2a's parent.",
+     "class": "within",
+     "why": "Repairs a bookkeeping defect: the text stood on boxes it does not belong to and made decide refuse them. The block keeps the later version on T589's box, where both commits' subjects place it, and the GM's words reach request.md through T650 (r577-D3). Stripping all 63 lines rather than T620's alone fixes the whole defect and is not a narrowing. (The bundle does not show whether the later version holds every word of the earlier one. T650 is where that is settled.)"
+    },
+    {
+     "id": "r577-D3 GM words of T589's ALSO into request.md deferred to T650",
+     "summary": "Appending the GM's ~16:2xZ/~16:3xZ words that T589's ALSO quotes to request.md is filed as T650, landing before T589; the eject-of-a-held-change cause stays with 477 T644.",
+     "class": "within",
+     "why": "Both deferred items are filed, not dropped. T650 lands before T589, the only task that depends on it, and the cause of the merge stop already stands as 477 T644. The GM allows filing: he asked that a gap found by hand be filed and worked at once or queued (2026-12-16 ~15:3xZ), and that a required fix go ahead without his approval (2026-12-13, 477#3). Neither passage requires the cause to be fixed inside the repair that met it, and the root-cause pause (477#4) was a one-time RCA, not a rule for each repair. No request clause is narrowed."
+    },
+    {
+     "id": "Approach-A T620's checklist rewritten for the repair",
+     "summary": "T620's checklist part A now states the repair's goal (staging and develop take 19b2472aa2), constraints (no history rewrite, keep tasks/ parts and T644), exits (nothing unmerged, first tier clean on r575's crates) and done (diff names the twelve Rust files, plan.md, stripped task files, T650's filing).",
+     "class": "within",
+     "why": "Each item is a repair constraint or exit inside what the repair was asked to do. Judged from its earlier text (the measure-subcommand checklist, CLEAR in round 2): the tooling work stays owed. task-lines.md shows T620's box '- [ ]' with its measure-subcommand line unchanged. The repair block takes staging's tasks.md, in which T620 stands open in tasks/13. So this landing reaching develop does not tick T620 (the 2026-12-08 rule ticks a box when it reaches develop), and the 'Done, measured' that is now about the merge cannot close the tooling task. Nothing the GM asked for is narrowed. (Aside, not a fidelity finding: the reopened T620 has no measure-subcommand checklist in the plan now. One is owed again before T620 is re-briefed.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)",
+    "### T624 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A measurement only: no source changed, figures under docs/records/measurements/2026-12-16/test-speed/.",
+     "class": "within",
+     "why": "The GM asked questions ('How many tests do we have that take a full second to run?', 'what are our tests doing that actually should require this kind of time?', 'How does that time break down?'); measuring first answers them and changes nothing he asked to keep."
+    },
+    {
+     "id": "D2",
+     "summary": "Method: each test binary run directly with libtest JSON --report-time, serially and in parallel at two loads; per-test rows by tests-tsv.sh.",
+     "class": "within",
+     "why": "A method of answering 'how many tests take a full second'; the two parallel loads answer the GM's own worry that 'CPU contention and whatnot can make the amount of time variable'."
+    },
+    {
+     "id": "D3",
+     "summary": "Measured on a host that was never quiet (load to 49), TMPDIR on disk, 13 tests failing outside the harness timed anyway; each difference recorded in results.md.",
+     "class": "within",
+     "why": "The GM's words ask for no quiet machine (that is the task line's build); the conditions are recorded, and the 13 failures are each well under a second so cannot change the >=1 s answer. Not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "Hook suites: their summed tier time reported from the Phase lines, but only FOUR suites' cases timed per case (suite-cases.sh), with no census of how many suites exist and no reason for the four.",
+     "class": "narrowing",
+     "why": "The GM's question reaches every test the promotion gate runs ('a unit test that we run during promotion', 'the promotion gate just runs a portion of the tests', 'How does that time break down?'), and the block itself measures the hook suites at 38,569 s against 52,136 s for the Rust test steps - the second-largest cost in the tier. The tests that invoke 'external commands or maybe even running Git actions' are the ones the GM names as validation candidates, so their per-case times feed the proposal directly. Timing four of an unstated number answers 'how many tests take a full second' for part of the tier only. No reason is given that the rule is impossible, implied by the GM, or self-defeating; the block's own Green exit ('every figure the task line names', which says 'the hook suites' cases timed too') is not met by four. Fix: time every hook suite's cases, OR state the census (how many suites, the command that listed them) and a bound for the rest - e.g. each untimed suite's whole run is under 1 s by its Phase lines, so none of its cases can reach the bar - which would make the four sufficient.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D5",
+     "summary": "The 480 s reviews test (T635) and the sleep-6 lane test (T642) not fixed here; filed, ordered to land before T647.",
+     "class": "within",
+     "why": "Sequencing, not dropping: the fixes are filed and ordered ahead of the tier change. Ruled on the sequencing only; the block's framing that 'a slow test is not a wrong outcome' is not adopted - the GM calls even 51 s 'unacceptable' in this same request, which is why the filing matters."
+    },
+    {
+     "id": "D6",
+     "summary": "Proposal: a test is fast under a 100 ms serial bar; the tier runs fast tests alone under a reported 1 s per-test ceiling (GUESS knob covering p90 contention of both loads).",
+     "class": "within",
+     "why": "A proposal put to the GM (T647), as the GM's 'maybe there should be like tiers of tests' and his doubt about 'a hard cap' invite; the ceiling is derived from the measured contention (100 ms x 7.97 p90 < 1 s). The GM floated 10 ms; the plan does not settle the bar, it proposes one for his ruling. Note: the block cites the 100 ms bar as 'FR-008's' but spec-cited.md finds no FR-008 in 477, so it stands as the plan's own proposed knob, not a settled requirement."
+    },
+    {
+     "id": "D7",
+     "summary": "Slow tests move to validation, their red met there by an ejection rather than at promotion.",
+     "class": "within",
+     "why": "The GM's own suggestion: 'That might be the kind of thing we do during validation.'"
+    },
+    {
+     "id": "D8",
+     "summary": "The fast-tier decision left for the GM's ruling (T647) and for more data.",
+     "class": "within",
+     "why": "The GM asked for the questions answered and mused about tiers; he did not order a tier built, so leaving the trade to him is within."
+    },
+    {
+     "id": "D9",
+     "summary": "Dropping the three hook suites that re-run guard tests weighed (~2.7 min/day) and not taken.",
+     "class": "within",
+     "why": "The GM asked for no suite to be dropped; declining an unrequested lever removes nothing he asked for."
+    },
+    {
+     "id": "D10",
+     "summary": "Order: T624 before T635, T642 and T647, which it prices and files.",
+     "class": "within",
+     "why": "Measure first, then fix, as the task's own 'a measurement first' and the GM's 'get to the bottom of this'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)",
+    "### T624 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Method: build every test binary, run each directly with libtest JSON --report-time, serially and in parallel at two loads; one row a test.",
+     "class": "within",
+     "why": "The GM asked how many tests take a second and what makes them slow; per-test timing of every Rust test is the direct measurement, and the task line names this instrument."
+    },
+    {
+     "id": "D2",
+     "summary": "The spread: counts and share at >=1 s, >=100 ms and now >=10 ms (5,619, 100%), plus the 6,538 under 100 ms.",
+     "class": "within",
+     "why": "Answers the GM's 'how many tests take a full second', and his 100 ms and 10 ms thresholds; the >=10 ms count missing in round 1 is now present."
+    },
+    {
+     "id": "D3",
+     "summary": "Contention: parallel over serial per test, p90/p99, at two loads.",
+     "class": "within",
+     "why": "The GM raised that CPU contention makes times variable and questioned a hard cap; measuring the contention factor serves exactly that."
+    },
+    {
+     "id": "D4",
+     "summary": "Each crate's counts, serial sum and serial/parallel walls in crates.md; heaviest crates and workspace totals.",
+     "class": "within",
+     "why": "Answers 'how does that time break down' (the GM, promotion-time amendment)."
+    },
+    {
+     "id": "D5",
+     "summary": "The 30 slowest tests with what each does that costs.",
+     "class": "within",
+     "why": "Answers 'what are our tests doing that actually should require this kind of time'."
+    },
+    {
+     "id": "D6",
+     "summary": "What the correctness tier runs (rust-changed hooks-changed, changed crates whole) and its test steps' time 2026-12-09..16 from Phase lines, reviews' share.",
+     "class": "within",
+     "why": "The GM asked whether promotion runs only a portion of tests based on what was modified and why promotion takes 20-40 minutes; the week window serves 'did this become increasingly heavy over time'."
+    },
+    {
+     "id": "D7",
+     "summary": "Hook suites: all 85 censused by ls tests/hooks/test-*.sh; 82 timed per case serially (8,475 cases, 1,205 s, 172 at >=1 s); 3 left out as they only re-run Rust tests timed above.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Fixes round 1's D4: the search space is now stated and covers every suite. The 3 omitted suites' work IS the Rust tests already timed per test in D1, so timing them again would measure nothing new about what each test costs; their tier cost is still reported from the Phase lines (and weighed in 'Decided by a measurement?'). Omitting them does not defeat the request's purpose of knowing each test's time."
+    },
+    {
+     "id": "D8",
+     "summary": "The run was on a loaded host (load to 49), not the quiet machine the task line names; recorded as a difference in results.md.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A quiet host does not exist in this shared container (physically unavailable, not merely awkward); the GM's own words anticipate contention, the difference is recorded, and serial runs plus the contention join still rank tests and answer his counts. 'Quiet machine' is the task line's build, not the GM's words."
+    },
+    {
+     "id": "D9",
+     "summary": "TMPDIR on disk rather than the harness's tmpfs, since /dev/shm is noexec; recorded.",
+     "class": "within",
+     "why": "A measurement condition forced by the environment and disclosed; the request sets no condition here."
+    },
+    {
+     "id": "D10",
+     "summary": "13 tests fail outside the harness environment, each well under a second; their rows kept and marked.",
+     "class": "within",
+     "why": "They are still counted and timed; nothing of the request is dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "Proposal (T647): fast = FR-008's 100 ms serial bar; the correctness tier runs fast tests alone under a reported (not hard) 1 s ceiling set from contention p90; slow tests move to validation. Left for the GM's ruling.",
+     "class": "within",
+     "why": "The GM asked whether there should be tiers of tests with slow ones at validation, and doubted a hard cap under contention; this is a priced proposal answering that, set from the measured spread, and is not adopted without his ruling. Its 100 ms line versus his 10 ms musing is the proposal's content, priced (5,619 tests at >=10 ms), for him to decide."
+    },
+    {
+     "id": "D12",
+     "summary": "No code changed; the slow tests found (the 480 s reviews test, the sleep-6 lane test) and the tier are filed as T635, T642, T647, ordered T635/T642 before T647.",
+     "class": "within",
+     "why": "The task is a measurement first (task line, and the GM's questions are questions); the defects found are filed rather than left, which keeps 'get to the bottom of this ASAP' moving. Round 1's 'a slow test is not a wrong outcome' framing is gone."
+    },
+    {
+     "id": "D13",
+     "summary": "Search smell: each figure given with and without the single 480 s test.",
+     "class": "within",
+     "why": "Reporting both readings keeps one outlier from distorting the breakdown; adds no scope."
+    },
+    {
+     "id": "D14",
+     "summary": "Dropping the three hook suites that re-run guard tests weighed (about 2.7 min/day) and not taken.",
+     "class": "within",
+     "why": "A lever priced and left, inside a measurement task; nothing the GM asked for is withheld."
+    },
+    {
+     "id": "D15",
+     "summary": "Decision left for more data and for the GM's ruling on the fast tier's trade; record in part-10 naming results.md.",
+     "class": "within",
+     "why": "The GM asked for a proposal, not an adopted tier; leaving the trade to him is faithful."
     }
    ]
   }

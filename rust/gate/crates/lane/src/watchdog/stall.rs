@@ -202,7 +202,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
     };
     let red = tier_red(&lane.tier);
     if let Some(r) = &red {
-        let line = format!(
+        let text = format!(
             "watchdog: the correctness tier has stood red {:.0} minutes (since {}, {}) with no change ejected and no repair filed - \
              make lane shows its state and {} its red; place it and file its repair (make task-add F=<feature> TITLE=\"<the red>\"), \
              or ask the round arbiter (make arbiter-ask)",
@@ -215,7 +215,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
             TIER_RED,
             r.since,
             b.tier_red_s,
-            line,
+            text,
             json!({"snapshot": r.id}),
         );
     }
@@ -226,7 +226,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((at, h)) = oldest {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
-        let line = format!(
+        let text = format!(
             "watchdog: {} hand-in(s) wait on the lane, the oldest {} {} ({short}) handed in {:.0} minutes ago - make lane shows what \
              holds them",
             lane.waiting.len(),
@@ -234,7 +234,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
             h.tasks.join(","),
             minutes(at, now)
         );
-        fresh(HAND_IN, at, b.hand_in_s, line, json!({"commit": h.commit}));
+        fresh(HAND_IN, at, b.hand_in_s, text, json!({"commit": h.commit}));
     }
     let queued = !lane.waiting.is_empty() && !lane.batch_open;
     if let Some((stall, since)) = lane.unmoved.as_ref().filter(|_| queued) {
@@ -253,7 +253,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         if on.is_empty() {
             on.push("nothing the watchdog can name".to_owned());
         }
-        let line = format!(
+        let text = format!(
             "watchdog: validation has {} hand-in(s) queued and no batch open, and it waits on: {} - make lane shows its state:\n{stall}",
             lane.waiting.len(),
             on.join("; ")
@@ -262,7 +262,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
             QUEUED,
             *since,
             0.0,
-            line,
+            text,
             json!({"queued": lane.waiting.len()}),
         );
     }

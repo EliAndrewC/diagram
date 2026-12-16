@@ -165,3 +165,14 @@ fn a_resume_s_tree_and_one_held_before_the_brief_are_kept_and_this_brief_s_relea
     );
     assert_eq!(kept(false, false), None);
 }
+
+// A release whose shell does not start is refused with the spawn's own error, the tree left held.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_release_whose_shell_does_not_start_says_why() {
+    use super::super::launch::release;
+    let (_t, common) = repo("t613-noshell");
+    let env = |k: &str| (k == SHELL).then(|| "/no/such/shell".to_owned());
+    let why = release(&common, &env, "make builder-tree-release T=T147 F=485").unwrap_err();
+    assert!(!why.is_empty());
+}

@@ -4,6 +4,8 @@
 // commits onto `staging`'s tip, each kept as a commit of its own, and moves the clone's detached HEAD there: `staging` never holds a
 // merge of the clone's, and the clone stands on `staging`'s line.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
@@ -173,9 +175,7 @@ fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
 fn boxes(ids: &[&str]) -> String {
     let mut out = String::from("# Tasks\n\n## Dependencies\n\n");
     for id in ids {
-        out.push_str(&format!(
-            "- [ ] {id} task {id}\n      research: rendering\n"
-        ));
+        let _ = writeln!(out, "- [ ] {id} task {id}\n      research: rendering");
     }
     out + "- [ ] GM review (make gm-reviewed F=451)\n      research: rendering\n"
 }
@@ -184,7 +184,7 @@ fn boxes(ids: &[&str]) -> String {
 fn stubs(ids: &[&str]) -> String {
     let mut out = String::from("# Plan\n");
     for id in ids {
-        out.push_str(&format!("\n### {id} task {id}\n\n**Files**: (to fill)\n"));
+        let _ = writeln!(out, "\n### {id} task {id}\n\n**Files**: (to fill)");
     }
     out
 }
