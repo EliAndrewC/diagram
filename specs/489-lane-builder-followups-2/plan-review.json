@@ -1,0 +1,354 @@
+{
+ "feature": "489-lane-builder-followups-2",
+ "blocks": {
+  "preamble": {
+   "sha256": "1810ffc90ad0fdd2b624c9bb3897baccac7a1a235d4555df9e598be53d2cef80",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "a441d644aff94e066f5dd49cc75b7007f32f292cb8ce0dd040963684103319a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "42db914e35e0491196c3f72d12769e109934de2d94bb4e2ee3ce8afb0cac3def",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "11f664accdff0317ca4490662b39ec4a009cbf620eaa719736d4fb7a461126a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "f04dcd8a845f74f84b1d028c76745a386d2ad3bbc915ee6e0746b16651d9f56b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## The reference search (the spec's Assumptions, run 2026-12-16)": {
+   "sha256": "08cfb39a3ebaa24c12677dac70e59980b28e93370ba23d682142d77ba92c32cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "81d2baeafa196fb27a3edeb6042277e457a0ce135088fc5b41f3b2dfb604ea75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## The steps, as units for `make task-add`": {
+   "sha256": "9f176f1c203322cdd282bf8858d01e670a4899a3cd6b1978d2c6357766f81e95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "f08fb5eab0401425c75c0b9ed4900f0054a71b61769dfa64f0a6f91f8b76444d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Review history",
+    "## Summary",
+    "## Technical Context",
+    "## The reference search (the spec's Assumptions, run 2026-12-16)",
+    "## The steps, as units for `make task-add`",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "preamble-input",
+     "summary": "The plan answers request.md at a65de9c3c2, its first two sections; request.md now holds three more (measurement tasks ranked after showstoppers; map code switched off; map code kept apart from process tooling).",
+     "class": "within",
+     "why": "No decision in these blocks conflicts with the three later sections: D8's order chooses which successor a task goes to, not the lane's priority; the plan touches process tooling (rust/gate, rust/guard, Makefile) and no map code; make static/make done as bookends do not contradict a map switch-off. The accepted spec carries none of the three, so a plan cannot carry them; this verdict does not cover them, and the measurement-priority section names no carrier in the bundle."
+    },
+    {
+     "id": "Summary-order / D1-order",
+     "summary": "Cap first, then the move tool, map and readers, then the moves.",
+     "class": "within",
+     "why": "Sequencing only; every step carries an FR (FR-001..FR-013)."
+    },
+    {
+     "id": "D1-filers",
+     "summary": "Once the cap lands, a filer that cannot choose (the lane's carry, a builder's follow-up) files into the last non-Closed successor named on the refusal; with none named, the carry keeps its finding deferred.",
+     "class": "within",
+     "why": "The GM: 'by the time it files the 100th task, it does so in a new feature'. Routing an automatic filing to the named successor is that rule; keeping it deferred when none exists is today's behavior on a refusal, and the refusal itself names the routes (FR-002, FR-013)."
+    },
+    {
+     "id": "D2-count",
+     "summary": "Count = distinct ids next_id reads plus the shared reservation's ids, less ids the map records as moved out; refused at count >= TASK_CAP-1; TASK_CAP=100 one constant; Closed feature refused whatever its count, reversing 470 T153.",
+     "class": "within",
+     "why": "FR-001 (every task held, moved-out not counted, 100th refused), FR-003 (one setting), FR-010 (Closed refused). Counting reserved ids only stops two concurrent filings slipping past the cap: enforcement of the request."
+    },
+    {
+     "id": "D3-successors-line",
+     "summary": "Successors recorded as a **Successors**: line in the closing feature's spec, written by spec amendment; the refusal names them, or with none the two routes ranked and that a successor is claimed first; the refusal picks no route.",
+     "class": "within",
+     "why": "FR-002 and FR-013 as written: closing-and-moving preferred, new-feature-leave-old where every open task is worked or scheduled (the GM's own condition)."
+    },
+    {
+     "id": "D4-renumber",
+     "summary": "A moved task takes the successor's next id, its old reference named first; plan section moves with headings renumbered.",
+     "class": "within",
+     "why": "How a task is numbered in its successor is not settled by the request or the cited FRs; renumbering is the precedent of 475 and 477's hand moves and narrows nothing the GM asked."
+    },
+    {
+     "id": "D5-map",
+     "summary": "specs/task-map.tsv, one line per moved task, committed, outside every feature directory; one resolver follows chains; a loop is refused; walks tested on the file, moved out of specs/ if one fails.",
+     "class": "within",
+     "why": "FR-004 (writes the map), FR-005 (readers resolve through it), FR-008 (the map lives outside the closed directories)."
+    },
+    {
+     "id": "D6-rewrite",
+     "summary": "Bare T<n> in moved lines, sections and queue entries qualified at the move; waits= takes <feature>:T<n>; a wait on a task left behind done is dropped with a note.",
+     "class": "within",
+     "why": "Keeps a moved task's meaning (FR-004) and keeps every reader out of the closed directory (FR-008); a wait on a done task is already satisfied, so dropping it changes no scheduling outcome."
+    },
+    {
+     "id": "D7-review-moves",
+     "summary": "A matching review record is carried under the new section's digest with ids renumbered and moved_from; a stale one stays stale under its old digest; block reviews carried; the tool writes the record as make task-move (FOR REVIEW: unit 2c checks no guard refuses it); open tasks' arbiter and gm-review lines copied to the successor.",
+     "class": "within",
+     "why": "FR-006: the moved task's review stands and the move asks none again. A review already stale before the move owes what it already owed, which the move does not add. The tool writing the record is the mechanism FR-006 needs; it carries no new review verdict. Copying binding rulings serves FR-008."
+    },
+    {
+     "id": "D8-order-and-fill",
+     "summary": "Open tasks assigned in the lane's order (run list, queue, boxes); each successor filled to min(TASK_FILL, TASK_CAP-1) counting its own tasks; TASK_FILL=50 one constant.",
+     "class": "within",
+     "why": "FR-011 and FR-012 as written."
+    },
+    {
+     "id": "D8-queue-entry-whole",
+     "summary": "A queue entry naming several tasks moves whole into one successor, which may stop short of the fill by that entry's size.",
+     "class": "within",
+     "why": "FR-011 says 'at most 50'; stopping short stays inside it, and the cap is never passed."
+    },
+    {
+     "id": "D8-gm-review-box",
+     "summary": "The '- [ ] GM review' box stays in the closed feature.",
+     "class": "within",
+     "why": "It is the GM's review of the closing feature's own work, not open work that could be carried, as 477 FR-004 held for 470; FR-007 moves open tasks, and FR-008 is about live work (run list, holds, queue, guards), which this box is not."
+    },
+    {
+     "id": "D8-unlisted-parts",
+     "summary": "'A box in an unlisted part is passed over: 485's three stale parts.'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 and FR-007 move the closing feature's open tasks with no 'listed parts only' limit, and the GM's purpose is to close the feature and move its work over, 'worth being a little paranoid about'. The carve-out is safe only if every open box in an unlisted part is also present in a listed part (D2 says 485's stale parts duplicate boxes, but no measurement in these blocks shows it), and the figures in the bundle do not show that: the request note counts 485 at 87 open over tasks.md and tasks/*.md, SC-003 at 65 distinct in tasks.md and its listed parts. If an open box lives only in a stale part, the move leaves it in a Closed feature that nothing reads and the task is lost. None of the three grounds holds: carrying it is possible, the GM's words do not imply it, and carrying it does not defeat the request's purpose. To clear: either record the measurement that every open box in 485's unlisted parts appears in a listed part, with its date and method, and restate the clause as passing over duplicates; or have make task-move carry, or refuse and name, any open box found only in an unlisted part."
+    },
+    {
+     "id": "D9-further-successor",
+     "summary": "A further successor is claimed at the move (make claim), the first successor's request.md copied, tasks/plan/review/queue written; its spec follows by a spec-cycle dispatch and its tasks stay held until that spec is FAITHFUL.",
+     "class": "within",
+     "why": "FR-011: 'claims a further successor, a new feature whose spec is drafted as 490's is'. The hold until FAITHFUL is the project's usual spec gate on a new feature, and the GM allowed 'not assigning new tasks to builders until you are able to close out the feature'."
+    },
+    {
+     "id": "D10-readers",
+     "summary": "State the move can rewrite (pool-hold, queue.txt, repairs.jsonl, builder-pool.json) is rewritten; references arriving from outside are resolved where (feature, task) is parsed; step 2's first unit walks FR-008's starting points outward through callers; event logs read under every reference in the chain; SC-003's scratch clone tests the list is whole.",
+     "class": "within",
+     "why": "FR-005 and FR-008, including FR-008's method (walk from the feature-to-directory code, ask what fails if it were gone)."
+    },
+    {
+     "id": "refsearch-live-history-sort",
+     "summary": "Hits sorted LIVE (resolved through the map) and HISTORY (citations, reports, agent logs, handoffs, watchdog.jsonl: no map), a GUESS where no reader is named.",
+     "class": "within",
+     "why": "FR-005 reaches readers of a task reference that do work; a citation in a doc or a past report is read by no tool that acts on it. The sort is not left as a guess for anything a tool reads: D10's caller walk and SC-003's scratch clone with both directories removed decide it. The spec's 'last edge case' it cites is not in the bundle and was not checked."
+    },
+    {
+     "id": "D11-a-successors-first",
+     "summary": "The **Successors**: amendments land before step 1 (plan's own).",
+     "class": "within",
+     "why": "Without them the cap's refusal for 477 and 485 could name no successor (FR-002, FR-010); a precondition of the requirement, not a change to it."
+    },
+    {
+     "id": "D11-b-to-f",
+     "summary": "Hold every open task of the closing feature; in-flight builders and repairs hand in under old numbers; move once when no tree holds one; resume from the successors; close the old feature.",
+     "class": "within",
+     "why": "The session's five-step answer to the GM's question, which he accepted ('Okay, that sounds good'), recorded in request.md's second section."
+    },
+    {
+     "id": "D11-d-unlanded-condition",
+     "summary": "The move also waits until no hand-in of a closing-feature task is unlanded (plan's own).",
+     "class": "within",
+     "why": "Serves 'let in-flight builders and repairs hand in under old numbers': a hand-in still being carried is in flight. A bounded wait, not the lag the GM warned against."
+    },
+    {
+     "id": "D11-e-start-base",
+     "summary": "Holds lifted only once the move's commit is on the builders' start base (plan's own).",
+     "class": "within",
+     "why": "Without it a builder starting a moved task would get a tree with no map and no moved box; it makes 'resume from the successors' work and is bounded by a promotion."
+    },
+    {
+     "id": "D11-e-faithful-gate",
+     "summary": "A further successor's tasks lifted only once its spec is FAITHFUL (plan's own).",
+     "class": "within",
+     "why": "As D9; FR-011 asks for its spec, and the GM allowed holding work until the close-out is done."
+    },
+    {
+     "id": "D12-old-box",
+     "summary": "The old box is ticked in the withdrawn form 'Withdrawn <date>: moved to <new>', its section and review left in the closed directory as history; make task-withdraw not called.",
+     "class": "within",
+     "why": "Mirrors 477 FR-003's hand move; no box dropped, and the closed directory keeps only history (FR-008)."
+    },
+    {
+     "id": "D13-slicing-not-planned",
+     "summary": "request.md slicing for review and arbiter bundles is not planned.",
+     "class": "within",
+     "why": "The spec withdrew FR-009/SC-004 in round 1 as not the GM's ask, and no section of request.md asks for it; planning nothing for it narrows nothing he asked."
+    },
+    {
+     "id": "constitution-cap-module",
+     "summary": "The cap goes in task_add/cap.rs because task_add.rs is near the 1,000-line limit.",
+     "class": "within",
+     "why": "Code placement; no fidelity bearing."
+    },
+    {
+     "id": "bookends",
+     "summary": "Wall-time bookends on make task-add and make builder-next with GUESS tolerances; none on make task-move.",
+     "class": "within",
+     "why": "Measurement of the changed paths, nothing the request limits."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Review history",
+    "## Summary",
+    "## Technical Context",
+    "## The reference search (the spec's Assumptions, run 2026-12-16)",
+    "## The steps, as units for `make task-add`",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Order cap, move tool, moves; carry and builder follow-ups file into the last non-Closed successor named by the refusal; with none, the carry keeps the finding deferred",
+     "class": "within",
+     "why": "FR-002 has the refusal name the successors; routing a filer that cannot choose to them carries the GM's 'by the time it files the 100th task, it does so in a new feature'. Nothing asked is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Count = distinct ids next_id gathers plus the feature's shared reservations, less ids mapped out; TASK_CAP = 100 one constant; refusal at the 100th; Closed feature refused whatever the count",
+     "class": "within",
+     "why": "FR-001 (every task held, moved out not counted), FR-003 (one setting), FR-010 (Closed refused). Counting reserved ids keeps a concurrent filing from passing the cap."
+    },
+    {
+     "id": "D3",
+     "summary": "Successors recorded on a **Successors**: line in the closing feature's spec by amendment; refusal names them or the two routes ranked per FR-013",
+     "class": "within",
+     "why": "FR-002 and FR-013 as written; the line's home is a mechanism the spec leaves open."
+    },
+    {
+     "id": "D4",
+     "summary": "A moved task is renumbered from the successor's next_id, old reference named first",
+     "class": "within",
+     "why": "Left to the plan by the spec; FR-004 asks the task carried with its line and section, which this does."
+    },
+    {
+     "id": "D5",
+     "summary": "specs/task-map.tsv outside every feature directory; one resolver following chains; loop refused",
+     "class": "within",
+     "why": "FR-004's map and FR-008's 'the map lives outside them'."
+    },
+    {
+     "id": "D6",
+     "summary": "Bare T<n> in moved material qualified at the move; waits= takes a qualified form; a wait on a done task left behind is dropped with a note",
+     "class": "within",
+     "why": "Keeps each reference's meaning (FR-004/FR-005); dropping a satisfied wait removes a read into the closed directory (FR-008) and changes no task's outcome."
+    },
+    {
+     "id": "D7",
+     "summary": "Review record carried under the new digest where it matched, under the old where stale; decision ids renumbered; open tasks' arbiter and gm-review lines copied",
+     "class": "within",
+     "why": "FR-006: a review stands and the move asks none again; a review already stale before the move owed its review before it, so the move asks nothing new. Copying binding records serves FR-008."
+    },
+    {
+     "id": "D8",
+     "summary": "Successor assignment in lane order across tasks.md, listed parts, then every other part file; every open box carried; same-id same-text duplicate carried once; an unplaceable box (same id, differing text; open box in an unlisted part whose id is ticked or archived elsewhere) refused by name with nothing written, the session clearing it and re-running; fill min(TASK_FILL, TASK_CAP-1); a queue entry moves whole; GM review box stays",
+     "class": "within",
+     "why": "The earlier BLOCKED ruling's narrowing (unlisted-part boxes passed over) is gone: every open box is carried (FR-004, FR-007, SC-003). The by-name refusal excludes nothing: it stops the move and nothing is written until the session clears the named box and re-runs, so SC-003's every-open-task-once still binds the result; the two named cases are an ambiguous task and a stale copy of a done task, neither an open task left behind. Whole queue entries stopping short of 50 sits inside FR-011's 'at most 50'. The GM review box is no task (477 FR-004)."
+    },
+    {
+     "id": "D9",
+     "summary": "Further successor claimed at the move by make claim, request.md copied, spec drafted after, its tasks held until FAITHFUL",
+     "class": "within",
+     "why": "FR-011: a further successor 'whose spec is drafted as 490's is'."
+    },
+    {
+     "id": "D10",
+     "summary": "Rewrite the state the move can reach; resolve everything else where (feature, task) is parsed; walk from FR-008's starting points; event logs read under the whole chain; scratch clone tests the list",
+     "class": "within",
+     "why": "FR-005 and FR-008 as written, including FR-008's prescribed walk outward from speckit.rs and spec_reads.rs."
+    },
+    {
+     "id": "D11",
+     "summary": "Session procedure: successors amendments; hold every open task; in-flight hand in under old numbers; move once when no tree holds a task and no hand-in is unlanded; resume once the move is on the start base, further successors after FAITHFUL; close both",
+     "class": "within",
+     "why": "(b)-(f) are the answer the GM accepted ('Okay, that sounds good') to his 'even if it involves not assigning new tasks to builders until you are able to close out the feature'; the plan's own additions are labeled as such and only add safety waits, dropping no task and no step he accepted. His 'new filed tasks' are covered: filed before step 1 they move, after it none can be filed there."
+    },
+    {
+     "id": "D12",
+     "summary": "Old box ticked in the withdrawn form 'moved to <new>', every duplicate copy likewise; section and record stay as history",
+     "class": "within",
+     "why": "Leaves no open box in the closed feature (FR-007/FR-008); the duplicate ticking is tidying of copies D8 carried once."
+    },
+    {
+     "id": "D13",
+     "summary": "request.md slicing for bundles not planned",
+     "class": "within",
+     "why": "The spec withdrew FR-009/SC-004 in round 1; the GM's words hand the general large-file question to the process reviewer ('hand this general question off to the process reviewer for later'), and none of the request's sections asks for slicing."
+    },
+    {
+     "id": "PERF",
+     "summary": "Bookends for make task-add (5%) and make builder-next (2%), GUESS tolerances; the map's size restated at SC-003's counts (166 = 101 + 65)",
+     "class": "within",
+     "why": "Verification of the plan's own steps; the figure is labeled with its date and method and its arithmetic holds."
+    },
+    {
+     "id": "CONST-X",
+     "summary": "The cap goes in its own module task_add/cap.rs, task_add.rs at 935 lines",
+     "class": "within",
+     "why": "Code placement; figure labeled with date and method."
+    },
+    {
+     "id": "REFSEARCH",
+     "summary": "The Assumptions' search run and widened; LIVE vs HISTORY sorted, each LIVE reader tested by step 2's walk",
+     "class": "within",
+     "why": "Carries the spec's Assumptions search and FR-005/FR-008; HISTORY is the spec's own last edge case."
+    },
+    {
+     "id": "STEPS",
+     "summary": "Units 1, 2a-2d, 3; 2c now carries every part file, duplicates once, by-name refusal",
+     "class": "within",
+     "why": "Mirrors D1-D12; no requirement dropped."
+    },
+    {
+     "id": "HISTORY",
+     "summary": "Review history adds a second 'round 1' line for the D8 amendment",
+     "class": "within",
+     "why": "A record, not a decision; the counter resets after an amendment to an accepted document, so 'round 1' is the right number."
+    }
+   ]
+  }
+ ]
+}
