@@ -85,10 +85,12 @@ unit test or kept test that now checks its decision, and each kept test with its
 a part). Each part names candidates for its kept tests; its task settles them.
 
 **D5 - branch coverage shown (US1 scenario 2, FR-002, SC-001).** Each module's task runs `cargo llvm-cov --branch` over its
-crate with `RUSTC_BOOTSTRAP=1` (as the record ran libtest's unstable flags; GUESS: not yet tried on the 1.87 toolchain) and
-writes the decider's branch figure in its record; where it does not run, the decider is written one branch a line (a match arm, an `if` body each
-its own line) and the crate's line figure, held at 100% by the cover step, shows each branch, the record saying which. SC-001's
-`PATH` test: the module's unit tests run once with `git` and `make` absent from `PATH`, the run in its record.
+crate with `RUSTC_BOOTSTRAP=1` (as the record ran libtest's unstable flags) and writes the decider's branch figure in its record.
+The 1.87.0 toolchain measures branches so (observed 2026-12-16 by spec-fidelity's round 2 on a scratch file, method:
+`RUSTC_BOOTSTRAP=1 rustc -C instrument-coverage -Zcoverage-options=branch`, then `llvm-cov report --show-branch-summary`: lines
+100%, branches 3 of 6 missed), and a line figure is no stand-in for it - the false arm of an `if` with no `else` and each
+short-circuit arm of `a && b` have no line of their own. Where `cargo llvm-cov --branch` does not run, the task passes the same
+flag through `RUSTFLAGS`, or stops and says so. SC-001's `PATH` test: the module's unit tests run once with `git` and `make` absent from `PATH`, the run in its record.
 
 **D6 - lane `runner::run` (first by the record).** Its reader, decider and actor, its groups' order (`tests::snapshot` first,
 163 tests, 272.8 s) and its candidate kept tests: [`plan/m1-runner-run.md`](plan/m1-runner-run.md).
@@ -117,8 +119,10 @@ profile line, a toolchain pin and its new lints, a rerun directive - gets FR-009
 win becomes its own small task at once"; the GM's "worth doing sooner", the check-ins), whatever module is in work - a module's
 record names a lever landed inside its windows (D3). A lever's saving may be compile minutes or peak memory (the GM: "saving
 RAM is our biggest bottleneck", by what is built). The opt-level lever's amendment takes "by
-what is built" as its proposal: test builds unoptimized wherever they are built (a builder's, the tier's, the lane gate's), the
-tools built from `develop` optimized, a landing on main optimized only when nothing else is in flight - each setting a knob
+what is built" as its proposal: nothing a builder compiles optimized, its own tool builds included (the GM, 2026-12-16: "if we are
+compiling in a builder, then we should probably just not need any optimization whatsoever because the builder is compiling a
+version that it and only it will ever run"), test builds unoptimized wherever else they are built (the tier's, the lane gate's),
+the tools built from `develop` optimized, a landing on main optimized only when nothing else is in flight - each setting a knob
 RN-205 gives the reviewer. As modules land, test run time falls, so an unoptimized test build's slower run costs less; its
 amendment reads T655's figures against the latest census. A crate split for peak memory is compilation's later amendment (US4
 scenario 1), not an early lever unless measured small.
@@ -130,10 +134,19 @@ scheduling policy's own route, no new mechanism): each of this feature's tasks i
 faster or measures where time goes) with its `[benefit: <n> min/day, <census>]` - the module's test seconds a tier run times the
 tier runs a day that held its crate, from the census that picked it - and a measurement task as `KIND=measurement`. Under 477
 T649's order (owed repairs, `[detection]`, `[blocking]`, class measurement, class perf by benefit, class bugfix, the features'
-forms) they rank after the measurement class and ahead of every feature's bugfix and plain work; until T649 lands, class perf
-stands first. Another feature's `[perf]` task of larger benefit still ranks ahead; closing that gap would take a line in
-`docs/settings/builder-policy.txt`, which only the GM's words set.
+forms) they rank after the measurement class and, where a task's benefit is at least `PERF_OVER_BUGFIX_MIN` (5 min/day, a knob in
+`rust/guard/shared/src/builder_queue/policy/benefit.rs`, 461 T248), ahead of every feature's bugfix and plain work; under it,
+as a later module or a suite with few tier runs may be, the task ranks just after class bugfix, before work of no class - its
+benefit is the census's figure, never raised to clear the line. Until T649 lands, class perf stands first, the same line
+applying. Another feature's `[perf]` task of larger benefit ranks ahead of this feature's (477 T651's map-work switch today): a
+narrowing of FR-008's and SC-006's "before other features'", since class perf holds only work that speeds the checks, ranked by
+benefit under the GM's 2026-11-30 words in `docs/settings/builder-policy.txt`, and his request weighs work by size ("the
+low-hanging fruit or the biggest intervention", 2026-12-16) - no `<key>` line of that file moves a task above a larger-benefit
+`[perf]` task, a class ranking before any feature's form.
 
 ## Review history
+
+- 2026-12-16, round 2: CHANGES REQUIRED, 3 items (D5 branch coverage measured, fallback; D11 builder clause as he said;
+  D12 rank narrowing and line), applied.
 
 ## Task sections
