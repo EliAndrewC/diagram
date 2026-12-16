@@ -102,11 +102,11 @@ its own line) and the crate's line figure, held at 100% by the cover step, shows
 **D10 - the hook suites (US1 scenario 5, its "how a suite is refactored is the plan's").** A suite's slow case builds a git
 world and runs a script or a binary against it (the record: "the git-world cost of the Rust tests, in shell"). Where the case
 checks a Rust binary's decision, that decision is checked by the binary's module's unit tests on its description (D1) and the
-case is removed, mapped as D4 maps a test; where it checks a shell script's (`scripts/sync-with-main.sh`'s route, 770 lines), the
-script's decision is moved into a Rust function the script calls, unit-tested so; a few cases a suite stay end to end (GUESS: at
-most 5, the plan's number, the spec's `KEPT_E2E` being a Rust module's), run where they run today until the GM rules where they
-run (477 T647's question). A suite's own section - its cases, where each
-decision goes, its kept cases - is added to this plan by an amendment when a census picks it, before it is begun (the plan's
+case is removed, mapped as D4 maps a test; where it checks a shell script's (`scripts/sync-with-main.sh`'s route, 770 lines,
+observed 2026-12-16, method: `wc -l scripts/sync-with-main.sh`), the script's decision is moved into a Rust function the
+script calls, unit-tested so; a few cases a suite stay end to end (GUESS: at most 5, the plan's number, the spec's `KEPT_E2E`
+being a Rust module's), run where they run today until the GM rules where they run (477 T647's question).
+A suite's own section - its cases, where each decision goes, its kept cases - is added to this plan by an amendment when a census picks it, before it is begun (the plan's
 choice: the four Rust modules are planned now, the suites' code read when their turn comes).
 
 **D11 - compile levers, early where cheap (US4 scenario 2, FR-009).** 477 T655 (open) measures each lever's compile minutes and

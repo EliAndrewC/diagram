@@ -10,8 +10,10 @@ resume, the first pass, the commit, the swap onto `staging`, the fix-up and inte
 `#[test]` (observed 2026-12-16, as D6's part counts). In the record, 158 of its tests at 100 ms or more take 267.8 s serial: the
 top-level `tests` 25 tests 47.7 s, `tests::staged` 13 41.0 s, `tests::integrate` 16 40.2 s, `tests::since_base` 9 29.7 s,
 `tests::late` 4 28.5 s, `tests::direct` 4 13.2 s, `tests::fixup` 13 12.1 s, the rest under 9 s each. Its own git calls are few
-(32, through `unfinished::git`, which `file_staged` shares); most of its cost is what it runs in other modules on a real world -
-`carry::apply`, `branches::advance`, the first pass's landing against a stand-in Makefile.
+(24, through `unfinished::git`, which `file_staged` shares; observed 2026-12-16, method: `m=rust/gate/crates/land/src/land/hand_in;
+for f in $(find $m.rs $m -name '*.rs' | grep -v -e /tests/ -e '/tests\.rs$'); do awk '/^mod tests \{/{exit} {print}' $f; done |
+grep -oE '\bgit\(' | wc -l`, 4 more in its inline test modules); most of its cost is what it runs in other modules on a
+real world - `carry::apply`, `branches::advance`, the first pass's landing against a stand-in Makefile.
 
 ## The seam
 
@@ -31,9 +33,10 @@ top-level `tests` 25 tests 47.7 s, `tests::staged` 13 41.0 s, `tests::integrate`
 
 ## The order inside it
 
-The top-level `tests` first (the decisions-only hand-in's 18.5 s among them), then `tests::staged`, `tests::integrate`,
-`tests::since_base`, `tests::late`, the rest. The carry's own rules are `carry`'s, tested there: a hand-in test that checks a
-rule's resolution is mapped to the carry test that checks it, or kept.
+The top-level `tests` first (the decisions-only hand-in's 18.5 s among them, observed 2026-12-16, method:
+`grep -F a_decisions_only_hand_in docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`), then
+`tests::staged`, `tests::integrate`, `tests::since_base`, `tests::late`, the rest. The carry's own rules are `carry`'s, tested
+there: a hand-in test that checks a rule's resolution is mapped to the carry test that checks it, or kept.
 
 ## Candidate kept tests (its task settles them, at most `KEPT_E2E`)
 
