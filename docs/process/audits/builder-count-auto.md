@@ -103,6 +103,14 @@ records the same reading as `mem_use` (`used`, `max`, `from` shared or own, `lin
 file` reads it. A tree the task already holds comes back; unread or uncapped is no reading. No escape: the reading clears as
 compiles end.
 
+**The instant reading's blind spot (477 T621).** At 2026-12-16 14:18:28Z the slice read 3.77 GiB with 2 trees held and the
+handout passed; within four minutes compiles in five lanes (two wide, the room slot, the small lane, an overflow) ran 19 rustc and
+9.05 GiB, and memguard killed a builder's rustc and the lane's runner. Over 37.8 h of samples memory followed rustc (0.235 GiB
+each on the mean), not trees held (0.10), and from any reading the next five minutes rose up to 6.02 GiB, so no line on an instant
+reading bounds a handout (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). Left standing until its
+replacements land: compiles bounded in rustc by the slots (477 T628), then the builder count by non-compile memory and this
+reading retired (477 T631).
+
 **What reads it.** `l7r_shared::builder_queue::builders` - the count `make builder-next`, the pool-idle Stop guard and a
 handout keep filled - takes the recorded count lowered to the stepped one, `L7R_BUILDERS` still over both. NOT the pool's cap nor
 the trees the cache sweep keeps warm (`builder_pool::cap`, `builder_queue::recorded`): a step is a builder fewer for a while, and

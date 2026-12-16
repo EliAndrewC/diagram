@@ -2818,6 +2818,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T621": {
+   "section_sha256": "dbbadbad0f1ab7227edbe75e553bdbef1c44f00e352bd39f9fb55b10984eeef4",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T621-D1",
+     "summary": "T621 lands the measurement only (green exit: record committed, levers filed); lever 1, compiles bounded in rustc by a fixed -j per slot-taking cargo call with slots x -j sized from the record and every compile (room, small, overflow, lint-fix lanes, pre-warm, tool builds) in the one pool, is filed as T628.",
+     "class": "within",
+     "why": "The GM's words (request.md, 2026-12-16 ~14:3xZ) ask why the number of compilers running is not capped. The block answers the 'which I thought we were already doing' half from the measurement: the slots bound cargo calls, never rustc (19 rustc at 14:22:52Z under five lanes). The cap itself is not dropped. T628 carries it whole, including every compile through the pool, the pre-warm and tool builds named. Sequencing it after a measurement is the task line's own order ('the measurement first', 'each knob's derivation recorded'), and the -j's cost to a cold wide build is unmeasured, so no knob can yet be derived. The block's other reason, that the lever touches four files and is 'a task of its own', is cost and carries no weight here. The ruling rests on the unmeasured knob."
+    },
+    {
+     "id": "T621-D2",
+     "summary": "Lever 2 (the builder count bounded by non-compile memory, 0.10 GiB a tree from the fit) and the retirement of the instant memory gate (memuse.rs, the sampler's shared-room step, slot/room.rs) filed as T631, landing after T628 with before and after measured.",
+     "class": "within",
+     "why": "The task line's shape retires the instant reading 'once both stand' and measures before and after, and the block keeps that order. The GM's verbatim words say nothing of the builder count's bound, so this is the session's build, and it is carried rather than narrowed. Gap, not blocking here: the block never mentions the task line's 'builders past a slot waiting for it instead of being refused a tree'. T631's line is not in the bundle, so T631 (or T628) must carry that clause. The 0.10 GiB figure is a regression coefficient on the slice, and T631 has to confirm that it measures a builder's claude process and tools rather than assume it. The block sets no constant from it (item 10)."
+    },
+    {
+     "id": "T621-D3",
+     "summary": "The instant reading, and with it the memguard-kill defect, stands until T628 and T631 replace it; recorded in builder-count-auto.md's paragraph on the blind spot.",
+     "class": "within",
+     "why": "The defect (kills at 9.2 of 10 GB) is not left unfixed. It is named, measured and assigned to two filed tasks in a stated order, and the record documents the blind spot where the gate's readers will find it. The rule against carrying a known defect into the next step is the port's step rule (fix before the next step's port), and this feature has no port step that runs past it. Nothing the GM asked for is preserved against his words: he asked for a compiler cap, and T628 is that cap."
+    },
+    {
+     "id": "T621-D4",
+     "summary": "The measurement covers the 37.8 h the sampler keeps (12,861 samples, 2026-12-15T01:32Z..2026-12-16T15:20Z), not the week the task line asked; T630 filed to keep a week, landing before T631's after-measurement.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A week of samples does not exist on disk: the sampler keeps one file and one rotation, and the block states this with the measured first and last rows. A week is physically impossible now. The 'week' is the task line's, not the GM's (his words name no window), and the case the task must explain (14:18-14:24Z on 2026-12-16) lies inside the window. The rule's purpose, a distribution wide enough to derive the knobs, is restored where it matters: T630 makes the sampler keep a week before T631's after-measurement."
+    },
+    {
+     "id": "T621-D5",
+     "summary": "make holder-peaks reads no dependents' compile (the check step: 1,810 takes, 2,043 marks no Phase line closes), so lever 1's every-compile check is blind to it; filed as T629, landing before T628.",
+     "class": "within",
+     "why": "This is a found tooling gap that the task line's 'every compile through them ... checked' depends on. It is filed and ordered ahead of the lever that needs it, so nothing asked is narrowed."
+    },
+    {
+     "id": "T621-D6",
+     "summary": "Order: this measurement; T629 and T630 (tooling); T628 (lever 1); T631 (lever 2, its before and after). Classed as performance work under 451 FR-013 (a measurement of where memory goes).",
+     "class": "within",
+     "why": "The order follows the task line: measurement first, the compile lever, then the instant gate retired once both stand. FR-013 counts a measurement of where the resource goes as performance work, so the classing applies an existing requirement and widens nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5655,6 +5700,18 @@
   },
   "### T620 Approach": {
    "sha256": "be66c6483574d466a550b7d9f792872d6dc7941ce343a4e41e05a7b44f5fdcc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T621 (the GM, 2026-12-16 ~14:2xZ: builders admitted on one instant's free memory, then two memguard kills)": {
+   "sha256": "f526b51c0bf6106203e4dd307156c5c930128a329e0f19ef15cf111a856e698d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T621 Approach (checklist part A)": {
+   "sha256": "4c4b43bd24bd3b64d4987a38f14e5c644ddfd0d84f4d1ab1b60a10ac12359835",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -22773,6 +22830,53 @@
      "summary": "Green exit is make builder-checks on the checks and measure crates; red is recorded, set down, and a cannot-be-done claim goes through make arbiter-ask; budget one hand-in; parts stay under the 20,000-byte bar",
      "class": "within",
      "why": "Ordinary exits within the project's process; the red exit routes impossibility through the arbiter rather than carving the check out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T621 (the GM, 2026-12-16 ~14:2xZ: builders admitted on one instant's free memory, then two memguard kills)",
+    "### T621 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T621-D1",
+     "summary": "T621 lands the measurement only (green exit: record committed, levers filed); lever 1, compiles bounded in rustc by a fixed -j per slot-taking cargo call with slots x -j sized from the record and every compile (room, small, overflow, lint-fix lanes, pre-warm, tool builds) in the one pool, is filed as T628.",
+     "class": "within",
+     "why": "The GM's words (request.md, 2026-12-16 ~14:3xZ) ask why the number of compilers running is not capped. The block answers the 'which I thought we were already doing' half from the measurement: the slots bound cargo calls, never rustc (19 rustc at 14:22:52Z under five lanes). The cap itself is not dropped. T628 carries it whole, including every compile through the pool, the pre-warm and tool builds named. Sequencing it after a measurement is the task line's own order ('the measurement first', 'each knob's derivation recorded'), and the -j's cost to a cold wide build is unmeasured, so no knob can yet be derived. The block's other reason, that the lever touches four files and is 'a task of its own', is cost and carries no weight here. The ruling rests on the unmeasured knob."
+    },
+    {
+     "id": "T621-D2",
+     "summary": "Lever 2 (the builder count bounded by non-compile memory, 0.10 GiB a tree from the fit) and the retirement of the instant memory gate (memuse.rs, the sampler's shared-room step, slot/room.rs) filed as T631, landing after T628 with before and after measured.",
+     "class": "within",
+     "why": "The task line's shape retires the instant reading 'once both stand' and measures before and after, and the block keeps that order. The GM's verbatim words say nothing of the builder count's bound, so this is the session's build, and it is carried rather than narrowed. Gap, not blocking here: the block never mentions the task line's 'builders past a slot waiting for it instead of being refused a tree'. T631's line is not in the bundle, so T631 (or T628) must carry that clause. The 0.10 GiB figure is a regression coefficient on the slice, and T631 has to confirm that it measures a builder's claude process and tools rather than assume it. The block sets no constant from it (item 10)."
+    },
+    {
+     "id": "T621-D3",
+     "summary": "The instant reading, and with it the memguard-kill defect, stands until T628 and T631 replace it; recorded in builder-count-auto.md's paragraph on the blind spot.",
+     "class": "within",
+     "why": "The defect (kills at 9.2 of 10 GB) is not left unfixed. It is named, measured and assigned to two filed tasks in a stated order, and the record documents the blind spot where the gate's readers will find it. The rule against carrying a known defect into the next step is the port's step rule (fix before the next step's port), and this feature has no port step that runs past it. Nothing the GM asked for is preserved against his words: he asked for a compiler cap, and T628 is that cap."
+    },
+    {
+     "id": "T621-D4",
+     "summary": "The measurement covers the 37.8 h the sampler keeps (12,861 samples, 2026-12-15T01:32Z..2026-12-16T15:20Z), not the week the task line asked; T630 filed to keep a week, landing before T631's after-measurement.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A week of samples does not exist on disk: the sampler keeps one file and one rotation, and the block states this with the measured first and last rows. A week is physically impossible now. The 'week' is the task line's, not the GM's (his words name no window), and the case the task must explain (14:18-14:24Z on 2026-12-16) lies inside the window. The rule's purpose, a distribution wide enough to derive the knobs, is restored where it matters: T630 makes the sampler keep a week before T631's after-measurement."
+    },
+    {
+     "id": "T621-D5",
+     "summary": "make holder-peaks reads no dependents' compile (the check step: 1,810 takes, 2,043 marks no Phase line closes), so lever 1's every-compile check is blind to it; filed as T629, landing before T628.",
+     "class": "within",
+     "why": "This is a found tooling gap that the task line's 'every compile through them ... checked' depends on. It is filed and ordered ahead of the lever that needs it, so nothing asked is narrowed."
+    },
+    {
+     "id": "T621-D6",
+     "summary": "Order: this measurement; T629 and T630 (tooling); T628 (lever 1); T631 (lever 2, its before and after). Classed as performance work under 451 FR-013 (a measurement of where memory goes).",
+     "class": "within",
+     "why": "The order follows the task line: measurement first, the compile lever, then the instant gate retired once both stand. FR-013 counts a measurement of where the resource goes as performance work, so the classing applies an existing requirement and widens nothing."
     }
    ]
   }

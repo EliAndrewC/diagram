@@ -123,3 +123,9 @@ On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier r
 > It looks like the stop hooks are taking a long time to run right now. That's another thing that we've had problems with in the past, and then every time I go for, like, a week without paying attention to it, it goes back to taking a really long time for the stop hooks to run. What are the stop hooks doing, and what's taking so long?
 
 (the GM, 2026-12-16 ~15:3xZ)
+
+## 2026-12-16: compiles limited by count, not by an instant memory reading (477 T621)
+
+> if the number of compilers is the issue, why wouldn't we just say that there can't be more than a certain number of compilers running at a time ... which I thought we were already doing
+
+(the GM, 2026-12-16 ~14:3xZ, as 477 T621's task line quotes him)
