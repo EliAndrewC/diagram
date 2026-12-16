@@ -77,16 +77,18 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/110-t620-to-t650.md`
 - `plan/111-t635-to-t640.md`
 - `plan/112-t643-to-t649.md`
+- `plan/113-t651-to-t643.md`
+- `plan/114-t644-to-t651.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T651 (<why: the finding or measurement that files it>)
+### T652 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T651 Approach (checklist part A)
+### T652 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -107,14 +109,14 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T652 (<why: the finding or measurement that files it>)
+### T653 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T652 Approach (checklist part A)
+### T653 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
