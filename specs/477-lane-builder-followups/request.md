@@ -129,3 +129,9 @@ On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier r
 > if the number of compilers is the issue, why wouldn't we just say that there can't be more than a certain number of compilers running at a time ... which I thought we were already doing
 
 (the GM, 2026-12-16 ~14:3xZ, as 477 T621's task line quotes him)
+
+## 2026-12-16: the builder count raised step by step once compiles are bounded
+
+> Sure, that's fine, but like weekly usage is something that I manage with my soft cap. So, that's not something that we should be having our number of simultaneous builders gating on, because I'm not worried about what if we get so much done so quickly that I run out of usage sooner. I mean, burning through usage is bad if we are doing it inefficiently, but if we're burning through usage because we are being efficient, then that's great. And then, of course, I understand that my time, focus, and attention personally for reviewing things will often be the bottleneck, but that's going to be true no matter what system we have, so. Yeah, let's do that. And I do accept your suggestion that we probably should have a task or, I don't know, maybe it's probably not even a task per se. It's probably like you as the orchestrator might be raising the builder cap one at a time as you monitor what the numbers seem to be doing and what seems to be safe and effective. And then you're right that in the long run, that is something that the process reviewer should handle.
+
+(the GM, 2026-12-16 ~15:4xZ, on 477 T628/T631: compiles bounded in rustc, the builder count by non-compile memory)
