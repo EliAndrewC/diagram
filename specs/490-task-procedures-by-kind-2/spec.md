@@ -24,7 +24,8 @@ session's design under the GM's approval, not his words; each is marked where it
 
 ## Why
 
-485 has filed 179 tasks, 87 of them open (the request's count). The GM: "no feature growing beyond 100 tasks or something", and "I
+485 has filed 179 tasks; the request's preface counts 87 open, and 489's round 1 measured 65 (observed 2026-12-16, method:
+distinct open task boxes in tasks.md and the parts its index lists, its three stale unlisted parts not counted). The GM: "no feature growing beyond 100 tasks or something", and "I
 think that we should close out the feature entirely as a preference" (the request). Feature 489 closes 485 and moves its open
 tasks into 490 and, past 490's fill, into further successors (489 FR-007, FR-011). 490 is where 485's work goes on: each kind of
 task its own opening check, working checklist and close-out.
@@ -98,10 +99,10 @@ order (2026-12-12)").
    GM, 2026-12-16, 485's request.md, "2026-12-16: the close-out's decision quiz (485 T130)").
 4. A task whose change reaches past the decision's directory and its citing comments is not of the conversion kind: it runs the
    default, or is split into a conversion and a default task (485's choice).
-5. Conversions run one at a time: "should go 1 at a time until we have the process nailed down" (the GM, 2026-12-16 ~12:4xZ,
+5. Conversions run one at a time until the process is nailed down, as the GM judges: "should go 1 at a time until we have the process nailed down" (the GM, 2026-12-16 ~12:4xZ,
    485's request.md, "2026-12-16: conversions one at a time until the process holds"). After the one trial close-out on the fixed
    system (filed as 485 T138), the session stops and reports to the GM before the next close-out: "I want you to stop and talk to
-   me about how it went" (the GM, 2026-12-16 ~14:0xZ, 485's request.md, "2026-12-16: finish the fix-ups, one trial close-out, then
+   me about how it went, and then we'll talk together and then proceed" (the GM, 2026-12-16 ~14:0xZ, 485's request.md, "2026-12-16: finish the fix-ups, one trial close-out, then
    stop and talk").
 
 ### User Story 3 - The kinds named, and how they relate to the categories a task carries (Priority: P2)
@@ -127,12 +128,15 @@ the feature (485's request.md, "The GM on the existing task categories (2026-12-
 The format fix round's apply step - applying a `process-format` verdict's findings to the decision's directory - is a kind of its
 own under US1 (485 T132, the session's filing; the GM, 2026-12-16 05:04Z, asking of it: "the format fix thing you're filing fits
 into our general approach for different types of tasks getting different processes, right?", 485's request.md, "2026-12-16: the
-format fix round as a task kind (485 T132)"). Its procedure's steps are its tasks', as they arrive in 490.
+format fix round as a task kind (485 T132)"). The kind's step is run by the `verdict-apply` agent, which the saved close-out
+workflow dispatches on a format verdict, and nothing is filed or briefed (485 T132); the moved tasks that change it (485 T146 among
+them) amend it.
 
 **Acceptance Scenarios**:
 
 1. The verdict-apply kind's procedure is written as US1 scenario 1 sets, in one file, three parts.
-2. A conversion's fix round runs as a task of this kind (the session's filing, 485 T132).
+2. A conversion's format fix round is applied under this kind by the `verdict-apply` agent the close-out dispatches; no
+   verdict-apply task is filed (485 T132).
 
 ### User Story 5 - The scripted close-out (Priority: P2)
 
@@ -184,9 +188,11 @@ of the move or the cap.
   refuses its declared scope (US2 scenarios 1 and 4).
 - **FR-007**: An initial list of kinds and a reading of how they relate to the change kind and the brief's KIND are written and put
   to the GM; the final grouping is not required (US3).
-- **FR-008**: Conversions run one at a time, and after the trial close-out on the fixed system the session reports to the GM
-  before the next (US2 scenario 5).
-- **FR-009**: The verdict-apply kind has its procedure under FR-001, and a conversion's fix round runs as a task of it (US4).
+- **FR-008**: Conversions run one at a time until the process is nailed down, as the GM judges; after the one trial close-out on
+  the fixed system (485 T138) the session stops and reports to the GM before the next close-out, and proceeds as he then directs
+  (US2 scenario 5).
+- **FR-009**: The verdict-apply kind has its procedure under FR-001; a conversion's format fix round is applied under it by the
+  `verdict-apply` agent the close-out dispatches, and no verdict-apply task is filed (485 T132; US4).
 - **FR-010**: The conversion's close-out sequence runs as a script in place of the close-out-cycle agent; the `process-format`
   agent still judges (US5).
 
@@ -198,8 +204,8 @@ of the move or the cap.
   check.
 - **SC-002** (FR-002, FR-004): a test task of no kind, and one of a kind naming no replacing close-out, are held for the plan
   review exactly as today, at the builder's stop, the tick and the push.
-- **SC-003** (FR-001, FR-003, FR-009): the briefs of a conversion task and a verdict-apply task carry their procedures' three parts
-  and not the default's opening steps; a default task's brief is unchanged.
+- **SC-003** (FR-001, FR-003): the brief of a conversion task carries the conversion procedure's three parts and not the default's
+  opening steps; a default task's brief is unchanged.
 - **SC-004** (FR-005): 483's next single-decision trial runs under the kind, its wall clock and phase breakdown measured as 483
   T33's were (50.5 min, observed 2026-12-12, method: transcripts and the event log; reading sources 15.0, make quick, process-refs and builder-checks 8.6, idle after a reply 7.2, three plan
   reviews 6.6, the quiz 6.0, process-format 2.6; 485's request.md, the measurement), set beside them and reported to the GM; no
@@ -207,9 +213,11 @@ of the move or the cap.
 - **SC-005** (FR-007): the GM has the list and the reading as a question, and his answer, when given, is in request.md.
 - **SC-006** (FR-005, FR-008, FR-010): the five conversions after the format review's changes are measured for their token spend
   as the first five were (the GM: "do 5 more process conversions with the new system and measure its token spend", 2026-12-16
-  ~05:20Z, 485's request.md), run one at a time, the trial's report to the GM first; no target is set.
+  ~05:20Z, 485's request.md), run as FR-008 says, the trial's report to the GM first; no target is set.
 
 ## Review history
+
+- 2026-12-16, round 1: CHANGES REQUIRED, 3 items (FR-008 keeps GM's limits; verdict-apply runs as agent, untasked; open count 65, measured), applied.
 
 ## Assumptions
 
