@@ -6,6 +6,7 @@ use std::path::Path;
 
 pub mod audit;
 pub mod census;
+pub mod check_changes;
 pub mod cover_builds;
 pub mod docs_audit;
 pub mod event_log;
@@ -115,6 +116,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("reads") => reads::cli(rest, &home()),
         // the trees held against the builder count, replayed from the pool's log (470 T67, 470 T66's replay)
         Some("pool-count") => pool_count::cli(rest, tool_yield::now()),
+        // staging's changes per correctness snapshot by kind and the tier minutes each cost (477 T620, 477 T616's count.py)
+        Some("check-changes") => check_changes::cli(rest, tool_yield::now()),
         // each build-slot holder kind's memory over its base, from the event logs and the sampler (470 T50, 470 T45's holders.py)
         Some("holders") => holders::cli(rest, tool_yield::now()),
         // each builder tree's busy and idle minutes, the idle classed by what the session was doing (472 T16, 472 T04's tree-idle.py)
@@ -140,7 +143,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | pre-review | docs-audit | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -209,6 +212,7 @@ mod tests {
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
         assert_eq!(ask(&["pool-count"]), 2);
+        assert_eq!(ask(&["check-changes"]), 2);
         assert_eq!(ask(&["hook-output"]), 2);
         assert_eq!(ask(&["cover-builds"]), 2);
         assert_eq!(ask(&["handover"]), 2);
