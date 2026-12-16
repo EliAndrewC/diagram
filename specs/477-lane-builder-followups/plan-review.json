@@ -5408,6 +5408,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T601 Approach (checklist part A)": {
+   "sha256": "fc2bca16ac8fff5f6d6d1a5b9f9628243bda2d553d66d0e222419a49ef325b66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21744,6 +21750,40 @@
      "summary": "The test carries r560's line as dispatched, since the task crate's canned line passed even on the old code",
      "class": "within",
      "why": "The task line asks 'with a test'; using the line that was actually refused is what makes the test fail when the requested behavior is absent."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T601 (main r560's `### T76 repair r560` first plan review held as 485 T76's round 3, 2026-12-16 04:10:35Z, an arbiter call for nothing)",
+    "### T601 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T601-D1",
+     "summary": "A plan review's dispatch reads its feature directory from the dispatching tree (nearest .git above the input's cwd) when that tree holds specs/<feature>, so a builder's uncommitted repair heading is found by repair_of.",
+     "class": "within",
+     "why": "Fixes a defect (a wrong outcome: a first repair review counted as round 3 and sent to the arbiter). It makes 477 T342's existing rule - a repair counts from its own heading - actually reach the builder's tree; the task line asks exactly this, and the GM's 2026-12-13 words treat a required fix as needing no approval."
+    },
+    {
+     "id": "T601-D2",
+     "summary": "When the dispatching tree lacks specs/<feature>, fall back to the clone's tree as before (named_subject); the coordinator's own tree still holds a true round 3.",
+     "class": "within",
+     "why": "Preserves the cap's existing behavior where no repair section is visible; it removes no case the task asked to change, since the defect is only the builder tree's repair heading going unread."
+    },
+    {
+     "id": "T601-D3",
+     "summary": "The arbiter record and the round state stay the clone's; only the feature directory read moves.",
+     "class": "within",
+     "why": "Implementation boundary of the fix; the request and task line ask that the repair section's rounds count from its own heading, which D1 delivers. Nothing asked is left undone by keeping the arbiter record and round state where they are."
+    },
+    {
+     "id": "T601-D4",
+     "summary": "Pinned by review_round_hooks/tree_tests.rs, red on the old code and green on the new, plus the guard's module tests and builder-checks as exits.",
+     "class": "within",
+     "why": "Enforcement of the requested fix (the task line says 'with a test'); a test that fails only when the requested behavior is absent serves the request."
     }
    ]
   }

@@ -454,7 +454,7 @@ fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> 
 // the active task names - a coordinating session dispatches a builder's review, and the mark follows `.specify/feature.json`.
 // A block review's dispatch names its feature and the tasks whose blocks it holds the same way (the spec-fidelity review of T240:
 // a third `make plan-delta` round under another active feature went unheld, the active task counted in its place).
-fn named_subject(root: &Path, prompt: &str) -> Option<(PathBuf, Vec<String>)> {
+fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(PathBuf, Vec<String>)> {
     let (feature, tasks) = if let Some(c) = SECTION.captures(prompt).ok()? {
         (c[1].to_owned(), vec![c[2].to_owned()])
     } else {
@@ -464,14 +464,29 @@ fn named_subject(root: &Path, prompt: &str) -> Option<(PathBuf, Vec<String>)> {
             c[2].split('-').map(str::to_owned).collect(),
         )
     };
-    let dir = root.join("specs").join(feature);
-    dir.is_dir().then_some((dir, tasks))
+    // the dispatching tree's own feature directory first (477 T601): a builder's repair section stands there uncommitted
+    [here, Some(root)]
+        .into_iter()
+        .flatten()
+        .map(|t| t.join("specs").join(&feature))
+        .find(|d| d.is_dir())
+        .map(|dir| (dir, tasks))
+}
+
+// The work tree a dispatch comes from: the nearest directory holding a `.git` above its `cwd`, or none (477 T601: the session's clone
+// resolves to the coordinator's tree, whose plan lacks a builder's uncommitted repair section, so `main r560`'s first review was
+// counted as 485 T76's round 3).
+fn dispatching_tree(input: &Value) -> Option<PathBuf> {
+    let real = std::fs::canonicalize(field(input, "cwd")).ok()?;
+    real.ancestors()
+        .find(|d| d.join(".git").exists())
+        .map(Path::to_path_buf)
 }
 
 // Why the next plan round of a task the dispatch names, else of the active task, waits for the round arbiter, or "": the first
 // named task past its cap.
-fn plan_cap_refusal(root: &Path, prompt: &str, ctx: &Ctx) -> String {
-    let (dir, tasks) = named_subject(root, prompt).unwrap_or_else(|| {
+fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -> String {
+    let (dir, tasks) = named_subject(root, here, prompt).unwrap_or_else(|| {
         let (dir, task) = active_task(root, ctx);
         (dir, vec![task])
     });
@@ -726,8 +741,8 @@ fn later_round(
     }
 }
 
-fn plan_gate_outcome(prompt: &str, root: &Path, ctx: &Ctx) -> Option<Outcome> {
-    let held = plan_cap_refusal(root, prompt, ctx);
+fn plan_gate_outcome(prompt: &str, root: &Path, here: Option<&Path>, ctx: &Ctx) -> Option<Outcome> {
+    let held = plan_cap_refusal(root, here, prompt, ctx);
     if held.is_empty() {
         return None;
     }
@@ -780,7 +795,9 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     let mode = classify_mode(prompt);
     let root = Some(Path::new(clone)).filter(|_| !clone.is_empty());
     if mode == "plan" {
-        if let Some(found) = root.and_then(|r| plan_gate_outcome(prompt, r, ctx)) {
+        if let Some(found) =
+            root.and_then(|r| plan_gate_outcome(prompt, r, dispatching_tree(input).as_deref(), ctx))
+        {
             return Some(found);
         }
     }
@@ -945,3 +962,5 @@ mod frozen_tests;
 mod refused_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tree_tests;
