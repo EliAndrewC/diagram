@@ -55,7 +55,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/89-t552-to-t557.md`
 - `plan/90-t563-to-t567.md`
 - `plan/91-t576-to-t568.md`
-- `plan/91-t568-to-t569.md`
 - `plan/92-t570-to-t574.md`
 - `plan/93-t575-to-t573.md`
 - `plan/94-t577-to-t581.md`
