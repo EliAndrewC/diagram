@@ -292,9 +292,27 @@ impl Waiver {
     }
 }
 
+// Whether `text` names task `task` of feature `number` (485 T120: 485 T66's accept wrote `T66's` and `F=485 T=T66`): `task` as a
+// whole word, bare or after `<number> ` or `F=<number> T=` - never after another number there, which names another feature's task.
+fn names_task(text: &str, number: &str, task: &str) -> bool {
+    let word = |c: char| c.is_ascii_alphanumeric();
+    text.match_indices(task).any(|(i, _)| {
+        let before = &text[..i];
+        if text[i + task.len()..].starts_with(word) || before.ends_with(word) {
+            return false;
+        }
+        let before = before.strip_suffix("T=").unwrap_or(before);
+        let before = before.strip_suffix(' ').unwrap_or(before);
+        let digits = before.len() - before.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+        digits == 0
+            || &before[before.len() - digits..] == number
+                && !before[..before.len() - digits].ends_with(word)
+    })
+}
+
 // The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
 // tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
-// names the task as a whole word; the refusal otherwise.
+// names the task ([`names_task`]); the refusal otherwise.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
     root: &Path,
@@ -312,15 +330,11 @@ fn waiver(
     if ruling != "accept" {
         return Err(format!("RULED={trigger}'s ruling is `{ruling}`, not `accept` - only an accept waives a close-out's scope"));
     }
-    let named = format!("{number} {task}");
-    let cites = |t: &str| {
-        t.match_indices(&named).any(|(i, _)| {
-            !t[i + named.len()..].starts_with(|c: char| c.is_ascii_alphanumeric())
-                && !t[..i].ends_with(|c: char| c.is_ascii_alphanumeric())
-        })
-    };
-    if !["asked", "why", "what"].iter().any(|k| cites(&text(k))) {
-        return Err(format!("RULED={trigger} names no {named} in its asked, why or what - the waiver is the ruled task's alone"));
+    if !["asked", "why", "what"]
+        .iter()
+        .any(|k| names_task(&text(k), number, task))
+    {
+        return Err(format!("RULED={trigger} names no {number} {task} in its asked, why or what ({task}, {number} {task} or F={number} T={task}) - the waiver is the ruled task's alone"));
     }
     Ok(Waiver {
         trigger: trigger.to_owned(),

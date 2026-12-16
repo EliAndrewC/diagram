@@ -18,6 +18,7 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
             "specs/9001-x/plan-review.json",
             "specs/9001-x/plan-done.md",
             "specs/9001-x/tasks-done.md",
+            "specs/9001-x/arbiter.jsonl",
             "specs/9001-x/plan/",
             "specs/9001-x/tasks/",
             "specs/9001-x/archive/",

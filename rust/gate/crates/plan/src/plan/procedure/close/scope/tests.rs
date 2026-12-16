@@ -140,6 +140,19 @@ fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
     }
 }
 
+// 485 T120: the feature's `arbiter.jsonl`, where `make arbiter-ruled` records the close-out's own asks, is a make target's write,
+// in scope by its path without a ruling (485 T66's close-out); another feature's is not.
+#[test]
+fn the_feature_s_arbiter_rulings_are_in_scope_by_path() {
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "485-f",
+        declared: &[],
+    };
+    assert!(scope.by_path("specs/485-f/arbiter.jsonl"));
+    assert!(!scope.by_path("specs/999-g/arbiter.jsonl"));
+}
+
 #[test]
 fn citations_and_openers() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));

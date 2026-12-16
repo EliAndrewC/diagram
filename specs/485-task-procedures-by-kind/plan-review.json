@@ -1178,6 +1178,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T120 (485 T66's close-out, 2026-12-15 ~23:3xZ: refused twice on ask:t66-procedure-close, an accept, its waiver unread)": {
+   "sha256": "97b4eac39c02840ebb99713703fd8877e9f87f5b25bb91096a6b9d07b540caaa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T120 Approach (checklist part A)": {
+   "sha256": "e5a389021b7f52a1d14aa9729cb243751e4ac16bc895ec2e5cd3c2fc2e887684",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5609,6 +5621,52 @@
      "summary": "checklist: order after 485 T94, one landing, green = claims crate first-tier checks and builder-checks with the new test, red routed through make arbiter-ask; pool manifests none; no measurement-decided entry",
      "class": "within",
      "why": "Sequencing, exits and budget for the six findings; nothing narrows what the task line or the request asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T120 (485 T66's close-out, 2026-12-15 ~23:3xZ: refused twice on ask:t66-procedure-close, an accept, its waiver unread)",
+    "### T120 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T120-matcher-forms",
+     "summary": "names_task reads a ruling's task in three forms: bare T<n> as a whole word, '<feature> T<n>', and 'F=<feature> T=T<n>'.",
+     "class": "within",
+     "why": "T120's task line asks for exactly these three forms (T<n>, F=<f> T=T<n>, <f> T<n>), and the goal is that an accept naming the task in any of them waives. Nothing is added past them."
+    },
+    {
+     "id": "T120-matcher-refusals",
+     "summary": "The matcher refuses a task id preceded by another feature's number (477 T06, F=477 T=T06, 1375 T06) or inside a longer id (T060, XT06), and the refusal names the three forms.",
+     "class": "within",
+     "why": "These refusals keep T31's rule that a waiver belongs to the ruled task alone, while the matcher is widened to the three forms. They narrow nothing asked; they stop the widening from waiving another feature's or another task's work."
+    },
+    {
+     "id": "T120-arbiter-records-closeout",
+     "summary": "The feature's own arbiter.jsonl (make arbiter-ruled's write) joins l7r_shared::procedure::FEATURE_RECORDS, so the close-out treats it as in scope without a ruling. Another feature's arbiter.jsonl stays out.",
+     "class": "within",
+     "why": "The task line asks for this: 'a feature's arbiter.jsonl rows a close-out records are its own record, in scope without a ruling'. D6 already sets the class: records written by make targets stand outside the builder's own edits (plan-review.json, the task-add records, claims-index.json). arbiter.jsonl is make arbiter-ruled's write and belongs to that class. Keeping other features' files out keeps FR-006's one-decision scope."
+    },
+    {
+     "id": "T120-arbiter-records-opening-check",
+     "summary": "Because T14 keeps one records list, the same file is also in scope for the opening check, not only the close-out.",
+     "class": "within",
+     "why": "The task line names only the close-out. But 485 T14 makes the opening check and the close-out read one records list, and D6 places make-target records outside the scope FR-005/FR-006 police in both. A declared scope that includes the feature's own arbiter record does not reach past one decision's directory into conversion work; it is the feature's bookkeeping, the same as plan-review.json. Building a second list for this one file would undo T14. So this is not an exception to FR-006."
+    },
+    {
+     "id": "T120-by-path-not-by-row",
+     "summary": "arbiter.jsonl is admitted by its path, so the whole file is in scope, not only the rows make arbiter-ruled appended. Found and left: none.",
+     "class": "within",
+     "why": "D6 says in its own text 'The check tells a make target's write from a builder's hand edit by path alone, and for the first cut that is enough (this plan's choice)', and it accepts hand edits to make-target records as a limit of this cut. Admitting one more make-target record by path is that same accepted choice, not a new narrowing. The arbiter's ask:t66-procedure-close 'what' ('a hand edit to that file ... stays refused') set the reach of that one waiver. It is not the GM's words and not a standing requirement, so the plan does not have to carry it as a standard. No defect (a wrong outcome) is left: a close-out's own ruling rows were refused, and that is now fixed."
+    },
+    {
+     "id": "T120-order-exits-budget",
+     "summary": "The work is ordered with 485 T116 but does not build it. Exit is green on the two new red-first tests plus T31's tests, or red routed through make arbiter-ask. Budget is one landing; done when builder-checks is clean on the three crates.",
+     "class": "within",
+     "why": "These are procedure choices inside the task line, which names T116 as a separate task ('with 485 T116, the close-out's own records'). The figures carry their date (2026-12-15) and method (the make rust-test and builder-checks commands)."
     }
    ]
   }

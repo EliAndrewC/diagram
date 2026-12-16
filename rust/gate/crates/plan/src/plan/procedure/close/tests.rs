@@ -592,6 +592,39 @@ fn a_waiver_names_its_task_as_a_whole_word() {
     assert_eq!(granted, "rust/d.rs");
 }
 
+// 485 T120 (485 T66's close-out refused twice on ask:t66-procedure-close, an accept writing the task `T66's` and `F=485
+// T=T66`): a waiver reads its task bare (`T06`), as `375 T06` or as `F=375 T=T06`, a whole word each; a task named under another
+// feature's number, or a longer id, is none of them.
+#[test]
+fn a_waiver_reads_its_task_bare_or_under_its_feature() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let ruled = |asked: &str| {
+        let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": "accept", "what": "rust/d.rs"});
+        std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+        super::waiver(&root, &dir, "ask:t06-close", "375", "T06").is_ok()
+    };
+    for asked in [
+        "T06's close-out",
+        "F=375 T=T06's close-out",
+        "make procedure-close F=375 T=T06",
+        "375 T06's scope",
+        "(T06)",
+    ] {
+        assert!(ruled(asked), "{asked}");
+    }
+    for asked in [
+        "477 T06's close-out",
+        "F=477 T=T06",
+        "1375 T06",
+        "T060's close-out",
+        "XT06",
+        "no task",
+    ] {
+        assert!(!ruled(asked), "{asked}");
+    }
+}
+
 // 485 T79 (485 T57's close-out, process-drift DRIFTED): a ruling given as FORMAT stands only as the ruling recorded on the
 // ident's format trigger - an ask whose id says `format` and which names the ident, in its id or its `asked` - never a reply
 // recorded on another ask or ident, or recorded nowhere.

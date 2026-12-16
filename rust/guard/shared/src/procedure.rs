@@ -206,13 +206,15 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
 // A CONVERSION'S OWN RECORDS under `specs/<feature>/` (485 T10; plan D4 as amended 2026-12-12, D6): `make task-add`'s
 // `tasks.md` line and `plan.md` stub, `make procedure-close`'s `plan-review.json` row - make targets' writes, so in a conversion's
 // scope by path alone; no other file of the feature's directory is (D4). 485 T15 (D4, D6 as amended): with them the flat tails
-// `make task-add`'s archive step writes for a filing (484 T59, `archive::RECORDS`).
-pub const FEATURE_RECORDS: [&str; 5] = [
+// `make task-add`'s archive step writes for a filing (484 T59, `archive::RECORDS`). 485 T120: and `make arbiter-ruled`'s
+// `arbiter.jsonl`, where the close-out's own asks are ruled (485 T66's close-out, refused on its own ruling's row).
+pub const FEATURE_RECORDS: [&str; 6] = [
     "tasks.md",
     "plan.md",
     "plan-review.json",
     crate::speckit::archive::PLAN_DONE,
     crate::speckit::archive::TASKS_DONE,
+    "arbiter.jsonl",
 ];
 
 // The directories under `specs/<feature>/` whose every file is a conversion's own record (485 T15, D4 and D6 as amended): `make
