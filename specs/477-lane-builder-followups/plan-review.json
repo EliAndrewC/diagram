@@ -5268,6 +5268,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T588 (477 T577: 12 of 2026-12-15's 27 merge stops were roll-overs and archive moves made on both sides, 82% of the coordinator's merge cost, observed 2026-12-15, method: 477 T577's count of the coordinator's transcript)": {
+   "sha256": "ad91b93841a8b394ee13bc123d5519451d940b93092c7371876e4e4d4297037c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T588 Approach (checklist part A)": {
+   "sha256": "c289265c343f080629824610564ffc9a397a278814b8761cba0622f92a87e324",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21253,6 +21265,70 @@
      "summary": "Exits: green means the land and lane crate tests pass; red means the failure is recorded and the task set down, with any 'cannot be done' ruled via make arbiter-ask. Budget is one landing. Done-measured: the next day's filings show no file-staged merge with a clone parent except T433's, and no criss-cross stop (git rev-list --merges; T577's stops.sh)",
      "class": "within",
      "why": "This measures whether the requested fix worked, against the GM's own complaint ('I keep seeing that come up constantly'). It adds no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T588 (477 T577: 12 of 2026-12-15's 27 merge stops were roll-overs and archive moves made on both sides, 82% of the coordinator's merge cost, observed 2026-12-15, method: 477 T577's count of the coordinator's transcript)",
+    "### T588 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T588-D1",
+     "summary": "The roll and archive run once, after file-staged's merge, on the merged commit in the filing's scratch tree as a commit of their own (settled.rs); the coordinator's tree is never moved.",
+     "class": "within",
+     "why": "This is the fix the GM asked for on 2026-12-15 ('look at whatever things are our biggest source of merge conflicts and fix it'), aimed at the source 477 T577 measured (12 of 27 merge stops). It has one writer onto staging, and 477 T355's rule that the clone is never moved still holds."
+    },
+    {
+     "id": "T588-D2",
+     "summary": "task-add and the tick filed by land --tick write their box and section alone, so 484 T59's archive-first step and 477 T328/T330's rolled step are removed from task-add.",
+     "class": "within",
+     "why": "This is the one-writer change itself. Removing the side-local roll and archive is how a roll-over stops being made on both sides. Nothing the GM asked for is dropped."
+    },
+    {
+     "id": "T588-D3",
+     "summary": "md-size exempts a feature's open plan.md and tasks.md (open_file); their parts are still judged, and the filing's writer rolls them.",
+     "class": "within",
+     "why": "The size bar is not dropped, only moved: every filing onto staging rolls these two files, and the parts are still checked. Without the exemption, a side's copy past the bar would refuse task-add before the filing could roll it, which would defeat the requested fix. The purpose of the GM's original 477 request (small live files that later readers do not pay for) still holds on staging."
+    },
+    {
+     "id": "T588-D4",
+     "summary": "The tick door skips the archive when the environment word L7R_TICK_ARCHIVED_AT_FILING is set, not through a new Ask field, so the tick's callers outside the filing are unchanged.",
+     "class": "within",
+     "why": "A choice of mechanism inside the requested fix. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "T588-D5",
+     "summary": "tick --archive at staged is unchanged: a hand archive, asked for explicitly.",
+     "class": "within",
+     "why": "An explicit archive by hand on staging is a write by the staging side, not a roll made on both sides of a merge, so it is not the measured source of conflicts."
+    },
+    {
+     "id": "T588-D6",
+     "summary": "request.md, backfill and the crate row index still roll in the clone.",
+     "class": "within",
+     "why": "Only one side writes these files, so they cannot produce the both-sides roll-over that 477 T577 counted. The measured source is plan.md and tasks.md, and the task line scopes the fix to them. Leaving the one-side writers as they are carves nothing out of the fix the GM asked for."
+    },
+    {
+     "id": "T588-D7",
+     "summary": "The hand-in's own roll after its apply (hand_in/plan.rs) and its archive at the tick are unchanged.",
+     "class": "within",
+     "why": "The hand-in writes onto staging under the lane lock, so it is the writer onto staging. The task line names it as one of the allowed rollers."
+    },
+    {
+     "id": "T588-D8",
+     "summary": "The lane flow test's tick case now pins two commits on staging: the tick's box, then the filing's archive move.",
+     "class": "within",
+     "why": "A test whose only job is to enforce the requested one-writer behavior. It serves the request."
+    },
+    {
+     "id": "T588-D9",
+     "summary": "Found and left: the tick's unindented later lines in a multi-line note (filed as T595), and Wrote.moved being dead now (filed as T596).",
+     "class": "within",
+     "why": "Both are filed as their own tasks, not dropped. T595 is a separate source of conflict beside the archive hunk that the measured count did not cover. T596 is dead-field cleanup that reaches the lane crate. Neither narrows the measured fix."
     }
    ]
   }

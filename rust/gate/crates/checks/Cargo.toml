@@ -17,7 +17,7 @@ readers = [
   "checks::guard_deps::feature_sets::",
   "checks::tests::a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes",
   "checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths",
-  "checks::md_size::tests::the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over",
+  "checks::md_size::tests::a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged",
   "checks::md_size::tests::the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over",
   "checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module",
   "checks::process_coverage::tests::the_real_notes_and_ledger_pass",

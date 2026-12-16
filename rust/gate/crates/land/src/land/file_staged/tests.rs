@@ -396,7 +396,19 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    // the archive's fold of the flat records into the split archive is the one writer's, on the commit staging takes (477 T588)
+    let (below, head, out) = (
+        w.rev(&format!("{}^", w.rev(STAGING))),
+        w.rev("HEAD"),
+        &said.stdout,
+    );
+    assert_eq!(below, head, "{out}");
+    assert!(
+        said.stdout
+            .contains("after its merge (477 T588): folded the archive"),
+        "{}",
+        said.stdout
+    );
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T1 ticked"
@@ -919,6 +931,7 @@ mod develop;
 mod guides;
 mod held;
 mod locked;
+mod one_writer;
 mod pages;
 mod plan;
 mod refs;
