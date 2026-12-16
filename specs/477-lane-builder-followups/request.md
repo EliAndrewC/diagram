@@ -75,3 +75,21 @@ The GM, asked directly:
 > will that detect things like "validation: 13 queued" with nothing happening?
 
 (2026-12-16 ~13:1xZ, on the watchdog's wakes, as 477 T617's task line quotes them.)
+
+## 2026-12-16: promotion's time, and a reviewer that watches for an emerging bottleneck
+
+On the session's estimate that a fix takes 20-40 minutes from staging to develop:
+
+> Whoa. So, this is actually a different problem then. It sounds like you're telling me that it takes between 20 to 40 minutes for things to go from staging to develop? I mean, we have designed this pipeline so that builders are meant to be fast, the promotion is allowed to be a little bit slower because we still need the correctness checks, and then the really slow stuff that we still consider to be worth doing runs in the validation. But you're saying that just the promotion is between 20 and 40 minutes? 40 minutes to run our correctness checks? What the heck? I think that that's a way bigger issue than the trial stuff that we're doing. How the heck did that happen? That didn't used to take that long, did it? Did this just become increasingly heavy over time without us noticing? Do we have, like, a bunch of unit tests that take forever or something? How does that time break down? That's crazy.
+
+> Incidentally, we should probably add this to our process reviewer notes, because this is exactly the kind of thing that I would want a process reviewer to be periodically looking at and seeing whether or not our entire system has slowed to a crawl because a bottleneck has emerged without any individual task paying attention to it, you know?
+
+(the GM, 2026-12-16 ~14:5xZ)
+
+## 2026-12-16: a check on slow tests, and the reviewer watching test time
+
+On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier run on 2026-12-12 (477 T622):
+
+> Okay. Um, I think we have some kind of checks that are automated to test whether any individual unit test ends up taking a long time, don't we? Or is that something that I'm misremembering, and therefore it didn't catch this because it doesn't exist? Or is this a case where, like, there are just a whole bunch of tests, and so the number of tests somehow made it take this long? Like, what actually is making it take that long? And, uh, I think as we go and figure this out, you should add it to the process reviewer notes, just so that we know that it's the kind of thing that the process reviewer will eventually be able to handle.
+
+(the GM, 2026-12-16 ~15:1xZ)
