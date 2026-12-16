@@ -765,6 +765,7 @@ pub(crate) fn hinted(
             task: a.task,
             common: &common,
             first: repair.is_none() && sources_of(&common, &key, &bundle).is_none(),
+            repair: repair.is_some(),
         };
         match procedure::of(&of, &lines, &mut notes) {
             Ok(p) => p,

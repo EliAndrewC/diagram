@@ -225,23 +225,24 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
 }
 
 // The plan review's round 1 (485 T03): a lane repair's brief of a tagged task carries the procedure as its first brief does, its
-// opening check run again; a fix-up's carries none of the default's opening steps (`FIXUP_STOP`: "No plan section, decide,
+// opening check not run again (485 T155: a repair mends the task's own handed-in change, whose scope its first brief checked,
+// and that change may have un-cited the very files its queue entry names); a fix-up's carries none of the default's opening steps (`FIXUP_STOP`: "No plan section, decide,
 // review"), so it reads no tag.
 #[test]
 fn a_repair_of_a_conversion_carries_its_procedure() {
     let (dir, root) = world("brief-procedure-repair");
     let mut e = env(&dir);
-    e.cap = 2;
+    e.cap = 3;
     filed(&root);
     put(
         &super::common_of(&root),
         "l7r-lane/repairs.jsonl",
-        "{\"repair\": \"r5\", \"feature\": \"9001-x\", \"tasks\": [\"T20\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r6\", \"feature\": \"9001-x\", \"tasks\": [\"T23\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
+        "{\"repair\": \"r5\", \"feature\": \"9001-x\", \"tasks\": [\"T20\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r6\", \"feature\": \"9001-x\", \"tasks\": [\"T23\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r7\", \"feature\": \"9001-x\", \"tasks\": [\"T24\"], \"kind\": \"integrate\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
     );
     put(
         &super::common_of(&root),
         "l7r-lane/lane.jsonl",
-        &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r5\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r6\"}}\n", "1".repeat(40), "2".repeat(40)),
+        &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r5\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r6\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r7\"}}\n", "1".repeat(40), "2".repeat(40), "3".repeat(40)),
     );
     let ask = |t: &str, r: &str| {
         run(
@@ -272,11 +273,12 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     );
     let n = real_length(&said.stdout, &dir);
     assert!(n < 2000, "{n}");
-    refused(
-        &ask("T23", "r6"),
-        "T23",
-        "docs/process/NOT_THERE/ is no directory at the tree's base",
-    );
+    // 485 T155: a repair's opening check is not run again - r570 of 485 T136 was refused for the files T136 itself un-cited
+    let said = ask("T24", "r7");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("\nPROCEDURE process-decision-conversion (docs/process/procedures/process-decision-conversion.md, read it whole first; it replaces the plan review): its Opening check (3 items) passed at the task's first brief, not run again at a repair's; its Working checklist (3 steps, each with its pitfall) is your SHAPE;"), "{}", said.stdout);
+    let said = ask("T23", "r6");
+    assert_eq!(said.code, 0, "{}", said.stderr);
     drop(dir);
 }
 

@@ -1805,6 +1805,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T155 (integrate repair r570 of 485 T136, 2026-12-16 ~11:5xZ, refused by the conversion's opening check for files T136 itself un-cited)": {
+   "sha256": "7aac74ffa664283efe5708b8f1f651ef3fea6911d295a790e8f815d88bbe9b54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T155 Approach (checklist part A)": {
+   "sha256": "18971b3f0ab009c25eacdf6489380358aa8f62131bee5d59da112325a9a73fe9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8081,6 +8093,76 @@
      "summary": "Three tests of 477 T617's watchdog/stall/tests.rs, refused by builder-checks' check-process-idents for citing no rule, each given the `// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.` comment the file's other tests carry; the lane crate added to the checks.",
      "class": "within",
      "why": "A comment-only mend so the gate's existing rule passes on a file on the base, in the form the file already uses; it adds no behavior, changes no test, and narrows nothing the GM asked of 485 or T163. The repair's own checks (regex-scan test, builder-checks over checks, reviews, lane) are recorded as measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T155 (integrate repair r570 of 485 T136, 2026-12-16 ~11:5xZ, refused by the conversion's opening check for files T136 itself un-cited)",
+    "### T155 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T155-skip-on-repair",
+     "summary": "A lane repair's brief of a conversion task (procedure::Of.repair, from repair.is_some()) runs no conversion opening check; the procedure is still carried.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to D4's 'make builder-brief runs the opening check', so ruled as one. Legitimate on three grounds: (1) FR-005 places the opening check 'before the first edit' and the GM's request asks for 'a check at the beginning' - a repair of a landed change is not the beginning, the first brief was, so the exception is implied by the requirement's and the GM's own words; (2) at a repair's base the check reads the task's OWN landed change, so it judges the task's output rather than its declared scope and refuses a correct task (r570 of T136, reproduced by fixture T24) - applying it literally there defeats its purpose (refuse a task reaching past one decision before any edit) and makes a check refuse good work, a defect; (3) growth past scope after the first brief is left to the D6 close-out recorder, which is D4's own stated division ('A diff that grows past that scope later is caught by the close-out recorder (D6)'). Covers one class only (repairs of the task's own landed change); the 485 T44 format-first check already skips repairs the same way."
+    },
+    {
+     "id": "T155-procedure-line",
+     "summary": "On a repair the brief's PROCEDURE line says the opening check passed at the task's first brief and was not run again.",
+     "class": "within",
+     "why": "Reports the behavior truthfully to the builder; carries FR-003 (the brief carries the kind's procedure) unchanged."
+    },
+    {
+     "id": "T155-red-first-test",
+     "summary": "builder_brief::tests::procedure gains repair cases (T24 citing only NO_POLLING_TOO refused before, briefed after; T23 with no ident directory briefed); the rule is stated in the module header, the procedure file's Opening check paragraph and the crate guide.",
+     "class": "within",
+     "why": "Enforcement and documentation of the task line's requested behavior (a REPAIR brief skips the check, with a test); the test has nothing left to check if the requested behavior is removed."
+    },
+    {
+     "id": "T155-exits-budget",
+     "summary": "Exits (green: procedure tests 10/10 and the crate's tests; red: recorded, set down, arbiter-ask), one landing, no order.",
+     "class": "within",
+     "why": "Process bookkeeping for the task; decides nothing the spec left open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T155 (integrate repair r570 of 485 T136, 2026-12-16 ~11:5xZ, refused by the conversion's opening check for files T136 itself un-cited)",
+    "### T155 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T155-skip-on-repair",
+     "summary": "A lane repair's brief of a conversion task (procedure::Of.repair, from repair.is_some()) runs no conversion opening check; the procedure is still carried and its PROCEDURE line says the check passed at the first brief.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. It narrows where D4/FR-006's opening check runs, but the task line asks for exactly this (a REPAIR brief skips the conversion's opening check, with a test). Run at a repair's base, the check reads citations the task's own landed change moved or removed, so it refuses the repair of the very task it admitted (r570 of T136). That defeats the check's purpose, which is to bound a conversion's scope before its first edit. Scope growth stays caught by D6's close-out record, which D4 itself names as the later catch."
+    },
+    {
+     "id": "T155-repair-without-ident-dir",
+     "summary": "The fixture's T23 repair (no ident directory at base), refused before, is now briefed: the skip covers any repair, not only the moved-citation case.",
+     "class": "within",
+     "why": "The task line's rule is that a REPAIR brief skips the opening check, with no carve-out by cause. A conversion that removes or moves its ident's directory is the same case: the base holds the task's own change. D6 still checks scope at close-out."
+    },
+    {
+     "id": "T155-doc-sentence-deferred",
+     "summary": "Changed this round: the rule is stated in the module header and the crate guide's row, not in docs/process/procedures/process-decision-conversion.md's Opening check paragraph. That file is at 19,997 of its 20,000-byte md-size bar and the hand-in refused the sentence. The gap is filed as T175, which lands before T157.",
+     "class": "within",
+     "why": "The task line asks for the skip and a test, not a sentence in the procedure file, so leaving that file's wording out of T155 narrows nothing the GM or the task line asked for. The behavior is right; only the procedure file's prose lags it, and the brief's own PROCEDURE line tells the builder the check is not re-run at a repair. The gap is recorded under Found and left, not hidden, and is sequenced before the next conversion close-out (T157)."
+    },
+    {
+     "id": "T155-exits-and-budget",
+     "summary": "Exits: green is builder_brief::tests::procedure 10 of 10 plus the crate's tests. Red is the task set down, with any claim that it cannot be done ruled through make arbiter-ask. Budget: one landing.",
+     "class": "within",
+     "why": "Standard exits for the asked change and its asked test; they add no scope."
     }
    ]
   }

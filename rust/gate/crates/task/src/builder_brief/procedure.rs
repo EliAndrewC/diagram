@@ -9,7 +9,8 @@
 // `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
 // a file carrying a `PROCESS: <IDENT>` citation, or is one of the conversion's own records (485 T10, D4 as amended:
 // `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
-// them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked.
+// them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked. A lane repair's brief does not run
+// it again (485 T155): it mends the change the first brief checked, which may itself have un-cited files its queue entry names.
 //
 // The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 // `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
@@ -48,6 +49,8 @@ pub(super) struct Procedure {
     counts: [usize; 3],
     // What its opening check found, said in the block (the ident checked and the file to read).
     found: String,
+    // Its opening check was not run again, the brief a lane repair's (485 T155).
+    repaired: bool,
 }
 
 impl Procedure {
@@ -60,7 +63,12 @@ impl Procedure {
     pub(super) fn line(&self) -> String {
         let [open, work, close] = self.counts;
         if self.replaces {
-            format!("PROCEDURE {} ({}, read it whole first; it replaces the plan review): its Opening check ({}) passed at this brief{}; its Working checklist ({}, each with its pitfall) is your SHAPE; its Close-out ({}) is the session's, after your hand-in.\n",self.name, self.path(), counted(open, "item"), self.found, counted(work, "step"), counted(close, "step"))
+            let at = if self.repaired {
+                "the task's first brief, not run again at a repair's"
+            } else {
+                "this brief"
+            };
+            format!("PROCEDURE {} ({}, read it whole first; it replaces the plan review): its Opening check ({}) passed at {at}{}; its Working checklist ({}, each with its pitfall) is your SHAPE; its Close-out ({}) is the session's, after your hand-in.\n",self.name, self.path(), counted(open, "item"), self.found, counted(work, "step"), counted(close, "step"))
         } else {
             format!("PROCEDURE {} ({}, read it whole first): it keeps the plan review as its opening check; its Working checklist ({}) is yours; its Close-out ({}) is the session's.\n", self.name, self.path(), counted(work, "step"), counted(close, "step"))
         }
@@ -104,6 +112,7 @@ fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
             .parts
             .map(|part| part.lines().filter(|l| l.starts_with("- ")).count()),
         found: String::new(),
+        repaired: false,
     })
 }
 
@@ -152,6 +161,8 @@ pub(super) struct Of<'a> {
     pub(super) common: &'a Path,
     // The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's, 477 T410).
     pub(super) first: bool,
+    // A lane repair's brief (485 T155): the conversion's opening check is not run again.
+    pub(super) repair: bool,
 }
 
 // The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
@@ -200,7 +211,10 @@ pub(super) fn of(
     if p.replaces && o.kind != "fix" {
         return Err(format!("builder-brief: refused - {} {} runs procedure {name}, which replaces the plan review: brief it KIND=fix\n  make builder-brief T={} F={} KIND=fix\n", o.key, o.task, o.task, o.key));
     }
-    if name == CONVERSION {
+    // 485 T155: a repair mends the task's own handed-in change, whose scope its first brief checked - and that change may have
+    // un-cited the very files its queue entry names (r570 of 485 T136, refused for the citations T136 moved or removed)
+    p.repaired = name == CONVERSION && o.repair;
+    if name == CONVERSION && !o.repair {
         for (t, line) in lines {
             p.found = conversion(o, t, line)
                 .map_err(|why| format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}. A conversion reaches no further than one decision's directory and the comment lines citing it (spec US2 scenario 5), so it runs the default: re-file it without the tag, or split it into a conversion task and a default task\n", o.key))?;
