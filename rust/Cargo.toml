@@ -90,6 +90,10 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 too_many_lines = "deny"
 allow_attributes_without_reason = "deny"
+# ONE COMMENT FORM, PLAIN // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept; these two pedantic lints were red on every crate (807 and 20 sites, lane-530 attempt 1)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
 
 # THE TESTS AND THE COVERAGE RUN BUILT OPTIMIZED (the GM 2026-11-07: "There's no way anything should be running for that
 # long"): unoptimized, the crate's own tests took about 17.6 minutes (measured 2026-11-07, `make rust-test`), most of it the

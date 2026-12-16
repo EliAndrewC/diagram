@@ -418,8 +418,10 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     let rows: String = ["accept", "continue", "process-fault"]
         .iter()
         .enumerate()
-        .map(|(i, word)| format!("{}\n", json!({"trigger": format!("ask:X_Y-format{i}"), "kind": "ask", "ruling": word, "why": "w"})))
-        .collect();
+        .fold(String::new(), |mut rows, (i, word)| {
+            let _ = writeln!(rows, "{}", json!({"trigger": format!("ask:X_Y-format{i}"), "kind": "ask", "ruling": word, "why": "w"}));
+            rows
+        });
     std::fs::write(dir.join("arbiter.jsonl"), rows).unwrap();
     std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
     std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();

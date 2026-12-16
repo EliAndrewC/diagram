@@ -99,3 +99,17 @@ fn procedure_take_says_a_refused_take_and_moves_nothing() {
     );
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
 }
+
+// A feature no spec directory names is taken by its own word, and a tree whose git cannot be read is said as a failed read (2).
+#[test]
+fn procedure_take_says_a_read_that_failed() {
+    let root = repo();
+    std::fs::remove_dir_all(root.join(".git")).unwrap();
+    std::fs::write(root.join(".git"), "gitdir: /nonexistent/l7r-take\n").unwrap();
+    let said = run(&root, &["procedure-take", "999", "T01"]);
+    assert!(
+        said.code == 2 && said.stdout.starts_with("procedure-take: "),
+        "{}",
+        said.stdout
+    );
+}
