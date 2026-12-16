@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T659 [kind: local/tooling] the scheduling policy ranks perf work by measured saving per effort, not saving alone (the GM, 2026-12-16, specs/489-lane-builder-followups-2/request.md 'big savings for little effort first, on principle'): a [perf] line carries its effort beside its benefit ([effort: <n> builder-hours, <source>]), the policy orders the perf class by benefit per effort, an unestimated effort after every estimated one; a measurement task's report prices each lever's saving and effort, and a lever with a big saving for small effort is filed at once and ranked right after the measurement class; update BUILDER_SCHEDULING_POLICY's card, why and history in the same change (RN-204); tested
       research: rendering
+- [ ] T660 [kind: local/tooling] tests/hooks/test-l7r-guard.sh:379 'a ceiling under the call's limit: the call's limit stands' is load-timed: its fake build of SLOW_SECS=1 took 7.4 s against L7R_GUARD_BUILD_SECS=5 in lane-555's gate (2026-12-16 19:07Z, /diagram/.git/l7r-hooks-failed/20261216T190716.878239918Z-l7r-guard.sh-p1109578.log), so the call returned v26 not v27 and hooks-test went red on no code change - hold the build on an event (the HOLD file the 474 T49 cases use) in place of the wall-clock margin, with the case run under load
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

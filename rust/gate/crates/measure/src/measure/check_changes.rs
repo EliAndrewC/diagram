@@ -94,10 +94,10 @@ fn log(repo: &Path, shas: &[&str]) -> Option<Vec<u8>> {
 }
 
 // A change's kind, and for the other kind its subject cut short.
-fn kind(
+fn kind<S: std::hash::BuildHasher>(
     sha: &str,
     handins: &HashSet<&str>,
-    known: &HashMap<String, Commit>,
+    known: &HashMap<String, Commit, S>,
 ) -> (&'static str, String) {
     if handins.contains(sha) {
         return ("hand-in", String::new());
@@ -198,10 +198,10 @@ fn ratio(n: usize, of: usize) -> f64 {
 
 // The report over the lane's log and the pool's log for the window, `known` each change's parents and subject.
 #[must_use]
-pub fn report(
+pub fn report<S: std::hash::BuildHasher>(
     lane: &str,
     pool: &str,
-    known: &HashMap<String, Commit>,
+    known: &HashMap<String, Commit, S>,
     window: (f64, f64),
 ) -> String {
     let lane = lines(lane);

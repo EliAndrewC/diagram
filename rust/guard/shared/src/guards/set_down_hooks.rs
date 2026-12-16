@@ -644,7 +644,8 @@ pub fn open_performance(
 // EVERY OPEN PROCESS BUGFIX OF EVERY ACTIVE FEATURE (461 T81, FR-011): [`open_performance`]'s walk, collecting each box tagged
 // `[bugfix]` ([`crate::builder_queue::policy::bugfix`]) - the class ranks across every feature, so the policy's reader names one no
 // queue line lists, as T313 names performance work; and each tagged `[blocking]` (461 T228,
-// [`crate::builder_queue::policy::blocking`]), which the policy ranks above every class.
+// [`crate::builder_queue::policy::blocking`]), which the policy ranks above every class; and each tagged `[detection]` (477 T626),
+// first after an owed repair.
 //
 // # Errors
 // A start or set-down log, a tasks.md or a plan.md that cannot be read.
@@ -740,6 +741,8 @@ fn open_where(
             } else {
                 crate::builder_queue::policy::bugfix(&title)
                     || crate::builder_queue::policy::blocking(&title)
+                    // GUARD_EDIT_OK: feature 477 T626 - and a [detection] box, ranked first after an owed repair
+                    || crate::builder_queue::policy::detection(&title)
             };
             if class && crate::parked::held_task(root, git_dir, &title).is_none() {
                 out.push(OpenTask {

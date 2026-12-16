@@ -1,7 +1,7 @@
 // `make check-changes` over a small lane log and pool log (477 T620): the kinds of each snapshot's changes, the minutes of the
 // snapshots holding each, the no-hand-in split, the bisection and the bands, each figure worked by hand below.
 
-use super::{changes, cli, commits, report, Commit};
+use super::{ceil_log2, changes, cli, commits, report, Commit};
 use l7r_shared::checks::arbiter::epoch_iso;
 use std::collections::HashMap;
 
@@ -188,10 +188,10 @@ fn the_commits_are_read_from_the_repository() {
     git(&["merge", "-q", "--no-ff", "-m", "joined", "side"]);
     let (one, merge) = (git(&["rev-parse", "HEAD~1"]), git(&["rev-parse", "HEAD"]));
     let missing = "0123456789012345678901234567890123456789";
-    let got = commits(&dir, &[&one, missing, &merge]);
-    assert_eq!(got.len(), 2, "{got:?}");
-    assert_eq!(got[&one], (1, "second".to_owned()));
-    assert_eq!(got[&merge], (2, "joined".to_owned()));
+    let read = commits(&dir, &[&one, missing, &merge]);
+    assert_eq!(read.len(), 2, "{read:?}");
+    assert_eq!(read[&one], (1, "second".to_owned()));
+    assert_eq!(read[&merge], (2, "joined".to_owned()));
     assert!(commits(&dir.join("no-such"), &[&one]).is_empty());
 }
 
@@ -235,4 +235,12 @@ fn the_door_reads_its_logs_and_says_how_to_use_it() {
         epoch_iso("2026-12-16T12:30:00Z"),
     );
     assert!(gone.stderr.contains("--lane "), "{gone:?}");
+}
+
+#[test]
+fn a_bisection_of_one_change_or_none_runs_no_prefix() {
+    assert_eq!(ceil_log2(0), 0);
+    assert_eq!(ceil_log2(1), 0);
+    assert_eq!(ceil_log2(2), 1);
+    assert_eq!(ceil_log2(5), 3);
 }

@@ -5793,6 +5793,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T626 repair r581 (lane-555's gate red on T626's lint and coverage, and on T620's beside it)": {
+   "sha256": "1103b630bb4b00e5add18dab8a458ac2aa6ce4efb7d3293d5f8f0cd58eff5e88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T626 Approach (repair r581, checklist part A)": {
+   "sha256": "51f23d547116cb0bff801f6af23f7794d14f8b438608f60805dd6804b53b763d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23473,6 +23485,65 @@
      "summary": "Green is spec-lint --touched rc 0 and one copy of each of T640, T643, T644, T648, T649, T651, T652; red is recorded and ruled through make arbiter-ask; one hand-in.",
      "class": "within",
      "why": "Verification of the repair's own goal (each open section laid once, in a listed part); enforcement of what was asked, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T626 Approach (repair r581, checklist part A)",
+    "### T626 repair r581 (lane-555's gate red on T626's lint and coverage, and on T620's beside it)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "reapply-b399eef217",
+     "summary": "T626's ejected change re-applied uncommitted, its spec side dropped because staging kept the record (T626, T625 ticked, T646 filed)",
+     "class": "within",
+     "why": "Mechanics of repairing an ejected hand-in; T626's substance is unchanged from the round-1 CLEAR and nothing the GM asked is dropped."
+    },
+    {
+     "id": "expect-over-enum",
+     "summary": "Work's fourth bool (detection) kept as a bool under #[expect(clippy::struct_excessive_bools)] with a reason, not folded into an enum",
+     "class": "within",
+     "why": "Lint-satisfying implementation choice; the marks are independent (detection and blocking can co-occur), so the behavior T626 was cleared for is unchanged."
+    },
+    {
+     "id": "single-match-else",
+     "summary": "match on r.place(name) in pool_hold/detection.rs rewritten as if let ... else",
+     "class": "within",
+     "why": "Pure lint rewrite, same behavior."
+    },
+    {
+     "id": "task-add-kind-hoist",
+     "summary": "task_add.rs: kind read once and passed to both branches, removing the uncovered never-called closure on the detection branch",
+     "class": "within",
+     "why": "Coverage fix by refactor with the same behavior; test adequacy is not a fidelity question."
+    },
+    {
+     "id": "t620-check-changes-mended",
+     "summary": "T620's check_changes.rs (already on staging, red in the same gate) made generic over the hasher, a test variable renamed, ceil_log2's 0 arm covered",
+     "class": "within",
+     "why": "A known defect in the same gate is fixed as it is found (fix as we go); lint and coverage only, no change to what T620 does."
+    },
+    {
+     "id": "plan-duplicate-stubs-removed",
+     "summary": "Plan part 114 removed, plus duplicated T640/T643 copies in part 113 and T652 in part 115, each compared identical to the copy kept",
+     "class": "within",
+     "why": "Removes duplicate copies that made the spec lint refuse make decide; per the block each removed section stands whole elsewhere, so no box or plan section is dropped (FR-003's no-box-dropped holds). The bundle lists no '(removed)' block and the identity comparison cannot be re-checked from the bundle, so this rests on the block's statement."
+    },
+    {
+     "id": "hooks-test-red-left-T660",
+     "summary": "The hooks-test red (test-l7r-guard.sh's 'a ceiling under the call's limit', fake build over its limit under load) is not fixed in this repair; filed as T660, to land before T647",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A timing test that fails good work under load is a defect (a check refusing good work), so leaving it is a narrowing of 'fix as we go'. The GM's own words (2026-12-16 ~15:3xZ) ask that such a gap be filed and immediately worked or queued; it is filed as T660 with an ordering ahead of T647, and it sits outside T626's files and purpose. It is not carried forward silently."
+    },
+    {
+     "id": "done-on-three-crates",
+     "summary": "Exit and done measured by make builder-checks (lint on) over measure, shared and task",
+     "class": "within",
+     "why": "Verification scope matches the files the repair touches; this is a design and cost choice, not a fidelity question."
     }
    ]
   }

@@ -142,6 +142,7 @@
     "rust/guard/shared/src/builder_queue/policy/departure.rs",
     "rust/guard/shared/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/src/builder_queue/policy/stopped.rs",
+    "rust/guard/shared/src/builder_queue/policy/tests/detection.rs",
     "rust/guard/shared/src/builder_queue/remember.rs",
     "rust/guard/shared/src/change_kind.rs",
     "rust/guard/shared/src/guards/set_down_hooks.rs",
@@ -637,6 +638,10 @@
     {
       "file": "rust/guard/shared/src/builder_queue/policy/stopped.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/detection.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "rust/guard/shared/src/builder_queue/remember.rs",

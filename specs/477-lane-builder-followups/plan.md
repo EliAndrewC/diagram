@@ -203,3 +203,79 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T660 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T660 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+
+### T626 repair r581 (lane-555's gate red on T626's lint and coverage, and on T620's beside it)
+
+- **Approach**: T626's change (b399eef217) applied again uncommitted, its spec side dropped (the ejection kept the record on
+  `staging`: T626 and T625 ticked, T646 filed), and the gate's reds mended on top, each where clippy and llvm-cov name it.
+  - `rust/guard/shared/src/builder_queue/policy.rs`: `Work` takes a fourth bool (`detection`) and clippy's
+    `struct_excessive_bools` fires - an `#[expect]` with its reason (four independent class marks, each read alone).
+  - `rust/guard/shared/src/pool_hold/detection.rs`: the `match` on `r.place(name)` becomes `if let ... else`
+    (`single_match_else`).
+  - `rust/gate/crates/task/src/task_add.rs`: the closure `|t| t.kind.word` on the detection branch was never called (no test files
+    a detection box with a kind); the kind is read once into `kind`, both branches passing it.
+  - `rust/gate/crates/measure/src/measure/check_changes.rs` (477 T620's, on `staging` already, red in the same gate and named in
+    this brief's checks): `report` and `kind` generic over the map's hasher (`implicit_hasher`); its test's `got` renamed `read`
+    beside the `git` closure (`similar_names`); `ceil_log2`'s `0` arm tested by `a_bisection_of_one_change_or_none_runs_no_prefix`.
+  - The open plan's duplicated stubs `staging` carried, which refused `make decide` by the spec lint (477 T479's check): part 114
+    removed (each of its sections stood whole in parts 109, 112 and 113), and part 113's T640/T643 (in part 108) and part 115's
+    T652 (in part 113) - each copy compared identical before removal.
+- **Decisions**:
+  - `#[expect]` over an enum for `Work`'s marks. WHY: the marks are independent (a task can be both `[detection]` and
+    `[blocking]`), so no two-variant state replaces them, and saved runs read them by name.
+- **Red-first**: the old code's failing counts are the gate's, observed 2026-12-16, method: `lane-555-8.log` read - clippy 4
+  errors over 2 crates (measure 2, shared 2), coverage 2 lines over 2 crates (measure `check_changes.rs` line 153, task
+  `task_add.rs` line 631), hooks-test 1 failed of 194.
+
+### T626 Approach (repair r581, checklist part A)
+
+1. **The goal, in the world.** T626's detection class lands, the batch gate green on its lint and coverage.
+2. **The constraints.** clippy pedantic as the gate runs it; 100% line coverage of each crate's own lines.
+3. **Where each comes from.** The gate's output (`lane-555-8.log`).
+4. **Do they describe the world here?** Yes: the reds named are in these files, read 2026-12-16.
+5. **The order.** Lands as T626's hand-in; nothing waits on it.
+6. **The exits.** Green: `make builder-checks` (lint on) over measure, shared and task. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One hand-in.
+9. **Done, measured.** The first tier's checks green over measure, shared and task, lint on.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The gate refused the batch; now the named lines lint and are covered.
+
+**Found and left?**
+- The hooks-test red (`test-l7r-guard.sh`'s "a ceiling under the call's limit", its fake build over its limit under load,
+  observed 2026-12-16, method: the gate's log) is a timing case, not this change. Not fixed here: a load-timing case of the
+  wrapper suite, outside this repair's files. Filed as T660; lands before T647.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
