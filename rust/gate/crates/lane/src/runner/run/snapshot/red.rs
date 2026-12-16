@@ -60,14 +60,13 @@ pub(in crate::runner::run) struct Snap<'a> {
     pub tree: &'a Path,
 }
 
-// What a red's reading came to: the changes ejected (with those reverted with them and ejected `with`), those a green prefix
-// landed, those reverted with an ejected one and carried back onto `staging` (`old`, `new`: `eject_revert` moved their done refs to
-// `new`, so the batch's end deletes the ref there, 464 T12), and the batch's end line where it ends the batch.
+// What a red's reading came to: the changes ejected (held out of the candidate, never reverted since 477 T644, so none is carried
+// back onto `staging` with its done refs moved, 464 T12's case gone), those a green prefix landed, and the batch's end line where it
+// ends the batch.
 #[derive(Debug, Default)]
 pub(in crate::runner::run) struct Out {
     pub gone: Vec<String>,
     pub landed: Vec<String>,
-    pub carried: Vec<(String, String)>,
     pub end: Option<String>,
     // The fix-up the rebuilt candidate could not take again (lane-127's review f187): the run writes its code-1 `fixed` line and
     // voids its review.
@@ -146,7 +145,6 @@ pub(in crate::runner::run) fn placed_at(
         // only once `placed` returns (review f193)
         let one = eject_twice(l, s, h, why, units, attempt, record_red, out.dropped)?;
         out.gone.extend(one.gone);
-        out.carried.extend(one.carried);
         // an ejection never ends the batch since 468 T175, T176: a revert that cannot be made holds its change out
         out.dropped |= one.dropped;
     }
@@ -534,7 +532,6 @@ pub(in crate::runner::run) fn bisect(
     };
     let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
     out.gone = one.gone;
-    out.carried = one.carried;
     out.end = one.end;
     out.dropped = one.dropped;
     Ok(out)
