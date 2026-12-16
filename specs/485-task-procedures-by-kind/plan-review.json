@@ -1389,6 +1389,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T119 (finding 14 of the TASK_TICK_BRANCH format review, /diagram/.git/l7r-close-out/485-T66-format3.md: the lane's pre-gate hold of a fix pending elsewhere cites `landing_ticks_nothing`, whose card says `make land` asks a lane batch no tick check)": {
+   "sha256": "c296acee15ad3d630e96e88b1e77aa3a5d45d162f3ea49ec4411c160b8c68533",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T119 Approach (checklist part A)": {
+   "sha256": "1bae6d44893e2da4dffcbd3bfd66dc3f1a31e70a93deb6873005043ca2ca4914",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6346,6 +6358,40 @@
      "summary": "agent tier opus/medium, recorded as a GUESS in agent_models.rs TIERS",
      "class": "within",
      "why": "A design choice. It narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T119 (finding 14 of the TASK_TICK_BRANCH format review, /diagram/.git/l7r-close-out/485-T66-format3.md: the lane's pre-gate hold of a fix pending elsewhere cites `landing_ticks_nothing`, whose card says `make land` asks a lane batch no tick check)",
+    "### T119 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T119-settle",
+     "summary": "The hold is settled as NOT still meant under landing_ticks_nothing (a lane batch is asked no tick check since 486 T07, and each change already passed fix_hold_landing at its own hand-in), so its removal is filed rather than a card line written.",
+     "class": "within",
+     "why": "The task line offers exactly two outcomes - state the hold on the card or file its removal - and the arbiter's ruling on ask:TASK_TICK_BRANCH-format asks only that the question be filed and settled. Choosing the second, on a stated code reading dated 2026-12-16 with its method (grep over rust/ non-test sources, cheap.rs lines 393-416 read), is inside what was asked."
+    },
+    {
+     "id": "T119-no-code-change",
+     "summary": "No code is changed in T119; the removal of pending.rs, its call in snapshot.rs and the held_out.rs case is filed as T144, owed its own red-first and flow-test case.",
+     "class": "within",
+     "why": "The task says 'file its removal'; filing rather than doing it is the task's own wording, and the arbiter's ruling calls finding 14 a question about the code, to be filed as a row. Nothing the task asks is left undone."
+    },
+    {
+     "id": "T119-order",
+     "summary": "T144 lands before T143 (the tested-behaviors baseline, which counts the held_out.rs case T144 removes); after 486 T07.",
+     "class": "within",
+     "why": "Sequencing of filed work; narrows nothing asked."
+    },
+    {
+     "id": "T119-exits-done",
+     "summary": "Done is T144 standing open in tasks.md naming pending.rs, its snapshot.rs call and the held_out.rs case; budget one landing; red exit through make arbiter-ask.",
+     "class": "within",
+     "why": "The done condition is the task's own 'file its removal' outcome, measured by the filed row's presence."
     }
    ]
   }
