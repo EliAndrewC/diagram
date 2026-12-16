@@ -8,23 +8,34 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-// The stub: each call recorded (its type, model, prompt's first two lines); a runner step returns a clean `NONE`, the first
-// process-format run one finding and the next none, so the apply step runs; a call of type `failType` throws as the Agent tool
-// does for a type the session lacks.
+// The stub: each call recorded (its type, model, label, prompt's first two lines and whole); a runner step returns a clean `NONE`,
+// the first process-format run one finding and the next none, so the apply step runs; a call of type `failType` throws as the
+// Agent tool does for a type the session lacks. `scene` (485 T156) scripts the rest, each list's replies taken in turn: `apply`
+// verdict-apply's counts, `builder` and `review` the builder's and the plan review's replies (else `handed in` and `CLEAR`),
+// `runner` a step's replies by its step name, each over the clean one.
 const HARNESS: &str = r"
 const fs = require('fs')
-const [file, argsJson, failType] = process.argv.slice(1)
+const [file, argsJson, failType, sceneJson] = process.argv.slice(1)
 const body = fs.readFileSync(file, 'utf8').replace('export const meta', 'const meta')
 const AsyncFunction = (async () => {}).constructor
+const scene = JSON.parse(sceneJson || '{}')
+const next = (list, or) => (list && list.length ? list.shift() : or)
 const calls = []
 let formats = 0
 const agent = async (prompt, opts) => {
   const lines = prompt.split('\n')
-  calls.push({ type: opts.agentType, model: opts.model || '', first: lines[0], second: lines[1] || '' })
+  calls.push({ type: opts.agentType, model: opts.model || '', label: opts.label || '', first: lines[0], second: lines[1] || '', prompt })
   if (opts.agentType === failType) throw new Error(`Agent type '${failType}' not found`)
   const as = opts.agentType === 'general-purpose' ? (lines[0].match(/^Read \.claude\/agents\/([\w-]+)\.md /) || [])[1] : opts.agentType
-  if (as === 'close-out-runner') return { label: opts.label, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0 }
+  if (as === 'close-out-runner') {
+    const step = (opts.label || '').replace(/^runner /, '').replace(/ \(general-purpose\)$/, '')
+    const over = next((scene.runner || {})[step], {})
+    return { label: opts.label, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over }
+  }
   if (as === 'process-format') return { label: opts.label, verdict: 'v', count: formats++ === 0 ? 1 : 0, text: 't' }
+  if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: 't' }
+  if (as === 'builder') return next(scene.builder, 'STATE: handed in to the lane')
+  if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
   return { label: opts.label, verdict: 'v', count: 0, text: 't' }
 }
 new AsyncFunction('args', 'agent', 'phase', 'log', body)(JSON.parse(argsJson), agent, () => {}, () => {})
@@ -32,6 +43,11 @@ new AsyncFunction('args', 'agent', 'phase', 'log', body)(JSON.parse(argsJson), a
 ";
 
 fn dry_run(extra: &Value, fail: &str) -> (String, Vec<Value>) {
+    scene_run(extra, fail, &json!({}))
+}
+
+// A dry run under `scene` (the harness's).
+fn scene_run(extra: &Value, fail: &str, scene: &Value) -> (String, Vec<Value>) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let mut args = json!({"tree": "/t", "feature": "485", "task": "T136", "ident": "X", "procedure": "process-decision-conversion", "brief_at": "z"});
     args.as_object_mut()
@@ -42,6 +58,7 @@ fn dry_run(extra: &Value, fail: &str) -> (String, Vec<Value>) {
         .arg(root.join(".claude/workflows/close-out.js"))
         .arg(args.to_string())
         .arg(fail)
+        .arg(scene.to_string())
         .output()
         .unwrap();
     let said: Value = serde_json::from_slice(&out.stdout).unwrap();
@@ -133,4 +150,108 @@ fn a_close_out_in_a_session_lacking_its_types_runs_them_as_general_purpose() {
 
 fn gp_of(types: &[(String, String)], of: &str) -> bool {
     types.contains(&("general-purpose".to_owned(), of.to_owned()))
+}
+
+// 485 T156: a fix round's builder (a set-aside format finding, verdict-apply's count 1) inside the workflow, which has no Agent tool
+const BRIEF: &str = "BUILDER-BRIEF 485 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 485 T999";
+const OWED: &str = "PLAN REVIEW OWED\nMSG: 485 T999: the set-aside findings fixed\nDISPATCH:\nspec-fidelity MODE 4: review the plan at /b9";
+const FILE: &str = "process-format fix round 1 file";
+const ASK: &str = "runner process-format fix round 1 brief";
+
+fn round(builder: &str, review: &str, files: &Value) -> (String, Vec<Value>) {
+    let scene = json!({
+        "apply": [1],
+        "builder": [builder],
+        "review": [review],
+        "runner": {FILE: files},
+    });
+    scene_run(&json!({}), "", &scene)
+}
+
+fn labels(calls: &[Value]) -> Vec<String> {
+    calls
+        .iter()
+        .map(|c| c["label"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+fn stopped_on(result: &str, said: &str) {
+    let ok = result.contains("STOPPED at step 1") && result.contains(said);
+    assert!(ok, "{result}");
+}
+
+#[test]
+fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
+    let filed = json!([{"line": "T999", "prompt": BRIEF}]);
+    let (result, calls) = round(OWED, "CLEAR - 2 decisions, all within", &filed);
+    ends(&result, "; fallback none");
+    // the builder is told it has no Agent tool and what to return; the review runs on its dispatch; the runner hands it in
+    let builder = calls.iter().find(|c| c["type"] == "builder").unwrap();
+    let told = builder["prompt"].as_str().unwrap();
+    let ok = told.contains("PLAN REVIEW OWED") && told.contains("STOP_OK");
+    assert!(ok, "{told}");
+    let review = calls.iter().find(|c| c["type"] == "spec-fidelity").unwrap();
+    assert_eq!(
+        review["prompt"],
+        "spec-fidelity MODE 4: review the plan at /b9"
+    );
+    let hand = calls
+        .iter()
+        .find(|c| c["label"] == "runner process-format fix round 1 hand-in")
+        .unwrap();
+    let cmd = hand["prompt"].as_str().unwrap();
+    let want =
+        "cd /b9 && make builder-done T=T999 F=485 MSG=\"485 T999: the set-aside findings fixed\"";
+    assert!(cmd.contains(want), "{cmd}");
+    let l = labels(&calls);
+    let at = |s: &str| l.iter().position(|x| x == s).unwrap();
+    assert!(
+        at("builder process-format fix round 1") < at("plan review process-format fix round 1")
+    );
+    assert!(
+        at("plan review process-format fix round 1")
+            < at("runner process-format fix round 1 hand-in")
+    );
+
+    // a builder that handed itself in (no review owed) owes no stage; a BLOCKED review, or a reply in neither form, stops
+    let (result, calls) = round("STATE: handed in to the lane", "", &filed);
+    ends(&result, "; fallback none");
+    assert!(!calls.iter().any(|c| c["type"] == "spec-fidelity"));
+    let (result, _) = round(OWED, "BLOCKED - T999-x narrowing", &filed);
+    stopped_on(&result, "BLOCKED - T999-x");
+    let (result, _) = round("PLAN REVIEW OWED\nno message", "", &filed);
+    stopped_on(&result, "PLAN REVIEW OWED");
+}
+
+#[test]
+fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
+    let full = "builder-tree: refused - no tree handed out: memory in use is 6.4 of 10 GiB";
+    let files = json!([{"ok": false, "line": full, "text": "T999"}]);
+    let again = json!([{"ok": false, "line": full}, {"line": "T999", "prompt": BRIEF}]);
+    let scene =
+        json!({"apply": [1], "runner": {FILE: files, "process-format fix round 1 brief": again}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    ends(&result, "; fallback none");
+    // filed once, the brief asked again after each wait, never the task filed again
+    let l = labels(&calls);
+    let n = |s: &str| l.iter().filter(|x| *x == s).count();
+    assert_eq!(n(&format!("runner {FILE}")), 1);
+    assert_eq!(n(ASK), 2);
+    let ask = calls.iter().find(|c| c["label"] == ASK).unwrap();
+    let cmd = ask["prompt"].as_str().unwrap();
+    let ok = cmd.contains("make builder-brief T=T999 F=485 KIND=fix CLOSE_OUT=T136")
+        && cmd.contains("tail --pid=");
+    assert!(ok, "{cmd}");
+
+    // any other refusal stops as before, and the waits are bounded
+    let other = json!([{"ok": false, "line": "builder-brief: refused - JOBS", "text": "T999"}]);
+    let (result, _) = round("", "", &other);
+    stopped_on(&result, "JOBS");
+    let ever = vec![json!({"ok": false, "line": full}); 40];
+    let scene =
+        json!({"apply": [1], "runner": {FILE: files, "process-format fix round 1 brief": ever}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    stopped_on(&result, "no tree handed out");
+    let asked = labels(&calls).iter().filter(|x| *x == ASK).count();
+    assert!(asked > 1 && asked < 40, "{asked}");
 }

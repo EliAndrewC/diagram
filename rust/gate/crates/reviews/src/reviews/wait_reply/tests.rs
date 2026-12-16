@@ -465,6 +465,7 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
         "round-arbiter",
         "builder",
         "close-out-runner",
+        "spec-fidelity",
     ] {
         let call = format!("agentType: '{typ}'");
         assert!(script.contains(&call), "close-out.js lacks {call}");

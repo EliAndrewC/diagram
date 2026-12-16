@@ -55,6 +55,7 @@
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",

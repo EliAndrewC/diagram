@@ -118,19 +118,56 @@ const fixes = []
 // A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task,
 // briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
+// A BRIEF REFUSED FOR A TREE WAITS FOR ONE (485 T156): the handout's memory line refuses a brief while memory in use is past it
+// ("no tree handed out", builder_tree/memuse.rs), and its own words say to wait for a running compile to end and ask again - so the
+// task is filed once and its brief asked again, each ask after a wait on one running compile (none running, no wait), at most BRIEF_ASKS times;
+// T136's round 2 (T152) was refused so and the close-out stopped, the session briefing it by hand. Any other refusal stops.
+// PROCESS: GUESS
+// GUESS knob: the asks of a brief refused for a tree - each waits up to 170 s on a compile, so about half an hour at most.
+const BRIEF_ASKS = 10
+const NO_TREE = /no tree handed out/
+// THE FIX ROUND'S PLAN REVIEW IS THE SCRIPT'S STAGE (485 T156): a builder sent by agent() has no Agent tool, so it cannot dispatch
+// its own plan review (485 T154, T137's round 1, stopped there and the close-out with it). It works to its plan section and stops,
+// returning the review's dispatch and its commit's subject; the script runs the review (spec-fidelity, which records its own
+// verdict, `make plan-verdict`) and, CLEAR, the hand-in by a runner. One round: a BLOCKED stops for the session, which owns the
+// plan's second round and its cap (review_round_hooks.rs, read on an Agent dispatch, which a script's call is not).
+const INSIDE = `THE CLOSE-OUT WORKFLOW SENT YOU (485 T156): you have no Agent tool, so the close-out runs your plan review and your hand-in. Work to your plan section and \`make decide\`, run \`make plan-delta F=${F}\`, write your report (COMMIT: handed in by the close-out) and end, your final message STOP_OK="the close-out workflow dispatches the plan review (485 T156)" and then exactly:
+PLAN REVIEW OWED
+MSG: <your commit's subject, no double quote>
+DISPATCH:
+<the review dispatch make plan-delta printed, whole>
+Where plan-delta owes no review, hand in yourself as your brief says.`
 const builderRound = async (step, verdict, what) => {
   let block
+  let tree = TREE
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    const filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
+    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    const id = filed && (filed.ok ? filed.line : filed.text)
+    for (let ask = 1; filed && !filed.ok && id && NO_TREE.test(filed.line) && ask <= BRIEF_ASKS; ask++) {
+      log(`close-out: ${step}'s brief of ${id} refused for a tree - waiting on a compile, ask ${ask} of ${BRIEF_ASKS} (485 T156)`)
+      filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; make builder-brief T=${id} F=${F} KIND=fix CLOSE_OUT=${T}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
+    }
     if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}` }
     fixes.push(filed.line)
-    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.`
+    tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
+    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${INSIDE}`
   }
   const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
   const done = HELD ? /fixed|staged/i : /handed in/i
-  if (!b || !done.test(b)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
+  const owed = !HELD && b && /^PLAN REVIEW OWED$/m.test(b)
+  if (!b || (!done.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
+  if (owed) {
+    const msg = ((b.match(/^MSG: (.+)$/m) || [])[1] || '').trim()
+    const dispatch = (b.split(/^DISPATCH:[ \t]*$/m)[1] || '').trim()
+    if (!msg || !dispatch || !tree) return { stop: `${step}'s builder: PLAN REVIEW OWED without its MSG:, DISPATCH: or the brief's TREE=` }
+    const review = await agent(dispatch, { agentType: 'spec-fidelity', label: `plan review ${step}`, phase: 'Format' })
+    const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
+    if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }
+    const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fixes[fixes.length - 1]} F=${F} MSG="${msg}"\nReturn its line opening "handed in" in line.`, 'Format')
+    if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
+  }
   if (!HELD) {
     const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${F} T=${fixes[fixes.length - 1]}`, 'Format')
     if (failed(t)) return { stop: said(t) }

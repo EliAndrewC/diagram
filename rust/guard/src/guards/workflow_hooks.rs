@@ -61,8 +61,10 @@ const WAVE: &str = "check-wave";
 // each branch a condition on its structured verdict, so its prompts - bundle paths printed mid-run - are never known before the run
 // as check-wave's are. It may dispatch these alone; an inline script, or any other file, naming one is still the GUARDED rule's,
 // and the stopping rule and round caps those guards held are the script's own conditions.
+// GUARD_EDIT_OK: 485 T156 - adding an operation: spec-fidelity, the plan review of a fix round's builder, which has no Agent tool
+// inside the workflow; one round, a BLOCKED stopping the close-out, so the round hook's later-round rewrite is never owed there.
 const CLOSE_OUT: &str = "close-out";
-const CLOSE_OUT_TYPES: [&str; 7] = [
+const CLOSE_OUT_TYPES: [&str; 8] = [
     "close-out-runner",
     "process-format",
     "verdict-apply",
@@ -70,6 +72,8 @@ const CLOSE_OUT_TYPES: [&str; 7] = [
     "process-drift",
     "round-arbiter",
     "builder",
+    // GUARD_EDIT_OK: 485 T156 - adding an operation: a fix round's plan review
+    "spec-fidelity",
 ];
 
 fn re(pattern: &str) -> Regex {

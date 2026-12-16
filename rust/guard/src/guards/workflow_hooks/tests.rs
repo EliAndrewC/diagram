@@ -196,6 +196,13 @@ fn the_saved_close_out_runs_its_own_defined_types_alone() {
     let file = d.join(".claude/workflows/close-out.js");
     assert_eq!(say(&json!({"scriptPath": file}), &d, &ctx), "");
     assert_eq!(script(calls, &d, &ctx), "GUARDED process-format");
+    // 485 T156: a fix round's plan review, which its builder cannot dispatch inside the workflow, is the close-out's own call
+    let review = format!("{calls}\nagent(dispatch, {{ agentType: 'spec-fidelity', label }})");
+    std::fs::write(d.join(".claude/agents/spec-fidelity.md"), "x").unwrap();
+    std::fs::write(d.join(".claude/workflows/close-out.js"), &review).unwrap();
+    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "");
+    assert_eq!(script(&review, &d, &ctx), "GUARDED process-format");
+    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
     std::fs::write(d.join(".claude/workflows/other.js"), calls).unwrap();
     assert_eq!(
         say(&json!({"name": "other"}), &d, &ctx),
