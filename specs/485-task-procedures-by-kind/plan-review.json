@@ -8321,6 +8321,70 @@
      "why": "Verification of the requested behavior only (enforcement of what was asked, GM 2026-09-20)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Decisions",
+    "## Review history"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "[procedure: <name>] tag on the task line and queue entry; unfiled kinds of US3's list run the default; untagged runs the default",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict; carries FR-003 and FR-002 as asked."
+    },
+    {
+     "id": "D2",
+     "summary": "docs/process/procedures/<name>.md with three parts and a replaces: line, checked by make quick",
+     "class": "within",
+     "why": "Unchanged; FR-001's three parts, where the plan's to choose."
+    },
+    {
+     "id": "D3",
+     "summary": "the brief names the procedure's parts in place of the plan lines; a default brief tested to be unchanged in what it carries",
+     "class": "within",
+     "why": "Unchanged; SC-003 and FR-002."
+    },
+    {
+     "id": "D4",
+     "summary": "the conversion opening check admits, beside the ident's directory, its citing files and the make targets' records, the test files (l7r_gate_core::test_files::of) of citing files the same files= declares (485 T169); a test of an undeclared citing file, or of a file citing another ident, stays refused",
+     "class": "within",
+     "why": "The only changed decision. FR-005/FR-006 bound the conversion to one decision's directory and its citing comments; a test file's comments that name the card's rules (tested_behaviors_stated, which the GM approved being made mechanical on 2026-12-16: 'Okay sure let's try doing all of that') are comments citing that decision, so admitting them is FR-006's own scope, not a carve-out from it. The admission is bounded to tests of citing files the entry itself declares, other idents stay refused, and D6's close-out still holds every such file to comment-only changes, so nothing past a decision's directory and its citing comments is let through. It widens what the check admits rather than narrowing anything the GM asked."
+    },
+    {
+     "id": "D5",
+     "summary": "the hold moves into plan status.rs; held at tick, push and landing's first pass, quiet at the builder stop and hand-in; batched review skips replacing tasks",
+     "class": "within",
+     "why": "Unchanged; FR-004 leaves the hold's place to the plan, ruled legitimate earlier."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close records the close-out after checking format verdict, triage, and the diff's scope and comment-only edits",
+     "class": "within",
+     "why": "Unchanged; the close-out recorded as the plan review's verdict is (US1 scenario 4)."
+    },
+    {
+     "id": "D7",
+     "summary": "the close-out's quiz sample withdrawn",
+     "class": "within",
+     "why": "Unchanged; the GM 2026-12-16: 'we don't need the quiz going forward', FR-005 as amended."
+    },
+    {
+     "id": "D8",
+     "summary": "order: conversion kind T01-T04 first, 483's trial waits on them, T05 then T06",
+     "class": "within",
+     "why": "Unchanged; the GM's order of 2026-12-12."
+    },
+    {
+     "id": "D9",
+     "summary": "working checklist: source notes outside the tree at T410's path; cheap checks before make quick",
+     "class": "within",
+     "why": "Unchanged; US2 scenario 2."
+    }
+   ]
   }
  ]
 }
