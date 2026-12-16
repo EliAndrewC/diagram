@@ -60,6 +60,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T151 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE process-format fix round 1 of T136: /diagram/.git/l7r-close-out/485-T136-format1.md, the findings verdict-apply set aside: verdict-apply: ROUND_ARBITER_RULES_AT_TRIPWIRE - 10 applied, 5 set aside; committed ced3205170
       research: rendering
+- [ ] T152 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE process-format fix round 2 of T136: /diagram/.git/l7r-close-out/485-T136-format2.md, the findings verdict-apply set aside: verdict-apply: ROUND_ARBITER_RULES_AT_TRIPWIRE - 4 applied, 4 set aside; committed 0a9fc6e5ad
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
