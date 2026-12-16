@@ -1,7 +1,6 @@
 Past a check's round cap or at a tripwire, the round arbiter's one ruling binds before the next check or gate
 
-**Run by** the check hooks (`rust/guard/shared/src/checks/`), the review guards, the event-log hook, `make done`, `make land`,
-`make tick` and `l7r-gate arbiter` (`rust/gate/crates/arbiter/`).
+**Run by** the check hooks, the review guards, the event-log hook, `make done`, `make land`, `make tick` and `l7r-gate arbiter`.
 
 **Tripwires**: each writes a trigger and refuses what it holds, naming `make arbiter-bundle`, until its ruling is recorded.
 
@@ -18,11 +17,10 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 
 **The ruling**:
 
-- `ruling_binds`: `make arbiter-bundle TRIGGER=`, the `round-arbiter` agent on its MANIFEST, then `make arbiter-ruled
-  TRIGGER= FILE= AS=round-arbiter`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again;
-  `BATCH=1` puts every owed round trigger to one ruling.
+- `ruling_binds`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again; `BATCH=1` puts every
+  owed round trigger to one ruling.
 - `asked_first`: any other process stop - a cap, a waiver, a stuck choice of route - is `make arbiter-ask SUBJECT= WHY=`
-  before the GM.
+  before the GM; no guard enforces it, only the Makefile's route.
 - `fix_held`: a ruling's `tooling_fix` holds the feature's `make tick` until `make arbiter-fix-done` or
   `make arbiter-fix-declined`.
 

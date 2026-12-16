@@ -58,6 +58,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T149 [kind: docs/tooling] duplicate rule for the owners' conversions: REVIEW_ON_GREEN_GATE, REVIEW_OWED_ON_OCCASION, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY and PORT_DEFERRED_REVIEWS_RECORDED (unconverted) each carry in decision.md the pair-hooks row's 'at most two rounds per unit per feature (past it the round arbiter rules)', which 485 T136 wrote as ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped, its site rust/guard/src/guards/pair_hooks/review.rs (the review cap's trip) - at each owner's conversion point to round_capped, never record it again
       research: rendering
+- [ ] T151 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE process-format fix round 1 of T136: /diagram/.git/l7r-close-out/485-T136-format1.md, the findings verdict-apply set aside: verdict-apply: ROUND_ARBITER_RULES_AT_TRIPWIRE - 10 applied, 5 set aside; committed ced3205170
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

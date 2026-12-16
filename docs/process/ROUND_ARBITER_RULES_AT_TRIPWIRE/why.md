@@ -2,11 +2,10 @@ A check that keeps coming back on one page, and an edit that keeps undoing itsel
 and a round cap that waited on the GM's waiver stopped the work until he answered. So each such pattern trips the moment it
 appears, holds only what would feed the loop, and goes to the round arbiter, an agent that judges the process (whether another
 round is worth its cost, whether what stands is good enough, or whether the loop is itself the fault), never the work. The
-feature goes on elsewhere meanwhile. In 372's waves, 0105 went through about four full rounds of five to seven checks and 0100
-about three; the tripwires were set to fire on both third rounds and on the bath bullet's return.
+feature goes on elsewhere meanwhile. In the enforced-wave feature's waves, one page went through about four full rounds of five to
+seven checks and 0100 about three; the tripwires were set to fire on both third rounds and on the bath bullet's return.
 
-- **`round_capped`: a capped check goes to the arbiter, not on to a fourth round.** Record checks had no cap before; they were
-  capped at two rounds like the review checks. A unit's count follows the unit whatever feature is active, since record-format
+- **`round_capped`: a capped check goes to the arbiter, not on to a fourth round.** A unit's count follows the unit whatever feature is active, since record-format
   on 0097 was dispatched four times across features on 2026-11-24 with no tripwire; and a later batch (another `origin/main`)
   restarts the count only where the subject itself moved upstream, since with several sessions landing a restart on any move
   let the cap seldom fire (0097's rounds spanned two batches ten moves apart, the page moved only by the rounds' own edits).
@@ -31,10 +30,10 @@ about three; the tripwires were set to fire on both third rounds and on the bath
   transcript written, since a live builder writes its transcript at every tool call and its quietest spell is a 600 s
   foreground call; the 43 rows removed by hand were 21 to 396 hours idle. Its limit: a put-back written through the shell is
   no Edit and is caught only on a checked page's blocks. The event log is read for it on every Edit, a chunk of `CHUNK`
-  (256 KiB) at a time, through an index kept `WINDOW` (4 KiB) at each end and rewritten past `STALE` (1 MiB) of growth, its
-  orphaned temporary files swept past `SWEEP_AGE` (1 hour): each a GUESS from the 44.4 MB log measured on 2026-11-27
-  (64 to 1,024 KiB read alike, 10.7 to 17.2 ms; lines of 250 to 400 bytes; a tail scan about 0.5 ms a MB; a rebuild about
-  12 ms).
+  (256 KiB) at a time, through an index kept `WINDOW` (4 KiB) at each end and rewritten past `STALE` (1 MiB) of growth, each a
+  GUESS from the 44.4 MB log measured on 2026-11-27 (64 to 1,024 KiB read alike, 10.7 to 17.2 ms; lines of 250 to 400 bytes;
+  a tail scan about 0.5 ms a MB; a rebuild about 12 ms); its orphaned temporary files are swept past `SWEEP_AGE` (1 hour),
+  a GUESS, none having been seen.
 - **`red_gate_held`: a second red gate in a row asks whether the session is stuck.** The gate holds itself, its recipe's first
   step asking, and so does `make land` among its cheap refusals, because a hook sees only a typed `make done` and a landing
   once ran its gate past an owed red-gate trigger. The landing lane's own runs are left to the lane's own handling of a red.
@@ -47,12 +46,12 @@ about three; the tripwires were set to fire on both third rounds and on the bath
 - **`ruling_binds`: one ruling, or the arbiter is shopped.** The session can neither re-dispatch a trigger for another answer
   nor overrule an accept: `continue` lifts the cap one round, `accept` closes the unit with what is left filed, and
   `process-fault` stops the unit with its fault as a tooling fix. `AS=round-arbiter` is a declaration, recorded, not a proof.
-  Units at their cap together (343's 15 pop-ups) get one ruling with exceptions, a spec review's own rounds ruled alone. A
+  Units at their cap together (15 pop-ups at once) get one ruling with exceptions, a spec review's own rounds ruled alone. A
   capped round's `accept` names the reviewer `upheld` or `overturned`, as reviewer calibration counts. The escape exists
   because Claude Code can miss an agent file added mid-session; it does not pass a ruling the agent could give.
 - **`asked_first`: the arbiter before the GM.** A session about to stop and ask the GM how the process should go asks the
   arbiter first, and the GM reads the ruling after landing; a question of what he wants built is still his. No escape: the
   ask is the route.
-- **`fix_held`: a recommended fix is made, not lost.** A fix stated in a ruling's prose alone was lost ("File that as a
-  tooling row", 2026-10-10); a ruling's `tooling_fix` is an open item, made with its test in the feature at hand or declined as
+- **`fix_held`: a recommended fix is made, not lost.** A recommendation in prose alone is not tracked by anything, so a
+  ruling's `tooling_fix` is an open item, made with its test in the feature at hand or declined as
   an overhaul to the GM's review, and the feature's closing check holds it too. No escape: make or decline it.
