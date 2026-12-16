@@ -475,6 +475,67 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     }
 }
 
+// RED FIRST (485 T128): the close-out cycle saves each process-format run's verdict under `l7r-close-out/` (485 T94), the mirror
+// guard refusing a copy beside the bundle, so a converted ident's passing close-out verdict never reached the format-first check
+// and a later citation task was refused its brief. A passing reply there for the ident now passes; one counting a finding, one
+// ruling a rule BROKEN, one on another ident, and a round arbiter's ruling (saved there naming no ident) are no pass.
+#[test]
+fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check() {
+    let (dir, root) = world("brief-procedure-format-close-out");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    converted(&root);
+    let common = super::common_of(&root);
+    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let held = |r: &l7r_gate_core::Reply| {
+        assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
+        assert!(
+            r.stderr.contains("no process-format run on it has passed"),
+            "{}",
+            r.stderr
+        );
+    };
+    held(&ask());
+    for (file, text) in [
+        (
+            "485-T39-format1.md",
+            "BUNDLE: x\nprocess-format: NO_POLLING - 1 finding(s)\n",
+        ),
+        (
+            "485-T39-format2.md",
+            "process-format: NO_POLLING - 0 finding(s)\nhistory_sourced: BROKEN\n",
+        ),
+        (
+            "485-T40-format1.md",
+            "process-format: OTHER - 0 finding(s)\n",
+        ),
+        (
+            "485-T39-arbiter.md",
+            "{\"ruling\": \"accept\", \"why\": \"old text\"}\n",
+        ),
+    ] {
+        put(&common, &format!("l7r-close-out/{file}"), text);
+        held(&ask());
+    }
+    assert!(pool_of(&root).is_empty());
+    put(
+        &common,
+        "l7r-close-out/485-T39-format3.md",
+        "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\nhistory_sourced: HOLDS\n",
+    );
+    let said = ask();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("\nPROCEDURE process-decision-conversion ("),
+        "{}",
+        said.stdout
+    );
+    drop(dir);
+}
+
 // The world's `NO_POLLING` in the new layout (485 T44): `CLAUDE.md` and `why.md`, committed.
 fn converted(root: &Path) {
     put(root, "docs/process/NO_POLLING/CLAUDE.md", "# card\n");

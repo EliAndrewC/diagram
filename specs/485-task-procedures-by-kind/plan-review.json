@@ -1154,6 +1154,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T128 (485 T94's close-out keeps each process-format verdict under l7r-close-out/, where T44's format-first check never looked)": {
+   "sha256": "73271e02756127059ef7f8ed9906a130ae44ec8b1dd00bf20ecb8c2e79d9fe7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T128 Approach (checklist part A)": {
+   "sha256": "2e6e4d8e0e3b8797d4931a33aa6da8625ecf0f8553fbd10b6e5813817a3b59e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5398,6 +5410,52 @@
      "summary": "Done measured by the red-first test (before the row refused on the close-out alone, at a hand-in nothing, after the row nothing) and the crate's tests; one landing.",
      "class": "within",
      "why": "The task line asks 'with a test'; the test only fails when the requested behavior is absent - enforcement of the request, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T128 (485 T94's close-out keeps each process-format verdict under l7r-close-out/, where T44's format-first check never looked)",
+    "### T128 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T128-route",
+     "summary": "Fix by having unformatted also read passing process-format replies under <git common dir>/l7r-close-out/ (closed_out), leaving the close-out cycle writing where it does",
+     "class": "within",
+     "why": "The task line offers exactly this route first ('read l7r-close-out/ too, or let the close-out write the bundle's copy'); it keeps T44's format-first check (a converted ident's brief owes a passing run) and T94's close-out in a subagent (GM 2026-12-15) both doing their job. Nothing asked is dropped."
+    },
+    {
+     "id": "T128-pass-test",
+     "summary": "A close-out reply counts only as passes already judges it: count line 'process-format: <IDENT> - 0 finding(s)' naming the ident, no rule ruled BROKEN",
+     "class": "within",
+     "why": "Same standard as the existing check beside the bundle; the format-first check is not loosened, only its source of verdicts widened to where the close-out saves them."
+    },
+    {
+     "id": "T128-arbiter-json-skipped",
+     "summary": "An arbiter JSON ruling saved under l7r-close-out/ names no ident, so it is skipped there and counts only beside its bundle as before",
+     "class": "within",
+     "why": "Preserves existing behavior for arbiter rulings beside the bundle; it does not refuse anything that passed before and the task line concerns process-format verdicts, which are read. Not a carve-out from anything requested."
+    },
+    {
+     "id": "T128-anywhere-under",
+     "summary": "A passing reply anywhere under l7r-close-out/ (any task's file) counts for its ident",
+     "class": "within",
+     "why": "The check's purpose is that a converted ident has a passing process-format run; a passing reply naming that ident shows it, whichever task's close-out saved it."
+    },
+    {
+     "id": "T128-guide-row",
+     "summary": "The crate's guide row notes closed_out",
+     "class": "within",
+     "why": "Documents the changed function; no scope beyond the fix."
+    },
+    {
+     "id": "T128-exits-done",
+     "summary": "Red-first test, existing refusal cases unchanged and passing, crate builder-checks green; red exit sets the task down or goes to make arbiter-ask; one landing",
+     "class": "within",
+     "why": "Enforcement of the fix (a test that fails only when the close-out's passing verdict is not read) and keeps the existing refusal for idents with no passing run; serves the request."
     }
    ]
   }

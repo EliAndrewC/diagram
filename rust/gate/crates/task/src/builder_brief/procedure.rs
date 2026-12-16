@@ -288,8 +288,26 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
         .map(|e| e.path())
         .filter(|run| run.join(format!("{id}.md")).is_file())
         .filter_map(|run| std::fs::read_to_string(run.join(format!("{id}-verdict.md"))).ok())
-        .any(|text| passes(&text, id));
+        .any(|text| passes(&text, id))
+        || closed_out(&o.common.join(CLOSE_OUT), id);
     (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
+}
+
+// Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/agents/close-out-cycle.md` step 1,
+// 485 T94), the mirror guard refusing a copy beside the bundle.
+const CLOSE_OUT: &str = "l7r-close-out";
+
+// Whether a file under `dir` (the close-out's replies) is a process-format reply passing for `id` (485 T128): its count line names
+// the ident with no finding and no rule is ruled BROKEN. A round arbiter's ruling saved there names no ident, so it is none here; a
+// ruling counts beside its bundle under `l7r-process-format/`.
+fn closed_out(dir: &Path, id: &str) -> bool {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+        .filter(|text| serde_json::from_str::<serde_json::Value>(text).is_err())
+        .any(|text| passes(&text, id))
 }
 
 // Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and
