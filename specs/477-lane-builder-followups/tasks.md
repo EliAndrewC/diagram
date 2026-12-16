@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T603 [kind: mechanism/tooling] make builder-done ALSO=T<n> takes a task another pool tree holds with its builder at work, and nothing tells that builder or the session: 485 T92 was briefed to b3 by the run list at 00:47:57Z (open on staging then), 485 T94 was dispatched at 01:25:28Z and handed in c0d2e7a01d at 01:31Z with ALSO=T92 (ticking T92 on staging), and b3's builder built on to 01:47Z, refused at its hand-in for refs/l7r/done/485-T92 (~45 min of duplicate work; the lane log lines 28781, 28808, 28831) - the ALSO hand-in should name the holding tree and its builder (a refusal naming the route, or a notice for its FOR THE SESSION line and the runner), so the other builder is stopped or the two are settled; found by 477 T594, whose literal rule (a ticked or done-ref task never offered) already held
       research: rendering
+- [ ] T604 [kind: local/tooling] no make target amends an existing queue entry: make queue-add refuses a task already queued ('already queued, READY'), the coordinator guard refuses a plain edit of queue.txt though queue-add's help says one does as well, and make task-add queues a procedure task READY with no waits - 485 T136-T140 (2026-12-16 ~05:30Z) stood READY for an hour though the session had asked them to wait on T130-T135, and only a COORDINATOR_EDIT_OK edit set their waits - make queue-add WAITS= on a queued task amends its waits (and task-add takes WAITS=), with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
