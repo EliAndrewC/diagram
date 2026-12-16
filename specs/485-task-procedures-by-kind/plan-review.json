@@ -672,6 +672,15 @@
     "ruled": "ask:BUILDER_PRE_REVIEW-format",
     "waived": []
    }
+  },
+  "T136": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-16T11:20:01Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/485-T136-ROUND_ARBITER_RULES_AT_TRIPWIRE-format-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {
