@@ -1413,6 +1413,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T141 (history_on_change's mechanical half, found by 485 T135: 64 of the 520 format findings a task the code credits with a change no entry names)": {
+   "sha256": "da69cf844e54c2eb8bed9a19f87d9436148e6b1b1bf7582c8416c3bfa0559a97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T141 Approach (checklist part A)": {
+   "sha256": "2df5e7fec7d4dacd480bd0039b6b5bb7bd892555e2fbae5dc85ef2335e87f622",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6480,6 +6492,91 @@
      "summary": "The verdict-apply agent the script dispatches is 485 T132's, unlanded in this tree; T136-T140 wait on both; ordered after T130-T132 and before T136-T140.",
      "class": "within",
      "why": "Dependency ordering, not a defect left unfixed: the task is FROM T132's report, and the runs that use the script wait until both have landed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T141 (history_on_change's mechanical half, found by 485 T135: 64 of the 520 format findings a task the code credits with a change no entry names)",
+    "### T141 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T141-mode",
+     "summary": "A --history-gaps mode of the process-idents check behind make process-history-gaps IDENT=, listing each <feature> T<n> the ident's citing .rs files and their tests name that history.md does not, with the naming files and the task line cut at 300 characters; exit 0, exit 2 on no directory, old layout or unreadable refs.json; procedure step names it, guide row, ruled out in measurement-ruled-out.jsonl",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-16 'let's try doing all of that' on the format-review proposals (the top content rules as pitfalls of the conversion kind's checklist) and 'making things mechanical is almost always a win': history_on_change was 64 of 520 findings and the procedure's step asks it by hand. A lister that makes the converting builder's existing step mechanical adds no behavior the GM did not ask for."
+    },
+    {
+     "id": "T141-D1-left-out",
+     "summary": "The Makefile and every .md citer are left out of the files read, and named in the reply",
+     "class": "within",
+     "why": "The GM's words say nothing about which citing files the lister reads; the deviation is from the task line, which is the session's build (474 T16), and that line's own measurement left the same files out. Judged separately: the Makefile's help lines name hundreds of tasks of every subject, so reading it would bury the list a reading aid exists to give; .md citers are not code, and the finding served (T135) counts tasks 'the code credits with a change', and the procedure's step speaks of citing code 'and their tests too'. Neither exclusion guts the purpose, nothing is refused, and the omission is named in the reply."
+    },
+    {
+     "id": "T141-D2-reading-aid",
+     "summary": "A reading aid, never a refusal; whether a named task changed a rule stays the converting builder's judgment and history_on_change stays the process-format agent's",
+     "class": "within",
+     "why": "Adds no guard; the GM asked for no new refusal here, and keeping the judgment where the procedure puts it changes nothing he asked to change."
+    },
+    {
+     "id": "T141-D3-tests-scope",
+     "summary": "Each .rs citer's tests are its own test module (<stem>/tests.rs and <stem>/tests/) alone, not its other submodules",
+     "class": "within",
+     "why": "Implements the procedure's '(their tests too)'; other submodules carrying the rule cite the ident themselves and are then read as citers in their own right, so no code the rule lives in is dropped."
+    },
+    {
+     "id": "T141-order",
+     "summary": "Lands before T136-T140's conversions, which use it",
+     "class": "within",
+     "why": "Matches the GM's order: 'after making all of these changes do 5 more process conversions with the new system'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T141 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T141-1 goal",
+     "summary": "One make target lists each <feature> T<n> an ident's citing code names that its history.md does not, for the converting builder to weigh or call no change",
+     "class": "within",
+     "why": "Exactly T141's line; makes history_on_change's mechanical half mechanical, which serves the GM's 2026-12-16 'let's try doing all of that' on the format-findings changes and his 'making things mechanical is almost always a win'."
+    },
+    {
+     "id": "T141-2 search space",
+     "summary": "Citing code read from refs.json, Makefile and docs left out, per the task line's own measurement",
+     "class": "within",
+     "why": "The task line states this search space; nothing in the GM's words asks for Makefile or docs citations to be weighed as rule changes, and the lister narrows no GM request. Unchanged since round 1's CLEAR."
+    },
+    {
+     "id": "T141-5 order",
+     "summary": "Landed before T136-T140's conversions, which use it",
+     "class": "within",
+     "why": "Sequencing of the GM's 'after making all of these changes do 5 more process conversions'; changes first matches his order."
+    },
+    {
+     "id": "T141-6 exits",
+     "summary": "Green on tests and builder-checks; red recorded and set down, cannot-be-done ruled via make arbiter-ask",
+     "class": "within",
+     "why": "Standard exits; narrows nothing."
+    },
+    {
+     "id": "T141-11 room (changed)",
+     "summary": "Procedure base grew to 19,954 of 20,000 bytes; the step reworded to name the target in 18 more bytes, 19,972 total",
+     "class": "within",
+     "why": "Only change since round 1. The step still names the target the task line asks the procedure to point at (replacing the by-hand ask); fitting it under the md-size bar by wording drops no requested content. Figures carry date and method (wc -c, 2026-12-16), and 19,954 + 18 = 19,972 holds."
+    },
+    {
+     "id": "T141-12 not a defect fix",
+     "summary": "A new lister serving history_on_change's 64 findings, not a defect fix",
+     "class": "within",
+     "why": "Classification only; leaves no defect unfixed."
     }
    ]
   }

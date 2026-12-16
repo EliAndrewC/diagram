@@ -1,0 +1,157 @@
+// `history_on_change`'s mechanical half (feature 485 T141, found by 485 T135): `check process-idents --history-gaps <IDENT>`, `make
+// process-history-gaps IDENT=`, lists each `<feature> T<n>` the files the ident's `refs.json` lists as citing it name - and their
+// tests, a `<stem>.rs`'s `<stem>/tests.rs` and every file under `<stem>/tests/` - that its history.md does not, each with the
+// files naming it and its task line, for the converting builder to weigh in an entry or call no change in the source notes
+// (`docs/process/procedures/process-decision-conversion.md`). It lists and refuses nothing: whether a task changed a rule is the
+// builder's judgment, `history_on_change` the `process-format` agent's.
+//
+// The Makefile and every `.md` are left out, named in the reply: a Makefile citation sits in one file whose help lines name
+// hundreds of tasks of every subject, and a document is no code a task changed (measured 2026-12-16 on NO_POLLING, 22 ids in
+// its citing code with both left out, beside history.md's 7; deliberate deviation from the procedure's "the files refs.json
+// lists", for the noise). A task line found is the first file of its feature's holding its box (`capture.rs`'s reader), cut at
+// `LINE_CAP` characters.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::capture::{features, ids, task_line};
+use super::refs::FILE;
+use super::{place, review, DIR};
+use crate::checks::Outcome;
+
+// A task line's characters shown before it is cut (GUESS: a line holds its subject well within it; 485 T141).
+// PROCESS: NONE - a display width
+pub(super) const LINE_CAP: usize = 300;
+
+// Whether a citing file is left out of the scan: the Makefile and a document.
+fn left_out(file: &str) -> bool {
+    file == "Makefile"
+        || Path::new(file)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+}
+
+// The test files of a citing `.rs` file at `root`: `<stem>/tests.rs` and every file under `<stem>/tests/`, sorted.
+fn tests_of(root: &Path, file: &str) -> Vec<String> {
+    let Some(stem) = file.strip_suffix(".rs") else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let single = format!("{stem}/tests.rs");
+    if root.join(&single).is_file() {
+        out.push(single);
+    }
+    let mut dirs = vec![format!("{stem}/tests")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(root.join(&dir))
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            let path = format!("{dir}/{}", entry.file_name().to_string_lossy());
+            if entry.path().is_dir() {
+                dirs.push(path);
+            } else {
+                out.push(path);
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+// The citing files `refs.json` at `dir` lists, sorted and each once; none where it is unreadable.
+fn citers(dir: &Path) -> Option<BTreeSet<String>> {
+    let refs: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(FILE)).ok()?).ok()?;
+    Some(
+        refs.get("citations")?
+            .as_array()?
+            .iter()
+            .filter_map(|c| c.get("file").and_then(Value::as_str))
+            .map(str::to_owned)
+            .collect(),
+    )
+}
+
+// A task line cut at `LINE_CAP` characters.
+pub(super) fn cut(line: &str) -> String {
+    match line.char_indices().nth(LINE_CAP) {
+        Some((at, _)) => format!("{}...", &line[..at]),
+        None => line.to_owned(),
+    }
+}
+
+// `--history-gaps <IDENT>`: the list, or exit 2 on an ident with no directory, of the old layout or with no readable `refs.json`.
+pub(super) fn run(root: &Path, name: &str) -> Outcome {
+    let own = place(name);
+    let dir = root.join(&own);
+    if !super::super::process_coverage::ledger::ident_form(name) || !dir.is_dir() {
+        return Outcome::usage(&format!(
+            "check-process-idents: {name} has no directory {own} - name an ident that stands (ls {DIR}/)\n"
+        ));
+    }
+    if !review::new_layout(root, name) {
+        return Outcome::usage(&format!(
+            "check-process-idents: {name} is of the old layout - its citers are read from {FILE}, which a new-layout ident alone has (483 plan D10)\n"
+        ));
+    }
+    let Some(citing) = citers(&dir) else {
+        return Outcome::usage(&format!(
+            "check-process-idents: {own}{FILE} is missing or unreadable - write it: make process-refs IDENT={name}\n"
+        ));
+    };
+    let (skipped, kept): (Vec<String>, Vec<String>) = citing.into_iter().partition(|f| left_out(f));
+    let mut read: Vec<String> = Vec::new();
+    for file in &kept {
+        read.push(file.clone());
+        read.extend(tests_of(root, file));
+    }
+    // each id once by feature and number, in first-named order, with the files naming it
+    let mut named: Vec<(String, u32, String)> = Vec::new();
+    let mut by: BTreeMap<(String, u32), Vec<String>> = BTreeMap::new();
+    for file in &read {
+        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        for (feature, n, id) in ids(&text) {
+            let files = by.entry((feature.clone(), n)).or_default();
+            if files.is_empty() {
+                named.push((feature, n, id));
+            }
+            files.push(file.clone());
+        }
+    }
+    named.sort_by(|a, b| (&a.0, a.1).cmp(&(&b.0, b.1)));
+    let history = ids(&std::fs::read_to_string(dir.join("history.md")).unwrap_or_default());
+    let in_history = |f: &str, n: u32| history.iter().any(|(hf, hn, _)| hf == f && *hn == n);
+    let gaps: Vec<&(String, u32, String)> = named
+        .iter()
+        .filter(|(f, n, _)| !in_history(f, *n))
+        .collect();
+    let skipped_said = if skipped.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", skipped.join(", "))
+    };
+    let mut out = format!(
+        "check-process-idents: {name}: {} task id(s) its citing code names that {own}history.md does not, of {} named there ({} in history.md) - weigh each that changed a rule in an entry, call the rest no change in the source notes (history_on_change); read {} file(s), left out {}{skipped_said}\n",
+        gaps.len(),
+        named.len(),
+        named.len() - gaps.len(),
+        read.len(),
+        skipped.len()
+    );
+    let dirs = features(root);
+    for (feature, n, id) in gaps {
+        let files = by
+            .get(&(feature.clone(), *n))
+            .map_or(String::new(), |f| f.join(", "));
+        let line = task_line(root, &dirs, feature, *n).map_or_else(
+            || "no task line found".to_owned(),
+            |(file, line)| format!("{file}: {}", cut(&line)),
+        );
+        let _ = writeln!(out, "- {id} ({files}): {line}");
+    }
+    Outcome::out(out)
+}
