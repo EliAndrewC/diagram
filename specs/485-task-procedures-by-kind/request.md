@@ -95,3 +95,9 @@ On the second round's close-outs stopping at each fix round (485 T156, T157, T16
 > Okay, so it sounds like after this trial is over we'll take a look but then should go 1 at a time until we have the process nailed down
 
 (the GM, 2026-12-16 ~12:4xZ)
+
+## 2026-12-16: finish the fix-ups, one trial close-out, then stop and talk
+
+> Looks like you're making pretty good progress, so, um, I guess keep going with all these tasks and fix-ups, and then after you've made them, then I guess you're gonna do that one new trial conversion for the new system. And then after that, I want you to stop and talk to me about how it went, and then we'll talk together and then proceed. Sound good?
+
+(the GM, 2026-12-16 ~14:0xZ: the session lands the close-out's fix-ups, then runs one conversion's close-out on the fixed system - 485 T138 - and stops to report before T139's and T140's close-outs)
