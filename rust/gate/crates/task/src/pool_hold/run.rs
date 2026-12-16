@@ -262,6 +262,7 @@ pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> Strin
         .map_or_else(String::new, |line| format!("builder-next: {line}\n"))
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 // The names `names` of the list with each one's depth given - its own `:<n>`, else its kind's, else the system-wide `default`'s
 // depth (477 T348's [`change_kind::follow`]) - and each one's kind of change by name, as its task line under `clone` tags it; a lane
 // repair's id, a task with no line or no tag, takes the default and names no kind (477 T360).

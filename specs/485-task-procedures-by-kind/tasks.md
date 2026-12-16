@@ -72,6 +72,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T163 [kind: local/tooling] the close-out workflow passes the round arbiter's ruling file as FORMAT= after an accept at run 3, where make procedure-close wants run 3's verdict with RULED=<the trigger> (485 T137, 2026-12-16 ~12:3xZ: refused 'does not pass'; closed by hand with FORMAT=485-T137-format3.md RULED=ask:BUILDER_PRE_REVIEW-format) - and 'owing nothing' lane lines still wake the watchdog; each fixed with a test (with 485 T157)
       research: rendering
+- [ ] T164 [kind: local/tooling] the handout's bundle of small related unlisted tasks (rust/guard/shared/src/builder_queue/policy/bundle.rs, 461 T225: up to two more small unlisted tasks of the pick's feature sharing a touch point join it, at most JOBS_MAX) is a behavior no card rule names: 485 T139 cited it to BUILDER_SCHEDULING_POLICY bare and listed its tests (policy/tests/bundle.rs) untested_by_design - name its rule on that ident's card (a handout's content beside the pick) or rule it another ident's, and cite bundle.rs and its 3 tests to it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

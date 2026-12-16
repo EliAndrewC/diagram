@@ -1,19 +1,288 @@
 {
-  "label": "CONVENTION",
-  "values": [],
+  "label": "RULED",
+  "summary": "The next builder task is the scheduling policy's pick, and a brief or a start that departs from it states why",
+  "values": [
+    {
+      "name": "PERF_OVER_BUGFIX_MIN",
+      "value": 5.0,
+      "date": "2026-11-30",
+      "measurement": null,
+      "at": "rust/guard/shared/src/builder_queue/policy/benefit.rs:PERF_OVER_BUGFIX_MIN"
+    },
+    {
+      "name": "NEAR_WORDS",
+      "value": 3,
+      "date": "2026-11-30",
+      "measurement": null,
+      "at": "rust/guard/shared/src/builder_queue/policy/stopped.rs:NEAR_WORDS"
+    },
+    {
+      "name": "LAPSE_SECS",
+      "value": 4,
+      "date": "2026-12-08",
+      "measurement": null,
+      "at": "rust/guard/shared/src/sched_pass.rs:LAPSE_SECS#1"
+    },
+    {
+      "name": "STALE_SECS",
+      "value": 3600,
+      "date": "2026-12-08",
+      "measurement": null,
+      "at": "rust/guard/shared/src/sched_pass.rs:STALE_SECS"
+    },
+    {
+      "name": "run-follow-depth",
+      "value": 2,
+      "date": "2026-12-10",
+      "measurement": null,
+      "at": "rust/guard/shared/src/tiers.rs:run-follow-depth"
+    },
+    {
+      "name": "run-follow-cap",
+      "value": 10,
+      "date": "2026-12-10",
+      "measurement": null,
+      "at": "rust/guard/shared/src/tiers.rs:run-follow-cap"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "briefs taken on `SCHED_OK` (the pool log's brief lines) above 10% of the briefs in the span of the last 50 landed tasks, or Stop `SCHED_OK` lines (make guard-log GUARD=pool-idle) in the span of more than half of the last 50 landed tasks, a bound from above (each line taken as a task of its own) (GUESS)"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop names the policy's pick and records each SCHED_OK ground"
+      "what": "rust/guard/shared/src/builder_queue/policy.rs cites it: the record read and the one ranking every handout path asks"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task/src/builder_brief/departure.rs and task_start.rs cite it: a departing brief or start refused, its SCHED_OK ground logged"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/sched_pass.rs and rust/guard/src/guards/pool_idle_hooks.rs cite it: a Stop's SCHED_OK pass kept until its pick changes or it lapses"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/change_kind.rs and pool_hold/run.rs cite it: a run list's follow-ups limited by each kind"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pool's log (<git common dir>/builder-pool.log) counts the briefs taken on SCHED_OK, and make guard-log GUARD=pool-idle the Stop's SCHED_OK lines, over the last 50 landed tasks, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests.rs",
+      "why": "make queue's listing and make queue-add, POOL_TREES_KEPT_BUSY.queue_file's; the tests naming the pick and its brief assert one_ranking and rank_order (an unlisted performance task the pick, its brief meeting no departure) - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/amend.rs",
+      "why": "make queue-add's amend of a line, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/procedure.rs",
+      "why": "a queue line's procedure tag copied (plumbing); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/said.rs",
+      "why": "builder_next_lists_the_set_asides_kept_over_an_hour, builder_next_lists_no_set_aside_whose_pick_has_changed and builder_next_lists_a_repair_set_aside_over_an_hour assert pass_kept; the count and the run list said are MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.run_list's - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/staged_box.rs",
+      "why": "a box staging holds queued (plumbing of the tasks read); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/walk.rs",
+      "why": "the handout's refusal walked below the pick, POOL_TREES_KEPT_BUSY.next_named's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/pool_hold/run/tests.rs",
+      "why": "make pool-run set, listed and ended, POOL_TREES_KEPT_BUSY.run_list's; a_listed_task_s_depth_is_its_kind_s_and_the_listing_names_it, follow_ups_are_capped_by_their_parent_s_kind and a_follow_up_past_the_cap_is_held_the_run_listed_as_it_was assert follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/pool_hold/run/tests/carried.rs",
+      "why": "a new run list carrying the old one's refused tasks, POOL_TREES_KEPT_BUSY.run_list's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/pool_hold/run/tests/prioritize.rs",
+      "why": "make prioritize, POOL_TREES_KEPT_BUSY.run_list's priority; with_no_run_standing_the_priority_is_the_policy_s_and_a_run_set_later_keeps_it touches rank_order - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/pool_hold/run/tests/reset.rs",
+      "why": "a run list set again (plumbing of POOL_TREES_KEPT_BUSY.run_list); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_start/tests.rs",
+      "why": "make task-start's marks, holds and phase reads, other idents'; a_task_that_is_not_performance_work_waits_for_an_open_one and a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it assert departure_refused - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests.rs",
+      "why": "the record read, its default and malformed lines (policy_record), class none, the forms, the floor, a feature's queue then unlisted tasks and an owed repair first (rank_order), the one reader (one_ranking); the rest are the ranking's plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/benefit.rs",
+      "why": "assert perf_by_benefit: the larger estimate first, an unestimated task after, the field's two units, a lesser estimate departing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/bugfix_rank.rs",
+      "why": "the_2026_11_30_case and a_perf_task_under_the_line assert perf_by_benefit's 5 min/day line; a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking asserts stopped_bugfix_blocking - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/bundle.rs",
+      "why": "the handout's bundle of small related unlisted tasks, a behavior no card rule names, filed as 485 T164 for its owner; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs",
+      "why": "a closed feature's boxes passed over (which tasks are open, POOL_TREES_KEPT_BUSY.ready_entry's); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/held.rs",
+      "why": "work overlapping a held tree held back, POOL_TREES_KEPT_BUSY.ready_entry's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/layout.rs",
+      "why": "the ranking reading the checkout's pool in the new layout (plumbing); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/on_main.rs",
+      "why": "a task whose hand-in is on main passed over and owed its tick, TASK_TICK_BRANCH's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
+      "why": "the run list's offer, POOL_TREES_KEPT_BUSY.run_list's; an_owed_lane_repair_off_the_list_is_offered_first asserts rank_order and a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick departure_refused, a_follow_up_past_the_cap_is_held_and_the_run_goes_on follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/sized.rs",
+      "why": "an entry the brief's sizing refuses set aside, the sizing rule's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/tick_only.rs",
+      "why": "a tick-only task offered with make tick (plumbing of the offer); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/unpromoted.rs",
+      "why": "a task whose line develop lacks passed over, TASK_TICK_BRANCH's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/unqueued.rs",
+      "why": "an_open_faithful_feature_with_no_queue_and_no_start_is_ranked_by_its_classes_and_its_form asserts rank_order; the rest say why a task is not offered (plumbing) - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/remember/tests.rs",
+      "why": "a remembered SCHED_OK's pick state and its waits, pass_kept: each test asserts it - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/change_kind/tests.rs",
+      "why": "the tag's forms and a line read and written (plumbing); every_kind_has_its_expected_rate_and_a_local_fix_the_lowest asserts BUILDER_PRE_REVIEW.follow_ups_by_kind, a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default asserts follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests.rs",
+      "why": "the set-down Stop's open-task and running-work tests, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/briefs.rs",
+      "why": "a brief's task ids read (plumbing); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/gm_wait.rs",
+      "why": "a task a GM question names never the next, the set-down Stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/idle.rs",
+      "why": "the set-down idle check, its holds and wait, the set-down Stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/kept.rs",
+      "why": "the set-down Stop's kept readings (plumbing); asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/late_notice.rs",
+      "why": "late task notices read, the set-down Stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/live.rs",
+      "why": "a live builder named with its tree, the set-down Stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/repeats.rs",
+      "why": "a repeated block said once and transcripts read, the set-down Stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/set_down_hooks/tests/stalls.rs",
+      "why": "stalled agents named, COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/src/pool_hold/run/tests.rs",
+      "why": "the run list's words, setting and filings, POOL_TREES_KEPT_BUSY.run_list's; the_words_are_read_with_each_task_s_own_depth, past_the_cap_the_next_follow_up_stops_the_run_and_is_held and a_follow_up_s_own_kind_counts_its_follow_ups assert follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/pool_hold/run/tests/first.rs",
+      "why": "make prioritize's block, POOL_TREES_KEPT_BUSY.run_list's; the follow-ups joining beside a priority touch follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/sched_pass/tests.rs",
+      "why": "a pass standing in its state, ended by name, kept once, a damaged file keeping nothing and lapsing at its bound: each asserts pass_kept - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/tiers/tests.rs",
+      "why": "every knob of make tiers read, set and refused, the knobs' plumbing; none asserts run-follow-depth or run-follow-cap's value under follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests.rs",
+      "why": "the pool-idle Stop over a free tree, POOL_TREES_KEPT_BUSY.idle_stop's; an_open_performance_task_with_no_queue_line_is_named_first asserts rank_order - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/base.rs",
+      "why": "a refused base holding no Stop, POOL_TREES_KEPT_BUSY.no_handout_passes's; a_blocking_pick_is_held_over_a_refused_base touches rank_order - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/briefing.rs",
+      "why": "a running brief passes, POOL_TREES_KEPT_BUSY.brief_is_handout's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/free.rs",
+      "why": "no tree free, a quiet Stop, POOL_TREES_KEPT_BUSY.idle_stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/full.rs",
+      "why": "the full count and the memory line, MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.no_handout_passes's; one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands asserts pass_kept - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/run.rs",
+      "why": "the run list at the Stop, POOL_TREES_KEPT_BUSY.run_list's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/sched.rs",
+      "why": "each asserts pass_kept: a SCHED_OK pass kept outside pool-hold.json until its pick changes, a repair named by its id - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/undecided.rs",
+      "why": "POOL_IDLE_OK over a pick held, POOL_TREES_KEPT_BUSY.decision_clears's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/unfiled.rs",
+      "why": "a take refused for the clone's commits, POOL_TREES_KEPT_BUSY.no_handout_passes's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/unwoken.rs",
+      "why": "an owed item with nothing to wake the session, COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/walk.rs",
+      "why": "the handout's refusal walked below the pick, POOL_TREES_KEPT_BUSY.no_handout_passes's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs",
+      "why": "a running watchdog passing a lane wait, COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/yields.rs",
+      "why": "an owed repair holding no tree yields the Stop, POOL_TREES_KEPT_BUSY.no_handout_passes's; the_owed_repair_ranked_the_pick_is_held asserts rank_order - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    }
+  ]
 }

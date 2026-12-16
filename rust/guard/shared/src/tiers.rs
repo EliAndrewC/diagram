@@ -91,12 +91,12 @@ pub const HAND_IN_REF: &str = "hand-in-ref";
 // of change - a tagged task takes its kind's (477 T348, T360) - a task's own `:<n>` in the list over either: the GM's default of 2
 // (2026-12-10), unmeasured, a GUESS.
 //
-// PROCESS: `BUILDER_SCHEDULING_POLICY`
+// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
 // How many follow-ups of the tasks with no kind of change may join a run list before the next is held (477 T344; a tagged task's
 // follow-ups count against its kind's cap, 477 T348, T360): the GM's 10, unmeasured, a GUESS.
 //
-// PROCESS: `BUILDER_SCHEDULING_POLICY`
+// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the lane's runner taking its next task as a tree frees

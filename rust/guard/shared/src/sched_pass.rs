@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 // A `SCHED_OK` PASS, KEPT UNTIL ITS PICK CHANGES (470 T158, the tier review of lane-221's finding f284 on 470 T151): each pick a
 // Stop's `SCHED_OK` line names is kept here with the line and the pick's STATE - a task's handout command and its hand-ins, a lane
 // repair's command, ejected changes and its feature's open tooling fixes - and the scheduling policy passes it over while the pick

@@ -1,0 +1,8 @@
+measure	window	value
+briefs	since 2026-11-27 (the pool log's first brief)	2920
+briefs taken on SCHED_OK	since 2026-11-27 (the first 2026-11-29)	439
+briefs	last 50 landed tasks (from 2026-12-13T08:33:14Z)	357
+briefs taken on SCHED_OK	last 50 landed tasks	2
+landed tasks	since 2026-11-28	458
+escaped/SCHED_OK	since 2026-11-28 (first 2026-12-02T02:05:04, last 2026-12-16T11:08:20)	338
+escaped/SCHED_OK	last 50 landed tasks	24

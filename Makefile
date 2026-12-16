@@ -907,6 +907,7 @@ sampler-report: ## [project] the samples of a window as a table, a row for each 
 # block; `builder_brief_hooks` refuses a builder's dispatch without the block's marker.
 .PHONY: builder-brief
 builder-brief: export SIZING_OK := $(SIZING_OK)
+# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 builder-brief: export SCHED_OK := $(SCHED_OK)
 builder-brief: export REPAIR_HAND_OK := $(REPAIR_HAND_OK)
 builder-brief: export HOLDER_OK := $(HOLDER_OK)
@@ -981,6 +982,7 @@ prioritize: export PRIORITIZE_CLEAR = $(CLEAR)
 prioritize:     ## [project] A PRIORITY THE TOOLS CARRY: the task put first with what it waits on pulled ahead of it - its line's (waits: ...), after T<n> and once T<n> lands (another feature's as <F> T<n>), its queue entry's waits=, an open line that lands before it, each with its own waits ahead, a wait with no open box said - and its open follow-ups (<task>'s follow-up) beside it; under a run list (make pool-run) at its head, the rest in order, its follow-ups filed under FOLLOW=1 joining beside it and make pool-run TASKS= keeping it at the head; with none, the scheduling policy ranks it first after an owed repair, nothing passed over, until CLEAR=1 (feature 477 T436)   T=<task> F=<feature> | CLEAR=1
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" prioritize
 # PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
+# PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking
 builder-next:   ## [project] the next task to hand a pool tree, the scheduling policy's pick (docs/settings/builder-policy.txt, 461 T82: its classes, then each feature's form, over every queue, lane repair and unlisted task) among the queues' READY entries whose crates and files overlap no task holding a tree, the work no queue line names that it ranks first named before it with its make queue-add (a shared crate or path, or one under the other by whole path components; waits=alone only with no tree held), with its exact make builder-brief command (its ENTRY=, which names the entry on the done line), each READY entry passed over and why, and the pool's count against the builder count (L7R_BUILDERS, else the recorded one, make builders-set, else 4, builder_queue::BUILDERS); with none, why - what make builder-done prints as its first step and the pool-idle Stop guard refuses a turn's end over (feature 451 T313, T297)   [F=<feature>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-next "$(or $(F),$(SPECIFY_FEATURE))"
 lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11); and, where they differ, the commit the running runner was built from beside origin/main's - a runner whose tree's tool moved starts again on that build before its next batch (461 T153)
@@ -1086,6 +1088,7 @@ phase-read:     ## [project] let ONE of a started phase task's held old-code fil
 	@if [ -z "$(FILE)" ] || [ -z "$$WHY" ]; then printf 'make phase-read: FILE=<path> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" phase-read allow "$(FILE)" "$$WHY"
 
+# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 task-start: export SCHED_OK := $(SCHED_OK)
 task-start:     ## [project] name the task you are starting, so its checks wait for its decisions' verdict; a phase task's old code is held from reading until it is ticked (features 375, 444); refused while the scheduling policy's class pick (docs/settings/builder-policy.txt: open performance or [bugfix] work of any feature, 461 T104) ranks above the task, naming it, escape SCHED_OK="<reason>" (or its older name PERF_LATER_OK), recorded by the tool; T=a,b,c starts a bundle under its first task (451 T141)   F=375 T=T13 (or T=T13,T14,T15)
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-start: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi

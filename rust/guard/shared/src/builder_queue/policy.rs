@@ -1,3 +1,5 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record
+// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 // THE BUILDERS' SCHEDULING POLICY AND ITS ONE READER (feature 461 T81, US6, FR-011; the GM, 2026-11-28: "our scheduler probably
 // needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in
 // the future"). The record is [`FILE`] at the clone's top, read by [`read`]; [`ranked`] ranks every piece of work a free builder

@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking
 // A BUGFIX THAT NAMES A STOPPED LANE, RUNNER OR LANDING (461 T248): such a `[bugfix]` box ranks as `[blocking]` ([`super::ranks_blocking`])
 // whether or not it was filed `BLOCKING=1`. WHY: on 2026-11-30 ~12:25Z 464 T143, a bugfix that refused every landing, filed with no
 // `[blocking]` tag, ranked below a `[perf]` task of 0.5 min/day and its brief was refused as a departure. The rank reads the line;

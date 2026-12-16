@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 // THE DEPARTURE REFUSAL (461 T82, US6, FR-011) and the line that quiets a pick that waits (461 T201): moved out of
 // `builder_brief.rs` at the 1,000-line bar (485 T129); the account of both is that module's header.
 

@@ -503,6 +503,7 @@ fn started(git_dir: &Path) -> Result<Vec<(String, String)>, String> {
     })
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking
 // THE SCHEDULING POLICY'S CLASS PICK (461 T104, US6, FR-011: the policy replaces "`set_down_hooks`' `next_performance`", none left
 // as a second rule beside it): the first work of [`crate::builder_queue::policy::ranked`] in a CLASS - performance work or a process
 // bugfix, of any feature - that can start. The one pick the Stop's "start the next" names ([`policy_pick`]) and `make task-start`'s

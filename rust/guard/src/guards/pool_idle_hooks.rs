@@ -1,5 +1,7 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE`
-// PROCESS: `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
+// PROCESS: `MEASURED_MAX_BUILDERS`
+// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking
+// PROCESS: `LANE_HOLD_RELEASED`
 // PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`
 // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 //
@@ -130,6 +132,7 @@ pub const GUARD: Guard = Guard {
 
 const TOKEN: &str = "POOL_IDLE_OK";
 // GUARD_EDIT_OK: feature 461 T82 - the departure's escape, its ground FR-011's: the pick cannot be worked yet for a reason the tool cannot see
+// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 const SCHED: &str = "SCHED_OK";
 
 // The departure's escape, which STARTS its line as [`ESCAPE`] does: its reason names the pick passed over and why.

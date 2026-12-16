@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking
 // THE ONE READER every handout path asks (FR-011), moved out of `policy.rs` for the file-scale bar by 470 T148, which added its
 // form over the pool-idle Stop's one reading of the logs ([`ranked_in`]).
 // GUARD_EDIT_OK: feature 470 T148 - the ranking moved to its own module (the file-scale bar), its form over the Stop's reading added

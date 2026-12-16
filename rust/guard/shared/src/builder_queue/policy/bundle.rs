@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY
 // THE BUNDLE A HANDOUT NAMES (461 T225; the GM 2026-11-30: "if we find lint errors and then also a runner bug, then I'd expect
 // those to all be fixed in the same task regardless"): where the policy's pick is a SMALL unlisted task, up to two more small
 // unlisted tasks of its feature that SHARE a touch point with it join it, best ranked first, so one builder's spin-up - its brief,

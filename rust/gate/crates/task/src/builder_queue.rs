@@ -921,6 +921,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             format!(" (+{outside} the lane's runners started, outside the count)")
         };
         let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free", trees.len() - free - outside);
+        // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
         // 477 T240: each SCHED_OK set-aside kept over an hour, whatever the pick - 477 T193, T197 and T206 sat unnamed ~12 hours
         let sched = l7r_shared::sched_pass::read(&p.common);
         let at = std::time::SystemTime::now()

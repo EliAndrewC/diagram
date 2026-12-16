@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 // A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
 // performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): a field on the
 // task's line, [`FORM`], which [`super::rank`] orders `[perf]` work by, the larger first, an unestimated task after every estimated

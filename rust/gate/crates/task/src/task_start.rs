@@ -63,6 +63,7 @@ fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     });
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 // THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, US6, FR-011; the class rule 451 FR-013 began, the GM 2026-11-20: "can we in
 // general priotitize performance improvements going forward?"): a start whose work - one task, or a bundle's every member, its
 // classes read from their boxes - ranks below the policy's class pick (performance work or a process bugfix, of any feature) is

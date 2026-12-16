@@ -1,0 +1,55 @@
+Who gets a free builder was the session's to remember, and one evening it gave a feature's disk work builders that another
+feature's ready tasks could have used. The GM asked for his priorities - a feature given every builder it can use, one held to
+a floor, performance and process bugfixes first whatever their feature - to be enforced by the tools, so the session need not
+remember them. So the order is one written record, every handout reads it, and a departure from it says why.
+
+- **`policy_record`: the order is the GM's, so only his words write it.** Each line carries them after `note=`, dated, and a
+  change he directs changes the file, never an escape. A file with no class line keeps perf then bugfix, so a line giving one
+  feature its form never drops his standing performance-first rule; `class none` alone ranks no class. A malformed file ranks
+  as the default and every reader says its errors, so a broken record never hands out by an order nobody wrote. It sets the
+  order alone: whether a task is open, waits or overlaps a held tree is `POOL_TREES_KEPT_BUSY.ready_entry`'s.
+- **`one_ranking`: two orders cannot disagree where there is one.** Before it, performance first, the caller's own queue, the
+  name order of the queues and repairs first were each a rule kept by one path, and the pool-idle Stop and `make builder-next`
+  could name different work. Each became a form of the one ranking. It covers the handout paths named; which pick a path
+  serves where the handout refuses the first (the builder count, the memory line) is the handout's own, not the ranking's.
+- **`rank_order`: what blocks everything outranks what waits on it.** An owed repair or fix-up is its batch's critical path: a
+  fix-up the lane owed was refused as departing from a `[blocking]` pick and passed only by an escape, so it ranks above every
+  class, `[blocking]` too, keeping its own class beside. `[blocking]` - a defect that breaks the lane, a runner, a guard's
+  named escape or the tools every session runs - ranks above the classes, since such a defect filed as an ordinary bugfix
+  waited in the queue until the GM asked; the record cannot name or move it. A class outranks every feature form, since the GM
+  put his classes first whatever their feature. A floor not yet met ranks before `all`, since an `all` feature would otherwise
+  starve it, which his floor of one builder rules out; the record is silent where both stand, and the guarantee is the
+  stronger word. A queue's
+  own order never lifts an entry above a class.
+- **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
+  slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
+  its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing). Under `PERF_OVER_BUGFIX_MIN`, 5
+  min/day (a GUESS), a performance task ranks just after class bugfix: a performance task saving 0.5 min/day once outranked a
+  bugfix that refused every landing.
+- **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** The same bugfix that
+  refused every landing was filed with no `[blocking]` tag, and its brief was refused as a departure. The line is read for a
+  stop word within 3 words (`NEAR_WORDS`) of `lane`, `runner` or `landing` or a batch's name; the lists and the window are
+  GUESSes set on one day's 135 bugfix lines (`docs/process/audits/bugfix-stop-reading.md`). A stop said in other words is not
+  lifted: file it `make task-add BLOCKING=1`, or tag it `make task-tag`.
+- **`departure_refused`: a departure is the GM's order broken, so it is refused unless it says why.** Its escape is for a pick
+  that cannot be worked yet for a reason the tool cannot see - it waits on another task's landing, a tree its files hold, the
+  GM's word - and the ground is logged on the brief's line of the pool's log. A ground under two words and eight characters
+  (`GUARD_ESCAPE_STATES_REASON`'s floor) refuses still. A re-brief of tasks a tree already holds spends no free builder. A pick
+  that waits is quieted by one queue line, which the refusal names: one such pick was passed over 22 times with one ground on
+  one morning. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features'
+  forms: a start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held,
+  performance first, stays the class's.
+- **`pass_kept`: a pass that satisfied one Stop alone was asked again at every Stop.** One morning the Stop named two picks
+  that could not be worked at alternate Stops, each a forced turn, so a pass stands while its pick's state reads the same.
+  It is kept in its own file, never with the GM's holds: kept among them, two passed tasks read as held for the GM's go until
+  lifted by hand, so a pass is never said as a hold. A pass lapses after 4 hours (`LAPSE_SECS`, a GUESS longer than a builder's
+  usual task), and `make builder-next` lists those over an hour (`STALE_SECS`, a GUESS): three passes once outlived their
+  reasons by hours. A Stop line naming a repair with no `r<n>` while the lane owes one is held, naming the ids, since such a
+  pass could not lift itself. A pass file that does not parse keeps nothing: failing open costs one block naming the pick.
+- **`follow_by_kind`: a kind of change that leaves more work behind follows further.** The GM asked that each category of task
+  carry its own defaults for how many follow-ups join a run and how deep. Each kind's depth and cap is a GUESS read off its
+  expected follow-ups a landed change (`BUILDER_PRE_REVIEW.follow_ups_by_kind`): `structural` 3 levels and 12 joined,
+  `mechanism` 2 and 8, `local` 1 and 2, `speed` 1 and 4 (its trend is the next cost found, which a deeper run would chase
+  without end), `docs` 1 and 2. The cap counts the follow-ups under the kind of the task that shook them out. A task with no
+  kind, or a tag that does not read, takes `run-follow-depth` 2 and `run-follow-cap` 10, the GM's defaults, GUESSes. Past a
+  cap the next follow-up is held as any filing. The run list itself is `POOL_TREES_KEPT_BUSY.run_list`'s.

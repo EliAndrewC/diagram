@@ -35,10 +35,10 @@ pub struct Kind {
     pub expected: f64,
     pub trend: &'static str,
     // Levels of follow-ups a listed task of this kind takes into a `FOLLOW=1` run, counting down a level each (477 T348).
-    // PROCESS: `BUILDER_SCHEDULING_POLICY`
+    // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_depth: u64,
     // Follow-ups that may join a run counted under this kind (the kind of the task that shook them out) before the next stops it.
-    // PROCESS: `BUILDER_SCHEDULING_POLICY`
+    // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_cap: u64,
 }
 
@@ -49,7 +49,7 @@ pub struct Kind {
 // two tasks, a speed-up one level (its trend is the next cost found, which a run would chase without end); retuned on the same
 // check-ins' measured rates.
 // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
-// PROCESS: `BUILDER_SCHEDULING_POLICY`
+// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const KINDS: [Kind; 5] = [
     Kind {
         word: "structural",

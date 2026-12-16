@@ -1,3 +1,4 @@
+// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 // THE HAND-OUT'S READING OF A RANKING (461 T82; moved out of `policy.rs` for the file-scale bar, 477 T376): the work a brief or a
 // start asks for ([`asked`]), the departure test against the policy's pick ([`departs`], [`departs_from`]) and the split of a ranking
 // into the pick and the rest a handout path names ([`handout`]).

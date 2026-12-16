@@ -1,0 +1,7 @@
+make guard-log GUARD=pool-idle SINCE=2026-11-28 > pool.log   # 5843 firing(s), read 2026-12-16T11:51Z
+awk '{print $4}' pool.log | grep -i sched | sort | uniq -c
+awk '$4=="escaped/SCHED_OK"{print $1}' pool.log | sort | sed -n '1p;$p'
+git log main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p'   # the window's start: 477 T423 ticked, 2026-12-13T03:33:14-05:00
+git log main --since=2026-11-28 --format=%s | grep -cE '^[0-9]+ T[0-9]+.* ticked'
+awk '$4=="escaped/SCHED_OK" && $1 >= "2026-12-13T08:33:14"' pool.log | wc -l   # the guard log's times read as UTC
+python3: each "brief" line of <git common dir>/builder-pool.log counted, and those with a non-empty "sched_ok", all and from utc 2026-12-13T08:33:14Z
