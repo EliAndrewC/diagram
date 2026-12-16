@@ -1712,6 +1712,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T165 (check-2900 red in hooks-changed since 485 T143: 44 failures in test-sync-with-main.sh, more in test-clone-sync-hooks.sh)": {
+   "sha256": "99b05c1792a089ca0e59ba478823ff9db1871022f5a91f820ad33f638e71e06f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T165 Approach (checklist part A)": {
+   "sha256": "5253f7816011da012b83a08c9190f10204af2ca40407743a1dabbcc2448d2989",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7688,6 +7700,40 @@
      "summary": "Independent of T157; lands before the next close-out run; red exit set down and ruled through make arbiter-ask.",
      "class": "within",
      "why": "Sequencing and procedure; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T165 (check-2900 red in hooks-changed since 485 T143: 44 failures in test-sync-with-main.sh, more in test-clone-sync-hooks.sh)",
+    "### T165 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T165-fixture-drops-key",
+     "summary": "cited_idents' fixture copy drops ident.json's untested_by_design (jq del) instead of the check reading entries only where their test files exist",
+     "class": "within",
+     "why": "Both routes were offered by the task line; the chosen one mends the fixture's wrong outcome (every fixture push refused) and leaves 485 T131's tested_behaviors_stated as strict in the real tree, so nothing the GM asked for (the mechanical tested_behaviors_stated check, 2026-12-16 ~05:20Z) is weakened."
+    },
+    {
+     "id": "T165-seed-switches-json",
+     "summary": "the fixture seed holds docs/settings/switches.json as {} so BUILDER_PRE_REVIEW's refs.json names are not stale when cases add the file",
+     "class": "within",
+     "why": "A second fixture defect the first hid (the last 4 failures of test-sync-with-main.sh); fixing it is fixing the same wrong outcome, the suites' fixture pushes, and touches no check or behavior."
+    },
+    {
+     "id": "T165-done-criterion",
+     "summary": "done is test-sync-with-main.sh 0 failures and test-clone-sync-hooks.sh green through make hooks-test SUITE=clone-sync-hooks; its 15 bare-run failures, the same on the old tree, are left as an environment outside hookrun",
+     "class": "within",
+     "why": "The task line asks the hooks suites green, and the suite is green through its harness entry; the 15 bare-run failures predate T165 (measured on the old tree, dated 2026-12-16) and are not the defect this task names, so leaving them narrows nothing asked."
+    },
+    {
+     "id": "T165-order",
+     "summary": "lands before the 8 hand-ins waiting on the hooks-changed tier",
+     "class": "within",
+     "why": "Ordering a blocker ahead of the work it blocks; the GM asked blockers prioritized (2026-12-12)."
     }
    ]
   }

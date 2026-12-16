@@ -22,6 +22,13 @@ cited_idents() {
       mkdir -p "$dest/docs/process" && cp -r "$top/docs/process/$id" "$dest/docs/process/"
     done
   done < <(grep -rhE '(^|[[:space:]])#+[[:space:]]*PROCESS:' "$top/scripts"; grep -rhE '<!--[[:space:]]*PROCESS:' --include='*.md' "$top/scripts")
+  # A copied ident.json drops its untested_by_design entries (485 T165): each names a test under rust/ or tests/hooks/ the fixture
+  # lacks, which the push's tested_behaviors_stated row refuses as naming no test of the citing code (check-2900: 44 failures in
+  # test-clone-sync-hooks.sh and test-sync-with-main.sh, 407 entries across five idents).
+  for id in "$dest"/docs/process/*/ident.json; do
+    [[ -f $id ]] && jq -e 'has("untested_by_design")' "$id" >/dev/null || continue
+    jq 'del(.untested_by_design)' "$id" > "$id.tmp" && mv "$id.tmp" "$id"
+  done
   # A new-layout ident's refs.json is written from the fixture's own files (485 T57, repair r545): the real one names citations under
   # rust/ and elsewhere the fixture lacks, which the push's refs_generated row refuses as stale.
   for id in "$dest"/docs/process/*/refs.json; do
