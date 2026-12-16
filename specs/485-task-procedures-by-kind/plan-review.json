@@ -1079,6 +1079,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T82 repair r556 (batch check-2824 red: `rust/gate/crates/plan/src/plan.rs` past the file-scale bar; the eject's revert of 726ed75d58 stopped on `docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json`)": {
+   "sha256": "d789df5e53e244e92c27acbda6237f0f595d37d387b13c09e704644cf8d54b49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A, repair r556)": {
+   "sha256": "1a28c42f974d941b4a1b60278754b7e440beb3fdf0af523f2dd782627e6b13eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5092,6 +5104,40 @@
      "summary": "Exits and Done: red-first case reproduced on the old code (observed 2026-12-15, make rust-test); done when land::hand_in::tests::procedure passes 2 of 2 and tick::tests::procedure asserts HandIn lets the procedure task through at both tiers; one landing.",
      "class": "within",
      "why": "Tests that only fail when the requested behavior (hand-in asks nothing of the close-out; tick still holds) is absent: enforcement of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T82 Approach (checklist part A, repair r556)",
+    "### T82 repair r556 (batch check-2824 red: `rust/gate/crates/plan/src/plan.rs` past the file-scale bar; the eject's revert of 726ed75d58 stopped on `docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r556-keep-fix",
+     "summary": "Repair the file-scale red by keeping T82's push hold (push_held asked past builder) rather than letting the eject revert 726ed75d58 while T82 stays ticked.",
+     "class": "within",
+     "why": "Keeps the behavior T82 was ticked for (its round-1 review CLEAR, all within); reverting would leave a ticked task without its fix. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "r556-move-push-rows",
+     "summary": "Move the push arm's rows from plan.rs into procedure.rs's new push_rows, the same rows in the same order, bringing plan.rs under the file-scale bar.",
+     "class": "within",
+     "why": "A behavior-preserving move to meet an existing check's bar; no gate asks less or more. The GM's 2026-12-12 note on file-size snags asks nothing contrary to this."
+    },
+    {
+     "id": "r556-refs-regenerate",
+     "summary": "Resolve both refs.json conflicts by regenerating them with make process-refs, each equal to staging's.",
+     "class": "within",
+     "why": "Generated files rebuilt from source; no scope change."
+    },
+    {
+     "id": "r556-verify",
+     "summary": "Red first is the snapshot's own failing run; green is make builder-checks on the plan and checks crates with file-scale clean; T82's existing test pins push_rows unchanged; a claim it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Verification and exits enforcing the kept behavior and the existing bar; nothing narrowed."
     }
    ]
   }
