@@ -18,7 +18,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [
 const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan/01-t20.md,specs/9001-x/tasks/,specs/9001-x/plan-done.md,specs/9001-x/tasks-done.md,specs/9001-x/archive/plan/01-t1.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
 
 // The opening check's refusal of a `files=` path past the conversion's scope, after the path.
-const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
+const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING`, is no test file of a declared file citing it and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
 
 // The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
 fn filed(root: &Path) {
@@ -578,5 +578,39 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
     assert!(r.stderr.contains(why), "{}", r.stderr);
     assert!(pool_of(&root).is_empty());
+    drop(dir);
+}
+
+// RED FIRST, 485 T169: `make task-add`'s conversion entry lists each citing file's tests (`l7r_gate_core::test_files`, whose
+// comments `tested_behaviors_stated` asks to name the card's rules), so the opening check takes a test file of a declared citing
+// file, though it cites nothing itself; a test file of a file citing another ident stays refused.
+#[test]
+fn the_opening_check_takes_the_tests_of_a_declared_citing_file() {
+    let (dir, root) = world("brief-procedure-tests");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    put(&root, "rust/x/src/cites/tests.rs", "#[test]\nfn t() {}\n");
+    put(&root, "rust/x/src/guard/tests.rs", "#[test]\nfn u() {}\n");
+    let queue = QUEUE
+        .replace(
+            ",rust/x/src/cites.rs\n",
+            ",rust/x/src/cites.rs,rust/x/src/cites/tests.rs\n",
+        )
+        .replace(
+            "T24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\n",
+            "T24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard/tests.rs\n",
+        );
+    put(&root, "specs/9001-x/queue.txt", &queue);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the tests declared"]);
+    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    refused(
+        &run(&words(&["T24", "9001", "fix"]), &root, &e, ""),
+        "T24",
+        &format!("its queue entry's files= path rust/x/src/guard/tests.rs {OUT}"),
+    );
     drop(dir);
 }

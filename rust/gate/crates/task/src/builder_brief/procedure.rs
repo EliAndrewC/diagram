@@ -7,7 +7,8 @@
 // THE OPENING CHECK runs before the tree is taken, so before any edit (D4); a refusal names the task and the default, with no
 // escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
 // `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
-// a file carrying a `PROCESS: <IDENT>` citation, or is one of the conversion's own records (485 T10, D4 as amended:
+// a file carrying a `PROCESS: <IDENT>` citation, is a test file of such a declared file (`l7r_gate_core::test_files`, 485 T169:
+// `make task-add` lists them, the comments `tested_behaviors_stated` asks to name the card's rules standing there), or is one of the conversion's own records (485 T10, D4 as amended:
 // `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
 // them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked. A lane repair's brief does not run
 // it again (485 T155): it mends the change the first brief checked, which may itself have un-cited files its queue entry names.
@@ -23,6 +24,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::test_files;
 use l7r_shared::{builder_queue, procedure};
 
 use super::STAGING;
@@ -273,13 +275,21 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     }
     let records = procedure::conversion_records(o.name);
     let within = |f: &str, top: &str| f == top || f.starts_with(&format!("{top}/"));
+    let citing: Vec<String> = files
+        .iter()
+        .filter(|f| text_at(o.clone, o.staged, f).is_some_and(|t| cites(&t, id)))
+        .cloned()
+        .collect();
+    // 485 T169: a declared citing file's tests, which `make task-add` lists beside it
+    let tests = test_files::of(o.clone, &citing);
     if let Some(out) = files.iter().find(|f| {
         let f = f.trim_end_matches('/');
         !within(f, &dir)
             && !procedure::is_conversion_record(o.name, f)
-            && !text_at(o.clone, o.staged, f).is_some_and(|t| cites(&t, id))
+            && !citing.iter().any(|c| c == f)
+            && !tests.iter().any(|t| t == f)
     }) {
-        return Err(format!("its queue entry's files= path {out} is outside {dir}/, cites no `PROCESS: {id}` and is none of the conversion's own records ({})", records.join(", ")));
+        return Err(format!("its queue entry's files= path {out} is outside {dir}/, cites no `PROCESS: {id}`, is no test file of a declared file citing it and is none of the conversion's own records ({})", records.join(", ")));
     }
     Ok(format!(
         " for `{id}`, so read docs/process/process-format.md whole before the first edit"

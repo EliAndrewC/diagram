@@ -10,16 +10,16 @@
 // is found is refused until lowered or taken out.
 //
 // The tests are found from `refs.json`'s code files (`decision_quiz`'s `citing`: its citations and its rules' files under `rust/`
-// or `scripts/`): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
+// or `scripts/`), by `l7r_gate_core::test_files` (485 T169, shared with a conversion's queue entry): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
 // and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::comment_form;
+use l7r_gate_core::{comment_form, test_files};
 use serde_json::Value;
 
 use super::super::decision_quiz::bundles::citing;
@@ -30,9 +30,6 @@ use super::place;
 pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
 const DESIGN: &str = "untested_by_design";
-
-// The guards' own directory: a file under it has a suite under `tests/hooks/`.
-const GUARDS: &str = "rust/guard/src/guards/";
 
 // A suite's case line: an optional environment, its check function, the quoted label and the outcome it expects.
 static CASE: LazyLock<Regex> = LazyLock::new(|| {
@@ -54,68 +51,6 @@ pub(super) struct Listed {
     pub file: String,
     pub name: String,
     pub text: String,
-}
-// The test files of `code`, each once, in the order found.
-fn test_files(root: &Path, code: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    let mut add = |rel: String| {
-        if root.join(&rel).is_file() && !out.contains(&rel) {
-            out.push(rel);
-        }
-    };
-    for file in code {
-        if let Some(guard) = file.strip_prefix(GUARDS) {
-            let name = guard.split('/').next().unwrap_or_default();
-            add(format!(
-                "tests/hooks/test-{}.sh",
-                name.trim_end_matches(".rs").replace('_', "-")
-            ));
-        }
-        let Some(stem) = file.strip_suffix(".rs") else {
-            continue;
-        };
-        if std::fs::read_to_string(root.join(file)).is_ok_and(|t| t.contains("#[test]")) {
-            add(file.clone());
-        }
-        let path = Path::new(stem);
-        let parent = path.parent().unwrap_or(Path::new(""));
-        let name = path.file_name().unwrap_or_default().to_string_lossy();
-        let module = if ["mod", "lib", "main"].contains(&name.as_ref()) {
-            parent.to_path_buf()
-        } else {
-            path.to_path_buf()
-        };
-        add(module.join("tests.rs").display().to_string());
-        let mut under = Vec::new();
-        rs_files(&root.join(module.join("tests")), &mut under);
-        for p in under {
-            add(p.strip_prefix(root).unwrap_or(&p).display().to_string());
-        }
-        add(parent
-            .join("tests")
-            .join(format!("{name}.rs"))
-            .display()
-            .to_string());
-    }
-    out
-}
-
-// Every `.rs` file under `dir`, sorted.
-fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    entries.sort();
-    for p in entries {
-        if p.is_dir() {
-            rs_files(&p, out);
-        } else if p.extension().is_some_and(|e| e == "rs") {
-            out.push(p);
-        }
-    }
 }
 
 // Each `#[test]` of a Rust file's `text`: its name and its doc and body comments.
@@ -204,7 +139,7 @@ fn suite(rel: &str, text: &str, out: &mut Vec<Listed>) {
 // The tests of the code citing the ident at `dir`, in the order found.
 pub(super) fn listed(root: &Path, dir: &Path) -> Vec<Listed> {
     let mut out = Vec::new();
-    for rel in test_files(root, &citing(dir)) {
+    for rel in test_files::of(root, &citing(dir)) {
         let text = std::fs::read_to_string(root.join(&rel)).unwrap_or_default();
         if Path::new(&rel)
             .extension()

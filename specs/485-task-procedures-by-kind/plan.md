@@ -106,7 +106,6 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/49-t159-to-t162.md`
 - `plan/51-t164-to-t167.md`
 - `plan/52-t168.md`
-- `plan/53-t169.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T171 (<why: the finding or measurement that files it>)

@@ -1829,6 +1829,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T169 (485 T140 added the test files naming WHO_MAY_WRITE_WHERE's rules to its queue entry's files= by hand)": {
+   "sha256": "5faa49eece1153522999ad9cf1a44917cc3f3d0e43c5a94831b015fef459b4e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T169 Approach (checklist part A)": {
+   "sha256": "19d2a2f0e5705782dc08f49c01fa888f1fbd1bf8c22574ac9bc439aa0ad1fcd0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8233,6 +8245,80 @@
      "summary": "Exits and done: six new red-first tests (rust/guard 3, rust/guard/shared 1, reviews close-out dry tests 2) pass with crates' checks clean, the_repositorys_close_out_passes_the_guard among them; red recorded and a cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
      "class": "within",
      "why": "Every stop in the task line, and the format3 file, has a test enforcing its fix (task line: 'each fixed with a test or a dry run'); figures carry a one-shot label (measured 2026-12-16, make rust-test ONLY=). Enforcement of the requested fixes, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T169 (485 T140 added the test files naming WHO_MAY_WRITE_WHERE's rules to its queue entry's files= by hand)",
+    "### T169 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T169-entry-lists-tests",
+     "summary": "make task-add PROCEDURE=process-decision-conversion's queue entry appends each citing file's test files (not already listed) after the citing files",
+     "class": "within",
+     "why": "Exactly what the task line asks (the entry should list the test files of each cited code file); serves the conversion kind's declared scope (FR-005) now that tested_behaviors_stated (the GM's 2026-12-16 'let's try doing all of that') asks tests to name a card rule, so a builder no longer widens files= by hand. Narrows nothing: the citing files and directory are still listed."
+    },
+    {
+     "id": "T169-shared-finder",
+     "summary": "tested.rs's test_files moves unchanged to l7r_gate_core::test_files::of, read by both check process-idents and task_add's queued",
+     "class": "within",
+     "why": "Implementation choice: one finder for the rule and the entry; check process-idents' behavior is kept (its tests unchanged per the exits). No request clause is narrowed."
+    },
+    {
+     "id": "T169-exits-and-done",
+     "summary": "Red-first test a_conversion_s_queue_entry_lists_its_citing_files_tests, core's finder test, builder-checks over core/checks/task green; red exit through make arbiter-ask",
+     "class": "within",
+     "why": "Tests that only fail when the requested listing is absent: enforcement of the request, not added scope. Figures carry one-shot labels (2026-12-16, method named)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T169 (485 T140 added the test files naming WHO_MAY_WRITE_WHERE's rules to its queue entry's files= by hand)",
+    "### T169 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T169-queued-lists-tests",
+     "summary": "make task-add PROCEDURE=process-decision-conversion's queued appends each citing file's test files (not already listed) after the citing files",
+     "class": "within",
+     "why": "It is the task line's own ask ('the entry should list the test files of each cited code file'), and it serves FR-005/FR-006 and the GM's 2026-12-16 approval of tested_behaviors_stated as a mechanical check: each conversion edits those tests' comments, so the entry declares them rather than a builder widening files= by hand."
+    },
+    {
+     "id": "T169-finder-to-core",
+     "summary": "tested.rs's test_files moves unchanged to l7r_gate_core::test_files::of, read by check process-idents and by queued",
+     "class": "within",
+     "why": "A placement choice; the reader is unchanged, check process-idents' tests are kept as an exit, and sharing it means the entry lists exactly the files the T131 check reads."
+    },
+    {
+     "id": "T169-opening-check-takes-tests",
+     "summary": "builder-brief's conversion opening check (D4) also admits a test file (test_files::of on the clone) of a declared file citing the ident, its refusal saying so; a test of a file citing another ident stays refused",
+     "class": "within",
+     "why": "FR-006 bounds the kind by 'a decision's directory and its citing comments'; the narrower 'file carrying a PROCESS: <IDENT> citation' wording is plan D4's, which the plan may revise. The admitted files are those whose comments the conversion must make name the card's rules under tested_behaviors_stated (the GM, 2026-12-16, 'let's try doing all of that'), so the edit is a citing comment, within FR-006. Purpose: without it the widened entry would have every conversion's brief refused (the block's red-first test shows T20 refused), defeating the kind the GM asked for. Seam: all four finder locations (own #[test]s, module tests.rs/tests/, parent tests/<stem>.rs, a guard's tests/hooks/test-<guard>.sh) are admitted on one ground, being the files the T131 check reads for that citing file, and only for a file citing THIS ident; it admits whole files at the same granularity D4 already uses for citing code files. It widens nothing beyond the request's kind."
+    },
+    {
+     "id": "T169-procedure-doc",
+     "summary": "docs/process/procedures/process-decision-conversion.md's opening check and filing items say the same",
+     "class": "within",
+     "why": "Keeps the written procedure (FR-001, FR-003) in step with the check it describes."
+    },
+    {
+     "id": "T169-closeout-unchanged",
+     "summary": "procedure/close/scope.rs is left unchanged; it takes a comment-only change of any declared file",
+     "class": "within",
+     "why": "No change made; the declared test files fall under its existing rule."
+    },
+    {
+     "id": "T169-exits-and-tests",
+     "summary": "Red-first tests for queued and for the brief's opening check, core's finder test, builder-checks over core, checks and task as done",
+     "class": "within",
+     "why": "Verification of the requested behavior only (enforcement of what was asked, GM 2026-09-20)."
     }
    ]
   }

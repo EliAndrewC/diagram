@@ -14,6 +14,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::test_files;
 use l7r_shared::procedure::{find, of, tagged, OPEN};
 use l7r_shared::py_text::strip;
 
@@ -149,8 +150,9 @@ fn wrapped(line: &str, id: &str) -> String {
 // A CONVERSION QUEUED AT FILING (485 T18): `said`, a filing of box `tid` with `line` kept, with the conversion's queue entry
 // written by `make queue-add`'s own code (`builder_queue::run`, its checks and its clone-only rule) - `<tid> fix crates=-
 // files=<dir>,<citing files> procedure=process-decision-conversion` - since the brief's opening check refuses a conversion whose
-// entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory and
-// each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`); the brief reads the clone's
+// entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory,
+// each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`) and those files' tests
+// (`l7r_gate_core::test_files`, 485 T169: the comments naming the card's rules stand there, 485 T131); the brief reads the clone's
 // queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
 // or a refused filing, passes as it is. `waits` (`make task-add WAITS=`, 477 T604) is the entry's `waits=`; a kept filing that
 // queues nothing says it went unused, with the `make queue-add` that queues it waiting.
@@ -170,11 +172,17 @@ pub(super) fn queued(
     };
     let dir = format!("docs/process/{id}");
     let mut files = vec![dir.clone()];
-    files.extend(
-        citing(root, id)
-            .into_iter()
-            .filter(|f| !f.starts_with(&format!("{dir}/"))),
-    );
+    let code: Vec<String> = citing(root, id)
+        .into_iter()
+        .filter(|f| !f.starts_with(&format!("{dir}/")))
+        .collect();
+    // 485 T169: each citing file's tests, whose comments name the card's rules (`tested_behaviors_stated`, 485 T131)
+    let tests: Vec<String> = test_files::of(root, &code)
+        .into_iter()
+        .filter(|t| !code.contains(t))
+        .collect();
+    files.extend(code);
+    files.extend(tests);
     let args: Vec<String> = [
         tid,
         feature,

@@ -21,6 +21,7 @@ pub mod quoted;
 pub mod record;
 pub mod regresses;
 pub mod split_doc;
+pub mod test_files;
 // The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.
 pub use l7r_shared::spawn;
 
