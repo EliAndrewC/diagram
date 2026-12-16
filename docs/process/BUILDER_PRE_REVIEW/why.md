@@ -1,6 +1,4 @@
-The task review left the builder on 2026-11-28 because few defects reached develop and a builder's review cost a plan-review
-round every task, 123 s a pass's median; batched at a later tier it read each change's `Decisions:` list instead. On 2026-12-09
-the session's classification of a run of recent tasks found about a quarter of them came from tier-review findings on fresh
+On 2026-12-09 the session's classification of a run of recent tasks found about a quarter of them came from tier-review findings on fresh
 fixes: work landed, was reviewed at the batch, then filed and built again by another builder. The batch's own falsifier had
 not tripped (a dependent changed in 17 of 281 findings over the baseline week, 6.0%, under its 1 in 5), so the review's place
 was not shown wrong by that measure; the trial tests a different cost, the follow-up tasks the batch's findings make, against
@@ -18,22 +16,18 @@ couple of days or some tasks and again much later, rather than a change taken on
   lower; (3), (4) and (5) are what it may cost - throughput to main and each task's builder time and tokens. How they are weighed
   is a GUESS, the check-ins' to settle: the review earns its place where (1) and (2) fall by more than (3) falls and (4) and (5)
   rise. `HOURS` 168 and `N` 60 are the baseline's two windows, so a check-in compares digit for digit; part 3 reads `HOURS=48`.
-  The sample starts at `START`, the first brief at review-tier `builder`, not at the switch's landing, because the round
-  arbiter ruled on 2026-12-09 that a task briefed before it is the baseline's side, even where it ticks later, and counts in neither
-  check-in; a change, a
-  builder or a task counts only where every task it names was first briefed at or after it. Its limits: (1) counts the boxes a
+  The sample starts at `START`, the first brief at review-tier `builder`, because a task briefed before it was briefed under
+  the other setting. Its limits: (1) counts the boxes a
   change's own diff adds and its carried findings, never what the session files later from a builder's report, so it is a
   floor; a builder's nested agents are not summed into its tokens; lane repairs and fix-up builders name no task and are left
   out of (4) and (5); and a run made while a window's builders still write reads (4) and (5) slightly high or low.
 - **`check_ins`: early, then much later.** The GM asked for a measure after a couple of days or some number of tasks and again
   much later; 2 days or 25 landed tasks and 7 days or 100 are the session's reading of those words, GUESSes no source sizes.
   Each check-in runs `five_figures` and keeps or puts back the knob; only the second, over the longer window, moves the label,
-  since a two-day sample is too thin to call the setting measured. The ident's date and landing triggers make `make
-  process-owed` list each when it is due.
+  since a two-day sample is too thin to call the setting measured.
 - **`kind_tagged`: a ratio read by category.** Some kinds of task are expected to leave little behind and others much, so the GM
   asked that follow-ups be judged by category, the overall number still read. The tag is set at filing, on every box; why at filing and
-  not at landing no source says. The tasks filed on 2026-12-08 and 09 were backfilled only where their lines show the kind, the
-  rest left `untagged`. The kinds are few on purpose, five crossed with two
+  not at landing no source says. The kinds are few on purpose, five crossed with two
   domains, the tooling's rates read apart from the map engine's. A `FOLD_INTO=` note has no line of its own to tag, and a
   carried finding names the change it came from and rolls up to that change's kind. Instead of a refused filing: give
   `make task-add ... KIND=<kind>/<domain>`, or write the tag in the title.
@@ -41,6 +35,6 @@ couple of days or some tasks and again much later, rather than a change taken on
   work behind, so a box a change's diff adds and a finding on it carried as a task count under that change's kind, never their
   own; a follow-up's own tag counts its own follow-ups when it lands in turn. A change's kind is the first of its tasks carrying
   a well-formed tag. The expected rates - `structural` 1.5 high but falling fast, `mechanism` 0.8 falling as it is first used,
-  `local` 0.1 and `docs` 0.1 near zero, `speed` 0.4 the next cost found - are GUESSes from the GM's words beside the baseline's
-  0.62 over every kind, retuned at the check-ins from each kind's measured mean. The run-list limits each kind sets are
+  `local` 0.1 and `docs` 0.1 near zero, `speed` 0.4 the next cost found - are GUESSes, `structural` and
+  `local` from the GM's words, `mechanism`, `speed` and `docs` the session's, beside the baseline's 0.62 over every kind, retuned at the check-ins from each kind's measured mean. The run-list limits each kind sets are
   `BUILDER_SCHEDULING_POLICY`'s.

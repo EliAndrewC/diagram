@@ -1,14 +1,17 @@
 ## The task review at the builder again, as a trial (2026-12-09, 477 T289, T290)
 
-- **Weighed**: the review left batched at `develop-to-main`, where 461 T171 and T173 put it on 2026-11-28 (few defects reached
-  develop; a builder's review cost a plan-review round every task), against turning on the pre-review for builders, after the
+- **Weighed**: the review left batched at `develop-to-main`, where 461 T171 and T173 put it on 2026-11-28, against turning on
+  the pre-review for builders, after the
   session's classification of 477 T150 to T279 found about a quarter came from tier-review findings on fresh fixes (477 T290's
   line; no measurement directory holds it). The GM's proposal, 477 T289 and T290 (`specs/477-lane-builder-followups/request.md`,
   2026-12-09), asked for it as a setting measured before, after a couple of days or some tasks and much later.
 - **Taken**: `set_to_builder`, `five_figures` and `check_ins`, for the reasons why.md gives: the knob set to `builder` in
   `docs/settings/switches.json` (commit e127ed3747), its baseline 477 T289's five figures before the switch, its check-ins 477
   T304 (part 3) and T305 (part 4), each queued waiting on the session.
-- **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`, so no value's `measurement`).
+- **Rejected**: `develop-to-main` kept: few defects reached develop and a builder's review cost a plan-review round every task,
+  123 s a pass's median, but the trial tests the follow-up tasks the batch's findings make.
+- **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`): its two windows sized `HOURS`
+  and `LAST`, and the `KINDS` rates were set beside its 0.62.
 - **Reopens**: each check-in, on its figures; and the audit's falsifier (`docs/process/audits/review-tier.md`), a dependent
   changed in more than 1 finding in 5.
 
@@ -17,9 +20,7 @@
 - **Weighed**: the window opening at the switch's landing, as 477 T304's and T305's lines first had it, against opening at the
   first brief at review-tier `builder`, after the round arbiter's ruling on `ask:pre-review-switch-blocks-old-ticks` that the
   sample is the tasks briefed at `builder` and that one briefed before is the baseline's side, counting in neither check-in.
-- **Taken**: `START`, in `five_figures`: the window opens at it where `HOURS` reaches earlier, and a change, a builder or a task
-  counts only where each task it names was first briefed at or after it. The baseline's script ported to `make
-  pre-review-figures` (461 T211: a repeat analysis is a command), the same figures for the baseline's window.
+- **Taken**: `START`, in `five_figures`, for the reason why.md gives: the window opens at it where `HOURS` reaches earlier.
 - **Rejected**: the switch's landing: tasks in flight then were briefed under `develop-to-main` and would count as the trial's.
 - **Measurements**: `measurements.jsonl` line 2, the run below.
   - `measurements/results/2026-12-16T10-27-50Z/`: the figures over the window from `START` and the last 60 changes, taken at
