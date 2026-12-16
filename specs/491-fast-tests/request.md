@@ -37,3 +37,22 @@ The GM's words this feature comes from.
 > Okay, that sounds good. And then, yeah, all of this should, like, go to our process reviewer notes since these are the kinds of numbers and settings and toggles that, in the long run, the process reviewer might experiment with tweaking or at least measure the efficacy of over time, you know?
 
 (the GM, 2026-12-16 ~19:2xZ; also on RAM: "saving RAM is our biggest bottleneck ... any Rust changes which make compiling take less RAM would be huge" - 477 T655 measures each lever's peak memory and test builds apart from tool builds)
+
+<!-- copied verbatim from specs/489-lane-builder-followups-2/request.md, the sections 491's plan D12 quotes -->
+## 2026-12-16: measurement tasks rank right after showstoppers
+
+> Related to these questions about what has already been worked and what hasn't, I know that we have some prioritization built into our scheduler such that, for example, tooling tasks and fixes come before project tasks. You know, like, we don't actually currently have any map work being scheduled because map work is on pause until we figure out our just build system and this whole process. But I know that in the meantime, there are certain types of things like critical bug fixes that jump to the front of the queue, so to speak. Is that right? And then, um, can you tell me where measurement tasks fall in that? Because I think that things designated as, like, showstopper bug fixes or, like, critical errors that we need to correct immediately should obviously always be in the front of the queue. But I think that I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements, because the measurement tasks are often how we determine which fixes it is that will actually do a lot of good.
+
+> So if that is not already how we do that prioritization, then I think I would like it to become that. Unless you know of some reason why that's a bad idea, in which case we can talk about it. Thank you.
+
+(the GM, 2026-12-16 ~17:5xZ; today the policy ranks owed lane repairs, [detection], [blocking], then class perf by benefit, then class bugfix - measurement tasks have no class)
+
+## 2026-12-16: big savings for little effort first, on principle
+
+> For that matter, I think you are doing some additional measurements already, and if those measurements, once you reach those tasks, if you have not already, indicate that there are probably big savings with very little effort, then we actually should just prioritize that stuff sooner on general principle, because big savings for little effort is inherently a high-priority task, you know?
+
+(the GM, 2026-12-16 ~19:0xZ - the policy then ranks perf work by measured saving per effort, not saving alone; a measurement's report prices each lever's saving and effort; a big-saving, small-effort lever is filed at once and ranked right after the measurement class)
+
+> Yeah, that sounds good, and that also seems like something to pass along to the process reviewer because that is the kind of thing that the process reviewer should have as, like, a general rule or something. I mean, I think it might still be the case that when you make new rules like this, they don't get incorporated into process decisions because our process decisions are still in, like, a weird in-between state. So that's fine, but, like, in the long run, anytime we make a procedural change like this, then the relevant process decision would need to be updated or a new process decision created, et cetera.
+
+(the GM, 2026-12-16 ~19:0xZ - RN-204: big saving for little effort first, as a general rule; and every procedure change lands with its process decision updated or created, the reviewer checking for ones that did not)
