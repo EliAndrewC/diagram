@@ -380,7 +380,12 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
     let Some(name) = found.tasks.get(task) else {
         return (2, format!("procedure-close: refused - {task}'s line tags no procedure that replaces the plan review; its plan review is make decide's\n"));
     };
-    let line = super::super::once::tasks(&dir)
+    // its line open or archived (485 T174): a close-out lost from the record is written again after the tick archived the line
+    let tasks = l7r_shared::speckit::tasks::joined(
+        &l7r_shared::speckit::tasks::open_text(&dir).unwrap_or_default(),
+        &l7r_shared::speckit::tasks::done_text(&dir).unwrap_or_default(),
+    );
+    let line = tasks
         .lines()
         .find(|l| {
             l.trim_start().starts_with(&format!("- [ ] {task} "))
@@ -423,7 +428,8 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
         review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
     }
-    let text = serde_json::to_string_pretty(&review).unwrap_or_default() + "\n";
+    // the record's own form (485 T174): 3ea992d338's two-space rewrite reformatted all 7,433 lines beside the row it added
+    let text = super::super::pretty(&review);
     if let Err(e) = std::fs::write(&path, text) {
         return (
             2,

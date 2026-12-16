@@ -315,4 +315,5 @@ fn a_pre_split_side_resurrects_no_archived_entry() {
     }
 }
 
+mod close_out;
 mod own;

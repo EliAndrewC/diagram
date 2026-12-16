@@ -350,6 +350,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/073-T83-T83.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/075-T102-T102.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/078-T120-T120.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/115-T174-T174.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/034-T60-T60.md",
@@ -1430,6 +1431,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/plan-done/078-T120-T120.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/115-T174-T174.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {

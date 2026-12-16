@@ -1841,6 +1841,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T174 Approach (checklist part A)": {
+   "sha256": "adfb461b35ac8fcfb9a0f2df34f3f5c321324d581ec96bf6fb168d2dd7c66a74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8447,6 +8453,92 @@
      "summary": "The working checklist names T410's source-notes rule and path and runs cheap checks before make quick.",
      "class": "within",
      "why": "Unchanged. Carries US2 scenario 2."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "### T174 (485 T136's procedure-close row lost from plan-review.json twice on 2026-12-16, every later 485 tick and batch held until a third hand restore; refiles T173)",
+    "### T174 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D4 (T169 widening)",
+     "summary": "The conversion's opening-check scope also admits a test file (l7r_gate_core::test_files::of) of a citing file that the same files= declares; a test of an undeclared citing file, or of a file citing another ident, is still refused; D6's close-out still holds every touched file outside the ident's directory to comment-only changes.",
+     "class": "within",
+     "why": "FR-006 bounds the kind to 'a decision's directory and its citing comments'. Under tested_behaviors_stated (made a mechanical check at the GM's 2026-12-16 ~05:20Z 'let's try doing all of that'), a test file's comments state the card's rules, so those comments are citing comments of the decision. The widening is bounded to tests of citing files already declared, and D6 keeps them comment-only. Without it a conversion could not keep the GM-approved check true (485 T140 had to add such files by hand). It does not let the kind reach past the decision."
+    },
+    {
+     "id": "T174 (1)",
+     "summary": "procedure-close finds the task line in open and archived tasks (tasks::joined of open_text and done_text), so a close-out lost after the tick archived the line can be written again.",
+     "class": "within",
+     "why": "A defect fix: FR-004/D6 require the close-out to be recorded as the plan review's verdict is, and the tool refused valid input (an archived conversion task). No requirement is narrowed."
+    },
+    {
+     "id": "T174 (2)",
+     "summary": "procedure-close writes plan-review.json by the crate's one-space pretty writer, like every other writer of the record, not serde_json::to_string_pretty.",
+     "class": "within",
+     "why": "A defect fix (a whole-file reformat put the close-out row in a 14,861-line change that a later merge lost). The record's contents and meaning are unchanged."
+    },
+    {
+     "id": "T174 (3)",
+     "summary": "merge.rs keeps a close-out row (as: procedure) in every merge, merge_carried included. Where both sides hold the task's key the close-out wins over the other entry, and of two close-outs the later recorded wins. Where one side lacks the key, whole's existing rules apply (an addition is kept, archive-split's removal of an unchanged entry stands).",
+     "class": "within",
+     "why": "Serves FR-004/D6: for a task whose procedure replaces the plan review, D5 judges only the close-out record, so the close-out winning over a section entry matches the spec. The task line says 'keeps both sides' task rows', which is the session's wording, not the GM's. The plan applies the forced keep to close-out rows only and leaves section rows to their digest-based carry rule and archive-split's intended removals (462 T545). No defect is known to be left: the losses traced were close-out rows only. Neither request.md nor the spec asks for merges beyond that."
+    },
+    {
+     "id": "T174 found-and-left (T176)",
+     "summary": "procedure.rs's replacing_in reads tasks.md alone, so a rolled-over procedure task is not held at the tick and procedure-close refuses it as untagged. Not fixed in T174; filed as T176, ordered to land before T138.",
+     "class": "within",
+     "why": "This is a defect (the gate passes work it should hold), but the plan does not exempt anything from FR-004: the fix is scheduled as its own task, ahead of T138, the one trial close-out the GM asked to run after the fix-ups ('keep going with all these tasks and fix-ups, and then ... that one new trial conversion'). So the GM's order holds and no carve-out is written. The ruling depends on T176 actually landing before T138."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "### T174 (485 T136's procedure-close row lost from plan-review.json twice on 2026-12-16, every later 485 tick and batch held until a third hand restore; refiles T173)",
+    "### T174 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D4 (T169 widening)",
+     "summary": "The conversion's opening-check scope also admits a test file (l7r_gate_core::test_files::of) of a citing file that the same files= declares; a test of an undeclared citing file, or of a file citing another ident, is still refused; D6's close-out still holds every touched file outside the ident's directory to comment-only changes.",
+     "class": "narrowing",
+     "why": "The plan says it 'widens' D4's scope. By D4's own definition a test file with no PROCESS: <IDENT> citation is not a citing file, so admitting it narrows FR-006's refusal of 'past a decision's directory and its citing comments'. Legitimate on purpose grounds: under tested_behaviors_stated, made a mechanical check at the GM's 2026-12-16 ~05:20Z 'let's try doing all of that', a test file's comments must state the card's rules. Refusing those files would make that GM-approved check impossible to keep inside a conversion, which defeats the kind's purpose (485 T140 had to add two by hand). The admission is bounded to tests of citing files the same files= declares, and D6 keeps them comment-only, so the kind still cannot reach past the decision. US2 scenario 5's text was not in the bundle.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T174 (1)",
+     "summary": "procedure-close finds the task line in open and archived tasks (tasks::joined of open_text and done_text), so a close-out lost after the tick archived the line can be written again.",
+     "class": "within",
+     "why": "A defect fix: FR-004/D6 require the close-out to be recorded as the plan review's verdict is, and the tool refused valid input (an archived conversion task). No requirement is narrowed."
+    },
+    {
+     "id": "T174 (2)",
+     "summary": "procedure-close writes plan-review.json by the crate's one-space pretty writer, like every other writer of the record, not serde_json::to_string_pretty.",
+     "class": "within",
+     "why": "A defect fix (a whole-file reformat put the close-out row in a 14,861-line change that a later merge lost). The record's contents and meaning are unchanged."
+    },
+    {
+     "id": "T174 (3)",
+     "summary": "merge.rs keeps a close-out row (as: procedure) in every merge, merge_carried included. Where both sides hold the task's key the close-out wins over the other entry, and of two close-outs the later recorded wins. Where one side lacks the key, whole's existing rules apply (an addition is kept, archive-split's removal of an unchanged entry stands).",
+     "class": "within",
+     "why": "Serves FR-004/D6: for a task whose procedure replaces the plan review, D5 judges only the close-out record, so the close-out winning over a section entry matches the spec. The task line says 'keeps both sides' task rows', which is the session's wording, not the GM's. The plan applies the forced keep to close-out rows only and leaves section rows to their digest-based carry rule and archive-split's intended removals (462 T545). No defect is known to be left: the rows lost were close-out rows (the first loss traced to merge_carried; the second, after the 13:4xZ restore, asserted by the task line and not traced in the block). Neither request.md nor the spec asks for merges beyond that."
+    },
+    {
+     "id": "T174 found-and-left (T176)",
+     "summary": "procedure.rs's replacing_in reads tasks.md alone, so a rolled-over procedure task is not held at the tick and procedure-close refuses it as untagged. Not fixed in T174; filed as T176, ordered to land before T138.",
+     "class": "narrowing",
+     "why": "A known defect (the tick does not hold a rolled-over procedure task, and procedure-close refuses it), so it is a narrowing of FR-004 for T174's span. Legitimate because it is deferred, not exempted: no carve-out from FR-004 is written, and the fix is filed as T176 and ordered before T138, the one trial close-out the GM asked for after the fix-ups ('keep going with all these tasks and fix-ups, and then ... that one new trial conversion'). T176's filing and its order before T138 are stated by this block only; the bundle does not show them.",
+     "ruling": "LEGITIMATE"
     }
    ]
   }

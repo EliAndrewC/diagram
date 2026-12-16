@@ -24,6 +24,8 @@
 // `(removed)` blocks, stopping the lane. plan.md itself merged right both times (`carry/sections.rs` dropped the stub main archived).
 // `block_reviews` is an append-only log (T256-D3): ours, then theirs' rows the base and ours lack, each side's order kept (the
 // review-round guard counts a task's trailing rows).
+// A PROCEDURE TASK'S CLOSE-OUT ROW (485 T174, [`close_out`]): a `tasks` entry `"as": "procedure"` stands over the other side's entry
+// for its task and is kept where the carried commit adds it, whatever the plan holds - it is a verdict on no text.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -37,8 +39,33 @@ use super::sections::{digests, heading_text};
 // The maps merged key by key; any other value is merged whole.
 const KEYED: [&str; 2] = ["blocks", "tasks"];
 
+// An entry's day, or a close-out row's `recorded` time ([`closed_out`]).
 fn reviewed(v: &Value) -> &str {
-    v.get("reviewed").and_then(Value::as_str).unwrap_or("")
+    v.get("reviewed")
+        .or_else(|| v.get("recorded"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+}
+
+// Whether `v` is a procedure task's close-out row (`"as": "procedure"`, `procedure/close.rs`'s `recorded`).
+fn closed_out(v: Option<&Value>) -> bool {
+    v.is_some_and(|v| v.get("as").and_then(Value::as_str) == Some(super::procedure::AS))
+}
+
+// A `tasks` key where either side holds a close-out row (485 T174): a verdict on no text, so it carries no digest a plan could
+// hold and no `reviewed` day, and the rules for a reviewed section lost it. Both sides holding an entry, the close-out stands over
+// any other, and of two the later `recorded` ([`whole`]); one side lacking the key, [`whole`] - an addition kept, the removal of an
+// unchanged entry (`make archive-split`'s cut, 462 T545) held. WHY: 485 T136's row, written by 3ea992d338, was dropped when the
+// commit was replayed onto `staging` (a03f5598ca; no ref named T136 and its plan was unchanged, so the row was not the commit's
+// own and the merged plan held no digest of it), and lost again after its first restore - every later 485 tick and batch held
+// until a third hand restore (9567d9abed).
+fn close_out(base: Option<&Value>, ours: Option<&Value>, theirs: Option<&Value>) -> Option<Value> {
+    match (ours, theirs) {
+        (Some(o), Some(t)) if closed_out(ours) != closed_out(theirs) => {
+            Some(if closed_out(ours) { o } else { t }.clone())
+        }
+        _ => whole(base, ours, theirs, None),
+    }
 }
 
 // The digests the merged plan holds, by the record's map: `blocks` by each block's (`sha256`), `tasks` by each section's
@@ -207,6 +234,7 @@ fn keyed(
             (None, "block_reviews") => Some(rows(bv, ov, tv)),
             (None, name) if KEYED.contains(&name) => keyed(bv, ov, tv, Some(name), held, own),
             (None, _) => whole(bv, ov, tv, None),
+            (Some("tasks"), _) if closed_out(ov) || closed_out(tv) => close_out(bv, ov, tv),
             (Some(within), name) if own.is_some_and(|own| !own.has(within, name)) => {
                 theirs_aside(ov, tv, held.at(within, name))
             }

@@ -703,3 +703,44 @@ fn procedure_close_records_with_no_quiz() {
     let ok = evidence.get("quiz").is_none() && evidence["triage"] == json!(triage);
     assert!(ok, "{evidence}");
 }
+
+// RED FIRST (485 T174): a task whose line the tick archived is closed out from its archived line - 485 T136's row, lost from
+// plan-review.json, could not be written again ("T136's line names no one ident in backticks") - and the row is written in the
+// record's own form (one-space indent, `pretty`), so a close-out reformats no other line of the file: 3ea992d338's two-space
+// rewrite of all 7,433 lines met a later merge and the row was lost.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
+    let root = repo();
+    std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
+    std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();
+    std::fs::write(
+        dir.join("tasks-done.md"),
+        "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
+    )
+    .unwrap();
+    let format = root.join("format.md");
+    std::fs::write(
+        &format,
+        verdict(&root, "20261212T000000Z", "XX_FIXTURE", 0, ""),
+    )
+    .unwrap();
+    let triage = root.join("triage.md");
+    std::fs::write(&triage, "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n").unwrap();
+    std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    let (format, triage) = (format.display().to_string(), triage.display().to_string());
+    let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let text = std::fs::read_to_string(dir.join("plan-review.json")).unwrap();
+    let review: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(review["tasks"]["T06"]["as"], "procedure");
+    assert!(text.starts_with("{\n \"tasks\""), "{text}");
+}
