@@ -76,6 +76,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T172 [kind: local/tooling] a coordinator-tree filing (477 T542) run four times appended four plan stubs for one task box: 485 T170's commits 280dfb294e, a24ab7485b, 9226fe4eeb, a2488f4033 (2026-12-16 07:48 to 08:01) each added an identical '### T170' stub and Approach to specs/485-task-procedures-by-kind/plan.md while tasks.md kept one box; T170's builder removed the three spares by hand; make the filing's stub write skip a task id whose stub already stands, and find any other feature's plan holding a task id's stub twice
       research: rendering
+- [ ] T174 [kind: local/tooling] a ticked conversion task's close-out record goes missing while the tick check still demands it: 485 T136's procedure-close record (recorded 3ea992d338 ~12:0xZ) was lost from plan-review.json - first when a commit that reformatted the whole file met a later merge, again after its 13:4xZ restore - and procedure-close cannot re-record it once the task's line is archived ('T136's line names no one ident in backticks'), so every later 485 tick and batch was held (T170 refused twice; lane-544, -548, -549, -550) until a third hand restore - procedure-close re-records an archived task's close-out, and a merge of plan-review.json keeps both sides' task rows, with a test (refiles T173, lost when the coordinator's tree moved onto staging before its filing landed)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
