@@ -24,8 +24,9 @@ intervention, a newer Rust compiler his example, may be worth doing sooner, "eve
 bottleneck yet" (the check-ins). These are the coordinating session's, not his words, and are written as its choices: the
 slowest modules and suites (read from the record); the refactor's design - a module's decisions read a description of the
 repository's state instead of real git and make, its unit tests then running in microseconds with full branch coverage, a few
-real-git end-to-end tests kept a module, as reviewer note RN-201 records it (`docs/process/reviewer-notes/part-16.md`) - which he called "the test refactor that we're talking about" and whose next steps he
-called "good and sensible" (the focus); what each landing measures and reports; and the session's settlement, 2026-12-16, of
+real-git end-to-end tests kept a module, as reviewer note RN-201 records it (`docs/process/reviewer-notes/part-16.md`) - which he
+called "the test refactor that we're talking about" and whose next steps he called "good and sensible" (the focus); what each
+landing measures and reports; and the session's settlement, 2026-12-16, of
 what his words left open - "under control" is his judgment at his check-ins, informed by each landing's measured before and
 after; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
 features' work, not stopping it outright; and a cheap compile win 477 T655 measures may land early whatever the current
