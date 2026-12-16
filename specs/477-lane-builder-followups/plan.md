@@ -100,42 +100,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T620 repair r574 (the correctness tier's snapshot check-2917 red: `make check-changes` and its module not named in the measurement doc)
-
-- **Approach**: T620's commit 5281b7df85 added `make check-changes` (a recipe running the gate's `measure` subcommand, so
-  `check measurement-doc`'s rule 1) and `rust/gate/crates/measure/src/measure/check_changes.rs`, but named neither in
-  `docs/process/measurement.md`'s parts, so `checks`' test `the_real_tree_names_every_measurement_target_and_module` failed with
-  those two problems (the gate's log `check-2917.log`). The fix names both: a row for `make check-changes` in section 6's
-  "Time and blocking" table (`docs/process/measurement/part-2.md`, beside the lane's other tier reports) with its module's path,
-  and the module's row in the reference table (`part-3.md`, in path order) with its test
-  `each_change_is_classed_and_each_kind_costed`. T620's code is unchanged.
-- Red first: on the tree as ejected, `make rust-test CRATE=rust/gate/crates/checks ONLY="checks::measurement_doc::tests"` ran
-  16, 15 passed, 1 failed (that test, the two problems above), measured 2026-12-16 (make rust-test ONLY= on the ejected tree); with
-  the two rows, 16 of 16 pass, measured 2026-12-16 (make builder-checks: checks 523 of 523, measure 595 of 595).
-- Decisions:
-  - The row goes in "Time and blocking", not a table of its own: it answers what the correctness tier's minutes went on, as
-    `make tier-counts` beside it does.
-  - The reference row names `each_change_is_classed_and_each_kind_costed`, the module's widest case (every kind and its cost).
-
-### T620 Approach
-
-1. **The goal, in the world.** The correctness tier's snapshot goes green with T620's `make check-changes` named where the
-   measurement doc's reader looks for it.
-2. **The constraints.** `check measurement-doc`'s rules: a rule-1 target named as `make <target>` and each module directly
-   under `measure/src/measure/` by its path, in `docs/process/measurement.md` or its parts; the parts under the 20,000-byte bar.
-3. **Where each comes from.** O: the gate's log `check-2917.log` and `checks/measurement_doc/tests.rs`; G: the repair's brief.
-4. **Do they describe the world here?** Yes: the same test on the ejected tree fails with the same two problems (red first above).
-5. **The order.** Re-hands-in T620 with its fix; nothing waits on it but T620's landing.
-6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/checks rust/gate/crates/measure"`. Red: recorded, the task
-   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The real-tree test green in `make builder-checks` (above).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a: part-2 and part-3 stay under the 20,000-byte bar with one row each.
-
-**Found and left?** none
-
+<!-- plan-archive: T620 to T620 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->
 ### T622 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
