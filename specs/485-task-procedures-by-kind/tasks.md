@@ -78,6 +78,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T125 [kind: local/tooling] GUARD_MESSAGE_TERSE process-drift fix round of T68: /diagram/.git/l7r-close-out/485-T68-drift.md, 2 DRIFTED (rust/guard/guide/04-writing-a-guard.md's list line against list_capped's SHOWN, whole-where-no-shorter and fix-argument exception; blocked_fetch_hooks.rs::judge's hand-rolled several-URL cap without the whole-where-no-shorter check) and 1 CANNOT-TELL (ledger_passes.rs::run's o.shown under --brief and by hand)
       research: rendering
+- [ ] T126 [kind: local/tooling] close-out-cycle: a scope waiver's ruling must name each path tree-relative - procedure-close's Waiver::names matches the refused path as a whole word, so 485 T68's ask:485-T68-scope (paths prefixed /diagram/.worktrees/coordinator/) waived nothing and cost a second ask (ask:485-T68-scope-paths); say it in .claude/agents/close-out-cycle.md and the round arbiter's file, or have Waiver::names strip the tree root (485 T68's figures)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

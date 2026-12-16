@@ -134,6 +134,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/review-ledger/2026-12-31.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
     "rust/guard/guide/04-writing-a-guard.md",
