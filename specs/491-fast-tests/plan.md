@@ -26,7 +26,7 @@ Rust 1.87.0 (pinned by `scripts/container/setup-dev-env.sh`). The `lane` crate (
 `runner/run/`, `snapshot.rs` and `snapshot/`) and the `land` crate (`rust/gate/crates/land/src/land/hand_in.rs` and `hand_in/`,
 `file_staged.rs` and `file_staged/`); for the suites (D10), `tests/hooks/test-*.sh` and the scripts they test, `scripts/*.sh`
 HELD (opened by `make guard-edit FILE=<file> WHY="<reason>"` before a first edit). Tested by `make rust-test CRATE=rust/gate/crates/<crate>` (each crate's lines held at 100%
-by its own tests), `make builder-checks`, `make done`; the census by the record's `run-binaries.sh`, `tests-tsv.sh` and
+by its own tests, CONVENTION: `rust/gate/CLAUDE.md`'s bar), `make builder-checks`, `make done`; the census by the record's `run-binaries.sh`, `tests-tsv.sh` and
 `suite-cases.sh`. The profiles as they stand: `[profile.dev] opt-level = 2` (`rust/Cargo.toml`), `[profile.test]` inheriting it,
 `[profile.tool]` inheriting `release`. Performance bookends: N/A - no generator or engine change; each landing's own before and
 after is D3's.
@@ -63,8 +63,12 @@ read by the reader or run by the actor, its result an outcome; its own tests sta
 the record's method over every Rust test binary and every `tests/hooks/test-*.sh` suite, the host's load beside it, under
 the module's record directory (D3), and the slowest not yet refactored is begun; the first census is taken too,
 not read from the record. At the record's serial figures the order is lane `runner::run` 473 s, land `hand_in` 268 s,
-`sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot` 92 s - provisional
-until each census. The record's parallel table (`runner::run` 325 tests at 1 s or more, 1,048 s) orders nothing: it was taken at
+`sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot` 92 s
+(observed 2026-12-16, method: a module's `awk -F'\t' -v p=<module path>:: 'index($2,p)==1{s+=$3} END{print s}' \
+docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`, the suites' `cut -f1,3 docs/records/measurements/2026-12-16/test-speed/suites.tsv`) -
+provisional until each census. The record's parallel table (`runner::run` 325 tests at 1 s or more, 1,048 s,
+observed 2026-12-16, method: `awk -F'\t' 'index($2,"runner::run::")==1 && $5>=1{n++;s+=$5} END{print n, s}' \
+docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) orders nothing: it was taken at
 load 50-100 (spec "Why"). Within a module, its slowest test group goes first (the parts name each).
 
 **D3 - each landing's measure (US2, FR-006).** As US2 states it, not restated here: the census's serial seconds; the tier's
@@ -79,7 +83,8 @@ once with the first census, is in the first module's. Each is reported to the GM
 its own `e2e` test module (`<module>::tests::e2e::`, so libtest's filter `e2e::` selects them), each with a comment naming why
 no description stands in for it; at most `KEPT_E2E` (5, the spec's GUESS) a module; they run where the module's tests run today
 until the GM rules 477 T647's question. The lane's flow test (`rust/gate/crates/lane/src/flow/tests/`, 486: 18 tests at 100 ms or
-more, 14.1 s serial in the record) is no module's and counts toward none. Each module's map - every test it removes against the
+more, 14.1 s serial in the record, observed 2026-12-16, method: `awk -F'\t' -v p=flow::tests:: 'index($2,p)==1{n++;s+=$3}
+END{print n, s}' docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) is no module's and counts toward none. Each module's map - every test it removes against the
 unit test or kept test that now checks its decision, and each kept test with its reason - is written by its task into its part
 (D6-D9), past the md-size bar a `plan/map-<module>.tsv` beside it, one row a test (the plan's choice: hundreds of rows do not fit
 a part). Each part names candidates for its kept tests; its task settles them.
@@ -93,7 +98,8 @@ short-circuit arm of `a && b` have no line of their own. Where `cargo llvm-cov -
 flag through `RUSTFLAGS`, or stops and says so. SC-001's `PATH` test: the module's unit tests run once with `git` and `make` absent from `PATH`, the run in its record.
 
 **D6 - lane `runner::run` (first by the record).** Its reader, decider and actor, its groups' order (`tests::snapshot` first,
-163 tests, 272.8 s) and its candidate kept tests: [`plan/m1-runner-run.md`](plan/m1-runner-run.md).
+163 tests, 272.8 s, observed 2026-12-16, method: `awk -F'\t' -v p=runner::run::tests::snapshot:: 'index($2,p)==1{n++;s+=$3}
+END{print n, s}' docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) and its candidate kept tests: [`plan/m1-runner-run.md`](plan/m1-runner-run.md).
 
 **D7 - land `hand_in`.** [`plan/m2-hand-in.md`](plan/m2-hand-in.md).
 
@@ -113,7 +119,8 @@ choice: the four Rust modules are planned now, the suites' code read when their 
 
 **D11 - compile levers, early where cheap (US4 scenario 2, FR-009).** 477 T655 (open) measures each lever's compile minutes and
 peak memory, test builds apart from tool builds: the workspace's own crates' opt-level (2, 1, 0; dependencies kept at 2), the
-newest stable toolchain against 1.87, the two `build.rs` files' rerun directives, each crate's rustc peak memory and `-j` per
+newest stable toolchain against 1.87, the two `build.rs` files' rerun directives (observed 2026-12-16, method:
+`git ls-files | grep -c '/build\.rs$'`), each crate's rustc peak memory and `-j` per
 cargo call. This plan states no saving. When T655 reports, each lever whose saving is measured and whose change is small - a
 profile line, a toolchain pin and its new lints, a rerun directive - gets FR-009's amendment and its task at once (T655's "a measured
 win becomes its own small task at once"; the GM's "worth doing sooner", the check-ins), whatever module is in work - a module's
