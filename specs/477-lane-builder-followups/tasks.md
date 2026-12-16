@@ -55,6 +55,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T636 [kind: local/tooling] make lane-end leaves its batch's fix-up tree held: lane-551 was ended at 2026-12-16 ~15:2xZ (ask:lane-551-dead-attempt) while fix-up r573's tree /diagram/.worktrees/b1 stayed held under the batch's 21-task name until the session released it by hand at ~16:0xZ, about 40 minutes of a tree no builder used while the builder count stood at 2 and repairs waited - lane-end releases the ended batch's fix-up tree (its uncommitted work kept at refs/l7r/fixup-ended/<id> first), with a test
       research: rendering
+- [ ] T655 [measurement] [kind: local/tooling] Rust compile time, measured before any change (external suggestions the GM passed along, 2026-12-16, specs/489-lane-builder-followups-2/request.md - suggestions, not directives): (1) baselines - a clean workspace build and a test --no-run with cargo --timings (total wall, the 10 slowest crates, the critical path and any long linear chain), and two incremental rebuilds (a leaf tooling crate, a low-level shared crate); (2) [profile.dev] opt-level = 2 on the workspace's own crates (dependencies kept at 2 via [profile.dev.package."*"]) against 0 and 1 - builder-checks compile minutes and the test suites' run time each, with the map-work switch's crates excluded; (3) a timed trial of the latest stable toolchain against 1.87 (build and test minutes, the new lints' count); (4) the 2 build.rs files' rerun directives. Report each lever's measured saving against its cost; change nothing
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
