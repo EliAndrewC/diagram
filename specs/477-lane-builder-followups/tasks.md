@@ -63,8 +63,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T612 [kind: local/tooling] the correctness tier's red lines (rust/gate/crates/lane/src/snapshot/red.rs: the develop-red, ejection, settled and bisection lines, 'red in {}' over the snapshot's units) say 'red in ' over a preflight red no unit names, as the runner's did before 477 T606 (lane-535, 2026-12-16): say it by attribute::preflight::red_in from the snapshot's attempt output, with a test
       research: rendering
-- [ ] T620 [kind: local/tooling] promote docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count.py (which repeats t278-count.py) to a measure subcommand in rust/gate/crates/measure/ with a make target: each check-tier snapshot's changes by kind (hand-in, merge, refs.json, revert, other) and the tier minutes each kind cost, over a window (477 T616's report)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

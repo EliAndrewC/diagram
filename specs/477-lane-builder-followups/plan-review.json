@@ -5596,6 +5596,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T620 (477 T616's report: its `count.py` repeats 477 T278's `t278-count.py`, a third copy owed a measure subcommand)": {
+   "sha256": "e3980e274fecf101bebcfccb48e60f30ba0cda6427b50e16c47301f13f2f5063",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 Approach (checklist part A)": {
+   "sha256": "9c46f8abdf7427a3c695e3758900c8c2e98b96fe66b8cb8794bf09fc1425ce17",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22613,6 +22625,64 @@
      "summary": "a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved filed a box with the same words (now the skipped, held shape); its hand-in box is given other words so it still tests a true collision that stops",
      "class": "within",
      "why": "The old fixture's shape is now correctly skipped by the requested behavior; changing its words keeps the test checking what it was for (a real id collision stops with staging unmoved), so no check is weakened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T620 (477 T616's report: its `count.py` repeats 477 T278's `t278-count.py`, a third copy owed a measure subcommand)",
+    "### T620 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T620-form",
+     "summary": "A new `l7r-gate measure check-changes` subcommand in the measure crate, routed in measure.rs, a `make check-changes [SINCE=] [UNTIL=]` target and a CLAUDE.md row, printing what count.py printed plus a by-kind table",
+     "class": "within",
+     "why": "Exactly the task line: promote count.py to a measure subcommand in rust/gate/crates/measure with a make target, each snapshot's changes by kind and the tier minutes each kind cost, over a window."
+    },
+    {
+     "id": "T620-D1",
+     "summary": "A kind's tier minutes are given two ways, snapshots holding one (upper bound) and snapshots of that kind alone (beyond doubt), with no pro-rata share",
+     "class": "within",
+     "why": "Answers the task line's 'tier minutes each kind cost' with two bounds rather than an apportionment T616 measured to mislead; it reports more than one number, it does not drop the asked-for figure."
+    },
+    {
+     "id": "T620-D2",
+     "summary": "The window takes --until (default now) and --since (default 72 h before it); a snapshot is in by its own time and all its runs are counted by id whatever their time",
+     "class": "within",
+     "why": "The task line asks for 'over a window'; the bounds and their defaults are how a window is given. Counting a snapshot's later runs as its cost is a measuring choice, explained against T616's figure (1,572.1 vs 1,563.0)."
+    },
+    {
+     "id": "T620-D3",
+     "summary": "The no-hand-in split puts a refs.json-alone snapshot with the bookkeeping (27 snapshots / 61.0 min vs the record's inline 25 / 57.7)",
+     "class": "within",
+     "why": "Follows the record's own stated grouping; a differing output from the script it replaces is not a regression (Principle XIII, GM 2026-11-18), and nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T620-D4",
+     "summary": "A commit no longer in the repository is kind other with subject '(not in the repository)'; a cut subject trimmed at its end",
+     "class": "within",
+     "why": "Handling of an edge the script handled by falling through to other with an empty subject; same classification, clearer text."
+    },
+    {
+     "id": "T620-D5",
+     "summary": "An empty sum of minutes prints 0.0, not -0.0",
+     "class": "within",
+     "why": "Output formatting detail; no requested behavior is affected."
+    },
+    {
+     "id": "T620-D6",
+     "summary": "count.py stays in its record directory and the record is unchanged",
+     "class": "within",
+     "why": "Promotion means the reading becomes a make command so no fourth copy is written; a measurement record keeps the script that produced its figures as provenance, and docs/records is not the tooling the 'no Python left in the tooling' constraint covers. Nothing the task line asks for is left undone."
+    },
+    {
+     "id": "T620-approach",
+     "summary": "Checklist: green exit is builder-checks on the measure crate plus the live reproduction of T616's 3-day figures; one landing; not a defect fix; not perf work; not decided by a measurement",
+     "class": "within",
+     "why": "Exits and done-measure verify the requested command reproduces the script's figures; enforcement of the request, not added scope."
     }
    ]
   }
