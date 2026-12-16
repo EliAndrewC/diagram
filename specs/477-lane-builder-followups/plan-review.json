@@ -5687,7 +5687,7 @@
    "declared": "spec-fidelity"
   },
   "### T620 Approach (checklist part A)": {
-   "sha256": "9c46f8abdf7427a3c695e3758900c8c2e98b96fe66b8cb8794bf09fc1425ce17",
+   "sha256": "a0fca8507f2254ba7b7ca0d4fca799e602ddfff2996256c1ec5f4ffba230aa62",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -5748,6 +5748,12 @@
   },
   "### T625 Approach (checklist part A)": {
    "sha256": "eca72621d563d6f6f32b024cd5934fbc28a893db1cf00f960e737c9cf364d735",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 repair r577 (origin/main 19b2472aa2, T620's eject, could not be merged into staging)": {
+   "sha256": "18a7b868568343deda11a21ef21e9f1b0f93bd1501fc6bd7e0970d6b97be6126",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -23091,6 +23097,40 @@
      "summary": "Red-first test of a restarted runner with the gate ended red; the cases in item 9; existing fixtures gain start lines and lock pid; lands before every 477 hand-in, with T626; green by make builder-checks on the land crate.",
      "class": "within",
      "why": "The test is the one the ruling names; ordering and exits are scheduling and verification of the requested fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T620 Approach (checklist part A)",
+    "### T620 repair r577 (origin/main 19b2472aa2, T620's eject, could not be merged into staging)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r577-D1 staging's side of tasks.md",
+     "summary": "The one conflict (staging's T644 below the parts' end marker against main's re-added T620/T622) is resolved by taking staging's tasks.md; T620 and T622 already stand open in tasks/13, so main's lines would duplicate the ids; r575's twelve Rust files kept as main has them.",
+     "class": "within",
+     "why": "Merge mechanics of a repair: nothing the GM asked for is dropped - T620, T622 and T644 all stay open, the eject and r575 both land. No request clause is narrowed."
+    },
+    {
+     "id": "r577-D2 strip the stray T589 ALSO text from all 63 lines",
+     "summary": "Two T589 amendments appended T589's ALSO text to every line of tasks.md (carried into parts 13-17); both versions stripped wherever they stood as a line's whole tail, the later version kept on T589's box in tasks/11, header lines restored to 8dff008b2a's parent.",
+     "class": "within",
+     "why": "Repairs a bookkeeping defect: the text stood on boxes it does not belong to and made decide refuse them. The block keeps the later version on T589's box, where both commits' subjects place it, and the GM's words reach request.md through T650 (r577-D3). Stripping all 63 lines rather than T620's alone fixes the whole defect and is not a narrowing. (The bundle does not show whether the later version holds every word of the earlier one. T650 is where that is settled.)"
+    },
+    {
+     "id": "r577-D3 GM words of T589's ALSO into request.md deferred to T650",
+     "summary": "Appending the GM's ~16:2xZ/~16:3xZ words that T589's ALSO quotes to request.md is filed as T650, landing before T589; the eject-of-a-held-change cause stays with 477 T644.",
+     "class": "within",
+     "why": "Both deferred items are filed, not dropped. T650 lands before T589, the only task that depends on it, and the cause of the merge stop already stands as 477 T644. The GM allows filing: he asked that a gap found by hand be filed and worked at once or queued (2026-12-16 ~15:3xZ), and that a required fix go ahead without his approval (2026-12-13, 477#3). Neither passage requires the cause to be fixed inside the repair that met it, and the root-cause pause (477#4) was a one-time RCA, not a rule for each repair. No request clause is narrowed."
+    },
+    {
+     "id": "Approach-A T620's checklist rewritten for the repair",
+     "summary": "T620's checklist part A now states the repair's goal (staging and develop take 19b2472aa2), constraints (no history rewrite, keep tasks/ parts and T644), exits (nothing unmerged, first tier clean on r575's crates) and done (diff names the twelve Rust files, plan.md, stripped task files, T650's filing).",
+     "class": "within",
+     "why": "Each item is a repair constraint or exit inside what the repair was asked to do. Judged from its earlier text (the measure-subcommand checklist, CLEAR in round 2): the tooling work stays owed. task-lines.md shows T620's box '- [ ]' with its measure-subcommand line unchanged. The repair block takes staging's tasks.md, in which T620 stands open in tasks/13. So this landing reaching develop does not tick T620 (the 2026-12-08 rule ticks a box when it reaches develop), and the 'Done, measured' that is now about the merge cannot close the tooling task. Nothing the GM asked for is narrowed. (Aside, not a fidelity finding: the reopened T620 has no measure-subcommand checklist in the plan now. One is owed again before T620 is re-briefed.)"
     }
    ]
   }

@@ -95,7 +95,8 @@ fn the_tier_red_stands_from_its_first_red_run_since_develop_moved_or_a_repair_or
         json!({"event": "run", "code": 2, "utc": "2026-12-16T12:00:00Z"}),
     ];
     assert_eq!(tier_red(&odd).unwrap().id, "?");
-    assert_eq!(tier_red(&odd).unwrap().since, at("2026-12-16T12:00:00Z"));
+    let since = tier_red(&odd).unwrap().since;
+    assert!((since - at("2026-12-16T12:00:00Z")).abs() < f64::EPSILON);
     assert_eq!(tier_red(&[]), None);
 }
 
@@ -130,14 +131,14 @@ fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
     let found = stalls(&lane, &[], first, &b);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].kind, TIER_RED);
-    let line = &found[0].line;
+    let text = &found[0].line;
     let parts = [
         "stood red 20 minutes (since 2026-12-16T11:31:27Z, check-2898)",
         "no change ejected and no repair filed",
         "/a/check-2898.log",
         "make task-add F=",
     ];
-    assert_eq!(lacks(line, &parts), [""; 0]);
+    assert_eq!(lacks(text, &parts), [""; 0]);
     assert_eq!(found[0].evidence["key"], "2026-12-16T11:31:27Z#0");
     assert_eq!(found[0].evidence["snapshot"], "check-2898");
     let log = [woke(first, &found)];
@@ -165,12 +166,12 @@ fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
     let found = stalls(&lane, &[], at("2026-12-16T12:00:00Z"), &b);
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(found[0].kind, HAND_IN);
-    let line = &found[0].line;
+    let text = &found[0].line;
     let parts = [
         "3 hand-in(s) wait on the lane, the oldest 485 T136 (aaaaaaaaaa) handed in 60 minutes ago",
         "make lane",
     ];
-    assert_eq!(lacks(line, &parts), [""; 0]);
+    assert_eq!(lacks(text, &parts), [""; 0]);
     assert_eq!(found[0].evidence["commit"], "aaaaaaaaaaaa");
 }
 
@@ -196,14 +197,14 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
     let found = stalls(&lane, &[], now, &b);
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(found[0].kind, QUEUED);
-    let line = &found[0].line;
-    assert!(line.starts_with("watchdog: validation has 1 hand-in(s) queued and no batch open"));
+    let text = &found[0].line;
+    assert!(text.starts_with("watchdog: validation has 1 hand-in(s) queued and no batch open"));
     let parts = [
         "the correctness tier red since 2026-12-16T11:31:27Z (check-2898); open repair(s) r570, r571; memory: a handout refused",
         "make lane shows its state",
     ];
-    assert_eq!(lacks(line, &parts), [""; 0]);
-    assert!(line.ends_with(stall));
+    assert_eq!(lacks(text, &parts), [""; 0]);
+    assert!(text.ends_with(stall));
     assert_eq!(found[0].evidence["queued"], 1);
     // said, quiet within the hour
     assert!(stalls(&lane, &[woke(now, &found)], now + 60.0, &b).is_empty());
@@ -259,7 +260,7 @@ fn the_live_reading_reads_the_tier_s_lines() {
     let common = t.path();
     let dir = l7r_shared::lane_wake::dir(common);
     std::fs::create_dir_all(&dir).unwrap();
-    let lines: String = tier().iter().map(|l| format!("{l}\n")).collect();
+    let lines: String = tier().iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
         dir.join(l7r_shared::lane_wake::FILE),
         lines + "{\"event\":\"start\"}\n",
@@ -269,4 +270,63 @@ fn the_live_reading_reads_the_tier_s_lines() {
     assert_eq!(lane.tier.len(), tier().len());
     assert!(lane.waiting.is_empty() && lane.unmoved.is_none() && lane.repairs.is_empty());
     assert!(!lane.batch_open && lane.memory.is_none());
+}
+
+// The live reading over a clone whose origin/main stood an hour with a hand-in waiting and repair r1 open: the hand-in waiting,
+// the stall's line and since read from the heartbeat, the repair named.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
+    use l7r_shared::lane_log::write::{file, Entry};
+    let t = TempDir::new("lane-watchdog-stall-live");
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    let _ = git(&["init", "-q"]);
+    let _ = git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    let _ = git(&[
+        "update-ref",
+        "--create-reflog",
+        "refs/remotes/origin/main",
+        "HEAD",
+    ]);
+    let _ = git(&["commit", "-q", "--allow-empty", "-m", "485 T136"]);
+    let sha = git(&["rev-parse", "HEAD"]);
+    let _ = git(&["branch", "task/485-T136", &sha]);
+    let common = t.path().join(".git");
+    let e = Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        kind: "fix".to_owned(),
+        ejected: vec!["abc".to_owned()],
+        batch: "check-7".to_owned(),
+        why: "red".to_owned(),
+        units: Vec::new(),
+        attempt: "a.log".to_owned(),
+    };
+    assert_eq!(file(&common, "2026-12-03T10:00:00Z", &e).unwrap(), "r1");
+    let eject = json!({"repair": "r1", "change": "abc", "branch": "staging", "batch": "check-7"});
+    crate::log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
+    let done = json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "commit": sha, "detail": "485 T136", "handed_in": true});
+    std::fs::write(
+        common.join(l7r_shared::builder_queue::LOG),
+        format!("{done}\n"),
+    )
+    .unwrap();
+    let (_, moved) = l7r_shared::lane_wake::heartbeat::main_moved(&common).unwrap();
+    let lane = read(&common, moved + 3600.0, 1800.0);
+    assert_eq!(lane.waiting.len(), 1, "{lane:?}");
+    assert_eq!(lane.waiting[0].commit, sha);
+    let (stall, since) = lane.unmoved.unwrap();
+    assert!(stall.contains("485 T136"), "{stall}");
+    assert!((since - moved).abs() < f64::EPSILON);
+    assert_eq!(lane.repairs, ["r1"]);
 }

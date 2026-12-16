@@ -270,3 +270,77 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T620 repair r577 (origin/main 19b2472aa2, T620's eject, could not be merged into staging)
+
+- **Approach**: main's two commits past the merge base 12c84677ee (observed 2026-12-16, method: `git log 12c84677ee..19b2472aa2`) are 4109be637c, the lane's eject of T620 (aca331d919), and
+  19b2472aa2, fix-up r575. Staging already holds the same eject as c777b03d6a (the two reverts' diffs compared: identical). Since
+  then staging split `tasks.md` into `tasks/` parts. T620 and T622 now stand open in `tasks/13-t620-to-t623.md`, and 477 T644 was
+  filed below the parts' end marker. Main's revert added T620 back below that same marker, where staging's file now holds T644, so
+  the hunk stood unmerged. Resolved by taking staging's side of `tasks.md`. Its T620 is already open in part 13, so main's copy
+  would list it twice. r575's twelve Rust files merged cleanly and stand as main has them.
+  Decision: staging's side of `tasks.md`, not both sides. Main's line adds nothing that part 13 lacks, and a second open T620 box
+  would be a duplicate id.
+  Red-first, observed 2026-12-16: the runner's merge of 19b2472aa2 into 992ddd4202 stopped with one unmerged path,
+  `specs/477-lane-builder-followups/tasks.md` (one conflict block, HEAD's T644 against main's T620 and T622). Afterwards nothing
+  is unmerged, `git diff HEAD -- specs/477-lane-builder-followups/tasks.md` is empty, and `make builder-checks CRATE="rust/gate/crates/land
+  rust/gate/crates/lane rust/gate/crates/task rust/guard rust/guard/shared"` is clean, as is `make guard-messages SUITE=builder-brief-hooks`
+  (19 wordings).
+  Also fixed here, because it blocked this section's `make decide`: the session's two T589 amendments (8dff008b2a, ffc4cc7c7c)
+  appended T589's ALSO text (the GM's words of 2026-12-16 ~16:2xZ and ~16:3xZ) to every line of `tasks.md` (blank lines, headings
+  and part names included) rather than to T589's box. The split then carried that text into parts 13 to 17. It stood on 63 lines
+  (observed 2026-12-16, method: `grep -c` of the text over `tasks.md` and `tasks/*.md`), T620's own box among them. Decide refused
+  that box for quoting the GM with words that `request.md` does not hold. Both versions of the text were stripped from every line
+  where they stood as a line's whole tail. The later version (ffc4cc7c7c's) now stands on T589's box in
+  `tasks/11-t567-to-t612.md`, where both commits' subjects say it belongs. The header lines match 8dff008b2a's parent again.
+  Decision: strip all 63 lines (observed 2026-12-16, method: the `grep -c` above), not T620's alone: the same text on any other box makes that box's decide refuse in the same way.
+
+### T620 Approach (checklist part A)
+
+1. **The goal, in the world.** Staging and develop take origin/main 19b2472aa2 (T620's eject and fix-up r575), and the lane moves again.
+2. **The constraints.** Never rewrite history. The hand-in is the merge. Staging's split `tasks/` parts and its T644 are kept.
+3. **Where each comes from.** T: the repair's brief. O: `git log 12c84677ee..19b2472aa2` (two commits, observed 2026-12-16, method: that log) and the two reverts' diffs compared.
+4. **Do they describe the world here?** Yes: the tree is staging's tip 992ddd4202 with 19b2472aa2 merged in.
+5. **The order.** Before staging and develop move past r577.
+6. **The exits.** Green: nothing unmerged, and the first tier clean on r575's crates. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** Against staging, `git diff` names r575's twelve Rust files, this plan.md, and the 477 task files whose stray T589 text was stripped, plus T650's filing.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The finding: the integrate merge's stop, repair r577.
+
+**Found and left?**
+- Not fixed here: appending the GM's words that T589's ALSO quotes to `request.md` is the session's spec work, outside a merge repair. Filed as T650; lands before T589. The cause of this merge stop, an eject of a change that develop already holds, is 477 T644.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T650 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T650 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
