@@ -71,6 +71,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T613 [kind: local/tooling] the runner claims a builder tree and starts no builder in it: 485 T147 (b1, 2026-12-16 08:26Z) and 485 T143 (b1, 09:16Z) each held a tree with no process and no report until the watchdog named it and the session briefed it by hand - the runner records why a launch it began did not start (its log names the step), retries it once, and releases the tree with a lane line if it still cannot, with a test
       research: rendering
+- [ ] T614 [kind: local/tooling] the pool-idle Stop guard says no watchdog of this clone runs while make watchdog refuses a second because one holds /diagram/.git/l7r-lane/watchdog.lock (2026-12-16 ~10:3xZ and ~11:1xZ, three times): the guard and the lock read different things - the guard reads the same liveness the lock's holder proves (its pid alive and of this clone), so it asks for a watchdog only when make watchdog would start one, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
