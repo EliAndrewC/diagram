@@ -17,7 +17,7 @@ specs/490 (receiving), the review and arbiter bundle builders (request.md slicin
 as "the request"), whole. Three things here are the coordinating session's, not the GM's words, and are written as its choices:
 the old-to-new task map (its design for his "closing out that feature and moving things over"); closing 485 with 477 (the session's
 dispatch of 2026-12-16, which reviewer note RN-199 records as "The GM closed both as a precaution"; the request's quotation speaks
-of "this feature"); and US4, request.md handed to reviewers in part (the session's dispatch, resting on RN-199's measurement, under
+of "this feature"); and US4, request.md handed to plan reviewers and arbiters in part (the session's dispatch, resting on RN-199's measurement, under
 his "If something gets read in full by tools and it's multiple megabytes, that seems like a really big freaking deal"). 489 owns
 the move tool and both moves; 490 only receives 485's open tasks, and its own spec is a separate dispatch.
 
@@ -40,7 +40,8 @@ sections the item under review needs (US4).
 Out: the process reviewer's ruling on the number and on the general question (RN-199's); the megabyte files, round histories and
 archives themselves (they stay in the closed directories, read by no live work, FR-008); tasks.md's size and tasks as individual
 files with a directory for completed ones (the GM asked "Does that sound right to you?"; 477 T589's per-task files, already
-accepted in 477's request.md, carry that question, and this feature neither builds nor changes it); 490's own spec and any work
+accepted in 477's request.md, carry that question; T589 is open and moves into 489 as filed, and this feature neither builds nor
+changes it beyond carrying it); 490's own spec and any work
 of 485's tasks beyond moving them.
 
 ## User Scenarios & Testing
@@ -95,14 +96,15 @@ request).
 
 1. **Given** the moves done, **When** the run list, the holds, the queue files and the guards are read, **Then** none names a
    477 or 485 task that is open, and none reads a file in either directory.
-2. **Given** 477 or 485 closed, **When** `make task-add` files a task in it, **Then** it refuses and names 489 or 490 (US1
-   scenario 1).
+2. **Given** 477 or 485 closed, **When** `make task-add` files a task in it, **Then** it refuses whatever the feature's count
+   and names 489 or 490 (FR-010).
 3. **Given** 477 and 485 closed, **When** their spec.md is read, **Then** its Status is Closed and names its successor.
 
 ### User Story 4 - Reviewers and arbiters handed only the request.md sections they need (Priority: P2)
 
-The plan-review, spec-fidelity and arbiter bundles carry the request.md sections the item under review cites and the request's
-list of section headings, not request.md whole. RN-199's measurement: request.md was the one thing handed to agents that grew with
+The plan-review and arbiter bundles carry the request.md sections the item under review cites and the request's list of section
+headings, not request.md whole. Three specifics are this spec's choices, not the dispatch's or the GM's: a section is selected by
+the heading the item cites, the headings list goes with it, and a cited heading that matches no section refuses the build. RN-199's measurement: request.md was the one thing handed to agents that grew with
 477's age, copied whole into every plan-review and arbiter bundle (9 KB to 39 KB, about 4K tokens a review). This story is the
 session's dispatch, not the GM's ask (Input).
 
@@ -128,13 +130,18 @@ session's dispatch, not the GM's ask (Input).
   (FR-001, a choice).
 - A task moved twice (closed into a successor that is itself later closed): its oldest reference resolves through both maps to
   where it is now.
+- A bare reference in moved material (`waits=T<n>` in a queue entry, "(T569)" in a task line) meant the closing feature's
+  task; once in the successor it resolves to the task it meant, not to the successor's own task of that number (FR-005). How is
+  the plan's.
+- A moved task waiting on a done task left behind in the closed feature: the wait is satisfied without live work reading the
+  closed directory (FR-008). How is the plan's.
 - A done task of a closed feature cited later (`477 T390` in a code comment) needs no map entry: it stays where it is, history
   in the closed directory, and a reader of the citation that only names it reads nothing there.
 
 ## Requirements
 
 - **FR-001**: `make task-add` refuses a feature's 100th task, counting every task the feature holds - filed in it or moved into
-  it, open, done or withdrawn - so 477, with 600+, is past the cap. The count's reading and that only task-add is capped (the
+  it, open, done or withdrawn; a task moved out no longer counts - so 477, with 600+, is past the cap. The count's reading and that only task-add is capped (the
   move is not) are this spec's choices, not the GM's (US1).
 - **FR-002**: The refusal names the successor recorded for the feature, or, with none, the GM's two routes and that one must be
   filed (US1 scenarios 1-2).
@@ -149,8 +156,9 @@ session's dispatch, not the GM's ask (Input).
   the successor (US3).
 - **FR-008**: After the moves no live work reads a file in 477's or 485's directory: the map lives outside them, and no run-list
   line, hold, queue entry or guard points into them (US2 scenario 5, US3 scenario 1).
-- **FR-009**: The plan-review, spec-fidelity and arbiter bundles carry the request.md sections the item cites and the headings
+- **FR-009**: The plan-review and arbiter bundles carry the request.md sections the item cites and the headings
   list, not request.md whole; a cited heading with no section refuses the build (US4).
+- **FR-010**: `make task-add` refuses a task in a Closed feature whatever its count, and names its successor (US3 scenario 2).
 
 ## Success Criteria
 
@@ -158,7 +166,7 @@ session's dispatch, not the GM's ask (Input).
   one of 98 files its 99th, and one at the cap with no successor is refused with the two routes named.
 - **SC-002** (FR-004, FR-005, FR-006): in a test feature moved into a test successor, a task named by its old reference is started,
   handed in, ticked and pushed by its make targets with its plan review found and no hold or guard refusing it for the reference.
-- **SC-003** (FR-007, FR-008): after the moves, a search of the run list, holds, queue files and the guards' inputs finds no
+- **SC-003** (FR-007, FR-008, FR-010): `make task-add` in 477 or 485 is refused with 489 or 490 named; after the moves, a search of the run list, holds, queue files and the guards' inputs finds no
   open 477 or 485 task and no path into either directory; the tasks open in 477 and 485 at the move (100 and 87 counted at this
   draft) are each in 489 or 490, in the map.
 - **SC-004** (FR-009): the request.md bytes in a plan-review bundle for a 489 task are those of its cited sections and the
@@ -168,7 +176,7 @@ session's dispatch, not the GM's ask (Input).
 
 ## Assumptions
 
-- Every reader of a task reference can be found by a search of the tree for the `<feature> T<n>` form and the readers' file
-  formats, so FR-005's list can be made complete by the plan.
+- Every reader of a task reference can be found by a search of the tree for the `<feature> T<n>` form, the bare `T<n>` form in
+  moved material, and the readers' file formats, so FR-005's list can be made complete by the plan.
 - A task's line or plan section can name the request.md section it rests on by heading, as tasks do today in prose; how that
   citation is read is the plan's.
