@@ -17,7 +17,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
-use super::super::carry::pick::{pick, Lines, Picked, Stop as PickStop};
+use super::super::carry::pick::{filing_held, pick, Lines, Picked, Stop as PickStop};
 use super::super::unfinished::{git, lines, refusals};
 use super::{must, said, under, Stop};
 
@@ -29,7 +29,8 @@ pub(super) type Replayed = Result<(String, usize, Vec<String>), Stop>;
 const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
 
 // `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side, merges left out, a commit whose change `tip`
-// holds (its patch id) left out, and [`NOT_OWN`]'s commits left out. Empty where `staging` holds every change of the clone's own.
+// holds (its patch id) left out, a task filing `tip` holds by its boxes' ids and words and its plan lines left out (477 T619,
+// `carry/taken/filed.rs`), and [`NOT_OWN`]'s commits left out. Empty where `staging` holds every change of the clone's own.
 pub(super) fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
     let range = format!("{tip}...{head}");
     let mut args = vec![
@@ -46,7 +47,13 @@ pub(super) fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, Str
         }
     }
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    Ok(lines(&must(tree, &args)?))
+    let mut out = Vec::new();
+    for sha in lines(&must(tree, &args)?) {
+        if !filing_held(tree, &sha, tip)? {
+            out.push(sha);
+        }
+    }
+    Ok(out)
 }
 
 // `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the module's doc): the new end, how many were made and the
@@ -159,18 +166,32 @@ fn dropped(tree: &Path, head: &str, tip: &str, own: &[String]) -> Result<Vec<Str
 }
 
 // The reply "nothing to file" where `staging`'s tip is not under `from` and `from` holds no commit of its own that `staging` lacks
-// ([`replay::own`], 477 T591): a clone its filing replayed but could not move, whose next filing would replay nothing. None
-// otherwise, a filing owed.
-pub(super) fn nothing_own(tree: &Path, from: &str) -> Result<Option<Reply>, String> {
+// ([`replay::own`], 477 T591): a clone its filing replayed but could not move, whose next filing would replay nothing. `moves`
+// where `from` is the clone's own HEAD: the clone is moved onto the tip then ([`moved_plain`], 477 T619), or the reply says why not -
+// a clone left beside `staging` filed its task-adds again on 2026-12-16 (T616 and T617 twice). None otherwise, a filing owed.
+pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option<Reply>, String> {
     let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
     if git(tree, &["merge-base", "--is-ancestor", &tip, from])?.0 == 0
         || !own(tree, from, &tip)?.is_empty()
     {
         return Ok(None);
     }
+    let moved = if moves {
+        moved_plain(tree, from, &tip)?.unwrap_or_else(|| {
+            format!(
+                "file-staged: the clone moved onto {STAGING}'s {} (477 T619)\n",
+                short(&tip)
+            )
+        })
+    } else {
+        format!(
+            "file-staged: the clone left where it stands, not moved onto {STAGING}'s {} - this door moves it only from its own HEAD (477 T619)\n",
+            short(&tip)
+        )
+    };
     Ok(Some(said(
         format!(
-            "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n",
+            "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n{moved}",
             short(from)
         ),
         String::new(),

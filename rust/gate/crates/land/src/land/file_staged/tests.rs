@@ -552,11 +552,11 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
 
 // 464 T131, RED FIRST: a filing that puts a task id on a second task line - here the merge with a hand-in that filed the same box,
 // each side adding it at its own place (393e7566a1's shape) - stops with `staging` unmoved, naming the id; a fix filed after it
-// files.
+// files. Since 477 T619 the hand-in's box is under other words: one the tip holds with the same words is that filing again, skipped.
 #[test]
 fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     let w = World::new("file-staged-taken", STAGED);
-    let early = TASKS.replace("# Tasks\n\n", "# Tasks\n\n- [ ] T10 filed\n\n");
+    let early = TASKS.replace("# Tasks\n\n", "# Tasks\n\n- [ ] T10 another task\n\n");
     let held = w.hand_in(&[(TASKS_MD, &early)]);
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);

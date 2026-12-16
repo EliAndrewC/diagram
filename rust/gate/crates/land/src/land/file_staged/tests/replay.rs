@@ -7,7 +7,9 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
+use super::super::super::carry::pick::filing_held;
 use super::super::file;
+use super::super::replay::nothing_own;
 use super::{at_tip, with_task, World, STAGED, TASKS_MD};
 
 // The merge commits `staging` holds past `since`.
@@ -165,4 +167,124 @@ fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
     );
     assert!(w.root.join("rust/handed.rs").exists());
     assert_eq!(at_tip(&w, "rust/handed.rs"), "fn h() {}");
+}
+
+// The task lines of 477's tasks.md around 2026-12-16's doubling, each with its `research:` line: `ids` in order, then the GM's row.
+fn boxes(ids: &[&str]) -> String {
+    let mut out = String::from("# Tasks\n\n## Dependencies\n\n");
+    for id in ids {
+        out.push_str(&format!(
+            "- [ ] {id} task {id}\n      research: rendering\n"
+        ));
+    }
+    out + "- [ ] GM review (make gm-reviewed F=451)\n      research: rendering\n"
+}
+
+// A plan holding an unfilled stub for each of `ids`.
+fn stubs(ids: &[&str]) -> String {
+    let mut out = String::from("# Plan\n");
+    for id in ids {
+        out.push_str(&format!("\n### {id} task {id}\n\n**Files**: (to fill)\n"));
+    }
+    out
+}
+
+const PLAN_MD: &str = "specs/451-x/plan.md";
+
+// The clone off `staging` at the tasks of `base`, one commit of its own filing T16 (its box and its stub) on it; then `staging`
+// moved by a hand-in to `tip`'s tasks and `plan`'s stubs.
+fn filed_beside(tag: &str, base: &[&str], tip: &[&str], plan: &[&str]) -> (World, String) {
+    let w = World::new(tag, STAGED);
+    w.hand_in(&[(TASKS_MD, &boxes(base)), (PLAN_MD, &stubs(&["T12"]))]);
+    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    let mut mine = base.to_vec();
+    mine.push("T16");
+    put(&w.root, TASKS_MD, &boxes(&mine));
+    put(&w.root, PLAN_MD, &stubs(&["T12", "T16"]));
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "T16 filed"]);
+    let sha = w.rev("HEAD");
+    w.hand_in(&[(TASKS_MD, &boxes(tip)), (PLAN_MD, &stubs(plan))]);
+    (w, sha)
+}
+
+// 477 T619, RED FIRST on 2026-12-16's doubled T616 and T617 (the clone's 552c268571 replayed onto staging's 97f13fe059): a clone
+// left off `staging` since an earlier filing replayed its task-add there replays it again - git's patch ids differ, staging having
+// archived the two boxes above it since - and git's clean pick laid the box a second time with the same words, so `taken_ids`
+// stopped every later filing (red: "task id T16 is on two task lines"). The replay skips a filing the tip holds whole, and the
+// clone, with nothing of its own left, is moved onto the tip.
+#[test]
+fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
+    let tip = ["T12", "T15", "T16", "T17"];
+    let (w, _) = filed_beside(
+        "file-staged-replay-again",
+        &["T12", "T13", "T14"],
+        &tip,
+        &["T12", "T16"],
+    );
+    let before = w.rev(STAGING);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("the clone moved onto"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(STAGING), before);
+    assert_eq!(at_tip(&w, TASKS_MD), boxes(&tip).trim_end());
+    assert_eq!(w.rev("HEAD"), before);
+}
+
+// What is not held of a filing: its box under other words, a box it removes that the tip still holds, a plan line the tip lacks, or
+// no box at all - each replayed, never skipped.
+#[test]
+fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
+    let base = ["T12", "T13", "T14"];
+    // held: its box and its stub both on the tip
+    let (w, sha) = filed_beside(
+        "file-staged-held-yes",
+        &base,
+        &["T12", "T16"],
+        &["T12", "T16"],
+    );
+    assert!(filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    // its stub not on the tip
+    let (w, sha) = filed_beside("file-staged-held-plan", &base, &["T12", "T16"], &["T12"]);
+    assert!(!filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    // its box not on the tip
+    let (w, sha) = filed_beside("file-staged-held-box", &base, &["T12"], &["T12", "T16"]);
+    assert!(!filing_held(&w.root, &sha, &w.rev(STAGING)).unwrap());
+    // a box it removes still on the tip: T13 dropped beside T16 filed
+    let (w, _) = filed_beside(
+        "file-staged-held-gone",
+        &base,
+        &["T12", "T13", "T16"],
+        &["T12", "T16"],
+    );
+    put(&w.root, TASKS_MD, &boxes(&["T12", "T14", "T16"]));
+    git(&w.root, &["commit", "-qam", "T13 dropped"]);
+    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(STAGING)).unwrap());
+    // a plan alone, no box: not a filing
+    put(&w.root, PLAN_MD, &stubs(&["T12"]));
+    git(&w.root, &["commit", "-qam", "a stub dropped"]);
+    assert!(!filing_held(&w.root, &w.rev("HEAD"), &w.rev(STAGING)).unwrap());
+}
+
+// The held tree's door (`file_from`) never moves the clone: a "nothing to file" there says the clone was left where it stands.
+#[test]
+fn nothing_to_file_off_the_clone_s_own_head_says_the_clone_was_not_moved() {
+    let (w, sha) = filed_beside(
+        "file-staged-held-left",
+        &["T12"],
+        &["T12", "T16"],
+        &["T12", "T16"],
+    );
+    let said = nothing_own(&w.root, &sha, false).unwrap().unwrap();
+    assert!(
+        said.stdout.contains("the clone left where it stands"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev("HEAD"), sha);
 }

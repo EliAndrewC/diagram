@@ -42,3 +42,33 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_and_its_tree_moved_there(
     let bases = git(&w.coordinator, &["merge-base", "--all", "HEAD", STAGING]);
     assert_eq!(bases.lines().count(), 1, "{bases}");
 }
+
+// CASE: A FILING STAGING HOLDS IS NOT REPLAYED AGAIN (477 T619; 2026-12-16's T616 and T617 doubled). The coordinator's tree, off
+// `staging`, files T03 in a commit of its own while `staging` already holds a copy of that box (an earlier filing's), the boxes
+// above it changed since, so git's patch ids differ: the filing replays nothing (`staging` holds every change of its own), T03
+// stands once, no id is taken twice, and the coordinator's tree is moved onto `staging`'s tip.
+#[test]
+fn a_task_filing_staging_already_holds_is_skipped_and_the_tree_moved_onto_staging() {
+    let w = World::new("flow-filing-held");
+    let c = &w.coordinator;
+    let t03 = "- [ ] T03 [kind: local/tooling] the flow's third task\n      research: rendering\n";
+    let path = c.join("specs/900-flow/tasks.md");
+    let text = std::fs::read_to_string(&path).unwrap();
+    put(c, "specs/900-flow/tasks.md", &format!("{text}{t03}"));
+    git(
+        c,
+        &["commit", "-qam", "T03 filed from the coordinator's tree"],
+    );
+    let t04 = "- [ ] T04 [kind: local/tooling] the flow's fourth task\n      research: rendering\n";
+    w.file_tasks(&|text| {
+        let (head, _) = text.split_once("- [ ] T01").unwrap();
+        format!("{head}{t04}{t03}")
+    });
+    let tip = w.tip(STAGING);
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    assert_eq!(w.tip(STAGING), tip);
+    assert!(w.taken_at(&tip).is_empty());
+    assert_eq!(git(c, &["rev-parse", "HEAD"]), tip);
+}

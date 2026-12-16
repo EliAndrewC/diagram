@@ -8,6 +8,9 @@ use std::path::Path;
 
 use super::{git, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER};
 
+// A task filing the tip holds already, which the filing's replay skips whole (477 T619).
+pub(in crate::land) use super::taken::filed::held as filing_held;
+
 // What one pick came to.
 pub(in crate::land) enum Picked {
     // Committed (or skipped empty): the paths a rule resolved or a dropped line changed, and the paths that conflicted, none on a

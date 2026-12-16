@@ -70,7 +70,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it (477 T394)
     let filing = kept_ref::of_clone(&clone, &head)?;
     // a clone whose own commits the filing replayed (477 T591): nothing of its own left to file
-    if let Some(said) = super::replay::nothing_own(tree, &filing)? {
+    if let Some(said) = super::replay::nothing_own(tree, &filing, false)? {
         return Ok(said);
     }
     // the idents' refs.json its change moved, regenerated atop it in this tree, as make file-staged does on the clone (477 T395)

@@ -42,7 +42,7 @@
 //    stands where the filing read it (a spec-cycle or tier-cycle that committed there meanwhile is never moved off its commit, 477
 //    T105/T355) and the checkout carries its uncommitted work; else left as it stands (477 T355; the GM 2026-12-12: "Should filing
 //    just go into the same commit queue the builders use?"), no merge or reset in it, the reply naming the checkout to run, and its
-//    next filing finds nothing of its own to file ([`replay::nothing_own`]). A held filing leaves it as it stands, its place kept by ref.
+//    next filing finds nothing of its own to file and moves it then, or says why not ([`replay::nothing_own`], 477 T619). A held filing leaves it as it stands, its place kept by ref.
 //    The pages tree alone is moved with its edits laid onto the tip's text ([`pages`], [`carried`], 468 T139), where no session
 //    runs.
 //
@@ -865,7 +865,7 @@ fn filing(
     };
     // a clone left beside `staging` holding no change of its own `staging` lacks - its commits replayed there, its checkout stopped
     // (477 T591) - has nothing to file
-    if let Some(said) = replay::nothing_own(tree, &from)? {
+    if let Some(said) = replay::nothing_own(tree, &from, door == Door::Clone && from == head)? {
         return Ok(said);
     }
     // said by content, not ancestry: a held filing leaves the clone's own commits beside staging's copy of them (477 T215)

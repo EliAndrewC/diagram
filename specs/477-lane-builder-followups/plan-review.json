@@ -2742,6 +2742,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T619": {
+   "section_sha256": "d368f6ea50dff34524dc405fed8a1a997c0f5303c8226936ba1f7e41212fd9c1",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T619-skip-held-filing",
+     "summary": "replay.rs's own leaves out a task-filing commit staging's tip holds whole (carry/taken/filed.rs held): it touches only its features' tasks and plans, every box it adds is on the tip by id and words (tasks and archive as one), none it removes is still there, and every plan line it adds stands in the tip's plan or plan-done.md",
+     "class": "within",
+     "why": "The task line asks that the replay skip a commit whose change staging already holds, by patch (rev-list --cherry-pick, already in place) or by the task line's id and text; this is the id-and-text route. Requiring the commit to be held WHOLE (only tasks/plans touched, its plan lines present too) keeps a commit with other unheld changes replayed, which is what 'whose change staging already holds' means, not a narrowing of it. Counting the archive and plan-done.md as the tip's holdings follows from 'already holds'."
+    },
+    {
+     "id": "T619-collision-still-replayed",
+     "summary": "a box under an id the tip holds with OTHER words is still replayed, so taken_ids stops by name (464 T131)",
+     "class": "within",
+     "why": "The task line's skip is by id AND text; a different text under the same id is a real collision and was never in the skip's scope. Preserves the existing check rather than carving one out."
+    },
+    {
+     "id": "T619-nothing-own-moves",
+     "summary": "replay::nothing_own now moves the clone onto staging's tip from its own HEAD (moved_plain, a plain checkout, never a reset per 477 T355), or says why not, where before it left the clone beside staging silently",
+     "class": "within",
+     "why": "Carries the task line's 'file-staged moves the clone onto staging's tip after every filing or says it did not'; goal 1 states it for every filing, and the plan names the one path that left the tree off staging. The plain-checkout limit is an existing constraint (477 T355) and its fallback, saying it did not, is the task line's own alternative."
+    },
+    {
+     "id": "T619-tests",
+     "summary": "red-first land case (base T12-T14, clone files T16, tip T12 T15 T16 T17) and flow case (skip and move on T03), both failing on the duplicate-line error first; exits green on make builder-checks for land and lane",
+     "class": "within",
+     "why": "The task line asks for a test on this pair; the land case reproduces the doubled filing's shape and the flow case covers the skip and the move together. Enforcement of the request."
+    },
+    {
+     "id": "T619-existing-test-rewritten",
+     "summary": "a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved filed a box with the same words (now the skipped, held shape); its hand-in box is given other words so it still tests a true collision that stops",
+     "class": "within",
+     "why": "The old fixture's shape is now correctly skipped by the requested behavior; changing its words keeps the test checking what it was for (a real id collision stops with staging unmoved), so no check is weakened."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5543,6 +5581,18 @@
   },
   "### T617 Approach (checklist part A)": {
    "sha256": "bd17b2f99cfaabc7202999f85a569e87d6a48e7ac666ac6e6e9dfadd2bda89d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T619 (file-staged's replay laid T616 and T617 a second time onto staging on 2026-12-16, observed 2026-12-16, method: the coordinator's reflog and `git merge-tree` of its commits onto staging's 97f13fe059)": {
+   "sha256": "a270e358edf1b6ef12660e6e04ea4a157b681a4a1f096b37ac5267ff286021db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T619 Approach (checklist part A)": {
+   "sha256": "4729574ac82bbb3c1a9d1debb1b641f6c51246a632f1b97319d0f90d51cf6d3b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -22523,6 +22573,46 @@
      "summary": "the fixture is 2026-12-16's own tier lines (check-2898 red 11:31:27Z, said 11:51:27Z); the knobs are documented in coordinator-watchdog.md with a covers: each and the module gets a guide row; the task is ordered after 477 T548 and is independent of T619",
      "class": "within",
      "why": "The test the task line asks for is built on the stall that prompted the GM's question. The documentation gives the decision the process-decision home he asked for on 2026-12-12. The ordering is scheduling within the feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T619 (file-staged's replay laid T616 and T617 a second time onto staging on 2026-12-16, observed 2026-12-16, method: the coordinator's reflog and `git merge-tree` of its commits onto staging's 97f13fe059)",
+    "### T619 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T619-skip-held-filing",
+     "summary": "replay.rs's own leaves out a task-filing commit staging's tip holds whole (carry/taken/filed.rs held): it touches only its features' tasks and plans, every box it adds is on the tip by id and words (tasks and archive as one), none it removes is still there, and every plan line it adds stands in the tip's plan or plan-done.md",
+     "class": "within",
+     "why": "The task line asks that the replay skip a commit whose change staging already holds, by patch (rev-list --cherry-pick, already in place) or by the task line's id and text; this is the id-and-text route. Requiring the commit to be held WHOLE (only tasks/plans touched, its plan lines present too) keeps a commit with other unheld changes replayed, which is what 'whose change staging already holds' means, not a narrowing of it. Counting the archive and plan-done.md as the tip's holdings follows from 'already holds'."
+    },
+    {
+     "id": "T619-collision-still-replayed",
+     "summary": "a box under an id the tip holds with OTHER words is still replayed, so taken_ids stops by name (464 T131)",
+     "class": "within",
+     "why": "The task line's skip is by id AND text; a different text under the same id is a real collision and was never in the skip's scope. Preserves the existing check rather than carving one out."
+    },
+    {
+     "id": "T619-nothing-own-moves",
+     "summary": "replay::nothing_own now moves the clone onto staging's tip from its own HEAD (moved_plain, a plain checkout, never a reset per 477 T355), or says why not, where before it left the clone beside staging silently",
+     "class": "within",
+     "why": "Carries the task line's 'file-staged moves the clone onto staging's tip after every filing or says it did not'; goal 1 states it for every filing, and the plan names the one path that left the tree off staging. The plain-checkout limit is an existing constraint (477 T355) and its fallback, saying it did not, is the task line's own alternative."
+    },
+    {
+     "id": "T619-tests",
+     "summary": "red-first land case (base T12-T14, clone files T16, tip T12 T15 T16 T17) and flow case (skip and move on T03), both failing on the duplicate-line error first; exits green on make builder-checks for land and lane",
+     "class": "within",
+     "why": "The task line asks for a test on this pair; the land case reproduces the doubled filing's shape and the flow case covers the skip and the move together. Enforcement of the request."
+    },
+    {
+     "id": "T619-existing-test-rewritten",
+     "summary": "a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved filed a box with the same words (now the skipped, held shape); its hand-in box is given other words so it still tests a true collision that stops",
+     "class": "within",
+     "why": "The old fixture's shape is now correctly skipped by the requested behavior; changing its words keeps the test checking what it was for (a real id collision stops with staging unmoved), so no check is weakened."
     }
    ]
   }
