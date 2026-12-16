@@ -198,6 +198,7 @@ not settled here.
 - 2026-12-12, round 2: CHANGES REQUIRED, 2 items (unsampled conversion still triaged; builder-stop hold stops asking review), applied.
 - 2026-12-12, round 3: FAITHFUL.
 - 2026-12-16, round 1: CHANGES REQUIRED, 5 items (US2 scenarios 3-4 drop quiz; edge case: none quizzed; Input notes quiz withdrawn; D5 reason drops quiz; T05 T11 T40 lines match), applied.
+- 2026-12-16, round 2: FAITHFUL.
 
 ## Assumptions
 
