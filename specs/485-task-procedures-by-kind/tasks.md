@@ -72,6 +72,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T164 [kind: local/tooling] the handout's bundle of small related unlisted tasks (rust/guard/shared/src/builder_queue/policy/bundle.rs, 461 T225: up to two more small unlisted tasks of the pick's feature sharing a touch point join it, at most JOBS_MAX) is a behavior no card rule names: 485 T139 cited it to BUILDER_SCHEDULING_POLICY bare and listed its tests (policy/tests/bundle.rs) untested_by_design - name its rule on that ident's card (a handout's content beside the pick) or rule it another ident's, and cite bundle.rs and its 3 tests to it
       research: rendering
+- [ ] T165 [kind: local/tooling] the hook fixtures fail tested_behaviors_stated since 485 T143: tests/hooks/cited-idents.sh copies each cited docs/process/<IDENT>/ into a fixture with its ident.json's untested_by_design entries (407 across PLAN_REVIEWED_BEFORE_TICK 119, WAIT_BOUNDED_BY_PRODUCER 94, GUARD_MESSAGE_TERSE 76, POOL_TREES_KEPT_BUSY 50, BUILDER_PRE_REVIEW 5), the fixture holds none of the rust/ tests they name, and check-process-idents refuses each, so the fixture's push exits 1 - check-2900 red in hooks-changed, 44 failures in clone-sync-hooks.sh and sync-with-main.sh (first: 'procedure push from a bare fixture ... expected rc=0, got rc=1'), the tier stuck since ~11:00Z with 8 hand-ins waiting - the fixture copy drops untested_by_design (or the check reads entries only where the citing code's test files exist in the tree), with the hooks suites green
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
