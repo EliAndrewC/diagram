@@ -1110,9 +1110,9 @@ decide:         ## [project] the spec-fidelity dispatch that rules on one task's
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan decide "$(F)" "$(T)"
 
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
-procedure-close: ## [project] record a procedure task's close-out as the plan review's verdict is (485 T04, plan D6): its process-format verdict and claims triage checked (no decision quiz, 485 T130), its row written into plan-review.json; no escape but a round arbiter's accept naming the task, which waives the scope refusals of the files it names (485 T31)   F=485 T=T12 FORMAT=<verdict file> TRIAGE=<claims-triaged reply> [RULED=<trigger>]
-	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT= and TRIAGE= are required\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")
+procedure-close: ## [project] record a procedure task's close-out as the plan review's verdict is (485 T04, plan D6): its process-format verdict, quiz summary and claims triage checked, its row written into plan-review.json; no escape but a round arbiter's accept naming the task, which waives the scope refusals of the files it names (485 T31)   F=485 T=T12 FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply> [RULED=<trigger>]
+	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(QUIZ)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT=, QUIZ= and TRIAGE= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(if $(filter unsampled,$(QUIZ)),unsampled,$(abspath $(QUIZ)))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")
 
 procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-take: F= and T= are required\n' >&2; exit 2; fi

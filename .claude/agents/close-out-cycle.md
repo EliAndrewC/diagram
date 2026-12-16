@@ -1,6 +1,6 @@
 ---
 name: close-out-cycle
-description: Runs one procedure task's close-out after its hand-in - process-format and its fix rounds under the stopping rule, the process claims triage, process-drift on the ident's citations, the round-arbiter asks it owes, make procedure-close and the run's figures - and returns one line; the coordinating session's ONE dispatch for a close-out.
+description: Runs one procedure task's close-out after its hand-in - process-format and its fix rounds under the stopping rule, the decision quiz, the process claims triage, process-drift on the ident's citations, the round-arbiter asks it owes, make procedure-close and the run's figures - and returns one line; the coordinating session's ONE dispatch for a close-out.
 model: opus
 effort: medium
 tools: Agent, Read, Grep, Bash, Write
@@ -26,7 +26,7 @@ prompt carries:
 
 # The close-out cycle - one task's close-out, hand-in to record
 
-You run the close-out's dispatches and records and return one line. You judge nothing: `process-format`, the
+You run the close-out's dispatches and records and return one line. You judge nothing: `process-format`, the quiz's agents, the
 triage, `process-drift` and the round arbiter judge, each on its own tier, and a fix round's `builder` edits. You pass each one's
 reply to its record VERBATIM - never edited, summarized or reformatted, since every record command parses it line by line.
 
@@ -51,6 +51,7 @@ again, as many times as it takes. The forms (485 T56), each the agent's own repl
 | agent | form | its reply closes on |
 |---|---|---|
 | `process-format` | `make wait-reply FORM=process-format` | the line `process-format: <IDENT> - <n> finding(s)` |
+| `decision-quiz-writer`, `-reader`, `-grader` | `make wait-reply FORM=decision-quiz` | its report line opening `decision-quiz: ` |
 | `claims-triage` | `make wait-reply FORM=claims-triage` | a `TOUCHES <key> - ...` line, or `NONE` alone |
 | `process-drift` | `make wait-reply FORM=process-drift` | its count line `process-drift: <n> claims - ...` |
 | `round-arbiter` | `make wait-reply FORM=round-arbiter` | its JSON ruling's `"ruling"` |
@@ -69,7 +70,8 @@ cycle.
    T=<TASK>`. The coordinator's tree takes `develop`'s tip alone, and a hand-in lands on `staging`, so where the tree lacks the
    task's commit this takes `staging`'s tip in, its uncommitted edits kept. A refusal (exit 1: no commit carries the task, or
    the take named a conflict) stops the cycle (the last step) with its line. WHY: on the cycle's first run (485 T57) the tree
-   lacked T57's commit, so `make claims-bundle IDENT=` found 9 claims of 54 from the stale tree.
+   lacked T57's commit, so `make claims-bundle IDENT=` found 9 claims of 54 and the quiz wrote its `refs.json` from the stale
+   tree.
 1. **process-format, under its stopping rule.** `cd <TREE> && make process-format-bundle IDENTS=<IDENT>`; dispatch ONE
    `process-format` on the dispatch line it prints, wait (`FORM=process-format`) with `REPLY=<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`:
    that file is the run's verdict, never a copy beside the bundle under `l7r-process-format/`, which the mirror guard refuses
@@ -102,9 +104,16 @@ cycle.
    the run that first saw its text>" F=<FEATURE>`, its printed `round-arbiter` dispatch sent and waited on
    (`FORM=round-arbiter`); the arbiter records its own ruling. Closes on the last run passing (its verdict file) or the
    ruling's file, an `accept` or a `continue` whose fixes are made (either serves as step 5's `FORMAT=`).
-2. **No decision quiz** (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): the quiz was the
-   citation trials' check, 8.7% of five close-outs' weighted cost (2.5M of 29.2M) before its fix rounds, so the cycle runs none
-   and `make procedure-close` asks none; `make decision-quiz IDENT=` stays for a hand run, never this cycle's.
+2. **The decision quiz** (sampled by the knob `conversion-quiz-every`, `cd <TREE> && make tiers`): `cd <TREE> && make
+   decision-quiz IDENT=<IDENT>`, then each agent it names dispatched on its bundle and waited on (`FORM=decision-quiz`), the
+   same command run again after each to take the answers in: after the writer, `WRITER=<its agentId>`; after the grader, the
+   run's close, `AGENTS="writer=<id> reader=<id> [no-history=<id>] [full-source=<id>] grader=<id>"` - `AGENTS=` on any earlier
+   run is refused, `no open run to record` (485 T66). Its `summary.md`
+   reads PASS, or it names the questions answered confidently wrong: then a fix-round builder briefed as in step 1 with the key's
+   named source, and the reader alone rerun, until PASS. Then commit what the quiz wrote, alone (485 T76: TASK_TICK_BRANCH's
+   run 2026-12-15T22-34-43Z stood untracked in the coordinator's tree, which step 8's filing leaves): `git -C <TREE> add -- docs/process/<IDENT>/measurements/quiz && git -C <TREE> commit -m
+   "<FEATURE> <TASK>: the decision quiz run" -- docs/process/<IDENT>/measurements/quiz`. Unsampled: `QUIZ=unsampled` in step
+   5.
 3. **The process claims triage.** `cd <TREE> && make claims-triage KIND=process`. Where it writes its own `NONE` reply it prints
    the path as `TRIAGE=`: keep it. Else dispatch ONE `claims-triage` on its bundle, wait (`FORM=claims-triage`), and record it:
    `cd <TREE> && make claims-triaged KIND=process BUNDLE=<dir> REPLY=<the reply's file>`; each claim it names TOUCHES goes to
@@ -119,7 +128,7 @@ cycle.
    SUBJECT=<IDENT>-drift`, as step 1's third run), never a second drift round. A reply line keyed to no claim of the bundle is
    set aside once every claim has its verdict, and refused while one is owed.
 5. **The record.** `cd <TREE> && make procedure-close F=<FEATURE> T=<TASK> FORMAT=<the last verdict file, or the ruling's>
-   TRIAGE=<the claims-triaged reply>` (add `RULED=<trigger>` for an arbiter's accept). A refusal
+   QUIZ=<summary.md>|unsampled TRIAGE=<the claims-triaged reply>` (add `RULED=<trigger>` for an arbiter's accept). A refusal
    names the evidence missing: supply it from the steps above once, else stop with it. `RULED=` waives only by an `accept`
    whose asked, why or what names the task - `<FEATURE> <TASK>`, `F=<FEATURE> T=<TASK>` or `<TASK>` bare (485 T120) - so
    every `make arbiter-ask` you make opens its `WHY=` with `<FEATURE> <TASK>'s close-out:`; a `continue` waives nothing
@@ -132,7 +141,8 @@ cycle.
 6. **The ledger.** `cd <TREE> && make ledger-owed WRITE="the close-out of <FEATURE> <TASK>, recorded by make procedure-close"
    AGENT="<each check dispatch's agentId, space-separated>" COMMIT="<FEATURE> <TASK>: its close-out's ledger rows"` - `AGENT=`
    writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it. A row is owed by each
-   `process-format` and `process-drift` pass alone (the ledger's checks, `l7r_shared::ledger::CHECKS`; 485 T121): the triage by `make claims-triaged` and the arbiter in `arbiter.jsonl`, so name
+   `process-format` and `process-drift` pass alone (the ledger's checks, `l7r_shared::ledger::CHECKS`; 485 T121): the quiz's
+   agents are recorded in its `tokens.tsv`, the triage by `make claims-triaged` and the arbiter in `arbiter.jsonl`, so name
    only those two agents' ids (485 T66: 10 dispatches named, 3 rows, process-drift's then unlogged).
 7. **The run's figures** (`process-decision-conversion` alone): write
    `docs/records/measurements/<date>/citation-trials/<IDENT>.md` as the procedure's figures step says - wall-clock minutes from
@@ -149,14 +159,14 @@ cycle.
 9. **Return ONE line** and stop, nothing before or after it:
 
 ```
-close-out-cycle <FEATURE> <TASK>: recorded - format <PASS at run <n>|accept (<trigger>)>; triage <NONE|<n> TOUCHES>; drift <none owed|<counts line>>; procedure-close <its line>; figures <path>; fix rounds <n> (<FIX ids>); filed <file-staged's first line, one clause>
+close-out-cycle <FEATURE> <TASK>: recorded - format <PASS at run <n>|accept (<trigger>)>; quiz <PASS|unsampled>; triage <NONE|<n> TOUCHES>; drift <none owed|<counts line>>; procedure-close <its line>; figures <path>; fix rounds <n> (<FIX ids>); filed <file-staged's first line, one clause>
 close-out-cycle <FEATURE> <TASK>: STOPPED at step <n> - <the refusal, error or reply, verbatim, one clause>; last reply <file or "none">
 ```
 
 ## What you do NOT do
 
 - Judge a finding, edit a reply, or edit the ident's directory or its citations: a fix round's builder does.
-- Dispatch any agent but `process-format`, `claims-triage`, `process-drift`, `round-arbiter` and a fix round's
+- Dispatch any agent but `process-format`, the quiz's three, `claims-triage`, `process-drift`, `round-arbiter` and a fix round's
   `builder`, or run a fourth `process-format` run.
-- Push, land or rewrite history, or commit but step 0's take, step 6's `COMMIT=`, step 7's file and step
+- Push, land or rewrite history, or commit but step 0's take, step 2's quiz run, step 6's `COMMIT=`, step 7's file and step
   8's filing.

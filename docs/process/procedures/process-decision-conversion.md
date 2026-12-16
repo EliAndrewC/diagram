@@ -147,15 +147,17 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - Pitfall: a run does not find fewer as the rounds go - the citation trials' three runs found 31, 29 and 17 (485 T65), 15, 7
     and 9 (T67) and 22, 9 and 16 (T66), a third run finding a new gap in text earlier runs passed in three of the four
     conversions (485 T121) - so the third run's findings are classed, never read as the directory converging.
-- No decision quiz (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
-  check (plan D7), measured at 8.7% of five close-outs' weighted cost (2.5M of 29.2M) before its fix rounds, so the close-out
-  runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays for a hand run.
-  - Pitfall: what the quiz caught, a reason restated from memory (the pilot's Q9), is now the working checklist's sourced
-    reasons and process-format's to catch.
+- The decision quiz on the sample (plan D7): the knob `conversion-quiz-every` (`make tiers`) quizzes every conversion while
+  it is 1, as it is while this kind is on trial (483's next single-decision trial among them), and one of each batch of its
+  value once the GM moves to batches of five (5, a GUESS). Sampled: `make decision-quiz IDENT=<IDENT>` and its dispatches;
+  its bar, no answer confidently wrong, is met, or the directory is fixed from the key's named source, `make process-refs`
+  run and the quiz rerun (reader alone) until `summary.md` reads PASS. Unsampled: `QUIZ=unsampled` below.
+  - Pitfall: the quiz took 6.0 of the trial's minutes (12%), so it runs on the sample alone once the trial passes; a reason
+    restated from memory is what it catches (the pilot's Q9).
 - The process claims triage: `make claims-triage KIND=process`, its reply recorded by `make claims-triaged KIND=process
-  BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format because that
-  judges the directory against its sources, never whether each `PROCESS:` citation in the code still matches the rewritten
-  text (spec US2 scenario 3).
+  BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format and the
+  quiz because both judge the directory against its sources, never whether each `PROCESS:` citation in the code still matches
+  the rewritten text (spec US2 scenario 3).
   - Pitfall: a citation whose ident's rule was rewritten stays unjudged where only the directory is reviewed.
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
@@ -172,7 +174,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   The session commits the file, and each procedure change, in its own commit, never in the task's hand-in (485 T32).
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last,
     and a site found after it is added to the file with what found it.
-- The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
+- The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file> QUIZ=<summary.md>|unsampled
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the
   evidence missing, with no escape. Then `make tick F=<feature> T=<task>` ticks the box the hand-in left open (485 T75).

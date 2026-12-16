@@ -3,7 +3,7 @@
 // its close-out record, the row `make procedure-close` writes into `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict:
 // the plan crate's judgment ([`super::status`]) holds the tick, the push and the landing's first pass (`l7r-gate plan decided`) until
 // that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
-// builder-stop hold and the hand-in ask neither: the close-out's process-format runs and triage are the session's dispatches after the
+// builder-stop hold and the hand-in ask neither: the close-out's process-format runs and quiz are the session's dispatches after the
 // hand-in (483 T33's brief), so a hold there would wait on what cannot run yet.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -84,7 +84,7 @@ pub(super) fn closed(review: &Value, task: &str) -> bool {
 
 // What a hold says of `task` of feature `number`, its procedure `name` and its close-out unrecorded.
 pub(super) fn owed_reason(number: &str, task: &str, name: &str) -> String {
-    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={task} FORMAT=<verdict file> TRIAGE=<claims-triaged reply>")
+    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={task} FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>")
 }
 
 // The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.

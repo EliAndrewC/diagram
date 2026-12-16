@@ -1,16 +1,15 @@
-// `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> TRIAGE=<claims-triaged reply>` (485 T04,
+// `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` (485 T04,
 // plan D6): a procedure task's close-out recorded as the plan review's verdict is - its row in the feature's `plan-review.json`,
 // `"as": "procedure"`, CLEAR, its evidence paths beside - after each piece of evidence is checked. A refusal names the evidence
 // missing and writes nothing; there is no escape, as `reviewer_records` has none.
 //
 // Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
 // findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
-// every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); TRIAGE, the claims-triage
+// every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
+// `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
 // reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
 // A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
-// refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format and triage stand.
-// No decision quiz is asked (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
-// check, 8.7% of five close-outs' cost; `make decision-quiz` stays for a hand run.
+// refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format, quiz and triage stand.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::path::Path;
@@ -26,9 +25,13 @@ use super::AS;
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
-// The evidence `make procedure-close` is given, each a path.
+// The word `QUIZ=` takes for a conversion left out of the quiz's sample (plan D7).
+pub(super) const UNSAMPLED: &str = "unsampled";
+
+// The evidence `make procedure-close` is given: each a path but QUIZ, which may be [`UNSAMPLED`].
 pub(super) struct Evidence<'a> {
     pub format: &'a str,
+    pub quiz: &'a str,
     pub triage: &'a str,
 }
 
@@ -189,6 +192,13 @@ fn section(bundle: &str, file: &str) -> String {
         .join("\n")
 }
 
+// Whether the quiz's `summary.md` reads the bar PASS: its bar line (`checks::decision_quiz::record::summary`, "The bar (spec US8
+// scenario 4), the reader's answers: PASS - ..."), not a grade word elsewhere.
+fn quiz_passes(text: &str) -> bool {
+    text.lines()
+        .any(|l| l.starts_with("The bar ") && l.contains(": PASS"))
+}
+
 // Whether `word` names `ident` as a whole word (a claim key `<path>::<unit>#<IDENT>[+<IDENT>...]` names each it cites).
 fn names(word: &str, ident: &str) -> bool {
     word.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
@@ -239,6 +249,15 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
             if let Some(w) = format_refusal(root, ident, &t) {
                 why.push(format!("FORMAT={} {w}", evidence.format));
             }
+        }
+    }
+    if evidence.quiz == UNSAMPLED {
+        why.push("QUIZ=unsampled is refused while the kind is on trial (plan D7: every conversion quizzed) - give the quiz's summary.md".to_owned());
+    } else {
+        match read(evidence.quiz) {
+            None => why.push(format!("QUIZ={} reads no file - give the quiz's summary.md", evidence.quiz)),
+            Some(t) if !quiz_passes(&t) => why.push(format!("QUIZ={} does not read the bar PASS - the quiz's misses are the builder's to fix and the quiz run again", evidence.quiz)),
+            Some(_) => {}
         }
     }
     match read(evidence.triage) {
@@ -335,17 +354,17 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
         "verdict": "CLEAR",
         "as": AS,
         "recorded": utc,
-        "evidence": {"format": evidence.format, "triage": evidence.triage},
+        "evidence": {"format": evidence.format, "quiz": evidence.quiz, "triage": evidence.triage},
     });
     review
 }
 
-// `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
+// `l7r-gate plan procedure-close <feature> <task> <format> <quiz> <triage>`: (code, what to print).
 pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
-    let (feature, task, format, triage, ruled) = match words {
-        [f, t, fo, tr] => (f, t, fo, tr, None),
-        [f, t, fo, tr, r] => (f, t, fo, tr, Some(r.as_str())),
-        _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]\n".to_owned()),
+    let (feature, task, format, quiz, triage, ruled) = match words {
+        [f, t, fo, q, tr] => (f, t, fo, q, tr, None),
+        [f, t, fo, q, tr, r] => (f, t, fo, q, tr, Some(r.as_str())),
+        _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <quiz>|unsampled <triage> [<ruled trigger>]\n".to_owned()),
     };
     let Some(dir) = super::super::task::resolve(feature, root) else {
         return (
@@ -368,7 +387,11 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
     let Some(ident) = ident_of(&line) else {
         return (2, format!("procedure-close: refused - {task}'s line names no one ident in backticks (plan D4)\n"));
     };
-    let evidence = Evidence { format, triage };
+    let evidence = Evidence {
+        format,
+        quiz,
+        triage,
+    };
     let mut why = refusals(root, &ident, &evidence);
     let name_of = dir
         .file_name()

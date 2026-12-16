@@ -107,6 +107,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/close-out-cycle.md",
     "Makefile",
     "docs/gm-rulings/part-2.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
