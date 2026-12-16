@@ -54,7 +54,7 @@ use l7r_shared::builder_brief::{
     measurement, mechanism, oversize, Marker, Oversize, AGENT, JOBS_MAX, KINDS, MEASURES_MAX,
 };
 use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::policy::{self, unpromoted};
+use l7r_shared::builder_queue::policy::unpromoted;
 use l7r_shared::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
 use l7r_shared::speckit::{marks, tasks};
 use l7r_shared::tiers::Reuse;

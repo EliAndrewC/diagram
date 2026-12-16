@@ -19,7 +19,7 @@ fn closing(root: &std::path::Path) {
         "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/l7r-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n",
     );
     put(
-        &root,
+        root,
         "specs/9002-y/tasks.md",
         "- [ ] T05 the work given every builder\n",
     );

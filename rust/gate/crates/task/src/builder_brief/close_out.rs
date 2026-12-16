@@ -14,6 +14,7 @@
 // (`alive.rs`) sees. The close-out's own brief again (a restart) passes. A DECISION: no escape, as `run_held.rs` has none - the
 // close-out's report, or its stop, frees the tree.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::builder_pool;
@@ -58,7 +59,7 @@ pub(super) fn asked(
     if !task_line(all, task).is_some_and(|l| l.contains(&round)) {
         return no(format!("{key} {task}'s line names no fix round of {close} (the close-out files its round titled `<ident> <step> of {close}: ...`)"));
     }
-    notes.push_str(&format!("builder-brief: {key} {task} is {close}'s close-out fix round (CLOSE_OUT={close}): briefed past the scheduling policy's pick and the builder count, its tree held for the close-out\n"));
+    let _ = writeln!(notes, "builder-brief: {key} {task} is {close}'s close-out fix round (CLOSE_OUT={close}): briefed past the scheduling policy's pick and the builder count, its tree held for the close-out");
     Ok(true)
 }
 
