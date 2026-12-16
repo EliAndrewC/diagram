@@ -29,8 +29,8 @@ called "the test refactor that we're talking about" and whose next steps he call
 landing measures and reports; and the session's settlement, 2026-12-16, of
 what his words left open - "under control" is his judgment at his check-ins, informed by each landing's measured before and
 after; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
-features' work, not stopping it outright; and a cheap compile win 477 T655 measures may land early whatever the current
-bottleneck.
+features' work, not stopping it outright; and a cheap compile win from the suggested list, its saving measured by 477 T655 or a
+measurement task filed for it, may land early whatever the current bottleneck.
 
 ## Why
 
@@ -53,8 +53,9 @@ the rest) is from its parallel run at load 50-100, not serial.
 
 The hook suites, timed serially by the record's `suite-cases.sh` (its `suites.tsv`): three take longer than lane `snapshot` -
 `sync-with-main` 234.6 s, `review-gate` 182.9 s, `land-tooling` 102.6 s; the next, `entry-gate`, 70.7 s. At the correctness
-tier, 2,453 suite runs took 38,569 s summed over the record's 7.3 days, their slow cases "the git-world cost of the Rust tests,
-in shell" (the record).
+tier, 3,628 suite runs took 57,463 s summed (observed 2026-12-16, jq over `t1-t0` of every check-tier `src=hooks step=suite`
+line in `/diagram/.git/l7r-events/*.jsonl`, 2026-12-09T00Z to 2026-12-16T16Z; the record's 2,453 runs and 38,569 s count fewer
+lines), their slow cases "the git-world cost of the Rust tests, in shell" (the record).
 
 ## Scope
 
@@ -88,11 +89,11 @@ low-hanging fruit or the biggest intervention is clearly still the unit tests, b
    repository's state - a struct of its branches, commits and files, and what each `make` it runs returned - and return what to
    do; the code that runs `git` and `make` reads the state into the description and carries out the decision (the session's
    design; which decisions and the description's fields are the plan's, module by module).
-2. **Given** a refactored module, **When** its unit tests run, **Then** each builds its description in memory and runs no `git`
+2. **Given** a refactored Rust module, **When** its unit tests run, **Then** each builds its description in memory and runs no `git`
    or `make` subprocess, and together they cover every branch of the module's decision code (the session's "full branch
    coverage"; the workspace's coverage run, `cargo llvm-cov`, holds a crate's lines at 100%, so how branches are shown is the
    plan's). "Microseconds" is the session's expectation, measured (US2), not a gate.
-3. **Given** a refactored module, **Then** a few real-git end-to-end tests are kept for the cases its `git`- and `make`-running
+3. **Given** a refactored Rust module, **Then** a few real-git end-to-end tests are kept for the cases its `git`- and `make`-running
    side needs, each named in the plan with why no description can stand in for it, and marked apart from the unit tests (the
    plan's how; GUESS: `KEPT_E2E` = 5 at most a module). They run where the module's tests run today until the GM rules where
    they run (477 T647's question, held for him).
@@ -187,10 +188,10 @@ check-ins).
 
 ## Requirements
 
-- **FR-001**: Each refactored module makes its decisions on a description of the repository's state, and its unit tests run no
+- **FR-001**: Each refactored Rust module makes its decisions on a description of the repository's state, and its unit tests run no
   `git` or `make` subprocess (US1 scenarios 1-2).
-- **FR-002**: A refactored module's unit tests cover every branch of its decision code, measured (US1 scenario 2).
-- **FR-003**: A refactored module keeps at most `KEPT_E2E` real-git end-to-end tests, each named with its reason, run where its
+- **FR-002**: A refactored Rust module's unit tests cover every branch of its decision code, measured (US1 scenario 2).
+- **FR-003**: A refactored Rust module keeps at most `KEPT_E2E` real-git end-to-end tests, each named with its reason, run where its
   tests run today (US1 scenario 3).
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
@@ -210,10 +211,10 @@ check-ins).
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002): each refactored module's unit tests, its kept end-to-end tests left out, pass with `git` and
+- **SC-001** (FR-001, FR-002): each refactored Rust module's unit tests, its kept end-to-end tests left out, pass with `git` and
   `make` absent from `PATH`, and its decision code is shown covered at every branch.
-- **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test with its reason and each
-  removed test with the test that now checks its decision.
+- **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test (a Rust module's) with its
+  reason and each removed test or suite case with the test that now checks its decision.
 - **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds, the tier's test-side minutes
   and its split by the steps its `Phase` lines carry, test-side beside build-side, each with its load - and the baseline's split
   is recorded before the first refactor lands; no target is set.
@@ -229,10 +230,12 @@ check-ins).
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 7 items (hook suites in the order; module in work his; step split as logged; census
   before each pick; reviews crate's real ground; lever from suggested list; RN-202 carries the rest), applied.
+- 2026-12-16, round 2: CHANGES REQUIRED, 4 items (Input lever from suggested list; Rust module in FR-001-003; suite tier figure
+  re-counted; lint's last date), applied.
 
 ## Assumptions
 
 - The record's method can be run again as it stands (its `run-binaries.sh`, `tests-tsv.sh` and
   `suite-cases.sh`); 477 T647's `measure` subcommand is not needed first.
 - The tier's check-tier `Phase` lines carry each step it runs, so US2 scenario 3's split, read from them, covers the tier; no
-  check-tier line has carried `lint` since 2026-12-02.
+  check-tier line has carried `lint` since 2026-12-08 (the newest `t0` 2026-12-08T11:55Z).
