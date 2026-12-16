@@ -242,6 +242,146 @@
       "name": "rust/guard/src/suite_tools/messages.rs"
     },
     {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/2026-12-16T00-22-37Z/answers-reader.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": ".claude/agents/message-check.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/checks/arbiter.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/checks/handle.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/listed.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/protocol.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/blocked_fetch_hooks.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/discard_hooks.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/static_runs_hooks.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/suite_tools/messages.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/suite_tools/messages/worst.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "scripts/container/builder/common.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/023-T100-T175.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/plan-done/058-T117-T117.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/plan-done/061-T122-T122.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/plan-done/066-T124-T124.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/058-T117-T117.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/065-T124-T124.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/queue.txt"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "451 T170"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "451 T174"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "451 T177"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "470 T09"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "485 T113"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "485 T124"
+    },
+    {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/results/2026-12-15T21-05-33Z/commands.sh",
       "name": "docs/records/guard-messages.tsv"
     },
