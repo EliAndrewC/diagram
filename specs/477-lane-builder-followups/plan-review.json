@@ -5699,7 +5699,7 @@
    "declared": "spec-fidelity"
   },
   "### T620 Approach": {
-   "sha256": "be66c6483574d466a550b7d9f792872d6dc7941ce343a4e41e05a7b44f5fdcc4",
+   "sha256": "e93bf07c69a237ebf9d55df4e1db23152c0855e519c760ff03897a045b1c99b1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -5766,6 +5766,12 @@
   },
   "### T624 Approach (checklist part A)": {
    "sha256": "3b261ba4a61ab4f27b7618f768a8186c2cffac1eedc9590283efa395ebcef5bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 repair r576 (lane-554 refused T620 at audit-register: `SUBJECT_CHARS` covered by no audit entry; the arbiter's continue, ask:lane-477-T620)": {
+   "sha256": "11fccb5379d06b2d379fa6e131b75eabae981ac0c674f3b7a859d60abb5e9808",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -23316,6 +23322,52 @@
      "summary": "Decision left for more data and for the GM's ruling on the fast tier's trade; record in part-10 naming results.md.",
      "class": "within",
      "why": "The GM asked for a proposal, not an adopted tier; leaving the trade to him is faithful."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T620 Approach",
+    "### T620 repair r576 (lane-554 refused T620 at audit-register: `SUBJECT_CHARS` covered by no audit entry; the arbiter's continue, ask:lane-477-T620)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T620-r576-reapply",
+     "summary": "Re-apply aca331d919 whole, code unchanged, with r574's two measurement-doc rows (make check-changes in part-2.md, its module in part-3.md)",
+     "class": "within",
+     "why": "Exactly the arbiter's what on ask:lane-477-T620: put T620 back onto develop and, in the same change, (1) name the target and module in the measurement doc or its parts."
+    },
+    {
+     "id": "T620-r576-covers-line",
+     "summary": "SUBJECT_CHARS registered by a covers: line (value 70, count.py's s[:70], GUESS) on measurement-report-bounds.md, with check_changes added to its file list, rather than a new audit entry",
+     "class": "within",
+     "why": "The arbiter's (2) allows either a new entry or a covers line on the entry the constant belongs to; a report bound of a measure tool sits in the report-bounds entry's class. The value is unchanged, only registered."
+    },
+    {
+     "id": "T620-r576-other-lines",
+     "summary": "Nothing added for TOP, DEFAULT_SECS, BANDS: audit-register printed one problem; the '+14 more lines' were the entry template; TOP is already covered by name",
+     "class": "within",
+     "why": "The arbiter asked every printed line be settled and not to assume SUBJECT_CHARS was alone; the block reports the full refusal measured on the applied tree (one problem) and audit-register --delta green after the covers line, so every printed line is settled."
+    },
+    {
+     "id": "T620-r576-spec-files",
+     "summary": "aca331d919's spec files (old tick's archive parts, r574's section in the old single plan.md) left at staging's, which now holds tasks and plan in parts; T620's tick is the landing's",
+     "class": "within",
+     "why": "Bookkeeping under the GM's accepted one-file-per-task shape (2026-12-16, T589) and the tick-at-develop rule (2026-12-08); no requested behavior is dropped."
+    },
+    {
+     "id": "T620-approach-gates",
+     "summary": "Exits and done: audit-register --delta and the measurement_doc real-tree test both green, then re-land at the develop-to-main tier",
+     "class": "within",
+     "why": "The arbiter's what names exactly these two checks green before re-hand-in, and re-landing at develop-to-main."
+    },
+    {
+     "id": "T620-found-and-left-gm-clause",
+     "summary": "Strip the stray GM ALSO clause from T620's two lines in tasks/13-t620-to-t623.md (make decide refused it as GM words request.md lacks); leave the other 61 lines and the writer that spread them to T641, filed to land before T622",
+     "class": "within",
+     "why": "The clause is described as appended to unrelated lines by a writer defect; removing it from T620's line removes nothing the GM asked of T620 (T620's line, task-lines.md, is the session's build from 477 T616's report). The defect is not left unattended: it is filed as T641 and queued ahead of T622, which is what the GM asked of a gap found by hand (2026-12-16, 'filed ... and immediately added to the queue'). Not a narrowing of any request clause."
     }
    ]
   }

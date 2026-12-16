@@ -133,6 +133,7 @@ other crates are not listed here):
 |---|---|
 | `rust/gate/crates/measure/src/measure/audit.rs` | `the_gate_runs_and_the_bypasses_print_as_the_recipe_printed_them` |
 | `rust/gate/crates/measure/src/measure/census.rs` | `each_compiler_is_named_by_the_first_ancestor_that_names_it` |
+| `rust/gate/crates/measure/src/measure/check_changes.rs` | `each_change_is_classed_and_each_kind_costed` |
 | `rust/gate/crates/measure/src/measure/cover_builds.rs` | `the_workspace_builds_their_peaks_and_the_kills_are_counted` |
 | `rust/gate/crates/measure/src/measure/feature_report.rs` | `a_feature_reports_where_its_time_went` |
 | `rust/gate/crates/measure/src/measure/figures.rs` | `a_moved_count_fails_and_a_timing_is_reported` |
