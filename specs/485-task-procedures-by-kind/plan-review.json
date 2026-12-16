@@ -439,6 +439,32 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T130": {
+   "section_sha256": "c4300b772c58b5120ea6b99c7ad0497896b8de6a72892842f0c594ec7d421ad8",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T130-r562-test-fix",
+     "summary": "Repair check-2864's red by changing the reviews crate's close-out-cycle test: assert the five waits the cycle still runs, assert the quiz's wait and quiz commit absent, assert step 2's 'No decision quiz' line present.",
+     "class": "within",
+     "why": "The test pinned the behavior the GM asked removed (2026-12-16: 'we don't need the quiz going forward'); updating it to assert the quiz's absence enforces T130's request rather than narrowing it."
+    },
+    {
+     "id": "T130-r562-keep-report-line",
+     "summary": "The quiz agents' report-line assertion stays, because make decision-quiz and wait-reply's decision-quiz form are kept for a hand run.",
+     "class": "within",
+     "why": "The GM's words concern the close-out's quiz and its token spend; a tool left available but no longer run by the close-out spends nothing and contradicts nothing asked. T130's earlier CLEAR round already judged the close-out's removal of the quiz; this block keeps that scope and does not reintroduce the quiz into the close-out."
+    },
+    {
+     "id": "T130-r562-handin-and-merge",
+     "summary": "T130's ejected change is handed in unchanged beside the test fix; request.md's merge conflict resolved by keeping staging's 2026-12-16 format-review section (T130's side added nothing there).",
+     "class": "within",
+     "why": "Mechanical repair of a reverted landing; request.md as bundled carries both the T130 quote and the format-review section verbatim, so no GM words are lost."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1236,6 +1262,18 @@
   },
   "### T130 Approach (checklist part A)": {
    "sha256": "5c0c4d6ab8d943498581f95b51f84cb34f523576145ba9aac2bc7f786e7c7910",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T130 repair r562 (check-2864 red in rust-changed: the reviews crate's close-out-cycle test still asked the quiz's wait)": {
+   "sha256": "308d0c2f097e81bde54520ce195a65ad07a0b465883a6cd755104b9f783a0ea6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T130 Approach (checklist part A, repair r562)": {
+   "sha256": "9edad40f9821c779066f19c98d2caa3ce3fc2e3a7769c6132868e4629761f942",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -6026,6 +6064,34 @@
      "summary": "Working checklist: source notes outside the tree per 477 T410, cheap checks before make quick.",
      "class": "within",
      "why": "Unchanged; US2 scenario 2."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T130 Approach (checklist part A, repair r562)",
+    "### T130 repair r562 (check-2864 red in rust-changed: the reviews crate's close-out-cycle test still asked the quiz's wait)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T130-r562-test-fix",
+     "summary": "Repair check-2864's red by changing the reviews crate's close-out-cycle test: assert the five waits the cycle still runs, assert the quiz's wait and quiz commit absent, assert step 2's 'No decision quiz' line present.",
+     "class": "within",
+     "why": "The test pinned the behavior the GM asked removed (2026-12-16: 'we don't need the quiz going forward'); updating it to assert the quiz's absence enforces T130's request rather than narrowing it."
+    },
+    {
+     "id": "T130-r562-keep-report-line",
+     "summary": "The quiz agents' report-line assertion stays, because make decision-quiz and wait-reply's decision-quiz form are kept for a hand run.",
+     "class": "within",
+     "why": "The GM's words concern the close-out's quiz and its token spend; a tool left available but no longer run by the close-out spends nothing and contradicts nothing asked. T130's earlier CLEAR round already judged the close-out's removal of the quiz; this block keeps that scope and does not reintroduce the quiz into the close-out."
+    },
+    {
+     "id": "T130-r562-handin-and-merge",
+     "summary": "T130's ejected change is handed in unchanged beside the test fix; request.md's merge conflict resolved by keeping staging's 2026-12-16 format-review section (T130's side added nothing there).",
+     "class": "within",
+     "why": "Mechanical repair of a reverted landing; request.md as bundled carries both the T130 quote and the format-review section verbatim, so no GM words are lost."
     }
    ]
   }

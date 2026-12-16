@@ -161,42 +161,39 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T130 (the GM 2026-12-16: "presumably we don't need the quiz going forward" - the close-out's decision quiz measured at 8.7% of five close-outs' cost)
 
-- **Approach**: the close-out drops the decision quiz. `make procedure-close` takes `F= T= FORMAT= TRIAGE= [RULED=]` with no
-  `QUIZ=`: `procedure/close.rs`'s `Evidence` loses its quiz, `refusals` its quiz branch (`quiz_passes`, `UNSAMPLED` removed),
-  the row's `evidence` its `quiz` key, `run` its fifth word; the Makefile target, `plan.rs`'s usage line and `procedure.rs`'s
-  owed reason follow. `close-out-cycle.md`'s step 2 becomes "No decision quiz" (its wait form row, return line's `quiz` field,
-  commit and dispatch exceptions removed; step numbering kept so the other steps' cross-references stand), and
-  `process-decision-conversion.md`'s close-out quiz bullet says the same. `make decision-quiz` and its agents stay untouched
-  for a hand run; `wait-reply`'s `decision-quiz` form stays with them. Figures from the task line (2.5M of 29.2M weighted
-  tokens over five close-outs, the session's scratchpad `closeout-cost.md`), not re-measured here.
+### T130 repair r562 (check-2864 red in rust-changed: the reviews crate's close-out-cycle test still asked the quiz's wait)
+
+- **Approach**: check-2864 (0d9189d4f6, T130) went red in rust-changed on `rust/gate/crates/reviews`, 336 passed and 1 failed:
+  `reviews::wait_reply::tests::the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line` panicked
+  `close-out-cycle.md lacks make wait-reply FORM=decision-quiz`. T130 removed the quiz from `close-out-cycle.md` (its wait row,
+  step 2, the quiz commit) as the GM asked, but this crate's test of that file (485 T56, T76) still asserted the quiz's wait and
+  its commit; T130's own checks ran the plan and land crates only. The fix is the test: the five waits the cycle still runs are
+  asserted, the quiz's wait and its commit asserted absent, and step 2's "No decision quiz" line asserted present; the quiz
+  agents' report line stays asserted, since `make decision-quiz` and `wait-reply`'s `decision-quiz` form stay for a hand run.
+  T130's ejected change is handed in unchanged beside it; request.md's conflict (staging's 2026-12-16 format-review section
+  against T130's side, which added nothing there) resolved by keeping staging's section.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
-| procedure-close without QUIZ | `procedure_close_records_with_no_quiz` | n/a | none | n/a |
+| the cycle's test without the quiz | `the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line` | n/a | none | n/a |
 
-### T130 Approach (checklist part A)
+### T130 Approach (checklist part A, repair r562)
 
-1. **The goal, in the world.** A procedure task closes out on its format verdict and claims triage; no quiz is run or asked.
-2. **The constraints.** The GM 2026-12-16 (task line); 485 plan D6 (the close-out record) and D7 (the quiz sample, now moot).
-3. **Where each comes from.** G: the GM's words (request.md, 2026-12-16); O: the task line's figure of the quiz's share, measured 2026-12-16 (the session's close-out cost tally, scratchpad closeout-cost.md).
-4. **Do they describe the world here?** The quiz was asked only by `procedure/close.rs`'s `refusals`, the Makefile target and
-   `close-out-cycle.md` step 2 (one search: `grep -rn quiz` over rust, scripts, Makefile, .claude, docs/process/procedures).
-5. **The order.** Any time; a close-out already run keeps its row (an old row's `quiz` key is read by nothing).
-6. **The exits.** Green: `procedure_close_records_with_no_quiz` passes and the plan crate's tests stay green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** The correctness tier's snapshot carrying T130 goes green, the close-out cycle's file pinned as it now reads.
+2. **The constraints.** T130 (the GM 2026-12-16: no quiz in the close-out); 485 T56 and T76 (the cycle's waits and its first step pinned).
+3. **Where each comes from.** O: the gate's log check-2864.log and the red-first run below; G: the GM's words in request.md.
+4. **Do they describe the world here?** One search (`grep -rln "FORM=decision-quiz|commit what the quiz|QUIZ="` over rust, scripts, tests, .claude, docs/process/procedures): this test is the only remaining reader.
+5. **The order.** On T130's change; before check-2864's snapshot is taken again.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/reviews"` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** Red-first: the new test failed on the old code, 1 of 1 (exit 2, the usage line asking `<quiz>`); green after.
+9. **Done, measured.** Red-first: `make rust-test CRATE=rust/gate/crates/reviews ONLY=reviews::wait_reply::tests::the_close_out_cycle` on the old test, 1 of 1 failed (2026-12-16); green after.
 10. **Before moving a constant.** n/a.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The close-out cycle stops spending a writer, readers and a grader (and their fix rounds) per close-out;
-    `make procedure-close` no longer refuses a close-out with no quiz summary.
 
 **Found and left?** none
 
 **Performance work?** no
 
-**Decided by a measurement?** yes - the quiz dropped from the close-out on the GM's word, its cost figure the task line's
-(2.5M of 29.2M weighted, five close-outs); recorded in `docs/process/procedures/process-decision-conversion.md`'s close-out
-bullet and `.claude/agents/close-out-cycle.md` step 2; no results file saved by this task.
+**Decided by a measurement?** no

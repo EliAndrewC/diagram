@@ -448,13 +448,13 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ));
 }
 
-// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as it waits on.
+// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as a hand
+// run's wait on them closes on. 485 T130: the cycle runs no decision quiz, so it names no quiz wait and commits no quiz run.
 #[test]
 fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
     let text = agent("close-out-cycle.md");
     for form in [
         "process-format",
-        "decision-quiz",
         "claims-triage",
         "process-drift",
         "round-arbiter",
@@ -463,12 +463,14 @@ fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
         let wait = format!("make wait-reply FORM={form}");
         assert!(text.contains(&wait), "close-out-cycle.md lacks {wait}");
     }
-    // 485 T76: its first step takes the task into the tree, and it may commit the quiz run it makes
+    assert!(!text.contains("make wait-reply FORM=decision-quiz"));
+    assert!(text.contains("2. **No decision quiz** (485 T130"));
+    assert!(!text.contains("commit what the quiz wrote") && !text.contains("step 2's quiz run"));
+    // 485 T76: its first step takes the task into the tree
     assert!(
         text.contains("0. **The task taken into the tree**")
             && text.contains("make procedure-take F=<FEATURE>")
     );
-    assert!(text.contains("commit what the quiz wrote") && text.contains("step 2's quiz run"));
     for name in [
         "decision-quiz-writer.md",
         "decision-quiz-reader.md",
