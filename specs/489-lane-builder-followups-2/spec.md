@@ -1,4 +1,4 @@
-# Feature 489: lane and builder follow-ups, second feature - a 100-task cap on a feature, a tool that moves a closing feature's open tasks into its successor, 477 and 485 closed by it, and reviewers handed only the request sections they need
+# Feature 489: lane and builder follow-ups, second feature - a 100-task cap on a feature, a tool that moves a closing feature's open tasks into its successors, 477 and 485 closed by it, and reviewers handed only the request sections they need
 
 **Feature Branch**: none (main, in the coordinator's tree)
 
@@ -8,18 +8,23 @@
 
 **Affects**: rust/gate/crates/task (task-add, the move tool, the number map), rust/gate/crates/plan and land (readers of task
 references: plan gate, tick, file-staged), rust/guard and rust/guard/shared (guards naming feature-task references), the lane's run
-list, holds and queue files, specs/477-lane-builder-followups and specs/485-task-procedures-by-kind (closed), specs/489 and
-specs/490 (receiving), the review and arbiter bundle builders (request.md slicing)
+list, holds and queue files, specs/477-lane-builder-followups and specs/485-task-procedures-by-kind (closed), specs/489,
+specs/490 and the further successors claimed at the move (receiving; their numbers are taken then, not here), the review and
+arbiter bundle builders (request.md slicing)
 
 **Approved**: the GM, 2026-12-16, "I think that we should close out the feature entirely as a preference"
 
 **Input**: `request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks" (cited here
-as "the request"), whole. Three things here are the coordinating session's, not the GM's words, and are written as its choices:
+as "the request"), whole. Four things here are the coordinating session's, not the GM's words, and are written as its choices:
 the old-to-new task map (its design for his "closing out that feature and moving things over"); closing 485 with 477 (the session's
 dispatch of 2026-12-16, which reviewer note RN-199 records as "The GM closed both as a precaution"; the request's quotation speaks
-of "this feature"); and US4, request.md handed to plan reviewers and arbiters in part (the session's dispatch, resting on RN-199's measurement, under
-his "If something gets read in full by tools and it's multiple megabytes, that seems like a really big freaking deal"). 489 owns
-the move tool and both moves; 490 only receives 485's open tasks, and its own spec is a separate dispatch.
+of "this feature"); US4, request.md handed to plan reviewers and arbiters in part (the session's dispatch, resting on RN-199's measurement, under
+his "If something gets read in full by tools and it's multiple megabytes, that seems like a really big freaking deal"); and the
+move's fill (the session's ruling of 2026-12-16, resting on his "no feature growing beyond 100 tasks"; his words do not address
+moved tasks): moved-in tasks count toward the cap, the move fills a successor to at most 50 tasks, leaving it room to grow, and
+claims a further successor while open tasks remain, and the cap holds at the move as at `make task-add`. 489 owns the move tool
+and both moves; 490 and the further successors only receive open tasks, and each one's own spec is a separate dispatch, drafted
+as 490's is.
 
 ## Why
 
@@ -33,22 +38,23 @@ question is handed to the process reviewer as RN-199 (already filed).
 
 ## Scope
 
-In: the cap in `make task-add` (US1); the move tool and the task map it writes, read by every reader of task references (US2);
-477's open tasks moved into 489 and 485's into 490, and both closed (US3); reviewers and arbiters handed only the request.md
-sections the item under review needs (US4).
+In: the cap in `make task-add` and at the move (US1, US2); the move tool, its fill of at most 50 a successor and the further
+successors it claims, and the task map it writes, read by every reader of task references (US2); 477's open tasks moved into 489
+and further successors and 485's into 490 and further successors, and both closed (US3); reviewers and arbiters handed only the
+request.md sections the item under review needs (US4).
 
 Out: the process reviewer's ruling on the number and on the general question (RN-199's); the megabyte files, round histories and
 archives themselves (they stay in the closed directories, read by no live work, FR-008); tasks.md's size and tasks as individual
 files with a directory for completed ones (the GM asked "Does that sound right to you?"; 477 T589's per-task files, already
-accepted in 477's request.md, carry that question; T589 is open and moves into 489 as filed, and this feature neither builds nor
-changes it beyond carrying it); 490's own spec and any work
-of 485's tasks beyond moving them.
+accepted in 477's request.md, carry that question; T589 is open and moves as filed, into 489 or a further successor, and this
+feature neither builds nor changes it beyond carrying it); 490's and the further successors' own specs and any work of 477's or
+485's tasks beyond moving them.
 
 ## User Scenarios & Testing
 
 ### User Story 1 - A feature's 100th task is filed in its successor (Priority: P1)
 
-`make task-add` refuses a feature's 100th task and names the successor feature the task belongs in. The GM: "once it hits its
+`make task-add` refuses a feature's 100th task and names the successor features the task belongs in. The GM: "once it hits its
 99th task, then by the time it files the 100th task, it does so in a new feature, either by closing out that feature and moving
 things over or by filing a new one and leaving the old one" (the request). The number is a single setting, 100, the GM's ("100
 tasks or something"), held until the process reviewer rules on it (RN-199).
@@ -56,7 +62,8 @@ tasks or something"), held until the process reviewer rules on it (RN-199).
 **Acceptance Scenarios**:
 
 1. **Given** a feature that holds 99 tasks, **When** `make task-add` files another in it, **Then** it refuses, files nothing,
-   and names the feature's successor where one is recorded (477's is 489, 485's is 490).
+   and names the feature's successors where any are recorded (477's 489 and the further ones claimed at its move, 485's 490
+   and its further ones); naming every one, and leaving the choice among them to the filer, is this spec's choice.
 2. **Given** a feature at the cap with no successor recorded, **When** `make task-add` is refused, **Then** the refusal names the
    GM's two routes - close the feature and move its open tasks (US2), or file a new feature and leave the old one - and that a
    successor feature must be filed first.
@@ -66,14 +73,21 @@ tasks or something"), held until the process reviewer rules on it (RN-199).
 
 ### User Story 2 - A closing feature's open tasks are moved, and no reference breaks (Priority: P1)
 
-A move tool carries a closing feature's open tasks into its successor and writes a task map, old to new (`477 T<n>` to its task in
-489), which every reader of a task reference reads: make's targets, the guards, the lane's run list, holds and queue entries, the
-plan gate, the tick and file-staged. Whether a moved task keeps its number or takes a new one is the plan's; the map records each
-pair either way.
+A move tool carries a closing feature's open tasks into its successors and writes a task map, old to new (`477 T<n>` to its task
+in 489 or a further successor), which every reader of a task reference reads: make's targets, the guards, the lane's run list,
+holds and queue entries, the plan gate, the tick and file-staged. Whether a moved task keeps its number or takes a new one is the
+plan's; the map records each pair either way.
+
+Moved-in tasks count toward the cap, counted as FR-001 counts. The move fills a successor to at most 50 tasks, its own among them,
+leaving it room to grow; while open tasks remain it claims a further successor - a new feature, its number taken at the move, its
+spec drafted as 490's is - and fills that one the same way. The move never carries a feature to the cap. All of this is the
+session's (Input); 50 is its number, a single setting, a GUESS held until the process reviewer rules (RN-199). Which open tasks go
+to which successor (in run-list order, by plan section, or otherwise), and whether a further successor's spec is drafted before
+or after its tasks arrive, are the plan's.
 
 **Acceptance Scenarios**:
 
-1. **Given** a feature with open tasks and a successor, **When** the move runs, **Then** each open task is in the successor with
+1. **Given** a feature with open tasks and a successor, **When** the move runs, **Then** each open task is in a successor with
    what it carries: its task line, its plan section, its plan-review record, its queue entry, its place in the run list and its
    holds; done tasks are not moved.
 2. **Given** a moved task, **When** any reader is handed its old reference (`477 T<n>`) - a make target's argument, a guard, a
@@ -85,11 +99,18 @@ pair either way.
    **Then** the command acts on the moved task.
 5. **Given** the move done, **When** live work resolves an old reference, **Then** it reads nothing in the closed feature's
    directory.
+6. **Given** a closing feature with more open tasks than its successor has room for under 50, **When** the move runs, **Then**
+   the successor holds 50 tasks, a further successor is claimed and filled the same way while open tasks remain, every moved task
+   is in the map, and the move carries no successor past 50.
+7. **Given** a successor already holding 50 tasks or more, **When** the move runs, **Then** it receives none and the open tasks go
+   to a further successor.
 
 ### User Story 3 - 477 and 485 closed (Priority: P1)
 
-477's open tasks are moved into 489 and 485's into 490 by the US2 tool, and both features are closed: their directories frozen
-history, no live work pointing into them. The GM: "I think that we should close out the feature entirely as a preference" (the
+477's open tasks are moved into 489 and 485's into 490 by the US2 tool, each filled to at most 50 tasks, the rest into further
+successors the move claims, and both features are closed: their directories frozen history, no live work pointing into them. At
+this draft's count (100 open in 477, 87 in 485, 490 holding no tasks yet) that is 489 and at least one more for 477 - two more
+where 489's own tasks at the move leave it fewer than 50 places - and 490 and one more for 485; the counts at the move decide. The GM: "I think that we should close out the feature entirely as a preference" (the
 request).
 
 **Acceptance Scenarios**:
@@ -97,8 +118,8 @@ request).
 1. **Given** the moves done, **When** the run list, the holds, the queue files and the guards are read, **Then** none names a
    477 or 485 task that is open, and none reads a file in either directory.
 2. **Given** 477 or 485 closed, **When** `make task-add` files a task in it, **Then** it refuses whatever the feature's count
-   and names 489 or 490 (FR-010).
-3. **Given** 477 and 485 closed, **When** their spec.md is read, **Then** its Status is Closed and names its successor.
+   and names its successors (489 or 490 and the further ones, FR-010).
+3. **Given** 477 and 485 closed, **When** their spec.md is read, **Then** its Status is Closed and names its successors.
 
 ### User Story 4 - Reviewers and arbiters handed only the request.md sections they need (Priority: P2)
 
@@ -125,9 +146,10 @@ session's dispatch, not the GM's ask (Input).
   run list. Such a feature at the cap is not closed and moved; its new tasks go to its successor (the "filing a new one and leaving
   the old one" route, US1) while it finishes. 477 and 485 are moved anyway, on the GM's preference and the session's dispatch
   (Input).
-- 489 itself, after the move, holds its own tasks and the ones moved in, at or past 100: `make task-add` refuses in 489 and names
-  489's successor, or says one must be filed (US1 scenarios 1-2). The move is not refused for carrying a successor past the cap
-  (FR-001, a choice).
+- 489 itself, after the move, holds its own tasks and the ones moved in, at most 50, and files new tasks until its 99th; its
+  100th is refused as any feature's is (US1). A further successor claimed at the move holds at most 50 and grows the same way.
+- A bare reference or a wait in moved material whose task went to a different successor than the one holding it resolves through
+  the map to where that task is (FR-005). How is the plan's.
 - A task moved twice (closed into a successor that is itself later closed): its oldest reference resolves through both maps to
   where it is now.
 - A bare reference in moved material (`waits=T<n>` in a queue entry, "(T569)" in a task line) meant the closing feature's
@@ -141,34 +163,42 @@ session's dispatch, not the GM's ask (Input).
 ## Requirements
 
 - **FR-001**: `make task-add` refuses a feature's 100th task, counting every task the feature holds - filed in it or moved into
-  it, open, done or withdrawn; a task moved out no longer counts - so 477, with 600+, is past the cap. The count's reading and that only task-add is capped (the
-  move is not) are this spec's choices, not the GM's (US1).
-- **FR-002**: The refusal names the successor recorded for the feature, or, with none, the GM's two routes and that one must be
+  it, open, done or withdrawn; a task moved out no longer counts - so 477, with 600+, is past the cap. That moved-in tasks count is
+  the session's (Input); counting done and withdrawn ones is this spec's choice; neither is the GM's (US1).
+- **FR-002**: The refusal names the successors recorded for the feature, or, with none, the GM's two routes and that one must be
   filed (US1 scenarios 1-2).
 - **FR-003**: The cap's number is one setting, 100, changed in one place when the process reviewer rules (US1 scenario 4).
-- **FR-004**: The move tool carries a closing feature's open tasks into its successor with each task's line, plan section,
+- **FR-004**: The move tool carries a closing feature's open tasks into its successors with each task's line, plan section,
   plan-review record, queue entry, run-list place and holds, and writes the task map, old to new (US2 scenario 1).
 - **FR-005**: Every reader of a task reference - make's targets, the guards in rust/guard and rust/guard/shared, the run list,
   holds and queue entries, the plan gate, the tick, file-staged - resolves an old reference through the map to the moved task
   (US2 scenarios 2-4).
 - **FR-006**: A moved task's plan review stands; the move asks none again (US2 scenario 3).
-- **FR-007**: 477's open tasks are moved into 489 and 485's into 490 by the FR-004 tool; both features' Status is Closed and names
-  the successor (US3).
+- **FR-007**: 477's open tasks are moved into 489 and 485's into 490 by the FR-004 tool, the rest into further successors it
+  claims (FR-011); both features' Status is Closed and names their successors (US3).
 - **FR-008**: After the moves no live work reads a file in 477's or 485's directory: the map lives outside them, and no run-list
   line, hold, queue entry or guard points into them (US2 scenario 5, US3 scenario 1).
 - **FR-009**: The plan-review and arbiter bundles carry the request.md sections the item cites and the headings
   list, not request.md whole; a cited heading with no section refuses the build (US4).
-- **FR-010**: `make task-add` refuses a task in a Closed feature whatever its count, and names its successor (US3 scenario 2).
+- **FR-010**: `make task-add` refuses a task in a Closed feature whatever its count, and names its successors (US3 scenario 2).
+- **FR-011**: The move fills a successor to at most 50 tasks, counted as FR-001 counts, its own tasks among them; while open tasks
+  remain it claims a further successor, a new feature whose spec is drafted as 490's is, and fills it the same way. The fill's
+  number is one setting, 50, the session's, a GUESS, changed in one place (US2 scenarios 6-7; Input).
+- **FR-012**: The cap holds at the move as at `make task-add`: the move never carries a feature to FR-001's cap, and refuses,
+  moving nothing, where it would (US2; Input).
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002, FR-003): a test feature of 99 tasks is refused its 100th by `make task-add` with its successor named,
+- **SC-001** (FR-001, FR-002, FR-003): a test feature of 99 tasks is refused its 100th by `make task-add` with its successors named,
   one of 98 files its 99th, and one at the cap with no successor is refused with the two routes named.
 - **SC-002** (FR-004, FR-005, FR-006): in a test feature moved into a test successor, a task named by its old reference is started,
   handed in, ticked and pushed by its make targets with its plan review found and no hold or guard refusing it for the reference.
-- **SC-003** (FR-007, FR-008, FR-010): `make task-add` in 477 or 485 is refused with 489 or 490 named; after the moves, a search of the run list, holds, queue files and the guards' inputs finds no
-  open 477 or 485 task and no path into either directory; the tasks open in 477 and 485 at the move (100 and 87 counted at this
-  draft) are each in 489 or 490, in the map.
+- **SC-003** (FR-007, FR-008, FR-010): `make task-add` in 477 or 485 is refused with its successors named; after the moves, a
+  search of the run list, holds, queue files and the guards' inputs finds no open 477 or 485 task and no path into either
+  directory; the tasks open in 477 and 485 at the move (100 and 87 counted at this draft) are each in 489, 490 or a further
+  successor, in the map, and none of those holds more than 50 tasks.
+- **SC-005** (FR-011, FR-012): a test feature with 120 open tasks moved into a test successor holding 10 leaves the successor at
+  50 and claims further successors holding 50 and 30, every task in the map; a successor holding 50 receives none.
 - **SC-004** (FR-009): the request.md bytes in a plan-review bundle for a 489 task are those of its cited sections and the
   headings list, measured beside 477's whole 39 KB copy.
 
