@@ -109,3 +109,10 @@ The builder count, raised by measurement (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the builder count raised step by step once compiles are bounded", from "you as the orchestrator might be raising the builder cap one at a time".
 
 Context: 477 T621 measured memory as about 3.8 GiB + 0.24 GiB a concurrent rustc + 0.1 GiB a held tree; T628 bounds compiles in rustc and T631 bounds the builder count by non-compile memory alone. Weekly usage is the GM's soft cap's to manage, never a reason to hold builders; his review time is a bottleneck any design has. Until the reviewer takes it over, the coordinating session raises the builder count one step at a time after T628/T631 land, each step watched for load, memguard kills, hand-in retries (477 T623) and tasks landed an hour; the reviewer then owns the count and its trend.
+
+Should each hook still exist? (the GM, 2026-12-16):
+
+<!-- item: RN-198 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the per-turn scheduler demand (SCHED_OK) - should it exist?", from "is this a type of hook that should exist?".
+
+Context: the pool-idle Stop guard still makes the coordinating session brief the scheduling policy's pick or write `SCHED_OK` at turn ends, from before the lane's runner dispatched the run list itself (run-dispatch=runner) and before the watchdog's stall wakes (477 T617) and the hourly check; on 2026-12-16 it fired on dozens of the session's turns, each an extra turn that re-read the whole context, and nearly every answer was SCHED_OK or a brief the runner had already made. Apart from a hook's time (RN-196), the reviewer asks of each hook: what failure it was built for, whether that failure is still possible or now caught elsewhere more cheaply (a timer, the runner, a later check), what its firings led to (an action taken against a restatement), and whether to retire, narrow or keep it - each hook's firings and outcomes read from the guard log.
