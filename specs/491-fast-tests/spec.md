@@ -1,4 +1,4 @@
-# Feature 491: fast tests - test speed the primary focus, the slowest modules first, stopped by measurement, then compilation
+# Feature 491: fast tests - test speed the primary focus, the slowest modules first, stopped at the GM's word, then compilation
 
 **Feature Branch**: none (main, in the coordinator's tree)
 
@@ -10,20 +10,27 @@
 
 **Approved**: the GM, 2026-12-16, "that should be our primary focus at the moment"
 
-**Input**: `request.md` as it stood at 0e7408b9d3, three sections: "2026-12-16: test speed the primary focus, stopped by
+**Input**: `request.md` as it stood at ac2905a6ad, four sections: "2026-12-16: test speed the primary focus, stopped by
 measurement" (cited here as "the focus"), "2026-12-16: how fast a test should be" (cited as "the thresholds") and "2026-12-16:
 the lower-priority build suggestions kept for the reviewer; tests then compilation before other work" (cited as "tests then
-compilation"), with its closing "The measurement it starts from". The figures are 477 T624's record,
+compilation"), with its closing "The measurement it starts from", and "2026-12-16: the stopping point is the GM's, and cheap wins
+come early" (cited as "the check-ins"). The figures are 477 T624's record,
 `docs/records/measurements/2026-12-16/test-speed/results.md` (cited as "the record"). The GM's words cover: test speed as the
 primary focus; measuring and refactoring the slowest modules first ("seems like a good idea"); stopping once the tests are "less
 of a bottleneck", "based on our measurements", perhaps at "20% of the refactor" for "80% of the benefit"; and tests, then
-compilation, both "under control before we move forward on other stuff". These are the coordinating session's, not his words,
+compilation, both "under control before we move forward on other stuff"; that the stopping point is his, at his periodic
+check-ins, before or after the tests stop being the bottleneck ("it's all about, like, trade-offs"); and that an easy
+intervention, a newer Rust compiler his example, may be worth doing sooner, "even earlier in the stage when that is not the
+bottleneck yet" (the check-ins). These are the coordinating session's, not his words,
 and are written as its choices: the four modules (read from the record); the refactor's design - a module's decisions read a
 description of the repository's state instead of real git and make, its unit tests then running in microseconds with full branch
 coverage, a few real-git end-to-end tests kept a module, as reviewer note RN-201 records it
 (`docs/process/reviewer-notes/part-16.md`) - which he called "the test refactor that we're talking about" and whose next steps he
-called "good and sensible" (the focus); what each landing measures; and the stop's reading as the tier's test step below its other
-costs.
+called "good and sensible" (the focus); what each landing measures and reports; and the session's settlement, 2026-12-16, of
+what his words left open - "under control" is his judgment at his check-ins, informed by each landing's measured before and
+after; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
+features' work, not stopping it outright; and a cheap compile win 477 T655 measures may land early whatever the current
+bottleneck.
 
 ## Why
 
@@ -45,23 +52,26 @@ the rest) is from its parallel run at load 50-100, not serial.
 ## Scope
 
 In: the slowest test modules refactored first, the four above in the order of their serial seconds (US1); each module's landing
-measured before and after (US2); a stopping rule set by measurement (US3); compilation after the tests, both ahead of other work
-(US4).
+measured before and after and reported to the GM (US2); the stop at the GM's word, at his check-ins (US3); compilation after the
+tests, a cheap compile win early, this feature's tasks ranked ahead of other features' work (US4).
 
 Out: the thresholds the GM proposed (a test's norm under 1 ms, 10 ms already slow, a one-time review of a test over 1 ms when it
 is written) and the write-time check of a test's time - the process reviewer's to weigh (RN-195, RN-201), as the GM asked ("this
 does seem like a good thing to pass along to our process reviewer notes", the thresholds); a refactor that needs a bar for its own
 unit tests cites his words as a measure, not a gate. 477 T647's fast-test tier, moving slow tests to validation, held for the
 GM's ruling. 477 T635's (the reviews crate's real 160 s wait) and T642's (the lane's stand-in gate's real sleep), 477's tasks.
-Compilation's levers (477 T655 measures them; US4's later amendment). "Every single unit test under one millisecond" (the GM: "we
-don't need to fully implement the most complete version", the focus).
+Compilation's levers (477 T655 measures them; US4's later amendment), but for a cheap one US4 scenario 2 lets land early.
+"Every single unit test under one millisecond" (the GM: "we don't need to fully implement the most complete version", the
+focus).
 
 ## User Scenarios & Testing
 
 ### User Story 1 - The slowest modules decide from a description of the repository (Priority: P1)
 
 The GM: "measuring and refactoring the slowest modules first seems like a good idea" (the focus), and "I strongly suspect that
-our tests could be made mostly 10 to 100 times faster while still accomplishing the same thing" (the thresholds).
+our tests could be made mostly 10 to 100 times faster while still accomplishing the same thing" (the thresholds); "right now, the
+low-hanging fruit or the biggest intervention is clearly still the unit tests, because so many of those tests are so expensive"
+(the check-ins).
 
 **Acceptance Scenarios**:
 
@@ -82,8 +92,8 @@ our tests could be made mostly 10 to 100 times faster while still accomplishing 
    module's behavior is unchanged.
 5. **Given** the four, **Then** they are begun in the order of their serial seconds measured before the first (US2 scenario 1);
    at the record's figures that is lane `runner::run`, land `hand_in`, land `file_staged`, lane `snapshot`. **When** the four are
-   landed and the stop (US3) is not reached, **Then** the next module by the same measure is refactored the same way, one at a
-   time, until it is (the session's reading of "the slowest modules first").
+   landed and the GM has not stopped the work (US3), **Then** the next module by the same measure is refactored the same way, one
+   at a time, until he does (the session's reading of "the slowest modules first").
 
 ### User Story 2 - Each landing measured before and after (Priority: P1)
 
@@ -93,7 +103,7 @@ The GM: "that will be based on our measurements, presumably" (the focus).
 
 1. **Given** a module about to be refactored, **When** its work begins, **Then** its tests' serial seconds are measured by the
    record's method (each test alone, libtest's `--report-time`, `--test-threads=1`, the record's environment, the host's load
-   written beside it), and the correctness tier's test minutes (its `test` and `suite` steps, as US3 reads them) over the
+   written beside it), and the correctness tier's test minutes (its `test` and `suite` steps, as scenario 3 splits them) over the
    `WINDOW_D` days before are read from the event log's `Phase` lines as the record reads them, summed over every tier run and
    over the runs holding the module's crate apart (the tier runs only the crates a change touches; GUESS: `WINDOW_D` = 2).
 2. **Given** that module's refactor landed, **When** `WINDOW_D` days of tier runs have followed it, **Then** the same two are
@@ -101,36 +111,51 @@ The GM: "that will be based on our measurements, presumably" (the focus).
 3. **Given** the first module not yet begun, **Then** a baseline is measured once: the tier's minutes split by step - `test` (a
    run's test step is its longest `step=test` line, as the record takes it), `suite`, `build`, `slot-wait` and `lint` - summed
    over the `WINDOW_D` days before, in the same record directory.
+4. **Given** a landing measured (scenario 2), **Then** its record also carries the tier's step split (scenario 3's) over the same
+   `WINDOW_D` days, the tier's test minutes beside its `build`, `slot-wait` and `lint` minutes, so the GM sees whether the tests
+   are still the tier's bottleneck (the session's reading of "the tier's bottleneck", the check-ins).
 
-### User Story 3 - The stop, set by measurement (Priority: P1)
+### User Story 3 - The stop is the GM's, at his check-ins (Priority: P1)
 
 The GM: "once we get the tests down to something that makes them less of a bottleneck, then that might be the point at which we
 can stop, which might mean that we only need to do 20% of the refactor in order to get 80% of the benefit ... But we'll see, and
-that will be based on our measurements, presumably" (the focus).
+that will be based on our measurements, presumably" (the focus), and "I will be checking in periodically to see how things are
+going, and we might stop before tests have stopped being the tier's bottleneck or the bottleneck of the process generally. Or we
+might wait until that has happened before we stop working on tests ... because it's all about, like, trade-offs" (the
+check-ins).
 
 **Acceptance Scenarios**:
 
-1. **Given** the baseline and each landing's measurement (US2), **When** either holds - the tier's test minutes (its `test` and
-   `suite` steps, the Rust tests and the hook suites) are below its other minutes (`build`, `slot-wait` and `lint`) summed over
-   `WINDOW_D` days, or the last landing's measured saving in the tier's test minutes is under `STOP_SAVING_MIN` a day - **Then**
-   the stop is reached (the session's reading of "less of a bottleneck"; GUESS: `STOP_SAVING_MIN` = 5, the level under which the
-   record files no lever).
-2. **Given** the stop reached, **Then** no further module's refactor is begun, one in work is finished, and the session reports
-   the figures to the GM; his word on going on or stopping is recorded in request.md.
-3. **Given** the baseline already meets the stop, **Then** it is reported to the GM before the first refactor is begun.
+1. **Given** a landing's record (US2 scenarios 2 and 4), **Then** it is reported to the GM at his next check-in; no measured
+   figure stops or continues the work on its own, and when he checks in is his.
+2. **Given** the GM's word to stop the test work, **Then** no further module's refactor is begun, and his word is recorded in
+   request.md; a module in work is finished (the session's choice, the simpler route: no module is left half on a description).
+3. **Given** no such word, **Then** the work goes on module by module (US1 scenario 5).
 
-### User Story 4 - Then compilation, both before other work (Priority: P2)
+### User Story 4 - Then compilation, a cheap win early, ranked ahead of other features' work (Priority: P2)
 
 The GM: "because tests are currently the bottleneck, we should focus on tests. But then as time goes on, compilation will be a
 larger percentage of the time that we spend, and then it makes more sense to focus on that. And I think that we want to get both
-tests and compilation under control before we move forward on other stuff" (tests then compilation).
+tests and compilation under control before we move forward on other stuff" (tests then compilation), and "updating Rust and
+using a newer compiler might produce significant speed-ups and be really easy, because it might not require much in the way of
+code changes, such that that would be worth doing sooner, even earlier in the stage when that is not the bottleneck yet" (the
+check-ins).
 
 **Acceptance Scenarios**:
 
-1. **Given** the stop reached (US3), **Then** compilation is this feature's next work, by a later amendment drafted from 477
-   T655's measurement, with its own stop set by measurement; this spec names none of its levers.
-2. **Given** this feature open, **Then** its work is the primary focus ("that should be our primary focus at the moment", the
-   focus): its tasks are taken ahead of other features' tasks (the plan's how).
+1. **Given** the GM's word stopping the test work (US3 scenario 2), **Then** compilation is this feature's next work, by a later
+   amendment drafted from 477 T655's measurement and measured landing by landing as US2's are; whether tests and compilation are
+   "under control" is his judgment at his check-ins, informed by each landing's measured before and after (the session's
+   settlement); this spec names none of compilation's levers.
+2. **Given** a lever 477 T655 measures with a saving and a change that does "not require much in the way of code changes" (the
+   check-ins; a newer Rust toolchain his example), **Then** it may land before the test work stops, whatever the current
+   bottleneck, by an amendment naming it, T655's measured saving and why its change is small (T655 itself changes nothing); its
+   landing is measured before and after as US2's are. No size bar is set: the amendment states why the change is small and its
+   review rules it (the session's choice).
+3. **Given** this feature open, **Then**, until the GM says otherwise, its tasks rank after the scheduling policy's measurement
+   class (477 T649, open at this writing: every `KIND=measurement` task and any box tagged `[measurement]`) and ahead of other
+   features' work, which is not stopped outright (the session's settlement of "before we move forward on other stuff", tests then
+   compilation, and "that should be our primary focus at the moment", the focus; how they rank is the plan's).
 
 ### Edge Cases
 
@@ -151,13 +176,16 @@ tests and compilation under control before we move forward on other stuff" (test
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
 - **FR-005**: Modules are begun in the order of their measured serial seconds, the four first, then the next by the same measure,
-  until the stop (US1 scenario 5).
-- **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test minutes -
-  and a baseline split of the tier's steps is measured before the first, each written in a record (US2).
-- **FR-007**: The stop is reached by the measured rule of US3 scenario 1; once reached no further module is begun and the GM has
-  the figures (US3).
-- **FR-008**: Compilation follows the tests by a later amendment from 477 T655's measurement; this feature's tasks are taken ahead
-  of other features' (US4).
+  until the GM stops the work (US1 scenario 5).
+- **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test minutes, with
+  the tier's step split - and a baseline split of the tier's steps is measured before the first, each written in a record (US2).
+- **FR-007**: The test work stops at the GM's word, at his check-ins, each landing's record reported to him; no measured figure
+  stops or continues it on its own; once he stops it no further module is begun (US3).
+- **FR-008**: Compilation follows the test work by a later amendment from 477 T655's measurement, until the GM judges both under
+  control; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
+  features' work, not stopping it (US4 scenarios 1 and 3).
+- **FR-009**: A compile lever 477 T655 measures whose change is small may land before the test work stops, by an amendment naming
+  its measured saving, its landing measured before and after (US4 scenario 2).
 
 ## Success Criteria
 
@@ -165,11 +193,14 @@ tests and compilation under control before we move forward on other stuff" (test
   `make` absent from `PATH`, and its decision code is shown covered at every branch.
 - **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test with its reason and each
   removed test with the test that now checks its decision.
-- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds and the tier's test minutes,
-  each with its load - and the baseline's step split is recorded before the first refactor lands; no target is set.
-- **SC-004** (FR-005, FR-007): each module begun was the slowest by the measure then current, and no module is begun after a
-  measurement meeting the stop; the GM has that measurement.
-- **SC-005** (FR-008): once the stop is reached, the compilation amendment is drafted from 477 T655's measurement.
+- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds, the tier's test minutes and
+  its step split, each with its load - and the baseline's step split is recorded before the first refactor lands; no target is set.
+- **SC-004** (FR-005, FR-007): each module begun was the slowest by the measure then current, none is begun after the GM's word
+  to stop, and each landing's record was reported to him at a check-in.
+- **SC-005** (FR-008, FR-009): once the GM stops the test work, the compilation amendment is drafted from 477 T655's measurement;
+  a compile lever landed before then has its amendment and its record of before and after.
+- **SC-006** (FR-008): `make builder-next` offers this feature's open tasks after the measurement class's and before other
+  features'.
 
 ## Review history
 
