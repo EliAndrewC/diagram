@@ -1,4 +1,29 @@
 {
+ ".claude/agents/message-check.md::(file)#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->",
+  "code": "f8c9cbd91cd8c996",
+  "note": "the review rubric and its OVER-BUDGET NEEDED/CUT ruling match the budget escape",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-amend.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -694,6 +719,56 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::guard-messages#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "f01164b5432e2233",
+  "note": "the check, the bundle and the PASS/OVER/BASELINE verdict recording are as decided",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::hooks-test#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "3ca5e7ee7058b5ed",
+  "note": "ends with the messages gather and check against guard-messages.tsv",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "Makefile::lane-wait#COORDINATOR_KEPT_AWAKE": {
@@ -3758,6 +3833,56 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/record/src/record/stale_terms.rs::render#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "a4fe4a79ca6b9689",
+  "note": "capped with the rest command when a hook quotes it; whole when run by hand",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/ledger_passes.rs::run#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "33803c6c33b7e29e",
+  "note": "the cap is `o.shown`, whose value under `--brief` and by hand is not in the bundle; need Opts' default to check against CLAUDE.md's \"1 in ledger-owed's ... notices\" and \"A command run by hand prints every item\"",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "CANNOT-TELL"
+ },
  "rust/gate/crates/rustc/src/rustc/alive.rs::AFTER#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
@@ -4576,6 +4701,56 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "DRIFTED"
  },
+ "rust/guard/guide/04-writing-a-guard.md::Writing a guard#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->",
+  "code": "301cc650799456a5",
+  "note": "900 for a notice, 1,800 for a refusal or block, both GUESSES; OVER and BASELINE as decided",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/guide/04-writing-a-guard.md::Writing a guard#GUARD_MESSAGE_TERSE@2": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->",
+  "code": "301cc650799456a5",
+  "note": "line 65 \"a list gives its count, its first row and the command that prints the rest\" where CLAUDE.md decided \"shows `SHOWN` items (2 ...; 1 in ledger-owed's and blocked-fetch's notices)\", and the guide leaves out \"whole where the cap saves nothing\" and the fix-command-argument exception; fix: code (the guide text); effect: a guard writer who caps a list by hand instead of calling `shared::listed` shows one item where the rule is two",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/base_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -5026,6 +5201,56 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/arbiter.rs::named#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "cbede55643f6799f",
+  "note": "capped past SHOWN with a kept file; whole where root is unknown",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/handle.rs::batch_said#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "63d7fc371587d6fe",
+  "note": "the pop-ups' batch list is the fix command's argument, said whole as decided",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/clone_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -5588,6 +5813,56 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/listed.rs::SHOWN#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "04e2422c03b4bd82",
+  "note": "2, matching ident.json",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/listed.rs::capped_n#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "9e6bb59db88a7c7a",
+  "note": "\"and N more:\" with the rest command, items never cut, whole where no shorter",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/owed_due.rs::open_ids#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -5895,6 +6170,31 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/protocol.rs::keep#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "8d8b7204909cf3dc",
+  "note": "keeps refuse, block and notice (and prompt prints) for the budget check",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
@@ -6304,6 +6604,56 @@
   },
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "45e42bc9c344e5c0",
+  "note": "shows 1 attempt, as decided for blocked-fetch's notice, then `make attempts",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/blocked_fetch_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "3e47feb153cfc9c1",
+  "note": "lines 288-300 cap several URLs' blocks at the first plus a kept-file `cat` without checking that the cap is shorter, where CLAUDE.md decided \"whole where the cap saves nothing\" (capped_n checks this; this hand-rolled cap does not); fix: code; effect: rarely any - a two-URL notice whose second block is shorter than the `cat` line hides it, which costs the session a call",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "DRIFTED"
  },
  "rust/guard/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
@@ -9453,6 +9803,56 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "6ab9daf76fe1e2fc",
+  "note": "capped through shared::listed with `git status --short",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/discard_hooks.rs::tree_refusal#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "06e192b1ad514b2a",
+  "note": "each tree's files capped with its own status command",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -9592,6 +9992,31 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "25dd86c9282021a1",
+  "note": "capped_kept over the runs",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runner_of#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -9659,6 +10084,31 @@
    }
   },
   "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/ledger_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "afee7e84b9bb238a",
+  "note": "the commit notice is ledger-owed's `--brief` capped listing",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
@@ -10069,6 +10519,56 @@
   },
   "research": "48045f4f63601c9a",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pair_hooks/dropped.rs::refusal#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "dd972f69203aaac0",
+  "note": "capped_kept over the dispatches left",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pair_hooks/review.rs::prereq_refusal#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "a02f65230b33a025",
+  "note": "capped_kept over the prerequisites",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
@@ -11121,6 +11621,256 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/review_round_hooks.rs::stale_check#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "f420aeff82c38142",
+  "note": "passes `make stale-terms F=` as the rest so the gate's report is capped",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
+  "code": "7d3adf7398261a81",
+  "note": "the crate list is its fix command's argument, whole and held at the worst case",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::NOTICE_BUDGET#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "674b6337b0b6b8cd",
+  "note": "900, matching ident.json",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::REFUSE_BUDGET#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "2410139bcd128def",
+  "note": "1,800, matching ident.json",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::baselined#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "332c702045e7c965",
+  "note": "refuses to baseline a wording past its budget",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::baselined#GUARD_MESSAGE_TERSE@2": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed",
+  "code": "332c702045e7c965",
+  "note": "a verdict is never undone; the BASELINE reason must hold a number",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::owes#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
+  "code": "325cce4631abcad7",
+  "note": "over budget is red unless a PASS carries an OVER reason",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::owes#GUARD_MESSAGE_TERSE@2": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed",
+  "code": "325cce4631abcad7",
+  "note": "unreviewed or FAIL is red; the BREVITY second-review route is offered",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages.rs::second_review#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed",
+  "code": "280509d317679337",
+  "note": "one second review per FAIL key, brevity alone passes",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/messages/worst.rs::MANY#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.worst_case_held",
+  "code": "3616841438285c51",
+  "note": "40, matching ident.json",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -11353,6 +12103,31 @@
   },
   "research": "f190cc9d4d5ccab9",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->",
+  "code": "b6a8e584ba22c6d3",
+  "note": "a changed wording is reviewed by message-check in the first tier, and a new message gets a suite case",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
