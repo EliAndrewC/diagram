@@ -169,3 +169,62 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
     }
     drop(dir);
 }
+
+// 477 T600, red first: on 2026-12-16 the runner's every retry of 477 T586 and 485 T123 (both naming integrate repair r554, done
+// 5ce1b38cc0) and 477 T599 (naming r560, done 47c0b4784e) was refused, though no repair built them - each names its repair as
+// evidence of what went wrong; T600's own line, naming both so, is a fourth. A repair is the task's own only where the line's head
+// (its text to the first `: `, ` - ` or `; `) names `repair r<n>`, as T07a's and a plan heading's `T76 repair r554` do, or the line
+// says it will `fix r<n>`; the done commit here touches every file the four lines name, so only that reading clears them.
+#[test]
+fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evidence() {
+    use super::super::built::refusal;
+    let (dir, root, _) = filed("brief-built-cited");
+    let common = common_of(&root);
+    for f in [
+        "specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md",
+        "rust/Cargo.toml",
+    ] {
+        put(&root, f, "x\n");
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the repairs"]);
+    let done = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(
+        &common,
+        "builder-pool.log",
+        &format!("{{\"event\": \"done\", \"detail\": \"485 T76\", \"commit\": \"{done}\", \"repair_of\": \"r554\"}}\n{{\"event\": \"done\", \"detail\": \"main r560\", \"commit\": \"{done}\", \"repair_of\": \"r560\"}}\n"),
+    );
+    let refused = |key: &str, t: &str, line: &str| {
+        let t = t.to_owned();
+        refusal(&root, &common, key, &[(&t, line.to_owned())], true, "")
+    };
+    let cited = [
+        ("477", "T586", "- [ ] T586 [kind: local/tooling] the runner's repair brief embeds the tier's whole refusal line, so a long one keeps the builder from starting: check-2820's red on 485 T76 (2026-12-16 ~00:2xZ) listed every file a stacked revert would touch - after 477 T580's comment sweep, most of the tree, an 857 KB lane line - and the runner's brief for integrate repair r554 failed 'claude could not start: Argument list too long (os error 7)', holding tree b2 with no builder; a hand brief of the same repair was 3.5 KB - the runner caps what it carries of the refusal (the files counted, a path to the log) and passes the brief by file or stdin, never argv; and the lane line itself is capped the same way"),
+        ("485", "T123", "- [ ] T123 [kind: local/tooling] a tick's plan-archive takes another, still-open task's repair section: 485 T75's tick (9386f72658, 2026-12-15 ~23:3xZ) archived '### T76 repair r554 (...)' and its Approach out of specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md (-41 lines) into archive/plan-done/062-T75-T76.md while T76's box stood open - the archive moves only the ticked tasks' own sections (a 'T<n> repair' heading is T<n>'s, archived only when T<n> ticks), with a test"),
+        ("477", "T599", "- [ ] T599 [kind: local/tooling] two lane fix-ups made the same repair and collided at the main take: lane-529's r557 (missing_errors_doc/missing_panics_doc allows in rust/Cargo.toml, rust/guard/Cargo.toml, rust/phases/Cargo.toml, carried onto staging as 50d88131fa) and lane-530's r558 (3f5af6b4d7, the same allows plus procedure/take/tests.rs lines, landed on main) - taking main into staging stopped on all five files (integrate repair r560, 2026-12-16 ~03:50Z) and every new builder tree was refused until it was mended - (a) a batch's fix-up first takes any fix-up commit already carried onto staging since its batch was cut, re-running the red before fixing anything; (b) a take-main conflict whose two sides added the same lines (or one side a subset of the other) resolves to the union without a repair, with a test for each"),
+        ("477", "T600", "- [ ] T600 [kind: local/tooling] builder-brief's already-built check refuses a task that only cites a repair as evidence: 477 T586 and 485 T123 (both naming repair r554, done 5ce1b38cc0) and 477 T599 (naming r560, done 47c0b4784e) were each refused by the runner on every retry though no repair built them - the check reads a repair as the task's own only where the line says it does that repair's work (a 'repair r<n>' heading or 'fix r<n>'), not where it names r<n> in its evidence, with a test on those three lines"),
+    ];
+    let evidence: Vec<String> = cited
+        .iter()
+        .filter_map(|(key, t, line)| refused(key, t, line).map(|r| format!("{key} {t}: {r:?}")))
+        .collect();
+    assert_eq!(evidence, Vec::<String>::new());
+    // the line's own work under a repair still is: its head naming it, a plan heading's form, or `fix r<n>` anywhere
+    for (r, line) in [
+        (
+            "r554",
+            "- [ ] T77 T76 repair r554 (the archive) - its section rebuilt",
+        ),
+        (
+            "r560",
+            "- [ ] T77 [kind: local/tooling] the take, broken: fix r560 so main lands",
+        ),
+    ] {
+        assert!(
+            matches!(refused("485", "T77", line), Some(Err(w)) if w.contains(&format!("names repair {r}"))),
+            "{line}"
+        );
+    }
+    drop(dir);
+}

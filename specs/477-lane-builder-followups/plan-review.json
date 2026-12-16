@@ -5292,6 +5292,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T600 (builder-brief's 'the work may be built already' check, 477 T159, refused 477 T586, T599 and 485 T123 on every runner retry on 2026-12-16 for repairs r554 and r560 they name only as evidence)": {
+   "sha256": "7cb00c1de3bb8ae5575b6ff6b385d9e4789909e1fe794e20d86d38969f68a32c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T600 Approach (checklist part A)": {
+   "sha256": "e05ab212a9b0c62a7b52168126aaf9d1280bfeb08502a04284d6c54a8932a951",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21369,6 +21381,46 @@
      "summary": "The land crate's settled.rs row 'the clone is never moved' is restated as: the clone keeps its commit below and is moved onto the tip (477 T591).",
      "class": "within",
      "why": "Correcting a documentation row to match the behavior that now ships; no scope added or removed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T600 (builder-brief's 'the work may be built already' check, 477 T159, refused 477 T586, T599 and 485 T123 on every runner retry on 2026-12-16 for repairs r554 and r560 they name only as evidence)",
+    "### T600 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T600-own-repairs",
+     "summary": "A repair is the task's own only where 'repair r<n>' stands in the line's head or 'fix r<n>' stands anywhere (own_repairs).",
+     "class": "within",
+     "why": "Implements the remedy the task line (the session's build, not the GM's words; request.md holds no GM sentence on this check and spec-cited.md is empty) states: 'a repair r<n> heading or fix r<n>'. It is a bug fix to a 477 tooling check (477 T159), the kind of required tooling fix the GM said needs no approval (2026-12-13) and that 477 carries (2026-12-09)."
+    },
+    {
+     "id": "T600-head-ends",
+     "summary": "The line's head is its text after box, id and leading tags up to the first ': ', ' - ' or '; ' (HEAD_ENDS); a plan heading's form at the head ('T76 repair r554 (...)') reads as a heading.",
+     "class": "within",
+     "why": "Gives the task line's word 'heading' a concrete reach. Checked against both purposes: T159's (a line doing a repair's work stays refused: T07a, no clause end, and the plan-heading form stay refused; BUILT_OK remains for any miss) and T600's (a repair cited as evidence after the head no longer refuses). Neither purpose is gutted."
+    },
+    {
+     "id": "T600-both-sieves",
+     "summary": "Both evidence and refusal's first sieve read own_repairs.",
+     "class": "within",
+     "why": "Needed for the fix to reach the refusal at all; no scope beyond the check being fixed."
+    },
+    {
+     "id": "T600-kept-unchanged",
+     "summary": "477 T159's refusal and BUILT_OK escape, its cases 481 T22 and T07a, and 477 T333's rules (left open, files touched) unchanged.",
+     "class": "within",
+     "why": "Preserves the check's correct refusals while fixing its wrong ones; this keeps the check doing its job, not behavior anyone asked to change."
+    },
+    {
+     "id": "T600-test-four-lines",
+     "summary": "Red-first test on four lines (T586, T599, 485 T123, and T600's own line), where the task line names three; fixture's done commit touches every named file so only the new reading clears them.",
+     "class": "within",
+     "why": "A test that fails only when the requested behavior is absent is enforcement of the request; the fourth line is the same case (T600 itself cites r554), a superset of what was asked, not new behavior."
     }
    ]
   }

@@ -14,6 +14,9 @@
 // work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway, said
 // on the brief's notes. A DECISION: the check sits at the brief, not in `make builder-next`'s ranking - both cases were briefed by
 // hand, and T07a's id, a letter after its digits, is no task to the queue's reader, so the ranking never saw it.
+//
+// 477 T600: a repair counts only where the line says it does that repair's work ([`own_repairs`]): on 2026-12-16 477 T586, T599 and
+// 485 T123 were refused on every retry for repairs r554 and r560 they named only as evidence of what went wrong.
 
 use std::path::Path;
 
@@ -42,6 +45,38 @@ fn after<'a>(line: &'a str, lead: &str, is: &dyn Fn(&str) -> bool) -> Vec<&'a st
         .filter(|p| p[0].eq_ignore_ascii_case(lead) && is(p[1]))
         .map(|p| p[1])
         .collect()
+}
+
+// The ends of a task line's head ([`head`]): the first of these closes the clause that says what the task does.
+// PROCESS: GUESS - the marks the four 2026-12-16 lines (477 T586, T599, T600, 485 T123) open their evidence with; a head ended
+// otherwise reads longer, its repair still the task's own.
+const HEAD_ENDS: [&str; 3] = [": ", " - ", "; "];
+
+// The head of a task's `line`: its text after the box, the id and the leading `[...]` tags, to the first of [`HEAD_ENDS`].
+fn head(line: &str) -> &str {
+    let mut rest = line.trim_start();
+    rest = rest
+        .strip_prefix("- [")
+        .and_then(|r| r.get(2..))
+        .unwrap_or(rest)
+        .trim_start();
+    rest = rest.split_once(' ').map_or("", |(_, r)| r).trim_start();
+    while let Some(tagged) = rest.strip_prefix('[') {
+        rest = tagged.split_once(']').map_or("", |(_, r)| r).trim_start();
+    }
+    HEAD_ENDS
+        .iter()
+        .filter_map(|e| rest.find(e))
+        .min()
+        .map_or(rest, |at| &rest[..at])
+}
+
+// The repairs `line` says are its own work (477 T600): `repair r<n>` in its [`head`] (T07a's `T07's rebuild (repair r341)`, a plan
+// heading's `T76 repair r554`), or `fix r<n>` anywhere - not a repair its evidence names (477 T586's `integrate repair r554`).
+fn own_repairs(line: &str) -> Vec<&str> {
+    let mut own = after(head(line), "repair", &repair_id);
+    own.extend(after(line, "fix", &repair_id));
+    own
 }
 
 fn repair_id(w: &str) -> bool {
@@ -119,10 +154,7 @@ pub(super) fn evidence(
                 .iter()
                 .any(|p| named.iter().any(|n| is_named(p, n)))
     };
-    for r in after(line, "repair", &repair_id)
-        .into_iter()
-        .filter(|_| !open)
-    {
+    for r in own_repairs(line).into_iter().filter(|_| !open) {
         let answered = pool.iter().filter(|l| {
             l["event"] == "done"
                 && l["repair_of"] == r
@@ -196,9 +228,7 @@ pub(super) fn refusal(
     staged: bool,
     ok: &str,
 ) -> Option<Result<String, String>> {
-    let named = |l: &str| {
-        !after(l, "repair", &repair_id).is_empty() || !after(l, "key", &key_id).is_empty()
-    };
+    let named = |l: &str| !own_repairs(l).is_empty() || !after(l, "key", &key_id).is_empty();
     if !lines.iter().any(|(_, l)| named(l)) {
         return None;
     }
