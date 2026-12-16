@@ -479,9 +479,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "646431a4d0022f2aafbc55692e603bd58aa1d835ac7a6ead5a43c8b67c2035fe",
+   "sha256": "780be0bbf29f84dca61f434c7bf7b302e44225f4b321616bfbbb330a2437d15f",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
+   "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -5910,6 +5910,69 @@
      "summary": "Green on builder-checks for rust/guard and rust/gate/crates/reviews plus guard-messages SUITE=blocked-fetch; done when the new test is green and the three claims are re-judged IN-STEP by the next process-drift round; found-and-left none.",
      "class": "within",
      "why": "Verifies the three fixes and nothing else; every drift item of the round is addressed, none carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Task line tag [procedure: <name>], read by l7r_shared::procedure, written by make task-add PROCEDURE=, copied by queue-add; untagged runs the default.",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict; carries FR-003/FR-002 by a mechanism the spec left to the plan."
+    },
+    {
+     "id": "D2",
+     "summary": "Procedure file docs/process/procedures/<name>.md with three headings and a replaces: line, checked by make quick.",
+     "class": "within",
+     "why": "Unchanged; FR-001's three parts, location left to the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "Builder brief names a replacing procedure's parts in place of plan-section/decide/plan-review lines; default brief unchanged under test.",
+     "class": "within",
+     "why": "Unchanged; carries FR-003 and SC-003."
+    },
+    {
+     "id": "D4",
+     "summary": "Opening check for process-decision-conversion bounds files= to the ident's directory, citing files and the conversion's own make-target records.",
+     "class": "within",
+     "why": "Unchanged; carries FR-006."
+    },
+    {
+     "id": "D5",
+     "summary": "Plan review owed judged in status.rs against the close-out record for replacing procedures; hold at tick, push and landing first pass; builder-stop and hand-in quiet. Change: the post-hand-in dispatches named are now process-format runs and claims triage, the quiz dropped.",
+     "class": "within",
+     "why": "The only edit removes the quiz from the list of close-out dispatches, following FR-005 as amended on the GM's 2026-12-16 words ('we don't need the quiz going forward'); the hold placement was already ruled legitimate (FR-004 round 1) and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close records the close-out row after checking FORMAT, TRIAGE and the diff's scope; the QUIZ= argument and its check are removed.",
+     "class": "within",
+     "why": "Removing the quiz evidence implements the GM's 2026-12-16 request and amended FR-005 (no quiz on any sample); nothing else in the recorder's checks narrows. FR-004's close-out (process-format plus claims triage) is still fully held."
+    },
+    {
+     "id": "D7",
+     "summary": "The quiz sample withdrawn: no QUIZ=, no conversion quizzed at close-out, the never-built knob conversion-quiz-every not built, the T05 question about it not asked; 483's own roll-out sample left to 483; make decision-quiz kept for hand runs.",
+     "class": "within",
+     "why": "Withdrawal is exactly what the GM asked on 2026-12-16 and what FR-005 now states. Leaving 483 FR-028/FR-035 to 483 does not narrow 485's request: those requirements belong to another feature's spec, and 485's close-out (the thing the GM's words addressed, 'the close-out cost measurement's quiz share') asks no quiz under any sample. Keeping make decision-quiz for hand runs is already in the accepted FR-005."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01/T02 first, T03/T04 after T02, 483 trial waits on T01-T04, T05 after T04, T06 after the trial.",
+     "class": "within",
+     "why": "Unchanged; follows the GM's 2026-12-12 order."
+    },
+    {
+     "id": "D9",
+     "summary": "Working checklist: source notes outside the tree per 477 T410, cheap checks before make quick.",
+     "class": "within",
+     "why": "Unchanged; US2 scenario 2."
     }
    ]
   }

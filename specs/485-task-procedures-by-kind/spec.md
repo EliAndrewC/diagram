@@ -15,7 +15,7 @@ below it, "Approval and order (2026-12-12)" and "The GM on the existing task cat
 quotes only a short phrase a requirement rests on. Four specifics are the coordinating session's design under the GM's approval,
 not his words, and the session's answer itself is in neither 485's nor 483's request.md. Two of them, the source notes and cheap
 checks first, are among his four cuts (477 T410 and T409), which he approved ("all four of your suggestions for cutting time, in
-particular, seem good. So I do think that we should probably do those", the proposal). The other two, the quiz on a sample and the
+particular, seem good. So I do think that we should probably do those", the proposal). The other two, the quiz on a sample (withdrawn 2026-12-16, FR-005) and the
 rule that a kind skips the plan review only where it names the close-out replacing it, rest on his approval of this feature and of
 the session's suggestions in general ("your suggestions also seem good", the proposal) alone. The scope - the framework and one
 kind, the other kinds later amendments - is the session's dispatch of 2026-12-12, following his order ("Starting with the process
@@ -114,15 +114,13 @@ A task rewriting one process decision's directory into the format `docs/process/
      the pilot's quiz answered confidently wrong from a reason restated from memory (process-format.md, "The capture rules").
    Where 477 T409 or T410 lands a tool doing a step, the step names it.
 3. **The close-out**: the `process-format` agent judges the decision's directory under process-format.md's stopping rule
-   (`fix_rounds`, `third_run_classed`, `new_ground_fixed`, `old_text_to_arbiter`); then the decision quiz (`make decision-quiz`)
-   runs on a sample of the decisions converted, its bar - none confidently wrong - met, or the decision's files fixed and the quiz
-   rerun as the quiz's own procedure says; and the process claims triage (`make claims-triage KIND=process`), kept as the kind's
-   own choice because process-format and the quiz judge the decision's directory against its sources, never whether each
+   (`fix_rounds`, `third_run_classed`, `new_ground_fixed`, `old_text_to_arbiter`); then the process claims triage
+   (`make claims-triage KIND=process`), kept as the kind's own choice because process-format judges the decision's directory
+   against its sources, never whether each
    `PROCESS:` citation in the code still matches the rewritten text, which the triage does. The close-out is what replaces the
    plan review and the default's close-out (US1 scenarios 4 and 5).
-4. The sample: every decision converted while the kind is on trial (483's next single-decision trial among them), then one
-   decision of each batch of five converted (1 in 5, a GUESS and a knob, sized to the GM's batches of five, request.md "Approval
-   and order"). Which decision of a batch is sampled is the plan's.
+4. Withdrawn 2026-12-16 (FR-005, 485 T130): the quiz's sample. No conversion is quizzed at its close-out: "So presumably we
+   don't need the quiz going forward" (the GM, 2026-12-16, request.md, "2026-12-16: the close-out's decision quiz (485 T130)").
 5. A task whose change reaches past the decision's directory and the comment lines that cite it (a guard's behavior, a check's
    code) is not of the conversion kind: it runs the default, or is split into a conversion and a default task (this spec's
    choice).
@@ -153,8 +151,7 @@ not settled here.
   arbiter's ruling binds, and no plan review is asked in its place.
 - A conversion task's declared scope is wider than one decision (US2 scenario 5): the opening check refuses it and the task runs
   the default (US2 scenario 1). How a diff that grows past the declared scope after the opening is caught is the plan's.
-- A conversion not in the quiz's sample closes on process-format's verdicts and the process claims triage, with no quiz (US2
-  scenarios 3 and 4).
+- Every conversion closes on process-format's verdicts and the process claims triage; none is quizzed (FR-005, US2 scenario 3).
 
 ## Requirements
 
@@ -171,8 +168,10 @@ not settled here.
   close-out too, its claims triage included; the lane's mechanical checks stand for every kind (US1 scenario 5).
 - **FR-005**: The process-decision conversion kind: opening check, the task's declared scope checked to be one decision's
   directory and its citing comments, and process-format.md read, before the first edit; working checklist, the three steps of US2
-  scenario 2; close-out, process-format under its stopping rule, the decision quiz on the sample of US2 scenario 4 (1 in 5 past
-  the trial, GUESS) and the process claims triage (US2 scenario 3).
+  scenario 2; close-out, process-format under its stopping rule and the process claims triage (US2 scenario 3). The close-out
+  asks no decision quiz, on any sample (485 T130): "So presumably we don't need the quiz going forward" (the GM, 2026-12-16,
+  request.md, "2026-12-16: the close-out's decision quiz (485 T130)"). `make decision-quiz` stays, for a hand run outside the
+  close-out (T130's choice, not the GM's).
 - **FR-006**: A task reaching past a decision's directory and its citing comments is not of the conversion kind; the opening
   check refuses its declared scope (US2 scenarios 1 and 5).
 - **FR-007**: An initial list of kinds and a reading of how they relate to 477 T343's change kinds and the brief's KIND are written
@@ -181,8 +180,8 @@ not settled here.
 ## Success Criteria
 
 - **SC-001** (FR-004, FR-005, FR-006): a conversion task is ticked and pushed with no plan section, `make decide` or plan review asked,
-  and its builder's stop not held for one, once its process-format verdicts under the stopping rule, its quiz summary where
-  sampled, and its process claims triage are recorded; a test task of the same kind with its close-out unrecorded is held at the
+  and its builder's stop not held for one, once its process-format verdicts under the stopping rule and its process claims
+  triage are recorded, no quiz summary asked (FR-005); a test task of the same kind with its close-out unrecorded is held at the
   tick and the push; a test conversion task declaring files past one decision is refused at its opening check.
 - **SC-002** (FR-002, FR-004): a test task of no kind, and one of a kind whose procedure names no replacing close-out, are held
   for the plan review exactly as today, at the builder's stop, the tick and the push.
@@ -198,6 +197,8 @@ not settled here.
 - 2026-12-12, round 1: CHANGES REQUIRED, 3 items (claims triage the kind's choice; builder-stop hold among gates; opening check checks the scope), applied.
 - 2026-12-12, round 2: CHANGES REQUIRED, 2 items (unsampled conversion still triaged; builder-stop hold stops asking review), applied.
 - 2026-12-12, round 3: FAITHFUL.
+- 2026-12-16, round 1: CHANGES REQUIRED, 5 items (US2 scenarios 3-4 drop quiz; edge case: none quizzed; Input notes quiz withdrawn; D5 reason drops quiz; T05 T11 T40 lines match), applied.
+- 2026-12-16, round 2: FAITHFUL.
 
 ## Assumptions
 

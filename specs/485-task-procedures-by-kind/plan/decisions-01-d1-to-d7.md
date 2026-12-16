@@ -47,7 +47,7 @@ decided`, `scripts/gates/plan-gate.sh` (the push's hold, run also among the land
 any that reads `plan-review.json` itself (this plan read only `status.rs`'s record constant and plan-gate.sh's header, observed
 2026-12-12, method: grep). The builder-stop hold returns quiet for such a
 task, beside 461 T171's tier return, and the hand-in (`make builder-done`) asks neither: the close-out's process-format runs and
-quiz are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
+claims triage are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
 make"), so a hold at the stop or the hand-in would wait on what cannot run yet. The hold therefore sits at the tick, the push and
 the landing's first pass alone. `make decide` for such a task prints that its procedure replaces the plan review, names the
 close-out command, writes nothing and exits 0. Past review tier `builder`, the tier's batched review leaves out every task whose
@@ -58,10 +58,9 @@ Done line; one it finds beyond these is handled the same way, through `plan deci
 `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` ``, and that ident's `history.md` gains the entry `check process-idents` asks.
 
 **D6 - the close-out record (US1 scenario 4: "recorded as the plan review's verdict is").** `make procedure-close F=<feature>
-T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` writes the task's row into its
+T=<task> FORMAT=<verdict file> TRIAGE=<claims-triaged reply>` writes the task's row into its
 `plan-review.json` in the verdict's form, `as: procedure` and its evidence paths, after checking each: FORMAT's verdict is the
-last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; QUIZ's summary reads the bar PASS, or
-`unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
+last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
 outside the ident's directory is in the queue entry's declared `files=` or carries the ident's `PROCESS: <IDENT>` citation, and
 changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or Python file, `<!--` in a `.md` file, a GUESS of
 what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, and
@@ -73,13 +72,9 @@ hand edit by path alone, and for the first cut that is enough (this plan's choic
 review is running; a task line edited by hand meets the tick's line checks. Any other hand edit of `tasks.md` or `plan.md`
 inside a conversion is an accepted limit of this cut (a GUESS, revisited if a trial shows one).
 
-**D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).** 485 FR-005's sample governs
-every conversion run under the kind. 483 FR-028's roll-out sample, and FR-035's dropping it on a passed trial, were set before
-the kind existed; the roll-out's conversions run under the kind, so FR-035's pass leaves 485's 1 in 5 standing (this plan's
-reading: the spec, FAITHFUL later on the GM's later order, sets it). Whether a passed FR-035 trial should set the knob to 0 is
-put to the GM with T05's question. The knob is `conversion-quiz-every` (`make tiers`): 1 while the kind is on trial (every
-conversion quizzed, 483's next single-decision trial among them), 5 (the spec's 1 in 5, a GUESS) once the GM moves to batches of five (the session sets it
-with his words as the REASON). `make procedure-close` refuses `QUIZ=unsampled` where the knob is 1, or where none of the last
-conversions, the knob's value less one, recorded under the kind was quizzed; so the quizzed one of a batch is the session's pick, the first unquizzed
-past the window by default.
-
+**D7 - the quiz sample: withdrawn (spec FR-005 as amended 2026-12-16; 485 T130).** The close-out asks no decision quiz, so
+there is no sample: `make procedure-close` takes no `QUIZ=` and checks no quiz summary (D6), and no conversion run under the kind
+is quizzed at its close-out. The knob `conversion-quiz-every` this decision named was never built (no hit for it under `rust/`,
+`scripts/` or the `Makefile`, observed 2026-12-16, method: grep) and is not built now; the question whether a passed 483 FR-035
+trial should set it to 0, once to be put with T05's, is not asked. Whether 483's own roll-out sample (483 FR-028, FR-035) is
+amended to match is 483's (this plan's reading). `make decision-quiz` stays for a hand run outside the close-out (T130's choice).
