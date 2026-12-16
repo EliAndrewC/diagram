@@ -14,7 +14,7 @@
 ## A ruling's tooling fix: prose, or an open item (2026-10-10, 379 FR-001 to FR-004)
 
 - **Weighed**: an arbiter's recommended fix stated in its ruling's prose, against a field of its own that holds the
-  feature's ticks until it is made or declined, after a ruling of 2026-10-10 recommended a fix "file that as a tooling row"
+  feature's ticks until it is made or declined, after a ruling of 2026-10-10 recommended filing its fix as a tooling row
   and nothing filed it (379's spec).
 - **Rejected**: filing the fix as a tooling row: that is how the first was lost.
 - **Taken**: `fix_held`, made in the feature at hand or declined as an overhaul to the GM's review, the closing check holding
@@ -86,8 +86,8 @@
 
 - **Weighed**: reading the feature's whole event log on every Edit (78.3 ms of a pool tree's 89.8 ms Edit hook, 451 T392's
   line), against a screen of each line before its parse (451 T383, T458), a chunked read and a derived index the reader keeps.
-- **Taken**: both, `CHUNK`, `WINDOW`, `STALE` and `SWEEP_AGE` GUESSes from the 2026-11-27 measurement; no rule's behavior
-  changed; commits 1e57f6cae2 and d7d9ae77fe.
+- **Taken**: both, `CHUNK`, `WINDOW` and `STALE` GUESSes from the 2026-11-27 measurement; `SWEEP_AGE` an hour, a GUESS
+  from 451 T459's line, none having been seen; no rule's behavior changed; commits 1e57f6cae2 and d7d9ae77fe.
 - **Measurements**: the read priced by chunk and by index (`measurements.jsonl` line 2).
 - **Reopens**: a missed put-back, or the Edit hook back near 451 T392's 78.3 ms.
 
@@ -104,7 +104,8 @@
   modal accepts read on 2026-12-07 upheld the reviewer and garden-pond's overturned it in prose alone (479 T29's line).
 - **Taken**: `upheld` or `overturned` on the ruling (`ruling_binds`), refused without, for reviewer calibration; commit
   50bf57451c.
-- **Reopens**: none named.
+- **Reopens**: reviewer calibration unable to read an accept's upheld or overturned in more than 1 of the last 50 landed
+  tasks' capped accepts (a GUESS).
 
 ## A work-budget stage's rounds (2026-10-28, ask:444-T02-field-round-15)
 
@@ -144,8 +145,8 @@
 - **Weighed**: an open fix holding the very task that builds it, against settling it with that task's landing, after 451
   T177's fix could not be settled (`make arbiter-fix-done` wanted its test on main) and a batch's ticks were refused for a fix
   already handed in on a task the batch lacked (477 T196).
-- **Taken**: `fix_held` settled by the landing or hand-in that carries it, the fix's state a tracked row naming its task, read
-  from the tree judged (486 T11, T16).
+- **Taken**: `fix_held` settled by the done row in the hand-in commit that carries the fix (451 T182's settling at the
+  landing retired by 486 T16), its state a tracked row naming its task, read from the tree judged (486 T11, T16).
 - **Reopens**: a fix held open past the landing that carried it.
 
 ## The card's rules (2026-12-16, 485 T136)
@@ -160,4 +161,5 @@
   - `measurements/results/2026-12-16T09-45-37Z/` - in the span of the 50 landed tasks from 2026-12-13, 22 round, 3 reversal
     and 1 cascade triggers ruled and 50 asks, no red gate, none owed, no `ARBITER_OK` escape: 4 tripwires, under the
     trigger's 5.
-- **Reopens**: a guard citing it misfiring.
+- **Reopens**: a stop this card no longer covers (a green-gate, occasion, one-unit or glyph round) being sent to the arbiter
+  as if it were one of its rules.

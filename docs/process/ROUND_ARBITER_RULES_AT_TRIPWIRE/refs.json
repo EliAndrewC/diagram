@@ -191,14 +191,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
-      "name": "rust/gate/crates/arbiter"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
-      "name": "rust/guard/shared/src/checks"
-    },
-    {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "rust/guard/shared/src/speckit.rs"
     },
@@ -229,6 +221,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "451 T459"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -277,6 +273,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "486 T11"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "486 T16"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -509,6 +509,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
+      "name": "451 T459"
     }
   ],
   "rules": [
