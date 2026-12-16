@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T665 [kind: local/tooling] the git pre-commit hook T658 measured first (docs/records/measurements/2026-12-16/477-t658-format-reds/record.md: 0 formatting-only lane reds or fix-up rounds in 7 days, 1 format red of 160 gate runs from a commit made by hand past make builder-done, 180 builder edits rewritten by builder-checks, 209 hand make format runs): core.hooksPath set for every worktree by the setup and builder-tree scripts, the hook formatting the staged .rs files alone with each crate's edition and re-staging them in milliseconds, for builders, the session, file-staged's replays and the lane's commits; make format's check over the workspace once, one formatting commit if anything is unformatted; its process decision recorded; tested - the gate's rust format --check kept (docs/process/audits/format-check-kept.md)
       research: rendering
+- [ ] T666 [kind: local/tooling] 477 T655's hand-in 5ff15bc9a3 deleted open T652's plan sections (28 lines of plan/113-t651-to-t652.md) while archiving T655: find whether the archive/rollover or the builder dropped them, and make the hand-in refuse a delta removing an open task's section, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

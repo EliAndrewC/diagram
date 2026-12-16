@@ -5879,6 +5879,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T655 repair r586 (batch ended-lane-557's fix-up e40abb1179, not carried: its carry onto staging stopped in conflict on plan.md, plan/113-t651-to-t643.md and plan/115-t652-to-t641.md)": {
+   "sha256": "598364f98905d50cb9b9c9ef4b129c5a1c29289c72dea46e16df7c0170077aeb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T655 Approach (repair r586, checklist part A)": {
+   "sha256": "717eb8887c4b5ae1bf4d4d2309ef242a97e81f0e03afd076c8d8e9b06d0059b4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23792,6 +23804,95 @@
      "summary": "Red-first n/a: a measurement changes no behavior.",
      "class": "within",
      "why": "Nothing is built here, so there is nothing to test red-first. Any test of the hook goes with the hook in T665."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T655 Approach (repair r586, checklist part A)",
+    "### T655 repair r586 (batch ended-lane-557's fix-up e40abb1179, not carried: its carry onto staging stopped in conflict on plan.md, plan/113-t651-to-t643.md and plan/115-t652-to-t641.md)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "r586-staging-side-plan-and-115",
+     "summary": "plan.md and plan/115-t652-to-t641.md take staging's side of the carry's conflict.",
+     "class": "within",
+     "why": "A mechanical resolution of a carry conflict; it keeps every open task's plan section (FR-002's 'moves whole ... its plan section') and narrows nothing the GM asked."
+    },
+    {
+     "id": "r586-remove-unlisted-113",
+     "summary": "The fix-up's plan/113-t651-to-t643.md, not listed by plan.md, is removed.",
+     "class": "within",
+     "why": "It held T651 (already laid in the listed part) and T652 (laid back into the listed plan/113-t651-to-t652.md by the next decision), so only duplicates go; no section is dropped."
+    },
+    {
+     "id": "r586-neither-side-whole",
+     "summary": "Neither side of the conflict is taken whole: the fix-up's would keep an unlisted part, staging's would leave open T652 with no section.",
+     "class": "within",
+     "why": "Chosen so every open task keeps its plan section once, which is what FR-002 and the plan's part list require; nothing narrowed."
+    },
+    {
+     "id": "r586-t652-from-5ff15bc9a3-parent",
+     "summary": "T652's stub is restored from 5ff15bc9a3's parent into plan/113-t651-to-t652.md (byte-equal to the fix-up's but for a last blank line), not taken from the fix-up's file.",
+     "class": "within",
+     "why": "Repairs a section an unrelated hand-in deleted; the choice of source keeps the part's listed name and its content is the same. A trailing blank-line difference is not a defect."
+    },
+    {
+     "id": "r586-t665-outside-red",
+     "summary": "Open task T665 (filed by T658, c9eda2cba6) has no plan section and is carved out of the done-check ('every open task but T665') and left with none: neither laid, filed, nor shown harmless.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block's own item 12 names the harm it repairs as 'an open task with no plan section, which its builder's plan review cannot read'; T665 is exactly that, found by this repair's own grep, and the only reason given for leaving it is scope ('never had a stub ... outside this red'), which is not impossibility, not implied by the GM, and does not show the rule defeats its purpose. The GM's 2026-12-16 words ('a gap found by hand is filed, and worked at once ... or at least immediately added to the queue') make a found gap owed at least a filing. Remedy: lay T665's stub, or file the missing-stub-at-filing gap as a task; or, if a task with no stub is measurably read fine by its builder's plan review, say so with the measurement and restate item 12 so the carve-out is a stated fact rather than a carve-out."
+    },
+    {
+     "id": "r586-t666-cause-filed",
+     "summary": "The cause of T655's hand-in deleting open T652's sections while archiving T655 (builder or archive tool) is not fixed here; the symptom is repaired and the cause filed as T666, landing before no task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The symptom (T652's lost section) is fixed in this block, and the GM's 2026-12-16 words on a gap found by hand ask that it be 'filed, and worked at once, or at least immediately added to the queue of tasks that we are actively working now' - filing T666 into 477, the feature being worked, is what those words ask; his 2026-12-13 words against a pause that leaves known bugs are not engaged, since nothing is paused. 'Lands before none' states ordering, not deferral; T666 must be worked as an ordinary queued 477 task (FR-009), not parked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T655 Approach (repair r586, checklist part A)",
+    "### T655 repair r586 (batch ended-lane-557's fix-up e40abb1179, not carried: its carry onto staging stopped in conflict on plan.md, plan/113-t651-to-t643.md and plan/115-t652-to-t641.md)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r586-neither-side-whole",
+     "summary": "The carry's conflict is resolved by taking neither side whole: plan.md and part 115 take staging's side, the unlisted plan/113-t651-to-t643.md is removed, and T652's stub is restored.",
+     "class": "within",
+     "why": "Mechanical conflict resolution whose aim is the spec's own invariant (each open task's section moved and kept whole, none dropped - FR-002/FR-003); each side alone breaks it (an unlisted part, or T652 with no section)."
+    },
+    {
+     "id": "r586-t652-stub-from-parent",
+     "summary": "T652's stub is restored from 5ff15bc9a3's parent into plan/113-t651-to-t652.md (the name plan.md lists), not from the fix-up's differently named file.",
+     "class": "within",
+     "why": "Choice of source file for identical content so the part keeps the name plan.md lists; narrows nothing the GM asked."
+    },
+    {
+     "id": "r586-t665-stub-laid",
+     "summary": "Open task T665 (filed by T658, never stubbed) gets its template stub in plan.md beside T664's; the done-check is now every open task of tasks.md exactly once, with no carve-out.",
+     "class": "within",
+     "why": "Removes round 3's NOT LEGITIMATE carve-out ('every open task but T665'): the open task is now laid and the red covers every open task, so nothing is excepted. Laying a missing stub mends the very harm this repair exists for, and the GM's 2026-12-16 ~15:3xZ words ask that a gap found by hand be dealt with at once."
+    },
+    {
+     "id": "r586-t666-cause-filed",
+     "summary": "The cause of T655's hand-in deleting open T652's sections while archiving T655 (builder or archive tool) is not fixed in this repair; the symptom is repaired here and the cause filed as T666, landing before no task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 3's LEGITIMATE ruling. The repair's job is the carry; the defect's cause is not yet located, and the defect is not left unattended: its effect is mended here and its cause filed as a task in this feature's queue, which is what the GM asked for on 2026-12-16 ~15:3xZ ('a task gets filed ... immediately worked, or at least immediately added to the queue'). Nothing the GM asked is carved out."
+    },
+    {
+     "id": "r586-approach-exits-budget",
+     "summary": "Approach checklist: green is one copy of each open section and spec-lint clean, red recorded and any cannot-be-done claim ruled via make arbiter-ask; budget one hand-in; constraints spec-lint check 9 and plan.md's part list.",
+     "class": "within",
+     "why": "Procedural; the green exit now matches the repair block's uncarved done-check (every open section once), so the checklist and the block agree."
     }
    ]
   }
