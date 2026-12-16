@@ -283,3 +283,29 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
     );
     assert_eq!(ask(Some("a standing reason carried on")), dropped);
 }
+
+// PINNED (485 T176, green on the old code - its premise held false): a procedure task whose line tasks.md rolled into a `tasks/`
+// part (477 T330) is read as replacing the plan review, its tick held on its close-out, as from tasks.md itself - `replacing_in`
+// reads `once::tasks`, tasks.md with every listed part read back. A part file the list does not name holds no open task
+// (`tasks::open_text` reads it neither): 485's three stale parts, left by a hand un-split (fdce6c393f), were what read as the miss.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+#[test]
+fn a_procedure_task_rolled_into_a_listed_part_is_held_on_its_close_out() {
+    use l7r_shared::speckit::archive::tasks_parts::{END, MARK};
+    let (root, dir) = reviewed("# Tasks\n\n- [ ] T05 the bath\n");
+    let part =
+        "<!-- Part 1 of tasks.md, its open tasks -->\n\n- [ ] T06 [procedure: conv] the wells\n";
+    std::fs::create_dir_all(dir.join("tasks")).unwrap();
+    std::fs::write(dir.join("tasks/01-t06-to-t06.md"), part).unwrap();
+    let head = |listed: &str| format!("# Tasks\n\n{MARK}\n{listed}{END}\n- [ ] T05 the bath\n");
+    std::fs::write(dir.join("tasks.md"), head("- `tasks/01-t06-to-t06.md`\n")).unwrap();
+    assert!(super::replaces_review(&dir, "T06"));
+    let (ok, why) = tick_gate(&dir, &root, None, "T06");
+    let held = !ok && why.contains("make procedure-close F=375 T=T06");
+    assert!(held, "{why}");
+    close_out(&dir, "T06");
+    assert_eq!(tick_gate(&dir, &root, None, "T06"), (true, String::new()));
+    // the same part unlisted is no open task
+    std::fs::write(dir.join("tasks.md"), head("")).unwrap();
+    assert!(!super::replaces_review(&dir, "T06"));
+}

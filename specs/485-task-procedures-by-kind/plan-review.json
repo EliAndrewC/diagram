@@ -681,6 +681,19 @@
     "format": "/diagram/.git/l7r-close-out/485-T136-ROUND_ARBITER_RULES_AT_TRIPWIRE-format-ruling.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T176": {
+   "section_sha256": "cbdb408d12ce35d4932085588161f017d6e2feb3d81d4f5db2af4c1e903a3c80",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:485-task-procedures-by-kind#T176@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T176's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1847,6 +1860,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T176 (485 T174 found a procedure line in tasks/04-t49-to-t59.md and read the plan crate as missing it)": {
+   "sha256": "692a260463a272009094daec59a4ac94a6423c6860fe0aabf0356718ba3cea90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
+  },
+  "### T176 Approach (checklist part A)": {
+   "sha256": "e2fd61257d65150a55bdf11a08f09bb5e7b831ddfa867353964e4e75c332f531",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -8540,6 +8565,123 @@
      "why": "A known defect (the tick does not hold a rolled-over procedure task, and procedure-close refuses it), so it is a narrowing of FR-004 for T174's span. Legitimate because it is deferred, not exempted: no carve-out from FR-004 is written, and the fix is filed as T176 and ordered before T138, the one trial close-out the GM asked for after the fix-ups ('keep going with all these tasks and fix-ups, and then ... that one new trial conversion'). T176's filing and its order before T138 are stated by this block only; the bundle does not show them.",
      "ruling": "LEGITIMATE"
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 (485 T174 found a procedure line in tasks/04-t49-to-t59.md and read the plan crate as missing it)",
+    "### T176 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T176-premise",
+     "summary": "The task line's premise (procedure.rs's replacing_in reads tasks.md alone, missing tasks/ parts) does not hold: once::tasks reads every LISTED part through tasks_parts::SERIES.full_with; no code change.",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; its goal - a procedure task rolled into a tasks/ part is held on its close-out per D5 - is met by the existing reader, and the pinning test shows it. Declining to change code that is not wrong leaves no defect (constitution XIV: a defect is a wrong outcome)."
+    },
+    {
+     "id": "T176-remove-stale",
+     "summary": "git rm the three tasks/ files (02-t54, 03-t56-to-t43, 04-t49-to-t59) that tasks.md does not list, after accounting for all 21 ids in them (15 in listed parts, 6 archived incl. T57).",
+     "class": "within",
+     "why": "Fixes the actual cause of the false finding (stale unlisted data shown to a reader) with no task lost per the stated census and its search space (grep of each id over tasks.md, the listed parts and archive/); serves the task's goal that 485's tasks/ holds only listed parts."
+    },
+    {
+     "id": "T176-test",
+     "summary": "A test pins the scenario: a procedure line in a LISTED part is held on its close-out and passes once recorded; the same part unlisted is no open task. Green before and after.",
+     "class": "within",
+     "why": "Enforcement of the task's goal and of D5 for parts; a check that only fails when the requested behavior is absent."
+    },
+    {
+     "id": "T176-exits",
+     "summary": "Green exit includes 0 unlisted tasks parts under any feature's tasks/ (measured by a loop over specs/*/tasks/ against each tasks.md's names).",
+     "class": "within",
+     "why": "Verification that the data fix reaches every feature's tasks parts; no new behavior."
+    },
+    {
+     "id": "T176-left-T177",
+     "summary": "Unlisted plan parts (477 plan/90-t561.md; 485 plan/03,19,20,21) and a general check over every record's unlisted parts are left to T177, which lands before T172.",
+     "class": "within",
+     "why": "T176's task is a tasks/ part read by the procedure reader; plan parts are a different record and a new cross-record check is a new mechanism beyond it. The finding is filed with an ordering, not dropped, and nothing T176 asked is narrowed."
+    },
+    {
+     "id": "T176-order",
+     "summary": "After 485 T174, before T177; one landing.",
+     "class": "within",
+     "why": "Sequencing only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 (485 T174 found a procedure line in tasks/04-t49-to-t59.md and read the plan crate as missing it)",
+    "### T176 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T176-premise",
+     "summary": "The task line's premise (replacing_in reads tasks.md alone) is found not to hold: the reader reads every listed part; no change to the reader.",
+     "class": "within",
+     "why": "Unchanged from round 1. A probe showing a filed defect is not one, and leaving correct code as it is, is not a narrowing; D5's hold on a procedure task's close-out is kept intact, now pinned by a test."
+    },
+    {
+     "id": "T176-remove-stale-parts",
+     "summary": "The three tasks/ parts no line of tasks.md lists (02, 03, 04) are git rm'd, every one of their 21 ids measured to stand in a listed part or the archive.",
+     "class": "within",
+     "why": "Unchanged from round 1. A data fix for the stale files that produced the false finding; nothing of what the files held is lost (each id found elsewhere, method and date stated)."
+    },
+    {
+     "id": "T176-pin-test",
+     "summary": "procedure/tests.rs's a_procedure_task_rolled_into_a_listed_part_is_held_on_its_close_out pins that a rolled-in procedure line is held on its close-out and an unlisted part is no open task.",
+     "class": "within",
+     "why": "Enforcement of D5 / FR-004 (a procedure task judged on its close-out row): its only effect is to keep the asked hold happening."
+    },
+    {
+     "id": "T176-carry-absent-path",
+     "summary": "NEW: the carry's clean_boxes (land/carry/resolve.rs) passes over a tasks part absent from the tree, so a hand-in that removes a tasks part no longer crashes with os error 2.",
+     "class": "within",
+     "why": "A defect met by this task's own change (a tool that crashed and refused valid input: no removal of a tasks part could be handed in), fixed in the step that found it as the standing fix-as-we-go rule asks; without it this task's removal cannot land. It adds no behavior beyond making a valid removal carry, and its mechanism reaches its stated case literally: a part the picked commit removes has no boxes to restore, and a part the commit keeps is still read."
+    },
+    {
+     "id": "T176-carry-and-flow-tests",
+     "summary": "NEW: carry/tests/spec.rs's a_tasks_part_the_work_removes_is_carried_removed and flow/tests/hand_in.rs's a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging, each red without the fix and green with it.",
+     "class": "within",
+     "why": "Tests whose only effect is that the fix above holds; they fail only when the removal cannot be carried."
+    },
+    {
+     "id": "T176-exits-widened",
+     "summary": "NEW: the exits add the carry and flow tests, builder-checks over the plan, land and lane crates, and the hand-in carrying the removal.",
+     "class": "within",
+     "why": "Follows from the two crates the fix touches; widens verification of the task's own change, narrows nothing."
+    },
+    {
+     "id": "T176-found-and-left",
+     "summary": "An unlisted part goes unseen by every check (and 5 plan parts look unnamed); a check over every record's parts is filed as T177, landing before T172.",
+     "class": "within",
+     "why": "Unchanged from round 1. The defect that misled 485 T174 is fixed here for tasks/ (0 unlisted parts in any feature measured as the done line); a new mechanism for all records is filed and ordered, not dropped, and the five plan parts are stated as unconfirmed rather than claimed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 (485 T174 found a procedure line in tasks/04-t49-to-t59.md and read the plan crate as missing it)",
+    "### T176 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:485-task-procedures-by-kind#T176@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T176's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T176"
    ]
   }
  ]
