@@ -146,6 +146,7 @@
     "rust/guard/shared/src/listed.rs",
     "rust/guard/shared/src/protocol.rs",
     "rust/guard/src/guards/blocked_fetch_hooks.rs",
+    "rust/guard/src/guards/blocked_fetch_hooks/tests.rs",
     "rust/guard/src/guards/discard_hooks.rs",
     "rust/guard/src/guards/finished_run_hooks.rs",
     "rust/guard/src/guards/ledger_hooks.rs",
@@ -167,6 +168,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/065-T124-T124.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/068-T68-T68.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/35-t123-to-t126.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
@@ -462,6 +464,10 @@
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/guard/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "rust/guard/src/guards/discard_hooks.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -515,7 +521,15 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan/35-t123-to-t126.md",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
     }
   ]
 }

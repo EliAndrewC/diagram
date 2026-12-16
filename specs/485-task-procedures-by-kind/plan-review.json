@@ -1215,6 +1215,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "round-arbiter"
+  },
+  "### T125 (T68's process-drift round: /diagram/.git/l7r-close-out/485-T68-drift.md, 2 DRIFTED and 1 CANNOT-TELL against GUARD_MESSAGE_TERSE.list_capped)": {
+   "sha256": "77e26c8454f38559a58ce35ac5bb59a56e391bcb50ff01843a6f22ae16218fe6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T125 Approach (checklist part A)": {
+   "sha256": "bc1930b4f9232e1e3081ac88723e21065963a3a27b73024569abea51469b7f97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5865,6 +5877,40 @@
    ],
    "tasks": [
     "T76"
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T125 (T68's process-drift round: /diagram/.git/l7r-close-out/485-T68-drift.md, 2 DRIFTED and 1 CANNOT-TELL against GUARD_MESSAGE_TERSE.list_capped)",
+    "### T125 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T125-1 guide list line",
+     "summary": "rust/guard/guide/04-writing-a-guard.md's list line restated to GUARD_MESSAGE_TERSE.list_capped's text (SHOWN counts, 'and N more:' with command or kept file's cat, whole where the cap saves nothing / file unwritable / list is the fix command's argument).",
+     "class": "within",
+     "why": "Mends a doc citation to the decision it cites, as the process-drift verdict on T68's close-out found; a wording correction with no scope beyond the cited decision."
+    },
+    {
+     "id": "T125-2 blocked-fetch whole-where-no-shorter",
+     "summary": "blocked_fetch_hooks.rs::judge says every URL's attempts whole when the capped notice would be no shorter (as listed::capped_n does); capped wording unchanged; red-first test several_urls_whose_cap_saves_nothing_are_said_whole, and the existing several-URL test widened to three URLs so its cap still shortens.",
+     "class": "within",
+     "why": "A wrong outcome (later attempts hidden behind a cat line that was longer than them, costing the session a call) fixed to what the cited decision says; the test only fails when the fix is absent, so it enforces the fix rather than adding scope; the existing test's change keeps it exercising the capped path."
+    },
+    {
+     "id": "T125-3 ledger_passes CANNOT-TELL",
+     "summary": "ledger_passes.rs::run gets a comment stating o.shown is 1 under --brief and usize::MAX otherwise; no behavior change.",
+     "class": "within",
+     "why": "Resolves a CANNOT-TELL verdict by making the site self-describing for the next drift round; no behavior changed and nothing the drift round raised is left."
+    },
+    {
+     "id": "T125-A exits and done",
+     "summary": "Green on builder-checks for rust/guard and rust/gate/crates/reviews plus guard-messages SUITE=blocked-fetch; done when the new test is green and the three claims are re-judged IN-STEP by the next process-drift round; found-and-left none.",
+     "class": "within",
+     "why": "Verifies the three fixes and nothing else; every drift item of the round is addressed, none carried forward."
+    }
    ]
   }
  ]

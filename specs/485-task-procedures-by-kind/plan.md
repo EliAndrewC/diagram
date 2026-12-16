@@ -133,36 +133,4 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T76 repair r560 (integrate: origin/main 3f5af6b4d7 not taken onto staging e65ac07656, five paths in conflict)
-
-- **Approach**: the lane's integrate of origin/main 3f5af6b4d7 (477 fix-up r558) into staging e65ac07656 stopped on five
-  paths, because r558 on main and 485 r557 on staging (50d88131fa) mended the same lint red twice, each its own way. The red
-  is the merge itself: 5 paths unmerged before (git status `UU`), none after. In `rust/Cargo.toml`, `rust/guard/Cargo.toml`,
-  `rust/guard/shared/Cargo.toml` and `rust/phases/Cargo.toml` both sides allow the same two lints (`missing_errors_doc`,
-  `missing_panics_doc`) and differ only in the comment above them; main's is taken whole, since staging's per-crate comment
-  stops mid-sentence (one line ending at "`# Errors`"). In `procedure/take/tests.rs` (T76's file) both sides added the same
-  failed-read test under two names; staging's `procedure_take_says_a_tree_it_cannot_read` is kept, as it pins the message's
-  words ("the task's diff could not be read", `close/scope.rs`), where main's checks only the `procedure-take: ` prefix.
-  Measured 2026-12-15 in b1: `make builder-checks` over plan, task, mode_a, guard, guard/shared and phases green (357, 619,
-  363, 1116, 1275 and 0 passed; 29 dependent crates checked clean).
-
-### T76 Approach (checklist part A)
-
-1. **The goal, in the world.** Staging carries main's work, so the next promotion and landing start from one history.
-2. **The constraints.** 485 r557 and 477 r558 both stand: the two lints allowed, the failed read tested once.
-3. **Where each comes from.** O: the aborted merge's conflict list in the REPAIR line; the diffs of 3f5af6b4d7 and 50d88131fa (observed 2026-12-15, method: git show of each in b1).
-4. **Do they describe the world here?** Measured: `git diff` of each conflicted path in b1, 2026-12-15.
-5. **The order.** After 485 r557 on staging and 477 r558 on main; before the next integrate.
-6. **The exits.** Green: no unmerged path and the first tier's checks clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: the five paths the merge named are the whole conflict (git status, 2026-12-15).
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks` rc=0 over the six crates, measured 2026-12-15 (make builder-checks in b1).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a - nothing is fitted in this task.
-12. **Before any fix.** A defect: main's commits cannot reach staging while the merge stands in conflict, holding every later integrate.
-
-**Found and left?** none.
-
-**Performance work?** no.
-
-**Decided by a measurement?** no.
+<!-- plan-archive: T76 to T76 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->

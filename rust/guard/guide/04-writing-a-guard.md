@@ -62,7 +62,10 @@ figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a se
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
-time; a list gives its count, its first row and the command that prints the rest; a repeat unchanged is one line
+time; a list growing with its input shows `shared::listed::SHOWN` items (2; 1 in ledger-owed's and blocked-fetch's notices),
+then `and N more:` with the command that prints them all (or the `cat` of a kept file), each item whole, by calling
+`shared::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
+a command run by hand prints every item; a repeat unchanged is one line
 (`shared::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 

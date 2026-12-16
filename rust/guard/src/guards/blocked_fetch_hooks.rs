@@ -284,20 +284,23 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         return Vec::new();
     }
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // one URL's said, every one's kept (451 T170: a command fetching several URLs said every one's)
+    // one URL's said, every one's kept (451 T170: a command fetching several URLs said every one's); every one's said where the
+    // cap is no shorter (485 T125: "whole where the cap saves nothing", which `listed::capped_n` holds and this cap did not)
+    let all = blocks.join("\n");
     let rest = if blocks.len() > 1 {
         listed::kept(&checks::common_dir(&root), &blocks)
     } else {
         String::new()
     };
-    let said = if rest.is_empty() {
-        blocks.join("\n")
+    let short = format!(
+        "{}\nand {} more URL(s)' attempts: `{rest}`",
+        blocks[0],
+        blocks.len() - 1
+    );
+    let said = if rest.is_empty() || short.chars().count() >= all.chars().count() {
+        all
     } else {
-        format!(
-            "{}\nand {} more URL(s)' attempts: `{rest}`",
-            blocks[0],
-            blocks.len() - 1
-        )
+        short
     };
     vec![Answer::Notice(said)]
 }

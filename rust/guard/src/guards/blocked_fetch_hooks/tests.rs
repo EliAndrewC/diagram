@@ -293,7 +293,8 @@ fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() 
     assert_eq!(super::attempts_said("https://a.org/1", &[]), "");
 }
 
-// 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file.
+// 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file (three
+// URLs, so the cap shortens whatever the temporary tree's path, 485 T125).
 #[test]
 fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
     let row = |n: u32| {
@@ -301,8 +302,12 @@ fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
             r#"{{"url": "a.org/{n}", "raw": "https://a.org/{n}", "key": "", "question": "0012", "sought": "the dike", "outcome": "not-found", "date": "2026-10-01", "feature": "312", "route": "webfetch"}}"#
         )
     };
-    let (d, at) = world("several", &format!("{}\n{}\n", row(1), row(2)));
-    let got = bash(&d, "curl -sL https://a.org/1 https://a.org/2", &at);
+    let (d, at) = world("several", &format!("{}\n{}\n{}\n", row(1), row(2), row(3)));
+    let got = bash(
+        &d,
+        "curl -sL https://a.org/1 https://a.org/2 https://a.org/3",
+        &at,
+    );
     let first_and_kept = |t: &str| {
         let kept = t
             .split("more URL(s)' attempts: `cat ")
@@ -404,4 +409,26 @@ fn a_row_that_holds_no_copy_is_not_called_archived() {
     assert!(!archived(Path::new(&at), "https://held.org/none"));
     assert!(archived(Path::new(&at), "https://held.org/gm"));
     assert!(!archived(Path::new(&at), "https://held.org/junk"));
+}
+
+// 485 T125 (GUARD_MESSAGE_TERSE.list_capped, "whole where the cap saves nothing"): several URLs' attempts whose kept file's `cat`
+// line is no shorter than the rest of them are said whole - a cap that does not shorten only hides a URL's attempts.
+#[test]
+fn several_urls_whose_cap_saves_nothing_are_said_whole() {
+    let row = |u: &str| {
+        format!(
+            r#"{{"url": "{u}", "raw": "https://{u}", "key": "", "question": "0012", "sought": "x", "outcome": "not-found", "date": "2026-10-01", "feature": "312", "route": "webfetch"}}"#
+        )
+    };
+    // a long tree path makes the kept file's `cat` line longer than the second URL's short block
+    let tag = "cap-saves-nothing-".repeat(8);
+    let (d, at) = world(&tag, &format!("{}\n{}\n", row("a.org/1"), row("b.c")));
+    let got = bash(&d, "curl -sL https://a.org/1 https://b.c", &at);
+    let whole = |t: &str| {
+        t.contains("attempts: https://a.org/1 - ")
+            && t.contains("attempts: https://b.c - ")
+            && !t.contains("more URL(s)' attempts")
+    };
+    let said = matches!(&got[..], [Answer::Notice(t)] if whole(t));
+    assert!(said, "{got:?}");
 }

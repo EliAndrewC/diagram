@@ -441,6 +441,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     // A COMMIT'S NOTICE IS THE COUNT, THE FIRST ROW AND THE COMMAND FOR THE REST (451 T170, `--brief`, the ledger guard's): every
     // row on each commit was 1,695 characters a notice, 122 times in the coordinator's session, up to 7,547, measured 2026-11-23. The
     // history the notice no longer says: `WRITE=` is feature 385 FR-019's, a row's cost cells (`make review-cost`) feature 371's.
+    // `o.shown` is 1 under `--brief` (the notice's one row) and every row without it, by hand (`run`'s parse; 485 T125).
     let shown = &owed[..o.shown.min(owed.len())];
     for p in shown {
         said.push_str("  ");
