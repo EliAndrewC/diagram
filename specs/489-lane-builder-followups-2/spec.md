@@ -204,6 +204,7 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 4 items (US4 unrequested, removed whole; preferred route and exception made FR-013; 485 count 65, moved once; reference search forms and resolvers named), applied.
 - 2026-12-16, round 2: CHANGES REQUIRED, 1 item (search misses hyphen-form records), applied.
+- 2026-12-16, round 3: FAITHFUL.
 
 ## Assumptions
 
