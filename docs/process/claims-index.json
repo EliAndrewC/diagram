@@ -24,6 +24,80 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->",
+  "code": "f2513528fd8d926b",
+  "note": "a run cap's third-run findings go to the round arbiter, not the GM",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
+  "checked": "2026-12-16",
+  "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->",
+  "code": "f2513528fd8d926b",
+  "note": "the arbiter's ruling ends the runs; the session applies it",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-amend.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -722,6 +796,80 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::arbiter-ask#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first",
+  "code": "d979ee69d1186b26",
+  "note": "make arbiter-ask SUBJECT= WHY= is the ask route",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::done#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
+  "code": "87f8a6933c5911b1",
+  "note": "the recipe asks arbiter gate-held before running; the ARBITER_OK escape is logged",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "Makefile::guard-messages#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
@@ -1243,6 +1391,191 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "docs/process/procedures/process-decision-conversion.md::Close-out#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->",
+  "code": "d866ef3aa2287f7a",
+  "note": "old-text findings go to the arbiter in one make arbiter-ask; the ruling binds",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-format.md::The stopping rule#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->",
+  "code": "49e0f2574819026c",
+  "note": "the cap's third-run findings are asked with make arbiter-ask",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-format.md::The stopping rule#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
+  "checked": "2026-12-16",
+  "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->",
+  "code": "49e0f2574819026c",
+  "note": "the ruling (continue, accept or process fault) binds; a fourth run only on its say",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::record_ruling#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds",
+  "code": "64c0d66eaf5eb0b3",
+  "note": "one binding ruling per trigger",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/arbiter/src/arbiter/commands.rs::ask_cli#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first",
+  "code": "002990747e079b4a",
+  "note": "files the ask for the round arbiter, not the GM; refuses a second ask on a ruled trigger",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land/src/land.rs::Land.land_groups#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
@@ -1303,6 +1636,43 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/cheap.rs::Land.first_pass#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
+  "code": "db106027b025c2f5",
+  "note": "gate-held asked on an engine landing unless ARBITER_OK",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land/src/land/cheap.rs::Land.task_rows#TASK_TICK_BRANCH": {
@@ -3894,6 +4264,43 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::fix_hold#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held",
+  "code": "d6adbed61a2aa990",
+  "note": "an open tooling fix holds the feature",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/ledger_passes.rs::run#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -4739,6 +5146,80 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/task/src/tick/refusal.rs::refusal#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held",
+  "code": "2c2284a6c7baf6dc",
+  "note": "an open tooling fix holds make tick unless the fix lands with this landing's tasks; no escape",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/state.rs::second_red_gate#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
+  "code": "5512ed76bdb50d94",
+  "note": "a second red make done writes the red-gate trigger; the lane's own runs are left out",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/guide/04-writing-a-guard.md::Writing a guard#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->",
@@ -5241,6 +5722,117 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/checks/arbiter.rs::CASCADE_MIN#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
+  "code": "23c49446b21a9764",
+  "note": "10, as ident.json says",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/arbiter.rs::CASCADE_RATIO#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
+  "code": "556697388845fc19",
+  "note": "1, as ident.json says",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/arbiter.rs::holds_who#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "f7e72fd63de438ab",
+  "note": "a reversal holds only its author's dispatches; a row with no author holds all",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/checks/arbiter.rs::named#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -5266,6 +5858,154 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/checks/arbiter.rs::said#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds",
+  "code": "8d42d607952e1c15",
+  "note": "one ruling per trigger, BATCH=1 for owed rounds, the ARBITER_OK escape only where the agent is missing",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/arbiter/ended.rs::ENDED_S#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "73cad9bc467f8e40",
+  "note": "6 hours, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/budget.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "193ee0bb937da66e",
+  "note": "2, as ident.json says",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/fixloop.rs::HOLD_AT#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held",
+  "code": "98b68b8ec6966860",
+  "note": "2, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/checks/handle.rs::batch_said#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -5289,6 +6029,228 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/handle.rs::cascade_check#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
+  "code": "d7f627e3ca7d9148",
+  "note": "trips the cascade on dispatches per changed line past the minimum",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/handle.rs::edit_mode#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
+  "code": "7ca5b863fe483dab",
+  "note": "the hook holds a typed make done on an owed trigger unless ARBITER_OK",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/handle.rs::versions#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "5b7c45ec7fb7090b",
+  "note": "a dropped block that comes back trips a reversal",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/rounds.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "7227989ce5d3eead",
+  "note": "2, as ident.json says",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/rounds.rs::SIMILAR#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "9ea48eb43ca4c893",
+  "note": "0.6, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/checks/rounds/cap.rs::cap_refusal#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "9d517d73c2002c2b",
+  "note": "trips past the cap; a continue lifts it one round; a closed unit is not re-asked",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/clone_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -5463,6 +6425,228 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "a99358bb2ec7dd3f",
+  "note": "an Edit put-back trips a reversal under its author",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "a99358bb2ec7dd3f",
+  "note": "a builder's own reversal rows are swept at its hand-in",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks/reversal.rs::CHUNK#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "84ad8265cb27f0c6",
+  "note": "256 KiB, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "9fef89c1f461f609",
+  "note": "1 MiB, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::SWEEP_AGE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "9f40a36b01698457",
+  "note": "1 hour, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::WINDOW#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
+  "code": "b541d5d4d67ad6b4",
+  "note": "4 KiB, as decided",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
@@ -10545,6 +11729,43 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/pair_hooks/review.rs::arbiter_verdict#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "f64d8abc2b8c7752",
+  "note": "a third round past 2 plus continues trips the round trigger",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/pair_hooks/review.rs::prereq_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -11618,6 +12839,117 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "5e9d3c0c2f769146",
+  "note": "2, as ident.json says",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/review_round_hooks.rs::SPEC_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "04f052d29e5a5a63",
+  "note": "5, the GM's ruling",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/review_round_hooks.rs::arbiter_trip#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+  "checked": "2026-12-16",
+  "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
+  "code": "a47a7927d762d228",
+  "note": "writes a round trigger and refuses until it is ruled",
+  "pages": {
+   "ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+    "blocks": [
+     "599c553e95c9adb4",
+     "8299c61db4e1182d",
+     "ed00b2d73af7f351",
+     "af4a9b2145aa7059",
+     "99a9d79dc7d85e41",
+     "e151bccdc636d18d",
+     "5baebe5387a24ad3",
+     "b890df4bf8086fad",
+     "d0ecdc4825827b5d",
+     "5082ceaa29571d16",
+     "e50e9a707f0b33b9",
+     "15afd21b3ce2020e",
+     "dd5864f23bdf79fc",
+     "7683a92ee3740263",
+     "a3a08a3498c02f59",
+     "24c746fd78fb54d2",
+     "ebf0ad93f3ef9123",
+     "753628674c1c0b31",
+     "bf065ce3d237fe1e",
+     "196df64d9306f922",
+     "9cbefcdb4aa95521",
+     "844de85cc49e14d7"
+    ],
+    "ident": "d4385e3e16ad28c8"
+   }
+  },
+  "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/review_round_hooks.rs::stale_check#GUARD_MESSAGE_TERSE": {
