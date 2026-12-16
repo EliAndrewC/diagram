@@ -1,0 +1,17 @@
+---
+kind: declined
+title: Rust compile levers - workspace opt-level 1, a move to the latest stable toolchain, build.rs rerun directives
+for: the options - each was among the external build suggestions the GM passed along (489 request.md, 2026-12-16) to cut compile minutes in builder-checks and the gate
+measured: 2026-12-16
+measurement: docs/records/measurements/2026-12-16/rust-compile-time/results.md - over l7r_shared, l7r_guard and l7r_gate_reviews, -j 2, dependencies at opt-level 2; opt-level 1 cut the crates' unit time 3% (1,784 s to 1,731 s); stable 1.100.1 built and tested within noise of 1.87 (incremental 10.4/20.7 s against 8.6/24.9 s, tests 28.1 s against 31.0 s) and raised 1,308 clippy warnings, all errors under the workspace's deny; no workspace crate has a build script (the two build.rs are modules); workspace opt-level 0 (-64% clean build, tests about 2x) is not decided here and is left to its trial (477 T655's filed follow-up)
+command: docs/records/measurements/2026-12-16/rust-compile-time/bench.sh <config> <1.87.0|stable> <0|1|2> nr-set inc-set run-set clippy-set
+falsifier: what would reopen each - a stable toolchain whose clean build of the set is faster beyond the load's noise, or the lints fixed so the move costs only the lld path line; a workspace crate that gains a build script
+threshold: a lever is adopted only where its saving is beyond the measured noise and outweighs its cost (the GM's pre-approval, 2026-11-25)
+cost: none: not built
+last-audited: 2026-12-16
+cadence-days: 30
+---
+
+Measured by 477 T655 on a shared machine, at load 11 to 79, under a 10 GB memory cap. Memguard killed rustc twice, so the
+trials ran at `-j 2` and `-j 1` over three crates, not the whole workspace. The whole-workspace baseline (a 506 s clean build at
+`-j 12`, 711 s more for its test build) and the critical path are in the record.

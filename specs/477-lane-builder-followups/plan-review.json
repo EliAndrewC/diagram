@@ -5817,6 +5817,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T655 Approach (checklist part A)": {
+   "sha256": "e3eec0d5c2c3d9d5129d4fc1b05546b6cdf7485ba12913ef34c128491745943b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23578,6 +23584,112 @@
      "summary": "the fix-up is not handed in as ALREADY_BUILT because make builder-done refuses it (no staging commit carries its patch); this section stands as the repair's record",
      "class": "within",
      "why": "A choice of hand-in route forced by the tool's own refusal; it changes no requirement and drops no work, the repair still being recorded and handed in once."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T655 (the GM's passed-along Rust build suggestions, 489 request.md 2026-12-16: each lever measured before any change)",
+    "### T655 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T655-method",
+     "summary": "A measurement only: a git archive copy of HEAD, a fresh target per configuration, cargo --timings; no source, profile or toolchain changed.",
+     "class": "within",
+     "why": "The GM passed the list along as 'suggestions rather than directives' and warned against 'false trails' (489 request.md, 2026-12-16); measuring before changing anything is the cautious reading of that, and the task line says 'change nothing'."
+    },
+    {
+     "id": "T655-optlevel-trial-set",
+     "summary": "The opt-level trial was cut to l7r_shared, l7r_guard and l7r_gate_reviews at -j 2 after memguard killed the -j 6 whole-set trial; the heavy suites (lane, land, task) were not measured at 0; opt-level 0 is left undecided and filed as T661.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the session's task line ('builder-checks compile minutes and the test suites' run time each'), not any words of the GM, who asked for no particular trial set. The block does not show that a whole-set run at -j 2 was impossible, so the physical-impossibility ground is not established. It is legitimate on purpose: what the GM's caution is for is that no suggestion is acted on without evidence, and nothing is changed on the partial data. Opt-level 0, the one lever the partial data favours, is not adopted; it is filed as T661 to be measured on the missing suites before any profile change relies on it. The FR-006 / 477 request line 247 rule that what is found gets filed is met. Leaving out the map crates is the task line's own exclusion and follows the GM's map-work switch (489, 2026-12-16 ~18:0xZ)."
+    },
+    {
+     "id": "T655-decline-optlevel-1",
+     "summary": "Workspace opt-level 1 declined on a -3% unit-time difference against 2.",
+     "class": "within",
+     "why": "Declining keeps the current state. Not acting on a suggestion is within 'suggestions rather than directives', and opt-level 1 is not even on the passed-along list."
+    },
+    {
+     "id": "T655-decline-stable",
+     "summary": "Stable 1.100.1 declined: build, incremental and tests within noise, against 1,308 clippy errors under deny, 4 new rustc warnings and a pinned lld path change.",
+     "class": "within",
+     "why": "A measured price against measured cost, with no change made, which is what the task asks for. Declining a non-directive suggestion narrows nothing the GM asked."
+    },
+    {
+     "id": "T655-buildrs",
+     "summary": "Neither build.rs is a cargo build script (both are build modules), so no rerun-if directive is owed.",
+     "class": "within",
+     "why": "A fact about the tree that makes the suggestion moot. The 489 request's own session note already records '2 build.rs' as not applicable."
+    },
+    {
+     "id": "T655-order-exits",
+     "summary": "Runs after 477 T624's test-speed record and before any profile or toolchain change; the exits are the record plus the audit entry docs/process/audits/declined-rust-compile-levers.md, or red through make arbiter-ask.",
+     "class": "within",
+     "why": "Ordering and recording only; this gives effect to 'measured before any change'."
+    },
+    {
+     "id": "T655-unmeasured-list-items",
+     "summary": "Other items on the passed-along list (dependency and feature hygiene, dyn Trait at crate boundaries, written guidelines, test-binary consolidation) are not measured in these blocks.",
+     "class": "within",
+     "why": "The GM made none of them a directive. The 489 request note marks lld, debug = 0 and incremental builds as already in force and tests/*.rs as not applicable, and the filed task line scopes T655 to its four items. Leaving a non-directive suggestion unmeasured narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T655 (the GM's passed-along Rust build suggestions, 489 request.md 2026-12-16: each lever measured before any change)",
+    "### T655 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T655-method",
+     "summary": "A measurement only: a git archive copy of HEAD, a fresh target per configuration, cargo --timings; no source, profile or toolchain changed.",
+     "class": "within",
+     "why": "The GM passed the list along as 'suggestions rather than directives' and warned against 'false trails' (489 request.md, 2026-12-16); measuring before changing anything is the cautious reading of that, and the task line says 'change nothing'."
+    },
+    {
+     "id": "T655-optlevel-trial-set",
+     "summary": "The opt-level trial was cut to l7r_shared, l7r_guard and l7r_gate_reviews at -j 2 after memguard killed the -j 6 whole-set trial; the heavy suites (lane, land, task) were not measured at 0; opt-level 0 is left undecided and filed as T661.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the session's task line ('builder-checks compile minutes and the test suites' run time each'), not any words of the GM, who asked for no particular trial set. The block does not show that a whole-set run at -j 2 was impossible, so the physical-impossibility ground is not established. It is legitimate on purpose: what the GM's caution is for is that no suggestion is acted on without evidence, and nothing is changed on the partial data. Opt-level 0, the one lever the partial data favours, is not adopted; it is filed as T661 to be measured on the missing suites before any profile change relies on it. The GM's rule that a gap found is filed and worked (477 request.md, 2026-12-16 ~15:3xZ) is met. Leaving out the map crates is the task line's own exclusion and follows the GM's map-work switch (489, 2026-12-16 ~18:0xZ)."
+    },
+    {
+     "id": "T655-decline-optlevel-1",
+     "summary": "Workspace opt-level 1 declined on a -3% unit-time difference against 2.",
+     "class": "within",
+     "why": "Declining keeps the current state. Not acting on a suggestion is within 'suggestions rather than directives', and opt-level 1 is not even on the passed-along list."
+    },
+    {
+     "id": "T655-decline-stable",
+     "summary": "Stable 1.100.1 declined: build, incremental and tests within noise, against 1,308 clippy errors under deny, 4 new rustc warnings and a pinned lld path change.",
+     "class": "within",
+     "why": "A measured price against measured cost, with no change made, which is what the task asks for. Declining a non-directive suggestion narrows nothing the GM asked."
+    },
+    {
+     "id": "T655-buildrs",
+     "summary": "Neither build.rs is a cargo build script (both are build modules), so no rerun-if directive is owed.",
+     "class": "within",
+     "why": "A fact about the tree that makes the suggestion moot. The 489 request's own session note already records '2 build.rs' as not applicable."
+    },
+    {
+     "id": "T655-order-exits",
+     "summary": "Runs after 477 T624's test-speed record and before any profile or toolchain change; the exits are the record plus the audit entry docs/process/audits/declined-rust-compile-levers.md, or red through make arbiter-ask.",
+     "class": "within",
+     "why": "Ordering and recording only; this gives effect to 'measured before any change'."
+    },
+    {
+     "id": "T655-unmeasured-list-items",
+     "summary": "Other items on the passed-along list (dependency and feature hygiene, dyn Trait at crate boundaries, written guidelines, test-binary consolidation) are not measured in these blocks.",
+     "class": "within",
+     "why": "The GM made none of them a directive. The 489 request note marks lld, debug = 0 and incremental builds as already in force and tests/*.rs as not applicable, and the filed task line scopes T655 to its four items. Leaving a non-directive suggestion unmeasured narrows nothing the GM asked."
     }
    ]
   }
