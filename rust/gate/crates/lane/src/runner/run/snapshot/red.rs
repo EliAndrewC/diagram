@@ -5,15 +5,14 @@
 //   candidate's ref is the batch's ref, so the builder's tree starts at the candidate and its hand-in is one commit on
 //   `refs/l7r/batch/<id>`; the next attempt is that ref's tip, nothing carried. A red the fix-up's own gate repeats is placed and
 //   ejected (one fix-up a batch, `Fix::spent`).
-// - ANY OTHER PLACED RED, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are EJECTED BY A REVERT
-//   MADE TWICE ([`eject_twice`]): first on `staging`'s tip by `eject_revert::eject` - the correctness tier's ejection whole: the
-//   record put back, the later hand-ins it meets reverted with it and carried back, the ONE repair filed before the `eject` line, the
-//   tripwire's hold - and then the same commits picked onto the candidate (`git cherry-pick` of the commits the ejection made: its
-//   revert and each change it carried back, never a hand-in that reached `staging` meanwhile, 464 T28), so the two reverts are the
-//   same change on two chains and the taking of main after the push merges them as one. Where that pick stops (a change reverted
-//   with it is not in the snapshot) the candidate takes `git revert` of the failing commit alone, its record put back as the
-//   candidate has it. A `revert` line of the candidate's ref (`batch`, `staging` the other revert) names
-//   it, so a later bisection reads the span. No ref is rewritten: each of `staging` and the candidate gains commits.
+// - ANY OTHER PLACED RED, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are EJECTED
+//   ([`eject_twice`]) by `eject_revert::eject` on `staging`'s tip - which since 477 T644 reverts nothing of a change `develop` holds,
+//   every landing batch's change, but files ONE `integrate` repair `why` `on-top` to fix it at `staging`'s tip (its `eject` line
+//   keeping the red's `why`, a pin; a change the tripwire holds asked of the round arbiter instead, no repair) - and the change is
+//   HELD OUT of the candidate (468 T175, `out::hold_out`) with those built on it, the rest run again. WHY: a revert on `staging` of
+//   what `develop` holds held every correctness-tier snapshot red in `reverts-develop` (477 T481) until a repair put it back -
+//   lane-537's of 485 T141 and lane-554's of 477 T620 on 2026-12-16. A `revert` line of the candidate's ref is an older batch's,
+//   taken again at a cut (`candidate::reform`).
 // - A RED PLACED ON NO CHANGE (or on several) is BISECTED BY PREFIX over the candidate's first-parent chain less what `origin/main`
 //   holds ([`bisect`], `crate::bisect`): each prefix brought onto `origin/main` as the candidate is, and landed - a GREEN PREFIX IS
 //   PUSHED AT ONCE, as gated. A prefix INSIDE A SPAN (between an ejected commit and its revert, on `staging` or the candidate) is
@@ -25,9 +24,7 @@
 //   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
 // - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
 //   an `eject` line reads a change reverted, and nothing was.
-// - A REVERT THAT CANNOT BE MADE on `staging` is `eject_revert`'s `integrate` entry `why` `revert`, and the change and those built on
-//   it are held out of the candidate (468 T175, `out::hold_out`), the rest run again in the batch; so is a change reverted on
-//   `staging` whose revert on the candidate cannot be made, with those reverted with it (468 T176) - neither ends the batch.
+// - An ejection is never the batch's end (468 T175, T176): its change and those built on it held out, the rest run again.
 //
 // BUILT-ON-REFUSED LINES (461 plan D23's "what broke on work a later tier refused"): at each ejection, one line on the pool's log for
 // each held tree whose start base (the registry's `base`, 461 T134) holds the ejected commit, `at` `eject`; and at that tree's
@@ -36,8 +33,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::{short, STAGING};
-use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Back, Ejected, Ejection};
-use l7r_shared::builder_pool;
+use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use l7r_shared::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
@@ -50,11 +46,7 @@ use crate::tripwire;
 
 mod candidate;
 pub(crate) mod hunks;
-mod settled;
 
-use candidate::onto_candidate;
-#[cfg(test)]
-use candidate::repick;
 pub(in crate::runner::run) use candidate::{reform, revert_alone};
 
 // The pool log's event of a tree that started on code a later tier ejected.
@@ -174,13 +166,12 @@ fn record_named(tree: &Path, sha: &str, rows: &[String]) -> Vec<String> {
     .collect()
 }
 
-// THE EJECTION, MADE TWICE (the module's doc): `h` reverted on `staging`'s tip with its repair, then the same commits picked onto the
-// candidate; the changes that left the batch, held out of the candidate where either revert cannot be made ([`held_out`]). `spent`: the fix-up already
-// dropped by an earlier ejection of the same reading, so a rebuild leaves it off ([`onto_candidate`]).
+// THE EJECTION (the module's doc): `h` taken out by `eject_revert::eject` on `staging`, which since 477 T644 reverts nothing of a
+// change `develop` holds - every landing batch's - and files its integrate repair to fix it on top; the change held out of the
+// candidate ([`held_out`]). `spent`: the fix-up already dropped by an earlier ejection of the same reading.
 #[expect(
     clippy::too_many_arguments,
-    clippy::too_many_lines,
-    reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own; its two reverts made in place"
+    reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own"
 )]
 fn eject_twice(
     l: &Lane,
@@ -229,89 +220,37 @@ fn eject_twice(
     let stamp = l7r_gate_core::record::repo::utc_now();
     let cause = cause(why, units, attempt);
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));
-    let (revert, repair, with) = match eject(tree, &stamp, &ejection)? {
-        Ejected::Reverted {
-            revert,
-            repair,
-            with,
-        } => (revert, format!("as repair {repair}"), with),
+    match eject(tree, &stamp, &ejection)? {
+        // AN EJECT NEVER REVERTS ON STAGING WHAT DEVELOP HOLDS (477 T644): a landing batch is develop's snapshot, so its change is
+        // fixed on top by its integrate repair and held out of the candidate (468 T175, `out::hold_out`), and the rest runs again
+        Ejected::Cannot { repair, stops } => {
+            // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
+            let stops = stop_list(l.common, &ejection, &stops)?;
+            held_out(l, s, vec![h.commit.clone()], spent, |named| {
+                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted ({stops}) - filed as integrate repair {repair}, fixed on top of staging; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
+            })
+        }
+        // A HELD CHANGE (461 T180): the round arbiter asked, its stop the change's (marked open, 477 T244), and held out
         Ejected::Held {
-            revert,
-            trigger,
-            with,
-        } => {
+            revert, trigger, ..
+        } if revert.is_empty() => {
             let files = tripwire::files(&trips, attempt).join(" ");
             let ask = format!("{whose} was ejected red again at the develop-to-main tier, batch {}. Rule: continue, accept, or a process fault.", s.id);
             let asked = super::super::ask_in(tree, &feature, &subject, &ask, &files, attempt);
-            // 477 T244: the stop holds the change, not the batch - marked open, so `lane_log::state_of` reads the batch gating
-            // whether the candidate's revert below is made (`revert`) or held out (`held_out`, an `owed` line alone)
             l.append(
                 "stop",
                 &json!({"batch": s.id, "why": "arbiter", "trigger": trigger, "spec": feature, "tasks": h.tasks,
                         "held": [h.commit], "attempts": files, OPEN_FIELD: true}),
             )?;
-            (
-                revert,
-                format!("no repair filed: the round arbiter is owed {trigger} - {asked}"),
-                with,
-            )
+            held_out(l, s, vec![h.commit.clone()], spent, |named| {
+                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted - no repair filed: the round arbiter is owed {trigger} - {asked}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
+            })
         }
-        // ALREADY REVERTED ON STAGING (477 T467, [`settled`]): settled, its repair the earlier ejection's - never the runner's stop
-        Ejected::Settled { revert } => {
-            let said = format!(
-                "lane: batch {} (develop's snapshot {}) {cause} on {whose}",
-                s.id,
-                short(s.d)
-            );
-            return settled::settled(l, s, h, revert.as_deref(), spent, &said);
-        }
-        // A REVERT THAT CANNOT BE MADE HOLDS ITS CHANGE OUT (468 T175, `out::hold_out`): the change and those built on it leave the
-        // candidate, nothing reverted there, and the rest runs again in this batch
-        Ejected::Cannot { repair, stops } => {
-            // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
-            let stops = stop_list(l.common, &ejection, &stops)?;
-            return held_out(l, s, vec![h.commit.clone()], spent, |named| {
-                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, whose revert on staging cannot be made ({stops}) - filed as integrate repair {repair}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
-            });
-        }
-    };
-    after_eject();
-    // ONLY THE COMMITS EJECT MADE (464 T28, the tier review's 2c6061153b): its revert, then each change it carried back, in its order -
-    // never `staging`'s whole span since before it, which a hand-in reaching `staging` meanwhile would join
-    let mut made = vec![revert.clone()];
-    made.extend(carried(&with).into_iter().map(|(_, new)| new));
-    let (on_candidate, commits, dropped) = match onto_candidate(l, s, h, &made, &revert, spent) {
-        Ok(picked) => picked,
-        // A REVERT MADE ON STAGING THAT CANNOT BE MADE ON THE CANDIDATE HOLDS ITS CHANGE OUT (468 T176): the change, those reverted
-        // with it and those built on them leave the candidate, as a revert that cannot be made on staging does, and the rest runs again
-        Err(why) => {
-            built_on_refused(l.common, tree, s.id, &h.commit)?;
-            let held = std::iter::once(h.commit.clone())
-                .chain(with_old(&with))
-                .collect();
-            let mut out = held_out(l, s, held, spent, |named| {
-                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, ejected from staging by the revert {} {repair}, whose revert on the candidate cannot be made ({why}); {named} held out of the candidate, and the rest runs again: {attempt}", s.id, short(s.d), short(&revert))
-            })?;
-            out.carried = carried(&with);
-            return Ok(out);
-        }
-    };
-    let mut gone = vec![h.commit.clone()];
-    gone.extend(with_old(&with));
-    l.append(
-        "revert",
-        &json!({"branch": ref_of(s.id), "reverted": h.commit, "to": on_candidate, "snapshot": s.d, "batch": s.id,
-                "staging": revert, "commits": commits}),
-    )?;
-    built_on_refused(l.common, tree, s.id, &h.commit)?;
-    let said = format!("lane: batch {} (develop's snapshot {}) {cause} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), short(&on_candidate), short(&revert));
-    l.append("owed", &json!({"batch": s.id, "line": said}))?;
-    Ok(Out {
-        gone,
-        carried: carried(&with),
-        dropped,
-        ..Out::default()
-    })
+        other => Err(format!(
+            "lane: batch {} ejected {whose} from staging as {other:?} - a landing batch's change is develop's, never reverted on staging (477 T644)",
+            s.id
+        )),
+    }
 }
 
 // The `why` of a change asked ejected by hand on the round arbiter's ruling (477 T146, `asked`): its repair is the ruling's, as the
@@ -339,14 +278,6 @@ fn red_in(units: &[String], attempt: &str) -> String {
         String::new()
     };
     crate::attribute::preflight::red_in(units, &output)
-}
-
-// The changes of `with` reverted with the ejected one (their old commits).
-fn with_old(with: &[Back]) -> impl Iterator<Item = String> + '_ {
-    with.iter().filter_map(|b| match b {
-        Back::With { old, .. } => Some(old.clone()),
-        Back::Carried { .. } => None,
-    })
 }
 
 // THE EJECTED CHANGE HELD OUT OF THE CANDIDATE (468 T175, T176; `out::hold_out`): `held` and those built on them leave the candidate,
@@ -377,33 +308,6 @@ fn held_out(
     })
 }
 
-// The test seam between the ejection and the candidate's pick: a hand-in reaching `staging` meanwhile.
-#[cfg(test)]
-thread_local! {
-    pub(in crate::runner::run) static AFTER_EJECT: std::cell::RefCell<Option<Box<dyn Fn()>>> =
-        const { std::cell::RefCell::new(None) };
-}
-
-#[cfg(test)]
-fn after_eject() {
-    if let Some(seam) = AFTER_EJECT.with(|b| b.borrow_mut().take()) {
-        seam();
-    }
-}
-
-#[cfg(not(test))]
-const fn after_eject() {}
-
-// The changes of `with` carried back onto `staging`: each one's old commit and the new one its done refs moved to.
-fn carried(with: &[Back]) -> Vec<(String, String)> {
-    with.iter()
-        .filter_map(|b| match b {
-            Back::Carried { old, new } => Some((old.clone(), new.clone())),
-            Back::With { .. } => None,
-        })
-        .collect()
-}
-
 // The pool log's line `line`, stamped now, appended.
 fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
     use std::io::Write as _;
@@ -416,28 +320,6 @@ fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
         .open(&path)
         .and_then(|mut f| writeln!(f, "{line}"))
         .map_err(|e| format!("lane: {}: {e}", path.display()))
-}
-
-// At an ejection of `sha`: one [`BUILT_ON_REFUSED`] line for each held tree whose start base holds it.
-fn built_on_refused(common: &Path, tree: &Path, id: &str, sha: &str) -> Result<(), String> {
-    for t in builder_pool::read(common)
-        .into_iter()
-        .filter(|t| !t.tasks.iter().any(|x| x == builder_pool::LANE))
-    {
-        let Some(at) = builder_pool::started(common, &t.tree) else {
-            continue;
-        };
-        if !holds(tree, &at.base, sha) {
-            continue;
-        }
-        let holder = format!("{} {}", t.feature, t.tasks.join(" "));
-        pool_line(
-            common,
-            &json!({"event": BUILT_ON_REFUSED, "at": "eject", "tree": t.tree, "detail": holder, "base": at.base,
-                    "change": sha, "batch": id}),
-        )?;
-    }
-    Ok(())
 }
 
 // AT THAT TREE'S HAND-IN (the module's doc): each `at` `eject` line of the pool's log followed by a `done` line of its tree, handed

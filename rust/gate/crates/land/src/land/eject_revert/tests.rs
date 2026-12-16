@@ -677,6 +677,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
 
 mod carry_back;
 mod comment_form;
+mod develop_holds;
 mod foreign;
 mod inside;
 mod ledger_readers;
@@ -831,7 +832,8 @@ fn a_fix_on_top_whose_entry_cannot_be_filed_gives_the_error_back() {
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     std::fs::create_dir_all(write::repairs_path(&w.common())).unwrap();
     let one = vec!["a (why)".to_owned()];
-    let why = super::on_top(&w.common(), NOW, &w.ejection(&c), one).unwrap_err();
+    let why =
+        super::on_top(&w.common(), NOW, &w.ejection(&c), ("cause", "revert", one)).unwrap_err();
     assert!(why.contains(write::REPAIRS), "{why}");
     assert!(w.log().is_empty());
 }

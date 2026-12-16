@@ -367,9 +367,9 @@ fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_la
     assert_eq!(landed["landed"], json!([]));
     assert_eq!(landed["ejected"], json!([one]));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
-    assert_eq!(repairs::read(&w.common)[0]["why"], "red");
-    // staging no longer holds the change's code
-    assert!(!git(
+    // 477 T644: develop holds the change, so it is fixed on top - staging still holds its code, nothing reverted
+    assert_eq!(repairs::read(&w.common)[0]["why"], "on-top");
+    assert!(git(
         &w.clone,
         &["ls-tree", "--name-only", "-r", "refs/heads/staging"]
     )

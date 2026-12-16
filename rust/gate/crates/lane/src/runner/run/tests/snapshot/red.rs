@@ -1,9 +1,9 @@
 // A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT end to end (feature 464 T02; 461 plan D22's reds): a red only in what one pass
-// fixes waits for ONE fix-up on the candidate's ref and the batch lands whole; a placed red ejects its change by a revert on the
-// candidate AND on `staging`, which the taking of main after the push merges as one; one bad change among four, placed on none,
+// fixes waits for ONE fix-up on the candidate's ref and the batch lands whole; a placed red holds its change out of the candidate,
+// fixed on top and never reverted (477 T644: develop holds it), `staging` keeping its code; one bad change among four, placed on none,
 // is found by prefix, the green prefix pushed at once, the rest landing within ceil(log2 n) + 1 further runs and no ref rewritten;
 // a prefix inside a span is gated with that ejection's revert applied and never pushed; a push that fails twice is one
-// `integrate` entry with no `eject` line; and a tree started on the ejected code has its `built-on-refused` lines.
+// `integrate` entry with no `eject` line; and an older batch's `built-on-refused` line answered at its tree's hand-in.
 
 use super::*;
 use l7r_shared::builder_pool::{self, Started, Tree};
@@ -97,8 +97,7 @@ fn a_red_only_in_what_one_pass_fixes_waits_for_one_fix_up_on_the_candidate_and_t
 }
 
 #[test]
-fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_merged_as_one_when_main_is_taken(
-) {
+fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     let w = bad_world("lane-snapshot-placed");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
@@ -131,34 +130,27 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
     let ejects = of(&w, "eject");
     assert_eq!(ejects.len(), 1);
     assert_eq!(ejects[0]["change"], json!(two));
+    // 477 T644: develop holds the change, so nothing is reverted on staging or the candidate - it is held out of the candidate and
+    // fixed on top by its integrate repair
     assert_eq!(ejects[0]["why"], "red");
-    let reverts = of(&w, "revert");
-    let branches: Vec<&str> = reverts
-        .iter()
-        .map(|x| x["branch"].as_str().unwrap())
-        .collect();
-    assert_eq!(branches, ["refs/heads/staging", "refs/l7r/batch/lane-1"]);
-    assert_eq!(reverts[1]["staging"], reverts[0]["to"]);
-    assert_eq!(repairs::read(&w.common).len(), 1);
+    assert!(of(&w, "revert").is_empty());
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([two]));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["why"], "on-top");
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one]));
     assert_eq!(landed[0]["ejected"], json!([two]));
     assert_eq!(w.origin_holds("a.txt"), "a");
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
-    // THE TWO REVERTS MERGE AS ONE: main taken into staging clean, staging moved forward only
-    let take = of(&w, "take-main");
-    assert!(
-        take.last().is_some_and(|x| x.get("conflict").is_none()),
-        "{take:?}"
-    );
-    assert!(w.holds_main("refs/heads/staging"));
+    // staging moved forward only, the change's code still on it for the fix on top
     let staging = tip(&w, "refs/heads/staging");
     assert!(ancestor(&w, &staging_before, &staging));
-    assert!(!tree_holds(&w, &staging, "lib/two/x.rs"));
+    assert!(tree_holds(&w, &staging, "lib/two/x.rs"));
     assert!(tree_holds(&w, &staging, "c.txt"));
     assert!(ancestor(&w, &staging_only, &staging));
-    // built on refused: at the ejection, and at that tree's hand-in
+    // built on refused: an older batch's line at an ejection (none is written since 477 T644), answered at that tree's hand-in
     let pool = || log::lines_of(&w.common.join(l7r_shared::builder_queue::LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
@@ -166,15 +158,14 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
             .filter(|x| x["event"] == "built-on-refused" && x["at"] == at)
             .collect()
     };
-    let at_eject = refused("eject");
-    assert_eq!(at_eject.len(), 1);
-    assert_eq!(at_eject[0]["change"], json!(two));
-    assert_eq!(at_eject[0]["detail"], "461 T09");
+    assert!(refused("eject").is_empty());
+    let old = json!({"utc": "2026-11-29T00:30:00Z", "event": "built-on-refused", "at": "eject", "tree": other,
+                     "detail": "461 T09", "base": two, "change": two, "batch": "lane-0"});
     let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
                       "detail": "461 T09", "commit": one});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let text = std::fs::read_to_string(&log).unwrap();
-    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    std::fs::write(&log, format!("{text}{old}\n{done}\n")).unwrap();
     step(&l).unwrap();
     step(&l).unwrap();
     let at_hand_in = refused("hand-in");
@@ -182,11 +173,10 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
     assert_eq!(at_hand_in[0]["commit"], json!(one));
 }
 
-// A hold met beside an ejection keeps the batch's revert on the candidate (464 T10; a hold-out since 468 T176): the candidate formed
-// again takes that revert again by cherry-pick, so the rest lands without the ejected change.
+// A hold met beside an ejection (464 T10; a hold-out since 468 T176, the ejection one too since 477 T644): both changes held out
+// of the candidate, so the rest lands without either.
 #[test]
-fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_without_the_ejected_change(
-) {
+fn a_hold_beside_an_ejection_holds_both_out_and_the_rest_lands_without_the_ejected_change() {
     let w = bad_world("lane-snapshot-cut-revert");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
@@ -197,7 +187,13 @@ fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_wit
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
     assert!(of(&w, "snapshot").is_empty());
-    assert_eq!(of(&w, "held-out")[0]["held"], json!([t03]));
+    // the ejected change held out (477 T644: fixed on top, nothing reverted) and the held one beside it
+    let held: Vec<Value> = of(&w, "held-out")
+        .iter()
+        .map(|x| x["held"].clone())
+        .collect();
+    assert!(held.contains(&json!([two])), "{held:?}");
+    assert!(held.contains(&json!([t03])), "{held:?}");
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one]));
     assert_eq!(landed[0]["ejected"], json!([two]));
@@ -205,42 +201,6 @@ fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_wit
     assert!(tree_holds(&w, "origin/main", "a.txt"));
     assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
     assert!(!tree_holds(&w, "origin/main", "f/T03.txt"));
-}
-
-// THE CANDIDATE TAKES ONLY THE EJECTION'S OWN COMMITS (464 T28, the tier review's 2c6061153b): a hand-in that reaches `staging`
-// between the ejection's revert and the candidate's pick stays on `staging` and never joins the batch - where `staging`'s whole new
-// span was picked, it rode the candidate to main outside the batch's changes.
-#[test]
-fn a_hand_in_reaching_staging_during_an_ejection_is_not_picked_onto_the_candidate() {
-    let w = bad_world("lane-snapshot-eject-window");
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
-    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
-    let (clone, late) = (w.clone.clone(), w.dir.path().join("late"));
-    crate::runner::run::snapshot::red::AFTER_EJECT.with(|s| {
-        *s.borrow_mut() = Some(Box::new(move || {
-            let tip = git(&clone, &["rev-parse", "refs/heads/staging"]);
-            let at = late.to_string_lossy().into_owned();
-            git(&clone, &["worktree", "add", "-q", "--detach", &at, &tip]);
-            put(&late, "late.txt", "late\n");
-            git(&late, &["add", "-A"]);
-            git(&late, &["commit", "-qm", "461 T09: a late hand-in"]);
-            let sha = git(&late, &["rev-parse", "HEAD"]);
-            git(&clone, &["update-ref", "refs/heads/staging", &sha]);
-        }));
-    });
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let reverts = of(&w, "revert");
-    assert_eq!(reverts[1]["branch"], "refs/l7r/batch/lane-1");
-    assert_eq!(reverts[1]["commits"].as_array().map(Vec::len), Some(1));
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one]));
-    assert_eq!(landed[0]["ejected"], json!([two]));
-    git(&w.clone, &["fetch", "-q", "origin"]);
-    assert!(tree_holds(&w, "origin/main", "a.txt"));
-    assert!(!tree_holds(&w, "origin/main", "late.txt"));
-    assert!(tree_holds(&w, "refs/heads/staging", "late.txt"));
 }
 
 // A hold met after the batch's fix-up arrived keeps the fix-up's commit on the candidate it forms again (464 T10; a hold-out since
@@ -466,52 +426,6 @@ fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(&w, "origin/main", "c.txt"));
     assert!(tree_holds(&w, "origin/main", "f/T01.txt"));
-}
-
-// A change reverted with an ejected one and carried back has its done ref moved to the carried commit (`eject_revert`'s); the batch
-// that lands it deletes that ref at its end (464 T12), as it deletes every landed change's.
-#[test]
-fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_deleted() {
-    let w = bad_world("lane-snapshot-carried");
-    put(&w.clone, "docs/notes.md", "The quick brown fox jumps.\n");
-    git(&w.clone, &["add", "-A"]);
-    git(&w.clone, &["commit", "-qm", "the notes"]);
-    git(&w.clone, &["push", "-q", "origin", "main"]);
-    git(&w.clone, &["fetch", "-q", "origin"]);
-    w.staged();
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop_all(
-        "T02",
-        &[
-            ("lib/two/x.rs", "x\n"),
-            ("docs/notes.md", "The slow brown fox jumps.\n"),
-        ],
-    );
-    let t03 = w.on_develop("T03", "docs/notes.md", "The slow brown fox leaps.\n");
-    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let ejects = of(&w, "eject");
-    assert_eq!(ejects.len(), 1, "{ejects:?}");
-    assert_eq!(ejects[0]["change"], json!(two));
-    let staging = &of(&w, "revert")[0];
-    assert_eq!(staging["with"], json!([t03]), "{staging}");
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, t03]));
-    assert_eq!(landed[0]["ejected"], json!([two]));
-    git(&w.clone, &["fetch", "-q", "origin"]);
-    assert_eq!(
-        w.origin_holds("docs/notes.md"),
-        "The quick brown fox leaps."
-    );
-    let refs = git(
-        &w.clone,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/done/"],
-    );
-    assert_eq!(
-        refs, "refs/l7r/done/461-T02",
-        "only the ejected change's ref stays"
-    );
 }
 
 // A candidate that cannot merge `origin/main` files its ONE `integrate` entry and ends its batch; the next poll forms no batch while
@@ -777,9 +691,7 @@ mod ejected;
 mod gm_cut;
 mod hunks;
 mod own;
-mod rebuilt;
 mod recheck;
 mod rides;
-mod settled;
 mod spec_cut;
 mod superseded;

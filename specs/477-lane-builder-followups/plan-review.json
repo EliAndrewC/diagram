@@ -5891,6 +5891,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T644 (an eject of a change develop holds froze the correctness tier twice on 2026-12-16)": {
+   "sha256": "dac84e0a763c672b087a9b6f98dc132aa672e8f8914617099daba5a71bd7ce60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T644 Approach (checklist part A)": {
+   "sha256": "4260e3f63d84469bb01fd831e24cdd076a781906e6bc9c2a96ded4bcd8f1cc33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23893,6 +23905,82 @@
      "summary": "Approach checklist: green is one copy of each open section and spec-lint clean, red recorded and any cannot-be-done claim ruled via make arbiter-ask; budget one hand-in; constraints spec-lint check 9 and plan.md's part list.",
      "class": "within",
      "why": "Procedural; the green exit now matches the repair block's uncarved done-check (every open section once), so the checklist and the block agree."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T644 (an eject of a change develop holds froze the correctness tier twice on 2026-12-16)",
+    "### T644 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach: fix on top",
+     "summary": "An eject of a change develop's tip holds, on a branch other than develop, reverts nothing: one integrate entry why on-top (477 T587's on_top), branch unmoved, Ejected::Cannot, the lane holds it out of the candidate and the rest lands.",
+     "class": "within",
+     "why": "The task line asks to 'change the design so an eject never reverts on staging what develop holds: the lane fixes the red on top (an integrate repair at staging's tip) instead of reverting'; this is its first named option, nearly word for word. The measurement it also asks for ('measure how often since 2026-12-01') is given, dated and with its method (jq over lane.jsonl, merge-base --is-ancestor). The test on T620's shape it asks for is develop_holds.rs. The task traces to the GM's 2026-12-16 'a gap found by hand is filed, and worked at once' and 2026-12-13 'If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!'; the task line is the session's build of the gap it was filed for (the tier frozen twice on 2026-12-16), and no GM word in request.md sets a condition this design change breaks (the 2026-12-12 section on a process design made without review asks how such changes reach review, and this plan is under that review now)."
+    },
+    {
+     "id": "(1)",
+     "summary": "The rule sits in eject_revert::eject, so every ejector on staging holds it, not only the lane's caller.",
+     "class": "within",
+     "why": "The task line's rule is 'an eject never reverts on staging what develop holds', with no exemption for any ejector; placing it at the one function every eject passes through is what makes 'never' true. It narrows nothing. Its wording 'a branch other than develop' reaches no further than the task's 'on staging' in practice, as the plan's own framing ('every ejector on staging') says; it is no exception to the rule."
+    },
+    {
+     "id": "(2)",
+     "summary": "develop itself still reverts its own red.",
+     "class": "within",
+     "why": "The task line forbids reverting ON STAGING what develop holds; a revert made on develop is outside its words, and the rule there would leave develop no way to eject at all. Not a carve-out from what was asked."
+    },
+    {
+     "id": "(3)",
+     "summary": "With no develop ref, the revert is as before.",
+     "class": "within",
+     "why": "With no develop, develop holds nothing, so the rule has no case to apply to. This follows from the rule's own terms and is no exception."
+    },
+    {
+     "id": "(4)",
+     "summary": "The eject line keeps the red's why (stays a red-gate tripwire pin, 461 T18); a change the tripwire HOLDS is held for the round arbiter with an empty revert (Ejected::Held), no repair filed (461 T180 kept).",
+     "class": "within",
+     "why": "Nothing is reverted on staging in either arm, so the task's rule holds whole. The tripwire hold is existing behavior that the task line does not touch, and keeping it is not departing from the request. The task asks to stop reverting, not to stop the arbiter's hold."
+    },
+    {
+     "id": "(5)",
+     "summary": "A change asked ejected on a ruling (477 T146) is fixed on top like any other.",
+     "class": "within",
+     "why": "Applies 'never' to the ruling case too instead of carving it out. It follows the task's words most literally."
+    },
+    {
+     "id": "(6)",
+     "summary": "The on-top entry's units are the red's, as in 477 T587.",
+     "class": "within",
+     "why": "A detail of the repair entry that the request leaves open. It narrows nothing."
+    },
+    {
+     "id": "landing-tier revert arms removed",
+     "summary": "eject_twice's Reverted and Settled arms, the candidate's staging-revert pick (onto_candidate, take_out, repick), settled.rs and the carry back of changes reverted with it are removed; 10 tests whose subject was that revert dropped, 7 rewritten to the hold-out and on-top repair, 2 pass unchanged; TASK_TICK_BRANCH entries for the two deleted test files removed.",
+     "class": "within",
+     "why": "These arms are the landing tier's revert on staging. A landing batch is develop's snapshot (the plan: 'a snapshot batch needs develop', snapshot.rs), so every change the arms could revert is one develop holds - which the task says must never be reverted on staging. Removing them is the requested rule carried through, not a narrowing. The requested behavior stays tested by the rewritten tests, develop_holds.rs and flow CASE 5c."
+    },
+    {
+     "id": "eject_twice: error for any other outcome",
+     "summary": "eject_twice keeps Cannot (held out, one owed line 'nothing reverted') and a revert-free Held arm (arbiter asked, stop line open); any other outcome - a change develop no longer holds, e.g. develop moved back during the run - is an error, tested by moving develop back.",
+     "class": "within",
+     "why": "This case lies outside the request's words ('what develop holds'), and the request is silent on it. It rests on the structural claim that a landing batch is develop's snapshot, not on the past count. Failing loudly there reverts nothing develop holds and hides nothing, so it narrows nothing that was asked."
+    },
+    {
+     "id": "built_on_refused at an eject removed; T667",
+     "summary": "The built-on-refused line at an eject goes with the revert path; the plan states that hand_ins_built_on then answers only older lines, and files 'whether a held-out change fixed on top should still tell the trees started on it' as T667, landing before T438.",
+     "class": "within",
+     "why": "The task line and request.md say nothing about built-on-refused. The plan names the consequence itself and files the open question as its own ordered task rather than dropping it silently, so nothing the GM asked for is narrowed. Whether the line should return is T667's to decide, not a fidelity question here."
+    },
+    {
+     "id": "found-and-left: duplicate stubs",
+     "summary": "The duplicate unfilled stubs of T640, T643, T644, T648, T649, T651 and T652 in plan parts 109, 113, 114 and 115 are removed, keeping one copy each.",
+     "class": "within",
+     "why": "Housekeeping that the spec lint requires before make decide runs. It changes no task's meaning, and no stub is dropped whole."
     }
    ]
   }

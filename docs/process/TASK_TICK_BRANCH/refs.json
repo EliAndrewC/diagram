@@ -186,6 +186,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/028-T208-T208.md",
     "specs/477-lane-builder-followups/archive/tasks-done/029-T218-T218.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/plan/109-t644-to-t646.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/003-T45-T48.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/004-T47-T47.md",
@@ -506,19 +507,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/rebuilt.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/recheck.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/rides.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/settled.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

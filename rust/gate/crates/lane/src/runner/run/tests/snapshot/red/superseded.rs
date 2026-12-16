@@ -116,10 +116,7 @@ fn lane_54_a_batch_ended_by_an_unrevertible_ejection_carries_its_fix_up_and_says
     std::fs::write(w.common.join("refuse-T01"), row).unwrap();
     assert_eq!(step(&l), Ok(true));
     let said = w.owed().join("\n");
-    assert!(
-        said.contains("whose revert on the candidate cannot be made"),
-        "{said}"
-    );
+    assert!(said.contains("nothing reverted ("), "{said}");
     assert_eq!(of(&w, "landed")[0]["landed"], json!([]));
     let carried = format!("its fix-up r1 ({}) carried onto staging as", &fix[..10]);
     assert!(said.contains(&carried), "{said}");

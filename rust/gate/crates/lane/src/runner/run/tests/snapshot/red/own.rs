@@ -93,8 +93,10 @@ fn a_fix_up_s_own_red_after_a_hold_out_keeps_the_held_change_off_the_candidate()
     let said = w.owed().join("\n");
     let held_out = of(&w, "held-out");
     assert_eq!(held_out[0]["held"], json!([held]), "{said}");
-    // the candidate formed again at the snapshot held T03 out once more
-    assert_eq!(held_out.len(), 2, "{said}");
+    // the candidate formed again at the snapshot held T03 out once more (and T01's ejection held it out, 477 T644)
+    let of_held = |c: &str| held_out.iter().filter(|x| x["held"] == json!([c])).count();
+    assert_eq!(of_held(&held), 2, "{said}");
+    assert_eq!(of_held(&one), 1, "{said}");
     let dropped = of(&w, "fixed")
         .into_iter()
         .filter(|x| x["code"] != 0)

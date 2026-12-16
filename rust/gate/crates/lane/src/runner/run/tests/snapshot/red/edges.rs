@@ -1,5 +1,5 @@
 // A SNAPSHOT BATCH'S RED, ITS EDGES (feature 464 T42, the night's coverage debt): a first-pass row naming two changes, the second
-// reverted with the first and so passed by; a green prefix whose push fails; a prefix that cannot take main; and a bisection that
+// built on the first and held out with it (477 T644: nothing reverted); a green prefix whose push fails; a prefix that cannot take main; and a bisection that
 // ends on a merge that took main.
 
 use super::*;
@@ -14,7 +14,7 @@ fn ejected(w: &World) -> Vec<String> {
 }
 
 #[test]
-fn a_row_naming_two_changes_ejects_the_first_and_passes_by_the_second_reverted_with_it() {
+fn a_row_naming_two_changes_ejects_the_first_and_holds_out_the_second_built_on_it() {
     let w = bad_world("lane-snapshot-refused-with");
     let one = w.on_develop_all("T01", &[("a.txt", "a\n"), ("specs/461-x/notes.md", "n\n")]);
     let two = w.on_develop("T02", "a.txt", "b\n");
@@ -24,8 +24,11 @@ fn a_row_naming_two_changes_ejects_the_first_and_passes_by_the_second_reverted_w
     }
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    let gone = ejected(&w);
-    assert!(gone.contains(&one) && gone.contains(&two), "{gone:?}");
+    // 477 T644: T01 fixed on top, nothing reverted, and T02, built on it, held out of the candidate with it
+    assert_eq!(ejected(&w), [one.clone()]);
+    let out = of(&w, "held-out");
+    assert_eq!(out[0]["held"], json!([one]), "{:?}", w.lane());
+    assert_eq!(out[0]["built_on"], json!([two]), "{:?}", w.lane());
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([three]));
 }
@@ -163,9 +166,10 @@ fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
     assert!(!ejected(&w).contains(&two));
 }
 
-// A CHANGE WHOSE REVERT ON STAGING CANNOT BE MADE IS HELD OUT (468 T175; lane-170's r224 ended the batch with nothing landed): its
-// integrate repair filed, it and the changes built on it are held out of the candidate, and the rest lands in the same batch.
-fn cannot_be_reverted(tag: &str, refuse: fn(&World)) {
+// A CHANGE FIXED ON TOP IS HELD OUT (468 T175, lane-170's r224 ended the batch with nothing landed; since 477 T644 every landing
+// batch's ejection, develop holding the change): its integrate repair filed, nothing reverted, it and the changes built on it held
+// out of the candidate, and the rest lands in the same batch.
+fn cannot_be_reverted(tag: &str, why: &str, refuse: fn(&World)) {
     let w = bad_world(tag);
     let one = w.on_develop("T01", "lib/two/x.rs", "x\n");
     // T02 is built on T01 (its file), T03 stands apart
@@ -196,7 +200,8 @@ fn cannot_be_reverted(tag: &str, refuse: fn(&World)) {
     assert_eq!(step(&l), Ok(true));
     let eject = of(&w, "eject");
     assert_eq!(eject.len(), 1, "{eject:?}");
-    assert_eq!(eject[0]["why"], "revert", "{eject:?}");
+    // its eject line keeps the red's why, a pin of the tripwire (477 T644)
+    assert_eq!(eject[0]["why"], why, "{eject:?}");
     let out = of(&w, "held-out");
     assert_eq!(out.len(), 1, "{:?}", w.lane());
     assert_eq!(out[0]["held"], json!([one]));
@@ -209,71 +214,46 @@ fn cannot_be_reverted(tag: &str, refuse: fn(&World)) {
     assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
     let owed = of(&w, "owed");
     assert!(
-        owed.iter().any(|x| x["line"]
-            .as_str()
-            .unwrap()
-            .contains("whose revert on staging cannot be made (",)
-            && x["line"].as_str().unwrap().contains("held out")),
+        owed.iter().any(
+            |x| x["line"].as_str().unwrap().contains("nothing reverted (",)
+                && x["line"].as_str().unwrap().contains("held out")
+        ),
         "{owed:?}"
     );
 }
 
 #[test]
-fn a_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_lands() {
-    cannot_be_reverted("lane-snapshot-cannot", |w| placed_on(w, "T01"));
+fn a_change_fixed_on_top_is_held_out_and_the_rest_lands() {
+    cannot_be_reverted("lane-snapshot-cannot", "red", |w| placed_on(w, "T01"));
 }
 
-// A land refusal's named change is ejected by the same revert, so its revert that cannot be made holds it out too.
+// A land refusal's named change is ejected the same way, so it is held out too.
 #[test]
-fn a_refused_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_lands() {
-    cannot_be_reverted("lane-snapshot-cannot-refused", |w| {
+fn a_refused_change_fixed_on_top_is_held_out_and_the_rest_lands() {
+    cannot_be_reverted("lane-snapshot-cannot-refused", "refusal", |w| {
         let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round (lib/two/x.rs)\n";
         std::fs::write(w.common.join("refuse-T01"), row).unwrap();
     });
 }
 
-// A CHANGE REVERTED ON STAGING WHOSE REVERT ON THE CANDIDATE CANNOT BE MADE IS HELD OUT (468 T176): its ejection on `staging`
-// stands, the change and those built on it leave the candidate, and the rest lands in the same batch - where until T176 the batch
-// ended there with nothing landed.
+// A LANDING BATCH'S CHANGE `develop` NO LONGER HOLDS (477 T644): `develop` moved back past it while the batch ran, so its ejection
+// reverts it on `staging` - which a landing batch never does - and the runner says so, nothing picked onto the candidate.
 #[test]
-fn a_change_reverted_on_staging_but_not_on_the_candidate_is_held_out_and_the_rest_lands() {
-    let w = bad_world("lane-snapshot-candidate");
-    let one = w.on_develop("T01", "x.txt", "x\n");
-    let two = w.on_develop("T02", "x.txt", "y\n");
-    let four = w.on_develop("T04", "c.txt", "c\n");
-    // past the snapshot, on staging alone: a third change to the same file
-    let develop = tip(&w, "refs/heads/develop");
-    w.on_develop("T03", "x.txt", "s\n");
-    git(&w.clone, &["update-ref", "refs/heads/develop", &develop]);
-    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
-    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let out = of(&w, "held-out");
-    assert_eq!(out.len(), 1, "{:?}", w.lane());
-    let held: Vec<Value> = [&out[0]["held"], &out[0]["built_on"]]
-        .iter()
-        .filter_map(|x| x.as_array())
-        .flatten()
-        .cloned()
-        .collect();
-    assert!(
-        held.contains(&json!(one)) && held.contains(&json!(two)),
-        "{held:?}"
-    );
-    let landed = of(&w, "landed");
-    assert_eq!(landed.len(), 1, "{:?}", w.lane());
-    assert_eq!(landed[0]["landed"], json!([four]), "{:?}", w.lane());
+fn a_change_develop_no_longer_holds_is_the_runner_s_error() {
+    let w = bad_world("lane-snapshot-develop-back");
+    let back = tip(&w, "refs/heads/develop");
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let moved = format!("land:\n\t@git update-ref refs/heads/develop {back}\n");
+    put(&w.clone, "Makefile", &makefile.replace("land:\n", &moved));
+    git(&w.clone, &["commit", "-qam", "develop moved back"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
     git(&w.clone, &["fetch", "-q", "origin"]);
-    assert!(tree_holds(&w, "origin/main", "c.txt"));
-    assert!(!tree_holds(&w, "origin/main", "x.txt"));
-    let owed = of(&w, "owed");
+    w.on_develop("T01", "lib/two/x.rs", "x\n");
+    placed_on(&w, "T01");
+    let l = lane_of(&w);
+    let err = step(&l).unwrap_err();
     assert!(
-        owed.iter().any(|x| {
-            let line = x["line"].as_str().unwrap();
-            line.contains("whose revert on the candidate cannot be made")
-                && line.contains("held out of the candidate")
-        }),
-        "{owed:?}"
+        err.contains("never reverted on staging (477 T644)"),
+        "{err}"
     );
 }

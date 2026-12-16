@@ -6,7 +6,6 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_shared::builder_pool::{self, Started, Tree};
 use serde_json::json;
 
 use super::super::super::{Lane, Redden};
@@ -92,55 +91,6 @@ fn hand_in(commit: &str) -> HandIn {
 fn reset(w: &World, to: &str) {
     clean(&w.root);
     git(&w.root, &["checkout", "-q", "--detach", to]);
-}
-
-#[test]
-fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_be_made_is_said() {
-    let w = world("lane-red-onto");
-    let l = lane(&w);
-    let h = hand_in(&w.e);
-    let name = ref_of("lane-1");
-    let s = Snap {
-        id: "lane-1",
-        d: &w.y,
-        tree: &w.root,
-    };
-    // no candidate
-    let err = onto_candidate(&l, &s, &h, &[], "r", false).unwrap_err();
-    assert!(err.contains("names no commit"), "{err}");
-    // a candidate that is no commit: it cannot be checked out
-    let tree_obj = git(&w.root, &["rev-parse", &format!("{}^{{tree}}", w.base)]);
-    git(&w.root, &["update-ref", &name, &tree_obj]);
-    let err = onto_candidate(&l, &s, &h, &[], "r", false).unwrap_err();
-    assert!(err.contains("could not be checked out"), "{err}");
-    // at e: r1 (made at y) does not pick, so e is reverted alone and committed
-    git(&w.root, &["update-ref", &name, &w.e]);
-    let (first, gained, dropped) =
-        onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1, false).unwrap();
-    assert_eq!(gained, [first.clone()]);
-    assert!(!dropped);
-    assert_eq!(git(&w.root, &["rev-parse", &name]), first);
-    assert!(!w.root.join("f.txt").exists());
-    // at y: neither r2 (made at z) nor a revert of e applies
-    reset(&w, &w.base);
-    git(&w.root, &["update-ref", &name, &w.y]);
-    let err = onto_candidate(&l, &s, &h, &[w.r2.clone()], &w.r2, false).unwrap_err();
-    assert!(err.starts_with("neither "), "{err}");
-    // at e again, the commit refused by a hook
-    reset(&w, &w.base);
-    git(&w.root, &["update-ref", &name, &w.e]);
-    let hook = w.common.join("hooks/pre-commit");
-    l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    let err = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1, false).unwrap_err();
-    assert!(err.contains("could not be committed"), "{err}");
-    std::fs::remove_file(&hook).unwrap();
-    // the ref locked by another writer: it cannot be moved
-    reset(&w, &w.base);
-    let lock = w.common.join(format!("{name}.lock"));
-    std::fs::write(&lock, "").unwrap();
-    let err = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1, false).unwrap_err();
-    assert!(err.contains("moved while it was reverted"), "{err}");
-    std::fs::remove_file(&lock).unwrap();
 }
 
 #[test]
@@ -286,25 +236,6 @@ fn t27_at(w: &World, id: &str) -> usize {
     let tip = git(&w.root, &["rev-parse", &ref_of(id)]);
     let text = git(&w.root, &["show", &format!("{tip}:specs/461-x/tasks.md")]);
     text.matches("T27").count()
-}
-
-// AN EJECTION TAKEN OUT OF THE CANDIDATE LAYS NO BOX THE CANDIDATE HOLDS AGAIN (477 T186): `take_out`'s pick of the commits the
-// ejection made, onto a candidate holding T27 mid-file, goes through `land`'s `pick_copy` as the hold-out's does (477 T183).
-#[test]
-fn an_ejection_s_pick_onto_the_candidate_lays_no_box_it_holds_again() {
-    let w = world("lane-red-onto-box");
-    let l = lane(&w);
-    let [_, main, filing, change] = boxed_twice(&w);
-    git(&w.root, &["update-ref", &ref_of("lane-6"), &main]);
-    let s = Snap {
-        id: "lane-6",
-        d: &main,
-        tree: &w.root,
-    };
-    let made = [filing, change.clone()];
-    let (_, gained, _) = onto_candidate(&l, &s, &hand_in(&change), &made, &change, false).unwrap();
-    assert_eq!(gained.len(), 2, "{gained:?}");
-    assert_eq!(t27_at(&w, "lane-6"), 1);
 }
 
 // A CUT'S CANDIDATE TAKES AN EJECTION AGAIN LAYING NO BOX THE CUT HOLDS (477 T186): `retake`'s pick of a revert line's `commits`
@@ -535,25 +466,9 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
 }
 
 #[test]
-fn the_pool_s_line_that_cannot_be_written_and_the_trees_no_ejection_touches() {
+fn the_pool_s_line_that_cannot_be_written() {
     let w = world("lane-red-pool");
-    // trees not started, or started on a base without the change: no line
-    let tree = |name: &str| Tree {
-        tree: w.root.with_file_name(name),
-        feature: "461".to_owned(),
-        tasks: vec!["T09".to_owned()],
-        since: "2026-11-29T00:00:00Z".to_owned(),
-    };
-    builder_pool::write(&w.common, &[tree("unstarted"), tree("before")]).unwrap();
-    let start = Started {
-        start: "develop".to_owned(),
-        base: w.base.clone(),
-    };
-    builder_pool::set_started(&w.common, &w.root.with_file_name("before"), &start).unwrap();
-    assert_eq!(built_on_refused(&w.common, &w.root, "lane-1", &w.e), Ok(()));
     let log = w.common.join(l7r_shared::builder_queue::LOG);
-    let refused = std::fs::read_to_string(&log).unwrap_or_default();
-    assert!(!refused.contains(BUILT_ON_REFUSED), "{refused}");
     // the pool's log a directory: its line cannot be written
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();
@@ -643,7 +558,7 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
     assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
 }
 
-// THE FIX-UP PICKED AGAIN (468 T110, T119, [`repick`]): clean where nothing below it moved; past a revert of `e`, or any change it
+// THE FIX-UP PICKED AGAIN (468 T110, T119, [`hunks::carry`]): clean where nothing below it moved; past a revert of `e`, or any change it
 // edits that HEAD lacks, its stop on that file taken as HEAD has it; a commit refused leaves the tree where it was.
 #[test]
 fn the_fix_up_picked_again_takes_its_stops_as_head_has_them() {
@@ -651,17 +566,17 @@ fn the_fix_up_picked_again_takes_its_stops_as_head_has_them() {
     // z: f.txt written `z` on y, the fix-up's stand-in
     let z = git(&w.root, &["rev-parse", &format!("{}^", w.r2)]);
     reset(&w, &w.y);
-    assert!(repick(&w.root, &z));
+    assert!(hunks::carry(&w.root, &z));
     // at r1 (f.txt gone, e's revert's stand-in): its stop on f.txt taken as r1 has it
     reset(&w, &w.r1);
-    assert!(repick(&w.root, &z));
+    assert!(hunks::carry(&w.root, &z));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), w.r1);
     assert!(!w.root.join("f.txt").exists());
     // the commit refused by a hook
     reset(&w, &w.r1);
     let hook = w.common.join("hooks/pre-commit");
     l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    assert!(!repick(&w.root, &z));
+    assert!(!hunks::carry(&w.root, &z));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), w.r1);
     std::fs::remove_file(&hook).unwrap();
 }
@@ -701,7 +616,7 @@ fn the_fix_up_rides_with_each_hunk_that_applies() {
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the set"]);
     let set = git(&w.root, &["rev-parse", "HEAD"]);
-    assert!(repick(&w.root, &fix));
+    assert!(hunks::carry(&w.root, &fix));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
     let read = |p: &str| std::fs::read_to_string(w.root.join(p)).unwrap();
     assert_eq!(read("m.txt"), ten("1 mended", "9 theirs"));
@@ -742,11 +657,11 @@ fn crate_carry(w: &World, rule: &str) -> (String, String) {
 fn a_fix_up_taken_hunk_by_hunk_that_does_not_compile_is_not_carried() {
     let w = world("lane-red-hunks-build");
     let (fix, set) = crate_carry(&w, "@exit 1");
-    assert!(!repick(&w.root, &fix));
+    assert!(!hunks::carry(&w.root, &fix));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), set);
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     let (fix, set) = crate_carry(&w, "@printf '%s\\n' '$(CRATE)' >> ../checked");
-    assert!(repick(&w.root, &fix));
+    assert!(hunks::carry(&w.root, &fix));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
     let checked = std::fs::read_to_string(w.root.join("../checked")).unwrap();
     assert_eq!(checked, "rust/c\n");

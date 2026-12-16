@@ -13,7 +13,7 @@ const ROW: &str = "land: refused before anything ran - nothing landed, nothing t
 const TRIGGER: &str = "ask:lane-1-record-gate";
 
 #[test]
-fn a_change_asked_ejected_on_the_ruling_is_reverted_and_filed_as_its_repair_and_the_rest_lands() {
+fn a_change_asked_ejected_on_the_ruling_is_held_out_and_filed_as_its_repair_and_the_rest_lands() {
     let w = world("lane-asked");
     w.staged();
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -54,8 +54,12 @@ fn a_change_asked_ejected_on_the_ruling_is_reverted_and_filed_as_its_repair_and_
     assert_eq!(landed["landed"], json!([one]));
     assert_eq!(landed["ejected"], json!([two]));
     let entry = &repairs::read(&w.common)[0];
-    assert_eq!(entry["why"], "arbiter");
-    assert_eq!(entry["attempt"], TRIGGER);
+    // 477 T644: develop holds the change, so the ruling's repair fixes it on top, nothing reverted - its attempt the trigger first
+    assert_eq!(entry["why"], "on-top");
+    assert!(
+        entry["attempt"].as_str().unwrap().starts_with(TRIGGER),
+        "{entry}"
+    );
     assert_eq!(entry["tasks"], json!(["T02"]));
     assert_eq!(
         entry["units"],
@@ -71,7 +75,8 @@ fn a_change_asked_ejected_on_the_ruling_is_reverted_and_filed_as_its_repair_and_
     let ejects = w.lane().iter().filter(|x| x["event"] == "eject").count();
     assert_eq!(ejects, 1);
     assert_eq!(w.origin_holds("a.txt"), "a");
-    assert!(!git(
+    // staging keeps the change's code for its fix on top (477 T644)
+    assert!(git(
         &w.clone,
         &["ls-tree", "--name-only", "-r", "refs/heads/staging"]
     )

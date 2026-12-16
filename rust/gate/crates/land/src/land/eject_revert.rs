@@ -15,6 +15,8 @@
 //   never a snapshot-wide revert (lane-25's b0bee691b2 reverted 90 files of 17 later hand-ins' work to eject one 6-file change).
 //   Since 477 T587 such a revert is no revert at all: ONE `integrate` entry `why` `on-top` ([`on_top`]) fixes the red on top of the
 //   branch, its handout at `staging`'s tip as develop's own red's.
+// - A CHANGE `develop` HOLDS (477 T644, [`develop_holds`]) is never reverted on any other branch: ONE `integrate` entry `why`
+//   `on-top` as above, nothing reverted, so no `staging` snapshot reverts what `develop` holds (`lane`'s `snapshot/reverts.rs`).
 // - A STOP ON THE COMMENT FORM ALONE (477 T587, [`form_merged`]): an unmerged Rust file that merges clean once its three sides are
 //   in the one form (`///` and `//!` read as `//`, 477 T576) is merged so, as 477 T580's sweep wrote it, and the revert goes on.
 // - ONE commit, naming the task, the snapshot and each change reverted with it, moves the branch; a lost swap builds the revert again
@@ -63,6 +65,7 @@ use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
+use develop::develop_holds;
 use untick::Untick;
 
 // The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_shared::ledger::folder`).
@@ -142,7 +145,8 @@ pub enum Ejected {
         stops: Vec<String>,
     },
     // The revert `revert` moved the branch and the change is HELD for the round arbiter's `trigger` ([`Ejection::hold`]): no
-    // repair filed; each change reverted with it, carried back or not.
+    // repair filed; each change reverted with it, carried back or not. `revert` empty and `with` none where a fix on top held it,
+    // nothing reverted ([`on_top`], 477 T644).
     Held {
         revert: String,
         trigger: String,
@@ -736,7 +740,27 @@ fn cannot(
 // out at `staging`'s tip as develop's own red is; its `eject` line ejects nothing (`why` `revert`, as [`cannot`]'s). WHY: after 477
 // T580's comment sweep the stacked revert of r554 (485 T76) would have touched 2,917 files, and check-2824/2825 on 485 T82 stood
 // stuck the same way (ask:tier-485-T82-stuck).
-fn on_top(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<Ejected, String> {
+fn on_top(
+    common: &Path,
+    now: &str,
+    e: &Ejection,
+    (cause, why, stops): (&str, &str, Vec<String>),
+) -> Result<Ejected, String> {
+    // a change the tripwire HOLDS (461 T180) is held for the round arbiter here too, nothing reverted and no repair filed (477 T644)
+    if let Some(trigger) = &e.hold {
+        write::append(
+            common,
+            now,
+            "eject",
+            &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
+                    "attempt": e.attempt}),
+        )?;
+        return Ok(Ejected::Held {
+            revert: String::new(),
+            trigger: trigger.clone(),
+            with: Vec::new(),
+        });
+    }
     let repair = write::file(
         common,
         now,
@@ -749,11 +773,10 @@ fn on_top(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<
             why: WHY_ON_TOP.to_owned(),
             units: e.units.clone(),
             attempt: format!(
-                "{} ({} red); nothing reverted: fix the red on top of {} - a revert of {} reaches past its own files: {}",
+                "{} ({} red); nothing reverted: fix the red on top of {} - {cause}: {}",
                 e.attempt,
                 e.why,
                 e.branch,
-                short(&e.change),
                 stop_list(common, e, &stops)?
             ),
         },
@@ -762,7 +785,7 @@ fn on_top(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<
         common,
         now,
         "eject",
-        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": "revert"}),
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": why}),
     )?;
     Ok(Ejected::Cannot { repair, stops })
 }
@@ -820,6 +843,10 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             [stops, lines(&dirty)].concat().join("; ")
         ));
     }
+    // the change leaves its batch all the same, so its `eject` line keeps the red's `why`, a pin of the tripwire (461 T18)
+    if let Some((cause, stops)) = develop_holds(tree, e)? {
+        return on_top(&common, now, e, (cause, &e.why, stops));
+    }
     let mut old = branch_tip(tree, e)?;
     let mut tries = 0;
     let (revert, withs, undone) = loop {
@@ -836,7 +863,13 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
             Err(Unmade::Cannot(no)) => return cannot(&common, now, e, no),
-            Err(Unmade::OnTop(stops)) => return on_top(&common, now, e, stops),
+            Err(Unmade::OnTop(stops)) => {
+                let cause = format!(
+                    "a revert of {} reaches past its own files",
+                    short(&e.change)
+                );
+                return on_top(&common, now, e, (&cause, "revert", stops));
+            }
             Err(Unmade::Settled(revert)) => return Ok(Ejected::Settled { revert }),
         };
         between();
@@ -946,6 +979,7 @@ fn between() {
 #[cfg(not(test))]
 fn between() {}
 
+mod develop;
 mod untick;
 
 #[cfg(test)]
