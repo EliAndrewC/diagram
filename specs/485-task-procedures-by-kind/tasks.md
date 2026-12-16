@@ -64,6 +64,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T155 [kind: local/tooling] the conversion procedure's opening check refuses a repair of a conversion over the files that conversion un-cited: integrate repair r570 of 485 T136 (2026-12-16 ~11:5xZ) was refused because T136's queue entry lists rust/gate/crates/record/src/record/apply_edits.rs and rust/guard/src/guards/pair_hooks.rs, whose citations T136 itself moved or removed - the opening check reads a file the task's own commits un-cited as the task's, and a REPAIR brief (an integrate repair of the task's landed change) skips the conversion's opening check, with a test
       research: rendering
+- [ ] T156 [kind: local/tooling] the close-out workflow's fix-round builder cannot finish: a builder agent() inside a Workflow has no Agent tool, so it cannot dispatch its plan review and stops before builder-done - 485 T154 (T137's format fix round 1, 2026-12-16 ~11:0xZ) did the work, wrote its plan section and stopped ('plan review owed, this builder has no Agent tool'), and the close-out STOPPED at procedure-take - the workflow runs the plan review itself as a stage (agent of the plan review's type on the builder's bundle) between the builder's work and its hand-in, or routes a fix round as the verdict-apply kind wherever the findings allow; and a builder brief from the memory gate's refusal (T136's round 2, T152) waits for a tree instead of stopping the close-out; with a dry run
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
