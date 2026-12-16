@@ -32,6 +32,12 @@ pub(crate) const CONVERSION: &str = "process-decision-conversion";
 // The verdict-apply kind's name (485 T132): a step the close-out cycle dispatches, never a task filed or briefed.
 pub(crate) const APPLY: &str = "verdict-apply";
 
+// Why a line tagged [`APPLY`] is no task, said alike by `make task-add`'s refusal of its filing and the brief's of a line
+// written by hand (485 T142).
+pub(crate) fn apply_is_no_task() -> String {
+    format!("procedure {APPLY} is no task's: the close-out cycle dispatches the {APPLY} agent on a process-format verdict (docs/process/procedures/{APPLY}.md), nothing filed or briefed")
+}
+
 // A task's procedure as its brief carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Procedure {
@@ -150,7 +156,7 @@ pub(super) struct Of<'a> {
 
 // The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
 // refusal, before any tree is taken, where the bundle mixes procedures, a replacing one is briefed as another kind than a fix,
-// its file lacks a part, or its opening check fails.
+// its file lacks a part, its opening check fails, or a task's tag is [`APPLY`], a step no builder is briefed (485 T142).
 pub(super) fn of(
     o: &Of,
     lines: &[(&String, String)],
@@ -161,6 +167,10 @@ pub(super) fn of(
         let name = procedure::of(l)
             .transpose()
             .map_err(|why| refiled(o, t, &why))?;
+        // 485 T142: a verdict-apply line written by hand is refused as its filing is, whether or not its file stands
+        if name.as_deref() == Some(APPLY) {
+            return Err(format!("builder-brief: refused - {} {t}'s procedure tag: {}; re-file a fix the step sets aside without the tag\n", o.key, apply_is_no_task()));
+        }
         tags.push((t.as_str(), name));
     }
     let Some(name) = tags.first().and_then(|(_, n)| n.as_deref()) else {

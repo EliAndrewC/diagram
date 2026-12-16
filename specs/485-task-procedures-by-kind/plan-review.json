@@ -1425,6 +1425,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T142 (a hand-written `[procedure: verdict-apply]` line was briefed while only `make task-add` refused one, observed 2026-12-16, method: 485 T132's report and its red-first test here)": {
+   "sha256": "02a6f3dd06d12077aca220605bb5a31d60856934c70804ed25e005ac551da642",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T142 Approach (checklist part A)": {
+   "sha256": "393c79db1dc18513f40b4fa90b0c30fdb48911f7d8c14b484e603837d44658c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6577,6 +6589,46 @@
      "summary": "A new lister serving history_on_change's 64 findings, not a defect fix",
      "class": "within",
      "why": "Classification only; leaves no defect unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T142 (a hand-written `[procedure: verdict-apply]` line was briefed while only `make task-add` refused one, observed 2026-12-16, method: 485 T132's report and its red-first test here)",
+    "### T142 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T142-refuse",
+     "summary": "make builder-brief refuses a task line tagged [procedure: verdict-apply] before any tree is taken, as make task-add refuses its filing, whether or not verdict-apply.md stands at the tree's base and alone or in a bundle",
+     "class": "within",
+     "why": "Closes a hole in the rule T132 already settled under the GM's 2026-12-16 words (the format fix round as its own kind of task, its apply step dispatched by the close-out and never a builder's task). The brief briefed a hand-written line that task-add would have refused, so a builder could be handed the step. Refusing it at the brief makes the existing rule hold and adds no new behavior or scope."
+    },
+    {
+     "id": "T142-D1",
+     "summary": "the refusal is made where of() reads the tag, ahead of the mixed-bundle and procedure-file checks, so the reason given names the agent's dispatch",
+     "class": "within",
+     "why": "Decides where the refusal is made and what reason it gives. Nothing the request or the spec asks for is narrowed."
+    },
+    {
+     "id": "T142-shared-words",
+     "summary": "the new apply_is_no_task() in builder_brief/procedure.rs gives the wording, and task_add/procedure.rs's refusal calls it, so both refusals say the same thing",
+     "class": "within",
+     "why": "A refactor so the two refusals share their wording. task-add's tests stay green unchanged and it refuses the same filings it refused before."
+    },
+    {
+     "id": "T142-D2",
+     "summary": "the brief's refusal ends 're-file a fix the step sets aside without the tag', the brief's form of task-add's sentence, because the line already stands filed",
+     "class": "within",
+     "why": "Wording fitted to the point where the refusal is met. It narrows nothing."
+    },
+    {
+     "id": "T142-exits",
+     "summary": "green on make builder-checks for the task crate and the red-first test; red recorded and set down, a claim that it cannot be done ruled through make arbiter-ask; one landing",
+     "class": "within",
+     "why": "The standard exits and budget. The red-first test checks only the requested refusal, so it is enforcement and not added scope."
     }
    ]
   }

@@ -543,3 +543,38 @@ fn converted(root: &Path) {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the decision converted"]);
 }
+
+// RED FIRST (485 T142, from 485 T132's report): a verdict-apply step is no task - the close-out cycle dispatches the
+// `verdict-apply` agent on a format verdict - and `make task-add` refuses filing one, but a hand-written line carrying the tag
+// was briefed as any procedure's. The brief now refuses it before any tree is taken, naming the agent's dispatch, alone or in a
+// bundle, whether or not its file stands at the tree's base.
+#[test]
+fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
+    let (dir, root) = world("brief-procedure-apply");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    let tasks =
+        format!("{TASKS}- [ ] T31 [procedure: verdict-apply] apply the format verdict by hand\n");
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    git(&root, &["commit", "-qam", "a verdict-apply line by hand"]);
+    let why = "procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent on a process-format verdict (docs/process/procedures/verdict-apply.md), nothing filed or briefed";
+    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    for t in ["T31", "T01,T31"] {
+        let r = ask(t);
+        assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
+        assert!(r.stderr.starts_with(&format!("builder-brief: refused - 9001 T31's procedure tag: {why}; re-file a fix the step sets aside without the tag\n")), "{}", r.stderr);
+    }
+    // its file standing at the base changes nothing: the line is still no builder's
+    put(
+        &root,
+        "docs/process/procedures/verdict-apply.md",
+        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n\n## Close-out\n\n- make procedure-close\n",
+    );
+    let r = ask("T31");
+    assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
+    assert!(r.stderr.contains(why), "{}", r.stderr);
+    assert!(pool_of(&root).is_empty());
+    drop(dir);
+}

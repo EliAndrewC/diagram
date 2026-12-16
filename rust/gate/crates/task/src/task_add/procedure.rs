@@ -17,7 +17,9 @@ use std::path::Path;
 use l7r_shared::procedure::{find, of, tagged, OPEN};
 use l7r_shared::py_text::strip;
 
-use crate::builder_brief::procedure::{backticked, cites, ident, APPLY, CONVERSION};
+use crate::builder_brief::procedure::{
+    apply_is_no_task, backticked, cites, ident, APPLY, CONVERSION,
+};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
@@ -53,7 +55,10 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
     };
     match of(&line) {
         // 485 T132: the apply step is dispatched on a format verdict by the close-out cycle, nothing filed
-        Some(Ok(name)) if name == APPLY => Err(refusal(&format!("procedure {APPLY} is no task's: the close-out cycle dispatches the {APPLY} agent on a process-format verdict (docs/process/procedures/{APPLY}.md), nothing filed or briefed; file a fix the step sets aside without the tag"))),
+        Some(Ok(name)) if name == APPLY => Err(refusal(&format!(
+            "{}; file a fix the step sets aside without the tag",
+            apply_is_no_task()
+        ))),
         Some(Ok(name)) if name == CONVERSION => idented(&line, root).map_err(|why| {
             refusal(&format!(
                 "procedure {CONVERSION}'s opening check: its line {why}"
