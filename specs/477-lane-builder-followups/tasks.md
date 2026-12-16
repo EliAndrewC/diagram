@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T608 [kind: local/tooling] the runner's other claude -p launches still pass their prompt as an argument: dispatch.rs's command (the tier-cycle agent), watchdog/judge.rs and moot.rs in rust/gate/crates/lane - each prompt small today (bundle paths), but one argument holds 128 KiB at most; feed each by start_fed as 477 T586 feeds the builder's
       research: rendering
+- [ ] T610 [kind: local/tooling] the take-main carry's archive rule fails when main deleted the file: at 2026-12-16 ~08:4xZ every develop-based handout was refused - 'git checkout --theirs -- specs/485-task-procedures-by-kind/archive/plan-done/091-T141-T141.md failed: path does not have their version' - because lane-537 landed on main with 485 T141 ejected (the revert deleting T141's archive file) while develop and staging keep it through repair r565 - an archive file main deleted and develop holds keeps develop's (the ejected change comes back through its repair), and a carry rule's failed checkout stops with the file named rather than aborting every handout, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
