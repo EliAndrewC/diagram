@@ -47,7 +47,7 @@ decided`, `scripts/gates/plan-gate.sh` (the push's hold, run also among the land
 any that reads `plan-review.json` itself (this plan read only `status.rs`'s record constant and plan-gate.sh's header, observed
 2026-12-12, method: grep). The builder-stop hold returns quiet for such a
 task, beside 461 T171's tier return, and the hand-in (`make builder-done`) asks neither: the close-out's process-format runs and
-quiz are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
+claims triage are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
 make"), so a hold at the stop or the hand-in would wait on what cannot run yet. The hold therefore sits at the tick, the push and
 the landing's first pass alone. `make decide` for such a task prints that its procedure replaces the plan review, names the
 close-out command, writes nothing and exits 0. Past review tier `builder`, the tier's batched review leaves out every task whose
