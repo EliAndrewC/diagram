@@ -72,7 +72,7 @@ hand edit by path alone, and for the first cut that is enough (this plan's choic
 review is running; a task line edited by hand meets the tick's line checks. Any other hand edit of `tasks.md` or `plan.md`
 inside a conversion is an accepted limit of this cut (a GUESS, revisited if a trial shows one).
 
-**D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).****D7 - the quiz sample: withdrawn (spec FR-005 as amended 2026-12-16; 485 T130).** The close-out asks no decision quiz, so
+**D7 - the quiz sample: withdrawn (spec FR-005 as amended 2026-12-16; 485 T130).** The close-out asks no decision quiz, so
 there is no sample: `make procedure-close` takes no `QUIZ=` and checks no quiz summary (D6), and no conversion run under the kind
 is quizzed at its close-out. The knob `conversion-quiz-every` this decision named was never built (no hit for it under `rust/`,
 `scripts/` or the `Makefile`, observed 2026-12-16, method: grep) and is not built now; the question whether a passed 483 FR-035
