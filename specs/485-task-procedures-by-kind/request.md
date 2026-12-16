@@ -71,3 +71,13 @@ On '<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polle
 > So presumably we don't need the quiz going forward, so those token expenditures won't be a thing going forward.
 
 (The GM at 05:00Z, on the close-out cost measurement's quiz share; added by 485 T130's builder from the session transcript.)
+
+## 2026-12-16: the format review's rounds, measured; the changes and the next five
+
+On the session's per-round measurement of 520 format findings and its proposals - `tested_behaviors_stated` made a mechanical check, the top content rules as pitfalls of the conversion kind's working checklist, rulings carried forward between runs, the three-run cap kept and measured again:
+
+> Okay sure let's try doing all of that, and then after making all of these changes do 5 more process conversions with the new system and measure its token spend.  You can raise the soft cap to 65%
+
+> and then I'll check in tomorrow morning when I wakeup to see how it went
+
+(the GM, 2026-12-16 ~05:20Z)
