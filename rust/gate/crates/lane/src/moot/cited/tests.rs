@@ -126,7 +126,7 @@ fn an_arbiter_s_repair_a_staging_commit_names_citing_its_ruling_is_moot() {
     let last = pool.last().unwrap();
     assert_eq!(last["cited_by"], sha);
     assert_eq!(last["ruling"], TRIGGER);
-    assert!(!open(&w.common).iter().any(|r| r.id == "r60"));
+    assert!(open(&w.common).is_empty());
 }
 
 #[test]
@@ -193,4 +193,25 @@ fn an_unwritable_log_writes_nothing_and_says_so() {
     let r = w.moot("r60");
     assert_eq!(r.code, 1, "{}", r.stdout);
     assert!(r.stderr.contains("repair-moot: "), "{}", r.stderr);
+}
+
+// The ejected change's own hand-in on the pool's log: the moot names its tasks for the tick.
+#[test]
+fn a_moot_names_the_handed_in_tasks_make_tick_now_takes() {
+    let w = world("moot-cited-handed", &[row(TRIGGER, "continue")]);
+    let change = open(&w.common)[0].changes[0].clone();
+    let done = json!({"utc": "2026-12-16T16:00:00Z", "event": "done", "tree": "/t", "detail": "464 T01", "commit": change, "handed_in": true});
+    put(w.root(), ".git/builder-pool.log", &line(&done));
+    w.commit_on(
+        "refs/heads/staging",
+        &format!("464 T01: repair r60 on {TRIGGER}"),
+    );
+    let r = w.moot("r60");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout
+            .contains(" - make tick now takes its tasks: 464 T01"),
+        "{}",
+        r.stdout
+    );
 }

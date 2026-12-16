@@ -331,3 +331,26 @@ fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s()
     );
     assert!(landed().starts_with("the NOTE says landed, but scripts/c.py is committed"));
 }
+
+// 477 T653 (ask:r576-cannot-tick): T01 ejected, its repair r3 open as a fix-up's kind; a hand-in whose tree was briefed for r3 is
+// r3's own and passes, and any other is refused naming r3's kind in the brief that lands it.
+#[test]
+fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_kind_otherwise() {
+    let dir = repo("tick-ejected-own-repair");
+    let root = root_of(&dir);
+    let common = root.join(".git");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
+    put(&root, ".git/builder-pool.log", &done);
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r3\", \"why\": \"red\"}}\n"));
+    put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r3\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"a.log\"}}\n"));
+    assert!(l7r_shared::builder_queue::repairs::open(&common)
+        .iter()
+        .any(|r| r.id == "r3"));
+    let d = root.join("specs/9001-x");
+    let own = super::ejected_refusal(&root, &d, "T01", Some("r3"));
+    assert_eq!(own, "");
+    let other = super::ejected_refusal(&root, &d, "T01", Some("r4"));
+    let brief = "make builder-brief T=T01 F=9001 KIND=integrate REPAIR=r3";
+    assert!(other.contains(brief), "{other}");
+}
