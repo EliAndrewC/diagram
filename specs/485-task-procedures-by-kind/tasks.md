@@ -62,6 +62,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T166 [kind: local/tooling] the Workflow guard refuses the saved close-out workflow since 485 T156: its fix round's plan review stage dispatches spec-fidelity, and rust/guard/src/guards/workflow_hooks.rs admits in the close-out only the types T133/T145 named ('spec-fidelity runs through the check-wave workflow, not a script of its own'), so no close-out can start (485 T138, 2026-12-16 ~12:3xZ) - the guard admits spec-fidelity as the close-out's plan-review stage (its bundle named literally from the builder's reply), with a guard test that launches the saved close-out.js; and the workflow's own test runs the guard over close-out.js so a script change the guard refuses fails its builder, not the session
       research: rendering
+- [ ] T170 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE history.md: check two clauses against their named sources, as the round arbiter ordered at T136's close-out (ask:ROUND_ARBITER_RULES_AT_TRIPWIRE-format, accept) - the '(375 plan amendment 1; 375 T16's line, raised per ruling)' parenthesis and the 'Claude Code picks up a new agent file mid-session (it did on 2026-10-10)' reason - using T136's source notes (/diagram/.git/l7r-handoffs/485-T136-sources.md) where they hold them; restate or drop either clause the source does not bear out
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
