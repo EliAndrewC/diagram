@@ -80,6 +80,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T169 [kind: docs/tooling] process-decision-conversion's opening-check scope (make task-add PROCEDURE=, 485 T18) leaves out the test files whose comments name the card's rules (tested_behaviors_stated, 485 T131): 485 T140 named WHO_MAY_WRITE_WHERE's rules in rust/guard/src/guards/builder_confine_hooks/tests.rs (14 tests) and spec_commit_hooks/tests.rs (4) and added both to its queue entry's files= by hand, since procedure/close/scope.rs refuses a comment-only change of a file neither declared nor citing; the entry should list the test files of each cited code file (tested.rs's test_files)
       research: rendering
+- [ ] T170 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE history.md: check two clauses against their named sources, as the round arbiter ordered at T136's close-out (ask:ROUND_ARBITER_RULES_AT_TRIPWIRE-format, accept) - the '(375 plan amendment 1; 375 T16's line, raised per ruling)' parenthesis and the 'Claude Code picks up a new agent file mid-session (it did on 2026-10-10)' reason - using T136's source notes (/diagram/.git/l7r-handoffs/485-T136-sources.md) where they hold them; restate or drop either clause the source does not bear out
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
