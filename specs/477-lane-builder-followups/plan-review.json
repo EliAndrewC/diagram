@@ -5805,6 +5805,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T653 repair r584 (batch ended-lane-556's fix-up 5ebf6cac0c, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t652.md)": {
+   "sha256": "0f0aece90aa7014dda251b3f7e8de9ec863ec4fb772e04747234bea8160b3b68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T653 Approach (repair r584, checklist part A)": {
+   "sha256": "d345da88041d4932dadd1c57323137cfb631cd4e39bd12b6117f2fc03eb0db3a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23544,6 +23556,28 @@
      "summary": "Exit and done measured by make builder-checks (lint on) over measure, shared and task",
      "class": "within",
      "why": "Verification scope matches the files the repair touches; this is a design and cost choice, not a fidelity question."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T653 Approach (repair r584, checklist part A)",
+    "### T653 repair r584 (batch ended-lane-556's fix-up 5ebf6cac0c, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t652.md)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T653-r584-staging-side-kept",
+     "summary": "the conflicting carry of fix-up 5ebf6cac0c is resolved by keeping staging's side of plan.md and plan/113-t651-to-t652.md, so the fix-up carries no change onto staging",
+     "class": "within",
+     "why": "The fix-up's own end (477's open plan sections laid once, plan.md naming only parts that exist; FR-002's sections moved whole) is already on staging by r582; taking the fix-up's side would delete T652's only stub and list a nonexistent part, i.e. drop a task's plan section. Keeping staging's side meets the same goal and loses nothing; the new state is measured (grep per task, spec-lint clean, dated 2026-12-16). Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T653-r584-not-already-built",
+     "summary": "the fix-up is not handed in as ALREADY_BUILT because make builder-done refuses it (no staging commit carries its patch); this section stands as the repair's record",
+     "class": "within",
+     "why": "A choice of hand-in route forced by the tool's own refusal; it changes no requirement and drops no work, the repair still being recorded and handed in once."
     }
    ]
   }
