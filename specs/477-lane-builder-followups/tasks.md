@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T615 [kind: local/tooling] check-process-idents red on staging's base (46d0bc797b) over 3 tests citing BUILDER_SCHEDULING_POLICY with no rule of its card: rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs (a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick, a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick) and rust/guard/src/guards/pool_idle_hooks/tests/pause.rs (the_pools_pause_silences_the_stop) - each cites the rule it asserts or is listed untested_by_design; found by 477 T613's make builder-checks, not its change
       research: rendering
+- [ ] T616 [kind: local/tooling] bookkeeping commits outnumber hand-ins on staging: at 2026-12-16 ~13:0xZ staging stood 72 commits ahead of develop for about 12-14 hand-ins - 12 task filings (each task-add its own commit), 15 file-staged sync commits, 5 regenerated refs.json, about 5 merges/take-main/lane-end/eject - measure first whether the count costs anything (the tier's bisection steps and promotion minutes against commits vs hand-ins over the last 3 days); where it does, a task filing rides the session's next commit instead of its own, and file-staged's develop/staging sync commits fold into one per filing
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
