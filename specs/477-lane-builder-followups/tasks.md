@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T599 [kind: local/tooling] two lane fix-ups made the same repair and collided at the main take: lane-529's r557 (missing_errors_doc/missing_panics_doc allows in rust/Cargo.toml, rust/guard/Cargo.toml, rust/phases/Cargo.toml, carried onto staging as 50d88131fa) and lane-530's r558 (3f5af6b4d7, the same allows plus procedure/take/tests.rs lines, landed on main) - taking main into staging stopped on all five files (integrate repair r560, 2026-12-16 ~03:50Z) and every new builder tree was refused until it was mended - (a) a batch's fix-up first takes any fix-up commit already carried onto staging since its batch was cut, re-running the red before fixing anything; (b) a take-main conflict whose two sides added the same lines (or one side a subset of the other) resolves to the union without a repair, with a test for each
       research: rendering
+- [ ] T600 [kind: local/tooling] builder-brief's already-built check refuses a task that only cites a repair as evidence: 477 T586 and 485 T123 (both naming repair r554, done 5ce1b38cc0) and 477 T599 (naming r560, done 47c0b4784e) were each refused by the runner on every retry though no repair built them - the check reads a repair as the task's own only where the line says it does that repair's work (a 'repair r<n>' heading or 'fix r<n>'), not where it names r<n> in its evidence, with a test on those three lines
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
