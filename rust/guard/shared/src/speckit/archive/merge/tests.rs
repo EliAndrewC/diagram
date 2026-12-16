@@ -626,3 +626,74 @@ fn a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place()
     assert_eq!(all.matches("- [x] T163").count(), 1, "{all}");
     assert_eq!(all.matches("- [x] T170").count(), 1, "{all}");
 }
+
+// 477 T610: an archive part the incoming side deleted (main's eject revert of 485 T141, 2026-12-16) and the stopped side holds,
+// listed in the merged index: a modify/delete conflict with no stage 3. Its `checkout --theirs` failed and aborted every
+// develop-based handout; the stopped side's copy is kept (the ejected change comes back through its repair). A part with no side
+// left to check out is left unresolved, its caller naming it as a stop, never an error that stops the rest.
+#[test]
+fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no_side_is_left() {
+    let t = TempDir::new("archive-merge-deleted");
+    let root = t.join("repo");
+    let d = root.join(D);
+    std::fs::create_dir_all(d.join("archive/tasks-done")).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    let part = "tasks-done/091-T141-T141.md";
+    let at = format!("{D}/archive/{part}");
+    std::fs::write(
+        root.join(&at),
+        "# 461-x - tasks-done.md, part 91 (T141 to T141)\n\nA\n",
+    )
+    .unwrap();
+    std::fs::write(d.join(INDEX), "{\"parts\": {}, \"tasks\": {}}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    std::fs::write(
+        root.join(&at),
+        "# 461-x - tasks-done.md, part 91 (T141 to T141)\n\nB\n",
+    )
+    .unwrap();
+    let index =
+        json!({"parts": {"tasks-done.md": [part]}, "tasks": {"tasks-done.md": {"T141": [part]}}});
+    std::fs::write(d.join(INDEX), index.to_string()).unwrap();
+    git(&root, &["commit", "-qam", "repair"]);
+    git(&root, &["checkout", "-q", "main"]);
+    git(&root, &["rm", "-q", &at]);
+    git(&root, &["commit", "-qm", "eject revert"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
+    let unmerged = vec![at.clone()];
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), at);
+    let done = resolve(&root, &unmerged).unwrap();
+    let what = format!("{RULE}; folded into the incoming side's {part} (the incoming side deleted it: the stopped side's copy kept)");
+    assert_eq!(done, [(at.clone(), what)]);
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    assert!(std::fs::read_to_string(root.join(&at))
+        .unwrap()
+        .ends_with("B\n"));
+    // the same stop with its stopped side's stage gone too: no side to check out, the part left unmerged and unnamed
+    git(&root, &["merge", "--abort"]);
+    assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
+    let mut c = crate::spawn::spawn(
+        Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(["update-index", "--index-info"])
+            .stdin(std::process::Stdio::piped()),
+    )
+    .unwrap();
+    {
+        use std::io::Write as _;
+        let base = git(&root, &["rev-parse", &format!(":1:{at}")]);
+        let gone = format!("0 {z} 0\t{at}\n100644 {base} 1\t{at}\n", z = "0".repeat(40));
+        c.stdin.take().unwrap().write_all(gone.as_bytes()).unwrap();
+    }
+    assert!(c.wait().unwrap().success());
+    let staged = |root: &Path| git(root, &["ls-files", "-u", "--", &at]);
+    assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
+    assert_eq!(resolve(&root, &unmerged), Ok(Vec::new()));
+    assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
+}

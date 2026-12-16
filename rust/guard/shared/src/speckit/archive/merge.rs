@@ -386,16 +386,25 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
                 rename(root, d, from, to)?;
             }
         }
-        // each part still unmerged that the merged index names is a same-name part: the incoming side's copy kept (465 T06)
+        // each part still unmerged that the merged index names is a same-name part: the incoming side's copy kept (465 T06); one
+        // the incoming side deleted keeps the stopped side's (477 T610: main's eject revert of 485 T141 deleted its part, which
+        // develop held through repair r565, and the failed `checkout --theirs` aborted every develop-based handout); one with
+        // neither side is left unmerged, its caller naming it as a stop
         let inside = format!("{d}/{DIR}/");
         let mut kept = Vec::new();
         for p in unmerged {
             let part = p.strip_prefix(&inside).filter(|_| *p != at);
             if let Some(part) = part.filter(|part| listed(&index, part)) {
-                run(root, &["checkout", "--theirs", "--", p], false)?;
+                let why = if run(root, &["checkout", "--theirs", "--", p], true)?.is_some() {
+                    "the incoming side's copy kept"
+                } else if run(root, &["checkout", "--ours", "--", p], true)?.is_some() {
+                    "the incoming side deleted it: the stopped side's copy kept"
+                } else {
+                    continue;
+                };
                 run(root, &["add", "--", p], false)?;
                 kept.push(p.clone());
-                gone.push(format!("{part} (the incoming side's copy kept)"));
+                gone.push(format!("{part} ({why})"));
             }
         }
         let dir = root.join(d);

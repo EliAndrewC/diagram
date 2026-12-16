@@ -5462,6 +5462,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T610 (every develop-based handout refused at 2026-12-16 ~08:4xZ: the take of main's archive rule failed on a part main deleted)": {
+   "sha256": "c73ebc4d294dae09c3cb5ea491f98ac6e6fb5e48fd9012a044d5c750fb301f9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T610 Approach (checklist part A)": {
+   "sha256": "7571c75028ebda8f54e4f3f80a1adce8e795afe53a21b137be019442d34e6e61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22034,6 +22046,47 @@
      "summary": "The correctness tier's own 'red in {}' lines (the snapshot's develop-red, ejection and settled lines) would also say 'red in ' on a preflight red. They are not fixed here but filed into 477 as T612, ordered to land before T607 and to reuse this task's reader.",
      "class": "within",
      "why": "The GM's words (request.md) do not mention this bug. The task line, which is the session's build and not his words, is about the observed line: lane-535's runner line, red [] in l7r-lane/lane.jsonl. The tier's lines were found by reading the code and were not seen failing. Against what the GM asked (FR-006: findings on this work are filed into 477; FR-010: 477 closes only when every task is ticked), the defect is neither dropped nor left in place: it is filed in 477 as T612 and ordered ahead of T607, and it reuses the reader T606 adds. So nothing the GM asked is narrowed. Ambiguity, not resolvable from the bundle: the block gives the fixed lines as runner/run/snapshot/red.rs and the left ones as 'snapshot/red.rs ... a different module'. If those are one file, the split is still filed and ordered, so the classification stands. Had the defect been left unfiled, the plan's 'different module' reason would be a cost argument and would not carry a ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T610 (every develop-based handout refused at 2026-12-16 ~08:4xZ: the take of main's archive rule failed on a part main deleted)",
+    "### T610 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T610 order",
+     "summary": "The archive rule's sweep takes the incoming copy where stage 3 stands, else the stopped side's (--ours: main deleted it, develop holds it), else leaves the part unmerged for the caller's named stop (carry's resolved ONE_SIDE, land --merge-archive names it).",
+     "class": "within",
+     "why": "The task line asks exactly this: an archive file main deleted and develop holds keeps develop's, and a failed checkout stops with the file named rather than aborting every handout. Incoming-first order is unchanged where stage 3 stands."
+    },
+    {
+     "id": "T610 D1 listed parts only",
+     "summary": "The stopped side's copy is kept only for a part the merged index still lists; an unlisted part keeps today's path, left unmerged to the caller's named stop.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's 'keeps develop's' to indexed parts. The task line's own reason for keeping develop's copy is that the ejected change comes back through its repair, and that change brings an indexed part back. An unlisted part kept would stand in the archive with no index entry, a wrong archive state, which would defeat the rule's purpose rather than serve it. The case is not left as an abort: it falls under the task line's second clause (stops with the file named), so no defect is left. The observed case (an indexed T141 part) is fully covered."
+    },
+    {
+     "id": "T610 D2 try, not pre-read",
+     "summary": "checkout --theirs, then --ours, each allowed to fail, so any failing checkout leaves the part a named stop rather than an error.",
+     "class": "within",
+     "why": "Mechanism for the task line's 'a carry rule's failed checkout stops with the file named rather than aborting every handout'; covers every failure cause, not only the missing-stage one."
+    },
+    {
+     "id": "T610 D3 fast track left",
+     "summary": "land's fast_track/spec_files/archive_index.rs blob merge left as it stands.",
+     "class": "within",
+     "why": "It is not the take-main carry the task line names, runs no handout, and per the plan already reports a part a side lacks as a named stop, not an abort, which is the behavior the task line asks for. No defect is left."
+    },
+    {
+     "id": "T610 D4 no flow-test case",
+     "summary": "The test is the merge crate's unit test, with no lane flow-test case.",
+     "class": "within",
+     "why": "The task line asks for 'a test'; the red-first unit test reproduces the production refusal verbatim and checks both outcomes."
     }
    ]
   }
