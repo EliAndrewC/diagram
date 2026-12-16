@@ -172,3 +172,41 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T141 repair r566 (origin/main eba2c85e17, T141's eject, could not be merged into staging)
+
+- **Approach**: main's one commit past the merge base 6c4f8cc786, eba2c85e17, is the lane's eject of T141 (6221b6f5c0); staging
+  already holds the same revert as 78ebfef2f3 (`git show` of the two diffed: identical) and re-landed T141 after it with repair
+  r565 (dec370d122), renumbering its archive parts to `plan-done/091-T141-T141.md` and `tasks-done/089-T141-T141.md`. Merged,
+  git read the revert against a base that has T141: 9 paths auto-merged to main's side, which would undo r565, and 8 stood
+  unmerged (the two archive parts and `history_gaps.rs` with its tests deleted by main, `refs.json`, the archive index and
+  `INDEX.md`, `plan.md` both changed). The archive merge's same-name-part rule then ran `git checkout --theirs` on 091, which main
+  never had, and stopped. Resolved by taking staging's side whole for all 17 paths (`git checkout HEAD --`), so the merge
+  commit's tree is staging's 90f6e0bd32 plus this section.
+  Decision: staging's side whole, not a per-file merge: main's change is already in staging's ancestry as 78ebfef2f3, and every
+  difference past it is r565's deliberate re-landing, which the correctness tier has yet to judge on its own.
+  Red-first, observed 2026-12-16: the runner's merge of eba2c85e17 into 90f6e0bd32 aborted (`git checkout --theirs -- .../091-T141-T141.md`:
+  "does not have their version"), 8 unmerged paths; after, `git diff HEAD` empty but for this section and 477 T609's filing, nothing unmerged.
+  Not fixed here: the archive merge's `--theirs` on a part the incoming side deleted (`rust/guard/shared/src/speckit/archive/merge.rs:395`), a guard crate outside an integrate repair's merge. Filed as 477 T609; lands before the next eject re-landed beside a main that carries it.
+
+### T141 repair r566 Approach (checklist part A)
+
+1. **The goal, in the world.** staging and develop take origin/main eba2c85e17 and the lane moves again, T141 as r565 re-landed it.
+2. **The constraints.** Never rewrite history; the hand-in is the merge; r565's re-landing kept.
+3. **Where each comes from.** T: the repair's brief. O: `git log 90f6e0bd32..eba2c85e17` (one commit) and the two reverts' diffs compared, 2026-12-16.
+4. **Do they describe the world here?** Yes: the tree is staging's tip with eba2c85e17 merged in, its MERGE_HEAD eba2c85e17.
+5. **The order.** Before staging and develop move past r566.
+6. **The exits.** Green: nothing unmerged, the tree staging's. Red: what failed recorded and the repair set down.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `git diff 90f6e0bd32` names this plan.md and 477 T609's filing alone.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The finding: the integrate merge's stop, repair r566.
+
+**Found and left?**
+- Not fixed here: the archive merge's `--theirs` on a part the incoming side deleted lies in the guard crate, outside an integrate repair's merge. Filed as 477 T609; it orders before no open task, firing only on the next ejected change re-landed while main carries its revert.
+
+**Performance work?** no
+
+**Decided by a measurement?** no

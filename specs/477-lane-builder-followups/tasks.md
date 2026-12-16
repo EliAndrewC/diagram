@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T605 [kind: local/tooling] the pool-idle Stop guard's walk (rust/guard/shared/src/builder_queue/idle.rs idle_walk_in, asked by rust/guard/src/guards/pool_idle_hooks) still names a pick make builder-brief refuses as built already: 477 T602 passed it over in make builder-next and the lane's watchdog and runner walk (rust/gate/crates/task/src/builder_brief/offered.rs built), but the already-built check (builder_brief/built.rs, ~250 lines over git and the pool log) lives in the gate's task crate, which the guard cannot depend on - move its evidence reading into l7r_shared and ask it in the walk, with a test
       research: rendering
+- [ ] T609 [kind: local/tooling] speckit archive merge (rust/guard/shared/src/speckit/archive/merge.rs:395) runs git checkout --theirs on an unmerged part the merged index names even where the incoming side deleted it (a rename/delete: staging renamed 485's plan-done/088-T141-T141.md to 091 on re-landing T141 after its eject, main's identical eject revert eba2c85e17 deleted 088), so the integrate merge stopped with 'does not have their version' (repair r566); a part with no stage 3 should keep the stopped side's copy, and a main commit whose patch-id staging already holds (78ebfef2f3) could be taken as staging's tree whole
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

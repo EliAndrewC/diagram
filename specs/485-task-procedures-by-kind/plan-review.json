@@ -1461,6 +1461,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T141 repair r566 (origin/main eba2c85e17, T141's eject, could not be merged into staging)": {
+   "sha256": "d6871751b6b4ad672beababa3cc6da992557d254832e4e12ebc877bcc7c05e14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T141 repair r566 Approach (checklist part A)": {
+   "sha256": "af3e1c69c32ee06ca1a0a4e8f5e167fdc0b05aa39fa9fbc36ec48da692c422e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6754,6 +6766,40 @@
      "summary": "Found and left: a stand-in's prompt opens with the Read line, so make ledger-owed (a prompt's first non-empty line) takes none of its passes; not fixed here, filed as T147, landing before T136.",
      "class": "within",
      "why": "The ledger is no clause of the task line or the request; the Read opening that causes it is the task line's own mandated shape. The defect is not carried into the next step: T147 is sequenced before T136, the first close-out to use the fallback, so no conversion runs with it unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T141 repair r566 (origin/main eba2c85e17, T141's eject, could not be merged into staging)",
+    "### T141 repair r566 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r566-D1 staging's side whole",
+     "summary": "Resolve the merge of origin/main eba2c85e17 (T141's eject) into staging by taking staging's side for all 17 conflicted/auto-merged paths, not a per-file merge; the merge commit's tree is staging's 90f6e0bd32 plus this section.",
+     "class": "within",
+     "why": "main's only change is the revert staging already carries as 78ebfef2f3 (diffs compared identical); everything past it is r565's deliberate re-landing of T141. Keeping it changes nothing the GM asked for and drops no requested behavior; it is integration mechanics, and per-file auto-merge would have silently undone r565."
+    },
+    {
+     "id": "r566-D2 constraints",
+     "summary": "Never rewrite history; the hand-in is the merge; r565's re-landing kept.",
+     "class": "within",
+     "why": "Standing integration rules and preservation of already-landed work; narrows nothing in request.md or the spec's FRs."
+    },
+    {
+     "id": "r566-D3 merge tool defect filed, not fixed here",
+     "summary": "The archive merge's `git checkout --theirs` on a part the incoming side deleted (merge.rs:395) is not fixed in this repair; filed as 477 T609, to land before the next eject re-landed beside a main carrying its revert.",
+     "class": "within",
+     "why": "The defect is in a guard crate outside feature 485's request (task procedures by kind) and outside an integrate repair's merge; it is not left unaddressed but filed with an ordering condition in the lane-builder followups feature. 485's request asks nothing of the archive merge, so deferring it to its own task removes nothing the GM asked of 485."
+    },
+    {
+     "id": "r566-D4 done measure",
+     "summary": "Done when nothing is unmerged and `git diff 90f6e0bd32` names only this plan.md and 477 T609's filing.",
+     "class": "within",
+     "why": "A measured exit for the repair; enforces D1 rather than adding scope."
     }
    ]
   }
