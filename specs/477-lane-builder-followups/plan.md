@@ -115,41 +115,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T653 repair r584 (batch ended-lane-556's fix-up 5ebf6cac0c, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t652.md)
-
-- **Approach**: the fix-up 5ebf6cac0c (r583, made against develop) removes 477's parts `plan/113-t651-to-t643.md` and
-  `plan/114-t644-to-t651.md` and lists `plan/113-t651.md` in plan.md's part list. Staging already holds that end by another
-  route: T653 repair r582 (e8659bc4f1) removed part 114 and `plan/113-t651.md`, and renamed part 113 to
-  `plan/113-t651-to-t652.md`, which holds T652's only stub. Git matched the fix-up's deleted part 113 to that renamed file, so
-  taking the fix-up's side would delete T652's stub and list a part that does not exist. Resolved: staging's side of both paths
-  kept (`git checkout HEAD --` on both), so the fix-up carries no change onto staging; this section is the repair's record.
-- Red first (old state, the carry applied): `git status` showed `UD plan/113-t651-to-t652.md` and plan.md listing
-  `plan/113-t651.md`, a file absent from the tree (ls, 2026-12-16). New state: each of T640, T643, T644, T648, T649, T651 and
-  T652 stands under `### T<n> (` in exactly one file (grep over plan.md and its parts, 2026-12-16), plan.md lists only parts that
-  exist, and `l7r-gate check spec-lint` printed nothing (2026-12-16).
-- Decisions:
-  - The fix-up's side was not taken: it would have lost T652's open stub, as r582 found of lane-555's fix-up.
-  - Not handed in as `ALREADY_BUILT`: `make builder-done` refused it, since no commit of staging carries the fix-up's patch.
-
-### T653 Approach (repair r584, checklist part A)
-
-1. **The goal, in the world.** 477's open plan lays each open task's section once, in a part plan.md names.
-2. **The constraints.** spec-lint check 9 (477 T479: a plan section laid twice); plan.md's part list naming every part (477 T238).
-3. **Where each comes from.** O: the carry's conflict (the REPAIR line) and the grep counts above.
-4. **Do they describe the world here?** Yes: develop still carries parts 113-t651-to-t643 and 114-t644-to-t651 (git ls-tree), staging does not.
-5. **The order.** Carries batch ended-lane-556's fix-up; nothing waits on it.
-6. **The exits.** Green: one copy of each section and spec-lint clean. Red: recorded, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The grep counts and spec-lint above.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A duplicate stub that spec-lint check 9 refuses; nothing on a map.
-
-**Performance work?** no.
-
-**Decided by a measurement?** no.
-
+<!-- plan-archive: T653 to T653 moved to plan-done.md, 2026-12-16 (feature 375 FR-044) -->
 ### T661 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
