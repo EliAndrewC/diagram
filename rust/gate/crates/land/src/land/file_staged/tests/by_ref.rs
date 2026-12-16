@@ -2,7 +2,8 @@
 // coordinator's tree while 483's spec-cycle committed in that same tree, and 54994cc07d and d910852e54 were left on no branch (the
 // cycle cherry-picked them back). The GM's design (2026-12-12, "Should filing just go into the same commit queue the builders use?"):
 // the coordinator's commits are taken onto `staging` BY REF, as a hand-in's are laid on, and the coordinator's tree is never moved -
-// no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing.
+// no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing. 477 T591 moves the tree
+// onto the tip it filed by one plain checkout, only where its HEAD still stands where the filing read it.
 
 use std::cell::Cell;
 
@@ -37,7 +38,7 @@ fn their_commit(w: &World, rel: &str) {
 }
 
 #[test]
-fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_commit_made_meanwhile_is_kept(
+fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_commit_made_meanwhile_stands(
 ) {
     let w = World::new("file-staged-by-ref", STAGED);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
@@ -51,7 +52,18 @@ fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_co
     };
     let said = file(&w.root, "451: T10 filed", &[], Some(&agent));
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    // the other agent's commit moved HEAD under the filing: the clone left there, never checked out (477 T591)
+    assert!(
+        said.stdout
+            .contains("the clone's HEAD moved under the filing"),
+        "{}",
+        said.stdout
+    );
     // the tree moved only by the two commits made in it: the filing's own, and the other agent's on it
     assert_eq!(actions(&w, before), ["commit", "commit"]);
     let theirs = w.rev("HEAD");
@@ -67,8 +79,13 @@ fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_co
     // the hand-in's file is staging's alone: the tree's files never took the tip
     assert!(!w.root.join("rust/handed.rs").exists());
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
-    // staging holds the filing's own commit beside the hand-in, never the other agent's commit, which the next filing takes
+    // staging holds the filing's own commit replayed on the hand-in, never the other agent's commit, which the next filing takes
     let tip = w.rev(STAGING);
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", &tip]),
+        "451: T10 filed"
+    );
+    assert_eq!(w.rev(&format!("{tip}^")), handed);
     let under = |c: &str, of: &str| {
         std::process::Command::new("git")
             .arg("-C")
@@ -78,13 +95,24 @@ fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_co
             .unwrap()
             .success()
     };
-    assert!(under(&own, &tip) && under(&handed, &tip) && !under(&theirs, &tip));
+    assert!(!under(&theirs, &tip));
+    // the next filing replays the other agent's commit alone - the filing's own is on staging by its change - and moves the clone
+    // onto the tip by one checkout
     let before = reflog_len(&w);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(under(&theirs, &w.rev(STAGING)), "{}", said.stdout);
-    assert_eq!(w.rev("HEAD"), theirs);
-    assert!(actions(&w, before).is_empty(), "{:?}", actions(&w, before));
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    let tip = w.rev(STAGING);
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", &tip]),
+        "483: the spec-cycle's commit"
+    );
+    assert_eq!(w.rev("HEAD"), tip);
+    assert_eq!(actions(&w, before), ["checkout"]);
 }
 
 // The kept ref's three cases: none, or one HEAD already holds, files HEAD itself; one HEAD does not hold files HEAD merged with it;

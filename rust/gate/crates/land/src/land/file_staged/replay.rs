@@ -1,0 +1,200 @@
+// THE CLONE'S COMMITS REPLAYED, NEVER MERGED (477 T591; 477 T577's top cause 3): a clone whose HEAD `staging`'s tip is not under
+// has its own commits - `tip...head`'s right side, merges left out, each one whose change the tip already holds (git's patch id)
+// left out too - cherry-picked onto the tip in order by the carry's one pick (`carry/pick.rs`: its rules for a conflict, an empty
+// pick skipped; a task line the tip holds by id kept, so `taken_ids` stops the filing on it), each kept as a commit of its own with
+// its message and authorship. So `staging` never takes a merge of the clone's, and the clone, moved onto the new tip after
+// (`super::filing`), never gains a second merge base with it. WHY: on 2026-12-15 the filing's merges and the clone's hand merges
+// of `staging` made 7 criss-cross stops in 4 episodes (C5, C7, R1, R3), C7 alone 42 messages and 29.3M cache-read tokens, each
+// hand merge a new merge base whose virtual base held a conflict of its own (`docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md`).
+//
+// The end is verified, never assumed: nothing in progress, unmerged, staged or changed, HEAD the replay's own line on the tip, and
+// every path outside `specs/` that the clone's own commits changed and the tip did not (against their merge base) holds the clone's
+// text - a change the replay dropped is said, as
+// 2026-12-15's C3 and C4 dropped two by hand.
+
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+
+use super::super::branches::{self, short, STAGING};
+use super::super::carry::pick::{pick, Lines, Picked, Stop as PickStop};
+use super::super::unfinished::{git, lines, refusals};
+use super::{must, said, under, Stop};
+
+// The replayed commit and what a rule resolved; or the files that stop (`tree` put back at `tip`).
+pub(super) type Replayed = Result<(String, usize, Vec<String>), Stop>;
+
+// The refs whose commits are never the clone's own: main's reach `staging` by the taking of main (`take_main.rs`), `develop`'s are
+// `staging`'s promoted - a sync's merge of either brings commits the replay leaves to them.
+const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
+
+// `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side, merges left out, a commit whose change `tip`
+// holds (its patch id) left out, and [`NOT_OWN`]'s commits left out. Empty where `staging` holds every change of the clone's own.
+pub(super) fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
+    let range = format!("{tip}...{head}");
+    let mut args = vec![
+        "rev-list".to_owned(),
+        "--reverse".to_owned(),
+        "--no-merges".to_owned(),
+        "--cherry-pick".to_owned(),
+        "--right-only".to_owned(),
+        range,
+    ];
+    for r in NOT_OWN {
+        if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
+            args.push(format!("^{r}"));
+        }
+    }
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    Ok(lines(&must(tree, &args)?))
+}
+
+// `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the module's doc): the new end, how many were made and the
+// paths a rule resolved; or the stop. An end that does not verify is the error.
+pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, String> {
+    must(tree, &["checkout", "-q", "--detach", tip])?;
+    let own = own(tree, head, tip)?;
+    let mut kept = Vec::new();
+    for sha in &own {
+        let why = match pick(tree, sha, Lines::Kept)? {
+            Picked::Done { kept: k, .. } => {
+                kept.extend(k);
+                continue;
+            }
+            Picked::Stopped { why, .. } => why,
+        };
+        let short: String = sha.chars().take(10).collect();
+        let stops = match why {
+            PickStop::Unresolved(stops) => stops,
+            PickStop::Refused(why) | PickStop::Continue(why) => {
+                vec![format!("{short}: {why}")]
+            }
+        };
+        let _ = git(tree, &["cherry-pick", "--abort"]);
+        must(tree, &["reset", "-q", "--hard", tip])?;
+        return Ok(Err(Stop::Merge(stops)));
+    }
+    kept.sort();
+    kept.dedup();
+    let mut every = refusals(tree)?;
+    every.extend(shape(tree, tip, own.len())?);
+    every.extend(dropped(tree, head, tip, &own)?);
+    if !every.is_empty() {
+        must(tree, &["reset", "-q", "--hard", tip])?;
+        return Err(format!(
+            "NOT VERIFIED - the clone's HEAD {} replayed onto staging {}, staging not moved: {}",
+            short(head),
+            short(tip),
+            every.join("; ")
+        ));
+    }
+    let end = must(tree, &["rev-parse", "HEAD"])?;
+    // the commits made, an empty pick's left out
+    let made = must(tree, &["rev-list", "--count", &format!("{tip}..HEAD")])?;
+    Ok(Ok((end, made.parse().unwrap_or_default(), kept)))
+}
+
+// What does not hold of the replay's line in `tree`: no change left in the tree, and HEAD on `tip` by at most `picked` commits of its
+// own, none a merge - a writer that committed, checked out or changed files in the scratch tree under the replay is said.
+fn shape(tree: &Path, tip: &str, picked: usize) -> Result<Vec<String>, String> {
+    let mut every = Vec::new();
+    if !must(tree, &["status", "--porcelain", "--untracked-files=no"])?.is_empty() {
+        every.push("the tree holds staged or changed files after the replay".to_owned());
+    }
+    let line = format!("{tip}..HEAD");
+    let on_tip = git(tree, &["merge-base", "--is-ancestor", tip, "HEAD"])?.0 == 0;
+    let merges = must(tree, &["rev-list", "--count", "--merges", &line])?;
+    let count: usize = must(tree, &["rev-list", "--count", &line])?
+        .parse()
+        .unwrap_or(usize::MAX);
+    if !on_tip || merges != "0" || count > picked {
+        every.push(format!(
+            "HEAD is not the replay's own line on staging {}: {count} commit(s), {merges} merge(s), for {picked} replayed",
+            short(tip)
+        ));
+    }
+    Ok(every)
+}
+
+// Each path outside `specs/` that the clone's own commits `own` changed, and that neither `tip` nor [`NOT_OWN`]'s refs changed since
+// `head`'s merge base with `tip`, whose text at the tree's HEAD is not `head`'s: a change the replay dropped, said.
+fn dropped(tree: &Path, head: &str, tip: &str, own: &[String]) -> Result<Vec<String>, String> {
+    let base = must(tree, &["merge-base", head, tip])?;
+    let changed = |args: &[&str]| -> Result<Vec<String>, String> { Ok(lines(&must(tree, args)?)) };
+    let mut theirs = changed(&["diff", "--no-renames", "--name-only", &base, tip])?;
+    for r in NOT_OWN {
+        if git(tree, &["rev-parse", "-q", "--verify", r])?.0 == 0 {
+            theirs.extend(changed(&["diff", "--no-renames", "--name-only", &base, r])?);
+        }
+    }
+    let mut mine = Vec::new();
+    for sha in own {
+        mine.extend(changed(&[
+            "diff-tree",
+            "--no-commit-id",
+            "--no-renames",
+            "--name-only",
+            "-r",
+            sha,
+        ])?);
+    }
+    mine.sort();
+    mine.dedup();
+    let mut out = Vec::new();
+    for p in mine {
+        if p.starts_with("specs/") || theirs.contains(&p) {
+            continue;
+        }
+        let blob = |rev: &str| {
+            git(
+                tree,
+                &["rev-parse", "-q", "--verify", &format!("{rev}:{p}")],
+            )
+        };
+        if blob(head)?.1.trim() != blob("HEAD")?.1.trim() {
+            out.push(format!("HEAD does not hold the clone's {p}"));
+        }
+    }
+    Ok(out)
+}
+
+// The reply "nothing to file" where `staging`'s tip is not under `from` and `from` holds no commit of its own that `staging` lacks
+// ([`replay::own`], 477 T591): a clone its filing replayed but could not move, whose next filing would replay nothing. None
+// otherwise, a filing owed.
+pub(super) fn nothing_own(tree: &Path, from: &str) -> Result<Option<Reply>, String> {
+    let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+    if git(tree, &["merge-base", "--is-ancestor", &tip, from])?.0 == 0
+        || !own(tree, from, &tip)?.is_empty()
+    {
+        return Ok(None);
+    }
+    Ok(Some(said(
+        format!(
+            "file-staged: nothing to file - {STAGING} already holds every change of the clone's {} (replayed there, 477 T591)\n",
+            short(from)
+        ),
+        String::new(),
+        0,
+    )))
+}
+
+// THE CLONE MOVED ONTO ITS FILING (477 T591): `tree` checked out at `to` where its HEAD still stands at `head` ([`super::under`]), by a plain
+// checkout, which carries uncommitted work that `to` does not change; where that checkout stops, the clone is left at `head` and
+// the note names the checkout to run once that work is committed. Nothing is laid on another writer's files ([`super::carried`] is the
+// pages tree's alone, where no session runs). A note, none where the clone moved.
+pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
+    if let Some(note) = under(tree, head, to)? {
+        return Ok(Some(note));
+    }
+    let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
+    if rc == 0 {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "file-staged: the clone left at its commit {}: its checkout of {STAGING}'s {} stops on uncommitted work ({}) - once that is committed: git -C {} checkout --detach {STAGING}\n",
+        short(head),
+        short(to),
+        lines(&out).join(" | "),
+        tree.display(),
+    )))
+}

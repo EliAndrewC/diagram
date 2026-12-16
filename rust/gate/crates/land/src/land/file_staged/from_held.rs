@@ -16,12 +16,13 @@ use super::{filed, kept_ref, must, refused, said};
 // clean, right after it takes main (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
 // into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
 // (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
-// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
-// by the taking of main's rules - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
+// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or its own
+// commits replayed onto the tip (477 T591) - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
 // out and, on a stop, resets) unless a directory was held back, when the clone, or the tree filing its own HEAD, is moved beside
 // the new tip by a plain checkout, its uncommitted work carried ([`kept_ref::beside`], 477 T44). The clone's HEAD is filed merged
 // with its kept ref, as `make file-staged` files it ([`kept_ref::of_clone`], 477 T394). Refused (2), nothing done, off `staged`, in
-// a tree not clean, with no `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
+// a tree not clean, with no `staging` or with `sha` naming no commit; a replay the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`; a clone whose own commits `staging`
+// already holds files nothing (477 T591).
 #[must_use]
 pub fn file_from(tree: &Path, sha: &str) -> Reply {
     match from(tree, sha) {
@@ -68,6 +69,10 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let clone = l7r_shared::layout::Layout::from_common(&common).coordinator();
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it (477 T394)
     let filing = kept_ref::of_clone(&clone, &head)?;
+    // a clone whose own commits the filing replayed (477 T591): nothing of its own left to file
+    if let Some(said) = super::replay::nothing_own(tree, &filing)? {
+        return Ok(said);
+    }
     // the idents' refs.json its change moved, regenerated atop it in this tree, as make file-staged does on the clone (477 T395)
     let (to_file, refs) = super::super::process_refs::handed(tree, &filing)?;
     Ok(match filed(tree, &to_file, None)? {
@@ -93,7 +98,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
         Err(stop) => said(
             String::new(),
             format!(
-                "file-staged: STOPPED - {STAGING} unmoved: the clone's {} merged onto {STAGING} stops on {} - file it from the clone: make file-staged\n",
+                "file-staged: STOPPED - {STAGING} unmoved: the clone's {} replayed onto {STAGING} stops on {} - file it from the clone: make file-staged\n",
                 short(&head),
                 lines(&stop.said().join("\n")).join("; ")
             ),

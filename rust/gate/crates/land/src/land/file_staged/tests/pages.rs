@@ -103,12 +103,16 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
         said.stdout
     );
     assert!(!said.stdout.contains("the clone"), "{}", said.stdout);
-    // a hand-in moves staging; the next page commit is merged onto it, the tree at the merge
+    // a hand-in moves staging; the next page commit is replayed onto it (477 T591), the tree at the tip
     w.hand_in(&[("docs/a.md", "a hand-in\n")]);
     page_commit(&pages, "<p>two</p>\n");
     let said = file_pages(&pages);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
     assert_eq!(git(&pages, &["rev-parse", "HEAD"]), w.rev(STAGING));
     assert!(pages.join("docs/a.md").is_file());
 }

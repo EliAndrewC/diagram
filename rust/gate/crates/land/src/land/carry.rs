@@ -87,6 +87,7 @@ mod paths;
 pub use paths::tasks_md;
 pub(super) use paths::{feature_dir, plan_file, spec_file};
 mod notes;
+pub(super) mod pick;
 pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;
 mod records;
@@ -836,63 +837,44 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
         )?;
         Ok(code)
     };
-    // a clean pick dropped of the task lines the base holds before it commits (464 T137); a conflict picked below, as it always was
-    if let Some(kept) = taken::picked(root, &sha)? {
-        return logged(end(root, &sha, &before, &kept, said)?, &[]);
-    }
-    let (rc, out) = git(
-        root,
-        &[
-            "-c",
-            "core.editor=true",
-            "-c",
-            NO_DRIVER,
-            "-c",
-            ledger::NO_UNION,
-            "cherry-pick",
-            &sha,
-        ],
-    )?;
-    let mut kept = Vec::new();
-    if rc != 0 {
-        let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
-        let stopped = |said: &mut Said, what: &str| -> Result<i32, String> {
-            said.warn(&format!(
-                "carry: STOPPED - {short} is NOT carried into {tree}: {what}\n  {}\n",
-                refusals(root)?.join("\n  ")
-            ));
-            Ok(2)
-        };
-        if unmerged.is_empty() {
-            // nothing to resolve and nothing standing: the pick refused to start (a local edit in its way). An EMPTY pick never
-            // stops here: [`taken::picked`] (464 T137) applies it with `-n`, which an empty pick passes, and commits nothing
-            let why = lines(&out).join(" | ");
-            return stopped(said, &format!("git cherry-pick said: {why}"));
+    // the one pick ([`pick::pick`], 477 T591): a clean one dropped of the task lines the base holds (464 T137), a conflict by the rules
+    let stopped = |said: &mut Said, what: &str| -> Result<i32, String> {
+        said.warn(&format!(
+            "carry: STOPPED - {short} is NOT carried into {tree}: {what}\n  {}\n",
+            refusals(root)?.join("\n  ")
+        ));
+        Ok(2)
+    };
+    match pick::pick(root, &sha, pick::Lines::Dropped)? {
+        pick::Picked::Done { kept, conflicted } => {
+            logged(end(root, &sha, &before, &kept, said)?, &conflicted)
         }
-        match resolve_all(root, &unmerged, &sha, Form::Commit)? {
-            Err(stops) => {
-                let code = stopped(
-                    said,
-                    &format!(
-                        "a conflict this command does not resolve, in {} - nothing was resolved",
-                        stops.join(", ")
-                    ),
-                )?;
-                return logged(code, &unmerged);
-            }
-            Ok(paths) => kept = paths,
+        // a pick that refused to start (a local edit in its way) is no carry-over: never logged
+        pick::Picked::Stopped {
+            why: pick::Stop::Refused(why),
+            ..
+        } => stopped(said, &format!("git cherry-pick said: {why}")),
+        pick::Picked::Stopped {
+            why: pick::Stop::Unresolved(stops),
+            conflicted,
+        } => {
+            let code = stopped(
+                said,
+                &format!(
+                    "a conflict this command does not resolve, in {} - nothing was resolved",
+                    stops.join(", ")
+                ),
+            )?;
+            logged(code, &conflicted)
         }
-        // a task line the base holds is not filed again by the resolved pick either (464 T137)
-        kept.extend(taken::again(root, &sha)?);
-        let (rc, out) = git(root, &CONTINUE.split(' ').collect::<Vec<_>>())?;
-        if rc != 0 && !skipped_empty(root)? {
-            let why = lines(&out).join(" | ");
+        pick::Picked::Stopped {
+            why: pick::Stop::Continue(why),
+            conflicted,
+        } => {
             let code = stopped(said, &format!("its continue failed: {why}"))?;
-            return logged(code, &unmerged);
+            logged(code, &conflicted)
         }
-        return logged(end(root, &sha, &before, &kept, said)?, &unmerged);
     }
-    logged(end(root, &sha, &before, &kept, said)?, &[])
 }
 
 // THE END, verified, never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.

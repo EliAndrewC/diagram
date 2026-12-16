@@ -5256,6 +5256,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T591 (477 T577: 7 criss-cross stops on 2026-12-15 - C5, C7, R1, R3 - C7 alone 42 messages and 29.3M cache-read tokens)": {
+   "sha256": "49202355263cbd7323c18c1e0d85c9aca6af77c4e874224ce1c708afdde350d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T591 Approach (checklist part A)": {
+   "sha256": "6250823d8a21e0200f314242e39e23040b04b80fd6430753286d223286f8c190",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21182,6 +21194,65 @@
      "summary": "results.md beside the script holds every episode; red-first n/a as no behavior changes",
      "class": "within",
      "why": "Recording the per-episode evidence lets the ranking be checked; a measurement changes no behavior, so no red test is owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T591 (477 T577: 7 criss-cross stops on 2026-12-15 - C5, C7, R1, R3 - C7 alone 42 messages and 29.3M cache-read tokens)",
+    "### T591 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T591-replay",
+     "summary": "make file-staged no longer merges the clone's HEAD onto staging: where staging's tip is not under HEAD, the clone's own commits (tip...HEAD right side, merges, patch-equal commits and origin/main's and develop's commits left out) are replayed onto the tip one by one, on all of filed's doors (the clone doors, the held tree's door, the pages door)",
+     "class": "within",
+     "why": "This is the fix the GM asked for on 2026-12-15 ('look at whatever things are our biggest source of merge conflicts and fix it'). T577's measurement named hand merges between the clone and staging, which became extra merge bases, as a cause, and the replay removes them. It covers every door through brought, so nothing is left out."
+    },
+    {
+     "id": "T591-pick-moved",
+     "summary": "the carry's pick moves out of carry.rs's carry into carry/pick.rs and is shared: its conflict rules stay, an empty pick is skipped, Lines::Kept keeps a task line staging holds by id, and taken_ids still stops the filing",
+     "class": "within",
+     "why": "This reuses an existing mechanism and keeps the standing constraints (464 T131's taken-ids stop, task lines never dropped). It narrows nothing the GM asked for."
+    },
+    {
+     "id": "T591-verify-end",
+     "summary": "replay.rs checks the end state: nothing in progress or changed, HEAD on the replay's own line with no merge and at most the picked count, and each non-spec path the clone changed (and neither the tip nor main/develop did) holds the clone's text",
+     "class": "within",
+     "why": "This is a check whose only job is to make sure the requested fix actually happened without losing the clone's work. It enforces the request, so it is not scope added on top of it."
+    },
+    {
+     "id": "T591-move-clone",
+     "summary": "Where nothing was held back, one plain checkout moves the clone's detached HEAD onto the new tip, and only if HEAD still stands where the filing read it. If the checkout stops on uncommitted work, the clone is left where it is, the reply says so and names the checkout to run, and its next filing answers 'nothing to file' (replay::nothing_own)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's unconditional 'moves the clone's detached HEAD there'. Moving HEAD past a newer commit made under the filing, or past uncommitted work that a hand-in also changed, would need a reset or a forced checkout. That would discard the coordinator's own work, which 477 T355/T105 forbid, so in this case the move cannot be done safely. It also does not defeat the request's purpose. staging holds no merge of the clone's, so a clone left on its own commits cannot form a criss-cross, and the next filing replays only commits that are not patch-equal (468 T16's by-content count). The case is reported to the coordinator, not hidden. Each held-back case (commits held back by the taken-ids stop, HEAD moved under the filing, a checkout stopped by uncommitted work) is the same kind of thing: work the move would destroy. No defect is left: the conflict source the GM asked to have fixed is removed in every case."
+    },
+    {
+     "id": "T591-ff-and-T433-stand",
+     "summary": "The fast-forward and 477 T433's tip-first merge (for a clone that has already hand-merged staging, i.e. the tip is under HEAD) stay as they are",
+     "class": "within",
+     "why": "The GM asked for the biggest source of merge conflicts to be fixed, not for every merge to be banned. In this path staging's tip is already an ancestor of the clone's HEAD, and the merge's history contains that HEAD, so the two histories are nested. It cannot produce the two merge bases of a criss-cross. The Approach's goal 1 ('staging never holds a merge of the coordinator's clone') is worded more broadly than this path, but that is the plan's wording against itself, not a departure from the GM's words. Done-measured (item 9) states the T433 case explicitly."
+    },
+    {
+     "id": "T591-merge_as",
+     "summary": "take_main::merge_as loses the filing's own side and is used by take-main only",
+     "class": "within",
+     "why": "This follows from the filing no longer merging. It is internal cleanup and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T591-flow-case-commit",
+     "summary": "The lane flow case flow/tests/replay.rs lands in the builder's single hand-in commit, not in a commit of its own as 486 T17's flow rule asks",
+     "class": "within",
+     "why": "This concerns how another feature's process rule is applied to this task's commit layout. It does not change or narrow anything in the GM's request for this feature (fixing the source of merge conflicts), and the flow case is still written and run."
+    },
+    {
+     "id": "T591-exits-done",
+     "summary": "Exits: green means the land and lane crate tests pass; red means the failure is recorded and the task set down, with any 'cannot be done' ruled via make arbiter-ask. Budget is one landing. Done-measured: the next day's filings show no file-staged merge with a clone parent except T433's, and no criss-cross stop (git rev-list --merges; T577's stops.sh)",
+     "class": "within",
+     "why": "This measures whether the requested fix worked, against the GM's own complaint ('I keep seeing that come up constantly'). It adds no scope."
     }
    ]
   }

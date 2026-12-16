@@ -144,17 +144,14 @@ pub(super) fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec
     Ok(Ok(kept))
 }
 
-// What a merge takes and where, as its verified end's failure names them (464 T71: a file-staged merge's said `origin/main`, which it
-// never merges): the merged side (`origin/main`, or the clone's HEAD) and the branch whose tip it merges onto.
+// What a merge takes and where, as its verified end's failure names them (464 T71): the merged side (`origin/main`) and the branch
+// whose tip it merges onto. The clone's filing merged its HEAD by the same rules until 477 T591 replayed it instead.
 #[derive(Clone, Copy)]
 pub(super) struct Sides<'a> {
-    // The merged commit's name: [`MAIN`], or the clone's HEAD for a filing.
+    // The merged commit's name: [`MAIN`].
     pub taken: &'a str,
     // The branch the merge is onto: `staging`, or `develop` for a builder's own base.
     pub onto: &'a str,
-    // Whether `taken` is the tree's own HEAD, which a merge's unverified end never leaves (the clone's filing, 477 T105): the
-    // tree stays where its HEAD holds it, else goes back to it - never to `onto`'s tip, which lacks it.
-    pub own: bool,
 }
 
 // THE MERGE'S END, verified, never assumed (the module's doc): what does not hold, none where all does.
@@ -206,45 +203,13 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
         Sides {
             taken: MAIN,
             onto: into,
-            own: false,
         },
     )
 }
 
-// Where a merge whose end did not verify leaves `tree`: at `old`, or where `own` (the clone's filing, 477 T105) where its HEAD stands
-// while that is past the merge and holds `main` - a commit another writer made on the merge under it kept - else back at `main`,
-// said for the reply. WHY: on 2026-12-07 at 09:46:29 the clone's 26d7e1fcd5, merged onto `staging`'s 4ad7e81852, did not verify
-// (the ledger's rows written in the clone in that second) and the checkout of `old` left the clone's own commits off its HEAD.
-// NEVER ON THE MERGE ITSELF (477 T114, f350): left there, the next filing finds `staging`'s tip under HEAD, fast-forwards and puts
-// the unverified merge on `staging` - whatever failed, a dropped file of `main` ([`carry::missing`]) as much as a second writer.
-// The checkout of `main` carries the tree's uncommitted rows; one it stops on leaves the tree on the merge, which the reply names.
-fn unverified_end(tree: &Path, main: &str, old: &str, own: bool) -> Result<String, String> {
-    if !own {
-        git(tree, &["checkout", "-q", "--detach", old])?;
-        return Ok(String::new());
-    }
-    let parents = git(tree, &["rev-list", "--parents", "-n", "1", "HEAD"])?.1;
-    let merge = parents.split_whitespace().skip(1).eq([old, main]);
-    let holds = git(tree, &["merge-base", "--is-ancestor", main, "HEAD"])?.0 == 0;
-    let mut stops = String::new();
-    if merge || !holds {
-        let (rc, out) = git(tree, &["checkout", "-q", "--detach", main])?;
-        if rc != 0 {
-            stops = format!(
-                " (its checkout of {} stops: {} - never file this merge; check {} out once that work is committed)",
-                short(main),
-                lines(&out).join(" | "),
-                short(main)
-            );
-        }
-    }
-    let at = branches::tip(tree, "HEAD")?.unwrap_or_default();
-    Ok(format!(", the clone at {}{stops}", short(&at)))
-}
-
-// [`merge`] with its commit's subject and its [`Sides`] given: the clone's filing onto `staging` (464 T61, `super::file_staged`)
-// merges the clone's HEAD there by the same rules and the same verified end, its failure naming that HEAD, not `origin/main`.
-pub(super) fn merge_as(
+// [`merge`] with its commit's subject and its [`Sides`] given (the clone's filing onto `staging` called it too, until 477 T591
+// replayed the clone's commits in place of a merge, `file_staged/replay.rs`).
+fn merge_as(
     tree: &Path,
     main: &str,
     old: &str,
@@ -303,10 +268,11 @@ pub(super) fn merge_as(
     }
     let every = verified(tree, main, old, &kept, sides)?;
     if !every.is_empty() {
-        let at = unverified_end(tree, main, old, sides.own)?;
+        // back at `old`, never on the merge (477 T114, f350): left there, a later run would take the unverified merge
+        git(tree, &["checkout", "-q", "--detach", old])?;
         let Sides { taken, onto, .. } = sides;
         return Err(format!(
-            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved{at}: {}",
+            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}",
             short(main),
             short(old),
             every.join("; ")

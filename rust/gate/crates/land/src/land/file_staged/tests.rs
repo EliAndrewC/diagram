@@ -221,40 +221,12 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
 }
 
-#[test]
-fn a_tip_a_hand_in_moved_is_merged_and_the_clone_s_head_stands_under_staging() {
-    let w = World::new("file-staged-merge", STAGED);
-    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
-    // taken by ref (477 T355): staging the merge of the hand-in and the clone's commit, the clone untouched at its commit
-    let tip = w.rev(STAGING);
-    assert_eq!(w.rev(&format!("{tip}^1")), handed);
-    assert_eq!(w.rev(&format!("{tip}^2")), w.rev("HEAD"));
-    assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s"]),
-        "451: T10 filed"
-    );
-    assert!(
-        git(&w.root, &["log", "-1", "--format=%s", &tip]).starts_with("file-staged: the clone's ")
-    );
-    assert!(
-        said.stdout.contains("the clone untouched at its"),
-        "{}",
-        said.stdout
-    );
-    assert!(!w.root.join("rust/handed.rs").exists());
-    assert_eq!(at_tip(&w, "rust/handed.rs"), "fn h() {}");
-}
-
 // A file's text at `staging`'s tip, trimmed: what a filing by ref put there, the clone's own checkout untouched (477 T355).
 fn at_tip(w: &World, rel: &str) -> String {
     git(&w.root, &["show", &format!("{STAGING}:{rel}")])
 }
 
-// Whether the clone's HEAD is under `staging`'s tip: filed, the clone never moved (477 T355).
+// Whether the clone's HEAD is under `staging`'s tip: filed, the clone moved onto it (477 T591).
 fn filed_under(w: &World) -> bool {
     std::process::Command::new("git")
         .arg("-C")
@@ -275,7 +247,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("merged, resolved: specs/451-x/tasks.md"),
+            .contains("replayed, 1 commit(s), resolved: specs/451-x/tasks.md"),
         "{}",
         said.stdout
     );
@@ -324,7 +296,7 @@ fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("merged, resolved: specs/451-x/tasks.md"),
+            .contains("replayed, 1 commit(s), resolved: specs/451-x/tasks.md"),
         "{}",
         said.stdout
     );
@@ -518,6 +490,10 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
         &w.root,
         &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
     );
+    // and the session's own commit on the sync's merge (477 T591: the merge's main commits are left to the taking of main)
+    put(&w.root, "docs/own.md", "own\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the session's own"]);
     let synced = w.rev("HEAD");
     put(&w.root, TASKS_MD, &with_task("T10"));
     // a held tree not clean, and a sha naming nothing: refused, nothing done
@@ -529,12 +505,18 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     let said = file_from(&w.tool, "no-such-commit");
     assert!(said.stderr.contains("names no commit"), "{}", said.stderr);
     assert_eq!(w.rev(STAGING), handed);
-    // filed: merged onto the tip the hand-in moved, from the held tree
+    // filed: the session's own commit replayed onto the tip the hand-in moved, from the held tree; main's commit is not the clone's
     let said = file_from(&w.tool, &synced);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
-    assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
-    assert_eq!(w.rev(&format!("{STAGING}^2")), synced);
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(&format!("{STAGING}^")), handed);
+    assert_eq!(at_tip(&w, "docs/own.md"), "own");
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    assert!(!files.contains("rust/ticked.rs"), "{files}");
     // the clone untouched: its HEAD, and its uncommitted filing
     assert_eq!(w.rev("HEAD"), synced);
     assert!(std::fs::read_to_string(w.root.join(TASKS_MD))
@@ -677,17 +659,21 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(said.stdout.contains(SPEC_MD), "{}", said.stdout);
     the_draft_stands(&w);
-    // a tip a hand-in moved: merged, the draft untouched, the clone at its own commit under staging (477 T355)
+    // a tip a hand-in moved: replayed, the clone moved onto it by a checkout that carries the draft untouched (477 T591)
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &with_task("T11"));
     let said = file(&w.root, "451: T11 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
-    assert_eq!(w.rev("staging^2"), w.rev("HEAD"));
-    assert_eq!(w.rev("staging^1"), handed);
-    assert!(!w.root.join("rust/handed.rs").exists());
+    assert!(
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev("staging^"), handed);
+    assert!(w.root.join("rust/handed.rs").exists());
     the_draft_stands(&w);
-    // a merge no rule finishes stops: staging unmoved, the draft untouched (the merge's reset never reaches it)
+    // a replay no rule finishes stops: staging unmoved, the draft untouched (the replay's reset is the scratch tree's)
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
     let said = file(
@@ -719,9 +705,9 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
-// 462 T626: a hand-in on `staging` changed the very file an agent is drafting in the clone - the filing is merged aside and
-// `staging` moved, but the clone's checkout of the tip would overwrite the draft, so the clone stays at its commit (which `staging`
-// holds), the draft untouched, and the reply says how to move it once the draft is committed.
+// 462 T626: a hand-in on `staging` changed the very file an agent is drafting in the clone - the filing is replayed aside and
+// `staging` moved, but the clone's checkout of the tip would overwrite the draft, so the clone stays at its commit (whose replay `staging`
+// holds), the draft untouched, and the reply says how to move it once the draft is committed (477 T591).
 #[test]
 fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign-tip");
@@ -730,10 +716,19 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
     assert!(
-        said.stdout.contains("the clone untouched at its")
-            && !said.stdout.contains("checkout --detach"),
+        said.stdout.contains("(replayed, 1 commit(s))"),
+        "{}",
+        said.stdout
+    );
+    // the clone's checkout of the tip would overwrite the draft: left at its own commit, the checkout to run named (477 T591)
+    assert!(
+        said.stdout
+            .contains("the clone not moved onto it, said below")
+            && said
+                .stdout
+                .contains("file-staged: the clone left at its commit")
+            && said.stdout.contains("checkout --detach refs/heads/staging"),
         "{}",
         said.stdout
     );
@@ -741,7 +736,11 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
         git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T10 filed"
     );
-    assert_eq!(w.rev("staging^2"), w.rev("HEAD"));
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", STAGING]),
+        "451: T10 filed"
+    );
+    assert_ne!(w.rev(STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
     // the scratch tree is removed
     assert_eq!(git(&w.root, &["worktree", "list"]).lines().count(), 2);
@@ -923,6 +922,7 @@ mod locked;
 mod pages;
 mod plan;
 mod refs;
+mod replay;
 mod request;
 mod tick;
 mod uncommitted;

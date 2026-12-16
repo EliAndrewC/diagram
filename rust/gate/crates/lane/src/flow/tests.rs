@@ -22,6 +22,7 @@ mod hand_in;
 mod landing;
 mod merge_back;
 mod promotion;
+mod replay;
 mod tick;
 
 const STAGING: &str = "refs/heads/staging";
