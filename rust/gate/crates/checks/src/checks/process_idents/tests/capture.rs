@@ -142,3 +142,22 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     assert_eq!(sources.matches("- ask:some-ruling").count(), 1, "{sources}");
     assert!(!sources.contains("not T11"), "{sources}");
 }
+
+// A trigger's own capitals and underscores are its name (485 T152): `ask:444-T02-field-round-15` was read as `ask:444` and found
+// no ruling, so its history entry's reason reached the process-format agent unsourced.
+#[test]
+fn a_trigger_with_capitals_and_underscores_resolves_to_its_ruling() {
+    let root = repo("pi-capture-capitals");
+    put(
+        &root,
+        "specs/444-some-feature/arbiter.jsonl",
+        "{\"trigger\": \"ask:444\", \"ruling\": \"accept\", \"why\": \"the wrong one\"}\n{\"trigger\": \"ask:444-T02-field-round-15\", \"ruling\": \"process-fault\", \"why\": \"rounds past the accept\"}\n{\"trigger\": \"ask:444-T03-lane_wells-round-3\", \"ruling\": \"continue\", \"why\": \"one more\"}\n",
+    );
+    let said = super::super::capture::sources(
+        &root,
+        "## A stage's rounds (2026-10-28, ask:444-T02-field-round-15)\n\n- **Weighed**: by ask:444-T03-lane_wells-round-3.\n",
+    );
+    assert!(said.contains("- ask:444-T02-field-round-15 (specs/444-some-feature/arbiter.jsonl): process-fault - rounds past the accept"), "{said}");
+    assert!(said.contains("- ask:444-T03-lane_wells-round-3 (specs/444-some-feature/arbiter.jsonl): continue - one more"), "{said}");
+    assert!(!said.contains("the wrong one"), "{said}");
+}

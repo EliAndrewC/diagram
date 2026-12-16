@@ -553,6 +553,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T152": {
+   "section_sha256": "13bb65d7ec6f8920cd8283af3cd5372f36f51f974c226d98369778adae693629",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T152-D1 SWEEP_AGE measurement kept",
+     "summary": "SWEEP_AGE's measurement stays at 2 rather than null as the format finding's FIX proposed; the finding's WHY (the value contradicting its measurement) is answered in measurements.jsonl, history.md and why.md, which now call the hour a guess set far above the 12 ms rebuild.",
+     "class": "within",
+     "why": "The task (T152's line; the format fix round kind the GM confirmed on 2026-12-16 for 485 T132) is to answer the findings that verdict-apply set aside. The GM never asked for a null value. A reviewer's suggested FIX is one way to close a finding, and the plan closes the same WHY another way, because check process-idents refuses null. Restating a claim to match a working value is the remedy the defect rule itself names. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T152-D2 RULING pattern widened",
+     "summary": "The bundler's ask: RULING pattern widens to [A-Za-z0-9_], so a trigger such as ask:444-T02-field-round-15 resolves to its ruling. The heading is not reworded. The fix goes in red-first.",
+     "class": "within",
+     "why": "The pattern cut a trigger short at its first capital or underscore, so the reviewer's bundle had no source for a sourced reason. A tool that answers wrongly is a defect, and fix-as-we-go reaches it. It is also the means to the task's stated goal: each reason must be checkable from its bundle. rulings.md in this bundle confirms the symptom: a bare ask:444 has no record, and both full triggers do. The red-first test only enforces the fix, so it is not added scope."
+    },
+    {
+     "id": "T152-F1 why.md attribution corrected",
+     "summary": "In why.md, run 2's applied wording 'the enforced-wave feature's' wrongly named feature 375 as the home of the waves, the bath bullet and the cascade ratios. Those belong to 372, so the text now reads 'the match-the-research feature's'.",
+     "class": "within",
+     "why": "This corrects a wrong source attribution that the previous run of this same format fix round put into the same ident's files. The 375 D10 excerpt agrees that the waves and the bath bullet are 372's. Fixing a known defect of this step before the next run is required, not an extension of scope."
+    },
+    {
+     "id": "T152-A history entries and the 375 heading",
+     "summary": "Two history.md entries are added: the escape that applies only where the arbiter is missing, and the cascade's count and its re-arming. Each weighs its alternatives against its sourced commits. The 375 heading's bare T16 becomes 375 T16.",
+     "class": "within",
+     "why": "These are the direct answers to the set-aside history_on_change and reasons_sourced findings, and they add nothing beyond them."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1542,6 +1574,18 @@
   },
   "### T143 repair r569 Approach (checklist part A)": {
    "sha256": "d76d400f13c255716c91a94168496f133ccfef5b7fc955c3c3dd81dfab341b60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T152 (T136's format run 2: the findings verdict-apply set aside, /diagram/.git/l7r-close-out/485-T136-format2.md)": {
+   "sha256": "495fc480debb88dc39cc97d9223352c7cd384908694869fa119d815011f4d19a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T152 Approach (checklist part A)": {
+   "sha256": "b4ad62403a724c5c5d069b67c56bad37c7a07a11a4f99690fb3daa2fced7a80b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -7348,6 +7392,40 @@
      "summary": "The hand-in's unmerged plan/45-t151.md (staging's T151 stub, untouched by 545570d56e) is kept as staging holds it.",
      "class": "within",
      "why": "Leaves a file this repair does not own as it stands; no scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T152 (T136's format run 2: the findings verdict-apply set aside, /diagram/.git/l7r-close-out/485-T136-format2.md)",
+    "### T152 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T152-D1 SWEEP_AGE measurement kept",
+     "summary": "SWEEP_AGE's measurement stays at 2 rather than null as the format finding's FIX proposed; the finding's WHY (the value contradicting its measurement) is answered in measurements.jsonl, history.md and why.md, which now call the hour a guess set far above the 12 ms rebuild.",
+     "class": "within",
+     "why": "The task (T152's line; the format fix round kind the GM confirmed on 2026-12-16 for 485 T132) is to answer the findings that verdict-apply set aside. The GM never asked for a null value. A reviewer's suggested FIX is one way to close a finding, and the plan closes the same WHY another way, because check process-idents refuses null. Restating a claim to match a working value is the remedy the defect rule itself names. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T152-D2 RULING pattern widened",
+     "summary": "The bundler's ask: RULING pattern widens to [A-Za-z0-9_], so a trigger such as ask:444-T02-field-round-15 resolves to its ruling. The heading is not reworded. The fix goes in red-first.",
+     "class": "within",
+     "why": "The pattern cut a trigger short at its first capital or underscore, so the reviewer's bundle had no source for a sourced reason. A tool that answers wrongly is a defect, and fix-as-we-go reaches it. It is also the means to the task's stated goal: each reason must be checkable from its bundle. rulings.md in this bundle confirms the symptom: a bare ask:444 has no record, and both full triggers do. The red-first test only enforces the fix, so it is not added scope."
+    },
+    {
+     "id": "T152-F1 why.md attribution corrected",
+     "summary": "In why.md, run 2's applied wording 'the enforced-wave feature's' wrongly named feature 375 as the home of the waves, the bath bullet and the cascade ratios. Those belong to 372, so the text now reads 'the match-the-research feature's'.",
+     "class": "within",
+     "why": "This corrects a wrong source attribution that the previous run of this same format fix round put into the same ident's files. The 375 D10 excerpt agrees that the waves and the bath bullet are 372's. Fixing a known defect of this step before the next run is required, not an extension of scope."
+    },
+    {
+     "id": "T152-A history entries and the 375 heading",
+     "summary": "Two history.md entries are added: the escape that applies only where the arbiter is missing, and the cascade's count and its re-arming. Each weighs its alternatives against its sourced commits. The 375 heading's bare T16 becomes 375 T16.",
+     "class": "within",
+     "why": "These are the direct answers to the set-aside history_on_change and reasons_sourced findings, and they add nothing beyond them."
     }
    ]
   }

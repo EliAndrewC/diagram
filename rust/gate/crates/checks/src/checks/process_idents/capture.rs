@@ -27,9 +27,10 @@ static IDS: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`.
+// A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
+// (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`; 485 T152), a closing hyphen the prose's.
 static RULING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\bask:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
+    l7r_shared::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

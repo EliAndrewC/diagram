@@ -1,4 +1,4 @@
-## The GM's waiver or an agent past the cap, and the tripwires (2026-10-10, 375 FR-010, FR-011, T16)
+## The GM's waiver or an agent past the cap, and the tripwires (2026-10-10, 375 T16, FR-010, FR-011)
 
 - **Weighed**: a check past its round cap waiting on a waiver in the GM's words (`REVIEW_ROUNDS_OK`), against an agent that
   rules on the process at the cap, from the GM's request of 2026-10-10 recorded in 375's `request.md` that progress not stop
@@ -10,6 +10,29 @@
 - **Measurements**: the cascade wire's threshold from 372's waves 98 to 111 (`measurements.jsonl` line 1).
 - **Reopens**: a tripwire past 5 of the last 50 landed tasks, each trigger taken as a task (10%, an upper bound, a GUESS), or
   an `ARBITER_OK` escape in that span.
+
+## The cascade's count and its re-arming (2026-10-10, 375 T16, amendment 1)
+
+- **Weighed**: counting every check dispatch, as the threshold's measurement did through the feature report (375 plan D8,
+  D9), against the dispatches the record-check hook sees, where the wire was built (record, modal and impl-drift); and a ruled
+  cascade left silent, as batch 3 first built it (commit a684fbe80f, "a ruled cascade does not re-trip"), against live after
+  any ruling.
+- **Taken**: the hook's own count, commit 6ae1baf407, no source weighing why the review checks are left out; the wire live
+  after any ruling, its trigger advancing and firing again only once `CASCADE_MIN` more dispatches since still pass the ratio,
+  "one round's worth of checks, after a `continue` or an `accept` alike" (375 plan amendment 1; 375 T16's line, "raised per
+  ruling"), commit 2d81ceb0c7.
+- **Rejected**: a ruled cascade silent for the rest of the feature, by amendment 1.
+- **Reopens**: a review-check loop the count misses: more than one review dispatch a changed line over `CASCADE_MIN` with no
+  trigger.
+
+## The escape only where the arbiter is missing (2026-10-10, commit f997b79add; no task records it)
+
+- **Weighed**: `ARBITER_OK` as the arbiter's holds' open escape, as 375 plan amendment 1 lists it, against taken only where
+  `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent file mid-session (it did on
+  2026-10-10), the one case the arbiter cannot be dispatched.
+- **Taken**: the narrowing, in the refusal's words, commit f997b79add, a 375 follow-up; its restart advice cut by 451 T170's
+  message budget (commit a231b80c2c), the limit kept.
+- **Reopens**: an `ARBITER_OK` escape with `round-arbiter` in the agent list.
 
 ## A ruling's tooling fix: prose, or an open item (2026-10-10, 379 FR-001 to FR-004)
 
@@ -87,7 +110,8 @@
 - **Weighed**: reading the feature's whole event log on every Edit (78.3 ms of a pool tree's 89.8 ms Edit hook, 451 T392's
   line), against a screen of each line before its parse (451 T383, T458), a chunked read and a derived index the reader keeps.
 - **Taken**: both, `CHUNK`, `WINDOW` and `STALE` GUESSes from the 2026-11-27 measurement; `SWEEP_AGE` an hour, a GUESS
-  from 451 T459's line, none having been seen; no rule's behavior changed; commits 1e57f6cae2 and d7d9ae77fe.
+  from 451 T459's line set far past that measurement's 12 ms rebuild, the longest a live writer's file stands; no rule's
+  behavior changed; commits 1e57f6cae2 and d7d9ae77fe.
 - **Measurements**: the read priced by chunk and by index (`measurements.jsonl` line 2).
 - **Reopens**: a missed put-back, or the Edit hook back near 451 T392's 78.3 ms.
 

@@ -2,7 +2,7 @@ A check that keeps coming back on one page, and an edit that keeps undoing itsel
 and a round cap that waited on the GM's waiver stopped the work until he answered. So each such pattern trips the moment it
 appears, holds only what would feed the loop, and goes to the round arbiter, an agent that judges the process (whether another
 round is worth its cost, whether what stands is good enough, or whether the loop is itself the fault), never the work. The
-feature goes on elsewhere meanwhile. In the enforced-wave feature's waves, one page went through about four full rounds of five to
+feature goes on elsewhere meanwhile. In the match-the-research feature's waves, one page went through about four full rounds of five to
 seven checks and 0100 about three; the tripwires were set to fire on both third rounds and on the bath bullet's return.
 
 - **`round_capped`: a capped check goes to the arbiter, not on to a fourth round.** A unit's count follows the unit whatever feature is active, since record-format
@@ -23,7 +23,7 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
 - **`reversal_tripped`: text that comes back is an oscillation.** An Edit whose new text is an earlier Edit's replaced text in
   the same file (read from the feature's event log) trips it; so does a page's or pop-up's block an earlier version had, a
   later one dropped and the latest has again, compared by words over the versions each check dispatch found, because the
-  enforced-wave feature's bath bullet came back through a script and a `git checkout`, no Edit, re-worded. `SIMILAR`, 0.6 of
+  match-the-research feature's bath bullet came back through a script and a `git checkout`, no Edit, re-worded. `SIMILAR`, 0.6 of
   the dropped block's words, is a GUESS no source sizes. A put-back holds only its own author's dispatches: on 2026-11-22 one
   builder's put-back refused every check of another builder that never touched the file; a row naming no author holds all. A
   builder's own rows are swept at its hand-in, and any builder's after `ENDED_S` (6 hours, a GUESS) with neither the row nor
@@ -33,12 +33,12 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   `CHUNK` (256 KiB) at a time, through an index kept `WINDOW` (4 KiB) at each end and rewritten past `STALE` (1 MiB) of
   growth, each a GUESS from the 44.4 MB log measured on 2026-11-27 (64 to 1,024 KiB read alike, 10.7 to 17.2 ms; lines of 250
   to 400 bytes; a tail scan about 0.5 ms a MB; a rebuild about 12 ms); its orphaned temporary files are swept past `SWEEP_AGE`
-  (1 hour), a GUESS, none having been seen.
+  (1 hour), a GUESS far past that rebuild, the longest a live writer's file stands, none orphaned having been seen.
 - **`red_gate_held`: a second red gate in a row asks whether the session is stuck.** The gate holds itself, its recipe's first
   step asking, and so does `make land` among its cheap refusals, because a hook sees only a typed `make done` and a landing
   once ran its gate past an owed red-gate trigger. The landing lane's own runs are left to the lane's own handling of a red.
   Why `make land` asks only on an engine landing, no source says. Instead: get the ruling, or fix the red and run again.
-- **`cascade_tripped`: checks that re-owe checks.** On the enforced-wave feature's waves, ordinary work ran 0.13 to 0.59 check
+- **`cascade_tripped`: checks that re-owe checks.** On the match-the-research feature's waves, ordinary work ran 0.13 to 0.59 check
   dispatches a changed line and wave 108, the loop, 1.35 (measured 2026-10-10); `CASCADE_RATIO` 1 with `CASCADE_MIN` 10
   dispatches fires on wave 108 and on none of the ordinary windows. The live wire counts the record, modal and impl-drift
   dispatches alone, so it reads lower than those figures and under-fires; why it counts these three kinds alone, no source
