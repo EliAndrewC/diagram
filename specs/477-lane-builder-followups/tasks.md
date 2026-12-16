@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T600 [kind: local/tooling] builder-brief's already-built check refuses a task that only cites a repair as evidence: 477 T586 and 485 T123 (both naming repair r554, done 5ce1b38cc0) and 477 T599 (naming r560, done 47c0b4784e) were each refused by the runner on every retry though no repair built them - the check reads a repair as the task's own only where the line says it does that repair's work (a 'repair r<n>' heading or 'fix r<n>'), not where it names r<n> in its evidence, with a test on those three lines
       research: rendering
+- [ ] T601 [kind: local/tooling] the plan review's round cap counts a new repair section as the next round of the task whose commit the reds trace to: main r560's '### T76 repair r560' plan section was taken as 485 T76's round 3 (2026-12-16 ~04:1xZ) and cost an arbiter call though it was its first review - a repair section's review rounds count from its own heading, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
