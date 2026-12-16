@@ -198,3 +198,6 @@
 {"id": "RN-198", "source": "docs/process/reviewer-notes.md", "anchor": "Should each hook still exist? (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-199", "source": "docs/process/reviewer-notes.md", "anchor": "How large a feature may grow (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-200", "source": "docs/process/reviewer-notes.md", "anchor": "Rules that deadlock together (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-201", "source": "docs/process/reviewer-notes.md", "anchor": "Test-time thresholds: microseconds for a unit test (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-202", "source": "docs/process/reviewer-notes.md", "anchor": "The build's shape, watched though not yet worked (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-203", "source": "docs/process/reviewer-notes.md", "anchor": "Mechanical methods before reading (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}

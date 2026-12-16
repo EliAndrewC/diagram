@@ -1,0 +1,85 @@
+# Process reviewer notes, part 16 (the GM's notes of 2026-12-16, RN-192 to RN-203)
+
+A bottleneck no task owns (the GM, 2026-12-16):
+
+<!-- item: RN-192 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: promotion's time, and a reviewer that watches for an emerging bottleneck", from "Incidentally, we should probably add this".
+
+Context: the session told the GM a fix takes 20-40 minutes from its hand-in on staging to develop (the correctness tier's promotion), against the design's fast builders, a somewhat slower promotion and the slow checks kept for validation; nobody had watched that figure grow. The same day the tier stood red about two hours (the hook fixtures, 485 T165), main went unmoved four hours, and the memory gate held builders while 6.6 GB read free. The reviewer looks periodically at each stage's own time - a builder's task, promotion's hand-in-to-develop latency and its parts (queue wait, build-slot wait, each check's minutes, red and bisection re-runs), validation's batch - against its earlier weeks, and flags a stage that has slowed or a queue that grows with no task watching it.
+
+Test time that grows unseen (the GM, 2026-12-16):
+
+<!-- item: RN-193 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: a check on slow tests, and the reviewer watching test time", from "I think we have some kind of checks".
+
+Context: the reviews crate's 345 tests went from about 9 s to about 487 s a correctness-tier run on 2026-12-12 (check-2921: 8.12 of a 12.0-minute snapshot; the next slowest test crate 11 s) and no check said so: none exists for a test's or a crate's run time beyond cargo's own "running for over 60 seconds" line, which fired for none of them (so no one test passed 60 s). The reviewer looks periodically at each crate's and each hook suite's test time per run against its earlier weeks, names the tests behind a jump, and asks whether a mechanical check (a per-test or per-crate time budget the tier enforces, as the file-scale bar does for size) should hold it; 477 T622 finds this one's cause.
+
+Unit tests, end-to-end tests, and where each runs (the GM, 2026-12-16):
+
+<!-- item: RN-194 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: unit tests apart from end-to-end tests; hook tests chosen by what changed", from "it probably makes sense to distinguish".
+
+Context: the project's tests mix fast unit tests with end-to-end tests that run real git, subprocesses and waits, all run alike at promotion (the crates a change touches and those built on them; hook suites by what changed), with no tier of slow tests kept for validation. The reviewer watches the balance: tests that could be unit tests behind a trait fake (full branch coverage, one end-to-end test kept), whether so much is faked that a test proves nothing, which end-to-end tests the hooks need at promotion because the tools run from develop, and how selectively a change's hook suites are chosen (477 T624 measures each first).
+
+Fast tests by default, enforced when written (the GM, 2026-12-16):
+
+<!-- item: RN-195 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: fast tests by default, enforced when a test is written", from "not only to review in a post-talk way".
+
+Context: RN-193 and RN-194 have the reviewer watch test time and the unit/end-to-end balance after the fact; the GM wants the smart thing done by default where a test is written: a builder's checklist step for each new or changed test (unit or end-to-end; if end-to-end, why no trait fake will do; its measured time) and a mechanical check in the builder's own first-tier checks (a test over the unit budget refused at hand-in unless marked end-to-end with its reason, the guards' escape pattern), the budget set from 477 T624's measured spread. The reviewer watches whether the checklist and the check hold - escapes taken, tests near the budget, end-to-end counts growing.
+
+The hooks' own time, watched (the GM, 2026-12-16):
+
+<!-- item: RN-196 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the Stop hooks slow again", from "every time I go for, like, a week without paying attention to it".
+
+Context: the coordinator's Stop hook went from 0.13 s median (2026-11-17) to 10.2 s (2026-12-16, p90 52 s, maxima at its 60 s timeout), the project's l7r-hook Stop 14.1 s median of it, with no per-check timing; the host ran at load ~41 on 22 cores. It has regressed before each time it went unwatched. The reviewer watches each hook event's time per turn against its earlier weeks, names the checks behind a rise (477 T627 adds the per-check timing and a budget the guard's tests enforce), and the host load the hooks run under.
+
+The builder count, raised by measurement (the GM, 2026-12-16):
+
+<!-- item: RN-197 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the builder count raised step by step once compiles are bounded", from "you as the orchestrator might be raising the builder cap one at a time".
+
+Context: 477 T621 measured memory as about 3.8 GiB + 0.24 GiB a concurrent rustc + 0.1 GiB a held tree; T628 bounds compiles in rustc and T631 bounds the builder count by non-compile memory alone. Weekly usage is the GM's soft cap's to manage, never a reason to hold builders; his review time is a bottleneck any design has. Until the reviewer takes it over, the coordinating session raises the builder count one step at a time after T628/T631 land, each step watched for load, memguard kills, hand-in retries (477 T623) and tasks landed an hour; the reviewer then owns the count and its trend.
+
+Should each hook still exist? (the GM, 2026-12-16):
+
+<!-- item: RN-198 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the per-turn scheduler demand (SCHED_OK) - should it exist?", from "is this a type of hook that should exist?".
+
+Context: the pool-idle Stop guard still makes the coordinating session brief the scheduling policy's pick or write `SCHED_OK` at turn ends, from before the lane's runner dispatched the run list itself (run-dispatch=runner) and before the watchdog's stall wakes (477 T617) and the hourly check; on 2026-12-16 it fired on dozens of the session's turns, each an extra turn that re-read the whole context, and nearly every answer was SCHED_OK or a brief the runner had already made. Apart from a hook's time (RN-196), the reviewer asks of each hook: what failure it was built for, whether that failure is still possible or now caught elsewhere more cheaply (a timer, the runner, a later check), what its firings led to (an action taken against a restatement), and whether to retire, narrow or keep it - each hook's firings and outcomes read from the guard log.
+
+How large a feature may grow (the GM, 2026-12-16):
+
+<!-- item: RN-199 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks", from "hand this general question off to the process reviewer".
+
+Context: 477 reached 600+ tasks (99 open) and 485 179; measured 2026-12-16, what agents are handed stayed flat (plan-review bundles 24-37 KB, builder first turns 2-4 KB) except request.md, copied whole into every plan-review and arbiter bundle (9 KB to 39 KB, about 4K tokens a review); the megabyte files (477 plan-review.json 1.6 MB, archive/ 2.6 MB) were read once a dispatch or less, by no per-turn hook. The GM closed both as a precaution - history that sits in a feature's directory is a rake an agent can step on however the tools avoid it - and set a 100-task cap until the reviewer looks. The reviewer rules on the number, on whether anything an agent reads still grows with a feature's age, and on whether a closed feature's directory is ever read by live work.
+
+Rules that deadlock together (the GM, 2026-12-16):
+
+<!-- item: RN-200 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: why the session intervenes so much", from "why are you having to intervene so much?".
+
+Context: on 2026-12-16 promotion froze over an hour on a chain of rules each sound alone: feature 477's hand-ins held until its open arbiter tooling fix was built (feature 379); that fix's task (477 T625) refused a tree by the builder count, stepped down to 2 by instant memory readings; the trees held by 477 builders whose hand-ins the same rule refused; repairs ranked first and unheld by make pool-hold, so repair r576 was re-briefed three times, each refused for the same open fix. The session broke it by hand. The reviewer looks for combinations of rules (holds, ranks, counts, gates) that can wait on each other in a cycle, by reading each rule's preconditions against the others' effects, and by the session's hand interventions (tree releases, hand briefs past a policy) as the symptom to trace; 477 T643 fixes this one.
+
+Test-time thresholds: microseconds for a unit test (the GM, 2026-12-16):
+
+<!-- item: RN-201 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: how fast a test should be", from "even 10 milliseconds should count as a slow test".
+
+Context: 477 T624 measured 9,507 Rust tests at 2,790 s serial; the 6,538 under 100 ms averaged about 19 ms each (125 s), the 2,969 at 100 ms or more took 96% of the time, mostly "git worlds" (a bare origin, clones and worktrees built and driven through real git and make subprocesses). Pure-logic Rust tests take microseconds. The GM suspects most tests could be 10-100x faster and proposed: a unit test's norm under 1 ms; 10 ms already slow; any new test over 1 ms gets a one-time review when written (does it deserve its time). The reviewer weighs the thresholds (1 ms / 10 ms / 100 ms) against T624's spread, the decide-from-a-description refactor (decisions read a struct of the repository's state, unit-tested in microseconds, a few real-git end-to-end tests kept at validation or, for the hooks, at promotion), its order by slowest module first (lane runner::run 1,048 s), and the write-time check (RN-195) set to the chosen bar.
+
+The build's shape, watched though not yet worked (the GM, 2026-12-16):
+
+<!-- item: RN-202 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: the lower-priority build suggestions kept for the reviewer; tests then compilation before other work", from "graph shape does seem important".
+
+Context: an external system's Rust build suggestions (489 request.md, "Rust build suggestions from another system", the GM's words that they are suggestions, not his directives) were sorted against the project: lld, debug = 0 and incremental tool builds already stand; there are no top-level tests/*.rs; 477 T655 measures the --timings baselines, the workspace's own opt-level and a newer toolchain. Kept for the reviewer, not yet tasks: the crate graph's shape (deep linear chains that serialize compiling, monolith crates, map code apart from the process tooling for the coming extraction - 477 T651's inventory), dyn Trait at coarse crate boundaries against monomorphization cascades, and written build guidelines once measured. The GM's order: tests first (the bottleneck now), then compilation as it becomes the larger share, both under control before other work.
+
+Mechanical methods before reading (the GM, 2026-12-16):
+
+<!-- item: RN-203 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: mechanical methods before reading, by default", from "there would be a token-efficient way and a token-inefficient way".
+
+Context: 477 T624 timed 9,507 tests from the test harness's own JSON output and read source only for the 30 slowest; the GM wants that the default, since tasks have at times read hundreds of thousands of lines a script would have answered. A task kind's checklist (feature 485's per-kind procedures) asks first whether a mechanical method answers the question - a tool's own output, a script, a grep or a count - and reads code only for what remains; the reviewer watches tasks whose transcripts read far more than the question needed.
