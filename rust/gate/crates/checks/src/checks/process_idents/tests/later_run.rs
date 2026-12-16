@@ -120,14 +120,13 @@ fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_
         "{sources}"
     );
     assert!(!sources.contains("A choice (2026-12-08"), "{sources}");
-    // no entry changed: said so
-    put(
-        &root,
-        &format!("{DIR}/NEW_RULE/history.md"),
-        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n\n## Another (2026-12-10, 483 T07)\n\n- **Taken**: another.\n",
-    );
+    unchanged_named_and_new(&root, &verdict);
+}
+
+// A later run of `NEW_RULE` at `root` against the verdict at `verdict`, its bundle read.
+fn later(root: &Path, verdict: &Path) -> String {
     let out = run(
-        &root,
+        root,
         &[
             "--format-bundle",
             "--idents",
@@ -136,29 +135,30 @@ fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_
             &verdict.display().to_string(),
         ],
     );
-    let md = written(&out);
+    written(&out)
+}
+
+// The later run's cases past the first: no entry changed, a file the verdict names, nothing changed, a file new since.
+fn unchanged_named_and_new(root: &Path, verdict: &Path) {
+    // no entry changed: said so
+    put(
+        root,
+        &format!("{DIR}/NEW_RULE/history.md"),
+        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n\n## Another (2026-12-10, 483 T07)\n\n- **Taken**: another.\n",
+    );
+    let md = later(root, verdict);
     assert!(
         md.contains("No entry of history.md changed since the previous run"),
         "{md}"
     );
     // a file the verdict names is carried though unchanged, and regenerated references are named, never diffed nor carried
-    let named = previous(&root, &format!("{VERDICT}AT: ident.json, label\n"));
+    let named = previous(root, &format!("{VERDICT}AT: ident.json, label\n"));
     put(
-        &root,
+        root,
         &format!("{DIR}/NEW_RULE/refs.json"),
         "{\"citations\": []}\n",
     );
-    let out = run(
-        &root,
-        &[
-            "--format-bundle",
-            "--idents",
-            "NEW_RULE",
-            "--previous",
-            &named.display().to_string(),
-        ],
-    );
-    let md = written(&out);
+    let md = later(root, &named);
     assert!(
         md.contains(&format!("### {DIR}/NEW_RULE/ident.json\n")),
         "{md}"
@@ -173,35 +173,15 @@ fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_
         "{md}"
     );
     // nothing changed since: said so
-    let fresh = previous(&root, VERDICT);
-    let out = run(
-        &root,
-        &[
-            "--format-bundle",
-            "--idents",
-            "NEW_RULE",
-            "--previous",
-            &fresh.display().to_string(),
-        ],
-    );
-    assert!(written(&out).contains("No file of the ident changed since the previous run.\n"));
+    let fresh = previous(root, VERDICT);
+    assert!(later(root, &fresh).contains("No file of the ident changed since the previous run.\n"));
     // a file new since, and one gone
     put(
-        &root,
+        root,
         &format!("{DIR}/NEW_RULE/measurements/CLAUDE.md"),
         "its tools\n",
     );
-    let out = run(
-        &root,
-        &[
-            "--format-bundle",
-            "--idents",
-            "NEW_RULE",
-            "--previous",
-            &verdict.display().to_string(),
-        ],
-    );
-    let md = written(&out);
+    let md = later(root, verdict);
     assert!(md.contains(&format!("--- {DIR}/NEW_RULE/measurements/CLAUDE.md (previous)\n+++ {DIR}/NEW_RULE/measurements/CLAUDE.md (now)\n@@ -0,0 +1 @@\n+its tools\n")), "{md}");
 }
 
@@ -293,4 +273,14 @@ fn a_previous_verdict_with_two_idents_or_no_bundle_behind_it_is_refused() {
         "{}",
         out.stderr
     );
+}
+
+#[test]
+fn a_bundle_ending_on_a_file_s_heading_carries_that_file_no_text() {
+    let got = super::super::later::files(
+        "### docs/process/X/why.md\n```\nWhy.\n```\n### docs/process/X/ident.json\n\n",
+        "docs/process/X/",
+    );
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert_eq!(got["docs/process/X/why.md"], "Why.");
 }
