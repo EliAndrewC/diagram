@@ -47,6 +47,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T586 [kind: local/tooling] the runner's repair brief embeds the tier's whole refusal line, so a long one keeps the builder from starting: check-2820's red on 485 T76 (2026-12-16 ~00:2xZ) listed every file a stacked revert would touch - after 477 T580's comment sweep, most of the tree, an 857 KB lane line - and the runner's brief for integrate repair r554 failed 'claude could not start: Argument list too long (os error 7)', holding tree b2 with no builder; a hand brief of the same repair was 3.5 KB - the runner caps what it carries of the refusal (the files counted, a path to the log) and passes the brief by file or stdin, never argv; and the lane line itself is capped the same way
       research: rendering
+- [ ] T587 [kind: local/tooling] since 477 T580's comment sweep (every /// and //! to //, ~2,900 files) the correctness tier cannot revert an eject: its stacked revert reaches files the ejected change never touched (r554 for 485 T76 would have touched 2,917 files and was fixed on top instead; check-2824/2825 on 485 T82 is stuck the same way and owes ask:tier-485-T82-stuck) - an eject whose stacked revert reaches beyond its own files becomes an integrate repair that fixes the red on top of staging (no revert), and a revert stopping on a comment-form-only difference takes the other side as T580 did (make comment-form-fix), with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
