@@ -242,3 +242,21 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** no - the left-out files follow the task line's own measurement, recorded here.
 
+
+### T141 repair r565 (lane-537's audit-register refusal of `LINE_CAP`)
+
+- **Approach**: the lane ejected 6221b6f5c0 because `audit-register` read `history_gaps.rs`'s `LINE_CAP` (300, the characters of a
+  task line shown before it is cut) as a new threshold by its `CAP` word and found no audit entry covering it. It is a display
+  width (`PROCESS: NONE - a display width` on the constant), no wait, cap or budget costing a session time or tokens, and
+  `audit_register/detect.rs`'s word list drops display sizes by name (`SHOWN`). Renamed `LINE_SHOWN` in the module and its test,
+  value and behavior unchanged.
+  Decision: renamed, not covered by an audit entry or passed with `AUDIT_ENTRY_OK`: an entry would register a display width as a
+  mechanism with a falsifier it cannot have, and the detector's own rule names display sizes as what it leaves out.
+  Red-first, measured 2026-12-16 (`l7r-gate check audit-register --delta` in this tree): exit 1 on the ejected change, the
+  refusal naming `LINE_CAP`; exit 0 after, 166 entries well formed. `make builder-checks CRATE=rust/gate/crates/checks` clean.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

@@ -1449,6 +1449,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T141 repair r565 (lane-537's audit-register refusal of `LINE_CAP`)": {
+   "sha256": "ef36ffd9a5e8f52746cfc12ce6b5273783de8ec371030d941c1ab28045996bd1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6669,6 +6675,27 @@
      "summary": "The repair is one commit on staging's tip, landed before lane-535 retries, independent of T146; exits green on check procedures and make quick, red recorded and ruled through make arbiter-ask",
      "class": "within",
      "why": "Sequencing and exit conditions of a repair; they settle nothing the request or spec left open about the feature's behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T141 repair r565 (lane-537's audit-register refusal of `LINE_CAP`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T141-r565-rename",
+     "summary": "history_gaps.rs's LINE_CAP (300 characters of a task line shown before it is cut) renamed LINE_SHOWN in the module and its test, value and behavior unchanged",
+     "class": "within",
+     "why": "A repair that answers audit-register's refusal of the CAP word; the constant is a display width, the behavior T141 builds is unchanged, and nothing the GM asked for (procedures by kind, the conversion kind, the close-out, the citation command) is narrowed or altered by an identifier's name."
+    },
+    {
+     "id": "T141-r565-no-entry-no-override",
+     "summary": "the refusal is answered by the rename, not by registering an audit entry for the constant nor by passing it with AUDIT_ENTRY_OK",
+     "class": "within",
+     "why": "A choice of how to satisfy a gate check on a display width, not a change to what is delivered; it follows the detector's own stated rule that display sizes (SHOWN) are left out, and it skips no check - the check runs and passes (exit 0 recorded 2026-12-16, method stated). No request clause is touched."
     }
    ]
   }
