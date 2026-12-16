@@ -447,6 +447,24 @@ pub struct Ranked {
     pub short: String,
 }
 
+// A form's tier within its rank and what it says, with `holds` the trees its feature holds (split from `rank_of` under clippy's
+// 100-line bar, 491 T01's fix-up).
+fn form_tier(form: Form, holds: usize) -> (usize, String) {
+    match form {
+        Form::Floor(n) if holds < n => (0, format!("floor {n}, {holds} held: its guarantee")),
+        Form::First => (
+            1,
+            "first: after the showstoppers, ahead of every class and form".to_owned(),
+        ),
+        Form::All => (1, "all: every builder it can use".to_owned()),
+        Form::Share => (2, "share".to_owned()),
+        Form::Floor(n) => (
+            3,
+            format!("floor {n}, {holds} held: only an uncontended tree"),
+        ),
+    }
+}
+
 // The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
 fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) -> Ranked {
     // GUARD_EDIT_OK: feature 461 T228 - blocking work ranks 0, before the record's classes, which rank from 1
@@ -490,20 +508,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .zip(at(Class::Perf))
             .is_some_and(|(b, f)| b > f);
     let form = p.form(&w.key);
-    let holds = held.get(&w.key).copied().unwrap_or(0);
-    let (tier, said) = match form {
-        Form::Floor(n) if holds < n => (0, format!("floor {n}, {holds} held: its guarantee")),
-        Form::First => (
-            1,
-            "first: after the showstoppers, ahead of every class and form".to_owned(),
-        ),
-        Form::All => (1, "all: every builder it can use".to_owned()),
-        Form::Share => (2, "share".to_owned()),
-        Form::Floor(n) => (
-            3,
-            format!("floor {n}, {holds} held: only an uncontended tree"),
-        ),
-    };
+    let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
     // GUARD_EDIT_OK: feature 461 T220 - a perf task ranks by its benefit within its class, and says it
     let benefit = w
         .benefit
