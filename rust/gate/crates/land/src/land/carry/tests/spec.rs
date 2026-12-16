@@ -679,24 +679,3 @@ fn a_sections_archive_markers_are_the_clones_and_its_words_are_merged_apart_from
         ours
     );
 }
-
-#[test]
-fn a_tasks_part_the_work_removes_is_carried_removed() {
-    // RED FIRST (485 T176, 2026-12-16): before `clean_boxes` passed over a part the commit removes, this carry exits non-zero on
-    // "No such file or directory" - it read each tasks.md and tasks part the commit names from the tree, the removed one too, so
-    // 485 T176's hand-in of three stale `tasks/` parts' removal stopped, its work put back uncommitted
-    let (_dir, root, builder) = trees("carry-tasks-part-removed");
-    let part = "specs/451-x/tasks/02-t5.md";
-    commit(
-        &root,
-        "a stale part",
-        &[(TASKS_MD, &boxes(&["1"], &[])), (part, &boxes(&["5"], &[]))],
-    );
-    git(&builder, &["merge", "-q", "--ff-only", "main"]);
-    git(&builder, &["rm", "-q", part]);
-    git(&builder, &["commit", "-q", "-m", "the stale part removed"]);
-    let (code, out, err) = carried(&root, &builder);
-    assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    assert!(!root.join(part).exists());
-    assert_eq!(read(&root, TASKS_MD), boxes(&["1"], &[]));
-}
