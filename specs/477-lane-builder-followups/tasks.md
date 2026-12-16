@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T612 [kind: local/tooling] the correctness tier's red lines (rust/gate/crates/lane/src/snapshot/red.rs: the develop-red, ejection, settled and bisection lines, 'red in {}' over the snapshot's units) say 'red in ' over a preflight red no unit names, as the runner's did before 477 T606 (lane-535, 2026-12-16): say it by attribute::preflight::red_in from the snapshot's attempt output, with a test
       research: rendering
+- [ ] T613 [kind: local/tooling] the runner claims a builder tree and starts no builder in it: 485 T147 (b1, 2026-12-16 08:26Z) and 485 T143 (b1, 09:16Z) each held a tree with no process and no report until the watchdog named it and the session briefed it by hand - the runner records why a launch it began did not start (its log names the step), retries it once, and releases the tree with a lane line if it still cannot, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
