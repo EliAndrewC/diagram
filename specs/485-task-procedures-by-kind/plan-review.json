@@ -721,15 +721,15 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "780be0bbf29f84dca61f434c7bf7b302e44225f4b321616bfbbb330a2437d15f",
+   "sha256": "0b80469174581e7150321b43d37f15f9beede436740a1b4230f00c465447fb2b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
   },
   "## Review history": {
-   "sha256": "c89e7e9361ab826c967a474df8cc682f0148a163de4091ebfec3360e0a3b6495",
+   "sha256": "093f425f30d13852f8a8317f2d5492dc2906d102f6bf49d6e39835cb8c887e9a",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
+   "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
   },
   "## Task sections": {
@@ -8383,6 +8383,70 @@
      "summary": "working checklist: source notes outside the tree at T410's path; cheap checks before make quick",
      "class": "within",
      "why": "Unchanged; US2 scenario 2."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Decisions",
+    "## Review history"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The kind is a [procedure: <name>] tag on the task line, copied to the queue entry; unfiled kinds from US3's list run the default; an untagged line runs the default.",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict. FR-003 says the kind is carried on the line and the entry and leaves the form to the plan; FR-002 says the default applies."
+    },
+    {
+     "id": "D2",
+     "summary": "The procedure file sits at docs/process/procedures/<name>.md with three parts and a replaces: line; a file is refused if it replaces the plan review without naming a recorder.",
+     "class": "within",
+     "why": "Unchanged. Carries FR-001 and the rule in US1 scenario 4 that a skip needs a named replacement."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief names the procedure's three parts and their file in place of the default's plan lines; a default task's brief is tested as unchanged.",
+     "class": "within",
+     "why": "Unchanged. Carries SC-003 and FR-002; the brief points to the parts instead of printing them, which is how the plan carries them and does not drop any part."
+    },
+    {
+     "id": "D4",
+     "summary": "The conversion's opening check scope: the ident's directory, files carrying its PROCESS: citation, the records make targets write, and now (T169) a test file of a citing file that the same files= declares.",
+     "class": "within",
+     "why": "The only changed passage. FR-005/FR-006 bound the scope to the decision's directory and its citing comments. A test file of a declared citing file holds comments that name the card's rules (tested_behaviors_stated, a format rule the GM approved making mechanical on 2026-12-16). Editing those comments is editing comments that cite the decision, not reaching past it. D6's recorder still requires every touched file outside the directory to change comment lines only, so no code edit comes in with the test file. Tests of undeclared files, and of files citing another ident, stay refused. The admission is narrow and keeps a real conversion from being refused, so it serves the request's purpose that this well-understood kind runs its own procedure; it does not narrow what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "Gates judge the close-out record in place of a CLEAR verdict. The hold sits at the tick, the push and landing, not at the builder's stop or hand-in. make decide is a no-op that names the close-out.",
+     "class": "within",
+     "why": "Unchanged. FR-004 leaves the choice of hold place to the plan, and that choice was ruled legitimate in round 1."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close checks format verdict, triage and a comment-only diff within D4's scope, and records the row in plan-review.json. The plan accepts the limit that a hand edit and a make target's write to records are told apart by path alone.",
+     "class": "within",
+     "why": "Unchanged. Carries the 'recorded as the plan review's verdict is' clause in US1 scenario 4 and FR-005's close-out. The path-only limit is on enforcement the plan adds beyond the spec and drops no requirement."
+    },
+    {
+     "id": "D7",
+     "summary": "The close-out runs no decision quiz and the quiz knob is not built.",
+     "class": "within",
+     "why": "Unchanged. Carries FR-005 as amended on the GM's 2026-12-16 words 'we don't need the quiz going forward'."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01/T02, then T03/T04, then T05; T06 waits on 483's trial.",
+     "class": "within",
+     "why": "Unchanged. Follows the GM's 2026-12-12 order: the conversion kind first, then 483's single-decision trial."
+    },
+    {
+     "id": "D9",
+     "summary": "The working checklist names T410's source-notes rule and path and runs cheap checks before make quick.",
+     "class": "within",
+     "why": "Unchanged. Carries US2 scenario 2."
     }
    ]
   }
