@@ -161,8 +161,9 @@ census that picked it - and, once 477 T659 lands, its `[effort: <n> builder-hour
 `KIND=measurement` and ranks in the measurement class. Among this feature's open tasks the order is measured saving per effort
 (477 T659; the GM, 2026-12-16, 489's request "big savings for little effort first, on principle": "big savings for little effort
 is inherently a high-priority task"), by benefit alone until T659 lands. The census still picks the module begun (FR-005): a
-module's tasks are filed when the census picks it, so saving per effort orders the tasks open at one time - a module's, a lever's
-under D11 - and never begins a module ahead of the census's order (the plan's reading).
+module's tasks are filed when the census picks it, so saving per effort orders the module's open work against D11's lever tasks
+and the feature's other open tasks, never a module ahead of the census's order; within the module D2's group order holds, its
+slowest test group first as the parts name it (the plan's reading).
 
 How `docs/settings/builder-policy.txt` reads it: today no line can. The policy ranks a class before any feature's form (the file's
 header; `rust/guard/shared/src/builder_queue/policy.rs`), so a `491 all` line would rank this feature after every other feature's
@@ -187,5 +188,6 @@ otherwise (FR-008's "until he says otherwise"), his words recorded: a change he 
   D12 rank narrowing and line), applied.
 - 2026-12-16, round 2: FAITHFUL.
 - 2026-12-16, round 3: FAITHFUL.
+- 2026-12-16, round 1: CHANGES REQUIRED, 1 item (D2's group order governs within), applied.
 
 ## Task sections
