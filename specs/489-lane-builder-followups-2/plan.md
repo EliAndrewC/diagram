@@ -56,6 +56,7 @@ What the code holds today (observed 2026-12-16, method: the files read at 905667
   899: the cap goes in a module of its own, `task_add/cap.rs`).
 - **XIII. No known regressions**: PASS - `make done` before and after each step; SC-003's scratch clone runs the lane with both
   closed directories removed.
+- **XIV. Fix defects where you find them**: PASS - each task section's "Found and left?".
 - **XVI. Do the literal thing**: PASS - built as the spec's FRs; the plan's choices are named as its own below.
 
 ## The reference search (the spec's Assumptions, run 2026-12-16)
@@ -72,11 +73,13 @@ Widened, forms the Assumptions did not list: `refs/l7r/base/<feature>-T<n>` and 
 branch's cross-feature segment `<feature>:T<n>`; the event logs keyed by the feature's slug, `l7r-events/<slug>.jsonl` and their
 `reversal/<slug>.idx`; the lane's `repairs.jsonl`; `pool-hold.json`'s `run` key beside its `tasks`.
 
-Sorted (the plan's reading, each tested by step 2's walk, D10): LIVE - make's `F=`/`T=` arguments, `pool-hold.json` (holds and run
-list), each `queue.txt`, `repairs.jsonl`, `builder-pool.json`, the task branches and the done and base refs, trigger ids and plan
+Sorted (the plan's reading, a GUESS but where a reader is named, each tested by step 2's walk, D10): LIVE - make's `F=`/`T=`
+arguments, `pool-hold.json` (holds and run list), each `queue.txt`, `repairs.jsonl`, `lane.jsonl` (read by `lane_log`,
+`builder_queue/policy/kept.rs`, `builder_queue/repairs.rs`, `lane_wake`), `findings.jsonl` (its `deferred` lines name `<feature>
+T<n>`, read by `task_add/carried.rs` and `tier_review.rs`), a feature's `arbiter.jsonl` and `gm-review.jsonl` (D7), `builder-pool.json`, the task branches and the done and base refs, trigger ids and plan
 triggers, `arbiter-ruled.jsonl` and `dropped-dispatches.jsonl`, the `l7r-cache` ranking, and the event logs while a task is in
 flight. HISTORY, needing no map (the spec's last edge case) - citations of tasks in code, docs and other specs, `l7r-reports`,
-`l7r-lane/agents`, `l7r-lane/reviews`, `l7r-handoffs`, `l7r-close-out`, `l7r-process-format`, the memory samples, `lane.jsonl` and
+`l7r-lane/agents`, `l7r-lane/reviews`, `l7r-handoffs`, `l7r-close-out`, `l7r-process-format`, the memory samples and
 `watchdog.jsonl`.
 
 ## Decisions
@@ -84,7 +87,10 @@ flight. HISTORY, needing no map (the spec's last edge case) - citations of tasks
 **D1 - the order.** Step 1, the cap (smallest, first), then step 2, the move tool, the map and the readers, then step 3, the
 moves by the session's procedure (D11). A consequence: once step 1 lands, 477 (600+ tasks) and 485 (179) refuse every filing, so
 their successors are recorded first (D3), and a finding meant for either is filed in 489 or 490, where it counts toward the fill
-(FR-011) like any task.
+(FR-011) like any task. The filers that cannot choose (the lane's carry, `rust/gate/crates/lane/src/review/carry.rs`, through
+`task_add::cli_wrote_by`; a builder's follow-up, `scripts/container/builder/common.md`): on a refusal that names successors, the
+carry files into the last one on the `**Successors**:` line whose spec is not Closed, and the builder's brief says to do the same
+(the plan's choice); on one that names none, the carry keeps its finding deferred and says so, as on any refusal today.
 
 **D2 - the count and the cap (FR-001, FR-003, FR-010).** The count is the number of distinct ids in the text `next_id` gathers
 (D1's Technical Context) plus the shared reservation's ids for the feature, less the ids the map (D5) records as moved out of it.
@@ -110,11 +116,17 @@ its old reference first, `(moved from 477 T241)`; its plan section moves with it
 old reference, the new, the date (`477 T241	489 T07	2026-12-16`). Committed, so every tree holds it; `feature_dirs` passes over a
 file (Technical Context). One reader, `l7r_shared::speckit::moved::resolve(root, feature, task)`, read once a process, follows the
 map until no line names the reference, so a task moved twice resolves through both moves (the spec's edge case); the move refuses
-to write a line that would close a loop. The successors a refusal names come from D3, not the map.
+to write a line that would close a loop. The successors a refusal names come from D3, not the map. Observed passing over a file:
+`speckit::feature_dirs` and `checks/arbiter.rs`'s `spec_dirs` (both keep directories only); the other walks (`gm_review/listing.rs`,
+`spec_reads.rs`) and the spec-commit hook's path reading are tested on the file by unit 2b, the file moved out of `specs/` where one
+fails.
 
 **D6 - references inside moved material are rewritten at the move (the spec leaves how to the plan).** Each bare `T<n>` in a
 moved task line, plan section or queue entry is qualified: to its new reference where `T<n>` moved, whichever successor took it;
-to `477 T<n>` (or `485 T<n>`) where it did not. So a bare reference never reads as the successor's own task of that number, and
+to `477 T<n>` (or `485 T<n>`) where it did not; and in a line or section that itself came into the closing feature by an earlier
+move (its old reference first, `(470 T86)`), to that origin feature, as 477's FR-002 read a bare reference there (no open 477 task
+is such, observed 2026-12-16 by grep of its open boxes and plan parts). A qualified reference is left as it is; a decision id
+(`T621-D1`) is renumbered by D7, not here. So a bare reference never reads as the successor's own task of that number, and
 nothing has to know where the text came from. `waits=` takes a qualified `<feature>:T<n>` beside the bare form (the queue's format
 line and its parser in `builder_queue/`). A wait on a task left behind done is dropped at the move, the drop said in the entry's
 `note=` (`waits on 477 T569 dropped: done at the move`), so no reader opens the closed directory to find it done (FR-008).
@@ -123,7 +135,11 @@ line and its parser in `builder_queue/`). A wait on a task left behind done is d
 record's `section_sha256` matched the old section at the move, under the new section's digest, its decisions' ids renumbered
 (`T621-D1` to `T07-D1`) and a `moved_from` field naming the old reference and digest; where it did not match, under its old
 digest, so a stale review stays stale and owes the review it owed. A block review is carried the same way under its renumbered
-heading. The plan gate's reading is not changed: it finds a record whose digest matches, as for any task.
+heading. The plan gate's reading is not changed: it finds a record whose digest matches, as for any task. The tool writes the
+record, as `make task-move`, not as the reviewer: unit 2c checks that no guard or commit hook refuses that write (FOR REVIEW).
+An open task's lines of the feature's `arbiter.jsonl` and `gm-review.jsonl` (rulings and reviews that still bind it) are copied
+into the successor's files, their references rewritten as D6, the old lines kept as history (FR-008: no live reader opens the
+closed file for them).
 
 **D8 - which open tasks go to which successor (the spec leaves it to the plan).** In the order the lane would take them: the run
 list's, then the queue's, then the boxes' order in tasks.md and the parts its index lists (a box in an unlisted part is passed
@@ -157,9 +173,11 @@ directories removed, is the test that the list is whole.
 9056675d88).** (a) The `**Successors**:` amendments (D3), before step 1 lands. (b) Every open task of the closing feature held,
 `make pool-hold TASKS="477 T<n> ..." REASON="489 move"`; a task's own earlier hold stays as it was and is carried by the move as
 its hold (FR-004), apart from these. (c) In-flight builders and lane repairs hand in under the old numbers and land and tick in the
-old feature as now. (d) When no pool tree holds a task of the closing feature, the move runs once (`make task-move F=477 TO=489`,
-then `F=485 TO=490`), its changes committed and filed by `make file-staged`. (e) Resume: the holds with the move's reason lifted on
-the new references, every other hold kept; a further successor's tasks lifted once its spec is FAITHFUL (D9). (f) The closing
+old feature as now. (d) When no pool tree holds a task of the closing feature and no hand-in of one is unlanded (a done ref or task
+branch not yet carried, as `make land F=477 485 T=477:T611 ...` was carrying on 2026-12-16), the move runs once (`make task-move F=477 TO=489`,
+then `F=485 TO=490`), its changes committed and filed by `make file-staged`. (e) Resume, once the move's commit is on the builders' start base (staging promoted to
+`develop`: until then a tree started for a moved task holds no map and no moved box, while `pool-hold.json` and `repairs.jsonl`
+changed at the move): the holds with the move's reason lifted on the new references, every other hold kept; a further successor's tasks lifted once its spec is FAITHFUL (D9). (f) The closing
 amendments: 477's and 485's Status Closed, naming every successor the move claimed (US3 scenario 3). The resolver (D10) still
 serves any hand-in that lands between (c) and (d) under an old reference (US2 scenario 4).
 
