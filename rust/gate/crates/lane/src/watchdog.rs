@@ -177,11 +177,11 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             )?;
             // 477 T558: the lines open `lane:`, so a `watchdog: ` line names them ahead, and a read of those lines alone is
             // never the restart alone
-            let head = format!(
+            let opening = format!(
                 "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\"",
                 lines.len()
             );
-            return Ok([head]
+            return Ok([opening]
                 .into_iter()
                 .chain(lines)
                 .chain([RESTART.to_owned()])

@@ -106,7 +106,7 @@ pub fn unlaunched(
     );
     let (tasks, feature) = holder(common, block, tree);
     let hand = format!("make builder-tree-release T={tasks} F={feature}");
-    let (end, released) = match kept {
+    let (outcome, released) = match kept {
         Some(why) => (format!("the pool tree {} kept: {why}", tree.display()), None),
         None => match release(common, env, &hand) {
             Ok(()) => (
@@ -121,7 +121,7 @@ pub fn unlaunched(
     };
     Unlaunched {
         step: LAUNCH,
-        why: format!("{tried}; {end}"),
+        why: format!("{tried}; {outcome}"),
         released,
     }
 }

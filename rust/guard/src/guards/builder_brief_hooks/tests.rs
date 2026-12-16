@@ -506,10 +506,10 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
         crate::shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
     });
     let got = verdict(&call("builder", &prompt), &pool);
-    let Said::Runner(_, l) = &got else {
-        panic!("{got:?}");
+    let ran = |l: &crate::shared::lane_wake::launched::Launch| {
+        (l.pid, l.marker.as_str()) == (u64::from(pid), mark)
     };
-    assert_eq!((l.pid, l.marker.as_str()), (u64::from(pid), mark));
+    assert!(matches!(&got, Said::Runner(_, l) if ran(l)), "{got:?}");
     let (text, rule) = refusal(&got).unwrap();
     assert_eq!(rule, "runner-works-tree");
     assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");

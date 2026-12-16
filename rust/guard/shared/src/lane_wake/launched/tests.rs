@@ -22,11 +22,7 @@ fn the_last_live_launch_into_the_tree_is_read_and_a_dead_or_other_one_is_not() {
     let t = TempDir::new("launched-working");
     let common = t.path().join(".git");
     let file = path(&common);
-    assert!(
-        file.ends_with("l7r-lane/agents/launched.jsonl"),
-        "{}",
-        file.display()
-    );
+    assert!(file.ends_with("l7r-lane/agents/launched.jsonl"));
     let proc = t.path().join("proc");
     let tree = Path::new("/w/b2");
     // no record at all
