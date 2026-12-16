@@ -1061,6 +1061,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T82 (485 T57's close-out rerun, process-drift DRIFTED on plan.rs's answer, fix: code; /diagram/.git/l7r-close-out/485-T57-drift2.md)": {
+   "sha256": "b88af4ed487172922418233087303a1ca0f019ec7f5d6e4b4e33507ec6f50269",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "80d005892a473d0a8352c4e173fd2c89b30882abc31780bca7d2e3844ce89b69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5000,6 +5012,40 @@
      "summary": "review_owed on the card and in why.md states what is masked (absolute paths, ids, numbers, a quoted session line) and that a relative path is kept in the key and masked only in the stored head, per two named tests.",
      "class": "within",
      "why": "Answers the two tested_behaviors_stated findings by stating the tested behavior, sourced to the tests themselves; no behavior changed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T82 (485 T57's close-out rerun, process-drift DRIFTED on plan.rs's answer, fix: code; /diagram/.git/l7r-close-out/485-T57-drift2.md)",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-push-arm",
+     "summary": "Past review tier builder, plan.rs answer's push arm asks task::push_owed as well as tier_review_owed, so a hand-ticked procedure task with no close-out row is refused at the push at every tier, as at builder.",
+     "class": "within",
+     "why": "D5 says past builder the tick, the push and the landing still hold a procedure task until its close-out is recorded; FR-004 and SC-001 (a task with its close-out unrecorded is held at the tick and the push). The fix closes a gap where the push did not do this past builder. It enforces what was asked and narrows nothing."
+    },
+    {
+     "id": "T82-close-rows-only",
+     "summary": "From push_owed past builder only the procedure-close-owed rows are kept, and the tier review's rows are added after (status.rs finish returns that rule first).",
+     "class": "within",
+     "why": "It keeps 461 T173's existing tier behavior (no builder's plan review owed at the push past builder) and adds only the procedure close-out hold that D5 requires. Every task D5 holds is still held. The 'returns that rule first' premise is backed by the red-first test going red then green."
+    },
+    {
+     "id": "T82-test-and-exits",
+     "summary": "A new red-first test, past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out, in procedure/tests.rs, with tests/tier.rs kept green. Done is builder-checks clean on the plan crate; a red exit goes to the arbiter.",
+     "class": "within",
+     "why": "The test's only effect is to enforce the push hold D5/SC-001 ask for. That is enforcement, not scope."
+    },
+    {
+     "id": "T82-perf-note",
+     "summary": "The push past builder now also reads each touched feature's judgment, as the builder tier already did; not counted as performance work.",
+     "class": "within",
+     "why": "This is a side effect of the requested hold and adds no behavior."
     }
    ]
   }

@@ -212,3 +212,31 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let owed = refusal.contains("no `### Txx Approach (checklist part A)` block");
     assert!(owed, "{refusal}");
 }
+
+// RED FIRST (485 T82, T57's process-drift rerun): past review-tier builder the push asked only the tier's batched review, so a
+// hand-ticked procedure task with no close-out row reached main; it is held there as at `builder`, and passes once closed out.
+#[test]
+fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
+    let (root, dir) =
+        reviewed("# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
+    let tiers = json!({"review-tier": {"state": "develop-to-main"}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), tiers.to_string()).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the tier"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let range = format!("{}...HEAD", base.trim());
+    std::fs::write(dir.join("tasks.md"), TAGGED).unwrap();
+    git(&root, &["commit", "-qam", "T06 ticked by hand"]);
+    let held = run(&root, &["push", &range]);
+    assert_eq!(held.code, 1, "{}", held.stdout);
+    assert!(
+        held.stdout
+            .contains("\tprocedure-close-owed\tT06 runs procedure conv"),
+        "{}",
+        held.stdout
+    );
+    close_out(&dir, "T06");
+    git(&root, &["commit", "-qam", "T06 closed out"]);
+    let clear = run(&root, &["push", &range]);
+    assert_eq!((clear.code, clear.stdout.as_str()), (0, ""));
+}
