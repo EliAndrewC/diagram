@@ -5510,6 +5510,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T614 (the pool-idle Stop held \"no watchdog of this clone runs\" at 10:28:30Z, 10:29:01Z and 10:51:28Z on 2026-12-16, and the session's `make watchdog` at 10:52:13Z was refused as a second; method: the coordinator's transcript c6fd72d1 and `/diagram/.git/l7r-lane/watchdog.jsonl`, read 2026-12-16)": {
+   "sha256": "9d089ae6c3cff37e64304b3c73ed5414b23003c66487836139948f2b4336ced1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T614 Approach (checklist part A)": {
+   "sha256": "f93a23a3eab682cdec347ddf0ac17503246b1cd0ef5531af8bd11632edf62a66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22268,6 +22280,53 @@
      "summary": "check-process-idents red on this base over three tests citing BUILDER_SCHEDULING_POLICY, staging's, not fixed here, filed as T615 to land before T614",
      "class": "within",
      "why": "a defect outside this task's change, filed and ordered rather than left untracked; T613 does not carry it forward unfiled"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T614 (the pool-idle Stop held \"no watchdog of this clone runs\" at 10:28:30Z, 10:29:01Z and 10:51:28Z on 2026-12-16, and the session's `make watchdog` at 10:52:13Z was refused as a second; method: the coordinator's transcript c6fd72d1 and `/diagram/.git/l7r-lane/watchdog.jsonl`, read 2026-12-16)",
+    "### T614 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T614-D1 a living starter counts at the bound",
+     "summary": "At START_WAIT_S's bound, starting.rs's watched returns true when a starter of the clone's watchdog still lives (pid in /proc, cwd in the clone), so the pool-idle Stop does not hold; the wait is not lengthened. Stated cost: a starter alive at the bound that later ends without the lock leaves that turn end unwoken where the old code held it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled against request.md. The GM, 2026-12-12 (stopped coordinator): the checks exist to catch a coordinator that stops when it should not, and 'we don't want to have you get woken up for a thing that you had already begun to do'. A starter of the clone's watchdog alive at the bound is a thing already begun, so not holding on it is implied by his own words; holding on it is the recorded defect (three holds, each followed by a refused make watchdog once the start took the lock). Purpose test: the residual case - a starter alive at the bound that then ends without the lock - leaves one turn end with no watchdog and no hold, which touches the 2026-12-12 purpose. It survives because no in-hook wait can settle it (the upper end of the recorded starts, about 2 min, exceeds the Stop entry's 60 s timeout, and the plan does not lengthen the 10 s bound), the guard cannot know at its decision whether a live starter will succeed, the causes named (a gate that fails to build, a kill) would mostly defeat a hand make watchdog too, no record shows the case, and the plan states that the Stop's restart entry (T515/T569) stands - a statement this bundle cannot verify and the ruling rests on. Observed false holds are traded for an unobserved failed start; the rule's purpose is kept."
+    },
+    {
+     "id": "T614-D2 no pid written into the lock file",
+     "summary": "The task line's 'its pid alive and of this clone' is read from the starter's /proc entry (which T560 already reads) rather than by writing the holder's pid into watchdog.lock.",
+     "class": "within",
+     "why": "The GM asked (2026-12-12) that a stopped coordinator be caught and not be woken for what is already begun; he named no lock-file format. The plan measured that the guard and make watchdog already read the same flock, so the disagreement is timing, and the liveness the session's task line describes (pid alive, of this clone) is applied to the starter where the gap is. Nothing asked is dropped."
+    },
+    {
+     "id": "T614-D3 the ~11:1xZ hold is not counted",
+     "summary": "The task line's '~11:1xZ' hold is corrected: the watchdog ran 10:52:02Z-11:48:49Z with no hold; the three holds are 10:28:30Z, 10:29:01Z, 10:51:28Z.",
+     "class": "within",
+     "why": "A factual premise of the session's task line corrected by a dated, methoded reading of the records; it changes no scope."
+    },
+    {
+     "id": "T614-D4 T571 left open, not absorbed",
+     "summary": "T571's 2026-12-15 hold may share this cause but its records cannot show it; it stays its own task.",
+     "class": "within",
+     "why": "T571 is a separate filed task; leaving it to itself narrows nothing T614's line asks."
+    },
+    {
+     "id": "T614-D5 the old test replaced, START_WAIT_S unchanged",
+     "summary": "a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound, which pinned the old answer, is replaced by a red-first test for the new answer; the 10 s bound and the test's time bound stay.",
+     "class": "within",
+     "why": "The task line asks for a test; the replaced test asserted the behavior being fixed. No constant moves."
+    },
+    {
+     "id": "T614-D6 done measured in later transcripts",
+     "summary": "Done is no pool-idle hold followed within a minute by a refused make watchdog in the coordinator's transcripts after landing.",
+     "class": "within",
+     "why": "Measures exactly the symptom the task line names."
     }
    ]
   }

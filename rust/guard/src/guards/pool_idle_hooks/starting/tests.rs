@@ -57,10 +57,14 @@ fn each_start_of_the_watchdog_is_read_and_nothing_else() {
     }
 }
 
-// A starter that lives on without taking the lock is waited for no longer than the bound.
+// GUARD_EDIT_OK: feature 477 T614 - fixing a guard that fires on correct work: a starter alive at the bound counts, its case
+// RED FIRST (477 T614): a starter of the clone's watchdog still alive at the bound, the lock not yet taken, is the watchdog being
+// started - waited for no longer than the bound, and counted. The old wait gave it up at the bound and held the stop with "no
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// watchdog of this clone runs" (10:28:30Z, 10:29:01Z and 10:51:28Z on 2026-12-16): the Stop's own restart took the lock at
+// 10:30:29Z and 10:52:02Z, slowed by the build-slot wait, and the session's `make watchdog` by hand at 10:52:13Z was refused.
 #[test]
-fn a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound() {
+fn a_starter_alive_at_the_bound_counts_and_is_waited_for_no_longer() {
     let dir = TempDir::new("guard-watchdog-starting-bound");
     let clone = dir.path().join("c");
     let at = dir.path().join("proc/41");
@@ -69,7 +73,7 @@ fn a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound() {
     std::fs::write(at.join("cmdline"), "make\0watchdog\0").unwrap();
     std::os::unix::fs::symlink(&clone, at.join("cwd")).unwrap();
     let began = Instant::now();
-    assert!(!watched(
+    assert!(watched(
         &clone.join(".git"),
         &clone,
         &dir.path().join("proc"),
