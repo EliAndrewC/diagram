@@ -43,7 +43,6 @@ pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn]) -> Result<Option<Out>,
         let named = if fresh { vec![(i, units)] } else { Vec::new() };
         let one = red::placed_at(l, s, todo, trigger, &named, red::ARBITER, out.dropped)?;
         out.gone.extend(one.gone);
-        out.carried.extend(one.carried);
         out.dropped = one.dropped;
     }
     Ok(Some(out))
