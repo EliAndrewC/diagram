@@ -129,6 +129,7 @@
   "named_by": [
     ".claude/agents/message-check.md",
     "Makefile",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -402,6 +403,22 @@
     {
       "file": "Makefile",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_MESSAGE_TERSE.worst_case_held"
     },
     {
       "file": "rust/gate/crates/record/src/record/stale_terms.rs",
