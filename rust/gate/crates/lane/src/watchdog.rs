@@ -38,6 +38,7 @@ pub mod find;
 pub mod heal;
 pub mod judge;
 pub mod orphan;
+pub mod stall;
 
 pub use find::Finding;
 
@@ -255,11 +256,12 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let (every_s, idle_s, orphan_s) = match knobs(env).and_then(|(e, i, _)| {
+    let (every_s, idle_s, orphan_s, bounds) = match knobs(env).and_then(|(e, i, _)| {
         Ok((
             e,
             i,
             runner::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+            stall::Bounds::of(env)?,
         ))
     }) {
         Ok(k) => k,
@@ -301,6 +303,16 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         open: &|| l7r_shared::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        // 477 T617: the stalls the lane's records show, once and then hourly
+        stalls: &|| {
+            let at = now();
+            stall::stalls(
+                &stall::read(common, at, bounds.queued_s),
+                &lines(common),
+                at,
+                &bounds,
+            )
+        },
     };
     // 477 T548: the wait `make lane-wait` waits by, stepped by the watch; a killed one's trial tree removed as it starts
     let _ = crate::wake::pair::sweep(common);

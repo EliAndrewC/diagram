@@ -17,15 +17,25 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
+        stalls: &|| {
+            vec![super::Finding {
+                kind: "tier-red",
+                line: "watchdog: tier red".to_owned(),
+                evidence: json!({}),
+            }]
+        },
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
-    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "orphan", "unwoken"]);
+    assert_eq!(
+        kinds,
+        ["owed-due", "pick", "dispatch", "orphan", "tier-red", "unwoken"]
+    );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // 477 T548: the lane's owed lines and the heartbeat's stall are the wait's own step's, no finding
-    assert!(all[4].line.contains("#3, #4"), "{}", all[4].line);
+    assert!(all[5].line.contains("#3, #4"), "{}", all[5].line);
     let (gone, b4) = (
         &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
@@ -36,7 +46,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 4);
+    assert_eq!(find(&r).len(), 5);
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
@@ -44,6 +54,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
+        stalls: &Vec::new,
     };
     assert!(find(&none).is_empty());
 }

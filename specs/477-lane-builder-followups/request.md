@@ -69,3 +69,9 @@ The GM, asked directly:
 > You should not be considering the last week because we made huge changes just yesterday! But everything from overnight and throughout the day today. Maybe do this task last to get more good data
 
 (2026-12-15, as 477 T577's task line quotes them.)
+
+## 2026-12-16: a stall nothing woke the session on (477 T617)
+
+> will that detect things like "validation: 13 queued" with nothing happening?
+
+(2026-12-16 ~13:1xZ, on the watchdog's wakes, as 477 T617's task line quotes them.)

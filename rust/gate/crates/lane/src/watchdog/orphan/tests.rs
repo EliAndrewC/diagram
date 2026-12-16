@@ -88,5 +88,11 @@ fn the_holds_said_are_read_from_the_wake_lines() {
         ]}),
         json!({"event": "stop", "found": [{"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b9", "since": "s9"}]}}]}),
     ];
-    assert_eq!(said(&lines), [("/w/b4".to_owned(), "s1".to_owned())]);
+    assert_eq!(said(&lines, 0.0), [("/w/b4".to_owned(), "s1".to_owned())]);
+    // 477 T617: once, then hourly - a wake older than `after` no longer holds its hold said
+    let old = [
+        json!({"event": "wake", "t": 100.0, "found": [{"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b4", "since": "s1"}]}}]}),
+    ];
+    assert_eq!(said(&old, 100.0).len(), 1);
+    assert!(said(&old, 100.5).is_empty());
 }

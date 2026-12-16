@@ -4,7 +4,9 @@
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
 // no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
-// A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it.
+// A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it. And (477 T617, [`super::stall`])
+// the stalls the lane's records show past their bounds - the correctness tier red with nothing ejected or filed, a hand-in waiting
+// an hour, validation queued with no batch open and `origin/main` unmoved - once and then hourly.
 
 use std::path::{Path, PathBuf};
 
@@ -35,6 +37,8 @@ pub struct Readers<'a> {
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
+    // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
+    pub stalls: &'a dyn Fn() -> Vec<Finding>,
 }
 
 // Every condition that holds, in the order above; open owed items count only with nothing running.
@@ -98,6 +102,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
+    out.extend((r.stalls)());
     let open = (r.open)();
     if !open.is_empty() && !(r.busy)() {
         let ids: Vec<String> = open.iter().map(|i| format!("#{i}")).collect();
@@ -197,7 +202,7 @@ impl Live<'_> {
             now,
             ceiling,
             proc,
-            &super::orphan::said(&super::lines(self.common)),
+            &super::orphan::said(&super::lines(self.common), now - super::stall::AGAIN_S),
         )
         .into_iter()
         .filter(|t| {

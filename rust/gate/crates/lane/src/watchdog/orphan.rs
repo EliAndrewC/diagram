@@ -1,9 +1,10 @@
 // A HELD TREE WITH NO LIVE BUILDER (477 T487): a pool tree a task or repair holds past [`ORPHAN_S`] whose builder is gone - no
 // process stands in it ([`cwd_in`]: a headless builder the runner starts runs IN its tree, and every command a builder runs `cd`s
 // there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
-// carries `TREE=<its tree>`) - is a finding of the watchdog's, said ONCE for that hold (its tree and `since`, read back from the
-// watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4) ended by about 14:15Z with
-// nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold as work under way, and the
+// carries `TREE=<its tree>`) - is a finding of the watchdog's, said once for that hold and then hourly (477 T617; its tree and
+// `since` read back from the watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4)
+// ended by about 14:15Z with nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold
+// as work under way, and the
 // correctness tier's snapshot, cut short behind that repair, froze promotion with 19 commits queued for 45 minutes and more, nothing
 // working it. The re-dispatch of the runner's own repairs is 477 T482's; this wakes the session, naming the tree.
 
@@ -48,12 +49,13 @@ pub fn orphaned(
 // the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
 pub use l7r_gate_task::builder_tree::occupied::{cwd_in, named};
 
-// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines`.
+// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
+// later (477 T617: once, then hourly - `after` an hour back, [`super::stall::AGAIN_S`]); a wake line with no time is read as said.
 #[must_use]
-pub fn said(lines: &[serde_json::Value]) -> Vec<(String, String)> {
+pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
     lines
         .iter()
-        .filter(|l| l["event"] == "wake")
+        .filter(|l| l["event"] == "wake" && l["t"].as_f64().is_none_or(|t| t >= after))
         .flat_map(|l| l["found"].as_array().cloned().unwrap_or_default())
         .filter(|f| f["kind"] == KIND)
         .flat_map(|f| {

@@ -5540,6 +5540,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T617 Approach (checklist part A)": {
+   "sha256": "bd17b2f99cfaabc7202999f85a569e87d6a48e7ac666ac6e6e9dfadd2bda89d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22453,6 +22459,70 @@
      "summary": "Nothing fixed: the count is not a defect; Red-first n/a; one landing",
      "class": "within",
      "why": "A measurement task whose conditional build was not triggered; no defect is identified and left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T617 (the watchdog did not wake the session on stalls it could see: on 2026-12-16 the correctness tier stood red with nothing ejected and no repair filed, hand-ins waiting, observed 2026-12-16, method: the task line and `l7r-lane/lane.jsonl`)",
+    "### T617 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T617-tier-red",
+     "summary": "tier-red: a correctness-tier run line red (code not 0 or red non-empty) with no later tier moved line and no owed line naming a change (eject) or repair, for LANE_WATCHDOG_TIER_RED_S 1200 s (GUESS knob)",
+     "class": "within",
+     "why": "Serves the 2026-12-12 request (wake the session when the proper conditions are met, not on every check) on the condition the 2026-12-16 stall showed: a red tier with nothing ejected and no repair filed. A tier moved line counts as the red being answered. The 20-minute bound is a GUESS knob that make watchdog-report judges by kind, which is the wake-correctness measurement the GM asked for."
+    },
+    {
+     "id": "T617-hand-in-waited",
+     "summary": "hand-in-waited: the oldest hand-in Reading::waiting holds, not on origin/main, handed in LANE_WATCHDOG_HAND_IN_S 3600 s ago (GUESS knob)",
+     "class": "within",
+     "why": "A hand-in already on origin/main is no longer waiting, so leaving it out drops nothing that was asked for. Reading the oldest hand-in fires as soon as any hand-in has waited past the bound. It reuses the lane's own waiting reading."
+    },
+    {
+     "id": "T617-queued-unmoved",
+     "summary": "queued-unmoved: hand-ins waiting AND no batch open AND the heartbeat's own stall (heartbeat::quiet then standing_in, the 'origin/main has not moved' line of 464 T160) at LANE_WATCHDOG_QUEUED_S 1800 s (GUESS knob), the heartbeat's line said whole",
+     "class": "within",
+     "why": "Answers the GM's verbatim 2026-12-16 question: 'will that detect things like \"validation: 13 queued\" with nothing happening?'. I read 'the heartbeat's own stall' as the clock of the 'origin/main has not moved' lane line, which the task line names as the line that today reaches the session only on a prompt. The block says that line is 'said whole', and the approach reuses the heartbeat's reading rather than copying it. On that reading the finding fires on the GM's case even while the tier keeps re-running red. 'No batch open' is how 'nothing happening' is made concrete, and it is the reading the GM's case needs. Not ruled a narrowing on this reading. If heartbeat::quiet turned out to measure the lane's silence rather than origin/main not moving, it would not fire on 2026-12-16 itself, and that would be a narrowing."
+    },
+    {
+     "id": "T617-waits-on",
+     "summary": "the queued-unmoved line says what the lane waits on: the tier red, the open repairs (builder_queue::repairs::open), and a handout's memory-refused line in the pool's log within MEMORY_S 600 s (GUESS knob)",
+     "class": "within",
+     "why": "Carries the 'what it waits on' part of the GM's question about 13 queued with nothing happening ('the tier red, a repair, memory' on the task line). The 600 s memory window decides only how recent a memory refusal must be to be named, and it is a GUESS knob."
+    },
+    {
+     "id": "T617-once-then-hourly",
+     "summary": "each stall finding is said once past its bound and again each LANE_WATCHDOG_AGAIN_S 3600 s (GUESS knob); its key is its clock's start and the hour's count, and a watchdog.jsonl wake line with that kind and key keeps it quiet",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-12 words that the periodic check must not wake the session every time, only when the conditions are met. Repeating hourly while a stall lasts keeps the stall from being forgotten. Keying each wake in watchdog.jsonl keeps the wakes countable for the wake-correctness measurement he asked for."
+    },
+    {
+     "id": "T617-orphan-hourly",
+     "summary": "the existing orphan finding (held tree with no process past LANE_WATCHDOG_ORPHAN_S 600 s) changes from once per hold to once then hourly, orphan::said counting only wake lines of the last AGAIN_S",
+     "class": "within",
+     "why": "The held-tree stall is one of the conditions the watchdog wakes on (2026-12-12, 'if nothing is happening, then it could wake you'). The change is a widening from once per hold to once then hourly, so it removes no wake the finding gave before. It is the same once-then-hourly rule applied to the existing finding."
+    },
+    {
+     "id": "T617-idle-gate-and-command",
+     "summary": "every stall line names the next command (make lane, make task-add, make arbiter-ask); the session's idle gate (477 T398) applies as to every finding",
+     "class": "within",
+     "why": "The idle gate carries the GM's 2026-12-12 words that the session should be woken only after it has been inactive, so it is not woken for something it has already begun. Naming the next command serves his purpose that a woken session can act or see it is stuck. The gate is the existing one, applied unchanged."
+    },
+    {
+     "id": "T617-live-reading-fix",
+     "summary": "the live reading switches from Reading::lane_read's token-filtered lines (which missed the tier's run lines) to snapshot::lines, found red-first",
+     "class": "within",
+     "why": "Without this fix the tier-red finding could never fire on the live lane. That is a defect (a check that passes bad work), and the plan fixes it in this step as the 2026-11-18 rule requires."
+    },
+    {
+     "id": "T617-fixture-docs-order",
+     "summary": "the fixture is 2026-12-16's own tier lines (check-2898 red 11:31:27Z, said 11:51:27Z); the knobs are documented in coordinator-watchdog.md with a covers: each and the module gets a guide row; the task is ordered after 477 T548 and is independent of T619",
+     "class": "within",
+     "why": "The test the task line asks for is built on the stall that prompted the GM's question. The documentation gives the decision the process-decision home he asked for on 2026-12-12. The ordering is scheduling within the feature."
     }
    ]
   }
