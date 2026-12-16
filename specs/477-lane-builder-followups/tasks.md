@@ -71,6 +71,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T661 [measurement] [kind: speed/tooling] workspace opt-level 0 (dependencies kept at 2 via [profile.dev.package."*"]) trialled over the whole process workspace (map crates off): 477 T655 measured a clean test build of l7r_shared, l7r_guard and l7r_gate_reviews 1,149 s to 414 s (-64%, unit time -79%) and their tests 31 s to 53-61 s (about 2x), with no gain on a comment-edit incremental rebuild (docs/records/measurements/2026-12-16/rust-compile-time/results.md); measure the lane, land and task suites (752, 630, 218 s serial in 477 T624) at 0 against 2, and a signature edit of l7r_shared rebuilt warm, before rust/Cargo.toml's [profile.dev] opt-level moves
       research: rendering
+- [ ] T664 [measurement] [kind: local/tooling] each workspace crate's peak compile memory, the part of 477 T655 its builder did not measure (briefed at 18:28Z, before the GM's 19:2xZ memory words; its report /diagram/.git/l7r-reports/477-T655.md has no peak RSS): one crate at a time at -j 1 (fits beside the builders), each crate's rustc peak RSS (/usr/bin/time -v) at opt-level 2 and 0, ranked, with each crate's LOC and dependents; which crates a split would lower the per-rustc peak for, and what each split would cost; the GM: 'saving RAM is our biggest bottleneck ... break up crates into smaller crates' may be bigger than it seemed (specs/491-fast-tests/request.md); measured, nothing changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
