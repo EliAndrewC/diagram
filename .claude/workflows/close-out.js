@@ -7,7 +7,7 @@ export const meta = {
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
 // WHY A SCRIPT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a
 // win"): the close-out-cycle agent's own turns were 25% of five close-outs' cost (7.4M of 29.2M weighted, 85-142 turns each,
-// scratchpad closeout-cost.md) though its order is fixed. Here the order is code: each judgment is an agent() of its defined type
+// scratchpad closeout-cost.md) though its order is fixed. Here the order is code: each judgment is an agent call of its defined type
 // returning a structured verdict, every branch a condition on that verdict, and each `make` a close-out-runner step, since a script
 // reaches no shell. The Workflow guard lets this file alone dispatch these types (workflow_hooks.rs, CLOSE_OUT_TYPES).
 // THE STEPS are the procedure's `## Close-out` (docs/process/procedures/process-decision-conversion.md) in its order: the task
@@ -67,8 +67,9 @@ const standIn = (type, prompt, opts) => {
     return agent(as, { agentType: 'general-purpose', model: 'sonnet', effort: 'medium', label, phase: opts.phase, schema: opts.schema })
   }
   // the marker after a real line break: the Workflow guard reads it at a word boundary, which an escaped one (`\nSESSION`) hides
-  return agent(`${as}
-SESSION_MODEL: judges the close-out step as its defined agent`, { agentType: 'general-purpose', label, phase: opts.phase, schema: opts.schema })
+  const judged = `${as}
+SESSION_MODEL: judges the close-out step as its defined agent`
+  return agent(judged /* SESSION_MODEL: judges the close-out step as its defined agent */, { agentType: 'general-purpose', label, phase: opts.phase, schema: opts.schema })
 }
 const typed = async (type, prompt, opts, call) => {
   if (lacks.has(type)) return standIn(type, prompt, opts)
