@@ -5244,6 +5244,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T577 (the GM, 2026-12-15, on merge conflicts costing \"a lot of time, turns, and tokens\": what causes them, ranked)": {
+   "sha256": "93979026de0d559066fa553f179ab71e893b667ce17492ac9c7ca49a466ef417",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T577 Approach (checklist part A)": {
+   "sha256": "a0dc966b20e4e15628439f6c11d436f01c0da348c516827e49298392d2625ac2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21039,6 +21051,137 @@
      "summary": "An in-flight edit of a comment line may conflict with the sweep at hand-in; left to the hand-in's own conflict step.",
      "class": "within",
      "why": "This is not a defect. It is the ordinary cost of a sweep that the GM said not to hold off on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T577 (the GM, 2026-12-15, on merge conflicts costing \"a lot of time, turns, and tokens\": what causes them, ranked)",
+    "### T577 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T577-D1 measure here, fixes filed as T588-T593",
+     "summary": "T577 changes no code: it measures and ranks the merge stops, and each top cause's structural fix is filed as its own task of 477 (T588-T593) with a landing order",
+     "class": "within",
+     "why": "The GM's words (request.md, 2026-12-15) are 'look at whatever things are our biggest source of merge conflicts and fix it', and 'Maybe do this task last to get more good data': first look, then fix. The plan keeps both verbs. The looking is T577 and the fixing is carried by filed, owed tasks in the same feature: every ranked cause (roll-overs 12, two-sided code edits 6, criss-cross 7 stops, generated files 4, the sweep 3) has a fix named in 'Found and left?', with no approval gate and no 'proposed only'. Splitting the work across tasks narrows nothing the GM asked for. It stays within only while T588-T593 are ordinary owed work (the GM 2026-12-13: a required fix needs no approval). task-lines.md holds only T577's line, so that T588-T593 are filed rests on the block's own statement and was not checked in the repository, as the MANIFEST requires."
+    },
+    {
+     "id": "T577-D2 span",
+     "summary": "The span is 2026-12-15T00:00Z to 24:00Z, measured after the day closed (2026-12-16T00:46Z)",
+     "class": "within",
+     "why": "The GM: 'You should not be considering the last week ... But everything from overnight and throughout the day today.' Starting at 00:00Z UTC takes in the night before the GM's day and leaves out 'yesterday'. Item 2 of the Approach gives '2026-12-15 alone' as 'the GM's words'. It is the session's summary (the task line's 'observed on 2026-12-15 alone'), not a quotation, but it states the same span."
+    },
+    {
+     "id": "T577-D3 cost measure",
+     "summary": "Each stop's cost is taken as minutes and calls from the stop to the next filing, hand-in or dispatch, plus the coordinator's cache-read tokens",
+     "class": "within",
+     "why": "This answers the GM's 'time, turns, and tokens'. Only the coordinator's tokens are counted, but the ranking does not depend on that: every ranked cause gets a filed fix (D1), so no cause the GM wants fixed is dropped by how cost is measured."
+    },
+    {
+     "id": "T577-D4 adopted measure",
+     "summary": "The merge-stop count, recorded in docs/process/audits/merge-stops.md and naming results.md, is the measure the fixes T588-T593 are judged by",
+     "class": "within",
+     "why": "A count that only shows whether the requested fix worked is verification of what was asked, not unrequested scope."
+    },
+    {
+     "id": "T577-D5 order and exits",
+     "summary": "T577 runs last of the day's tasks and the fixes come after it. Green exit: results.md ranks the causes with their costs and each top cause has a filed fix. Red exit: a claim that it cannot be done goes through make arbiter-ask",
+     "class": "within",
+     "why": "The order is the GM's own 'Maybe do this task last to get more good data'. The green exit takes in both 'look at' and, through filed fixes, 'fix it'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T577 (the GM, 2026-12-15, on merge conflicts costing \"a lot of time, turns, and tokens\": what causes them, ranked)",
+    "### T577 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T577-span",
+     "summary": "Measure 2026-12-15T00:00Z to 24:00Z only, the task run last of the day",
+     "class": "within",
+     "why": "The GM verbatim: not the last week, 'everything from overnight and throughout the day today. Maybe do this task last'."
+    },
+    {
+     "id": "T577-method",
+     "summary": "stops.sh reads every transcript of the span line by line plus lane.jsonl and repairs.jsonl; each stop read in its transcript and classified by hand by file and cause, cost in minutes, calls and coordinator cache-read tokens",
+     "class": "within",
+     "why": "Serves 'look at whatever things are our biggest source of merge conflicts' and the GM's stated cost terms (time, turns, tokens); no stop kind dropped from the task line's list."
+    },
+    {
+     "id": "T577-ranking",
+     "summary": "Causes ranked with counts and costs (roll-overs on both sides first, 12 episodes and 82% of the coordinator's merge tokens; then two-sided code edits, criss-cross merges, generated files, the comment sweep); results.md holds every episode",
+     "class": "within",
+     "why": "Is the 'biggest source' the GM asked to find. The changed text only restates figures (episodes vs stops, tokens vs messages) and adds a total; it narrows nothing. Note for the session, not a narrowing: the listed causes sum to 29 (12+6+4+4+3), 27 episodes plus 3 two-cause episodes is 30, and the block says '32 in all' - reconcile the total against results.md."
+    },
+    {
+     "id": "T577-fix-by-filed-tasks",
+     "summary": "Nothing fixed in T577 itself; each top cause gets a sized structural fix filed as T588-T593 (roll-overs T588/T589, two-sided code edits T590, criss-cross T591, claims-blocks/claims-index carry rule T592, tree-wide sweep T593)",
+     "class": "within",
+     "why": "The GM said 'fix it'; every ranked cause has a filed fix task in the same feature that does the fixing, none left as a proposal only or dropped, and the GM asked that this measurement run last so the fixes necessarily follow it. Splitting the measurement from its fixes is sequencing, not a narrowing."
+    },
+    {
+     "id": "T577-fix-order",
+     "summary": "Landing order of the fixes: T591 before T588, T588 before T589, T590/T592/T593 before T589 (T589 last)",
+     "class": "within",
+     "why": "Scheduling among requested fixes; the new order is acyclic (the earlier one ran T589->T591->T590->T593->T589, a cycle), and it defers or drops no fix."
+    },
+    {
+     "id": "T577-measure-adopted",
+     "summary": "The merge-stop count, recorded in docs/process/audits/merge-stops.md naming results.md, is adopted as the measure the fixes T588-T593 are judged by",
+     "class": "within",
+     "why": "Enforces that the requested fix actually reduces the merge conflicts the GM asked to have fixed; verification of the request, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T577 (the GM, 2026-12-15, on merge conflicts costing \"a lot of time, turns, and tokens\": what causes them, ranked)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T577-D1",
+     "summary": "T577 itself is a measurement with no code; the fixes are judged against its count (the audit entry makes the count their measure)",
+     "class": "within",
+     "why": "The GM asked to 'look at whatever things are our biggest source of merge conflicts and fix it'; finding and ranking the causes is the 'look at' half, and the block hands the count to the fixes as their measure rather than dropping them. The task line (propose the structural fix per top cause) carries the fix half."
+    },
+    {
+     "id": "T577-D2",
+     "summary": "Span measured: 2026-12-15T00:00Z to 24:00Z",
+     "class": "within",
+     "why": "The GM: 'You should not be considering the last week ... But everything from overnight and throughout the day today. Maybe do this task last to get more good data'; the span is that day, measured after it ended."
+    },
+    {
+     "id": "T577-D3",
+     "summary": "Sources: every session transcript of the span (384, each line parsed alone) plus the lane's lane.jsonl and repairs.jsonl, read by stops.sh",
+     "class": "within",
+     "why": "Reading every place a merge stop is recorded serves finding the biggest source; nothing is excluded."
+    },
+    {
+     "id": "T577-D4",
+     "summary": "Each stop classified by hand by file and cause; cost taken as minutes and calls to the next filing, hand-in or dispatch, and the coordinator's cache-read tokens",
+     "class": "within",
+     "why": "The GM named the cost as 'time, turns, and tokens'; minutes, calls and tokens measure exactly those."
+    },
+    {
+     "id": "T577-D5",
+     "summary": "An episode with more than one cause is counted under each cause it had (the changed passage: the incorrect '32 in all' total is dropped)",
+     "class": "within",
+     "why": "A wording/accounting correction: the per-cause counts (12, 6, 4, 4, 3) over 27 episodes now state their overlap without a wrong grand total. It narrows nothing asked; ranking causes is unaffected."
+    },
+    {
+     "id": "T577-D6",
+     "summary": "results.md beside the script holds every episode; red-first n/a as no behavior changes",
+     "class": "within",
+     "why": "Recording the per-episode evidence lets the ranking be checked; a measurement changes no behavior, so no red test is owed."
     }
    ]
   }

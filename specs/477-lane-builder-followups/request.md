@@ -61,3 +61,11 @@ The GM, asked directly:
 > Sounsd good please do all 3 of those.  And don't hold off on any of them
 
 (2026-12-15. "All 3 of those": the session's three adjustments - remove the doc-test step that runs no doctest (the 34 fences were 17 `text` blocks, so there were none; 477 T574), keep clippy, and one comment form, plain `//` everywhere (477 T576).)
+
+## 2026-12-15: what causes our merge conflicts (477 T577)
+
+> look at whatever things are our biggest source of merge conflicts and fix it, because I keep seeing that come up constantly and it's obviously costing a lot of time, turns, and tokens
+
+> You should not be considering the last week because we made huge changes just yesterday! But everything from overnight and throughout the day today. Maybe do this task last to get more good data
+
+(2026-12-15, as 477 T577's task line quotes them.)
