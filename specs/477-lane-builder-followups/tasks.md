@@ -57,8 +57,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T596 [kind: structural/tooling] task_add::wrote::Wrote.moved and the lane's handling of it (lane review/own.rs moved, carry.rs Refused.moved, at_once.rs) are never filled by a filing since 477 T588 (a filing archives nothing): remove them, or keep them for another writer
       research: rendering
-- [ ] T598 [kind: local/tooling] the builder-brief Agent guard refuses make builder-brief's own integrate-repair line: main r560's brief (2026-12-16 ~04:0xZ) was BLOCKED for 'your tree stands at staging's tip, origin/main ... merged in uncommitted' as building on another task's commit - an integrate repair's line (REPAIR r<n> ... integrate:) is the brief's own and passes, with a test
-      research: rendering
 - [ ] T601 [kind: local/tooling] the plan review's round cap counts a new repair section as the next round of the task whose commit the reds trace to: main r560's '### T76 repair r560' plan section was taken as 485 T76's round 3 (2026-12-16 ~04:1xZ) and cost an arbiter call though it was its first review - a repair section's review rounds count from its own heading, with a test
       research: rendering
 - [ ] T602 [kind: local/tooling] make builder-next and the watchdog name a different pick from make builder-brief's scheduling policy: at 2026-12-16 ~04:3xZ builder-next and the watchdog offered 477 T587 (place 134 of the run list) while builder-brief refused it for 477 T600 (place 2) - builder-next skips a pick the already-built check would refuse (or one whose tree is refused) and names the one builder-brief will take, sharing one function with the policy check, with a test

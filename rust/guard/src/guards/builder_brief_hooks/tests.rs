@@ -439,3 +439,27 @@ fn build_on_misreads() {
     }));
     assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
 }
+
+// RED FIRST (477 T598): main r560's brief (2026-12-16 ~04:0xZ) was refused as asking to build on another task's commit for its
+// own integrate-repair line, which `make builder-brief` writes (the task crate's `builder_brief/repair_lines.rs`): where the tree
+// stands is said, not asked. Each integrate form passes, in a fix's block and a fix-up's.
+#[test]
+fn an_integrate_repair_s_own_line_passes() {
+    let main = "4f2a9c81d03b7e65a0c1f2d3e4b5a6978c0d1e2f";
+    let attempt = "9e8d7c6b5a4f3e2d1c0b";
+    for line in [
+        format!("REPAIR r560 (batch main-{main}, integrate: main not taken): your tree stands at staging's tip, origin/main {} merged in uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge. Read first: the merge git merge of origin/main {} into staging e65ac07656, aborted; in conflict: rust/Cargo.toml (a file the carry has no rule for) rust/guard/Cargo.toml (a file the carry has no rule for)", &main[..10], &main[..10]),
+        format!("REPAIR r560 (batch main-{main}, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the merge {attempt}"),
+        format!("REPAIR r560 (batch check-1201, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: {attempt}", &main[..10]),
+        format!("REPAIR r560 (batch check-1201, integrate: an ended batch's fix-up not carried): your tree stands at staging's tip, the fix-up {} applied uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the carry. Read first: {attempt}", &main[..10]),
+        format!("REPAIR r560 (batch main-{main}, integrate: carry in conflict): the lane ejected {}, applied in your tree uncommitted - resolve what stands unmerged, `git add` it, make it green. Read first: {attempt}", &main[..10]),
+    ] {
+        for kind in ["fix", "fixup"] {
+            assert_eq!(said(&brief(kind, &line)), Said::Pass, "{line}");
+        }
+    }
+    // a line not opening as the tooling's own is still judged
+    let line = "Notes (integrate: main not taken): git merge 1b14839434 into the tree first.";
+    let want = Said::BuildOn(marker("fix", 1, "T334", T271), line.to_owned());
+    assert_eq!(said(&brief("fix", line)), want);
+}

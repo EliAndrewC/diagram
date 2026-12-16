@@ -5396,6 +5396,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T598 (the builder-brief Agent guard refused main r560's brief for its own integrate-repair line, 2026-12-16 ~04:0xZ)": {
+   "sha256": "6644a0ae33169a64a6763f49669c7b0f7ba9a1b06075ec7961322999a9024048",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T598 Approach (checklist part A)": {
+   "sha256": "3c550628d2f275094f0358781e1af0cc7f65581aab84f0e885361aba83cc5b67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21698,6 +21710,40 @@
      "summary": "The lane runner's words for an on-top filing ('whose revert on staging cannot be made ... filed as integrate repair r<n>') are left unchanged, recorded as not a defect.",
      "class": "within",
      "why": "The wording stays true (no revert is made) and the repair's own brief line names the fix on top; a difference in wording that misleads no one is not a defect (constitution XIV), so leaving it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T598 (the builder-brief Agent guard refused main r560's brief for its own integrate-repair line, 2026-12-16 ~04:0xZ)",
+    "### T598 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T598-D1 skip by the line's opening",
+     "summary": "build_on skips a line opening `REPAIR r<n> (batch <id>, integrate: `, beside the builder-tree:/builder-brief: lines it already skips, rather than matching the Read first text",
+     "class": "within",
+     "why": "The task line names the identifying form itself: 'an integrate repair's line (REPAIR r<n> ... integrate:) is the brief's own and passes'. Keying on that opening is that clause made literal; the Read first text varies by integrate form, so matching on it would not cover every form the task line says passes."
+    },
+    {
+     "id": "T598-D2 integrate lines alone",
+     "summary": "Only integrate repair lines are skipped; non-integrate repair lines stay under the rule",
+     "class": "within",
+     "why": "The task line asks for the integrate repair's line to pass and nothing wider; not widening the skip keeps exactly the asked scope (and the non-integrate line was not refused)."
+    },
+    {
+     "id": "T598-D3 the rule still refuses other lines",
+     "summary": "A line that mentions integrate: but does not open as the tooling's own is still refused; 468 T242's rule and 477 T386's misreads keep their verdicts",
+     "class": "within",
+     "why": "Preserves the existing rule everywhere the task line does not open it; the test pins both the pass for each integrate form (fix and fix-up blocks) and the refusal for a non-opening line, which is enforcement of the asked change, not added scope."
+    },
+    {
+     "id": "T598-D4 red-first test on r560's real Read first",
+     "summary": "The test carries r560's line as dispatched, since the task crate's canned line passed even on the old code",
+     "class": "within",
+     "why": "The task line asks 'with a test'; using the line that was actually refused is what makes the test fail when the requested behavior is absent."
     }
    ]
   }

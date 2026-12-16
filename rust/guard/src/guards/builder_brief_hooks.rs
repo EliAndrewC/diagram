@@ -132,10 +132,15 @@ static PULLED: LazyLock<Regex> = LazyLock::new(|| {
 static HEAD: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i:\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?)HEAD\b")
 });
+// An integrate repair's own line, as `make builder-brief` writes it (the task crate's `builder_brief/repair_lines.rs`; 477 T598).
+static INTEGRATE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^REPAIR r\d+ \(batch [^,\s]+, integrate: "));
 
 // The first brief line that asks its builder to build on another task's commit - to move its tree's HEAD (468 T242): `BUILD_ON`
 // with a commit named in its object, or pointed back to one the line names; `PULLED` with one in its object; or `HEAD`. The
-// tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none.
+// tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none, and so is an integrate
+// repair's (`INTEGRATE`, 477 T598: its `Read first` names the aborted `git merge of origin/main <sha>`, which main r560's brief
+// was refused for).
 fn build_on(text: &str) -> Option<&str> {
     let named = |s: &str| NAMED.is_match(s).unwrap_or(false);
     let asks = |line: &str| {
@@ -151,7 +156,10 @@ fn build_on(text: &str) -> Option<&str> {
     };
     text.lines().find(|line| {
         let head = line.trim_start();
-        !head.starts_with("builder-tree:") && !head.starts_with("builder-brief:") && asks(line)
+        !head.starts_with("builder-tree:")
+            && !head.starts_with("builder-brief:")
+            && !INTEGRATE.is_match(head).unwrap_or(false)
+            && asks(line)
     })
 }
 
