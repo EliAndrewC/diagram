@@ -5757,6 +5757,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)": {
+   "sha256": "1db0bd080b3e885860f1ab4b08187c49c2149778a95824f4e4d3a4baf3ee5fdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T624 Approach (checklist part A)": {
+   "sha256": "3b261ba4a61ab4f27b7618f768a8186c2cffac1eedc9590283efa395ebcef5bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -23131,6 +23143,179 @@
      "summary": "T620's checklist part A now states the repair's goal (staging and develop take 19b2472aa2), constraints (no history rewrite, keep tasks/ parts and T644), exits (nothing unmerged, first tier clean on r575's crates) and done (diff names the twelve Rust files, plan.md, stripped task files, T650's filing).",
      "class": "within",
      "why": "Each item is a repair constraint or exit inside what the repair was asked to do. Judged from its earlier text (the measure-subcommand checklist, CLEAR in round 2): the tooling work stays owed. task-lines.md shows T620's box '- [ ]' with its measure-subcommand line unchanged. The repair block takes staging's tasks.md, in which T620 stands open in tasks/13. So this landing reaching develop does not tick T620 (the 2026-12-08 rule ticks a box when it reaches develop), and the 'Done, measured' that is now about the merge cannot close the tooling task. Nothing the GM asked for is narrowed. (Aside, not a fidelity finding: the reopened T620 has no measure-subcommand checklist in the plan now. One is owed again before T620 is re-briefed.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)",
+    "### T624 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A measurement only: no source changed, figures under docs/records/measurements/2026-12-16/test-speed/.",
+     "class": "within",
+     "why": "The GM asked questions ('How many tests do we have that take a full second to run?', 'what are our tests doing that actually should require this kind of time?', 'How does that time break down?'); measuring first answers them and changes nothing he asked to keep."
+    },
+    {
+     "id": "D2",
+     "summary": "Method: each test binary run directly with libtest JSON --report-time, serially and in parallel at two loads; per-test rows by tests-tsv.sh.",
+     "class": "within",
+     "why": "A method of answering 'how many tests take a full second'; the two parallel loads answer the GM's own worry that 'CPU contention and whatnot can make the amount of time variable'."
+    },
+    {
+     "id": "D3",
+     "summary": "Measured on a host that was never quiet (load to 49), TMPDIR on disk, 13 tests failing outside the harness timed anyway; each difference recorded in results.md.",
+     "class": "within",
+     "why": "The GM's words ask for no quiet machine (that is the task line's build); the conditions are recorded, and the 13 failures are each well under a second so cannot change the >=1 s answer. Not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "Hook suites: their summed tier time reported from the Phase lines, but only FOUR suites' cases timed per case (suite-cases.sh), with no census of how many suites exist and no reason for the four.",
+     "class": "narrowing",
+     "why": "The GM's question reaches every test the promotion gate runs ('a unit test that we run during promotion', 'the promotion gate just runs a portion of the tests', 'How does that time break down?'), and the block itself measures the hook suites at 38,569 s against 52,136 s for the Rust test steps - the second-largest cost in the tier. The tests that invoke 'external commands or maybe even running Git actions' are the ones the GM names as validation candidates, so their per-case times feed the proposal directly. Timing four of an unstated number answers 'how many tests take a full second' for part of the tier only. No reason is given that the rule is impossible, implied by the GM, or self-defeating; the block's own Green exit ('every figure the task line names', which says 'the hook suites' cases timed too') is not met by four. Fix: time every hook suite's cases, OR state the census (how many suites, the command that listed them) and a bound for the rest - e.g. each untimed suite's whole run is under 1 s by its Phase lines, so none of its cases can reach the bar - which would make the four sufficient.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D5",
+     "summary": "The 480 s reviews test (T635) and the sleep-6 lane test (T642) not fixed here; filed, ordered to land before T647.",
+     "class": "within",
+     "why": "Sequencing, not dropping: the fixes are filed and ordered ahead of the tier change. Ruled on the sequencing only; the block's framing that 'a slow test is not a wrong outcome' is not adopted - the GM calls even 51 s 'unacceptable' in this same request, which is why the filing matters."
+    },
+    {
+     "id": "D6",
+     "summary": "Proposal: a test is fast under a 100 ms serial bar; the tier runs fast tests alone under a reported 1 s per-test ceiling (GUESS knob covering p90 contention of both loads).",
+     "class": "within",
+     "why": "A proposal put to the GM (T647), as the GM's 'maybe there should be like tiers of tests' and his doubt about 'a hard cap' invite; the ceiling is derived from the measured contention (100 ms x 7.97 p90 < 1 s). The GM floated 10 ms; the plan does not settle the bar, it proposes one for his ruling. Note: the block cites the 100 ms bar as 'FR-008's' but spec-cited.md finds no FR-008 in 477, so it stands as the plan's own proposed knob, not a settled requirement."
+    },
+    {
+     "id": "D7",
+     "summary": "Slow tests move to validation, their red met there by an ejection rather than at promotion.",
+     "class": "within",
+     "why": "The GM's own suggestion: 'That might be the kind of thing we do during validation.'"
+    },
+    {
+     "id": "D8",
+     "summary": "The fast-tier decision left for the GM's ruling (T647) and for more data.",
+     "class": "within",
+     "why": "The GM asked for the questions answered and mused about tiers; he did not order a tier built, so leaving the trade to him is within."
+    },
+    {
+     "id": "D9",
+     "summary": "Dropping the three hook suites that re-run guard tests weighed (~2.7 min/day) and not taken.",
+     "class": "within",
+     "why": "The GM asked for no suite to be dropped; declining an unrequested lever removes nothing he asked for."
+    },
+    {
+     "id": "D10",
+     "summary": "Order: T624 before T635, T642 and T647, which it prices and files.",
+     "class": "within",
+     "why": "Measure first, then fix, as the task's own 'a measurement first' and the GM's 'get to the bottom of this'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T624 (the GM, 2026-12-16, 477 request.md \"test speed\": every Rust test's own time, workspace-wide, and a proposal for a tier of fast unit tests)",
+    "### T624 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Method: build every test binary, run each directly with libtest JSON --report-time, serially and in parallel at two loads; one row a test.",
+     "class": "within",
+     "why": "The GM asked how many tests take a second and what makes them slow; per-test timing of every Rust test is the direct measurement, and the task line names this instrument."
+    },
+    {
+     "id": "D2",
+     "summary": "The spread: counts and share at >=1 s, >=100 ms and now >=10 ms (5,619, 100%), plus the 6,538 under 100 ms.",
+     "class": "within",
+     "why": "Answers the GM's 'how many tests take a full second', and his 100 ms and 10 ms thresholds; the >=10 ms count missing in round 1 is now present."
+    },
+    {
+     "id": "D3",
+     "summary": "Contention: parallel over serial per test, p90/p99, at two loads.",
+     "class": "within",
+     "why": "The GM raised that CPU contention makes times variable and questioned a hard cap; measuring the contention factor serves exactly that."
+    },
+    {
+     "id": "D4",
+     "summary": "Each crate's counts, serial sum and serial/parallel walls in crates.md; heaviest crates and workspace totals.",
+     "class": "within",
+     "why": "Answers 'how does that time break down' (the GM, promotion-time amendment)."
+    },
+    {
+     "id": "D5",
+     "summary": "The 30 slowest tests with what each does that costs.",
+     "class": "within",
+     "why": "Answers 'what are our tests doing that actually should require this kind of time'."
+    },
+    {
+     "id": "D6",
+     "summary": "What the correctness tier runs (rust-changed hooks-changed, changed crates whole) and its test steps' time 2026-12-09..16 from Phase lines, reviews' share.",
+     "class": "within",
+     "why": "The GM asked whether promotion runs only a portion of tests based on what was modified and why promotion takes 20-40 minutes; the week window serves 'did this become increasingly heavy over time'."
+    },
+    {
+     "id": "D7",
+     "summary": "Hook suites: all 85 censused by ls tests/hooks/test-*.sh; 82 timed per case serially (8,475 cases, 1,205 s, 172 at >=1 s); 3 left out as they only re-run Rust tests timed above.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Fixes round 1's D4: the search space is now stated and covers every suite. The 3 omitted suites' work IS the Rust tests already timed per test in D1, so timing them again would measure nothing new about what each test costs; their tier cost is still reported from the Phase lines (and weighed in 'Decided by a measurement?'). Omitting them does not defeat the request's purpose of knowing each test's time."
+    },
+    {
+     "id": "D8",
+     "summary": "The run was on a loaded host (load to 49), not the quiet machine the task line names; recorded as a difference in results.md.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A quiet host does not exist in this shared container (physically unavailable, not merely awkward); the GM's own words anticipate contention, the difference is recorded, and serial runs plus the contention join still rank tests and answer his counts. 'Quiet machine' is the task line's build, not the GM's words."
+    },
+    {
+     "id": "D9",
+     "summary": "TMPDIR on disk rather than the harness's tmpfs, since /dev/shm is noexec; recorded.",
+     "class": "within",
+     "why": "A measurement condition forced by the environment and disclosed; the request sets no condition here."
+    },
+    {
+     "id": "D10",
+     "summary": "13 tests fail outside the harness environment, each well under a second; their rows kept and marked.",
+     "class": "within",
+     "why": "They are still counted and timed; nothing of the request is dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "Proposal (T647): fast = FR-008's 100 ms serial bar; the correctness tier runs fast tests alone under a reported (not hard) 1 s ceiling set from contention p90; slow tests move to validation. Left for the GM's ruling.",
+     "class": "within",
+     "why": "The GM asked whether there should be tiers of tests with slow ones at validation, and doubted a hard cap under contention; this is a priced proposal answering that, set from the measured spread, and is not adopted without his ruling. Its 100 ms line versus his 10 ms musing is the proposal's content, priced (5,619 tests at >=10 ms), for him to decide."
+    },
+    {
+     "id": "D12",
+     "summary": "No code changed; the slow tests found (the 480 s reviews test, the sleep-6 lane test) and the tier are filed as T635, T642, T647, ordered T635/T642 before T647.",
+     "class": "within",
+     "why": "The task is a measurement first (task line, and the GM's questions are questions); the defects found are filed rather than left, which keeps 'get to the bottom of this ASAP' moving. Round 1's 'a slow test is not a wrong outcome' framing is gone."
+    },
+    {
+     "id": "D13",
+     "summary": "Search smell: each figure given with and without the single 480 s test.",
+     "class": "within",
+     "why": "Reporting both readings keeps one outlier from distorting the breakdown; adds no scope."
+    },
+    {
+     "id": "D14",
+     "summary": "Dropping the three hook suites that re-run guard tests weighed (about 2.7 min/day) and not taken.",
+     "class": "within",
+     "why": "A lever priced and left, inside a measurement task; nothing the GM asked for is withheld."
+    },
+    {
+     "id": "D15",
+     "summary": "Decision left for more data and for the GM's ruling on the fast tier's trade; record in part-10 naming results.md.",
+     "class": "within",
+     "why": "The GM asked for a proposal, not an adopted tier; leaving the trade to him is faithful."
     }
    ]
   }

@@ -30,14 +30,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/11-t567-to-t612.md`
 - `tasks/12-t621.md`
 - `tasks/13-t620-to-t623.md`
-- `tasks/14-t624-to-t626.md`
 - `tasks/15-t627-to-t629.md`
 - `tasks/16-t630-to-t633.md`
 - `tasks/17-t636.md`
 - `tasks/18-t637.md`
 - `tasks/19-t640.md`
 - `tasks/20-t643.md`
-- `tasks/21-t644.md`
 - `tasks/21-t644-to-t645.md`
 - `tasks/22-t648.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
@@ -45,6 +43,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T646 [detection] [kind: local/tooling] a lane attempt whose runner died is never ended by the lane (477 T625's first half, left by its arbiter fix): memguard killed lane-551's runner at 2026-12-16 14:24Z, its gate ended red 14:53Z with no run line written, the batch deadlocked until make lane-end at 15:18Z - the restarted runner adopts an orphaned attempt (its attempt log ended, the pid that started it gone: the last lane start line before the attempt's lines): reads its result from the attempt log and writes the run line itself, or re-runs the gate; in rust/gate/crates/lane/src/runner/; with a test that kills the runner mid-gate. T625 (later.rs running()) only stopped the fix-up hand-in waiting on it
       research: rendering
 - [ ] T650 [kind: local/tooling] request.md lacks the GM's words that 477 T589's ALSO quotes (2026-12-16 ~16:2xZ 'won't that cause the same issue? ... should the plan itself perhaps be split into multiple files?' and ~16:3xZ 'do we need the task numbers if we have unique IDs?'), so make decide on T589 refuses its box (the quote rule, 451 T308); also the T589 amendments 8dff008b2a and ffc4cc7c7c appended that text to all 63 lines of tasks.md and its parts (stripped by repair r577) - append the GM's words verbatim to specs/477-lane-builder-followups/request.md, and find the amendment step that edited every line
+      research: rendering
+- [ ] T635 [perf] [kind: local/tooling] [benefit: 66 min/day, docs/records/measurements/2026-12-16/test-speed/] reviews' test wait_reply::tests::a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it waits out the real 160 s WAIT three times (cli() at rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs:249, WAIT in wait_reply.rs:24): 480 s of the crate's 481 s run (477 T624, docs/records/measurements/2026-12-16/test-speed/); at the correctness tier the reviews crate ran 94 times 2026-12-09..16, 31,110 s of the 52,136 s test-step wall (60%), p50 486 s - call await_new_reply with a short wait and step as the crate's other owed cases do (lines 119/124), and pin the test under 1 s
+      research: rendering
+- [ ] T642 [perf] [kind: local/tooling] [benefit: 5 min/day, GUESS] lane's test runner::run::tests::fixup::a_gate_slower_than_the_stream_s_first_reading_is_still_read_at_its_end runs a stand-in gate of a real 'sleep 6' (rust/gate/crates/lane/src/runner/run/tests/fixup.rs:381) past stream::EVERY_S: 30.2 s alone at load 6-25, the workspace's second slowest test and the lane crate's long pole (477 T624, docs/records/measurements/2026-12-16/test-speed/); the lane crate ran 122 times at the correctness tier 2026-12-09..16 - make EVERY_S a seam the test sets to a fraction of a second so the pause it proves costs well under 1 s
+      research: rendering
+- [ ] T647 [perf] [kind: structural/tooling] [benefit: 40 min/day, docs/records/measurements/2026-12-16/test-speed/] A fast-unit-test tier (477 T624's proposal, docs/records/measurements/2026-12-16/test-speed/results.md): a test is fast when its serial time alone (libtest --report-time, --test-threads=1, load under 30) is under 100 ms - 6,538 of 9,507 Rust tests, 125 s or 4% of the 2,790 s serial sum - and the correctness tier (make rust-changed) runs the fast tests alone, each held to a 1 s ceiling in its parallel run (the measured contention: parallel/serial per-test p90 2.1x at load 12-29, 8.0x at load 50-100), a test over it reported by name, not failed; the 2,969 tests at >=100 ms (lane, land, task, checks' git-and-make worlds) move to validation (make land's gate); tooling: a measure subcommand under rust/gate/crates/measure/ that does what T624's run-binaries.sh and tests-tsv.sh did, and a per-test kind list the rustc crate reads (libtest name filters, as kept/readers.rs passes); GM decision owed first: what the tier gives up (a slow test's red is met at validation, by ejection, not at promotion)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering

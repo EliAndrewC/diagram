@@ -108,3 +108,34 @@ cell's comma-separated list split into single idents first), as `count.jsonl` re
 first and counting what was written (the count would then check nothing). **Falsifier**: 481's written idents differing from
 this count by more than the rows the parts re-sort, each difference unexplained in its part's tick note. This entry exists
 because the audit register refuses a saved measurement no entry names (451 T320); lane-281's fix-up wrote it.
+
+## Every Rust test timed; three levers filed, the fast-test tier left for the GM (477 T624, measured by its builder, 2026-12-16)
+
+**Left for more data, and for the GM's ruling on one trade.** The GM asked on 2026-12-16 (477 `request.md`, "test speed") for
+every test's own time and a proposal for a fast unit-test tier. **Measured**: `docs/records/measurements/2026-12-16/test-speed/results.md`,
+with its scripts, `crates.md` and `tests-over-100ms.tsv`. Each of the 42 test binaries was run directly, one at a time, with
+libtest's per-test times, serially and in parallel at two loads.
+
+- **The spread.** 9,507 tests take 2,790 s serial. The 2,969 at 100 ms or more take 96% of that time, and the 6,538 under 100 ms
+  take 125 s.
+- **One test.** `reviews`' `wait_reply::tests::a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it` takes 480 s,
+  because it waits out the real 160 s `WAIT` three times. It was 31,110 s of the correctness tier's 52,136 s of test-step wall time
+  from 2026-12-09 to 2026-12-16.
+- **Contention.** A test's parallel time over its serial time was p90 2.1x at load 12 to 29 and 8.0x at load 50 to 100.
+
+**Command**: `run-binaries.sh <out> ser|par` and `tests-tsv.sh` in the record's directory. The tier's figures come from the jq
+reading over `/diagram/.git/l7r-events/*.jsonl` that the record gives.
+
+**Filed**:
+
+- T635: the reviews wait, about 66 minutes a day.
+- T642: a lane test's real `sleep 6`, 5 minutes a day (GUESS).
+- T647: the fast tier. Fast means under 100 ms serial. The correctness tier runs the fast tests alone, under a 1 s reported
+  ceiling. The slow tests move to validation. Its trade is that a slow test's red is met at validation, by an ejection, not at
+  promotion. That trade is the GM's to rule on before T647 builds.
+
+**Weighed and not taken**: dropping the three hook suites that only re-run guard tests (`repo-safety`, `shell-check`,
+`source-block`), at about 2.7 minutes a day.
+
+**Falsifier**: a serial re-run whose spread moves the 100 ms line's share past 10% of the serial sum, or a tier run of the fast
+tests alone that does not cut the test step's p90 of 53 s.
