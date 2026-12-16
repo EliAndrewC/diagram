@@ -1,0 +1,4 @@
+unique changes 837 of which hand-ins 223
+snapshots with no hand-in 208 minutes sum 291.9 median 0.3
+snapshots with a hand-in 180 minutes sum 1271.1 median 4.5
+window first snapshot 2026-12-13T13:27:37Z last 2026-12-16T13:17:28Z

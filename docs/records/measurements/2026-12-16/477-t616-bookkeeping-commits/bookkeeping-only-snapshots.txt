@@ -1,0 +1,2 @@
+snapshots of filings/refs/sync commits alone 25 minutes sum 57.7 median 0.30 max 45.9
+snapshots of merges/reverts with no hand-in 183 minutes sum 234.2

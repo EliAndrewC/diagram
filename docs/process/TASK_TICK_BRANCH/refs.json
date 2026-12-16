@@ -174,7 +174,7 @@
     "rust/guard/shared/src/builder_queue/tests/unlanded.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
-    "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+    "specs/477-lane-builder-followups/archive/plan-done/435-T615-T615.md",
     "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
     "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
     "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
@@ -1306,7 +1306,7 @@
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+      "file": "specs/477-lane-builder-followups/archive/plan-done/435-T615-T615.md",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {

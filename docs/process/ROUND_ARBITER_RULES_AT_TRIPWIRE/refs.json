@@ -163,6 +163,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",

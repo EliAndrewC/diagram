@@ -304,7 +304,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/259-T451-T459.md",
     "specs/477-lane-builder-followups/archive/plan-done/400-T561-T561.md",
     "specs/477-lane-builder-followups/archive/plan-done/402-T562-T562.md",
-    "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+    "specs/477-lane-builder-followups/archive/plan-done/435-T615-T615.md",
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -1775,7 +1775,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+      "file": "specs/477-lane-builder-followups/archive/plan-done/435-T615-T615.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {

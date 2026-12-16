@@ -1,0 +1,43 @@
+window since 2026-12-13T13:21:00Z - distinct snapshots 388
+changes 1213 hand-ins 320 changes per hand-in 3.79
+changes by kind {'hand-in': 320, 'merge': 516, 'other': 229, 'refs.json': 41, 'revert': 107}
+other subjects, top 25:
+   17 file-staged: 485-task-procedures-by-kind archived and rolled over on t
+    6 T150 filed from the coordinator's tree with its plan stub, onto stagin
+    5 485 T136: ROUND_ARBITER_RULES_AT_TRIPWIRE format fix round 2 applied (
+    5 T152 filed from the coordinator's tree with its plan stub, onto stagin
+    5 T614 filed from the coordinator's tree with its plan stub, onto stagin
+    5 485 T137: BUILDER_PRE_REVIEW format fix round 1 applied (485-T137-form
+    5 T154 filed from the coordinator's tree with its plan stub, onto stagin
+    4 file-staged: 477-lane-builder-followups archived and rolled over on th
+    4 485 T136's queue entry drops apply_edits.rs (its citation removed by T
+    4 485 T136's queue entry: files= the ident's directory alone (the openin
+    4 T155 filed from the coordinator's tree with its plan stub, onto stagin
+    4 T156 filed from the coordinator's tree with its plan stub, onto stagin
+    4 485 T136 close-out records: process-drift 36 IN-STEP, the format arbit
+    4 485 T136 ticked (make tick): close-out recorded by make procedure-clos
+    4 485 T136: the run's figures
+    4 T157 filed from the coordinator's tree with its plan stub, onto stagin
+    4 485 T136 close-out records
+    4 485 T137: BUILDER_PRE_REVIEW format fix round 2 applied (485-T137-form
+    4 T158 filed from the coordinator's tree with its plan stub, onto stagin
+    4 T170 filed from the coordinator's tree with its plan stub, onto stagin
+    3 485 T137 close-out records: format accepted by the round arbiter at ru
+    3 485 T137 ticked (make tick): close-out recorded: process-format accept
+    3 T163 filed from the coordinator's tree with its plan stub, onto stagin
+    2 477 T498: the session-start watchdog entry routed through the launcher
+    2 T587 filed from the coordinator's tree with its plan stub, onto stagin
+whole-snapshot run minutes 1563.0; prefix (bisection) run minutes 83.4
+bisected snapshots 6 prefix runs 13 ceil(log2 hand-ins) summed 15
+id utc changes hand-ins prefix-runs ceil(log2 n) ceil(log2 h) prefix-min min/prefix
+check-2690 2026-12-15T04:04:53Z 5 4 3 3 2 33.4 11.1
+check-2825 2026-12-16T00:12:59Z 2 2 1 1 1 1.8 1.8
+check-2897 2026-12-16T10:37:33Z 5 2 3 3 1 6.2 2.1
+check-2898 2026-12-16T11:03:58Z 18 6 1 5 3 14.0 14.0
+check-2899 2026-12-16T11:46:01Z 42 9 2 6 4 4.5 2.2
+check-2900 2026-12-16T11:58:58Z 49 10 3 6 4 23.5 7.8
+snapshot changes 1-1: 211 snapshots, median whole-run minutes 1.7, mean 4.4
+snapshot changes 2-3: 118 snapshots, median whole-run minutes 0.2, mean 1.4
+snapshot changes 4-7: 35 snapshots, median whole-run minutes 3.6, mean 6.0
+snapshot changes 8-15: 9 snapshots, median whole-run minutes 9.2, mean 9.8
+snapshot changes 16-1000: 15 snapshots, median whole-run minutes 7.7, mean 11.4

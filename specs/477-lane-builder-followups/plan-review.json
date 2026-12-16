@@ -5534,6 +5534,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T616 Approach (checklist part A)": {
+   "sha256": "5f01d7bea19e9e8dc2985aeeb959252ad6b8fe041712f423afe9cdd05063b7d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22379,6 +22385,74 @@
      "summary": "Done is check process-idents exit 0 with no problems line in this tree; red exit records and sets down, a cannot-be-done claim goes to make arbiter-ask.",
      "class": "within",
      "why": "Matches the task line's stated purpose (the tier stops on these) and the check's own pass condition."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T616 (staging stood 72 commits ahead of develop for about 12-14 hand-ins, observed 2026-12-16, method: the task line's reading of `develop..staging` - does the count cost the promotion anything?)",
+    "### T616 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T616-measure-first",
+     "summary": "Answer the task by a measurement and no code: count.py reads the correctness tier's snapshot/run lines and the pool log's hand-in done lines over the last 3 days and prices bisection prefix runs and promotion minutes against changes vs hand-ins.",
+     "class": "within",
+     "why": "The task line orders 'measure first whether the count costs anything (the tier's bisection steps and promotion minutes against commits vs hand-ins over the last 3 days)'; the window (2026-12-13T13:27Z to 2026-12-16T13:17Z) and the two quantities are exactly that. The GM's request names no T616 work; nothing he asked is narrowed. Not re-run (the bundle bars the repository). Internally consistent: 0.8% (11.8/1,563), 6.4 minutes a run (83.4/13), 9 = 24 - 15, ~58 minutes (9 x 6.4), ~19 minutes (3 x 6.4). One figure does not reconcile: the Approach's item 4 states 3.79 changes a hand-in, but 837 changes / 223 hand-ins = 3.75; no decision rests on it, but it is to be corrected from count.py's output. 'Cost 3 runs' is not derivable from the stated numbers (13 observed runs is already under the hand-ins-alone bound of 15)."
+    },
+    {
+     "id": "T616-check-2840-apart",
+     "summary": "The one 'bookkeeping-only' snapshot that ran 45.9 minutes (check-2840) is counted apart as a fix-up's code carry, its subject read by git log.",
+     "class": "within",
+     "why": "A classification of the measured data, stated with its figure and method rather than dropped; it does not change what is measured or what is built."
+    },
+    {
+     "id": "T616-decline-levers",
+     "summary": "The count costs little (bookkeeping-only snapshots 11.8 of 1,563 tier minutes, 0.8%; bisection cost 3 prefix runs, ~19 minutes, at most 9 in 3 days), so neither lever (task filing riding the next commit; file-staged syncs folded one per filing) is built, the decline recorded in docs/process/audits/declined-staging-commit-fold.md naming the measurement record.",
+     "class": "within",
+     "why": "The fold is the session's own conditional proposal in its task line ('where it does'), not anything in request.md or the accepted spec (FR-009: ordinary tasks; no FR asks for the fold). Declining it after measuring leaves nothing the GM asked for undone, and matches his stated standard for time costs (2026-12-09, on hooks: measure and ask why 'even if we ultimately decide that the answer is yes and that it's okay'). Under constitution XIV's defect rule a commit count with no wrong outcome is not a defect, so 'fix all known bugs' does not reach it. The decline is recorded with its record, so the GM can reverse it. The measured cost is nonzero and the task line's condition was 'costs anything', so the plan reads its own condition as 'costs little'; the class is within because request.md and the accepted spec are silent on the fold, not because the cost is zero."
+    },
+    {
+     "id": "T616-exits-budget",
+     "summary": "Exits: green when the record prices both costs and the audit entry rules on the levers; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask; budget one landing; [perf] measurement; nothing found and left.",
+     "class": "within",
+     "why": "Process scaffolding of the task as filed; it adds no scope and drops none."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T616 (staging stood 72 commits ahead of develop for about 12-14 hand-ins, observed 2026-12-16, method: the task line's reading of `develop..staging` - does the count cost the promotion anything?)",
+    "### T616 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T616-measure",
+     "summary": "Measure first, by count.py over lane.jsonl's correctness-tier snapshot/run lines and the pool log's hand-in done lines, 2026-12-13T13:27Z to 2026-12-16T13:17Z: bisection prefix runs and promotion minutes against commits vs hand-ins",
+     "class": "within",
+     "why": "The task line's own first step and its own measure (bisection steps and promotion minutes, commits vs hand-ins, last 3 days). The changed text only names the two bisections behind the 3 excess runs (check-2690 3 vs bound 2, check-2897 3 vs 1; 1+2 = 3, consistent with the earlier text's total) and splits item 4's ratio into counted (1,213/320 = 3.79) and unique (837/223 = 3.75); both are one-shot-labeled count.py figures and move no decision."
+    },
+    {
+     "id": "T616-decline-fold",
+     "summary": "Neither lever (filing rides the next commit; file-staged syncs folded one per filing) is built: the count cost 3 runs (~19 min, at most 9 / ~58 min) in 3 days and 0.8% of the tier's minutes; declined in docs/process/audits/declined-staging-commit-fold.md naming the record",
+     "class": "within",
+     "why": "The task line gates both levers on the measurement ('where it does'); the decision follows that gate and is recorded with its figures in an audit entry. No GM words in request.md ask for the fold itself, and a cost this small is not a wrong outcome (constitution XIV as quoted in the agent contract), so leaving it is not a defect left. Unchanged from round 1's CLEAR; the new figures make the priced cost more explicit, not different."
+    },
+    {
+     "id": "T616-2840-apart",
+     "summary": "check-2840's 45.9-minute bookkeeping-only snapshot counted apart as a fix-up's code carry, read by git log",
+     "class": "within",
+     "why": "A classification inside the measurement, stated openly with its figure rather than dropped; it does not change what was measured or asked."
+    },
+    {
+     "id": "T616-no-fix",
+     "summary": "Nothing fixed: the count is not a defect; Red-first n/a; one landing",
+     "class": "within",
+     "why": "A measurement task whose conditional build was not triggered; no defect is identified and left."
     }
    ]
   }
