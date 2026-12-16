@@ -1166,6 +1166,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T116 (485 T65's close-out: docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md, \"Changes the run shows the procedure needs\")": {
+   "sha256": "f6399563c812aec5195277b1cca4e64aa9abe451833200da97d23421ed4d8862",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T116 Approach (checklist part A)": {
+   "sha256": "db39424e7918157ba8b0aff0c031684a7f9f5ffe17e91b8792b47a83b1e39b4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5456,6 +5468,147 @@
      "summary": "Red-first test, existing refusal cases unchanged and passing, crate builder-checks green; red exit sets the task down or goes to make arbiter-ask; one landing",
      "class": "within",
      "why": "Enforcement of the fix (a test that fails only when the close-out's passing verdict is not read) and keeps the existing refusal for idents with no passing run; serves the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T116 (485 T65's close-out: docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md, \"Changes the run shows the procedure needs\")",
+    "### T116 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T116-1",
+     "summary": "claims-checked KIND=process sets aside an off-bundle VERDICT line (SET ASIDE, exit 0) once every claim of the bundle has its verdict",
+     "class": "within",
+     "why": "Fixes the run's defect exactly as the task line states it (exit 1 though every claim recorded): a check refusing good work. Red-first test recorded. Serves the conversion close-out (FR-005, GM's T56 close-out in a subagent)."
+    },
+    {
+     "id": "T116-2",
+     "summary": "while a claim is still owed, an off-bundle line stays refused (exit 1), as possibly that claim's verdict mis-keyed",
+     "class": "within",
+     "why": "The finding is only the all-recorded case; with a claim owed the reply has not recorded every claim, so keeping the refusal there narrows nothing the run showed broken and keeps the check catching a mis-keyed verdict."
+    },
+    {
+     "id": "T116-3",
+     "summary": "close-out-cycle step 4 sends every DRIFTED and CANNOT-TELL claim to one fix round together, outside step 1's two fix rounds",
+     "class": "within",
+     "why": "Gives CANNOT-TELL the route the run lacked. The stopping rule FR-005 names is process-format's (judged on FR-005's visible text; D14 not found and not relied on); the GM's request sets no cap. One bounded drift round, then the arbiter, adds a route without loosening any rule the GM or the spec stated, and serves the request's purpose (no unrouted verdict, no open-ended rounds)."
+    },
+    {
+     "id": "T116-4",
+     "summary": "a CANNOT-TELL is settled from the code: the ident's text made to say what the code does, or the disagreement filed",
+     "class": "within",
+     "why": "A settling rule for the new route; process claims stay report-only (constraint 2), consistent with the close-out the spec names."
+    },
+    {
+     "id": "T116-5",
+     "summary": "steps 3 and 4 run once more after the drift round; what is still DRIFTED or CANNOT-TELL goes to the round arbiter, never a second drift round",
+     "class": "within",
+     "why": "Carries the task line's 'triage and claims-bundle owe a rerun after that round (3 TOUCHES)' and bounds it."
+    },
+    {
+     "id": "T116-6",
+     "summary": "step 7 measures the builder's tokens by make spent over the builder transcript, not make task-time; task-time left as it is",
+     "class": "within",
+     "why": "task-time listing only landed tasks is its scope, not a wrong outcome; the defect was step 7 asking a tool that cannot answer for an unlanded task, and it is fixed by routing to a tool measured on T65's real transcript (2026-12-15). 'Found and left? none' squares with this."
+    },
+    {
+     "id": "T116-7",
+     "summary": "brief block resent per fix round, held-tree route: already built by 485 T94 (a resume of three short lines), nothing changed",
+     "class": "within",
+     "why": "Recorded as checked against T94's diff on staging (checklist item 4); the resume prompt is not the printed block, so the guard's shared-block trip cannot recur there."
+    },
+    {
+     "id": "T116-8",
+     "summary": "brief block, coordinator-tree route: nothing changed, on the argument that each round briefs a new task whose Read first, plan-section and HAND IN lines split any shared run under the guard's 2,000-character block",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line's finding is that the brief block resent per fix round trips the prompt-prefix guard (AGENT_PREFIX_OK each time). The plan leaves this route untouched on a factual premise it never observed: item 4's check against T94's diff covers the held-tree resume, and for this route the block gives only reasoning, with no date or method. A brief carries its kind's whole procedure (FR-003), so a run of identical text over 2,000 characters between the task-named lines is plausible, not excluded. Fix: record an observation (date, method) of two consecutive coordinator-tree fix-round briefs passing the prompt-prefix guard without AGENT_PREFIX_OK, or, if they trip it, fix that route in this task."
+    },
+    {
+     "id": "T116-9",
+     "summary": "the //! to // half-conversion by comment-form-fix: moot since 477 T580 swept rust/ to //, nothing changed",
+     "class": "within",
+     "why": "Premise observed 2026-12-15 by a grep of rust/ (one file, hits inside a string literal that doc_marks skips); with no //! block left, the corrected-//!-line refusal the task line names cannot arise."
+    },
+    {
+     "id": "T116-A",
+     "summary": "checklist part A: order after T94, exits, one-landing budget, done measured by the new test and the step 4/7 text",
+     "class": "within",
+     "why": "Sequencing and completion criteria for the work above; they decide nothing the request or spec left open beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T116 (485 T65's close-out: docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md, \"Changes the run shows the procedure needs\")",
+    "### T116 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T116-1",
+     "summary": "claims-checked KIND=process sets aside an off-bundle VERDICT line (SET ASIDE line, exit 0) once every claim of the bundle has its verdict; while a claim is owed the line stays refused (exit 1)",
+     "class": "within",
+     "why": "Fixes the finding as the task line states it (make claims-checked exits 1 on an off-bundle '@0' line though all 32 claims recorded); keeping the refusal while a claim is owed keeps the check doing its job on a mis-keyed line."
+    },
+    {
+     "id": "T116-2",
+     "summary": "red-first: new process test failing on the old code, the existing line-by-line refusal test still passing",
+     "class": "within",
+     "why": "A test that only fails when the requested fix is absent: enforcement of the request, not scope."
+    },
+    {
+     "id": "T116-3",
+     "summary": "close-out-cycle step 4 sends every DRIFTED and every CANNOT-TELL claim to ONE fix round together, outside step 1's two",
+     "class": "within",
+     "why": "Gives CANNOT-TELL the route the finding says it lacked, and bounds it to one round instead of the open-ended fourth round past the cap the run showed."
+    },
+    {
+     "id": "T116-4",
+     "summary": "a CANNOT-TELL is settled from the code: the ident's text made to say what the code does, or the disagreement filed",
+     "class": "within",
+     "why": "Process claims are report-only (479 T15); restating a claim to match working code is the standing rule for a claim the code does not literally match, and a real disagreement is filed rather than dropped."
+    },
+    {
+     "id": "T116-5",
+     "summary": "steps 3 and 4 (triage and claims) run once more after that round",
+     "class": "within",
+     "why": "Carries the task line's finding that the triage and claims-bundle owe a rerun after the round (3 TOUCHES in T65)."
+    },
+    {
+     "id": "T116-6",
+     "summary": "what is still DRIFTED or CANNOT-TELL after the rerun goes to the round arbiter, never a second drift round",
+     "class": "within",
+     "why": "Keeps the close-out under a stopping rule, which the finding (a round past the cap) asks for; routes the remainder rather than leaving it unrouted."
+    },
+    {
+     "id": "T116-7",
+     "summary": "step 7 measures the builder's tokens by make spent TRANSCRIPT= over the transcript found by its BUILDER-BRIEF first prompt, not make task-time",
+     "class": "within",
+     "why": "Fixes the finding that make task-time prints no line for a task not yet landed; the route was measured on T65's real transcript (2026-12-15)."
+    },
+    {
+     "id": "T116-8",
+     "summary": "brief block resent per fix round: held-tree route already built by 485 T94 (a three-line resume); coordinator-tree route left unchanged because each round briefs a new task",
+     "class": "within",
+     "why": "Round 1 ruled the coordinator-tree half NOT LEGITIMATE as an unmeasured premise. It is now measured: guard-log over 2026-12-08..12-15 (16 firings, method stated) shows both builder repeated-block refusals were one task's own block resent (the held-tree case T94 removed), and none of 33 builder briefs of newly filed tasks was refused (transcripts, method stated). The finding's mechanism is a task's own printed block resent; the coordinator-tree route does not resend it, and with no wrong outcome observed there, leaving it unchanged leaves no known defect (constitution XIV, what a defect is). Not a carve-out."
+    },
+    {
+     "id": "T116-9",
+     "summary": "the //! half-conversion finding is moot since 477 T580 swept rust/ to //",
+     "class": "within",
+     "why": "Measured (2026-12-15 grep of rust/): no //! block remains, the only hits sit inside a string literal doc_marks skips; nothing is left for the defect to occur on."
+    },
+    {
+     "id": "T116-10",
+     "summary": "checklist: order after 485 T94, one landing, green = claims crate first-tier checks and builder-checks with the new test, red routed through make arbiter-ask; pool manifests none; no measurement-decided entry",
+     "class": "within",
+     "why": "Sequencing, exits and budget for the six findings; nothing narrows what the task line or the request asks."
     }
    ]
   }

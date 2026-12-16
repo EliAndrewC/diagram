@@ -339,6 +339,9 @@ fn write_bundle(
     Ok(0)
 }
 
+// A reply line keyed to no claim of the bundle: refused while a claim is owed (it may be that claim's, mis-keyed), set aside once none is.
+const OFF_BUNDLE: &str = "not a claim of this bundle";
+
 // Why a reply line cannot be recorded, or "" where it can.
 fn line_refused(line: &str, units: &Map<String, Value>) -> String {
     if line.starts_with("UNCLAIMED ") {
@@ -348,7 +351,7 @@ fn line_refused(line: &str, units: &Map<String, Value>) -> String {
         return "no verdict it can read".to_owned();
     };
     if !units.contains_key(m[1].trim_matches('`')) {
-        "not a claim of this bundle".to_owned()
+        OFF_BUNDLE.to_owned()
     } else if !VERDICTS.contains(&&m[2]) {
         format!(
             "{} is no process verdict - one of {} (plan D14)",
@@ -409,9 +412,25 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
         "claims-checked KIND=process: {} verdict(s) recorded in {INDEX}",
         recorded.len()
     ));
+    let mut owed = false;
     for k in units.keys().filter(|k| !verdicts.contains_key(*k)) {
+        owed = true;
         o.say(&format!(
             "claims-checked KIND=process: no verdict for {k} - still owed"
+        ));
+    }
+    // 485 T116: a line keyed to no claim of the bundle, where every claim has its verdict, corrects nothing - set aside and said.
+    let (aside, bad): (Vec<String>, Vec<String>) = bad
+        .into_iter()
+        .partition(|b| !owed && b.starts_with(OFF_BUNDLE));
+    for b in &aside {
+        o.warn(&format!(
+            "claims-checked KIND=process: SET ASIDE line - {}",
+            b.replacen(
+                OFF_BUNDLE,
+                &format!("{OFF_BUNDLE}, and every claim of it has its verdict"),
+                1
+            )
         ));
     }
     for b in &bad {

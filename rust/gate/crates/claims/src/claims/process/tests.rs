@@ -203,6 +203,21 @@ fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_
     );
 }
 
+// 485 T116 (POOL_TREES_KEPT_BUSY's close-out): process-drift wrote a VERDICT line keyed to no claim of the bundle (`full.rs ... @0`)
+// beside a verdict for every claim; with nothing left owed, that line is set aside and said, never an exit 1.
+#[test]
+fn an_off_bundle_line_beside_a_verdict_for_every_claim_is_set_aside() {
+    let root = world("process-off-bundle");
+    let (code, said) = judge(
+        &root,
+        &format!("VERDICT {WAIT} IN-STEP - four minutes\nVERDICT {WAITS} IN-STEP - reads it\nVERDICT rust/gate/src/full.rs@0 CANNOT-TELL - no unit\n"),
+    );
+    assert_eq!(code, 0, "{said}");
+    has(&said, "2 verdict(s) recorded");
+    has(&said, "SET ASIDE line - not a claim of this bundle, and every claim of it has its verdict: VERDICT rust/gate/src/full.rs@0");
+    assert!(!said.contains("REFUSED"), "{said}");
+}
+
 #[test]
 fn a_reply_outside_the_four_verdicts_is_refused_line_by_line() {
     let root = world("process-refused");

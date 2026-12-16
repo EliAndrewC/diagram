@@ -112,7 +112,13 @@ cycle.
    step 4's bundle.
 4. **The ident's citations judged.** `cd <TREE> && make claims-bundle KIND=process IDENT=<IDENT>`: where it says none is owed,
    on to step 5; else dispatch ONE `process-drift` on its MANIFEST, wait (`FORM=process-drift`), and record it: `cd <TREE> &&
-   make claims-checked KIND=process BUNDLE=<dir> REPLY=<the reply's file>`. A DRIFTED claim is a fix round's (step 1's brief).
+   make claims-checked KIND=process BUNDLE=<dir> REPLY=<the reply's file>`. Every DRIFTED and every CANNOT-TELL claim goes to
+   ONE fix round together (step 1's brief, the reply file its verdict, outside step 1's two): a CANNOT-TELL is settled from the
+   code - the ident's text made to say what the code does, or the disagreement filed (`make task-add`) and pointed to - never
+   left (485 T65: a CANNOT-TELL with no route cost a fourth fix round). After that round, steps 3 and 4 run once more (the
+   round moved text the triage must read); a DRIFTED or CANNOT-TELL on that run goes to the round arbiter (`make arbiter-ask
+   SUBJECT=<IDENT>-drift`, as step 1's third run), never a second drift round. A reply line keyed to no claim of the bundle is
+   set aside once every claim has its verdict, and refused while one is owed.
 5. **The record.** `cd <TREE> && make procedure-close F=<FEATURE> T=<TASK> FORMAT=<the last verdict file, or the ruling's>
    QUIZ=<summary.md>|unsampled TRIAGE=<the claims-triaged reply>` (add `RULED=<trigger>` for an arbiter's accept). A refusal
    names the evidence missing: supply it from the steps above once, else stop with it. Then tick the task, whose hand-in
@@ -126,7 +132,9 @@ cycle.
    writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it.
 7. **The run's figures** (`process-decision-conversion` alone): write
    `docs/records/measurements/<date>/citation-trials/<IDENT>.md` as the procedure's figures step says - wall-clock minutes from
-   `BRIEF_AT` to now, tokens of the builder (`cd <TREE> && make task-time F=<FEATURE> SINCE=<BRIEF_AT>`, its task's line)
+   `BRIEF_AT` to now, tokens of the builder (`cd <TREE> && make spent TRANSCRIPT=<its transcript>`, the
+   `subagents/agent-*.jsonl` under `~/.claude/projects/-diagram*/` whose first prompt opens `BUILDER-BRIEF <FEATURE> <TASK> `
+   at `BRIEF_AT`, each fix-round resume its own; never `make task-time`, which lists a task only once landed, 485 T65)
    and of each of your dispatches (its transcript's usage, summed), the sites found and left uncited from the source notes, the sites
    missed (each with what found it: a run's finding, a DRIFTED claim), the duplicates and how each was cited, each change the run
    shows the procedure needs, and the main-session turns the close-out cost (`1`, this dispatch). Commit it alone:
