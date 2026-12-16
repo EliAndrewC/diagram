@@ -1118,6 +1118,10 @@ procedure-take: ## [project] the close-out's tree takes the task it closes (485 
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-take: F= and T= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-take "$(F)" "$(T)"
 
+procedure-apply: ## [project] the verdict-apply kind's opening check (485 T132, docs/process/procedures/verdict-apply.md): the process-format verdict names the ident with a rule BROKEN and docs/process/<IDENT>/ is in the new layout, else refused naming a fix-round builder; prints the directory's files, the apply's whole scope, and each finding with where it was placed - the verdict-apply agent's first step   IDENT=<the ident> VERDICT=<verdict file>
+	@if [ -z "$(IDENT)" ] || [ -z "$(VERDICT)" ]; then printf 'make procedure-apply: IDENT= and VERDICT= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-apply "$(IDENT)" "$(abspath $(VERDICT))"
+
 # THE SHARED DIFFERENTIAL RUNNER (feature 449 T161; the GM 2026-11-16 and 2026-11-11): every port's comparison runs here, not through a
 # hand-written driver loop. The default reruns only the sides whose key moved; VERIFY=1 reruns every new side and writes the report a
 # plan's case count cites (`make decide` refuses an uncited one); ALL=1 takes a REASON, which the runner itself refuses short and records

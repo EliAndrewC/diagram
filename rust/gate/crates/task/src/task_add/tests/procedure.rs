@@ -231,3 +231,32 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         r.stderr
     );
 }
+
+// RED FIRST, 485 T132: a verdict-apply step is no task - the close-out cycle dispatches the `verdict-apply` agent on a format
+// verdict, nothing filed or briefed - so a filing naming it, by PROCEDURE= or its own tag, is refused with nothing written.
+#[test]
+fn a_verdict_apply_filing_is_refused_as_no_task() {
+    let (_dir, root) = quick_repo("task-add-procedure-apply");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "docs/process/procedures/verdict-apply.md",
+        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n\n## Close-out\n\n- make procedure-close\n",
+    );
+    landed(&root);
+    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    for (title, given) in [
+        ("apply it", "verdict-apply"),
+        ("[procedure: verdict-apply] apply it", ""),
+    ] {
+        let env: Vec<(&str, &str)> = [("TASK_KIND", "local/tooling"), ("TASK_PROCEDURE", given)]
+            .into_iter()
+            .filter(|(_, v)| !v.is_empty())
+            .collect();
+        let r = super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(&env));
+        assert_eq!(r.code, 2, "{}", r.stderr);
+        assert!(r.stderr.contains("procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent"), "{}", r.stderr);
+        assert!(!tasks().contains("T02"), "{}", tasks());
+    }
+}

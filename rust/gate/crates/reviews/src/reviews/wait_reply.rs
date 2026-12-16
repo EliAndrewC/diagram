@@ -53,11 +53,13 @@ pub enum Form {
     DecisionQuiz,
     // See [`Form::ProcessFormat`].
     Builder,
+    // The verdict-apply step's (485 T132, `.claude/agents/verdict-apply.md`): its one reply line opening `verdict-apply: `.
+    VerdictApply,
 }
 
 impl Form {
     // Every form's command-line name, as the usage line gives them.
-    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder";
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder|verdict-apply";
 
     // The form a command line names, None for an unknown one.
     #[must_use]
@@ -73,6 +75,7 @@ impl Form {
             "round-arbiter" => Some(Self::RoundArbiter),
             "decision-quiz" => Some(Self::DecisionQuiz),
             "builder" => Some(Self::Builder),
+            "verdict-apply" => Some(Self::VerdictApply),
             _ => None,
         }
     }
@@ -97,6 +100,7 @@ impl Form {
             Self::RoundArbiter => bare.contains("\"ruling\""),
             Self::DecisionQuiz => bare.starts_with("decision-quiz: "),
             Self::Builder => bare.starts_with("STATE:"),
+            Self::VerdictApply => bare.starts_with("verdict-apply: "),
         }
     }
 }

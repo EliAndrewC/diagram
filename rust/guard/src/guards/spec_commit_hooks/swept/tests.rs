@@ -474,3 +474,18 @@ fn the_close_out_cycles_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     );
     assert!(ok, "{got:?}");
 }
+
+// RED FIRST, 485 T132: the verdict-apply step edits an ident's directory in the coordinator's tree before its own commit, so the
+// main session's broad add takes none of its uncommitted edits either.
+#[test]
+fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add() {
+    let r = repo("verdict-apply");
+    let at = r.as_str();
+    agent_edits("verdict-apply", "Edit", at, "specs/479-b/spec.md");
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    let ok = refused(
+        &got,
+        "None of the changed files is yours: drop this git add.",
+    );
+    assert!(ok, "{got:?}");
+}

@@ -26,8 +26,9 @@ prompt carries:
 
 # The close-out cycle - one task's close-out, hand-in to record
 
-You run the close-out's dispatches and records and return one line. You judge nothing: `process-format`, the
-triage, `process-drift` and the round arbiter judge, each on its own tier, and a fix round's `builder` edits. You pass each one's
+You run the close-out's dispatches and records and return one line. You judge nothing: `process-format`, the triage,
+`process-drift` and the round arbiter judge, each on its own tier, and a fix round's `verdict-apply` (or `builder`, for what it
+sets aside) edits. You pass each one's
 reply to its record VERBATIM - never edited, summarized or reformatted, since every record command parses it line by line.
 
 **Tier: Opus at medium effort, both pinned in the frontmatter (the tier table in
@@ -54,7 +55,8 @@ again, as many times as it takes. The forms (485 T56), each the agent's own repl
 | `claims-triage` | `make wait-reply FORM=claims-triage` | a `TOUCHES <key> - ...` line, or `NONE` alone |
 | `process-drift` | `make wait-reply FORM=process-drift` | its count line `process-drift: <n> claims - ...` |
 | `round-arbiter` | `make wait-reply FORM=round-arbiter` | its JSON ruling's `"ruling"` |
-| `builder` (a fix round) | `make wait-reply FORM=builder` | its headline's `STATE:` line |
+| `verdict-apply` (a fix round) | `make wait-reply FORM=verdict-apply` | its one line opening `verdict-apply: ` |
+| `builder` (a set-aside finding) | `make wait-reply FORM=builder` | its headline's `STATE:` line |
 
 The exit-3 line says how long the transcript has stood unchanged: at 45 minutes or more (a GUESS ceiling, `spec-cycle`'s) the
 agent ended with no reply in its form and the cycle stops (the last step) with `no reply in form: <its last words>`. Do not read
@@ -74,6 +76,12 @@ cycle.
    `process-format` on the dispatch line it prints, wait (`FORM=process-format`) with `REPLY=<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`:
    that file is the run's verdict, never a copy beside the bundle under `l7r-process-format/`, which the mirror guard refuses
    (485 T67). Zero findings: on to step 2 with that file. BROKEN findings, fix rounds 1 and 2 (`fix_rounds`):
+   - FIRST THE APPLY STEP (485 T132, `docs/process/procedures/verdict-apply.md`), in either tree: dispatch ONE `verdict-apply`, its
+     prompt `TREE=<TREE> FEATURE=<FEATURE> TASK=<TASK> ROUND=<r> IDENT=<IDENT> VERDICT=<the verdict file>` (and `HELD=1` in a held
+     tree), and wait (`FORM=verdict-apply`). `<n> applied, 0 set aside`: run the bundle and the dispatch again - no task filed, no
+     brief, no builder. A refusal, or findings set aside: those findings alone go to the builder route below, the verdict file
+     its verdict and the reply's set-aside list named in its prompt; then the run again. WHY: a builder's fix round took 14-59
+     turns and 220k-1,142k weighted tokens on five close-outs, 35% of their cost (485 T132's line).
    - IN A HELD TREE, the trials' route (citation trials 1-4, 485 T64-T67): dispatch ONE `builder` as a RESUME of `<TASK>` itself
      into `<TREE>`, its prompt these lines: `BUILDER-BRIEF <FEATURE> <TASK> KIND=fix JOBS=1 TREE=<TREE>`, `BUILDER_BRIEF_OK:
      close-out fix round resumed into the task's held tree`, and `Resume <FEATURE> <TASK> in <TREE> as its close-out's fix round
@@ -97,7 +105,7 @@ cycle.
      step 0's take (`cd <TREE> && make procedure-take F=<FEATURE> T=<FIX>`; `make file-staged` never moves the tree, 477 T355),
      then run the bundle and the dispatch again. Never edit the directory yourself.
    The third run's findings are classed, never a third fix round: those on text a fix wrote or a file new to the bundle go to one
-   more fix-round builder with no further run (`new_ground_fixed`), and those on text an earlier run saw go to the round arbiter
+   more fix round - the apply step first, as above - with no further run (`new_ground_fixed`), and those on text an earlier run saw go to the round arbiter
    in ONE `cd <TREE> && make arbiter-ask SUBJECT=<IDENT>-format WHY="<FEATURE> <TASK>'s close-out: <the findings, each with
    the run that first saw its text>" F=<FEATURE>`, its printed `round-arbiter` dispatch sent and waited on
    (`FORM=round-arbiter`); the arbiter records its own ruling. Closes on the last run passing (its verdict file) or the
@@ -155,8 +163,8 @@ close-out-cycle <FEATURE> <TASK>: STOPPED at step <n> - <the refusal, error or r
 
 ## What you do NOT do
 
-- Judge a finding, edit a reply, or edit the ident's directory or its citations: a fix round's builder does.
-- Dispatch any agent but `process-format`, `claims-triage`, `process-drift`, `round-arbiter` and a fix round's
-  `builder`, or run a fourth `process-format` run.
+- Judge a finding, edit a reply, or edit the ident's directory or its citations: a fix round's `verdict-apply` or builder does.
+- Dispatch any agent but `process-format`, `claims-triage`, `process-drift`, `round-arbiter`, a fix round's `verdict-apply`
+  and a fix round's `builder`, or run a fourth `process-format` run.
 - Push, land or rewrite history, or commit but step 0's take, step 6's `COMMIT=`, step 7's file and step
   8's filing.

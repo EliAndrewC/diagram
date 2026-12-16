@@ -154,6 +154,7 @@ pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, 
     rows
 }
 
+pub(super) mod apply;
 pub(super) mod close;
 pub(super) mod take;
 

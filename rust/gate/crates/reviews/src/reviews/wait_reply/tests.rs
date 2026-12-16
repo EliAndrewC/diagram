@@ -480,3 +480,22 @@ fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
         assert!(says, "{name}: no report line (485 T56)");
     }
 }
+
+// 485 T132: the close-out cycle waits on the verdict-apply step by its report line, `verdict-apply: <IDENT> - ...`, and the
+// agent's file names that line; a sentence naming it in passing closes nothing.
+#[test]
+fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
+    let form = Form::named("verdict-apply").expect("the apply step's form (485 T132)");
+    let reply = "verdict-apply: NO_POLLING - 2 applied, 0 set aside; committed abc1234";
+    let interim = [used("m1"), said("m2", INTERIM)].join("\n");
+    assert_eq!(
+        final_reply(&transcript(reply), form).as_deref(),
+        Some(reply)
+    );
+    assert_eq!(final_reply(&interim, form), None);
+    let musing = "I will reply with the verdict-apply: line once the edits are made.";
+    assert_eq!(final_reply(&transcript(musing), form), None);
+    assert!(Form::NAMES.ends_with("|verdict-apply"));
+    assert!(agent("verdict-apply.md").contains("`verdict-apply: <IDENT> - "));
+    assert!(agent("close-out-cycle.md").contains("make wait-reply FORM=verdict-apply"));
+}

@@ -29,6 +29,9 @@ use super::STAGING;
 // The conversion kind's name (485 T01's file).
 pub(crate) const CONVERSION: &str = "process-decision-conversion";
 
+// The verdict-apply kind's name (485 T132): a step the close-out cycle dispatches, never a task filed or briefed.
+pub(crate) const APPLY: &str = "verdict-apply";
+
 // A task's procedure as its brief carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Procedure {

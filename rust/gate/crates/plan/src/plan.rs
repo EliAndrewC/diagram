@@ -654,7 +654,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The verbs `answer` takes.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -724,6 +724,11 @@ fn answer(
         // THE CLOSE-OUT'S TREE TAKES ITS TASK (485 T76): staging's tip taken in where the tree lacks the task's hand-in
         ("procedure-take", _) => {
             let (code, text) = procedure::take::run(root, &words[1..]);
+            reply(text, String::new(), code)
+        }
+        // THE VERDICT-APPLY KIND'S OPENING CHECK (485 T132): the format verdict it applies and the ident's files
+        ("procedure-apply", _) => {
+            let (code, text) = procedure::apply::run(root, &words[1..]);
             reply(text, String::new(), code)
         }
         // THE REQUEST'S SPLIT (477 T294): request.md past the md-size bar cut into request/ parts, whole dated sections each

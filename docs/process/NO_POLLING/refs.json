@@ -178,6 +178,7 @@
     "rust/gate/crates/land/src/land/hand_in/generated.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/regenerated.rs",
     "rust/gate/crates/pages/src/runner.rs",
+    "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",

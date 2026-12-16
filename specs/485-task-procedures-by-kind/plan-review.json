@@ -465,6 +465,94 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T132": {
+   "section_sha256": "bf81fe8342a05fdbd44f825d9aa6c83f7048c0e9c7668466d164f3e987320836",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "the apply step is a defined agent (verdict-apply, with its procedure file replacing the plan review), not a builder or a gate-only command",
+     "class": "within",
+     "why": "The GM's 2026-12-16 05:04Z question asks whether the format fix fits 'different types of tasks getting different processes', and the 2026-12-12 proposal asks for each kind's own checklist with its own pre-planning and post-hoc validation. A procedure file with three parts is that framework (FR-001). An agent in place of a builder round is how the step's cost is cut, and that cost is the purpose of the measurement the GM answered. The specific 'as spec-amend applies' wording is carried only by the task line."
+    },
+    {
+     "id": "2",
+     "summary": "'the docs route' read as a pathspec commit of docs/process/<IDENT>/ in the coordinator's tree, filed by the cycle's make file-staged COMMITTED=1, and in a held tree carried by its own hand-in",
+     "class": "within",
+     "why": "This is plumbing for the hand-in. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "3",
+     "summary": "input is the verdict and the directory alone; a finding that needs a source, an outside file or another decision's rule is set aside to the builder route, never guessed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows 'a format fix becomes an apply step', because some findings still go to a builder round. Under the step's own input limit (verdict and files alone), applying such a finding is impossible without guessing. A guessed edit defeats the purpose the 2026-12-12 proposal states: 'making sure that what we produce is what we want and is correct'. Nothing is dropped: the set-aside findings go to today's route."
+    },
+    {
+     "id": "4",
+     "summary": "a finding AT a file outside the directory does not refuse the verdict; only the edit is held to the directory",
+     "class": "within",
+     "why": "It widens what the opening check accepts. The edit is still limited to the ident's files. It narrows nothing."
+    },
+    {
+     "id": "5",
+     "summary": "make task-add refuses a [procedure: verdict-apply] filing: the kind's instances are close-out steps, never filed tasks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003's framework, because this is a kind that no task line carries. The GM's 05:04Z question was put about 'the format fix thing you're filing', the apply step of a close-out. The thing it replaces, a fix round, was a round within a conversion task, never a filed task. A verdict-apply task, if filed, would get a builder brief (D3) and a builder round, which is the very cost the step exists to remove, so filing it literally defeats the purpose. The guard reaches exactly that one procedure tag. The nesting passage's purpose, measuring cost per procedure, is still served: the dispatch is measured per close-out (T136-T140)."
+    },
+    {
+     "id": "6",
+     "summary": "the opening check accepts only a process-format verdict with a BROKEN block on a new-layout docs/process/<IDENT>/; otherwise it refuses and names a fix-round builder",
+     "class": "within",
+     "why": "Format fix rounds arise in the conversion kind's close-out (FR-005: process-format under its stopping rule), whose output is the new layout. The precondition therefore excludes no case the request reaches, and anything outside it falls back to today's route rather than being dropped."
+    },
+    {
+     "id": "7",
+     "summary": "close-out-cycle.md step 1 dispatches verdict-apply FIRST in either tree; only a refusal or set-aside findings go to the builder routes",
+     "class": "within",
+     "why": "This is how the apply step replaces the fix round. The GM's 2026-12-16 'making things mechanical is almost always a win' points the same way. The fallback is decision 3's, ruled there."
+    },
+    {
+     "id": "8",
+     "summary": "swept.rs WRITERS gains verdict-apply, so the session's broad git add takes none of its uncommitted edits",
+     "class": "within",
+     "why": "This enforces the step's own hand-in for the new writer. It reaches only this agent's edits and adds no behavior beyond that."
+    },
+    {
+     "id": "9",
+     "summary": "the working checklist adds make process-refs, check house-style-delta and check md-size beside check process-idents",
+     "class": "within",
+     "why": "These checks enforce correct docs edits on the hand-in of what was asked. Under the delete test, without the apply step's edits they have nothing to check. They are enforcement, not new scope."
+    },
+    {
+     "id": "10",
+     "summary": "close-out is the next process-format run or the arbiter's ruling, recorded by the conversion task's make procedure-close FORMAT=",
+     "class": "within",
+     "why": "This is the replacing close-out that FR-004 requires a kind to name before it skips the plan review."
+    },
+    {
+     "id": "11",
+     "summary": "the cost figures are measured at the next close-outs, T136-T140's conversions, against closeout-cost.md's five",
+     "class": "within",
+     "why": "It answers the GM's 2026-12-16 ~05:20Z 'do 5 more process conversions with the new system and measure its token spend'. It defers nothing past the next close-outs."
+    },
+    {
+     "id": "12",
+     "summary": "conflicts with T130 resolved by keeping quiz mentions out of close-out-cycle.md and the new files",
+     "class": "within",
+     "why": "This follows the GM's 2026-12-16 'we don't need the quiz going forward'."
+    },
+    {
+     "id": "13",
+     "summary": "agent tier opus/medium, recorded as a GUESS in agent_models.rs TIERS",
+     "class": "within",
+     "why": "A design choice. It narrows nothing that was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1286,6 +1374,18 @@
   },
   "### T135 Approach (checklist part A)": {
    "sha256": "472b46ce599142ef930ee407a0451204ce2b031922a413cee484beaec625678f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T132 (a format fix round is a full builder round for a few lines of text: 14-59 turns, 220k-1,142k weighted, 35% of five close-outs' cost, observed 2026-12-16, method: scratchpad closeout-cost.md over five close-outs' transcripts)": {
+   "sha256": "1ec53a7230d7bc86352c4e1844ceb877c1a400628d9ca48a0e7d749465eb400e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T132 Approach (checklist part A)": {
+   "sha256": "3fc96bd28fc5fe3b449e5d9c7afa76ef7a6d169abc369dfcefbd425c31c68175",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -6156,6 +6256,96 @@
      "summary": "Lands before T136-T140 (the five conversions); done is measured by those conversions' format findings on the six rules against the first round's.",
      "class": "within",
      "why": "Matches the GM's order: all changes first, then five more conversions measured. Measuring format findings beside the GM's asked token spend serves the same trial and adds no work the GM did not ask for beyond reading their verdicts."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T132 (a format fix round is a full builder round for a few lines of text: 14-59 turns, 220k-1,142k weighted, 35% of five close-outs' cost, observed 2026-12-16, method: scratchpad closeout-cost.md over five close-outs' transcripts)",
+    "### T132 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "the apply step is a defined agent (verdict-apply, with its procedure file replacing the plan review), not a builder or a gate-only command",
+     "class": "within",
+     "why": "The GM's 2026-12-16 05:04Z question asks whether the format fix fits 'different types of tasks getting different processes', and the 2026-12-12 proposal asks for each kind's own checklist with its own pre-planning and post-hoc validation. A procedure file with three parts is that framework (FR-001). An agent in place of a builder round is how the step's cost is cut, and that cost is the purpose of the measurement the GM answered. The specific 'as spec-amend applies' wording is carried only by the task line."
+    },
+    {
+     "id": "2",
+     "summary": "'the docs route' read as a pathspec commit of docs/process/<IDENT>/ in the coordinator's tree, filed by the cycle's make file-staged COMMITTED=1, and in a held tree carried by its own hand-in",
+     "class": "within",
+     "why": "This is plumbing for the hand-in. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "3",
+     "summary": "input is the verdict and the directory alone; a finding that needs a source, an outside file or another decision's rule is set aside to the builder route, never guessed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows 'a format fix becomes an apply step', because some findings still go to a builder round. Under the step's own input limit (verdict and files alone), applying such a finding is impossible without guessing. A guessed edit defeats the purpose the 2026-12-12 proposal states: 'making sure that what we produce is what we want and is correct'. Nothing is dropped: the set-aside findings go to today's route."
+    },
+    {
+     "id": "4",
+     "summary": "a finding AT a file outside the directory does not refuse the verdict; only the edit is held to the directory",
+     "class": "within",
+     "why": "It widens what the opening check accepts. The edit is still limited to the ident's files. It narrows nothing."
+    },
+    {
+     "id": "5",
+     "summary": "make task-add refuses a [procedure: verdict-apply] filing: the kind's instances are close-out steps, never filed tasks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003's framework, because this is a kind that no task line carries. The GM's 05:04Z question was put about 'the format fix thing you're filing', the apply step of a close-out. The thing it replaces, a fix round, was a round within a conversion task, never a filed task. A verdict-apply task, if filed, would get a builder brief (D3) and a builder round, which is the very cost the step exists to remove, so filing it literally defeats the purpose. The guard reaches exactly that one procedure tag. The nesting passage's purpose, measuring cost per procedure, is still served: the dispatch is measured per close-out (T136-T140)."
+    },
+    {
+     "id": "6",
+     "summary": "the opening check accepts only a process-format verdict with a BROKEN block on a new-layout docs/process/<IDENT>/; otherwise it refuses and names a fix-round builder",
+     "class": "within",
+     "why": "Format fix rounds arise in the conversion kind's close-out (FR-005: process-format under its stopping rule), whose output is the new layout. The precondition therefore excludes no case the request reaches, and anything outside it falls back to today's route rather than being dropped."
+    },
+    {
+     "id": "7",
+     "summary": "close-out-cycle.md step 1 dispatches verdict-apply FIRST in either tree; only a refusal or set-aside findings go to the builder routes",
+     "class": "within",
+     "why": "This is how the apply step replaces the fix round. The GM's 2026-12-16 'making things mechanical is almost always a win' points the same way. The fallback is decision 3's, ruled there."
+    },
+    {
+     "id": "8",
+     "summary": "swept.rs WRITERS gains verdict-apply, so the session's broad git add takes none of its uncommitted edits",
+     "class": "within",
+     "why": "This enforces the step's own hand-in for the new writer. It reaches only this agent's edits and adds no behavior beyond that."
+    },
+    {
+     "id": "9",
+     "summary": "the working checklist adds make process-refs, check house-style-delta and check md-size beside check process-idents",
+     "class": "within",
+     "why": "These checks enforce correct docs edits on the hand-in of what was asked. Under the delete test, without the apply step's edits they have nothing to check. They are enforcement, not new scope."
+    },
+    {
+     "id": "10",
+     "summary": "close-out is the next process-format run or the arbiter's ruling, recorded by the conversion task's make procedure-close FORMAT=",
+     "class": "within",
+     "why": "This is the replacing close-out that FR-004 requires a kind to name before it skips the plan review."
+    },
+    {
+     "id": "11",
+     "summary": "the cost figures are measured at the next close-outs, T136-T140's conversions, against closeout-cost.md's five",
+     "class": "within",
+     "why": "It answers the GM's 2026-12-16 ~05:20Z 'do 5 more process conversions with the new system and measure its token spend'. It defers nothing past the next close-outs."
+    },
+    {
+     "id": "12",
+     "summary": "conflicts with T130 resolved by keeping quiz mentions out of close-out-cycle.md and the new files",
+     "class": "within",
+     "why": "This follows the GM's 2026-12-16 'we don't need the quiz going forward'."
+    },
+    {
+     "id": "13",
+     "summary": "agent tier opus/medium, recorded as a GUESS in agent_models.rs TIERS",
+     "class": "within",
+     "why": "A design choice. It narrows nothing that was asked."
     }
    ]
   }

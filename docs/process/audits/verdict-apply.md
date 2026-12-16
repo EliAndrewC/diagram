@@ -1,0 +1,23 @@
+---
+kind: adopted
+title: a process-format fix round applied by one agent - the verdict-apply step
+for: a close-out's format fix round costs one small agent's edit of the quoted passages, not a whole builder's round of rules, plan section, plan review, claims triage, checks and hand-in
+measured: unmeasured
+measurement: none yet - the before is five close-outs' builder fix rounds, 14-59 turns, 0.9-7.2M cache reads and 220k-1,142k weighted tokens each (485 T65's round 2: 16 min, 1,142k), 35% of the close-outs' cost (485 T132's task line, scratchpad closeout-cost.md); the after is the next close-out's apply steps, their transcripts' turns and tokens summed
+first-audit: the next close-out after 485 T132 lands: each verdict-apply dispatch's turns and weighted tokens against the builder rounds' 14-59 turns and 220k-1,142k, and the next run's findings on text the step wrote
+command: make rust-test CRATE=rust/gate/crates/plan ONLY="plan::procedure::apply" (the opening check); make rust-test CRATE=rust/gate/crates/reviews ONLY="reviews::wait_reply::tests" (its wait form and the agent file's reply line)
+falsifier: the next process-format run finding more on text the apply step wrote than a builder round's text drew (485 T24: 9 of 13 on fix-round text), or most findings set aside to a builder anyway
+threshold: more than half of a run's findings set aside, or a run after an apply step finding more on the step's text than on the rest (GUESS figures); its opus at medium effort is a GUESS tier, unmeasured
+cost: per fix round one agent (opus, medium) reading the verdict and the ident's directory; a set-aside finding still costs a builder round
+last-audited: never
+cadence-days: 14
+covers: .claude/agents/verdict-apply.md
+covers: standing orders of .claude/agents/verdict-apply.md and docs/process/procedures/verdict-apply.md: make procedure-apply first; each quoted passage edited as its FIX says, nothing beyond the verdict; what needs a source, a change outside the directory or another decision's rule set aside; make process-refs and the ident and text checks; a pathspec commit of the directory (staged only in a held tree); a one-line reply waited on by make wait-reply FORM=verdict-apply
+---
+
+485 T132. A format fix round was a whole builder's task though the verdict already quotes each broken passage and its rule; the
+GM (2026-12-16) on making it a kind: "fits into our general approach for different types of tasks getting different processes,
+right?" The shape is `spec-amend`'s: a defined agent applies a reviewer's verdict, and the next review judges the edit.
+
+Weighed and not taken: a builder briefed with a slimmer brief (the plan gates, the brief and the hand-in were the cost); the
+cycle editing the directory itself (`close-out-cycle` judges nothing, and its tier and context are the dispatcher's).

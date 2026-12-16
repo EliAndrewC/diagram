@@ -1,0 +1,54 @@
+# The verdict-apply procedure
+
+Load this file when: you are the `verdict-apply` agent (`.claude/agents/verdict-apply.md`), or the `close-out-cycle` agent
+sending a `process-format` fix round to it, or you change how a format verdict is applied.
+
+Feature 485 T132 (spec US1 scenarios 1, 4 and 5, FR-001, FR-004). A format fix round was a whole builder's task: on five
+close-outs each round took 14-59 turns, 0.9-7.2M cache reads and 220k-1,142k weighted tokens (485 T65's round 2: 16 min,
+1,142k), 35% of the close-outs' cost, reading the builder rules, writing a plan section, running `make decide`, a plan review
+and claims-triage, the builder checks and `make builder-done`, though the verdict already quotes each broken passage and its
+rule (485 T132's line; scratchpad `closeout-cost.md`). The GM (2026-12-16): it "fits into our general approach for different
+types of tasks getting different processes, right?" - so it is a kind of this feature's framework, its procedure this file, as
+`spec-amend` applies a `spec-fidelity` verdict. A step of this kind is no task: nothing is filed or briefed, so no `[procedure:
+verdict-apply]` line exists, and `make task-add` refuses one (485 T132).
+
+<!-- PROCESS: NONE - 485 T132's kind, which no process decision holds yet. -->
+
+## Opening check
+
+replaces: plan review
+
+The verdict it applies and the ident's files, checked before the first edit by `make procedure-apply IDENT=<IDENT>
+VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1).
+
+- The verdict is a `process-format` reply on the ident: its count line `process-format: <IDENT> - <n> finding(s)`, and at
+  least one rule ruled BROKEN; else refused, naming a fix-round builder or the run again.
+  - Pitfall: a round arbiter's ruling or a `process-drift` reply is no format verdict: the first binds as it stands, and a
+    DRIFTED or CANNOT-TELL claim is settled from the code by a builder (the close-out cycle's step 4).
+- `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`): its files, as the command prints
+  them, are the step's whole scope.
+
+## Working checklist
+
+- Edit each finding's quoted passage (`WORDS:` in its `AT:` file) as its `FIX:` says, and nothing beyond the verdict.
+  - Pitfall: 485 T24's close-out found 9 of its third run's 13 BROKEN on text its fix rounds wrote (485 T25); a passage the
+    verdict does not name is new ground for the next run, so it is left as it stands.
+- Set aside, never guessed, a finding whose FIX needs a change outside the directory, a reason neither the verdict nor the
+  directory states, or another decision's rule; each goes in the reply for a fix-round builder, who reads the source notes.
+  - Pitfall: a reason restated from memory is what the decision quiz caught before 485 T130 dropped it (process-format.md,
+    "The capture rules": the pilot's Q9), and a rule written for an owner no ident holds is what 485 T24's third run found five
+    times.
+- Run `make process-refs IDENT=<IDENT>`, then `check process-idents`, `check house-style-delta` and `check md-size`, before the
+  hand-in: the checks a conversion trips on, each in seconds.
+  - Pitfall: `make quick` went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
+    fix round 1 (477 T409's line).
+- Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/` alone, filed onto `staging` by the
+  close-out cycle's `make file-staged COMMITTED=1`; in a held tree the directory staged, the task's own hand-in carrying it.
+
+## Close-out
+
+- The next `process-format` run on the ident, under process-format.md's stopping rule (`fix_rounds`, `third_run_classed`), or
+  the round arbiter's ruling on its format trigger, judges the edit: the close-out cycle runs the bundle and the dispatch again
+  after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to `make
+  procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
+  - Pitfall: a set-aside finding is still open: it goes to a fix-round builder before the next run, or that run finds it again.

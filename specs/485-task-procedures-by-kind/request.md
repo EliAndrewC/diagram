@@ -81,3 +81,9 @@ On the session's per-round measurement of 520 format findings and its proposals 
 > and then I'll check in tomorrow morning when I wakeup to see how it went
 
 (the GM, 2026-12-16 ~05:20Z)
+
+## 2026-12-16: the format fix round as a task kind (485 T132)
+
+> Okay, and the format fix thing you're filing fits into our general approach for different types of tasks getting different processes, right?
+
+(The GM at 05:04Z, on the session's filing of the format fix round's apply step; added by 485 T132's closing half from the session transcript.)

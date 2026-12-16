@@ -138,7 +138,7 @@ fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
 
 // Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
 // quotation's inside), either None where the block has none.
-fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
+pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
     let mut out: Vec<(Option<&str>, Option<&str>)> = Vec::new();
     for line in text.lines().map(str::trim) {
         if line.ends_with(": BROKEN") {

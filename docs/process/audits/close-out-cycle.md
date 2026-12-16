@@ -12,7 +12,7 @@ cost: per close-out one more agent (opus, medium) whose context holds the close-
 last-audited: never
 cadence-days: 14
 covers: .claude/agents/close-out-cycle.md
-covers: standing orders of .claude/agents/close-out-cycle.md: each nested reply waited on in its own turn by make wait-reply in its agent's form (process-format, decision-quiz, claims-triage, process-drift, round-arbiter, builder; 160 s a call); process-format under its stopping rule, a fix round a filed task and a briefed builder; the quiz, the triage, process-drift, make procedure-close, the ledger rows by make ledger-owed AGENT= COMMIT=, the figures file committed alone, make file-staged COMMITTED=1; a one-line return
+covers: standing orders of .claude/agents/close-out-cycle.md: each nested reply waited on in its own turn by make wait-reply in its agent's form (process-format, decision-quiz, claims-triage, process-drift, round-arbiter, builder, verdict-apply; 160 s a call); process-format under its stopping rule, a fix round the verdict-apply step first (485 T132), a filed task and a briefed builder for what it sets aside; the quiz, the triage, process-drift, make procedure-close, the ledger rows by make ledger-owed AGENT= COMMIT=, the figures file committed alone, make file-staged COMMITTED=1; a one-line return
 ---
 
 485 T56. The GM, 2026-12-15 (`specs/485-task-procedures-by-kind/request.md`, "the close-out run in a subagent"): "Why am I
