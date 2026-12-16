@@ -64,6 +64,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T142 [kind: local/tooling] make builder-brief does not refuse a hand-written task line tagged with the verdict-apply procedure; only make task-add does (rust/gate/crates/task/src/builder_brief/procedure.rs, of, const APPLY) - a verdict-apply line is never a builder's: builder-brief refuses it as task-add does, naming the verdict-apply agent's dispatch, with a test (485 T132's report)
       research: rendering
+- [ ] T143 [kind: local/tooling] tested_behaviors_stated's baseline sorted. docs/settings/tested-behaviors-baseline.jsonl (485 T131) counts 2,657 tests in 342 ident-file rows of the ten new-layout idents' citing code that name no card rule. Each test should cite the rule it asserts as <IDENT>.<rule> in its doc or body comment (a suite case in its section's # comment), or be listed in ident.json's untested_by_design with why, and its row lowered or taken out. TASK_TICK_BRANCH (809) and PLAN_REVIEWED_BEFORE_TICK (430) are the largest.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
