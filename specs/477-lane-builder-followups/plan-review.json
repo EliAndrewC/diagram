@@ -2780,6 +2780,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T620": {
+   "section_sha256": "d377b60d3d5f1193b794225ae16b9415f18fbb7a234e8f92be6cfdef8a5b77bb",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T620-fix-by-naming",
+     "summary": "Repair the red snapshot by naming `make check-changes` and its module check_changes.rs in the measurement doc's parts, rather than loosening or exempting check measurement-doc",
+     "class": "within",
+     "why": "The check's rules (a rule-1 target and every measure module named in docs/process/measurement.md or its parts) are satisfied as written; nothing the GM asked for is narrowed, and the check is not weakened."
+    },
+    {
+     "id": "T620-code-unchanged",
+     "summary": "T620's code is unchanged; the repair is the two doc rows only",
+     "class": "within",
+     "why": "The ejection's cause measured on the ejected tree is the doc test alone (16 run, 1 failed, the two problems named); keeping the repair to that cause leaves T620's scope exactly as filed."
+    },
+    {
+     "id": "T620-row-in-time-and-blocking",
+     "summary": "The check-changes row goes in section 6's 'Time and blocking' table in part-2.md beside make tier-counts, not a table of its own",
+     "class": "within",
+     "why": "Placement of a doc row inside what the check requires; it decides nothing the request or spec settles and narrows nothing."
+    },
+    {
+     "id": "T620-reference-row-test",
+     "summary": "The module's reference row in part-3.md, in path order, names each_change_is_classed_and_each_kind_costed as its test",
+     "class": "within",
+     "why": "A choice of which existing test to cite in a reference table; no requested behavior is narrowed."
+    },
+    {
+     "id": "T620-exits-and-budget",
+     "summary": "Green exit is make builder-checks on the checks and measure crates; red is recorded, set down, and a cannot-be-done claim goes through make arbiter-ask; budget one hand-in; parts stay under the 20,000-byte bar",
+     "class": "within",
+     "why": "Ordinary exits within the project's process; the red exit routes impossibility through the arbiter rather than carving the check out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5605,6 +5643,18 @@
   },
   "### T620 Approach (checklist part A)": {
    "sha256": "9c46f8abdf7427a3c695e3758900c8c2e98b96fe66b8cb8794bf09fc1425ce17",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 repair r574 (the correctness tier's snapshot check-2917 red: `make check-changes` and its module not named in the measurement doc)": {
+   "sha256": "09e2de7a5bb66a5374ccecce39ef117682cd32843e35a342439928ebd78caa29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T620 Approach": {
+   "sha256": "be66c6483574d466a550b7d9f792872d6dc7941ce343a4e41e05a7b44f5fdcc4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -22683,6 +22733,46 @@
      "summary": "Checklist: green exit is builder-checks on the measure crate plus the live reproduction of T616's 3-day figures; one landing; not a defect fix; not perf work; not decided by a measurement",
      "class": "within",
      "why": "Exits and done-measure verify the requested command reproduces the script's figures; enforcement of the request, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T620 Approach",
+    "### T620 repair r574 (the correctness tier's snapshot check-2917 red: `make check-changes` and its module not named in the measurement doc)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T620-fix-by-naming",
+     "summary": "Repair the red snapshot by naming `make check-changes` and its module check_changes.rs in the measurement doc's parts, rather than loosening or exempting check measurement-doc",
+     "class": "within",
+     "why": "The check's rules (a rule-1 target and every measure module named in docs/process/measurement.md or its parts) are satisfied as written; nothing the GM asked for is narrowed, and the check is not weakened."
+    },
+    {
+     "id": "T620-code-unchanged",
+     "summary": "T620's code is unchanged; the repair is the two doc rows only",
+     "class": "within",
+     "why": "The ejection's cause measured on the ejected tree is the doc test alone (16 run, 1 failed, the two problems named); keeping the repair to that cause leaves T620's scope exactly as filed."
+    },
+    {
+     "id": "T620-row-in-time-and-blocking",
+     "summary": "The check-changes row goes in section 6's 'Time and blocking' table in part-2.md beside make tier-counts, not a table of its own",
+     "class": "within",
+     "why": "Placement of a doc row inside what the check requires; it decides nothing the request or spec settles and narrows nothing."
+    },
+    {
+     "id": "T620-reference-row-test",
+     "summary": "The module's reference row in part-3.md, in path order, names each_change_is_classed_and_each_kind_costed as its test",
+     "class": "within",
+     "why": "A choice of which existing test to cite in a reference table; no requested behavior is narrowed."
+    },
+    {
+     "id": "T620-exits-and-budget",
+     "summary": "Green exit is make builder-checks on the checks and measure crates; red is recorded, set down, and a cannot-be-done claim goes through make arbiter-ask; budget one hand-in; parts stay under the 20,000-byte bar",
+     "class": "within",
+     "why": "Ordinary exits within the project's process; the red exit routes impossibility through the arbiter rather than carving the check out."
     }
    ]
   }

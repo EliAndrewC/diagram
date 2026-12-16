@@ -99,63 +99,39 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T620 (477 T616's report: its `count.py` repeats 477 T278's `t278-count.py`, a third copy owed a measure subcommand)
 
-- **Approach**: a new measure subcommand `l7r-gate measure check-changes` (`rust/gate/crates/measure/src/measure/check_changes.rs`,
-  its tests `check_changes/tests.rs`), routed in `measure.rs`, a `make check-changes` target (`[SINCE=] [UNTIL=]`, the logs and
-  repository the git common directory's) and one row in the crate's `CLAUDE.md`. It reads the lane's `check` snapshot and run lines
-  and the pool's handed-in `done` lines, reads every change's parents and subject in ONE `git log --no-walk --ignore-missing
-  --stdin`, and prints what `count.py` printed: each change's kind (hand-in, merge, refs.json, revert, other), changes per
-  hand-in, the no-hand-in snapshots split, whole and prefix minutes, each bisection against ceil(log2) of its changes and
-  hand-ins, the minutes by change-count band, the other kind's top 25 subjects - and, the task line's "the tier minutes each kind
-  cost", a table by kind: changes, distinct commits, the snapshots holding one and their whole-run minutes (an upper bound), and
-  the snapshots of that kind alone and theirs (its cost beyond doubt). Measured 2026-12-16 by `make check-changes
-  SINCE=2026-12-13T13:21:00Z UNTIL=2026-12-16T13:17:29Z` against T616's `count-3days.txt`: 388 snapshots, 1,213 changes (837
-  distinct), 320 hand-ins (223 distinct), 3.79 a hand-in, kinds hand-in 320 / merge 516 / refs.json 41 / revert 107 / other
-  229, 208 no-hand-in snapshots 291.9 minutes, prefix 83.4 minutes, the six bisections row for row, the bands' counts and
-  medians - all equal, measured 2026-12-16 (make check-changes over T616's window); its run took 0.4 s against the script's per-commit `git log` calls, measured 2026-12-16 (time make check-changes).
-- Red first: 6 of 6 new tests failed against a stub of the module (`make rust-test ONLY="measure::check_changes measure::tests"`:
-  5 in `check_changes::tests`, and the door's `check-changes` case in `measure::tests`); green with the module.
+### T620 repair r574 (the correctness tier's snapshot check-2917 red: `make check-changes` and its module not named in the measurement doc)
+
+- **Approach**: T620's commit 5281b7df85 added `make check-changes` (a recipe running the gate's `measure` subcommand, so
+  `check measurement-doc`'s rule 1) and `rust/gate/crates/measure/src/measure/check_changes.rs`, but named neither in
+  `docs/process/measurement.md`'s parts, so `checks`' test `the_real_tree_names_every_measurement_target_and_module` failed with
+  those two problems (the gate's log `check-2917.log`). The fix names both: a row for `make check-changes` in section 6's
+  "Time and blocking" table (`docs/process/measurement/part-2.md`, beside the lane's other tier reports) with its module's path,
+  and the module's row in the reference table (`part-3.md`, in path order) with its test
+  `each_change_is_classed_and_each_kind_costed`. T620's code is unchanged.
+- Red first: on the tree as ejected, `make rust-test CRATE=rust/gate/crates/checks ONLY="checks::measurement_doc::tests"` ran
+  16, 15 passed, 1 failed (that test, the two problems above), measured 2026-12-16 (make rust-test ONLY= on the ejected tree); with
+  the two rows, 16 of 16 pass, measured 2026-12-16 (make builder-checks: checks 523 of 523, measure 595 of 595).
 - Decisions:
-  - The tier minutes a kind cost are given two ways, holding one (an upper bound) and alone (beyond doubt), with no pro-rata
-    share: T616 found a run's time follows the crates its changes touch, not their count, so an even split would mislead.
-  - The window takes `--until` (default now) as well as `--since` (default 72 h before it, T616's three days, a GUESS knob); a snapshot is in it
-    by its own time, and its runs are counted by its id whatever their time (a run after the window's end is still its cost).
-    Against T616's figures this is why the whole-run minutes read 1,572.1, not 1,563.0: 9.1 minutes of runs on those snapshots
-    logged after the script ran at ~13:30Z, measured 2026-12-16 (make check-changes against count-3days.txt).
-  - The no-hand-in split puts a refs.json-alone snapshot with the bookkeeping, as the record's own words say ("filings,
-    refs.json and syncs alone"): 27 snapshots, 61.0 minutes, against the record's inline reading's 25 and 57.7, which had put the
-    two refs.json-alone snapshots (3.3 minutes) with the merges and reverts, measured 2026-12-16 (make check-changes against record.md).
-  - A commit the repository no longer holds is other, subject `(not in the repository)` (the script's `?` parents fell through
-    to other with an empty subject); a cut subject is trimmed at its end.
-  - An empty sum of minutes prints 0.0 (`total`'s fold), not Rust's -0.0.
-  - `count.py` stays in its record directory, as every measurement's script does; the record is unchanged.
+  - The row goes in "Time and blocking", not a table of its own: it answers what the correctness tier's minutes went on, as
+    `make tier-counts` beside it does.
+  - The reference row names `each_change_is_classed_and_each_kind_costed`, the module's widest case (every kind and its cost).
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+### T620 Approach
 
-### T620 Approach (checklist part A)
-
-1. **The goal, in the world.** The correctness tier's changes by kind and their minutes are one make command over any window,
-   not a scratch script copied a third time.
-2. **The constraints.** No Python left in the tooling (new Rust, 100% line coverage by its own tests); the measure crate's
-   subcommand form (`pool_count.rs`'s); everything through `make`.
-3. **Where each comes from.** O: 477 T616's `count.py` and `count-3days.txt`; G: the task line (477 T616's report).
-4. **Do they describe the world here?** Yes: the live lane and pool logs ran through the new command reproduce T616's figures
-   (above).
-5. **The order.** After 477 T616 (landed); nothing waits on it.
-6. **The exits.** Green: `make builder-checks CRATE=rust/gate/crates/measure` and the live reproduction above. Red: what failed
-   recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** The correctness tier's snapshot goes green with T620's `make check-changes` named where the
+   measurement doc's reader looks for it.
+2. **The constraints.** `check measurement-doc`'s rules: a rule-1 target named as `make <target>` and each module directly
+   under `measure/src/measure/` by its path, in `docs/process/measurement.md` or its parts; the parts under the 20,000-byte bar.
+3. **Where each comes from.** O: the gate's log `check-2917.log` and `checks/measurement_doc/tests.rs`; G: the repair's brief.
+4. **Do they describe the world here?** Yes: the same test on the ejected tree fails with the same two problems (red first above).
+5. **The order.** Re-hands-in T620 with its fix; nothing waits on it but T620's landing.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/checks rust/gate/crates/measure"`. Red: recorded, the task
+   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** T616's 3-day window reproduced by `make check-changes` (above).
+8. **The budget.** One hand-in.
+9. **Done, measured.** The real-tree test green in `make builder-checks` (above).
 10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: new tooling; nothing on the map changes.
+11. **Before fitting things into room.** n/a: part-2 and part-3 stay under the 20,000-byte bar with one row each.
 
 **Found and left?** none
-
-**Performance work?** no - tooling that reports the tier's minutes by kind; the task line carries no `[perf]` tag.
-
-**Decided by a measurement?** no - it reproduces T616's figures; T616's decision stands in
-`docs/process/audits/declined-staging-commit-fold.md`.

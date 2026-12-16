@@ -80,6 +80,7 @@ are given whole; the reference table gives their tests.
 | `make tree-idle` | each builder tree's busy and idle minutes over a window, the idle classed by what the main session was doing | `rust/gate/crates/measure/src/measure/tree_idle.rs` |
 | `make pool-count` | the builders' trees held against the builder count, replayed from the pool's log | `rust/gate/crates/measure/src/measure/pool_count.rs` |
 | `make tier-counts` | the same counts under both settings of the hand-in-base knob (where a builder's commit is applied): hand-in to develop, develop to main, hand-in to main, conflicts, the minutes main waited behind a hold, trees held and load | `rust/gate/crates/measure/src/measure/tier_counts.rs` |
+| `make check-changes` | staging's changes per correctness-tier snapshot by kind (hand-in, merge, refs.json, revert, other) and the tier minutes each kind cost, the no-hand-in snapshots, each bisection against its bound | `rust/gate/crates/measure/src/measure/check_changes.rs` |
 | `make fixup-builders` | each lane fix-up builder in the window: its briefed, dispatched and fixed times and its make runs | `rust/gate/crates/measure/src/measure/fixup_builders.rs` |
 | `make fixup-prewarm` | each lane fix-up and its pre-warm: which coverage builds the pre-warm moved and what its builder's runs then cost | `rust/gate/crates/measure/src/measure/fixup_prewarm.rs` |
 | `make fixup-reruns` | the partial re-run's table, one lane batch with a fix-up at a time: the red attempt's and the re-run's minutes | `rust/gate/crates/measure/src/measure/fixup_reruns.rs` |
