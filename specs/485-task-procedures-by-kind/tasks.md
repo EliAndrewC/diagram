@@ -54,6 +54,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T150 [kind: local/tooling] completes.rs's header and fixture show a batch landing ticking T03, against TASK_TICK_BRANCH.landing_ticks_nothing (a landing ticks nothing; the tick is the hand-in's) - read whether the fixture is stale (a pre-TASK_TICK_BRANCH shape) or the code still ticks on landing, and bring the one that is wrong in step with the rule, with a test (485 T143's report)
       research: rendering
+- [ ] T155 [kind: local/tooling] the conversion procedure's opening check refuses a repair of a conversion over the files that conversion un-cited: integrate repair r570 of 485 T136 (2026-12-16 ~11:5xZ) was refused because T136's queue entry lists rust/gate/crates/record/src/record/apply_edits.rs and rust/guard/src/guards/pair_hooks.rs, whose citations T136 itself moved or removed - the opening check reads a file the task's own commits un-cited as the task's, and a REPAIR brief (an integrate repair of the task's landed change) skips the conversion's opening check, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
