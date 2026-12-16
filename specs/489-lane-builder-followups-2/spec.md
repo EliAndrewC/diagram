@@ -1,0 +1,174 @@
+# Feature 489: lane and builder follow-ups, second feature - a 100-task cap on a feature, a tool that moves a closing feature's open tasks into its successor, 477 and 485 closed by it, and reviewers handed only the request sections they need
+
+**Feature Branch**: none (main, in the coordinator's tree)
+
+**Created**: 2026-12-16
+
+**Status**: Open
+
+**Affects**: rust/gate/crates/task (task-add, the move tool, the number map), rust/gate/crates/plan and land (readers of task
+references: plan gate, tick, file-staged), rust/guard and rust/guard/shared (guards naming feature-task references), the lane's run
+list, holds and queue files, specs/477-lane-builder-followups and specs/485-task-procedures-by-kind (closed), specs/489 and
+specs/490 (receiving), the review and arbiter bundle builders (request.md slicing)
+
+**Approved**: the GM, 2026-12-16, "I think that we should close out the feature entirely as a preference"
+
+**Input**: `request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks" (cited here
+as "the request"), whole. Three things here are the coordinating session's, not the GM's words, and are written as its choices:
+the old-to-new task map (its design for his "closing out that feature and moving things over"); closing 485 with 477 (the session's
+dispatch of 2026-12-16, which reviewer note RN-199 records as "The GM closed both as a precaution"; the request's quotation speaks
+of "this feature"); and US4, request.md handed to reviewers in part (the session's dispatch, resting on RN-199's measurement, under
+his "If something gets read in full by tools and it's multiple megabytes, that seems like a really big freaking deal"). 489 owns
+the move tool and both moves; 490 only receives 485's open tasks, and its own spec is a separate dispatch.
+
+## Why
+
+477 has filed 600+ tasks and 485 179, and some files in their directories are megabytes that tools read whole (477's
+plan-review.json 1.6 MB, its archive/ 2.6 MB at the request's count). The GM: "it sounds like we might want to close out this
+feature just as a precaution, and then hand this general question off to the process reviewer for later", and in the meantime
+"no feature growing beyond 100 tasks or something" (the request). His concern with any fix that keeps the history inside the
+feature: "if we end up splitting up the large files or archiving things off, but it's still part of the feature that our
+sub-agents might end up loading in, then it's just kind of a rake to step on or a pit to fall in" (the request). The general
+question is handed to the process reviewer as RN-199 (already filed).
+
+## Scope
+
+In: the cap in `make task-add` (US1); the move tool and the task map it writes, read by every reader of task references (US2);
+477's open tasks moved into 489 and 485's into 490, and both closed (US3); reviewers and arbiters handed only the request.md
+sections the item under review needs (US4).
+
+Out: the process reviewer's ruling on the number and on the general question (RN-199's); the megabyte files, round histories and
+archives themselves (they stay in the closed directories, read by no live work, FR-008); tasks.md's size and tasks as individual
+files with a directory for completed ones (the GM asked "Does that sound right to you?"; 477 T589's per-task files, already
+accepted in 477's request.md, carry that question, and this feature neither builds nor changes it); 490's own spec and any work
+of 485's tasks beyond moving them.
+
+## User Scenarios & Testing
+
+### User Story 1 - A feature's 100th task is filed in its successor (Priority: P1)
+
+`make task-add` refuses a feature's 100th task and names the successor feature the task belongs in. The GM: "once it hits its
+99th task, then by the time it files the 100th task, it does so in a new feature, either by closing out that feature and moving
+things over or by filing a new one and leaving the old one" (the request). The number is a single setting, 100, the GM's ("100
+tasks or something"), held until the process reviewer rules on it (RN-199).
+
+**Acceptance Scenarios**:
+
+1. **Given** a feature that holds 99 tasks, **When** `make task-add` files another in it, **Then** it refuses, files nothing,
+   and names the feature's successor where one is recorded (477's is 489, 485's is 490).
+2. **Given** a feature at the cap with no successor recorded, **When** `make task-add` is refused, **Then** the refusal names the
+   GM's two routes - close the feature and move its open tasks (US2), or file a new feature and leave the old one - and that a
+   successor feature must be filed first.
+3. **Given** a feature holding 98 tasks, **When** `make task-add` files one, **Then** it is filed as today.
+4. **Given** the setting changed to another number, **When** `make task-add` runs, **Then** the cap is the new number, with no
+   other change.
+
+### User Story 2 - A closing feature's open tasks are moved, and no reference breaks (Priority: P1)
+
+A move tool carries a closing feature's open tasks into its successor and writes a task map, old to new (`477 T<n>` to its task in
+489), which every reader of a task reference reads: make's targets, the guards, the lane's run list, holds and queue entries, the
+plan gate, the tick and file-staged. Whether a moved task keeps its number or takes a new one is the plan's; the map records each
+pair either way.
+
+**Acceptance Scenarios**:
+
+1. **Given** a feature with open tasks and a successor, **When** the move runs, **Then** each open task is in the successor with
+   what it carries: its task line, its plan section, its plan-review record, its queue entry, its place in the run list and its
+   holds; done tasks are not moved.
+2. **Given** a moved task, **When** any reader is handed its old reference (`477 T<n>`) - a make target's argument, a guard, a
+   run-list line, a hold, a queue entry, a citation in code or docs - **Then** it acts on the task in the successor exactly as on
+   the new reference.
+3. **Given** a moved task that had passed its plan review, **When** its builder ticks or pushes it, **Then** the plan gate finds
+   its review; the move does not send it back through review.
+4. **Given** a task in flight at the move, **When** its builder later names it by its old reference (hand-in, tick, push),
+   **Then** the command acts on the moved task.
+5. **Given** the move done, **When** live work resolves an old reference, **Then** it reads nothing in the closed feature's
+   directory.
+
+### User Story 3 - 477 and 485 closed (Priority: P1)
+
+477's open tasks are moved into 489 and 485's into 490 by the US2 tool, and both features are closed: their directories frozen
+history, no live work pointing into them. The GM: "I think that we should close out the feature entirely as a preference" (the
+request).
+
+**Acceptance Scenarios**:
+
+1. **Given** the moves done, **When** the run list, the holds, the queue files and the guards are read, **Then** none names a
+   477 or 485 task that is open, and none reads a file in either directory.
+2. **Given** 477 or 485 closed, **When** `make task-add` files a task in it, **Then** it refuses and names 489 or 490 (US1
+   scenario 1).
+3. **Given** 477 and 485 closed, **When** their spec.md is read, **Then** its Status is Closed and names its successor.
+
+### User Story 4 - Reviewers and arbiters handed only the request.md sections they need (Priority: P2)
+
+The plan-review, spec-fidelity and arbiter bundles carry the request.md sections the item under review cites and the request's
+list of section headings, not request.md whole. RN-199's measurement: request.md was the one thing handed to agents that grew with
+477's age, copied whole into every plan-review and arbiter bundle (9 KB to 39 KB, about 4K tokens a review). This story is the
+session's dispatch, not the GM's ask (Input).
+
+**Acceptance Scenarios**:
+
+1. **Given** a task whose line or plan section cites a request.md section by its heading, **When** its review bundle is built,
+   **Then** the bundle carries that section whole and the headings list, and no other section.
+2. **Given** an item that cites no section, **When** its bundle is built, **Then** the bundle carries the headings list and says
+   that no section was cited, so the reviewer can ask for one; how a reviewer asks is the plan's.
+3. **Given** a cited heading that matches no section, **When** the bundle is built, **Then** the build refuses and names the
+   heading.
+
+### Edge Cases
+
+- **Exception (for `spec-fidelity` to rule on)**: the GM: "if the remaining tasks are in progress in the sense of all either
+  being worked or still being, like, scheduled ... then there's no need to preemptively close it out and move the tasks because we
+  can instead just let the feature close on its own" (the request). Read here as: every open task is in flight or on the lane's
+  run list. Such a feature at the cap is not closed and moved; its new tasks go to its successor (the "filing a new one and leaving
+  the old one" route, US1) while it finishes. 477 and 485 are moved anyway, on the GM's preference and the session's dispatch
+  (Input).
+- 489 itself, after the move, holds its own tasks and the ones moved in, at or past 100: `make task-add` refuses in 489 and names
+  489's successor, or says one must be filed (US1 scenarios 1-2). The move is not refused for carrying a successor past the cap
+  (FR-001, a choice).
+- A task moved twice (closed into a successor that is itself later closed): its oldest reference resolves through both maps to
+  where it is now.
+- A done task of a closed feature cited later (`477 T390` in a code comment) needs no map entry: it stays where it is, history
+  in the closed directory, and a reader of the citation that only names it reads nothing there.
+
+## Requirements
+
+- **FR-001**: `make task-add` refuses a feature's 100th task, counting every task the feature holds - filed in it or moved into
+  it, open, done or withdrawn - so 477, with 600+, is past the cap. The count's reading and that only task-add is capped (the
+  move is not) are this spec's choices, not the GM's (US1).
+- **FR-002**: The refusal names the successor recorded for the feature, or, with none, the GM's two routes and that one must be
+  filed (US1 scenarios 1-2).
+- **FR-003**: The cap's number is one setting, 100, changed in one place when the process reviewer rules (US1 scenario 4).
+- **FR-004**: The move tool carries a closing feature's open tasks into its successor with each task's line, plan section,
+  plan-review record, queue entry, run-list place and holds, and writes the task map, old to new (US2 scenario 1).
+- **FR-005**: Every reader of a task reference - make's targets, the guards in rust/guard and rust/guard/shared, the run list,
+  holds and queue entries, the plan gate, the tick, file-staged - resolves an old reference through the map to the moved task
+  (US2 scenarios 2-4).
+- **FR-006**: A moved task's plan review stands; the move asks none again (US2 scenario 3).
+- **FR-007**: 477's open tasks are moved into 489 and 485's into 490 by the FR-004 tool; both features' Status is Closed and names
+  the successor (US3).
+- **FR-008**: After the moves no live work reads a file in 477's or 485's directory: the map lives outside them, and no run-list
+  line, hold, queue entry or guard points into them (US2 scenario 5, US3 scenario 1).
+- **FR-009**: The plan-review, spec-fidelity and arbiter bundles carry the request.md sections the item cites and the headings
+  list, not request.md whole; a cited heading with no section refuses the build (US4).
+
+## Success Criteria
+
+- **SC-001** (FR-001, FR-002, FR-003): a test feature of 99 tasks is refused its 100th by `make task-add` with its successor named,
+  one of 98 files its 99th, and one at the cap with no successor is refused with the two routes named.
+- **SC-002** (FR-004, FR-005, FR-006): in a test feature moved into a test successor, a task named by its old reference is started,
+  handed in, ticked and pushed by its make targets with its plan review found and no hold or guard refusing it for the reference.
+- **SC-003** (FR-007, FR-008): after the moves, a search of the run list, holds, queue files and the guards' inputs finds no
+  open 477 or 485 task and no path into either directory; the tasks open in 477 and 485 at the move (100 and 87 counted at this
+  draft) are each in 489 or 490, in the map.
+- **SC-004** (FR-009): the request.md bytes in a plan-review bundle for a 489 task are those of its cited sections and the
+  headings list, measured beside 477's whole 39 KB copy.
+
+## Review history
+
+## Assumptions
+
+- Every reader of a task reference can be found by a search of the tree for the `<feature> T<n>` form and the readers' file
+  formats, so FR-005's list can be made complete by the plan.
+- A task's line or plan section can name the request.md section it rests on by heading, as tasks do today in prose; how that
+  citation is read is the plan's.
