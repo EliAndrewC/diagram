@@ -5280,6 +5280,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T588 repair r559 (check-2843 red: 5 land file_staged tests written before 477 T591 moved the clone onto staging's tip)": {
+   "sha256": "4b9014bc777caf009ba912f1cf6920a6a3dffe744dae46d79d2243c8b57ec9a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T588 Approach (repair r559, checklist part A)": {
+   "sha256": "0d9bbc689c8c72ec9c57f65d353df180585387f07bf1ba655fdf7b06d6fad6ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21329,6 +21341,34 @@
      "summary": "Found and left: the tick's unindented later lines in a multi-line note (filed as T595), and Wrote.moved being dead now (filed as T596).",
      "class": "within",
      "why": "Both are filed as their own tasks, not dropped. T595 is a separate source of conflict beside the archive hunk that the measured count did not cover. T596 is dead-field cleanup that reaches the lane crate. Neither narrows the measured fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T588 Approach (repair r559, checklist part A)",
+    "### T588 repair r559 (check-2843 red: 5 land file_staged tests written before 477 T591 moved the clone onto staging's tip)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r559-1 tests follow T591's clone move",
+     "summary": "The five land file_staged tests are rewritten to expect 477 T591's behavior (clone's commit at staging^, HEAD at staging's tip, '(replayed, 1 commit(s))') instead of T588's earlier 'the clone is never moved'.",
+     "class": "within",
+     "why": "Brings T588's tests into line with an already-landed sibling task's behavior; the property T588 exists for (each roll-over/archive part made once, by one writer, after the merge - serving the GM's 2026-12-15 'fix our biggest source of merge conflicts') is kept and still asserted. The clone's position is not something the GM asked about; nothing requested is dropped."
+    },
+    {
+     "id": "r559-2 no code change",
+     "summary": "T588's code stands; only test assertions change, since the reds were assertions about HEAD/staging^, the merge label and the clone's working tasks.md.",
+     "class": "within",
+     "why": "A repair that fixes the tests to the correct current behavior narrows nothing the request or T588 asked for; no defect is left (the land crate's file_staged suite measured 112 of 112 passing after, per the block's one-shot labeled run)."
+    },
+    {
+     "id": "r559-3 settled.rs guide row restated",
+     "summary": "The land crate's settled.rs row 'the clone is never moved' is restated as: the clone keeps its commit below and is moved onto the tip (477 T591).",
+     "class": "within",
+     "why": "Correcting a documentation row to match the behavior that now ships; no scope added or removed."
     }
    ]
   }

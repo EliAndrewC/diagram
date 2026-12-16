@@ -100,6 +100,8 @@ struct Done {
     // Where the clone moves: `to` where nothing was held, the clone's own commit merged with `to` where something was
     // ([`held::kept`], 477 T41), none where `staging` did not move.
     clone_at: Option<String>,
+    // What the one writer archived and rolled over on the commit `staging` took (477 T588, [`settled`]), "" where nothing moved.
+    settled: String,
 }
 
 impl Done {
@@ -606,6 +608,8 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             Ok(it) => it,
             Err(stop) => return Ok(Err(stop)),
         };
+        // the one writer's archive and roll-over, on the merged commit (477 T588)
+        let (to, settled) = settled::after(tree, &tip, &to)?;
         // a task id on a second task line, which the filing would put on `staging` (464 T131): stopped before the swap
         let taken = super::taken_ids::introduced(tree, &tip, &to)?;
         if !taken.is_empty() {
@@ -652,6 +656,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 held: held_back,
                 track: super::fast_track::Track::Silent,
                 clone_at: None,
+                settled: String::new(),
             }));
         };
         if let Some(seam) = between {
@@ -682,6 +687,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     held: held_back,
                     track,
                     clone_at: Some(clone_at),
+                    settled,
                 }));
             }
             Swap::Lost(stands) => {
@@ -868,7 +874,7 @@ fn filing(
     match done {
         Ok(d) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}{}",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}{}{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
                 short(&d.from),
@@ -884,6 +890,7 @@ fn filing(
                     (_, true, Some(false)) => "the clone at its commit below it".to_owned(),
                     (_, true, None) => "the clone stands at it".to_owned(),
                 },
+                d.settled,
                 d.held_said(),
                 note.unwrap_or_default(),
                 d.track.said()
@@ -973,6 +980,7 @@ pub(super) use plan_rows::file_rows;
 mod replay;
 mod rolled;
 mod sections;
+mod settled;
 pub mod tick;
 
 #[cfg(test)]

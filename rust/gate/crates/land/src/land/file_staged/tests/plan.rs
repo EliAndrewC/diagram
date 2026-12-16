@@ -1,5 +1,5 @@
-// 477 T328: a filing rolls a plan.md past the md-size bar over into its `plan/` parts (477 T238's `plan_parts`) and files them, and
-// takes a plan `make task-add` rolled over itself as that filing's own.
+// 477 T328, T588: a plan.md or tasks.md the clone files past the md-size bar is rolled over into its parts on the commit `staging`
+// takes, after its merge, never in the clone; a plan `make plan-split` rolled over by hand is filed as the filing's own.
 
 use std::fmt::Write as _;
 
@@ -33,12 +33,10 @@ fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     })
 }
 
-// RED FIRST (477 T328): a plan.md whose only change is `make task-add`'s sections was filed onto `staging` whole whatever its size,
-// so one past the bar stood for the next lane gate's md-size red (477's at 48,580 bytes on staging, 2026-12-09). The filing now rolls
-// it over first - its oldest open sections into plan/ parts, plan.md within the bar, all in the filing's commit, said; one within
-// the bar is filed as it stands. Old code: filed whole, no line.
+// 477 T328, T588: a plan.md the clone files past the md-size bar is rolled over into its `plan/` parts on the commit `staging` takes,
+// after its merge - the clone's own commit keeping plan.md whole - and one within the bar is filed as it stands, nothing said.
 #[test]
-fn a_filing_rolls_a_plan_past_the_md_size_bar_over_into_its_parts_and_files_them() {
+fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     let w = with_a_foreign_draft("file-staged-plan-roll");
     put(&w.root, TASKS_MD, &tasks_of(2..=6));
     put(&w.root, PLAN_MD, &plan_of(2..=6));
@@ -49,46 +47,31 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_into_its_parts_and_files_them
     put(&w.root, PLAN_MD, &plan_of(2..=7));
     let said = file(&w.root, "451 T07 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!said.stdout.contains("plan-split"), "{}", said.stdout);
-    assert!(!w.root.join("specs/451-x/plan").exists());
-    // one past it: rolled over, plan.md and every part in the one commit, staging at it
+    assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    // one past it: plan.md whole in the clone's commit, rolled over in the commit on it that staging takes
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
     put(&w.root, TASKS_MD, &tasks_of(2..=10));
     put(&w.root, PLAN_MD, &whole);
     let said = file(&w.root, "451 T08-T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains(&format!("file-staged: {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328) and was filed with its parts: specs/451-x/plan/01-")), "{}", said.stdout);
-    let shown = git(&w.root, &["show", "--format=", "--name-only", "HEAD"]);
-    assert!(shown.contains("specs/451-x/plan/01-"), "{shown}");
-    assert!(
-        shown.contains(PLAN_MD) && shown.contains(TASKS_MD),
-        "{shown}"
-    );
+    assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/451-x/plan/01-")), "{}", said.stdout);
+    // the clone moved onto staging's tip (477 T591), its own commit below it
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
-    let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{PLAN_MD}")]);
-    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    assert_eq!(plan_parts::full(&w.root.join("specs/451-x")), whole);
-    assert_eq!(
-        git(
-            &w.root,
-            &[
-                "status",
-                "--porcelain",
-                "--",
-                PLAN_MD,
-                TASKS_MD,
-                "specs/451-x/plan"
-            ]
-        ),
-        ""
-    );
+    let size = |rev: &str| {
+        git(&w.root, &["cat-file", "-s", &format!("{rev}:{PLAN_MD}")])
+            .parse::<usize>()
+            .unwrap()
+    };
+    assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
+    assert!(w.root.join("specs/451-x/plan").is_dir());
     the_draft_stands(&w);
 }
 
-// RED FIRST (477 T328): `make task-add` rolls a plan near the bar over before its section goes in (staged), then writes the section
-// (unstaged). The filing reads the plan whole on both sides, so its only change is still that section, and files it with the parts.
-// Old code: plan.md compared as one file was no task-add's, left uncommitted beside the staged split.
+// RED FIRST (477 T328): a plan rolled over by hand near the bar (`make plan-split`, staged - `make task-add`'s own step until 477
+// T588), then a section written (unstaged). The filing reads the plan whole on both sides, so its only change is still that section,
+// and files it with the parts. Old code: plan.md compared as one file was no task-add's, left uncommitted beside the staged split.
 #[test]
 fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     let w = with_a_foreign_draft("file-staged-plan-rolled");
@@ -97,7 +80,7 @@ fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     put(&w.root, PLAN_MD, &was);
     git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
-    // task-add's own steps: the roll-over first (staged by plan_parts), then the box and the section
+    // the hand roll-over first (staged by plan_parts), then the box and the section
     let d = w.root.join("specs/451-x");
     assert!(!plan_parts::write(&d).unwrap().is_empty());
     put(&w.root, TASKS_MD, &tasks_of(2..=11));
@@ -136,11 +119,10 @@ fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-// RED FIRST (477 T330): a tasks.md the filing commits past the md-size bar was filed whole; it now rolls over into its `tasks/`
-// parts as the plan does, every part in the filing's commit, said. And a roll-over `make task-add` made first (staged) is spared as
-// its own, the tasks read whole on both sides. Old code: filed whole, no line; the staged roll-over refused as unfinished work.
+// 477 T330, T588: a tasks.md the clone files past the md-size bar is rolled over into its `tasks/` parts on the commit `staging`
+// takes (the tick's archive step, which rolls the open tasks), the clone's commit keeping it whole, its boxes read back whole.
 #[test]
-fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as_its_own() {
+fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
     use l7r_shared::speckit::archive::tasks_parts;
     let w = with_a_foreign_draft("file-staged-tasks-roll");
     put(&w.root, TASKS_MD, &long_tasks_of(2..=6));
@@ -152,38 +134,25 @@ fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as
     put(&w.root, TASKS_MD, &whole);
     let said = file(&w.root, "451 T07-T25 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains(&format!("file-staged: {TASKS_MD} was past the 20000-byte md-size bar, so it rolled over (477 T330) and was filed with its parts: specs/451-x/tasks/01-")), "{}", said.stdout);
-    let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{TASKS_MD}")]);
-    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    let d = w.root.join("specs/451-x");
-    assert_eq!(tasks_parts::full(&d), whole);
-    // task-add's own steps on the rolled file: the roll-over again near the bar (staged), then its box (unstaged)
-    let more = long_tasks_of(26..=40).replace("# Tasks\n\n## Tasks\n\n", "");
-    let now = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    put(&w.root, TASKS_MD, &format!("{now}{more}"));
-    git(&w.root, &["add", "--", TASKS_MD]);
-    git(&w.root, &["commit", "-qm", "more tasks"]);
-    assert!(!tasks_parts::write_room(&d, 1_000).unwrap().is_empty());
-    let rolled = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    put(&w.root, TASKS_MD, &format!("{rolled}- [ ] T41 a new box\n"));
-    let said = file(&w.root, "451 T41 filed", &[], None);
-    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert_eq!(
-        git(
-            &w.root,
-            &["status", "--porcelain", "--", TASKS_MD, "specs/451-x/tasks"]
-        ),
-        ""
-    );
-    assert!(tasks_parts::full(&d).ends_with("- [ ] T41 a new box\n"));
+    assert!(said.stdout.contains("after its merge (477 T588): tasks.md ran past the md-size bar, so its oldest open tasks moved whole into tasks/01-"), "{}", said.stdout);
+    let size = |rev: &str| {
+        git(&w.root, &["cat-file", "-s", &format!("{rev}:{TASKS_MD}")])
+            .parse::<usize>()
+            .unwrap()
+    };
+    assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
+    let at_staging = tasks_parts::full_with(&|rel: &str| {
+        Some(git(&w.root, &["show", &format!("{STAGING}:specs/451-x/{rel}")]) + "\n")
+    });
+    assert_eq!(at_staging.trim_end(), whole.trim_end());
     the_draft_stands(&w);
 }
 
-// 477 T411 through the plain door: a plan.md a commit of the clone carried past the bar, with a hand edit the filing leaves (not
-// `make task-add`'s sections), cannot be rolled under that edit and would stand whole on `staging` - the filing is refused,
-// `staging` unmoved and the edit kept, as `COMMITTED=1` refuses it.
+// 477 T411, T588 through the plain door: a plan.md a commit of the clone carried past the bar, under a hand edit the filing leaves
+// (not `make task-add`'s sections), is filed: the commit `staging` takes rolls it over, and the edit stands uncommitted. Before 477
+// T588 the clone rolled it over itself, so the filing was refused under the edit.
 #[test]
-fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
+fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_on_staging() {
     let w = with_a_foreign_draft("file-staged-plan-carried-edit");
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
@@ -197,12 +166,19 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
     );
     put(&w.root, PLAN_MD, &edit);
     put(&w.root, TASKS_MD, &tasks_of(2..=11));
-    let tip = w.rev(STAGING);
     let said = file(&w.root, "451 T11 filed", &[], None);
-    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
-    let why = format!("file-staged: refused - {STAGING} unmoved: {PLAN_MD} stands past the {MD_BOUND}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
-    assert!(said.stderr.starts_with(&why), "{}", said.stderr);
-    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(
+        said.stdout
+            .contains("so it rolled over (make plan-split, 477 T328)"),
+        "{}",
+        said.stdout
+    );
+    let size = git(
+        &w.root,
+        &["cat-file", "-s", &format!("{STAGING}:{PLAN_MD}")],
+    );
+    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
 }
 

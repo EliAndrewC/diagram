@@ -115,7 +115,7 @@
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/review-ledger/2026-12-30.md",
-    "rust/gate/crates/land/CLAUDE.md",
+    "rust/gate/crates/land/guide/08-ticks-rows.md",
     "rust/gate/crates/land/src/land.rs",
     "rust/gate/crates/land/src/land/carry/union.rs",
     "rust/gate/crates/land/src/land/cheap.rs",

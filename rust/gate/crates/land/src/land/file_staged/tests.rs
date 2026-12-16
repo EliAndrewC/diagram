@@ -396,13 +396,21 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
         "{}",
         said.stdout
     );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    // the archive's fold of the flat records into the split archive is the one writer's, on the commit staging takes (477 T588);
+    // the clone moved onto staging's tip (477 T591), its tick commit below it
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"), "{}", said.stdout);
+    assert!(
+        said.stdout
+            .contains("after its merge (477 T588): folded the archive"),
+        "{}",
+        said.stdout
+    );
     assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s"]),
+        git(&w.root, &["log", "-1", "--format=%s", "HEAD^"]),
         "451: T1 ticked"
     );
     assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD^"]),
         "specs/451-x/archive/index.json\nspecs/451-x/archive/plan-done-001.md\nspecs/451-x/plan-done.md\nspecs/451-x/tasks-done.md\nspecs/451-x/tasks.md"
     );
     // a staged path that is not the tick's - beside one that is - refuses as before, naming it alone
@@ -919,6 +927,7 @@ mod develop;
 mod guides;
 mod held;
 mod locked;
+mod one_writer;
 mod pages;
 mod plan;
 mod refs;
