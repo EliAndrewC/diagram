@@ -23,3 +23,9 @@ The GM's words this feature comes from.
 ## The measurement it starts from
 
 477 T624 (docs/records/measurements/2026-12-16/test-speed/results.md): 9,507 Rust tests take 2,790 s serial; 541 at 1 s or more (1,814 s, 65%), 2,969 at 100 ms or more (2,665 s, 96%), 6,538 under 100 ms (125 s, about 19 ms each); the slow ones mostly git worlds - lane runner::run 325 tests at 1 s+ (1,048 s), land hand_in 113 (348 s), land file_staged 74 (371 s), lane snapshot 96 (343 s). 477 T622 already took the reviews crate from 482 s to 3.5 s.
+
+## 2026-12-16: the stopping point is the GM's, and cheap wins come early
+
+> To be clear, I will be checking in periodically to see how things are going, and we might stop before tests have stopped being the tier's bottleneck or the bottleneck of the process generally. Or we might wait until that has happened before we stop working on tests, 'cause it might make sense to work on other things first, because it's all about, like, trade-offs. And I would expect in particular that some of the other interventions that were suggested, some of which we are going to have to measure, might just be easier to update. Like, updating Rust and using a newer compiler might produce significant speed-ups and be really easy, because it might not require much in the way of code changes, such that that would be worth doing sooner, even earlier in the stage when that is not the bottleneck yet. But right now, the low-hanging fruit or the biggest intervention is clearly still the unit tests, because so many of those tests are so expensive.
+
+(the GM, 2026-12-16 ~18:5xZ)
