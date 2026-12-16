@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::{
-    benefit_of, boxes_by, bugfix, bundle, detection, dir_of, rank, ranks_blocking, run, Ranked,
-    Ranking, Source, Work,
+    benefit_of, boxes_by, bugfix, bundle, dir_of, rank, ranks_blocking, run, Ranked, Ranking,
+    Source, Work,
 };
 
 // THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -33,7 +33,6 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
         perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
         blocking: any(&|_, x| ranks_blocking(x)),
-        detection: any(&|_, x| detection(x)), // GUARD_EDIT_OK: feature 477 T626 - the detection class read as blocking is
         benefit: benefit_of(
             &mut tasks
                 .iter()

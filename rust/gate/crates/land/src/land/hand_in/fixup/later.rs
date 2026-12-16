@@ -11,11 +11,8 @@
 //
 // 1. WHILE THE GATE STILL RUNS: the repair's last `fixup` line marked early names its attempt's file, no `run`, `beside` or
 //    ended `fixup` line of the batch names that file after it, no line before it ended its own gate (a `run` line of the file, a
-//    `beside` line of its `t0`; 472 T39), the attempt's own runner (the pid of the last lane `start` line before the early line)
-//    lives and holds the lane's lock, and the attempt log shows no gate's end. A runner gone mid-gate appends nothing more, so
-//    its death lets the hand-in through (no line would ever end the wait) - even where another runner, restarted since, holds
-//    the lock (477 T625, the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's runner killed by memguard at 14:24Z,
-//    its gate ended red at 14:53Z, fix-up r573's hand-in refused for good until make lane-end).
+//    `beside` line of its `t0`; 472 T39), and a runner holds the lane's lock. A runner gone mid-gate appends
+//    nothing more, so its absence lets the hand-in through (no line would ever end the wait).
 // 2. WHILE A RED APPENDED SINCE THE BRIEF IS UNSHOWN: an `owed` wake of the repair whose `appended` units the builder was not
 //    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and no refusal of this
 //    tree has named.
@@ -66,48 +63,8 @@ fn told(log: &[Value], batch: &str, unit: &str) -> String {
         .unwrap_or_else(|| unit.to_owned())
 }
 
-// Whether the attempt log `at` shows its gate's end (477 T625): `make done`'s closing verdict, green or red (`gate green`, `GATE
-// FAILED:`), or the top-level make's own failure (`make: ***`, a gate red before `done`), read with its bold codes stripped.
-fn log_ended(at: &str) -> bool {
-    let text = std::fs::read_to_string(at).unwrap_or_default();
-    text.lines().any(|l| {
-        let plain = l.replace("\x1b[1m", "").replace("\x1b[0m", "");
-        plain.contains("gate green")
-            || plain.starts_with("GATE FAILED:")
-            || plain.starts_with("make: ***")
-    })
-}
-
-// Whether `pid`, the runner that started an attempt, still runs the lane (477 T625): it lives and holds the lane's lock, the pid
-// the lock file names. Another runner holding the lock - one restarted mid-gate after memguard killed the first (lane-551,
-// 2026-12-16) - is no sign the attempt runs: no line of its own will ever end it.
-fn own_runner_lives(common: &Path, pid: u64) -> bool {
-    let named = std::fs::read_to_string(lane_wake::dir(common).join(lane_wake::RUNNER_LOCK))
-        .ok()
-        .and_then(|t| t.trim().parse::<u64>().ok());
-    named == Some(pid)
-        && Path::new(&format!("/proc/{pid}")).exists()
-        && lane_wake::runner_lives(common)
-}
-
-// The pid of the lane runner that started the gate of `r`'s last early `fixup` line: the last lane `start` line before it in the
-// whole lane log `all` (a correctness-tier runner's, marked `tier`, is not the lane's); none where no line names one.
-fn attempt_runner(r: &Repair, all: &[Value]) -> Option<u64> {
-    let i = all.iter().rposition(|l| {
-        l["batch"] == r.batch.as_str()
-            && l["event"] == "fixup"
-            && l["repair"] == r.id.as_str()
-            && l["early"] == true
-    })?;
-    all[..i]
-        .iter()
-        .rev()
-        .find(|l| l["event"] == "start" && l["tier"].is_null())?["pid"]
-        .as_u64()
-}
-
-// The attempt file of `r`'s gate where it still runs (the module's 1), among its batch's `lines` of the whole lane log `all`.
-fn running(common: &Path, r: &Repair, all: &[Value], lines: &[&Value]) -> Option<String> {
+// The attempt file of `r`'s gate where it still runs (the module's 1), among its batch's `lines`.
+fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     let early =
         |l: &&Value| l["event"] == "fixup" && l["repair"] == r.id.as_str() && l["early"] == true;
     let i = lines.iter().rposition(early)?;
@@ -127,8 +84,7 @@ fn running(common: &Path, r: &Repair, all: &[Value], lines: &[&Value]) -> Option
             && (l["event"] == "run" || (l["event"] == "beside" && (t0.is_null() || l["t0"] == *t0)))
     };
     let ended = lines[i + 1..].iter().any(|l| ends(&l)) || lines.iter().any(gate_end);
-    let own = attempt_runner(r, all).is_some_and(|pid| own_runner_lives(common, pid));
-    (!ended && own && !log_ended(at)).then(|| at.to_owned())
+    (!ended && lane_wake::runner_lives(common)).then(|| at.to_owned())
 }
 
 // Why fix-up `r`'s hand-in from the tree of `git_dir`, briefed at `briefed`, waits (the module's doc), its refusal's words before
@@ -172,7 +128,7 @@ pub(super) fn held(
         .filter(|u| !shown.contains(u))
         .cloned()
         .collect();
-    let gate = running(common, r, &lane, &lines);
+    let gate = running(common, r, &lines);
     let named: Vec<String> = match &gate {
         Some(_) => {
             let mut all = r.units.clone();

@@ -25,15 +25,11 @@
 // none` too (the GM's standing direct route, 2026-11-29: "if there are e.g. test failures, future runs will catch them and this is
 // blocking EVERYTHING"). The record cannot name or move it: `class blocking` is refused as a line.
 //
-// THE DETECTION CLASS (477 T626), no record's line either: a box tagged [`DETECTION_TAG`] (make task-add DETECTION=1) - a task
-// closing a gap the session found by hand - ranks above blocking, first after an owed repair (the GM 2026-12-16: "that task gets,
-// like, immediately worked"); `make prioritize`'s names stand before it.
-//
 // THE RANK, the first difference decides ([`Ranked::key`]):
 // 0. AN OWED REPAIR OR FIX-UP of the lane (461 T234; its task line, 2026-11-30: "an owed fix-up or repair of an open batch is the
 //    batch's critical path and outranks every class, [blocking] included"): first of all, whatever its task's class, which it keeps
 //    and says beside (lane-34's fix-up r66 was refused at ~06:45Z as departing from the blocking pick 462 T614);
-// 1. THE CLASS: detection work first, then blocking; then a class line's work before any other, in the record's order of class lines - "priority over everything else
+// 1. THE CLASS: blocking work first; then a class line's work before any other, in the record's order of class lines - "priority over everything else
 //    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
@@ -100,9 +96,6 @@ pub const BUGFIX_TAG: &str = "[bugfix]";
 // GUARD_EDIT_OK: feature 461 T228 - the blocking class, ranked above every class the record names
 // The blocking class's tag (461 T228), read as [`BUGFIX_TAG`] is.
 pub const BLOCKING_TAG: &str = "[blocking]";
-// GUARD_EDIT_OK: feature 477 T626 - the detection class, ranked first after an owed repair
-// The detection class's tag (477 T626): a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
-pub const DETECTION_TAG: &str = "[detection]";
 
 // A class of task ranked before every feature's other work.
 #[derive(
@@ -113,8 +106,6 @@ pub enum Class {
     Bugfix,
     // A `[blocking]` box (461 T228): above every class the record names, never a record line.
     Blocking,
-    // A `[detection]` box (477 T626): above blocking, first after an owed repair, never a record line.
-    Detection,
 }
 
 impl Class {
@@ -123,7 +114,6 @@ impl Class {
             Self::Perf => "perf",
             Self::Bugfix => "bugfix",
             Self::Blocking => "blocking",
-            Self::Detection => "detection",
         }
     }
 }
@@ -179,7 +169,6 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
                 "bugfix" => Some(Class::Bugfix),
                 "none" => None,
                 "blocking" => return Err("class blocking is no record line: a [blocking] task ranks above every class by the GM's standing rule (461 T228), whatever the record says".to_owned()),
-                "detection" => return Err("class detection is no record line: a [detection] task ranks first after an owed repair by the GM's rule of 2026-12-16 (477 T626), whatever the record says".to_owned()),
                 _ => return Err(format!("`{c}` is no class (perf, bugfix, none)")),
             };
             if *classed && (class.is_none() || p.classes.is_empty()) {
@@ -304,14 +293,6 @@ pub fn ranks_blocking(title: &str) -> bool {
     blocking(title) || (bugfix(title) && stopped::names_a_stop(title))
 }
 
-// GUARD_EDIT_OK: feature 477 T626 - the detection tag, read by the bugfix tag's one scan
-// Is a task a detection (477 T626)? Its line carries [`DETECTION_TAG`] among the bracketed tags after its id, read as [`bugfix`]
-// reads: a gap the session found by hand, closed so a tool finds the next one.
-#[must_use]
-pub fn detection(title: &str) -> bool {
-    tagged(title, DETECTION_TAG)
-}
-
 // Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
 fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
@@ -380,9 +361,6 @@ pub struct Work {
     pub bugfix: bool,
     // A `[blocking]` task among them (461 T228): above every class.
     pub blocking: bool,
-    // A `[detection]` task among them (477 T626): first after an owed repair, above blocking.
-    #[serde(default)]
-    pub detection: bool,
     // GUARD_EDIT_OK: feature 461 T220 - the expected benefit a [perf] task's line carries, the largest of its tasks'
     // The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     // as a reader is told it; none where no task carries one.
@@ -442,11 +420,8 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .as_ref()
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
-    // GUARD_EDIT_OK: feature 477 T626 - detection work ranks 1, blocking 2: the record's classes start at 3, so no slot moves
-    let class = if w.detection {
-        Some((0, Class::Detection))
-    } else if w.blocking {
-        Some((1, Class::Blocking))
+    let class = if w.blocking {
+        Some((0, Class::Blocking))
     } else {
         p.classes
             .iter()
@@ -520,7 +495,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3, 5.. the record's classes, the slot after bugfix's a perf task under the line (461
+            // 0 an owed repair; 1 blocking; 3, 5.. the record's classes, the slot after bugfix's a perf task under the line (461
             // T248); then no class (461 T234)
             if owed.is_some() {
                 0
@@ -583,7 +558,6 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
-                detection: e.tasks.iter().any(|t| detection(title(t))),
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
                 touches: None,
             });
@@ -786,7 +760,6 @@ fn unlisted_work(
         perf: is_perf,
         bugfix: bugfix(title),
         blocking: ranks_blocking(title),
-        detection: detection(title),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
         // GUARD_EDIT_OK: feature 477 T539 - a tick-only task joins no bundle, a bundle being a brief
         touches: (measures.is_none() && !crate::builder_brief::tick_only(&line))
@@ -820,7 +793,6 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| ranks_blocking(x)),
-            detection: ours(&|_, x| detection(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
             touches: None,
         });

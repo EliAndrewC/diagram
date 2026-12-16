@@ -8,7 +8,6 @@
 pub mod attribute;
 pub mod batch;
 pub mod bisect;
-pub mod detection;
 pub mod dispatch;
 pub mod end;
 pub mod halve;

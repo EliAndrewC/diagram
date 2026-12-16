@@ -140,7 +140,6 @@
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/benefit.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/bugfix_rank.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
-    {"tests": "rust/guard/shared/src/builder_queue/policy/tests/detection.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/bundle.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/held.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},

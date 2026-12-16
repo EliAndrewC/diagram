@@ -1,4 +1,4 @@
-// `l7r-gate task-add <feature> [--section FILE] [--physical] [--performance] [--bugfix] [--blocking] [--detection]` - `make task-add`: a task box, and its plan section,
+// `l7r-gate task-add <feature> [--section FILE] [--physical] [--performance] [--bugfix] [--blocking]` - `make task-add`: a task box, and its plan section,
 // filed with the next free id (feature 385 T64, plan D83). Ported whole from `scripts/task-add.py` by feature 449 T135
 // (`ask:449-phase3-remainder`): the root and the feature's directory are the tick's own ([`crate::tick::repo_root`],
 // [`crate::tick::spec_dir`]), asked in process where the Python ran `l7r-gate tick --resolve`; the section's template is the plan
@@ -61,7 +61,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
 
 const PHYSICAL: &str ="      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
@@ -324,16 +324,6 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
     }
 }
 
-// `title` tagged `[detection]` first where `detect` asks it (477 T626) - a mark it already bears, or an empty title, left as it is.
-fn detected(title: &str, detect: bool) -> String {
-    use l7r_shared::builder_queue::policy::{detection, DETECTION_TAG};
-    if detect && !title.is_empty() && !detection(title) {
-        format!("{DETECTION_TAG} {title}")
-    } else {
-        title.to_owned()
-    }
-}
-
 // The command line's words read (split out of `cli_into` for clippy's function length): `--physical`, `--performance`, the words
 // left, `--section`'s file, and the title tagged by `--bugfix` and `--blocking`.
 fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, String) {
@@ -343,19 +333,10 @@ fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, Str
     let fix = words.iter().any(|a| a == "--bugfix");
     // 461 T228: BLOCKING=1 tags it `[blocking]`, written first, the class the policy ranks above every other
     let block = words.iter().any(|a| a == "--blocking");
-    // 477 T626: DETECTION=1 tags it `[detection]`, written first, the class the policy ranks first after an owed repair
-    let detect = words.iter().any(|a| a == "--detection");
     let mut args: Vec<String> = words
         .iter()
         .filter(|a| {
-            ![
-                "--physical",
-                "--performance",
-                "--bugfix",
-                "--blocking",
-                "--detection",
-            ]
-            .contains(&a.as_str())
+            !["--physical", "--performance", "--bugfix", "--blocking"].contains(&a.as_str())
         })
         .cloned()
         .collect();
@@ -369,7 +350,7 @@ fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, Str
         performance,
         args,
         section,
-        detected(&tag(strip(title), fix, block), detect),
+        tag(strip(title), fix, block),
     )
 }
 
@@ -613,33 +594,16 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     let parents = parents(&common, root, env);
     // 477 T360: the filed task's own kind, as its line tags it, counts its own follow-ups in a run under its kind
     // 477 T464: and its domain, a session's own tooling or bug filing joining a run list
-    let lines = l7r_gate_core::change_kind::lines(root, &number);
-    let line = lines.get(&l7r_shared::speckit::tasks::id_key(tid));
-    let tag = line
+    let tag = l7r_gate_core::change_kind::lines(root, &number)
+        .get(&l7r_shared::speckit::tasks::id_key(tid))
         .and_then(|line| l7r_gate_core::change_kind::of(line))
         .and_then(Result::ok);
-    // 477 T626: a [detection] box is held by no filing hold, joining a run list after its prioritized head
-    let detection = line.is_some_and(|l| {
-        l.split_once(tid)
-            .is_some_and(|(_, t)| l7r_shared::builder_queue::policy::detection(t.trim_start()))
-    });
-    let held = if detection {
-        l7r_shared::pool_hold::detection::detected(
-            &common,
-            &format!("{number} {tid}"),
-            &utc,
-            tag.map(|t| t.kind.word),
-        )
-        .map(Some)
-    } else {
-        l7r_shared::pool_hold::hold_filed_as(
-            &common,
-            &format!("{number} {tid}"),
-            &utc,
-            (&parents, tag.map(|t| t.kind.word), tag.map(|t| t.domain)),
-        )
-    };
-    match held {
+    match l7r_shared::pool_hold::hold_filed_as(
+        &common,
+        &format!("{number} {tid}"),
+        &utc,
+        (&parents, tag.map(|t| t.kind.word), tag.map(|t| t.domain)),
+    ) {
         Ok(Some(line)) => said.stdout.push_str(&line),
         Ok(None) => {}
         Err(e) => {
