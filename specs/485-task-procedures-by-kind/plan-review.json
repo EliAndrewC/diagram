@@ -1277,6 +1277,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T135 (the format review's six top content rules taken into the conversion's working checklist)": {
+   "sha256": "0252c3ba4d43d6769528f5a3bcf82488ac53b3a6287e7bb7c41323c44548c177",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T135 Approach (checklist part A)": {
+   "sha256": "472b46ce599142ef930ee407a0451204ce2b031922a413cee484beaec625678f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6092,6 +6104,58 @@
      "summary": "T130's ejected change is handed in unchanged beside the test fix; request.md's merge conflict resolved by keeping staging's 2026-12-16 format-review section (T130's side added nothing there).",
      "class": "within",
      "why": "Mechanical repair of a reverted landing; request.md as bundled carries both the T130 quote and the format-review section verbatim, so no GM words are lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T135 (the format review's six top content rules taken into the conversion's working checklist)",
+    "### T135 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T135-six-steps",
+     "summary": "The conversion procedure's Working checklist gains six steps, one per top content rule (history_on_change, reasons_sourced, decisions_weighed, scope_and_reason, rules_testable, quantities_stated), each with the builder's pre-hand-in check and a nested Pitfall line with its finding count and a quoted verdict example.",
+     "class": "within",
+     "why": "Is exactly the GM's 2026-12-16 ~05:20Z approval of 'the top content rules as pitfalls of the conversion kind's working checklist'; the six are the six the task line names, chosen by measured finding count."
+    },
+    {
+     "id": "T135-no-new-checked-rule",
+     "summary": "None of the six becomes a mechanical (refusing) check; the step's check is the builder's read, because each rule judges meaning.",
+     "class": "within",
+     "why": "The GM's words approve the rules as checklist pitfalls; a mechanical check was approved only for tested_behaviors_stated (T131). The task line's 'mechanical where one can tell' is the session's build and is met by the one listable part being taken up (T141). Nothing the GM asked for is dropped."
+    },
+    {
+     "id": "T135-history-candidates-T141",
+     "summary": "The one tool-listable part, history_on_change's candidate tasks (named in citing code but not history.md), is a candidate list filed as T141, landing before T136.",
+     "class": "within",
+     "why": "Its landing before T136 means the GM's 'after making all of these changes do 5 more process conversions' still runs with it in place; a candidate list rather than a refusal follows from a task that changes no behavior needing no history entry."
+    },
+    {
+     "id": "T135-reasons-sourced-own-step",
+     "summary": "reasons_sourced gets its own read-back step beside the existing 'Take every reason from the source' writing step.",
+     "class": "within",
+     "why": "Placement inside the checklist the GM named; keeps the rule as a pitfall step as asked."
+    },
+    {
+     "id": "T135-md-size-fit",
+     "summary": "The file is kept under the 20,000-byte md-size bar by cutting the new text to fit, nothing else moved.",
+     "class": "within",
+     "why": "Editorial fitting of the approved change; removes no requested content."
+    },
+    {
+     "id": "T135-not-red-first",
+     "summary": "No red-first test: a procedure doc's text change, held by l7r_shared::procedure's existing parse tests.",
+     "class": "within",
+     "why": "Test discipline, not scope; the GM's request asks for no test here."
+    },
+    {
+     "id": "T135-order-and-done",
+     "summary": "Lands before T136-T140 (the five conversions); done is measured by those conversions' format findings on the six rules against the first round's.",
+     "class": "within",
+     "why": "Matches the GM's order: all changes first, then five more conversions measured. Measuring format findings beside the GM's asked token spend serves the same trial and adds no work the GM did not ask for beyond reading their verdicts."
     }
    ]
   }
