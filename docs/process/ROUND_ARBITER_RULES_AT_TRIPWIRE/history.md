@@ -1,30 +1,163 @@
-# ROUND_ARBITER_RULES_AT_TRIPWIRE: history
+## The GM's waiver or an agent past the cap, and the tripwires (2026-10-10, 375 FR-010, FR-011, T16)
 
-Append-only: one dated entry a change.
+- **Weighed**: a check past its round cap waiting on a waiver in the GM's words (`REVIEW_ROUNDS_OK`), against an agent that
+  rules on the process at the cap, from the GM's request of 2026-10-10 recorded in 375's `request.md` that progress not stop
+  at a round cap and a loop be caught when it happens; and the tripwires firing as a pattern appears, against a timer.
+- **Taken**: the round arbiter's one binding ruling (`ruling_binds`) on a round cap (`round_capped`, record checks capped at
+  two like the review checks) and on the A -> B -> A, second red gate and cascade tripwires (`reversal_tripped`,
+  `red_gate_held`, `cascade_tripped`), each holding only what would feed the loop, for the reasons why.md gives; commit
+  6ae1baf407.
+- **Measurements**: the cascade wire's threshold from 372's waves 98 to 111 (`measurements.jsonl` line 1).
+- **Reopens**: a tripwire past 5 of the last 50 landed tasks, each trigger taken as a task (10%, an upper bound, a GUESS), or
+  an `ARBITER_OK` escape in that span.
 
-## 2026-12-07
+## A ruling's tooling fix: prose, or an open item (2026-10-10, 379 FR-001 to FR-004)
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "the gate and the independent settlement-review run TOGETHER,". Cited by `rust/guard/src/guards/pair_hooks.rs`.
+- **Weighed**: an arbiter's recommended fix stated in its ruling's prose, against a field of its own that holds the
+  feature's ticks until it is made or declined, after a ruling of 2026-10-10 recommended a fix "file that as a tooling row"
+  and nothing filed it (379's spec).
+- **Rejected**: filing the fix as a tooling row: that is how the first was lost.
+- **Taken**: `fix_held`, made in the feature at hand or declined as an overhaul to the GM's review, the closing check holding
+  it too, for the reason why.md gives.
+- **Reopens**: an open fix holding a feature's ticks for work that cannot make it.
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "TRIPWIRES AND THE ROUND ARBITER (feature 375, FR-010/FR-01" (line 2), and a paragraph of its decision. Cited by `rust/gate/crates/land/src/land/cheap.rs`, added to its enforcement list.
+## The arbiter before the GM, and no waiver past a cap (2026-10-10, 379 FR-007, FR-009, FR-010)
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "A QUOTE-CHECK FIX THAT KEEPS FAILING GOES TO THE ARBITER, " (line 3). Cited by `rust/gate/crates/record/src/record/apply_edits.rs`, added to its enforcement list.
+- **Weighed**: a session stopping to ask the GM how the process should go (a cap, a waiver, a stuck choice of route), against
+  asking the arbiter first, as the GM's approval of 379's amendment 2 asks; and the review cap's `REVIEW_ROUNDS_OK` kept,
+  against retired.
+- **Taken**: `asked_first`, through one command that records the question as a trigger and builds its bundle; the spec
+  review's cap of five (the GM's ruling of 2026-09-12) to the arbiter too; `REVIEW_ROUNDS_OK` retired, its refusal naming the
+  arbiter.
+- **Reopens**: an ask the arbiter returns as the GM's to answer in more than 5 of the last 50 landed tasks (10%, a GUESS).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## A batch at the cap: a ruling each, or one (2026-10-11, 375 amendment 2, FR-017)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 13 of `docs/process/guards/10-old-claude-md.md`; line 8 of `docs/process/guards/11-old-claude-md.md`; line 13 of `docs/process/guards/11-old-claude-md.md`; line 17 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 10-13: sorted: set_down_hooks.rs cites no ident; the row's part-B hold, its "nothing is running" reading (LIVE_RUN_NOT_ABANDONED's decision names set_down_hooks) and its set-down on the arbiter's ruling; 11-8: sorted: pair_hooks.rs cites six; the row covers five of them, not PORT_DEFERRED_REVIEWS_RECORDED, and its decide-first rule is CHECKS_DECIDE_THEN_FREEZE, cited by pair_hooks/review.rs; 11-13: sorted: check_bundle_hooks.rs cites no ident; its owed-only rule, its decide-first and no-resend rules and its third round to the arbiter; 12-17: sorted: checks_hooks.rs cites no ident; its tripwires and its freeze state.
+- **Weighed**: a ruling for each unit at its cap, against one for every round trigger owed at once, after 343's 15 pop-ups
+  reached the cap together, from the GM's approval of 375's amendment 2.
+- **Taken**: one ruling with exceptions (`ruling_binds`, `BATCH=1`), a spec review's own rounds ruled alone; rounds the
+  session names ahead of their cap may join it.
+- **Reopens**: a batch ruling whose exceptions outnumber the units it rules alike.
 
-| guard | what it does | escape |
-|---|---|---|
-| `set_down_hooks.rs` (Stop) + `make set-down` | a turn ends with a started feature's tasks open only once the feature is set down (feature 385 T70); a refusal repeated unchanged is said in one line until its text changes, a Stop passes without it, or a SessionStart after a compaction, a clear or a resume forgets it (`shared/src/once.rs`, 451 T171); "nothing is running" is read from the transcript in order (451 T65): an agent runs when its last launch or SendMessage resume (`resumedAgentId`) comes after its last final notice, and an interim notice ("is waiting on its own background work") ends nothing while the agent's own transcript (`<session>/subagents/agent-<id>.jsonl`) holds its own work running or a wake since its last turn's end - read literally, an interim notice never ending anything left 8 of a session's 58 interim agents running for good (measured 2026-11-21) - and a request blob's replayed history is not read; THE BLOCK IS THE IDLE CHECK'S, NEVER A STOP'S (451 T183, the GM 2026-11-23: "does nothing and adds nothing to the context if we are still active"): `l7r-guard --idle-check`, a second Stop entry run with `asyncRewake`, is silent for a sub-agent's stop or anything the harness's `background_tasks` names, waits `L7R_IDLE_CHECK_SECS` (a GUESS of 300), is silent if the transcript gained a turn meanwhile, and only then says the block, its exit 2 waking the session; a feature the newest `ask:set-down-<N>` ruling holds (`holds.rs`) is never named, nor a task its do-not-start clause names, and with only those open the check is silent; a free builder slot is named by nothing while a builder runs (T183's MODE 4, D10: 451 T88's rolling-dispatch block and its report-back notice retired; the open-task block names the next once the session is idle); A TASK THAT WAITS IS NEVER NAMED (451 T102: the free slot, retired since, named T22, which waits on a measured day, in each of its 4 refusals of 2026-11-21 18:48-19:39Z, measured 2026-11-21 from the session transcript, and T98, waiting on a night, was the next it would name) - its line's `(waits: <when>)` right after its tags, unmet: a landing (`T88 lands`, no task it names open) or `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, by the event log's land `end` lines; a task ticked before the log carried them landed long ago), a clause that does not parse no wait, failing toward a start the session sees named, one only quoted in a line's prose none, and a bare date deliberately not a form (T102's plan review: the clock against a typed date, with no landing behind it, would be an FR-013 escape with no reason recorded); or `after T<n>` an open task; or an open task's line saying it `lands before` it - one reading, `waits`, which the nothing-running refusal names its next by and `make task-start`'s performance-first picker (`next_performance`) shares, so FR-013's "a performance task waiting on another task's landing" is read, not escaped; in every below-three minute of 2026-11-21 07:50-17:30Z such a task was open (389 of 389, `/tmp/t88/occupancy.py`); `make set-down` is refused while an open task owes a part B (`approach-owed.json`) and the round arbiter has ruled on nothing since, naming `make arbiter-ask` - work that resisted is set down on the arbiter's ruling, which asks first whether more room within the research settles it (feature 405, the GM 2026-10-21: T26 set down "for the GM to see T107 first" when wider farms were the checklist's own route). A trigger's part B is charged to every open task started since the feature's last tick, not only the last one started (`approach_gate.in_flight`). It is refused too while the 7-day figure is under the account's weekly soft cap (`usage_cap.py cap`, 90% by default; a goal's cap where one is still armed - the GM retired goal caps 2026-10-24), unless the arbiter has ruled on an `ask:set-down-*` since the feature's last task-start (the GM 2026-10-23: 405 was set down at 69% of an 80% cap "past the usage left", its turn ending on a question at 1:53am with the GM asleep) | `SET_DOWN_OK` (the usage cap's wind-down) |
-| the pair-hooks guard (`rust/guard/src/guards/pair_hooks.rs`) + `l7r-gate reviews` (`rust/gate/crates/reviews/src/reviews/`, 449 T89) | the review checks a delta owes (its occasions) dispatched on a green gate, one unit per agent, two rounds per unit - past them the round arbiter rules (feature 375); none before the active task's decisions carry a verdict (decide first); a `glyph-check` only when DUE - on the feature's hour, every owed glyph unit together, or at landing (375 amendment 9, the GM 2026-10-12); never asked at a gate's start or a turn's end - the feature's HOURLY CHECKPOINT holds `make tick` until `make step-back`'s round-arbiter ruling is recorded and every owed unit dispatched, no escape (feature 383); SUSPENDED by the GM 2026-10-21 while `docs/settings/step-back.json` reads `off` (`make step-back-off` / `step-back-on REASON=`, feature 405 T43): the hour then comes due for nothing and its units at the landing | `PAIR_OK` (never on a RED paired gate, whose verdict `reviews prereq verdict` records NOT-REVIEWABLE: that dispatch is refused naming `make review-paired-gate UNIT=<unit>` and `make verify T=<task(s)>` (451 T164), escaped only by `GATE_RED_OK`; the 449 arbiter's fix on round:building-review\|building-review--county-magistracy-example@3, after two reviews of 687 s and 558 s were thrown away so on 2026-11-22), `DECIDE_OK`, `ARBITER_OK`, `GLYPH_DUE_OK`, `GATE_RED_OK` |
-| `check_bundle_hooks.rs` (T043, T86) | a record check (`quote-check`, `record-format`, `source-applicability`, `source-reader`, `entry-drift`, `intro-check`, ...) dispatched into the repository instead of at a bundle is refused, with the `make check-bundle` command; and one its bundle's MANIFEST does not owe (feature 311: a check runs only where the words it reads changed, `make record-owed`) ; feature 375: none before the active task's decisions carry a verdict (`make decide`), none re-sent into a round still running, a record check's third round on a subject to the round arbiter | `CHECK_BUNDLE_OK`, `CHECK_NOT_OWED_OK`, `DECIDE_OK`, `FREEZE_OK`, `ARBITER_OK` |
-| `checks_hooks.rs` (T048, T86), `rust/guard/shared/src/checks/`, `l7r-gate arbiter` | each check's launch and return (the freeze's state; a failed Agent or TaskStop call, its `PostToolUseFailure`, is no launch and no stop, so a pending plan hold is not set running with no agent to return it, 451 T78); the TRIPWIRES - a check's third round on one subject, a block an earlier version had and a later dropped coming back, a second red gate in a row, check dispatches past 1.0 a changed line - each owing the `round-arbiter`'s one binding ruling (`make arbiter-bundle`, then the agent records it) before the next check or gate; the feature goes on elsewhere (feature 375); a ruling's `tooling_fix` holds every `make tick` and the closing check until `make arbiter-fix-done` or `arbiter-fix-declined` (feature 379) | `ARBITER_OK` |
+## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+- **Weighed**: every quote-check pass counted (391's row 5), against the passes told apart by the kind of edit before them,
+  from 0251's six passes; the GM's ruling, recorded in 399's `request.md`, takes the kinds and sends kind B, a fix that keeps
+  failing, to the arbiter.
+- **Rejected**: counting every pass: two of 0251's six were owed only by another check's few-word fix (kind C,
+  `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`'s).
+- **Taken**: `quote_fix_held`, counted per footnote across sessions and landings, `HOLD_AT` 2; a footnote flagged twice
+  unchanged not held, for the reasons why.md gives.
+- **Reopens**: a footnote held where no fix was tried.
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob rows `CHUNK` (shared `guards/event_log_hooks/reversal.rs`, line 21), `WINDOW` (line 22), `STALE` (line 23) and `SWEEP_AGE` (line 24). Cited now by `rust/guard/shared/src/guards/event_log_hooks/reversal.rs` `CHUNK` and `rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs` `WINDOW`, `STALE`, `SWEEP_AGE`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `CHUNK` 256 (at `rust/guard/shared/src/guards/event_log_hooks/reversal.rs:CHUNK#1`), `WINDOW` 4096, `STALE` 1024 (`#1`) and `SWEEP_AGE` 3600 (at `rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs`). No knob's value moved.
+## A second red gate: a typed `make done`, or the gate itself (2026-10-21, 405 T44)
 
-## 2026-12-09: ENDED_S (477 T312)
+- **Weighed**: the hook asking a typed `make done` alone, against the gate's own recipe and `make land` asking, after 405
+  T11's 05:09 `make land` ran its gate and landed past `red-gate@2026-10-21T05:02:38Z`, still owed (405 T44's line).
+- **Taken**: `red_gate_held` asked in `done`'s first step and among `make land`'s cheap refusals on an engine landing,
+  `ARBITER_OK` its escape, as 405's amendment 4 records.
+- **Reopens**: a gate run past an owed red-gate trigger.
 
-Extended by feature 477 T312, the label kept: the knob `ENDED_S` (6 hours, a GUESS) in `rust/guard/shared/src/checks/arbiter/ended.rs`, cited there (`PROCESS:`) - how long an ended builder's reversal row, which no hand-in of its own swept (a context-cap handoff, a killed run), stands with neither the row nor its author's transcript written before any builder's `make builder-done` sweeps it. `values` entry added to `ident.json` (at `rust/guard/shared/src/checks/arbiter/ended.rs:ENDED_S#1`), and the file to its enforcement list.
+## A put-back: held for everyone, or for its author (2026-11-22, the 449 arbiter fix)
+
+- **Weighed**: a reversal holding every check dispatch in the tree, against only those of the session or builder whose Edit
+  made it, after a put-back by 451's builder on `rust/guard/shared/src/speckit.rs` refused every check of 449 T302's builder,
+  which never touched the file (451's rulings on `reversal:<file>`).
+- **Taken**: `reversal_tripped` stamped with its author and holding only that author's dispatches, a row naming none holding
+  all; commit bce1e28014.
+- **Reopens**: a loop carried on by a second session over a file its first put back.
+
+## A unit's round count: per feature, or following the unit (2026-11-25, 451 T227, T248)
+
+- **Weighed**: the count kept per active feature and restarted at any later batch, against following the unit and restarting
+  only where its subject moved upstream, after record-format on 0097 ran four times across features on 2026-11-24 with no
+  tripwire and its rounds spanned two batches ten `origin/main` moves apart (451 T227's and T248's lines).
+- **Taken**: both (`round_capped`), for the reasons why.md gives; commits 358de4441d and f2d1bb9cb8.
+- **Reopens**: a third round on one unit with no trigger.
+
+## The lane's own red (2026-11-27, 461 T17)
+
+- **Weighed**: the red-gate trigger for every run, against leaving the landing lane's own runs to the lane, the lane's tree
+  and an open batch, or its runner, telling them apart so a variable set by hand changes nothing (461 T17's line).
+- **Taken**: the lane's runs left to the lane (`red_gate_held`); commit 9dfdb30bcd.
+- **Reopens**: a by-hand landing that passes as the lane's.
+
+## The reversal read: the whole log, or a screen and an index (2026-11-27, 451 T383, T392, T443, T458, T459)
+
+- **Weighed**: reading the feature's whole event log on every Edit (78.3 ms of a pool tree's 89.8 ms Edit hook, 451 T392's
+  line), against a screen of each line before its parse (451 T383, T458), a chunked read and a derived index the reader keeps.
+- **Taken**: both, `CHUNK`, `WINDOW`, `STALE` and `SWEEP_AGE` GUESSes from the 2026-11-27 measurement; no rule's behavior
+  changed; commits 1e57f6cae2 and d7d9ae77fe.
+- **Measurements**: the read priced by chunk and by index (`measurements.jsonl` line 2).
+- **Reopens**: a missed put-back, or the Edit hook back near 451 T392's 78.3 ms.
+
+## An ended builder's put-backs (2026-12-09, 477 T278, T312)
+
+- **Weighed**: a builder's reversal rows left for a ruling no one asks, against swept at its own hand-in and, for one that ended
+  without one, after `ENDED_S` with no sign of life, after 43 such rows from trees long gone (477 T278's line).
+- **Taken**: both sweeps (`reversal_tripped`), `ENDED_S` 6 hours a GUESS, for the reasons why.md gives; commit 5f7409f548.
+- **Reopens**: a live builder's row swept.
+
+## A capped round's accept: upheld, or overturned (2026-12-07, 479 T29)
+
+- **Weighed**: an accept that closes a unit either way, against one naming whether the reviewer was upheld, after 7 of 8
+  modal accepts read on 2026-12-07 upheld the reviewer and garden-pond's overturned it in prose alone (479 T29's line).
+- **Taken**: `upheld` or `overturned` on the ruling (`ruling_binds`), refused without, for reviewer calibration; commit
+  50bf57451c.
+- **Reopens**: none named.
+
+## A work-budget stage's rounds (2026-10-28, ask:444-T02-field-round-15)
+
+- **Weighed**: the work-budget check uncapped, against capped at two by its recorded verdicts and refused after an accept,
+  after a stage's rounds 9 to 14 ran past the binding accept on `ask:444-T02-field-round-9` (the ruling's `tooling_fix`).
+- **Taken**: `round_capped` for a stage, `ROUND_CAP` 2.
+- **Reopens**: a stage held at its cap whose next round changed its total by more than its slack.
+
+## A plan review's third round: the session's memory, or the guard (2026-10-18, 385 T16)
+
+- **Weighed**: a plan round past the cap held back by the session remembering the rule, against the round guard counting a
+  plan review's rounds per task and tripping at the cap, the arbiter's tooling fix on `hour:385-approach-checklist@9`.
+- **Taken**: `round_capped` for a plan review, `PLAN_ROUND_CAP` 2 a task.
+- **Reopens**: a plan round past the cap run unrefused.
+
+## A round count's start: the task's, or its own (2026-12-10 to 2026-12-16, 477 T342, T581, T601)
+
+- **Weighed**: a plan round counted through the task's earlier settled rounds and a spec pass running on past its FAITHFUL,
+  against a repair section's rounds counted from its own heading and a FAITHFUL ending the pass, after repair r437's first
+  review was called round 3 and cleared by an accept, r560's taken as 485 T76's round 3, and 483's next amendment refused as
+  round 8 of a pass already FAITHFUL (each task's line).
+- **Taken**: both (`round_capped`), for the reason why.md gives.
+- **Reopens**: a first review refused as a later round again.
+
+## Where a ruling counts: the tree that asked, or any (2026-11-27 to 2026-12-14, 451 T482, 463 T93, 477 T321, T520)
+
+- **Weighed**: a ruling or a trigger read only where it was written, against read wherever the feature's record stands, after
+  a ruling recorded in a pool tree left its trigger owed in the common directory and the arbiter was dispatched again (477
+  T321), a cap guard refused a round a `continue` allowed for its ruling sat in the coordinator's record (477 T520), a tree's
+  second red gate was owed where no reader looked (463 T93), and a ruling discharged a red gate no guard owed (451 T482).
+- **Taken**: a trigger owed and ruled once wherever it is asked (`ruling_binds`, `red_gate_held`, `round_capped`), and a
+  ruling on an unowed trigger refused, naming the owed one.
+- **Reopens**: a ruled trigger named owed again.
+
+## A fix built inside the task that lands it (2026-11-30 to 2026-12-14, 451 T182, 477 T196, 486 T11, T16)
+
+- **Weighed**: an open fix holding the very task that builds it, against settling it with that task's landing, after 451
+  T177's fix could not be settled (`make arbiter-fix-done` wanted its test on main) and a batch's ticks were refused for a fix
+  already handed in on a task the batch lacked (477 T196).
+- **Taken**: `fix_held` settled by the landing or hand-in that carries it, the fix's state a tracked row naming its task, read
+  from the tree judged (486 T11, T16).
+- **Reopens**: a fix held open past the landing that carried it.
+
+## The card's rules (2026-12-16, 485 T136)
+
+- **Weighed**: keeping the guard-table rows this ident held whole, the review checks' green-gate, occasion, one-unit and
+  hourly glyph rules among them, against the arbiter's own rules alone.
+- **Rejected**: the whole rows: those rules are `REVIEW_ON_GREEN_GATE`'s, `REVIEW_OWED_ON_OCCASION`'s,
+  `REVIEW_ONE_UNIT_PER_DISPATCH`'s, `GLYPH_CHECK_HOURLY`'s and `PORT_DEFERRED_REVIEWS_RECORDED`'s, and the kind C settlement
+  `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`'s.
+- **Taken**: the eight rules of the card.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-16T09-45-37Z/` - in the span of the 50 landed tasks from 2026-12-13, 22 round, 3 reversal
+    and 1 cascade triggers ruled and 50 asks, no red gate, none owed, no `ARBITER_OK` escape: 4 tripwires, under the
+    trigger's 5.
+- **Reopens**: a guard citing it misfiring.

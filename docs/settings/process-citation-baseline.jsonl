@@ -375,19 +375,13 @@
 {"file":"rust/guard/shared/src/builder_queue/repairs.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/guard/shared/src/checks.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/checks.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/guard/shared/src/checks/arbiter.rs","name":"CASCADE_RATIO","kind":"rust","init":"1"}
-{"file":"rust/guard/shared/src/checks/arbiter.rs","name":"CASCADE_MIN","kind":"rust","init":"10"}
 {"file":"rust/guard/shared/src/checks/arbiter.rs","name":"SECONDS_A_DAY","kind":"rust","init":"86_400"}
-{"file":"rust/guard/shared/src/checks/budget.rs","name":"ROUND_CAP","kind":"rust","init":"2"}
-{"file":"rust/guard/shared/src/checks/fixloop.rs","name":"HOLD_AT","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/checks/handle.rs","name":"BATCHES_FRESH_S","kind":"rust","init":"7200.0"}
 {"file":"rust/guard/shared/src/checks/planhold.rs","name":"HOLD_MAX_S","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/shared/src/checks/planhold.rs","name":"PENDING_S","kind":"rust","init":"60.0"}
-{"file":"rust/guard/shared/src/checks/rounds.rs","name":"ROUND_CAP","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/checks/rounds.rs","name":"STALE_S","kind":"rust","init":"90.0 * 60.0"}
 {"file":"rust/guard/shared/src/checks/rounds.rs","name":"PENDING_S","kind":"rust","init":"120.0"}
 {"file":"rust/guard/shared/src/checks/rounds.rs","name":"WAVE_PENDING_S","kind":"rust","init":"30.0 * 60.0"}
-{"file":"rust/guard/shared/src/checks/rounds.rs","name":"SIMILAR","kind":"rust","init":"0.6"}
 {"file":"rust/guard/shared/src/checks/rounds/freeze.rs","name":"COUNTED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/shared/src/context.rs","name":"TAIL_BYTES","kind":"rust","init":"16 << 20"}
 {"file":"rust/guard/shared/src/context.rs","name":"CHUNK","kind":"rust","init":"64 << 10"}
@@ -478,8 +472,6 @@
 {"file":"rust/guard/src/guards/pool_idle_hooks/full.rs","name":"TAIL","kind":"rust","init":"16 << 10"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
-{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SPEC_ROUND_CAP","kind":"rust","init":"5"}
-{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"PLAN_ROUND_CAP","kind":"rust","init":"2"}
 {"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SNAP_MAX_BYTES","kind":"rust","init":"2_000_000"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks.rs","name":"DAY","kind":"rust","init":"86_400.0"}

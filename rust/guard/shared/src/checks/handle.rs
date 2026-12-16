@@ -514,6 +514,7 @@ fn versions(state: &mut Value, root: &Path, body: &str, t: f64) {
                         .collect()
                 })
                 .collect();
+            // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
             let back = rounds::oscillation(&history);
             if !back.is_empty() {
                 let trig = format!("reversal:{s}@{}", history.len());
@@ -524,6 +525,7 @@ fn versions(state: &mut Value, root: &Path, body: &str, t: f64) {
     }
 }
 
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 fn cascade_check(state: &Value, root: &Path, t: f64) {
     let since = rounds::window_start(root);
     let n = rounds::dispatches_since(state, since);
@@ -630,6 +632,7 @@ fn edit_mode(st: &mut Part, payload: &Value, ti: &Value, tool: &str, t: f64) -> 
             // the gate, read by the one make detector (feature 451 D1), as `record_edit_gate`'s prefilter reads it
             .filter(|_| crate::make::invoked(command).iter().any(|t| t == "done"))
         {
+            // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
             let blocking = arbiter::blocking(r, "", true);
             if !blocking.is_empty() && !escaped("ARBITER_OK", command) {
                 return arbiter::refusal_unbatched(&blocking, r);

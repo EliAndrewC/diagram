@@ -205,6 +205,7 @@ pub use l7r_shared::checks::arbiter::open_fixes_in;
 
 // Why feature `d` may not move on while an arbiter tooling fix is open, or "" (feature 379 FR-004).
 #[must_use]
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
 pub fn fix_hold(d: &Path) -> String {
     hold_of(&open_fixes(d))
 }

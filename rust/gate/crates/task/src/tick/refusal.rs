@@ -542,6 +542,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         ),
         waits(root, dir)?,
         ejected_refusal(root, dir, task),
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
         // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
         {
             use l7r_gate_reviews::reviews::closing::landing;

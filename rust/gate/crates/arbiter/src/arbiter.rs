@@ -460,6 +460,7 @@ fn append_jsonl(path: &Path, row: &Value) -> Result<(), Stop> {
 // # Errors
 //
 // A declined or refused ruling.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 pub fn record_ruling(
     root: &Rooted,
     trigger: &str,

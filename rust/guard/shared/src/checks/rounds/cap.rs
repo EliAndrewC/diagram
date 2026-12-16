@@ -201,6 +201,7 @@ pub(super) fn cap_refusal(
     };
     let cap = (n0 + ROUND_CAP + arbiter::continues_of(&rulings, &prefix, n0))
         .max(continued_to(&rulings, &prefix, n0));
+    // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
     if n >= cap {
         let trigger = format!("round:{unit}@{}", n + 1);
         let detail = format!("round {} of {} on {s}", n + 1, ask.check);

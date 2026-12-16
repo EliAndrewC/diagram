@@ -427,6 +427,7 @@ fn arbiter_verdict(cx: &Ctx, unit: &str, n: usize) -> String {
         > checks::arbiter::continues(root, &prefix, 0)
             + checks::arbiter::lapsed(root, &prefix, ck.as_deref())
     {
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
         let trigger = format!("round:{unit}@{n}");
         let _ = checks::arbiter::trip(
             root,

@@ -33,9 +33,11 @@ pub const GUARD: Guard = Guard {
 };
 
 // A spec review's rounds before the round arbiter rules (feature 379 amendment 2; the five is the GM's 2026-09-12 ruling).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const SPEC_ROUND_CAP: u64 = 5;
 // A plan review's rounds on one task before the round arbiter rules: CLAUDE.md's tripwire, "a check's third round on one subject".
 // The rounds are counted by `count::rounds_in` (467 T15: a task section's own rounds count through a CLEAR).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const PLAN_ROUND_CAP: u64 = 2;
 const ARBITER_TOKEN: &str = "ARBITER_OK";
 const STALE_TOKEN: &str = "STALE_TERMS_OK";
@@ -92,6 +94,7 @@ fn production(tree: PathBuf) -> Ctx {
     Ctx { tree }
 }
 
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 fn arbiter_trip(root: &Path, trigger: &str, unit: &str, detail: &str) -> String {
     let _ = checks::arbiter::trip(root, trigger, "round", unit, detail, &Value::Null, "");
     checks::arbiter::refusal(&[trigger.to_owned()], None)

@@ -134,6 +134,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
     ok(out)
 }
 
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first
 pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     let (subject, why) = (args[0].trim(), args[1].trim());
     let review = args.get(2).map_or("", |r| r.trim());

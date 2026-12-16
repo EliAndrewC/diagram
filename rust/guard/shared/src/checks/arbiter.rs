@@ -12,7 +12,9 @@ use super::{common_dir, load, map_mut, name_of, now, text, with_owed, OWED, RULE
 // The rulings a closing verdict is: `accept` and `process-fault` (`hm_arbiter.RULINGS[1:]`).
 const CLOSING: [&str; 2] = ["accept", "process-fault"];
 // Dispatches past which a feature's checks are cascading, and the fewest before the ratio means anything (`CASCADE_RATIO`, `CASCADE_MIN`).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 const CASCADE_RATIO: u64 = 1;
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 const CASCADE_MIN: u64 = 10;
 
 fn re(pattern: &str) -> Regex {
@@ -378,6 +380,7 @@ pub struct Who<'a> {
 // `rust/guard/shared/src/speckit.rs` refused every check dispatch of 449 T302's builder, which never touched the file (the round
 // arbiter's rulings on `reversal:<file>` in 451's arbiter.jsonl). A row that names no author (one written before this) holds all,
 // as before; so does a dispatch whose asker is unknown.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 fn holds_who(v: &Value, who: Option<Who>) -> bool {
     let (sid, by) = (text(v, "sid"), text(v, "by"));
     match who {
@@ -478,6 +481,7 @@ fn named(triggers: &[String], root: Option<&Path>) -> String {
     crate::listed::inline(triggers, &rest)
 }
 
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>) -> String {
     let Some(t) = triggers.first() else {
         return String::new();

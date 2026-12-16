@@ -12,7 +12,7 @@ use crate::checks::{text, with_owed};
 // T312): 6 hours past both the row's own time and its author's last transcript write. A live builder writes its transcript at
 // every tool call, its longest quiet spell a foreground call (600 s at most, `builder_confine_hooks/background.rs`) or a review
 // agent it waits on; the 43 rows 477 T286 removed by hand were 21 to 396 hours idle (2026-12-09).
-// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 pub const ENDED_S: f64 = 6.0 * 3600.0;
 
 // Removes, under the owed lock, every builder's reversal row (`by` set) whose author shows no life at `now` (477 T312): neither the

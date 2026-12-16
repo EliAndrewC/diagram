@@ -117,6 +117,7 @@ fn commit(root: &Path) -> String {
 // `arbiter.jsonl` and its part B owed by those tasks, never by the clone's `.specify/feature.json` (red-gate@2026-11-28T03:47:58Z,
 // 461's landing, was filed in 462's log and charged 462 T22). `home`, not `feature`: `feature` scopes which feature's gates a row
 // holds (`shared::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let trigger = format!("red-gate@{}", utc(now));
     let mut row = json!({"detail": "a second red make done in a row", "kind": "red-gate", "t": now, "unit": ""});

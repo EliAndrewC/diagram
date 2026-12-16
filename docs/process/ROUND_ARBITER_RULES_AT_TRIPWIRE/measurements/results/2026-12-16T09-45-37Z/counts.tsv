@@ -1,0 +1,14 @@
+what	kind	ruling	count
+window_start	2026-12-13T03:33:14-05:00	-	50 landed tasks of main
+ruled	ask	accept	18
+ruled	ask	continue	29
+ruled	ask	process-fault	3
+ruled	cascade	continue	1
+ruled	reversal	accept	2
+ruled	reversal	continue	1
+ruled	round	accept	18
+ruled	round	continue	4
+ruled	red-gate	-	0
+owed_now	any	-	0
+escaped	ARBITER_OK	guard-log	0
+escaped	ARBITER_OK	bypass-log 2026-12	0

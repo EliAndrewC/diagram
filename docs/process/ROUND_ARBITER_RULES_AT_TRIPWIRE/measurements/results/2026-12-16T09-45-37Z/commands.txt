@@ -1,0 +1,5 @@
+W=$(git log main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p' | cut -d' ' -f1); WS=$(date -u -d "$W" +%s)
+for f in $(git ls-files 'specs/*/arbiter.jsonl'); do jq -r --argjson ws $WS 'select(.utc != null and .kind != null) | select((.utc|sub("\\.[0-9]+";"")|fromdateiso8601? // 0) >= $ws) | [.kind, .ruling] | @tsv' $f; done | sort | uniq -c
+jq -r 'to_entries[] | .value.kind' $(git rev-parse --git-common-dir)/arbiter-owed.json | sort | uniq -c
+make guard-log EVENT=escaped SINCE=2026-12-13 | grep -c ARBITER_OK
+grep -rl ARBITER_OK $(git rev-parse --git-common-dir)/l7r-records/bypass-log/2026-12 | wc -l

@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 use super::arbiter::epoch_iso;
 use super::{name_of, text};
 
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const ROUND_CAP: usize = 2;
 
 static STAGE: LazyLock<Regex> = LazyLock::new(|| {

@@ -52,6 +52,10 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T150 [kind: local/tooling] completes.rs's header and fixture show a batch landing ticking T03, against TASK_TICK_BRANCH.landing_ticks_nothing (a landing ticks nothing; the tick is the hand-in's) - read whether the fixture is stale (a pre-TASK_TICK_BRANCH shape) or the code still ticks on landing, and bring the one that is wrong in step with the rule, with a test (485 T143's report)
       research: rendering
+- [ ] T148 [kind: local/tooling] a conversion cannot state its tests: check process-idents' tested_behaviors_stated (485 T131) wants each test of the code citing a new-layout ident to name its rule in a comment, but make procedure-close's scope (rust/gate/crates/plan/src/plan/procedure/close/scope.rs) refuses a test file, neither declared in files= nor citing PROCESS: - 485 T136's ROUND_ARBITER_RULES_AT_TRIPWIRE cites 22 code files whose 38 test files hold about 380 tests, listed file by file in its ident.json untested_by_design with the tests that assert a rule named in each why: admit a test file whose added lines are comments naming <IDENT>.<rule>, then state those tests and shrink the entries
+      research: rendering
+- [ ] T149 [kind: docs/tooling] duplicate rule for the owners' conversions: REVIEW_ON_GREEN_GATE, REVIEW_OWED_ON_OCCASION, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY and PORT_DEFERRED_REVIEWS_RECORDED (unconverted) each carry in decision.md the pair-hooks row's 'at most two rounds per unit per feature (past it the round arbiter rules)', which 485 T136 wrote as ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped, its site rust/guard/src/guards/pair_hooks/review.rs (the review cap's trip) - at each owner's conversion point to round_capped, never record it again
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

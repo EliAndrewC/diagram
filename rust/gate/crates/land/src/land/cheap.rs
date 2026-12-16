@@ -1,5 +1,3 @@
-// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
-//
 // Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
 // and the records the landing writes for itself on the way: the carries and the known drifts, filed onto `staging` (486 T25, `carry_filed.rs`) (the ledger rows, 486 T09, and the
 // make-targets page, `refs.json` and the claims' moved rows, 486 T10, are the hand-in's; its own escape records are written to the run records' store, outside the tree, 462 T595).
@@ -347,6 +345,7 @@ impl Land {
         let primary = &groups[self.primary.get()];
         let (d, ticks) = (primary.d.as_path(), primary.tasks.join(" "));
         // A RED-GATE TRIPWIRE HOLDS THE LANDING'S GATE (feature 405 T44, D18): asked here with the others, on a landing that runs one
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
         if base.is_none() && !self.arbiter_ok && self.engine_delta()? {
             let (rc, out) = self.run(&[&self.gate(), "arbiter", "gate-held"], &[])?;
             if rc != 0 {

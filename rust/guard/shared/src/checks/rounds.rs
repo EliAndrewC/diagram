@@ -30,6 +30,7 @@ pub const PAGE_CHECKS: [&str; 10] = [
 ];
 // Rounds a check may have on one subject before the round arbiter rules (FR-010), whatever feature is active: the count follows
 // its unit (451 T227, record-format on 0097 dispatched four times across features on 2026-11-24 with no tripwire).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 pub const ROUND_CAP: u64 = 2;
 // A check silent this long is reported stale and may be closed by hand.
 const STALE_S: f64 = 90.0 * 60.0;
@@ -53,6 +54,7 @@ pub fn wave_waits(state: &str, reply: bool, t: f64, now: f64) -> bool {
 // The answers one `modal-research` dispatch is recorded as.
 const RESEARCH_UNITS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
 // How much of a dropped block's words a later block must carry to be that block back.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const SIMILAR: f64 = 0.6;
 
 fn re(pattern: &str) -> Regex {

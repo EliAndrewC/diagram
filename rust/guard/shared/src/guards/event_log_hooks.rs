@@ -617,6 +617,7 @@ pub fn append(
         let (sid, by) = (text_of(row.get("sid")), text_of(row.get("by")));
         // ...filed under the feature this line is filed under where the root names none (451 T179: the mirror's feature "" row held
         // every builder for days)
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
         let _ = checks::arbiter::trip_as(
             &root,
             &format!("reversal:{p}"),
@@ -637,6 +638,7 @@ pub fn append(
     {
         let sid = text_of(row.get("sid"));
         let common = checks::common_dir(&root);
+        // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
         let _ = checks::arbiter::sweep_own(&common, checks::arbiter::Who { sid: &sid, by: &by });
         // GUARD_EDIT_OK: feature 477 T312 - an ended builder's reversal rows swept; they hold only its own dispatches, which have ended
         // ...and every ended builder's, whose own hand-in never came (477 T312: a context-cap handoff, a killed run)

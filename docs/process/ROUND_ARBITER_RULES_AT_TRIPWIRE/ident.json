@@ -1,32 +1,89 @@
 {
   "label": "CONVENTION",
+  "summary": "Past a check's round cap or at a tripwire, the round arbiter's one ruling binds before the next check or gate",
   "values": [
+    {
+      "name": "ROUND_CAP",
+      "value": 2,
+      "date": "2026-10-10",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/rounds.rs:ROUND_CAP"
+    },
+    {
+      "name": "PLAN_ROUND_CAP",
+      "value": 2,
+      "date": "2026-10-10",
+      "measurement": null,
+      "at": "rust/guard/src/guards/review_round_hooks.rs:PLAN_ROUND_CAP"
+    },
+    {
+      "name": "SPEC_ROUND_CAP",
+      "value": 5,
+      "date": "2026-10-10",
+      "measurement": null,
+      "at": "rust/guard/src/guards/review_round_hooks.rs:SPEC_ROUND_CAP"
+    },
+    {
+      "name": "ROUND_CAP",
+      "value": 2,
+      "date": "2026-10-28",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/budget.rs:ROUND_CAP"
+    },
+    {
+      "name": "HOLD_AT",
+      "value": 2,
+      "date": "2026-10-19",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/fixloop.rs:HOLD_AT"
+    },
+    {
+      "name": "SIMILAR",
+      "value": 0.6,
+      "date": "2026-10-10",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/rounds.rs:SIMILAR"
+    },
+    {
+      "name": "CASCADE_RATIO",
+      "value": 1,
+      "date": "2026-10-10",
+      "measurement": 1,
+      "at": "rust/guard/shared/src/checks/arbiter.rs:CASCADE_RATIO"
+    },
+    {
+      "name": "CASCADE_MIN",
+      "value": 10,
+      "date": "2026-10-10",
+      "measurement": 1,
+      "at": "rust/guard/shared/src/checks/arbiter.rs:CASCADE_MIN"
+    },
     {
       "name": "CHUNK",
       "value": 256,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/guard/shared/src/guards/event_log_hooks/reversal.rs:CHUNK#1"
     },
     {
       "name": "WINDOW",
       "value": 4096,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:WINDOW"
     },
     {
       "name": "STALE",
       "value": 1024,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:STALE#1"
     },
     {
       "name": "SWEEP_AGE",
       "value": 3600,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:SWEEP_AGE"
     },
     {
@@ -40,36 +97,197 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a tripwire (reversal, red-gate or cascade) in the span of the last 50 landed tasks past 5 of the 50, each trigger taken as a task (10%, an upper bound, a GUESS), or any ARBITER_OK escape in that span"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/pair_hooks.rs cites it"
+      "what": "rust/guard/shared/src/checks/rounds.rs, rounds/cap.rs, budget.rs, rust/guard/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land/src/land/cheap.rs cites it"
+      "what": "rust/guard/shared/src/checks/fixloop.rs cites it: a quote-check fix that keeps failing"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/record/src/record/apply_edits.rs cites it"
+      "what": "rust/guard/shared/src/guards/event_log_hooks.rs, event_log_hooks/reversal.rs and reversal/index.rs, checks/handle.rs, checks/arbiter.rs and arbiter/ended.rs cite it: the put-backs and their sweeps"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/guards/event_log_hooks/reversal.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/tree/src/state.rs, rust/gate/crates/land/src/land/cheap.rs, checks/handle.rs and the Makefile's done cite it: the red gate"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/checks/arbiter/ended.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/src/checks/handle.rs and arbiter.rs cite it: the cascade"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/arbiter/src/arbiter.rs and commands.rs and the Makefile's arbiter-ask cite it: the ruling and the ask"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/closing.rs and rust/gate/crates/task/src/tick/refusal.rs cite it: an open tooling fix"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "every specs/*/arbiter.jsonl read by jq (the triggers ruled by kind and ruling), arbiter-owed.json and make guard-log EVENT=escaped, over the span of the last 50 landed tasks of main, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "why": "the ruling's recording and reading (repr, quotes, the tools asked, a half-recorded failure) and the spec verdict SPEC_VERDICT_READ_ONCE reads; a_ruling_is_recorded_once_and_lifts_its_trigger and a_round_owed_with_others_is_ruled_as_a_batch assert ruling_binds, open_fixes_are_listed_until_settled fix_held - their rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs",
+      "why": "where a ruling or an ask is filed and read, by feature and tree: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs",
+      "why": "how a tooling fix is settled with the task that lands it; landing_on_a_ticked_task_settles_the_fix_now asserts fix_held - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs",
+      "why": "an accept standing as a plan review's verdict, PLAN_REVIEWED_BEFORE_TICK's reading of ruling_binds - its rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs",
+      "why": "a ruled trigger not owed again from another tree, ruling_binds's one ruling a trigger - its rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs",
+      "why": "a capped round's accept naming upheld or overturned, ruling_binds - its rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs",
+      "why": "a ruling on an unowed red gate refused, ruling_binds - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
+      "why": "the command line's verbs and a round's nit: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land/src/land/cheap/tests.rs",
+      "why": "the landing's first-pass refusals, TASK_TICK_BRANCH's and the push's; a_red_gate_tripwire_holds_an_engine_landing_unless_escaped asserts red_gate_held - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/land/src/land/cheap/tests/hand_in.rs",
+      "why": "the hand-in's first pass: no card rule of this ident"
+    },
+    {
+      "tests": "rust/gate/crates/land/src/land/cheap/tests/push_parity.rs",
+      "why": "the push's refusals asked by the landing: no card rule of this ident"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+      "why": "the feature's closing check, FEATURE_CLOSES_WITH_REPORT's; an_open_tooling_fix_holds_the_feature_until_settled asserts fix_held - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/tick/refusal/tests.rs",
+      "why": "the tick's other refusals (the plan gate, waits, notes, ejections): no card rule of this ident"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/state/tests.rs",
+      "why": "the gate's state record; the second-red-gate and lane-run tests assert red_gate_held - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/arbiter/tests.rs",
+      "why": "the trigger store's reading and locking; a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_back and a_builder_s_sweep_takes_its_own_reversals_alone assert reversal_tripped - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/budget/tests.rs",
+      "why": "a_stages_rounds_are_its_verdicts asserts round_capped for a work-budget stage - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/fixloop/tests.rs",
+      "why": "a footnote's flags parsed and counted; a_footnote_whose_fix_keeps_failing_is_held asserts quote_fix_held - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/handle/tests.rs",
+      "why": "the check guard's dispatch handling, CHECKS_DECIDE_THEN_FREEZE's and the pop-up batches'; a_cascade_and_a_reversal_owe_the_arbiter, a_record_round_follows_its_unit_across_features and the later-batch tests assert cascade_tripped, reversal_tripped and round_capped - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/rounds/tests.rs",
+      "why": "a record check's rounds recorded, paired and frozen; oscillation_finds_a_block_that_came_back, the_cascade_counts_dispatches_and_changed_lines and a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_through assert reversal_tripped and cascade_tripped - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/rounds/tests/apply.rs",
+      "why": "a mentioned make apply-edits read as no call: plumbing"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/rounds/tests/continued.rs",
+      "why": "a_continue_on_a_round_past_the_cap_lets_that_round_run asserts round_capped - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/checks/rounds/tests/rounded.rs",
+      "why": "a rounded dispatch's reads: plumbing"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/reversal/index/tests.rs",
+      "why": "the reversal index answering as the full parse: the read's equivalence, a seam"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/reversal/tests.rs",
+      "why": "the event log's chunked read and screen, a seam; a_put_back_is_a_reversal_whatever_the_path asserts reversal_tripped - its rule comment waits on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests.rs",
+      "why": "the event log's lines and filing, HOOK_EVENTS_LOGGED's; an_edit_that_puts_back_replaced_text_owes_the_arbiter and a_builder_s_own_reversals_are_swept_at_its_hand_in assert reversal_tripped - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/background.rs",
+      "why": "the event log's background-run lines, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/booked.rs",
+      "why": "the event log's booking of an edit to its brief, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/cost.rs",
+      "why": "the event log's agent costs, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/ended.rs",
+      "why": "an ended builder's reversal rows swept, reversal_tripped - its rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/layout.rs",
+      "why": "the event log's paths by tree, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/misfiled.rs",
+      "why": "the event log's filing of a start, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/named.rs",
+      "why": "the tasks a call names, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/pool.rs",
+      "why": "the pool's lines filed by holder, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/renumbered.rs",
+      "why": "a builder's lines refiled under a corrected task, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/soft_cap.rs",
+      "why": "the soft cap's lines, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/verdict.rs",
+      "why": "a reply's verdict read, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/writes.rs",
+      "why": "a call's writes named, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/src/guards/review_round_hooks/tests.rs",
+      "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; past_the_spec_cap_the_arbiter_rules and the_third_plan_round_goes_to_the_arbiter assert round_capped - their rule comments wait on 485 T148"
+    }
+  ]
 }
