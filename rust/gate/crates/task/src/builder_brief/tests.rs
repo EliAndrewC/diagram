@@ -52,6 +52,7 @@ fn env(dir: &Path) -> Env {
         session: String::new(),
         config: dir.join("config"),
         holder_ok: String::new(),
+        close_out: false,
         release_ok: String::new(),
         tools: dir.join("tools"),
         cgroup: dir.join("cgroup"),
@@ -662,6 +663,7 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         load: false,
         entry: "",
         repair: "r3",
+        close_out: "",
         sweep: false,
         procedure: None,
         plan: None,
@@ -676,6 +678,8 @@ mod built;
 mod crate_checks;
 mod departs;
 mod develop;
+// 485 T129: a close-out's fix round briefed past the pick and the count, its tree held for the close-out
+mod close_out;
 // 477 T108: a lane repair briefed by REPAIR= alone
 mod featureless;
 // 477 T602: the pick builder-next offers is the one the brief takes

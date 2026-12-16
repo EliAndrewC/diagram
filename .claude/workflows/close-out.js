@@ -111,13 +111,15 @@ const OUT = `${take.path}/l7r-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
-// A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task.
+// A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task,
+// briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
+// three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
 const builderRound = async (step, verdict, what) => {
   let block
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    const filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
+    const filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
     if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}` }
     fixes.push(filed.line)
     block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.`

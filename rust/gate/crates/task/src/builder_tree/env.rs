@@ -10,8 +10,9 @@ use l7r_shared::tiers;
 // What a run reads of the world outside the repository.
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "five independent facts of the run's world (the hand-in base's two readings, the start base, the pre-warm at a handout and at a release), each read and tested apart"
+    reason = "independent facts of the run's world (the hand-in base's two readings, the start base, the pre-warm at a handout and at a release, the runner's brief, a close-out's), each read and tested apart"
 )]
+#[derive(Clone)]
 pub(crate) struct Env {
     // The build cache's root (`~/.cache/l7r-cargo-target`).
     pub cache: PathBuf,
@@ -74,6 +75,9 @@ pub(crate) struct Env {
     pub repair_hand: String,
     // The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set, 468 T153): the runner's own dispatch.
     pub lane_agent: bool,
+    // The brief is a close-out's fix round (485 T129, `builder_brief/close_out.rs`), set by the brief alone once it is checked:
+    // its handout passes the builder count as the runner's does.
+    pub close_out: bool,
     // The session the brief is asked from (`CLAUDE_CODE_SESSION_ID`, 477 T489), whose live builders a hand brief may not brief over.
     pub session: String,
     // Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`), where that session's agents are kept (477 T489).
@@ -150,6 +154,7 @@ impl Env {
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
             holder_ok: var("HOLDER_OK"),
+            close_out: false,
             release_ok: var("RELEASE_OK"),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),

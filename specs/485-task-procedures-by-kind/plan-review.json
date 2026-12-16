@@ -1473,6 +1473,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T129 (485 T121 item b, from 485 T66's close-out: each of T66's 3 fix rounds, T106, T111 and T118, cost a main-session resume because the close-out's brief of the filed round was refused)": {
+   "sha256": "2ceef9a6a5965ebee48f18db4391fd7072f562bbd13f21d8d0b4a041c205ae99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T129 Approach (checklist part A)": {
+   "sha256": "5ed0d0bebede7e0375c7d8614ebd075d0d17f37184127a9f44a987c326ea25b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6800,6 +6812,58 @@
      "summary": "Done when nothing is unmerged and `git diff 90f6e0bd32` names only this plan.md and 477 T609's filing.",
      "class": "within",
      "why": "A measured exit for the repair; enforces D1 rather than adding scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T129 (485 T121 item b, from 485 T66's close-out: each of T66's 3 fix rounds, T106, T111 and T118, cost a main-session resume because the close-out's brief of the filed round was refused)",
+    "### T129 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T129-form",
+     "summary": "A new brief form, make builder-brief KIND=fix CLOSE_OUT=<T> (builder_brief/close_out.rs), which the saved close-out workflow (close-out.js) gives its filed fix round",
+     "class": "within",
+     "why": "This is the task line's second example ('a close-out brief outside the cap like the runner's'). It serves the GM's 2026-12-15 ask that the close-out run in a subagent rather than in the main session, and his 2026-12-16 ask to script the close-out sequence: the fix round is briefed inside the close-out's own turn."
+    },
+    {
+     "id": "T129-checks",
+     "summary": "The form is accepted only for one task, KIND=fix, no REPAIR=, a <T> whose line carries a [procedure: <name>] tag, and a fix line naming a round ' of <T>: '; anything else is refused with the reason named",
+     "class": "within",
+     "why": "The task is the fix round of a close-out, and close-outs belong to tasks of a kind with a procedure (FR-004). The checks keep the bypass to what was asked, and every close-out fix round still qualifies. That is the scope of the request, so it is not a narrowing of it."
+    },
+    {
+     "id": "T129-passes",
+     "summary": "The form skips the scheduling policy's departure test (as a repair does) and the builder count (Env.close_out, read where the runner's lane_agent is read). Every other refusal holds: the memory line, a ticked or built task, a tree a live builder holds, and the run list's builder at work on the task",
+     "class": "within",
+     "why": "The task line names the departure refusal and the over_cap count as the refusals that cost T66 its resumes, and asks for a brief 'outside the cap like the runner's'. Keeping every other refusal preserves 'one builder per task kept'."
+    },
+    {
+     "id": "T129-one-builder",
+     "summary": "The close-out's brief line in the pool log carries close_out. While its tree is held, every other brief of the task is refused, the lane runner's ordinary brief included. A restart of the close-out's own brief passes. There is no escape: the report or the stop frees the tree",
+     "class": "within",
+     "why": "This carries the task line's explicit constraint 'one builder per task kept'. It covers the runner path that the session-scoped alive.rs cannot see. It is enforcement of what was asked, not new behavior beyond it."
+    },
+    {
+     "id": "T129-room",
+     "summary": "departure and waits_line move unchanged to builder_brief/departure.rs, so builder_brief.rs (992 lines, wc -l 2026-12-16) stays under the 1,000-line bar",
+     "class": "within",
+     "why": "A structural move that changes no behavior and is needed for the requested change to fit."
+    },
+    {
+     "id": "T129-red-first-and-exits",
+     "summary": "Red-first tests in builder_brief/tests/close_out.rs (2 of 2 failed on the old code). Done is make builder-checks CRATE=rust/gate/crates/task clean. Red exit: record what failed, and rule any 'cannot be done' through make arbiter-ask",
+     "class": "within",
+     "why": "Each test fails only when the requested behavior is missing (the brief refused as a departure, a malformed close-out accepted), so the tests enforce the request. The figures carry dated method labels."
+    },
+    {
+     "id": "T129-order",
+     "summary": "Ordered after T121 and T133 (the saved workflow), before T126; one landing",
+     "class": "within",
+     "why": "Sequencing only. close-out.js has to exist (T133) before it can pass CLOSE_OUT. Nothing that was asked is narrowed."
     }
    ]
   }

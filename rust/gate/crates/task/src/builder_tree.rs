@@ -438,7 +438,7 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 // count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, trees).len();
-    !env.lane_agent && builders(trees).saturating_sub(outside) >= env.cap
+    !env.lane_agent && !env.close_out && builders(trees).saturating_sub(outside) >= env.cap
 }
 
 // The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.

@@ -62,7 +62,7 @@ pub(super) fn refusal(
     tasks: &[String],
     feature: &str,
 ) -> Option<Reply> {
-    if env.lane_agent {
+    if env.lane_agent || env.close_out {
         return None;
     }
     let held = held(common, trees);

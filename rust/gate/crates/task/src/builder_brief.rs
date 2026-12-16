@@ -81,6 +81,8 @@ struct Ask<'a> {
     entry: &'a str,
     // The lane's repair entry it serves, `REPAIR=` as `make builder-next` prints it (461 T16): `r<n>`, or empty.
     repair: &'a str,
+    // `CLOSE_OUT=`, the procedure task whose close-out briefs this fix round (485 T129, `close_out.rs`), or empty.
+    close_out: &'a str,
     // `SWEEP=1` (462 T599): the coordinator's hint that the task reads as a sweep, printed under the SHAPE line.
     sweep: bool,
     // The procedure its task line's tag names, its opening check passed (485 T03); none for the default.
@@ -154,6 +156,9 @@ fn logged(
     if env.lane_agent {
         line[RUNNER] = json!(true);
     }
+    if env.close_out {
+        line[close_out::FIELD] = json!(a.close_out);
+    }
     line["reuse"] = json!(reuse.word());
     // 477 T309: the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so a later
     // switch is never applied to this task; a line before T309 has none and reads as develop-to-main
@@ -202,80 +207,6 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
             things - MEASURES_MAX
         )),
     }
-}
-
-// THE LINE THAT QUIETS A PICK THAT WAITS (461 T201), for the refusal's end: an unlisted pick's `make queue-add` (its brief's
-// command, `ENTRY=` none, with `WAITS=`), a listed one's `waits=` on its line of its feature's `queue.txt`, before any `note=` (the
-// rest of the line is the note, so a `waits=` after it quiets nothing: lane-39's review f68); none for a lane repair,
-// which waits on nothing.
-fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
-    let lead = "; where it waits on a task or on the GM, quiet it for every later brief instead:";
-    match pick.source {
-        policy::Source::Unlisted(_) => {
-            let rest = pick.command.strip_prefix("make builder-brief ")?;
-            Some(format!(
-                "{lead}\n  make queue-add {rest} WAITS=\"<T<n> GM alone>\""
-            ))
-        }
-        policy::Source::Entry(line) => {
-            let prefix = format!("{}-", pick.key);
-            let dir = std::fs::read_dir(clone.join("specs"))
-                .ok()?
-                .flatten()
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| n.starts_with(&prefix))
-                .min()?;
-            Some(format!(
-                "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of specs/{dir}/{}, before any ` note=` (a note is the rest of its line)",
-                l7r_shared::builder_queue::FILE
-            ))
-        }
-        policy::Source::Repair(_) => None,
-    }
-}
-
-// THE DEPARTURE REFUSAL (the module's doc; 461 T82): `tasks` of the feature keyed `key`, in the clone at `clone` whose git common
-// directory is `common`, against the policy's pick: the pick's name where it departs and `ground` (`SCHED_OK`) passes it, none where
-// it is no departure, and the refusal where it departs with no ground of two words or more.
-fn departure(
-    clone: &Path,
-    common: &Path,
-    key: &str,
-    tasks: &[String],
-    ground: &str,
-    env: &Env,
-) -> Result<Option<String>, String> {
-    let holds = |t: &builder_pool::Tree| {
-        !t.free() && t.feature == key && tasks.iter().all(|x| t.tasks.contains(x))
-    };
-    if builder_pool::read(common).iter().any(holds) {
-        return Ok(None);
-    }
-    let r = policy::ranked(clone, "");
-    let name = format!("{key} {}", tasks.join(","));
-    // 477 T602: the pick is the first piece a brief takes, as `make builder-next` offers it (`offered.rs`)
-    let (work, _) = offered::offered(clone, common, &r, env.staged, env.lane_agent);
-    // a bundle asked member by member (461 T114): the refusal names the member below the pick
-    let Some((pick, me)) = work
-        .first()
-        .and_then(|first| policy::departs_from(first, &r, clone, key, tasks))
-    else {
-        return Ok(None);
-    };
-    if l7r_shared::escape::enough(ground) {
-        return Ok(Some(pick.work.name()));
-    }
-    // an unlisted pick's command is its own brief (461 T178), so every pick is briefed instead
-    Err(format!(
-        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"{}\n",
-        policy::FILE,
-        pick.work.name(),
-        pick.why,
-        me.work.name(),
-        me.why,
-        pick.work.command,
-        waits_line(clone, &pick.work).unwrap_or_default()
-    ))
 }
 
 // The holder of the tree `tree` the pool handed out, or the refusal where it does not hold every task of `bundle`: the pool hands
@@ -705,6 +636,7 @@ pub(crate) fn hinted(
         load: !arg(7).is_empty(),
         entry: arg(8),
         repair: arg(9),
+        close_out: arg(10),
         sweep,
         procedure: None,
         plan: None,
@@ -802,6 +734,18 @@ pub(crate) fn hinted(
             None => {}
         }
     }
+    // 485 T129: a close-out's fix round, past the pick and the count, its tree held for the close-out (`close_out.rs`)
+    let closing = match close_out::asked(
+        (a.close_out, a.kind, repair.is_some()),
+        &key,
+        &bundle,
+        (&all, &common),
+        &mut notes,
+    ) {
+        Ok(c) => c,
+        Err(why) => return refused(why),
+    };
+    let env = &close_out::env(env, closing);
     // 485 T03 (plan D3, D4): the procedure a task line's tag names, its opening check run before the tree is taken
     let ran = if a.kind != repairs::FIXUP && !main {
         let of = procedure::Of {
@@ -884,7 +828,7 @@ pub(crate) fn hinted(
     // DECISION of 464 T03)
     // ...nor for any repair or fix-up the lane owes (461 T234): `repair_of` found it open, and an owed entry is its batch's critical
     // path, first of all - lane-34's fix-up r66 was refused as departing from the blocking pick 462 T614 (2026-11-30)
-    let departed = if main || repair.is_some() {
+    let departed = if main || repair.is_some() || closing {
         None
     } else {
         match departure(&clone, &common, &key, &bundle, &env.sched, env) {
@@ -971,6 +915,9 @@ mod handoffs;
 pub mod offered;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
+// 485 T129: a close-out's fix round briefed by the close-out
+mod close_out;
+mod departure;
 // 485 T03: a task's procedure, its tag, file and opening check; its ident rule read by task-add too (485 T17)
 pub(crate) mod procedure;
 mod repair_lines;
@@ -985,6 +932,7 @@ mod tools;
 mod traced;
 mod waits;
 
+use departure::departure;
 use handoffs::{handoff_of, sources_of};
 use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
