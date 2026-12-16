@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -17,7 +17,7 @@ export const meta = {
 // it, and the figures find the run's transcripts by it.
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
-  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?}: ${k} missing`)
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
 const HELD = !!A.held
@@ -96,13 +96,30 @@ const judge = {
   'process-drift': judgeOf('process-drift', (p, o) => agent(p, { agentType: 'process-drift', ...o })),
   'round-arbiter': judgeOf('round-arbiter', (p, o) => agent(p, { agentType: 'round-arbiter', ...o })),
 }
-const run = (step, body, phase) => {
-  const prompt = `${HEAD} ${step}\nTREE=${TREE}\n${body}`
+// A RESUME RERUNS THE STEP THAT STOPPED (485 T157): a failed step returns ok: false, a result the Workflow tool keeps, so a resume
+// (Workflow({scriptPath, resumeFromRunId}): the longest unchanged run of calls is taken from its cache) replayed T136's stop. The
+// stop names the step; a resume given it as `rerun` adds a line to that step's prompt alone, so it and every call after it run
+// live. A step that stops again on its rerun is named `<step> #<n>`, a prompt no earlier run sent.
+const rerunOf = step => {
+  const m = String(A.rerun || '').match(/^(.*?)(?: #(\d+))?$/)
+  return m && m[1] === step ? Number(m[2] || 1) : 0
+}
+let stoppedStep = ''
+const run = async (step, body, phase) => {
+  const again = rerunOf(step) ? `\nRERUN: ${A.rerun} (485 T157)` : ''
+  const prompt = `${HEAD} ${step}\nTREE=${TREE}\n${body}${again}`
   const opts = { label: `runner ${step}`, phase, schema: RUN }
-  return typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
+  const r = await typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
+  stoppedStep = failed(r) ? step : ''
+  return r
 }
 const fallbackLine = () => (fellBack.size ? `${[...fellBack].sort().join(' ')} (general-purpose)` : 'none')
-const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}`
+const rerunLine = () => {
+  if (!stoppedStep) return ''
+  const n = rerunOf(stoppedStep)
+  return `; after the fix, resume with Workflow({scriptPath, resumeFromRunId}) and args rerun: '${n ? `${stoppedStep} #${n + 1}` : stoppedStep}'`
+}
+const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}${rerunLine()}`
 const failed = r => !r || !r.ok
 const said = r => (r ? r.line : 'no reply (the agent died or was skipped)')
 
@@ -262,10 +279,13 @@ phase('Claims')
 let triage = ''
 let drift = 'none owed'
 for (let pass = 1; pass <= 2; pass++) {
-  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed TRIAGE=<path> (its own NONE reply): return that path in path and "NONE" in line. Else return the bundle's directory in path, its dispatch line in prompt and "BUNDLE" in line.`, 'Claims')
+  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path, its dispatch line in prompt and "BUNDLE" in line.`, 'Claims')
   if (failed(tb)) return stopped(3, said(tb))
   if (tb.line === 'NONE') {
-    triage = tb.path
+    // the recorded reply's path read from the line make claims-triage printed (485 T157: T136's runner returned `NONE` as its
+    // path, and make procedure-close ran with TRIAGE=NONE), the runner's path where that line holds none
+    triage = ((tb.text || '').match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
+    if (!triage) return stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`)
   } else {
     const t = await judge['claims-triage'](`triage${pass}`, tb.prompt, 'Claims')
     if (!t) return stopped(3, 'claims-triage gave no reply')

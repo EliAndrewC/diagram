@@ -1817,6 +1817,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T157 (the close-out workflow's first live run, 485 T136 on 2026-12-16, stopped five ways beyond T156's)": {
+   "sha256": "c9c3e35f7532b8080d5bb99ebae400ed020fbb02d6a0f24fed379834f2780a33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T157 Approach (checklist part A)": {
+   "sha256": "ab1482a2cd198932d6b359bbec5968a006982a8176994d2628b17b4a1fd2c551",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8163,6 +8175,64 @@
      "summary": "Exits: green is builder_brief::tests::procedure 10 of 10 plus the crate's tests. Red is the task set down, with any claim that it cannot be done ruled through make arbiter-ask. Budget: one landing.",
      "class": "within",
      "why": "Standard exits for the asked change and its asked test; they add no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T157 (the close-out workflow's first live run, 485 T136 on 2026-12-16, stopped five ways beyond T156's)",
+    "### T157 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T157-1a",
+     "summary": "Stop (1): calls() finds agent( openings on the script with comments blanked, returning each call's text as written (its own comments, where SESSION_MODEL: may stand, kept).",
+     "class": "within",
+     "why": "Fixes the task line's stop (1) at its cause (a comment read as an untyped call) so a close-out runs with no hand fix - the GM's 'keep going with all these tasks and fix-ups' and the scripted close-out he approved. Red-first test a_comment_is_no_call."
+    },
+    {
+     "id": "T157-1b",
+     "summary": "Stop (1)'s second half (fallback call split across lines): no code change, because a probe run of staging's guard on the pre-hand-fix script with only its comment reworded is MARKED and T145's test pins the split form.",
+     "class": "within",
+     "why": "Not a narrowing: the plan measured (probe, 2026-12-16) that the split form is not a defect - the comment was the cause - so no wrong outcome is left unfixed; the hand-fixed form also passes. Leaving working behavior alone is within (constitution XIV: a defect is a wrong outcome)."
+    },
+    {
+     "id": "T157-3",
+     "summary": "Stop (3): verdict() admits the close-out's types for a scriptPath whose realpath is the saved file or whose text equals it; a copy whose text differs stays GUARDED.",
+     "class": "within",
+     "why": "Makes a persisted copy resumable after a fix (the fix goes to the saved file, the session refreshes the copy), which is the task line's stop (3), while keeping 485 T133's rule that only the saved close-out dispatches CLOSE_OUT_TYPES. Refusing a differing copy preserves an existing rule rather than narrowing the fix; the resume-after-fix case is fully served."
+    },
+    {
+     "id": "T157-4",
+     "summary": "Stop (4) and the format3 sort's misplaced file, one cause: class.rs classes paths under <mirror>/.git/l7r- (l7r-close-out, l7r-reports, l7r-handoffs) as elsewhere in classify and class_under; git's own files (HEAD, index, refs/) stay the mirror's.",
+     "class": "within",
+     "why": "Fixes both observed failures (the drift reply's write refused named-main; the sort's write rewritten moved-to-clone into the tree root) at their shared cause, with a red-first test each. Scoping the reclass to the project's records rather than all of .git is the minimal change that removes the defect, not a narrowing of anything the GM asked; the task line's 'the git common dir is not the mirror' is the session's diagnosis and is honored for every path the close-out writes."
+    },
+    {
+     "id": "T157-2",
+     "summary": "Stop (2): run() records the failed step; stopped() ends with the exact resume (scriptPath, resumeFromRunId, args rerun: '<step>' or '<step> #<n+1>'); given rerun, run() adds 'RERUN: <rerun> (485 T157)' to that step's prompt alone so the cached prefix ends there and the step runs live; rerun? added to meta.whenToUse.",
+     "class": "within",
+     "why": "Delivers the task line's 'resume reruns a failed step' using the Workflow tool's documented rerun rule (first edited call and after). The resume being named by the stop message rather than inferred is the mechanism, not a narrowing: every stopped step is rerun on the resume it prints. Red-first test a_resume_reruns_the_step_that_stopped."
+    },
+    {
+     "id": "T157-5",
+     "summary": "Stop (5): the triage runner returns make claims-triage's printed line whole; the script takes TRIAGE=<path> from it (or the runner's absolute path) and stops at step 3 where neither gives a path - never TRIAGE=NONE.",
+     "class": "within",
+     "why": "Hands procedure-close the recorded reply as the task line requires; stopping loudly where no path exists replaces a wrong literal rather than narrowing the fix. Red-first test a_triage_owed_nothing_is_recorded_by_the_reply_s_path."
+    },
+    {
+     "id": "T157-order",
+     "summary": "Built on staging's tip 671e0e6fa3 after T163's r572 and T166; T163's FORMAT=/RULED= record change left untouched (item 5 changes TRIAGE= alone); guard fixes take hold once the commit reaches develop.",
+     "class": "within",
+     "why": "Sequencing and non-interference with already-landed fix-ups; decides nothing the GM's request constrains."
+    },
+    {
+     "id": "T157-exits",
+     "summary": "Exits and done: six new red-first tests (rust/guard 3, rust/guard/shared 1, reviews close-out dry tests 2) pass with crates' checks clean, the_repositorys_close_out_passes_the_guard among them; red recorded and a cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Every stop in the task line, and the format3 file, has a test enforcing its fix (task line: 'each fixed with a test or a dry run'); figures carry a one-shot label (measured 2026-12-16, make rust-test ONLY=). Enforcement of the requested fixes, not added scope."
     }
    ]
   }

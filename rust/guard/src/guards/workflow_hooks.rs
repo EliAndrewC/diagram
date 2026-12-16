@@ -59,7 +59,8 @@ const WAVE: &str = "check-wave";
 // THE SAVED CLOSE-OUT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost
 // always a win"): `.claude/workflows/close-out.js` runs a procedure task's close-out, each judgment one of these defined types and
 // each branch a condition on its structured verdict, so its prompts - bundle paths printed mid-run - are never known before the run
-// as check-wave's are. It may dispatch these alone; an inline script, or any other file, naming one is still the GUARDED rule's,
+// as check-wave's are. It may dispatch these alone, by name, by its file or by a file holding its text (a resume's persisted copy,
+// 485 T157); an inline script, or any other file, naming one is still the GUARDED rule's,
 // and the stopping rule and round caps those guards held are the script's own conditions.
 // GUARD_EDIT_OK: 485 T156 - adding an operation: spec-fidelity, the plan review of a fix round's builder, which has no Agent tool
 // inside the workflow; one round, a BLOCKED stopping the close-out, so the round hook's later-round rewrite is never owed there.
@@ -118,14 +119,58 @@ fn call_end(script: &[u8], from: usize) -> usize {
     i.min(script.len())
 }
 
-// The text of each `name(...)` call in a script.
+// The script with every comment's bytes blanked, its length kept: a `//` comment to its line's end, a `/* */` one whole, either
+// only where it opens outside a string (485 T157: T136's close-out was refused for the words "an agent() of its defined type" in a
+// comment, read as an untyped call; and a quote in a comment opened a string the scanner never closed).
+fn comments_blanked(script: &str) -> String {
+    let b = script.as_bytes();
+    let mut out = b.to_vec();
+    let (mut i, mut quote) = (0_usize, 0_u8);
+    while i < b.len() {
+        let c = b[i];
+        let next = b.get(i + 1).copied();
+        if quote != 0 {
+            if c == b'\\' {
+                i += 1;
+            } else if c == quote {
+                quote = 0;
+            }
+        } else if matches!(c, b'\'' | b'"' | b'`') {
+            quote = c;
+        } else if c == b'/' && matches!(next, Some(b'/' | b'*')) {
+            let end = if next == Some(b'/') {
+                b[i..]
+                    .iter()
+                    .position(|&x| x == b'\n')
+                    .map_or(b.len(), |n| i + n)
+            } else {
+                b[i + 2..]
+                    .windows(2)
+                    .position(|w| w == b"*/")
+                    .map_or(b.len(), |n| i + 2 + n + 2)
+            };
+            out[i..end].iter_mut().for_each(|x| *x = b' ');
+            i = end;
+            continue;
+        }
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_default()
+}
+
+// The text of each `name(...)` call in a script, as written - its own comments kept, where its `SESSION_MODEL:` may stand - each
+// found, and its end balanced, on the script with its comments blanked.
 fn calls(script: &str, name: &str) -> Vec<String> {
     let opening = re(&format!(r"(?<![\w.$]){name}\s*\("));
-    let bytes = script.as_bytes();
+    let code = comments_blanked(script);
+    let (bytes, blanked) = (script.as_bytes(), code.as_bytes());
     opening
-        .find_iter(script)
+        .find_iter(&code)
         .map_while(Result::ok)
-        .map(|m| String::from_utf8_lossy(&bytes[m.start()..call_end(bytes, m.end())]).into_owned())
+        .map(|m| {
+            let end = call_end(blanked, m.end());
+            String::from_utf8_lossy(&bytes[m.start()..end]).into_owned()
+        })
         .collect()
 }
 
@@ -565,12 +610,18 @@ pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
             .join(".claude/workflows")
             .join(format!("{CLOSE_OUT}.js")),
     );
-    let own: &[&str] =
-        if name == CLOSE_OUT || (!path.is_empty() && realpath(Path::new(path)) == close_out) {
-            &CLOSE_OUT_TYPES
-        } else {
-            &[]
-        };
+    // by its file, or by any file holding its text: a resume runs by scriptPath, the run's persisted copy (485 T157: T136's resume
+    // was refused `GUARDED`), and a copy changed from the saved text is any other script
+    let saved = |p: &str| {
+        let text = std::fs::read_to_string(p).unwrap_or_default();
+        realpath(Path::new(p)) == close_out
+            || (!text.is_empty() && std::fs::read_to_string(&close_out).ok() == Some(text))
+    };
+    let own: &[&str] = if name == CLOSE_OUT || (!path.is_empty() && saved(path)) {
+        &CLOSE_OUT_TYPES
+    } else {
+        &[]
+    };
     script_verdict(&script_of(event, ctx), &ctx.root, own)
 }
 

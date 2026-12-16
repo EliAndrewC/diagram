@@ -694,3 +694,43 @@ fn the_repositorys_close_out_passes_the_guard() {
         assert!(got.is_empty() || got == "MARKED", "{got}");
     }
 }
+
+// RED FIRST (485 T157): a comment is no call - T136's close-out was refused for its comment's words "an agent() of its defined
+// type" - while a call's own comment still carries its marker, and `//` inside a string is no comment
+#[test]
+fn a_comment_is_no_call() {
+    let (d, ctx) = world("comments", "exit 0");
+    let commented = "// each judgment is an agent() of its type\n/* or agent(x) */\nconst x = 1";
+    assert_eq!(script(commented, &d, &ctx), "");
+    let marked = "agent(p /* the step's SESSION_MODEL: judges the step as its agent */, { agentType: 'general-purpose' })";
+    assert_eq!(script(marked, &d, &ctx), "MARKED");
+    assert!(script("agent('see http://x', {label: 'a'})", &d, &ctx).starts_with("UNTYPED"));
+    assert!(
+        script("// a note\nagent('x', {label: 'a'}) // agent()", &d, &ctx)
+            .starts_with("UNTYPED agent('x'")
+    );
+    // an escaped quote stays in its string, and a comment left open runs to the end
+    let open = "agent('it\\'s /* x', {label: 'a'}) /* agent() é";
+    assert_eq!(
+        script(open, &d, &ctx),
+        "UNTYPED agent('it\\'s /* x', {label: 'a'})"
+    );
+}
+
+// RED FIRST (485 T157): a resume runs by scriptPath - the run's persisted copy - so the saved close-out's text from any file is the
+// close-out's, its own types admitted (T136's resume was refused `GUARDED`); a copy whose text differs is any other script
+#[test]
+fn the_saved_close_out_s_text_from_another_file_is_the_close_out() {
+    let (d, ctx) = world("persisted", "exit 0");
+    let calls =
+        "agent(p, {agentType: 'process-format'}); agent(p, {agentType: 'close-out-runner'})";
+    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
+    std::fs::write(d.join(".claude/agents/close-out-runner.md"), "x").unwrap();
+    std::fs::write(d.join(".claude/agents/process-format.md"), "x").unwrap();
+    let persisted = d.join("persisted.js");
+    std::fs::write(&persisted, calls).unwrap();
+    assert_eq!(say(&json!({"scriptPath": persisted}), &d, &ctx), "");
+    std::fs::write(&persisted, format!("{calls};")).unwrap();
+    let other = say(&json!({"scriptPath": persisted}), &d, &ctx);
+    assert_eq!(other, "GUARDED process-format");
+}

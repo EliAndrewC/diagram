@@ -8,6 +8,17 @@
 // file for each target it classes (the algorithmically easier route; a tree's write is never the mirror's in either shape).
 pub(super) const TREE_DIRS: [&str; 2] = [crate::layout::CLONES, crate::layout::WORKTREES];
 
+// GUARD_EDIT_OK: 485 T157 - fixing a guard that fires on correct work: the project's records in the git common directory
+// THE PROJECT'S RECORDS IN THE COMMON DIRECTORY (485 T157): `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`,
+// `l7r-close-out`, ...) is no part of the mirror's checkout - every tree shares the directory, and its writers are the builders'
+// reports and the close-out's replies. T136's close-out (2026-12-16) had its drift reply refused there as naming the mirror, and its
+// `cd` there moved to the tree, the format3 sort's file landing in the tree's root. Git's own files beside them stay the mirror's.
+const RECORDS: &str = ".git/l7r-";
+
+fn a_record(path: &str, main: &str) -> bool {
+    path.starts_with(&format!("{main}/{RECORDS}"))
+}
+
 // The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown (`classify`).
 #[must_use]
 pub fn classify(path: Option<&str>, main: &str) -> &'static str {
@@ -20,6 +31,8 @@ pub fn classify(path: Option<&str>, main: &str) -> &'static str {
     });
     if in_trees {
         "clone"
+    } else if a_record(path, main) {
+        "elsewhere"
     } else if path == main || path.starts_with(&format!("{main}/")) {
         "main"
     } else {
@@ -35,6 +48,8 @@ pub(super) fn class_under(start: &str, main: &str) -> Option<&'static str> {
         .any(|d| start.starts_with(&format!("{main}/{d}/")))
     {
         Some("clone")
+    } else if a_record(start, main) {
+        Some("elsewhere")
     } else if start.starts_with(&format!("{main}/")) {
         Some("main")
     } else if main.starts_with(start) {

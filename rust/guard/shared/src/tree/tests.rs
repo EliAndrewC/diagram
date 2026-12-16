@@ -67,6 +67,18 @@ fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
         ],
         ["clone", "clone", "main", "elsewhere", "unknown"]
     );
+    // RED FIRST (485 T157): the project's records in the common directory (`l7r-close-out`, `l7r-reports`) are no part of the
+    // mirror's tree - T136's drift reply was refused there; git's own files in it stay the mirror's
+    assert_eq!(
+        [
+            classify(Some("/m/.git/l7r-close-out/r.md"), "/m"),
+            classify(Some("/m/.git/l7r-reports"), "/m"),
+            classify(Some("/m/.git/HEAD"), "/m"),
+            classify(Some("/m/.git"), "/m"),
+            classify(Some("/m/.git/l7r"), "/m"),
+        ],
+        ["elsewhere", "elsewhere", "main", "main", "main"]
+    );
 }
 
 #[test]

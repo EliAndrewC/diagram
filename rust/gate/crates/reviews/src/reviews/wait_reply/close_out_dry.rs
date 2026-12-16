@@ -337,3 +337,53 @@ fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
     let whole = written.contains("<<<TEXT\naccept, see above\nTEXT>>>");
     assert!(whole, "{written}");
 }
+
+fn prompt_of(calls: &[Value], label: &str) -> String {
+    let c = calls.iter().find(|c| c["label"] == label);
+    c.map_or(String::new(), |c| c["prompt"].as_str().unwrap().to_owned())
+}
+
+// RED FIRST (485 T157): a triage owed nothing hands make procedure-close the NONE reply it recorded, read from the line
+// make claims-triage printed - T136's runner returned `NONE` for its path and the record ran with TRIAGE=NONE; a NONE naming
+// no file stops before the record
+#[test]
+fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
+    let reply = "/tmp/l7r-check/process-triage/reply.md";
+    let printed = format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the 3 claim(s) read and the 3 owed nothing, are recorded: TRIAGE={reply}");
+    let scene = json!({"runner": {"triage1 bundle": [{"path": "NONE", "text": printed}]}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    ends(&result, "; fallback none");
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains(&format!(" TRIAGE={reply}\n")), "{record}");
+    let scene = json!({"runner": {"triage1 bundle": [{"path": "NONE", "text": "no path"}]}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    let ok = result.contains("STOPPED at step 3") && result.contains("TRIAGE=");
+    assert!(ok, "{result}");
+    assert!(prompt_of(&calls, "runner record").is_empty());
+}
+
+// RED FIRST (485 T157): a step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a resume
+// replayed T136's stop from its cache; the stop names the step to rerun, and a resume given it as `rerun` changes that step's
+// prompt alone, so it and everything after run live
+#[test]
+fn a_resume_reruns_the_step_that_stopped() {
+    let refused = json!([{"ok": false, "line": "procedure-close: refused - x"}]);
+    let scene = json!({"runner": {"record": refused}});
+    let (result, _) = scene_run(&json!({}), "", &scene);
+    let ok = result.contains("STOPPED at step 5") && result.contains("rerun: 'record'");
+    assert!(ok, "{result}");
+    let (result, calls) = scene_run(&json!({"rerun": "record"}), "", &json!({}));
+    ends(&result, "; fallback none");
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.ends_with("\nRERUN: record (485 T157)"), "{record}");
+    let rerun = calls
+        .iter()
+        .filter(|c| c["prompt"].as_str().unwrap().contains("RERUN:"))
+        .count();
+    assert_eq!(rerun, 1);
+    // stopped again on the rerun, the next resume names a fresh one
+    let (result, _) = scene_run(&json!({"rerun": "record"}), "", &scene);
+    assert!(result.contains("rerun: 'record #2'"), "{result}");
+    let (result, _) = scene_run(&json!({"rerun": "record #2"}), "", &scene);
+    assert!(result.contains("rerun: 'record #3'"), "{result}");
+}

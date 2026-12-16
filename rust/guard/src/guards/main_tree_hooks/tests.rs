@@ -220,3 +220,26 @@ fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
         matches!(&got[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"));
     assert!(refused, "{got:?}");
 }
+
+// RED FIRST (485 T157): the close-out's runner writes its replies under the common directory's `l7r-close-out/` - T136's drift
+// reply was refused as naming the mirror, and its format3 sort's `cd` there moved to the tree, the file landing in the tree's root.
+// Git's own files there are the mirror's still.
+#[test]
+fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
+    let (m, _c) = tree("records");
+    let out = m.join(".git/l7r-close-out");
+    let o = out.display();
+    let write = format!(
+        "mkdir -p {o} && cat > {o}/485-T136-drift1.md <<'TEXT'\nprocess-drift: 36 claims\nTEXT"
+    );
+    assert!(run(&write, &m, &m, "sid").is_empty(), "{write}");
+    std::fs::create_dir_all(&out).unwrap();
+    let cd = format!("cd {o}; printf 'x\\n' > 485-T136-format3-new.md");
+    let got = run(&cd, &m, &m, "sid");
+    assert!(got.is_empty(), "{got:?}");
+    let head = format!("echo x > {}/.git/HEAD", m.display());
+    assert!(matches!(
+        &run(&head, &m, &m, "sid")[..],
+        [Answer::Refuse(_)]
+    ));
+}
