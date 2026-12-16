@@ -44,7 +44,7 @@ What the code holds today (observed 2026-12-16, method: the files read at 905667
 
 - `make task-add`: the count (D2) reads only the text `next_id` already reads, so it adds no file read and no git call. Bookend:
   its wall time filing into a 98-task test feature, five runs before and after step 1; within 5% (a GUESS tolerance).
-- The resolver (D5): one read of `specs/task-map.tsv` (about 170 lines after both moves, at the spec's counts) a process. Bookend:
+- The resolver (D5): one read of `specs/task-map.tsv` (about 170 lines after both moves, at the spec's counts; observed 2026-12-16, method: an estimate from the spec's 99 open tasks in 477 and 87 in 485, counted from tasks.md and tasks/*.md) a process. Bookend:
   `make builder-next` wall time, five runs before and after step 2; within 2% (a GUESS tolerance).
 - `make task-move`: run twice, ever; no bookend.
 
@@ -168,7 +168,7 @@ outward through their callers and records the list in its plan section: `speckit
 `builder_queue/policy/spec_reads.rs`'s `dir_of`; the other functions found turning a feature into its directory -
 `checks/arbiter.rs`'s `spec_dirs` and `feature_dir`, `builder_stop_hooks.rs`'s `spec_dir`, `stale_terms.rs`'s and
 `ledger_passes/left/whose.rs`'s `feature_dir`, `gm_review/listing.rs`'s `spec_dirs`; `builder_tree::feature_key` (13 files call
-it); and `task_refs.rs`'s branch and ref names. An event log is read under every reference of the task's chain (the old slug's log
+it; observed 2026-12-16, method: `grep -rl feature_key` over rust/**/*.rs); and `task_refs.rs`'s branch and ref names. An event log is read under every reference of the task's chain (the old slug's log
 and the new), so a task in flight across the move keeps its claims (US2 scenario 4). SC-003's scratch clone, both closed
 directories removed, is the test that the list is whole.
 
