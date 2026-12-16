@@ -52,8 +52,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T146 [kind: local/tooling] check-procedures' recorder test is wrap-blind: rust/guard/shared/src/procedure.rs:138's contains(RECORDER) misses a make procedure-close mention wrapped across a line break (verdict-apply.md refused on lane-535, repair r564) - match on whitespace-normalized text, with a test
       research: rendering
-- [ ] T147 [kind: local/tooling] a close-out stage run as general-purpose under 485 T145's fallback opens its prompt 'Read .claude/agents/<type>.md and act as that agent.', its CLOSE-OUT line second, so make ledger-owed SUBJECT= (ledger_passes/pick.rs, the prompt's first non-empty line) takes none of its passes and the pass log may not count a general-purpose stage as its check at all - settle whether the fallback's judgments owe ledger rows and write them (.claude/workflows/close-out.js, rust/gate/crates/reviews/src/reviews/ledger_passes/pick.rs)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

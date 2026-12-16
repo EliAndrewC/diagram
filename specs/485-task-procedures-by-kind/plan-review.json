@@ -1509,6 +1509,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T147 (485 T145's plan section found and left it: a close-out stage run as general-purpose under the fallback opens its prompt `Read .claude/agents/<type>.md and act as that agent.`, its `CLOSE-OUT` line second, so `make ledger-owed SUBJECT=` takes none of its passes)": {
+   "sha256": "9c9421aa1cfe24bdfed4099a5ab73f1b24f87d19ba2b3ef0d2e85628ad0d8e0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T147 Approach (checklist part A)": {
+   "sha256": "796cd3276a60c867948cc436d8fb6f3b444769e2feece4f2ef5c047c9a43db0c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7131,6 +7143,46 @@
      "summary": "after T133, before T136-T140",
      "class": "within",
      "why": "The GM: make all the changes, then run the five conversions."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T147 (485 T145's plan section found and left it: a close-out stage run as general-purpose under the fallback opens its prompt `Read .claude/agents/<type>.md and act as that agent.`, its `CLOSE-OUT` line second, so `make ledger-owed SUBJECT=` takes none of its passes)",
+    "### T147 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T147-owes",
+     "summary": "A general-purpose stand-in for a check type owes its ledger row exactly as the typed pass does (CHECK_PASS_OWES_LEDGER_ROW); a stand-in for a non-check type (close-out-runner, verdict-apply) owes none, as its typed run owes none.",
+     "class": "within",
+     "why": "The task line asks to settle whether the fallback's judgments owe ledger rows; the answer applies the existing rule unchanged to a stand-in and exempts nothing a typed run owes. The GM's close-out requests (scripting it, running it in a subagent) are served: a fallback close-out now records the same reviews as a typed one. Nothing narrowed."
+    },
+    {
+     "id": "T147-root",
+     "summary": "The fix lands in checks/passes.rs log_pass_found: a general-purpose agent whose first non-empty prompt line is exactly the STAND_IN opening is logged under the check type it read, its subject the next non-empty line (the CLOSE-OUT line), so the ledger step's SUBJECT filter takes it unchanged.",
+     "class": "within",
+     "why": "This is the 'write them' half of the task line: the rows are produced at the pass log where the drop happened, rather than by changing pick.rs. Same outcome the task asks for (ledger-owed SUBJECT= lists the fallback's passes), measured red-first."
+    },
+    {
+     "id": "T147-typed-only-gp",
+     "summary": "logged_as reads the stand-in opening only off a general-purpose agent; a typed check whose prompt opens so stays its own type.",
+     "class": "within",
+     "why": "Keeps typed passes logged exactly as today; restricts nothing that was asked."
+    },
+    {
+     "id": "T147-comments",
+     "summary": "pick.rs and close-out.js, both named on the task line, get comments only; neither's behavior changes.",
+     "class": "within",
+     "why": "The task line names them as where the miss was seen, not as required change sites; the requested outcome is reached at the root, so leaving their behavior is not a narrowing of what was asked."
+    },
+    {
+     "id": "T147-order-exits",
+     "summary": "Ordered after T145 and before T136-T140; green on the new case and the crate's tests; a can't-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit criteria; decides nothing about scope."
     }
    ]
   }

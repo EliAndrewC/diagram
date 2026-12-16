@@ -6,7 +6,9 @@
 use super::{text, Pass};
 
 // The log's 100-character cut of a prompt (`checks::passes::first_prompt`, rust/guard/shared/src/checks/passes.rs): its first
-// non-empty line, pipes and whitespace as single spaces, trimmed.
+// non-empty line, pipes and whitespace as single spaces, trimmed. A general-purpose stand-in's subject is the line after its
+// `Read .claude/agents/<type>.md and act as that agent.` opening, logged under that type (485 T147), so a close-out's HEAD takes
+// a stage run under 485 T145's fallback as it takes a typed one.
 const LOGGED: usize = 100;
 
 // What a write is filtered to; both empty, every pass.

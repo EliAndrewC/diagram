@@ -16,7 +16,7 @@ use crate::tool::ask;
 
 const PASS_LOG: &str = "check-passes.jsonl";
 
-// The dispatch's prompt - the transcript's first user message - as a one-line subject a ledger cell can hold.
+// The dispatch's prompt - the transcript's first user message - whole.
 fn first_prompt(lines: &[&str]) -> String {
     for line in lines {
         let Ok(rec) = serde_json::from_str::<Value>(line) else {
@@ -41,34 +41,56 @@ fn first_prompt(lines: &[&str]) -> String {
                 .collect::<Vec<_>>()
                 .join(" "),
         };
-        let first = content
-            .lines()
-            .map(str::trim)
-            .find(|l| !l.is_empty())
-            .unwrap_or("");
-        let flat: String = first
-            .chars()
-            .map(|c| {
-                if c == '|' || c.is_whitespace() {
-                    ' '
-                } else {
-                    c
-                }
-            })
-            .collect();
-        let squeezed = flat
-            .split(' ')
-            .filter(|p| !p.is_empty())
-            .collect::<Vec<_>>()
-            .join(" ");
-        return squeezed
-            .chars()
-            .take(100)
-            .collect::<String>()
-            .trim()
-            .to_owned();
+        return content;
     }
     String::new()
+}
+
+// A prompt line as a one-line subject a ledger cell can hold: pipes and whitespace as single spaces, cut at 100 characters.
+fn subject(line: &str) -> String {
+    let flat: String = line
+        .chars()
+        .map(|c| {
+            if c == '|' || c.is_whitespace() {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
+    let squeezed = flat
+        .split(' ')
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    squeezed
+        .chars()
+        .take(100)
+        .collect::<String>()
+        .trim()
+        .to_owned()
+}
+
+// A STAND-IN (485 T147): a close-out stage of a type the session lacks runs as general-purpose under 485 T145's fallback
+// (.claude/workflows/close-out.js, `standIn`), its prompt opening with this line and the close-out's own `CLOSE-OUT ...` line
+// after it. It judges as the agent it reads, so where that type is a check its pass owes the row the typed pass would
+// (CHECK_PASS_OWES_LEDGER_ROW): logged under that type and the next line as its subject, which `make ledger-owed SUBJECT=` takes
+// (ledger_passes/pick.rs). Read only off a general-purpose agent's prompt, so a typed check is never logged as another.
+const STAND_IN: (&str, &str) = ("Read .claude/agents/", ".md and act as that agent.");
+
+// The check a pass is logged under and its subject: the dispatched type and the prompt's first non-empty line, or a stand-in's
+// type and the line after its opening.
+fn logged_as(check: &str, prompt: &str) -> (String, String) {
+    let mut heads = prompt.lines().map(str::trim).filter(|l| !l.is_empty());
+    let first = heads.next().unwrap_or("");
+    let read = first
+        .strip_prefix(STAND_IN.0)
+        .and_then(|r| r.strip_suffix(STAND_IN.1))
+        .filter(|_| check == "general-purpose");
+    match read {
+        Some(of) => (of.to_owned(), subject(heads.next().unwrap_or(""))),
+        None => (check.to_owned(), subject(first)),
+    }
 }
 
 fn transcript_of(agent: &str) -> Option<std::path::PathBuf> {
@@ -140,16 +162,21 @@ fn log_pass_found(
     at: f64,
     find: &dyn Fn(&str) -> Option<std::path::PathBuf>,
 ) -> bool {
-    let Some((check, aid, tpath)) = identity(mode, payload, find) else {
+    let Some((dispatched, aid, tpath)) = identity(mode, payload, find) else {
         return false;
     };
-    if !CHECKS.contains(&check.as_str()) || tpath.is_empty() {
+    let may = CHECKS.contains(&dispatched.as_str()) || dispatched == "general-purpose";
+    if !may || tpath.is_empty() {
         return false;
     }
     let Some(body) = read_lossy(Path::new(&tpath)) else {
         return false;
     };
     let lines = py_lines(&body);
+    let (check, about) = logged_as(&dispatched, &first_prompt(&lines));
+    if !CHECKS.contains(&check.as_str()) {
+        return false;
+    }
     let parts = segments(&lines);
     let Some(costed) = parts.last().and_then(|p| cost(p).ok()) else {
         return false;
@@ -175,7 +202,7 @@ fn log_pass_found(
     }) {
         return false;
     }
-    let rec = json!({"date": local_date(at), "check": check, "subject": first_prompt(&lines), "agent": aid, "segment": segment, "wall": wall, "tokens": tokens});
+    let rec = json!({"date": local_date(at), "check": check, "subject": about, "agent": aid, "segment": segment, "wall": wall, "tokens": tokens});
     append_line(&log, &format!("{}\n", pyjson::dumps(&rec, None, true))).is_ok()
 }
 

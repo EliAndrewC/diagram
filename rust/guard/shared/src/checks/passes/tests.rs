@@ -188,3 +188,48 @@ fn a_returned_process_drift_logs_its_pass() {
     let logged = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
     assert!(logged.contains("\"check\": \"process-drift\""), "{logged}");
 }
+
+// 485 T147: a close-out stage run as general-purpose under 485 T145's fallback is the check it stands in for - its pass logged
+// under that type and the close-out's own line, so make ledger-owed SUBJECT= takes it; a stand-in for a type that is no check
+// (the runner, verdict-apply), and a general-purpose agent with no such opening, logs nothing
+#[test]
+fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_line() {
+    let g = dir("stand-in");
+    let t = g.join("agent.jsonl");
+    let at = 1_762_000_000.0;
+    let ret = |id: &str| json!({"agent_type": "general-purpose", "agent_id": id, "agent_transcript_path": t.to_string_lossy()});
+    let opening = |prompt: &str| {
+        let mut lines = sample();
+        lines[0] = line(
+            &json!({"message": {"role": "user", "content": prompt}, "timestamp": "2026-11-01T00:00:00Z"}),
+        );
+        std::fs::write(&t, transcript(&lines)).unwrap();
+    };
+    opening("Read .claude/agents/process-format.md and act as that agent.\n\nCLOSE-OUT 485 T136 X format-1\nbody");
+    assert!(log_pass_at(&g, "returned", &ret("gp1"), at));
+    let logged = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
+    let ok = logged.contains("\"check\": \"process-format\"")
+        && logged.contains("\"subject\": \"CLOSE-OUT 485 T136 X format-1\"");
+    assert!(ok, "{logged}");
+    opening(
+        "Read .claude/agents/verdict-apply.md and act as that agent.\nCLOSE-OUT 485 T136 X apply-1",
+    );
+    assert!(!log_pass_at(&g, "returned", &ret("gp2"), at));
+    opening("Read .claude/agents/process-format.md first, then judge");
+    assert!(!log_pass_at(&g, "returned", &ret("gp3"), at));
+    opening("Read .claude/agents/process-drift.md and act as that agent.");
+    assert!(log_pass_at(&g, "returned", &ret("gp4"), at));
+    let last = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
+    let row: serde_json::Value = serde_json::from_str(last.lines().last().unwrap()).unwrap();
+    assert_eq!(
+        (row["check"].clone(), row["subject"].clone()),
+        (json!("process-drift"), json!(""))
+    );
+    // a typed check opening so is its own type, never another's
+    let typed = json!({"agent_type": "quote-check", "agent_id": "q1", "agent_transcript_path": t.to_string_lossy()});
+    opening("Read .claude/agents/process-format.md and act as that agent.\nCLOSE-OUT 485 T136 X format-2");
+    assert!(log_pass_at(&g, "returned", &typed, at));
+    let last = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
+    let row: serde_json::Value = serde_json::from_str(last.lines().last().unwrap()).unwrap();
+    assert_eq!(row["check"], json!("quote-check"));
+}

@@ -51,6 +51,9 @@ const RUN = {
 // as not found (the probe), each stage of such a type runs as general-purpose, its prompt opening `Read .claude/agents/<type>.md
 // and act as that agent.` and the close-out's own line following it; the runner keeps its file's tier (sonnet, medium), a judgment
 // runs on the session's model, and the returned line names the fallback. A null reply is no probe: it is an agent that died.
+// A stand-in for a check (process-format, process-drift) owes its ledger row as the typed pass does (485 T147): the pass log
+// reads that opening and logs it under the type it read, its subject the CLOSE-OUT line after it (checks/passes.rs, `logged_as`),
+// so the ledger step's SUBJECT= takes it; the runner and verdict-apply are no checks and owe none either way.
 // The builder is the session's own type, never stood in for.
 const NEW_TYPES = ['close-out-runner', 'verdict-apply']
 const lacks = new Set(A.fallback === true ? NEW_TYPES : Array.isArray(A.fallback) ? A.fallback : [])
