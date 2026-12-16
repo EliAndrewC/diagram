@@ -190,3 +190,4 @@
 {"id": "RN-190", "source": "docs/process/reviewer-notes.md", "anchor": "The md-size bar keeps stalling the lane (the GM, 2026-12-12) - his words: \"Also, I keep seeing you describe this snag about file sizes going over limits ...\"", "status": "UNCOVERED", "returns": []}
 {"id": "RN-191", "source": "docs/process/reviewer-notes.md", "anchor": "The coordinator's routine wakes (the GM, 2026-12-12) - his words: \"So, it seems like you as the orchestrator get a message basically any time a task starts or lands ...\"", "status": "UNCOVERED", "returns": []}
 {"id": "RN-192", "source": "docs/process/reviewer-notes.md", "anchor": "A bottleneck no task owns (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-193", "source": "docs/process/reviewer-notes.md", "anchor": "Test time that grows unseen (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
