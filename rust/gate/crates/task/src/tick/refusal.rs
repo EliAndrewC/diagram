@@ -483,10 +483,13 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // (`Section::Closing`, `Section::HandIn`: 485 T77) aside: its close-out asked here in place of the plan gate and its Approach
     // block, at every tier
     let procedure = l7r_gate_plan::plan::replaces_plan_review(dir, task);
+    // ...and PLAN_REVIEW_OK opens it as any row the gate holds, recorded (485 T80, `escape_when_held`)
+    // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = if procedure {
-        match l7r_gate_plan::plan::procedure_owed(dir, task) {
-            Some(why) if ask.section == Section::Owed => (false, why),
-            _ => (true, String::new()),
+        if ask.section == Section::Owed {
+            l7r_gate_plan::plan::procedure_gate_in(dir, root, ask.escaped.as_deref(), task)
+        } else {
+            (true, String::new())
         }
     } else if later {
         (true, String::new())

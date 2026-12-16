@@ -1106,6 +1106,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T80 (485 T57's close-out, process-drift DRIFTED on `tick/refusal.rs::refusal`@2, `/diagram/.git/l7r-close-out/485-T57-drift.md`)": {
+   "sha256": "e3d3fc9ed79110e5adf58d125edf56eb53c58590e9d99566ca4c7e7c55af6a86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "3588c0da5ee3a2f259a207dd27c39b07811f00ae33a3848f9e5c3dae41b01467",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5153,6 +5165,52 @@
      "summary": "Red first is the snapshot's own failing run; green is make builder-checks on the plan and checks crates with file-scale clean; T82's existing test pins push_rows unchanged; a claim it cannot be done goes to make arbiter-ask.",
      "class": "within",
      "why": "Verification and exits enforcing the kept behavior and the existing bar; nothing narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T80 (485 T57's close-out, process-drift DRIFTED on `tick/refusal.rs::refusal`@2, `/diagram/.git/l7r-close-out/485-T57-drift.md`)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T80-fix-code",
+     "summary": "The drift is fixed in code (the tick's procedure branch made to honor PLAN_REVIEW_OK), not by restating the process decision",
+     "class": "within",
+     "why": "The task line records process-drift's verdict as DRIFTED, fix: code; bringing the tick into step with PLAN_REVIEWED_BEFORE_TICK's escape_when_held, which already names procedure-close-owed, is the task as filed. The escape opening a hold is the standing rule for every row the gate holds; D5/FR-004 put the close-out hold at the tick and say nothing of making it unescapable, so honoring the existing escape narrows nothing the GM asked."
+    },
+    {
+     "id": "T80-gate-fn",
+     "summary": "A new plan-crate function procedure_gate_in (procedure.rs gate_in, re-exported from plan.rs) is asked at Section::Owed in place of reading procedure_owed alone",
+     "class": "within",
+     "why": "Where the check lives is implementation placement; it keeps the judgment in the plan crate as D5 places it and changes no behavior beyond the escape."
+    },
+    {
+     "id": "T80-escape-branches",
+     "summary": "No reason: refused on the close-out as before; reason under the shared floor: refused for it; at the floor: proceeds, logged and written to bypass records with rule procedure-close-owed and the task; nothing owed with a reason: told to drop it, written nowhere",
+     "class": "within",
+     "why": "Each branch mirrors the quoted escape_when_held text and tick_gate_in's handling of the plan gate's other rows; the default (no reason) still holds on the close-out exactly as D5 requires."
+    },
+    {
+     "id": "T80-handin-unchanged",
+     "summary": "A hand-in's sections still ask nothing (T77)",
+     "class": "within",
+     "why": "Preserves D5's settled placement (no hold at the stop or the hand-in); not a carve-out from anything requested."
+    },
+    {
+     "id": "T80-scope-tick",
+     "summary": "Only tick/refusal.rs's procedure branch is changed; T77/T75 touch the same branch independently",
+     "class": "within",
+     "why": "The drift verdict is on tick/refusal.rs::refusal alone; the task is that site. Nothing the GM asked is left undone by not touching other sites here."
+    },
+    {
+     "id": "T80-exits",
+     "summary": "Green: red-first case passes and the earlier procedure tick case holds; red: recorded, set down, impossibility ruled via make arbiter-ask",
+     "class": "within",
+     "why": "Procedure, not scope."
     }
    ]
   }

@@ -99,6 +99,37 @@ pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
     Some(owed_reason(&found.number, task, &name))
 }
 
+// The tick's ask of a procedure task (485 T80): `(permitted, what to print)`. Its close-out owed and no `escaped` reason, refused on
+// [`held`]'s reason; a reason under the floor every escape shares, refused for it; one at the floor opens `procedure-close-owed` as
+// any row the gate holds (`escape_when_held`), logged and written to the bypass records with the hold, as `tick_gate_in` writes its
+// own. Nothing owed, the tick proceeds and a reason given is told to go, written nowhere.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
+pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) -> (bool, String) {
+    let escaped = escaped.filter(|e| !e.is_empty());
+    let Some(why_held) = held(spec_dir, task) else {
+        let said = escaped.map_or_else(String::new, |_| {
+            "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK".to_owned()
+        });
+        return (true, said);
+    };
+    let Some(why) = escaped else {
+        return (false, why_held);
+    };
+    if !l7r_shared::escape::enough(why.trim()) {
+        super::guard_log("blocked", why, "PLAN_REVIEW_OK-no-reason");
+        return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
+    }
+    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    super::guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
+    let held = serde_json::json!([super::held_row(
+        &format!("specs/{name}"),
+        "procedure-close-owed",
+        &[]
+    )]);
+    super::bypass_record(root, &format!("tick {name}"), why, Some(held), Some(task));
+    (true, format!("tick: {task}'s close-out BYPASSED - {why} (recorded in the bypass records - `make audit` lists them)"))
+}
+
 // Whether `task` of `spec_dir` runs a procedure that replaces the plan review, recorded or not.
 pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
     replacing_in(spec_dir).tasks.contains_key(task)

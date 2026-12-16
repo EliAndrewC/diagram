@@ -240,3 +240,37 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     let clear = run(&root, &["push", &range]);
     assert_eq!((clear.code, clear.stdout.as_str()), (0, ""));
 }
+
+// 485 T80 (`escape_when_held`): the tick's ask of a procedure task - held on its close-out with no reason, a bare token refused,
+// a reason honored and recorded with the hold; nothing owed, a reason told to go and nothing written.
+#[test]
+fn plan_review_ok_opens_the_close_out_hold_recorded() {
+    let (root, dir) = reviewed(TAGGED);
+    let ask = |escaped: Option<&str>| super::gate_in(&dir, &root, escaped, "T06");
+    let (ok, why) = ask(None);
+    assert!(!ok && why.contains("T06 runs procedure conv"), "{why}");
+    assert!(!ask(Some("")).0);
+    let (ok, why) = ask(Some("x"));
+    assert!(!ok && why.contains("needs a REASON"), "{why}");
+    let (ok, why) = ask(Some("the close-out ran by hand already"));
+    assert!(ok && why.contains("T06's close-out BYPASSED"), "{why}");
+    let records: Vec<Value> = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+        .unwrap()
+        .flatten()
+        .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
+        .map(|e| serde_json::from_str(&std::fs::read_to_string(e.path()).unwrap()).unwrap())
+        .collect();
+    assert_eq!(records.len(), 1);
+    let held = json!([{"feature": "specs/375-x", "rule": "procedure-close-owed", "blocks": []}]);
+    assert_eq!(
+        (&records[0]["held"], &records[0]["task"]),
+        (&held, &json!("T06"))
+    );
+    close_out(&dir, "T06");
+    assert_eq!(ask(None), (true, String::new()));
+    let dropped = (
+        true,
+        "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK".to_owned(),
+    );
+    assert_eq!(ask(Some("a standing reason carried on")), dropped);
+}

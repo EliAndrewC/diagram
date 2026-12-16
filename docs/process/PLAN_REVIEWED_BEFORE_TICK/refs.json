@@ -95,6 +95,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
     {
@@ -191,6 +195,10 @@
     },
     {
       "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
@@ -264,6 +272,7 @@
     "rust/gate/crates/plan/src/plan/task.rs",
     "rust/gate/crates/task/src/tick/briefed.rs",
     "rust/gate/crates/task/src/tick/refusal.rs",
+    "rust/gate/crates/task/src/tick/tests/procedure.rs",
     "rust/guard/shared/src/procedure.rs",
     "rust/guard/src/guards/builder_stop_hooks.rs",
     "scripts/container/builder/build-half.md",
@@ -306,6 +315,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/067-T82-T82.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/24-t75-to-t78.md",
+    "specs/485-task-procedures-by-kind/plan/25-t79-to-t74.md",
     "specs/485-task-procedures-by-kind/plan/26-t82-to-t95.md",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
@@ -926,6 +936,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
@@ -975,6 +989,10 @@
     {
       "file": "rust/gate/crates/task/src/tick/refusal.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
     },
     {
       "file": "rust/gate/crates/task/src/tick/refusal.rs",
