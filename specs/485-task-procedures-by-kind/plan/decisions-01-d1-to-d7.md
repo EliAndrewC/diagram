@@ -28,14 +28,18 @@ TIER saying so.
 pool tree, so before any edit; a refusal names the task and the default (re-file without the tag), with no escape (the spec gives
 none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 directory at the tree's base, and each path of the queue entry's `files=` is under that directory, is a file carrying a
-`PROCESS: <IDENT>` citation, or is one of the conversion's own records, the files a make target writes for it:
+`PROCESS: <IDENT>` citation, is a test file (`l7r_gate_core::test_files::of`) of such a citing file the same `files=` declares
+(485 T169), or is one of the conversion's own records, the files a make target writes for it:
 `specs/<feature>/tasks.md` and the plan stub `make task-add` writes for a filing, and `specs/<feature>/plan-review.json`, whose
 row `make procedure-close` writes (D6); with them (485 T15) the rest a filing writes - its roll-over's `plan/` and `tasks/` parts
 (477 T328, T330) and its archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts (484 T59), every file under those
 directories. The scope bounds the builder's own edits: what `make task-add`, `make procedure-close`
 and the other make targets that write records write is the tool's write, not the conversion's edit, and stands outside it; no
 other file of `specs/<feature>/` is in it (this plan's choice; its source notes are outside the tree, D9). T03 as built admits any
-file under `specs/<feature>/`; T10 narrows its opening check to this scope. A diff that grows past that scope later is caught by
+file under `specs/<feature>/`; T10 narrows its opening check to this scope. T169 widens it by those test files alone: a test
+file's comments name the card's rules (`tested_behaviors_stated`, 485 T131), 485 T140 added two such files to its entry by hand,
+and `make task-add` now lists them; a test of a citing file the entry does not declare, or of a file citing another ident, stays
+refused. A diff that grows past that scope later is caught by
 the close-out recorder (D6).
 
 **D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** The change is made where the plan
