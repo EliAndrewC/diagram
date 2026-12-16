@@ -104,6 +104,8 @@ or after its tasks arrive, are the plan's.
    is in the map, and the move carries no successor past 50.
 7. **Given** a successor already holding 50 tasks or more, **When** the move runs, **Then** it receives none and the open tasks go
    to a further successor.
+8. **Given** the fill setting raised to the cap or above, **When** the move runs, **Then** no successor is carried to the cap;
+   each stops at 99 and the rest go to a further successor.
 
 ### User Story 3 - 477 and 485 closed (Priority: P1)
 
@@ -146,8 +148,9 @@ session's dispatch, not the GM's ask (Input).
   run list. Such a feature at the cap is not closed and moved; its new tasks go to its successor (the "filing a new one and leaving
   the old one" route, US1) while it finishes. 477 and 485 are moved anyway, on the GM's preference and the session's dispatch
   (Input).
-- 489 itself, after the move, holds its own tasks and the ones moved in, at most 50, and files new tasks until its 99th; its
-  100th is refused as any feature's is (US1). A further successor claimed at the move holds at most 50 and grows the same way.
+- 489 itself, after the move, holds its own tasks and the ones moved in - at most 50 unless its own already exceed that, when it
+  receives none - and files new tasks until its 99th; its 100th is refused as any feature's is (US1). A further successor claimed
+  at the move holds no more than the fill and grows the same way.
 - A bare reference or a wait in moved material whose task went to a different successor than the one holding it resolves through
   the map to where that task is (FR-005). How is the plan's.
 - A task moved twice (closed into a successor that is itself later closed): its oldest reference resolves through both maps to
@@ -184,8 +187,8 @@ session's dispatch, not the GM's ask (Input).
 - **FR-011**: The move fills a successor to at most 50 tasks, counted as FR-001 counts, its own tasks among them; while open tasks
   remain it claims a further successor, a new feature whose spec is drafted as 490's is, and fills it the same way. The fill's
   number is one setting, 50, the session's, a GUESS, changed in one place (US2 scenarios 6-7; Input).
-- **FR-012**: The cap holds at the move as at `make task-add`: the move never carries a feature to FR-001's cap, and refuses,
-  moving nothing, where it would (US2; Input).
+- **FR-012**: The cap holds at the move as at `make task-add`: the move stops filling a successor short of FR-001's cap whatever
+  the fill setting says, and carries the rest to a further successor (US2 scenario 8; Input).
 
 ## Success Criteria
 
@@ -196,9 +199,10 @@ session's dispatch, not the GM's ask (Input).
 - **SC-003** (FR-007, FR-008, FR-010): `make task-add` in 477 or 485 is refused with its successors named; after the moves, a
   search of the run list, holds, queue files and the guards' inputs finds no open 477 or 485 task and no path into either
   directory; the tasks open in 477 and 485 at the move (100 and 87 counted at this draft) are each in 489, 490 or a further
-  successor, in the map, and none of those holds more than 50 tasks.
+  successor, in the map, and the move carried none of those past 50 tasks.
 - **SC-005** (FR-011, FR-012): a test feature with 120 open tasks moved into a test successor holding 10 leaves the successor at
-  50 and claims further successors holding 50 and 30, every task in the map; a successor holding 50 receives none.
+  50 and claims further successors holding 50 and 30, every task in the map; a successor holding 50 receives none; with the
+  fill setting at 150, the same move leaves the successor at 99 and a further one at 31.
 - **SC-004** (FR-009): the request.md bytes in a plan-review bundle for a 489 task are those of its cited sections and the
   headings list, measured beside 477's whole 39 KB copy.
 
