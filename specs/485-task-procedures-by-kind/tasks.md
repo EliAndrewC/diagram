@@ -42,6 +42,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T129 [kind: mechanism/tooling] close-out-cycle's own fix-round brief (485 T121 item b, from 485 T66's close-out): in the coordinator's tree route the cycle's make builder-brief of a filed fix round is refused on the scheduling policy's pick, on the builder count (builder_tree.rs over_cap, the runner's own briefs alone outside it) and as the lane's runner's (a filed tooling task joins the run list's end, pool-run), so each of T66's 3 fix rounds (T106, T111, T118) cost a main-session resume; T121 made the cycle stop naming the filed round. Wanted: a fix round of a close-out briefed by the cycle itself - e.g. the round run at the run list's head by the lane's runner with a wait the cycle can hold in its turn, or a close-out brief outside the cap like the runner's - one builder per task kept
       research: rendering
+- [ ] T130 [kind: local/tooling] the close-out drops the decision quiz: the GM (2026-12-16: 'presumably we don't need the quiz going forward') - the quiz was the trials' check; measured at 8.7% of five close-outs' cost (2.5M of 29.2M weighted, scratchpad closeout-cost.md) plus its fix rounds - close-out-cycle and make procedure-close no longer run or require it; make decision-quiz stays for a hand run
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
