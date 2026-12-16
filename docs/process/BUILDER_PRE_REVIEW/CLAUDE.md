@@ -10,8 +10,9 @@ Review tier at `builder` as a measured trial, judged on five figures against the
 - `check_ins`: part 3 at 2 days or 25 landed tasks, part 4 at 7 days or 100, whichever comes first (GUESSes), each keeping the
   knob or putting it back to `develop-to-main` on the figures; part 4 moves the label from `GUESS` to `MEASURED`.
 - `kind_tagged`: `make task-add` refuses a box carrying neither `KIND=<kind>/<domain>` nor a `[kind: <kind>/<domain>]` in its
-  title (`structural`, `mechanism`, `local`, `speed` or `docs`; `tooling` or `map`) and writes `[kind: <kind>/<domain>]` on its line; a `FOLD_INTO=` note and the tier review's
-  carry are asked none.
+  title (`structural`, `mechanism`, `local`, `speed` or `docs`; `tooling` or `map`) and writes `[kind: <kind>/<domain>]` on
+  its line; a `FOLD_INTO=` note and the tier review's carry are asked none, and a box written otherwise is unchecked, its
+  change `untagged`.
 - `follow_ups_by_kind`: figure (1) is read by kind too, each follow-up under the kind of the change that shook it out
   (`untagged` where its tasks carry none), each kind's mean beside its expected rate: 1.5, 0.8, 0.1, 0.4 and 0.1 (GUESSes).
 

@@ -13,7 +13,7 @@
 - **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`): its two windows sized `HOURS`
   and `LAST`, and the `KINDS` rates were set beside its 0.62.
 - **Reopens**: each check-in, on its figures; and the audit's falsifier (`docs/process/audits/review-tier.md`), a dependent
-  changed in more than 1 finding in 5.
+  changed in more than 1 finding in 5 over the develop-to-main tier's first twenty findings (the audit's GUESS).
 
 ## The trial's sample: from the switch's landing, or from the first builder-tier brief (2026-12-09, 477 T296)
 

@@ -585,6 +585,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T154": {
+   "section_sha256": "037423999412ea5bb662fd20be63ac4314540289e1ccf4f2ab2a2a36cd67914e",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T154-falsifier-window",
+     "summary": "task_share_thresholds and quantities_stated: the falsifier's 1 in 5 carries its window and basis as review-tier.md's threshold line gives them (first twenty develop-to-main findings, GUESS)",
+     "class": "within",
+     "why": "Restates an existing audit line's window and basis inside the decision's directory; it fixes a format finding and changes no rule or behavior the GM's request or 485's spec reaches."
+    },
+    {
+     "id": "T154-weighing-test",
+     "summary": "rules_testable: the check-in's weighing test stated as each-cost relative comparison, (2) left out as 0 by construction, ties or any larger cost putting the knob back to develop-to-main, labeled GUESS",
+     "class": "within",
+     "why": "Fills a testability gap in BUILDER_PRE_REVIEW's check-in, labeled GUESS for the check-ins to retune; it narrows nothing the GM asked in 485's request (procedures by kind, the conversion kind, the five conversions measured) or any FR, and moves no knob (the conversion's run is stated as no check-in). Whether it is the best test is design, not fidelity."
+    },
+    {
+     "id": "T154-kind-tag-boundary",
+     "summary": "scope_and_reason: card and why.md state, from the code, that only make task-add's box is kind-checked, a box written otherwise is unchecked and its change counted untagged, and that no source gives why the boundary sits there",
+     "class": "within",
+     "why": "Documents existing behavior read from the code with its search space stated; changes no behavior, removes nothing the GM asked (the tag at filing, 477 T343, is kept), and invents no reason the sources lack."
+    },
+    {
+     "id": "T154-rewrap",
+     "summary": "why.md and the card's over-130-column lines rewrapped",
+     "class": "within",
+     "why": "Formatting only."
+    },
+    {
+     "id": "T154-order-exits",
+     "summary": "Order after T137's round-1 apply and before its close-out completes; done when the next process-format run finds none of the set-aside findings BROKEN; red exits through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits of a close-out fix round, consistent with the format fix round as a task kind the GM confirmed (485 T132)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1586,6 +1624,18 @@
   },
   "### T152 Approach (checklist part A)": {
    "sha256": "b4ad62403a724c5c5d069b67c56bad37c7a07a11a4f99690fb3daa2fced7a80b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T154 (BUILDER_PRE_REVIEW format round 1's set-aside findings, /diagram/.git/l7r-close-out/485-T137-format1.md)": {
+   "sha256": "cf61f1525f4bc93b4156f59214030b05cf42366173132a8f2b4d11d542479140",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T154 Approach (checklist part A)": {
+   "sha256": "703d9a2ed22f04b3e70498ad4295b9572f4755d64a88fafa198ad194f32c6cc9",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -7426,6 +7476,46 @@
      "summary": "Two history.md entries are added: the escape that applies only where the arbiter is missing, and the cascade's count and its re-arming. Each weighs its alternatives against its sourced commits. The 375 heading's bare T16 becomes 375 T16.",
      "class": "within",
      "why": "These are the direct answers to the set-aside history_on_change and reasons_sourced findings, and they add nothing beyond them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T154 (BUILDER_PRE_REVIEW format round 1's set-aside findings, /diagram/.git/l7r-close-out/485-T137-format1.md)",
+    "### T154 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T154-falsifier-window",
+     "summary": "task_share_thresholds and quantities_stated: the falsifier's 1 in 5 carries its window and basis as review-tier.md's threshold line gives them (first twenty develop-to-main findings, GUESS)",
+     "class": "within",
+     "why": "Restates an existing audit line's window and basis inside the decision's directory; it fixes a format finding and changes no rule or behavior the GM's request or 485's spec reaches."
+    },
+    {
+     "id": "T154-weighing-test",
+     "summary": "rules_testable: the check-in's weighing test stated as each-cost relative comparison, (2) left out as 0 by construction, ties or any larger cost putting the knob back to develop-to-main, labeled GUESS",
+     "class": "within",
+     "why": "Fills a testability gap in BUILDER_PRE_REVIEW's check-in, labeled GUESS for the check-ins to retune; it narrows nothing the GM asked in 485's request (procedures by kind, the conversion kind, the five conversions measured) or any FR, and moves no knob (the conversion's run is stated as no check-in). Whether it is the best test is design, not fidelity."
+    },
+    {
+     "id": "T154-kind-tag-boundary",
+     "summary": "scope_and_reason: card and why.md state, from the code, that only make task-add's box is kind-checked, a box written otherwise is unchecked and its change counted untagged, and that no source gives why the boundary sits there",
+     "class": "within",
+     "why": "Documents existing behavior read from the code with its search space stated; changes no behavior, removes nothing the GM asked (the tag at filing, 477 T343, is kept), and invents no reason the sources lack."
+    },
+    {
+     "id": "T154-rewrap",
+     "summary": "why.md and the card's over-130-column lines rewrapped",
+     "class": "within",
+     "why": "Formatting only."
+    },
+    {
+     "id": "T154-order-exits",
+     "summary": "Order after T137's round-1 apply and before its close-out completes; done when the next process-format run finds none of the set-aside findings BROKEN; red exits through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits of a close-out fix round, consistent with the format fix round as a task kind the GM confirmed (485 T132)."
     }
    ]
   }
