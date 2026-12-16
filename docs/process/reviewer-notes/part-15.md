@@ -67,3 +67,10 @@ The coordinator's routine wakes (the GM, 2026-12-12):
 The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the coordinator's routine wakes (2026-12-12)", from "So, it seems like you as the orchestrator get a message".
 
 Context: every builder the coordinator dispatches notifies it on finishing (the harness wakes the session for each background agent), and every lane line the coordinator's make lane-wait reads wakes it too; each wake re-reads the whole session context (feature 383 research R20: a median 405k tokens a wake). Most wakes this day only freed a tree for the next run-list pick or reported a hand-in with nothing owed, and the session answered each with a status recap. The lane's runner already dispatches its own fix-up builders without the coordinator (runner-owned repairs); run-list tasks are still dispatched by the coordinator by hand.
+
+A bottleneck no task owns (the GM, 2026-12-16):
+
+<!-- item: RN-192 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: promotion's time, and a reviewer that watches for an emerging bottleneck", from "Incidentally, we should probably add this".
+
+Context: the session told the GM a fix takes 20-40 minutes from its hand-in on staging to develop (the correctness tier's promotion), against the design's fast builders, a somewhat slower promotion and the slow checks kept for validation; nobody had watched that figure grow. The same day the tier stood red about two hours (the hook fixtures, 485 T165), main went unmoved four hours, and the memory gate held builders while 6.6 GB read free. The reviewer looks periodically at each stage's own time - a builder's task, promotion's hand-in-to-develop latency and its parts (queue wait, build-slot wait, each check's minutes, red and bisection re-runs), validation's batch - against its earlier weeks, and flags a stage that has slowed or a queue that grows with no task watching it.
