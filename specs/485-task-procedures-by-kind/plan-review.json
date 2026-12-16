@@ -1142,6 +1142,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T102 (a procedure task cannot host another task built inside it: 485 T35, built inside 485 T64's section, refused at the tick on 2026-12-15 ~20:2xZ for T64's missing CLEAR verdict)": {
+   "sha256": "bf4447c03fcaa2bda89143a4752750f72456895fa4b40a928dea1a7ce9cdb866",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T102 Approach (checklist part A)": {
+   "sha256": "6ac9b3afb2dd6095f2d18feb72d465b66b5bd7b3cc1e55619be491fa76090627",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5346,6 +5358,46 @@
      "summary": "Exits and done-measure: green when the file says the task line's four points; done measured by the next held-tree close-out's main-session turns (1 against T67's 2).",
      "class": "within",
      "why": "Measures the GM's 2026-12-15 concern (chatter in the main session) directly; figures carry their source (COMPILER_RUNS_SUPERVISED.md, read 2026-12-15)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T102 (a procedure task cannot host another task built inside it: 485 T35, built inside 485 T64's section, refused at the tick on 2026-12-15 ~20:2xZ for T64's missing CLEAR verdict)",
+    "### T102 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T102-host-closeout-gate",
+     "summary": "A task built inside a procedure host is held at the tick by procedure_gate_in on the host's close-out row in place of tick_gate_in's CLEAR ask.",
+     "class": "within",
+     "why": "The task line asks exactly this ('a procedure host's close-out row counts as its verdict for a task built inside it'); it extends D5 (a procedure task held on its close-out, never a CLEAR verdict) and FR-004 (every gate asking the plan review asks the close-out instead for that kind) to the hosted case under 451 T307 part 2 (a hosted task judged by its host's gate). Nothing the GM asked is relaxed: the hosted task is still held until the host's close-out is recorded."
+    },
+    {
+     "id": "T102-inside-refusal",
+     "summary": "inside_refusal asks no CLEAR section verdict of a procedure host.",
+     "class": "within",
+     "why": "The second of the two CLEAR asks of the host; a procedure host never carries one (D5, FR-004), so leaving it would keep the refusal the task line exists to remove. The close-out hold of the first decision replaces it; no host is left unheld."
+    },
+    {
+     "id": "T102-hand-in-deferral",
+     "summary": "The hosted task's close-out hold is put off at a hand-in, as the host's own is (485 T77).",
+     "class": "within",
+     "why": "D5 places the procedure hold at the tick, the push and the landing's first pass, and says the hand-in asks neither because the close-out runs after it; the hosted task inherits the host's treatment, with the hold still at the tick after the hand-in."
+    },
+    {
+     "id": "T102-escape",
+     "summary": "PLAN_REVIEW_OK opens the host's close-out hold for the hosted task as it opens the host's own.",
+     "class": "within",
+     "why": "Keeps the existing escape (485 T80) the same for host and hosted task; adds no new escape and widens none."
+    },
+    {
+     "id": "T102-exits-test",
+     "summary": "Done measured by the red-first test (before the row refused on the close-out alone, at a hand-in nothing, after the row nothing) and the crate's tests; one landing.",
+     "class": "within",
+     "why": "The task line asks 'with a test'; the test only fails when the requested behavior is absent - enforcement of the request, not added scope."
     }
    ]
   }

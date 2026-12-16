@@ -91,3 +91,52 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
         "{record}"
     );
 }
+
+// RED FIRST (485 T102): a task built inside a procedure task's section closes on the host's close-out row, its stand-in for a CLEAR
+// section verdict - 485 T35, built inside 485 T64's, was refused at the tick on 2026-12-15 for T64's missing CLEAR. Before the
+// row both are held on T64's close-out alone, never a CLEAR verdict; a hand-in asks neither; the row lets both through.
+#[test]
+fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
+    let dir = repo("procedure-host");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n- [ ] T08 left open\n",
+    );
+    let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
+    let plan = format!(
+        "# plan\n\n## T06 the conversion\n\nBuilt here: T07 - the half it absorbed\n\n{stub}"
+    );
+    put(&root, "specs/9001-x/plan.md", &plan);
+    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let asked = |section: Section| {
+        checks(
+            &root,
+            &d,
+            "n",
+            &words(&["T06", "T07"]),
+            false,
+            &env,
+            section,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|c| c.refusal)
+        .collect::<Vec<_>>()
+    };
+    crate::tests::at_tier(&root, "builder");
+    let held = asked(Section::Owed);
+    let host_said = held
+        .iter()
+        .all(|r| r.contains(OWED) && !r.contains("CLEAR"));
+    assert!(host_said, "{held:?}");
+    let handed = asked(Section::HandIn);
+    assert!(handed.iter().all(String::is_empty), "{handed:?}");
+    let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
+    put(&root, "specs/9001-x/plan-review.json", &row.to_string());
+    let through = asked(Section::Owed);
+    assert!(through.iter().all(String::is_empty), "{through:?}");
+}

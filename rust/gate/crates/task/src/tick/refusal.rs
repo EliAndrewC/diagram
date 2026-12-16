@@ -428,7 +428,12 @@ fn inside_refusal(
     // reads the host's work, so its missing CLEAR refuses nothing (464 T67: 461 T154 and T158 refused at lane-24 for T152's, whose
     // `Built here:` lines were written after its review)
     // ...the host's tier the one its brief carried (477 T309)
-    if !host.clear && super::briefed::tier(ask.root, ask.dir, h).at_builder() {
+    // ...nor does a procedure host's (485 T102): its close-out row, asked in its place by [`refusal`]'s gate, stands for the verdict
+    // a procedure task never has
+    if !host.clear
+        && !l7r_gate_plan::plan::replaces_plan_review(ask.dir, h)
+        && super::briefed::tier(ask.root, ask.dir, h).at_builder()
+    {
         whys.push(format!("{h}'s section carries no current CLEAR verdict - make decide F={number} T={h}, then its plan review"));
     }
     let line = super::text::task_line("[xX]", h);
@@ -482,12 +487,24 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is held on its close-out record at every tier, a hand-in
     // (`Section::Closing`, `Section::HandIn`: 485 T77) aside: its close-out asked here in place of the plan gate and its Approach
     // block, at every tier
-    let procedure = l7r_gate_plan::plan::replaces_plan_review(dir, task);
+    // ...and a task built inside such a task's section is held on its host's close-out row, which stands for the CLEAR verdict a
+    // procedure task never has (485 T102: 485 T35, built inside 485 T64's, was refused for T64's missing CLEAR on 2026-12-15)
+    let closing = if l7r_gate_plan::plan::replaces_plan_review(dir, task) {
+        Some(task)
+    } else {
+        Some(gated).filter(|h| *h != task && l7r_gate_plan::plan::replaces_plan_review(dir, h))
+    };
+    let procedure = closing.is_some();
     // ...and PLAN_REVIEW_OK opens it as any row the gate holds, recorded (485 T80, `escape_when_held`)
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = if procedure {
         if ask.section == Section::Owed {
-            l7r_gate_plan::plan::procedure_gate_in(dir, root, ask.escaped.as_deref(), task)
+            l7r_gate_plan::plan::procedure_gate_in(
+                dir,
+                root,
+                ask.escaped.as_deref(),
+                closing.unwrap_or(task),
+            )
         } else {
             (true, String::new())
         }
