@@ -1872,6 +1872,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "round-arbiter"
+  },
+  "### T176 repair r580 (lane-555's batch gate red on lint and coverage)": {
+   "sha256": "7566caffffc04095464b0d48c3aa1472798bc3d5f27e80aa5d540215865702d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8682,6 +8688,129 @@
    ],
    "tasks": [
     "T176"
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 repair r580 (lane-555's batch gate red on lint and coverage)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r580-scope",
+     "summary": "The repair mends the whole batch's gate red - the plan lint that is T176's own and the measure/l7r_shared lints and measure/task coverage lines that came with 477 T620 and T626 - under T176's repair.",
+     "class": "within",
+     "why": "A gate repair that makes the batch land; it narrows nothing the GM asked for in 485 and changes no behavior of any requested feature."
+    },
+    {
+     "id": "r580-similar-names",
+     "summary": "check_changes/tests.rs's got and procedure/tests.rs's held renamed read and refused for clippy similar_names.",
+     "class": "within",
+     "why": "Test-local renames, no behavior change; touches nothing in the request."
+    },
+    {
+     "id": "r580-implicit-hasher",
+     "summary": "check_changes.rs's report and kind made generic over the map's hasher (implicit_hasher).",
+     "class": "within",
+     "why": "Signature generalization with the same behavior for every existing caller; no narrowing."
+    },
+    {
+     "id": "r580-single-match-else",
+     "summary": "pool_hold/detection.rs's match on r.place(name) rewritten as if let ... else.",
+     "class": "within",
+     "why": "Equivalent control flow; no behavior changed."
+    },
+    {
+     "id": "r580-expect-excessive-bools",
+     "summary": "builder_queue/policy.rs's Work keeps its four bools under #[expect(clippy::struct_excessive_bools, reason)] rather than an enum, since an enum would change the queue entry's serialized JSON form.",
+     "class": "within",
+     "why": "A lint suppression with a stated reason that preserves the queue's on-disk form; it is not an exception to anything the GM asked and leaves no wrong outcome (a defect per Constitution XIV) unfixed."
+    },
+    {
+     "id": "r580-coverage-tests",
+     "summary": "ceil_log2's 0 for zero or one change asserted for 0..5; detection.rs's third filing given [kind: local/tooling] and the run list asserted to carry kind local, covering task_add.rs 631.",
+     "class": "within",
+     "why": "Tests that only pin existing behavior (they pass on the old code too); verification, not new behavior, and the kind-on-detection-filing case is in line with FR-003's task carrying its kind."
+    },
+    {
+     "id": "r580-hooks-test-not-touched",
+     "summary": "The gate's other red (test-discard-hooks.sh 1 of 33, test-l7r-gate.3.sh embed serve rc 137) is left unchanged: the first passed 33/33 on rerun, the second was a kill while memguard was killing processes at the 10 GB cap; neither reproduced.",
+     "class": "within",
+     "why": "Outside the GM's 485 request altogether, so it narrows nothing asked; the evidence (a 33/33 rerun observed 2026-12-16, rc 137 during recorded memguard kills) shows no reproduced wrong outcome, so no known defect is carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 repair r580 (lane-555's batch gate red on lint and coverage)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T176-r580-scope",
+     "summary": "477 T626's reds (pool_hold/detection.rs single_match_else, Work's struct_excessive_bools, task_add.rs 631's uncovered closure) are not mended in this repair: staging ejected T626 (1a7acb772c), its files are absent from the hand-in's base e8659bc4f1, and the reds go back with it to its own repair, named in the hand-in",
+     "class": "within",
+     "why": "A repair mends the reds of the code it hands in; T626's code is no longer in this base, so its reds cannot be fixed here and do not leave a defect in what this repair lands. They are not dropped - they travel with T626 to its own repair and the hand-in names them, so nothing the batch gate asked is waived and no defect is carried forward unrecorded."
+    },
+    {
+     "id": "T176-r580-lint",
+     "summary": "measure's and plan's lints fixed as clippy names them: similar_names renames (got->read, held->refused) and report/kind made generic over the map's hasher (implicit_hasher), no behavior changed",
+     "class": "within",
+     "why": "Exactly the reds the gate named on the code in this base, mended without changing behavior; unchanged from the earlier CLEAR text apart from dropping T626's items."
+    },
+    {
+     "id": "T176-r580-coverage",
+     "summary": "check_changes.rs 153 (ceil_log2's 0 for one change or none) covered by a new test asserting 0 to 5",
+     "class": "within",
+     "why": "Mends the gate's named cover red on measure by a test of the existing behavior; unchanged from the earlier CLEAR text."
+    },
+    {
+     "id": "T176-r580-red-first",
+     "summary": "red-first evidence is the gate log's own counts (3 lint errors over measure and plan, 1 uncovered line in measure); new: cover clean on measure (observed 2026-12-16), builder-checks over measure and plan at hand-in; the new test passes on old code too, being coverage not behavior",
+     "class": "within",
+     "why": "Evidence for the repair, narrowed consistently with the scope decision (2+1 lint errors, 1 cover line); asserts no exactness standard and changes no behavior."
+    },
+    {
+     "id": "T176-r580-hooks-test",
+     "summary": "the gate's hooks-test reds (test-discard-hooks.sh 1 of 33, test-l7r-gate.3.sh rc 137 under memguard) not reproduced, nothing changed",
+     "class": "within",
+     "why": "Unchanged from the earlier CLEAR text: both re-run or explained by an observed kill, neither a defect in this repair's code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T176 repair r580 (lane-555's batch gate red on lint and coverage)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r580-plan-lint",
+     "summary": "T176's own lint red (procedure/tests.rs 'held' beside 'head', similar_names) mended by renaming it 'refused', no behavior change; clippy clean on plan.",
+     "class": "within",
+     "why": "Mends the gate's red that is T176's own, exactly as clippy names it; a repair restoring the gate, no behavior added or removed, nothing the request or spec left open is narrowed."
+    },
+    {
+     "id": "r580-others-on-base",
+     "summary": "measure (477 T620) and l7r_shared/task (477 T626) reds are not mended in this hand-in: the base (7f00dd406c, repair r581) already mended them, and this repair's own duplicate fixes met it as a conflict, the base's text kept.",
+     "class": "within",
+     "why": "Those reds belong to other tasks of feature 477 and are already mended on the base this hand-in sits on; no known defect is carried forward and nothing of feature 485's request or spec is narrowed. Dropping the duplicate fix in favour of the base's is housekeeping, not scope."
+    },
+    {
+     "id": "r580-red-first",
+     "summary": "Red-first evidence is the gate's own count (1 lint error in plan); the rename passes on old behavior, being a lint not a behavior change.",
+     "class": "within",
+     "why": "A statement of how the repair is evidenced; it changes no requirement and the GM's rule that everything works (not exactness) is what it applies."
+    },
+    {
+     "id": "r580-hooks-test-not-this-repair",
+     "summary": "The gate's hooks-test reds (test-discard-hooks.sh 1 of 33; test-l7r-gate.3.sh rc 137 under memguard's 10 GB kill) re-ran 33/33 and were not reproduced; nothing changed.",
+     "class": "within",
+     "why": "Both were run again and did not reproduce (observed 2026-12-16); the rc 137 is a kill by the memory guard, not a wrong outcome of T176's code. No identified defect is left unfixed, so this leaves nothing the request asked undone; the same passage was judged within in the block's previous CLEAR round."
+    }
    ]
   }
  ]

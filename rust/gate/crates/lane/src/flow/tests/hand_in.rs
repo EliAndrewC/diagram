@@ -130,3 +130,34 @@ fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
         base.trim_end()
     );
 }
+
+// 485 T176: a hand-in whose work removes a `tasks/` part `staging` holds (485's three stale parts) puts the removal on `staging`.
+// Red on the old code: the carry's bare-box restoring read the removed part from the tree and the hand-in stopped on "No such
+// file or directory", its work put back uncommitted.
+#[test]
+fn a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging() {
+    let w = World::new("flow-hand-in-part-removed");
+    let part = format!("{SPEC}/tasks/02-t09.md");
+    let filing = w.root.parent().unwrap().join("stale");
+    let at = filing.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    put(&filing, &part, "- [ ] T09 a stale copy\n");
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "a stale part"]);
+    let to = git(&filing, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &to]);
+    git(&w.tree, &["checkout", "-q", "--detach", &to]);
+    git(&w.tree, &["rm", "-q", &part]);
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let changed = w.changed(&tip);
+    assert!(changed.contains(&part), "{changed:?}");
+    let listed = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", &tip, "--", &part],
+    );
+    assert_eq!(listed, "");
+}

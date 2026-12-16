@@ -164,7 +164,8 @@ pub(in crate::land) fn clean_boxes(
     .1;
     for path in lines(&named) {
         let side = |rev: &str| git(root, &["show", &format!("{rev}:{path}")]).map(|said| said.1);
-        if !super::tasks_md(&path) || unmerged.contains(&path) {
+        // a part the commit removes has no boxes to restore (485 T176: its read stopped the hand-in)
+        if !super::tasks_md(&path) || unmerged.contains(&path) || !root.join(&path).exists() {
             continue;
         }
         let text = std::fs::read_to_string(root.join(&path)).map_err(super::super::io)?;

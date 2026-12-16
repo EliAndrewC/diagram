@@ -211,3 +211,25 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T176 repair r580 (lane-555's batch gate red on lint and coverage)
+
+- **What the gate named** (`/diagram/.git/l7r-lane/attempts/lane-555-2.log`, 2026-12-16): `static`'s rust lint red on
+  `measure` (2 errors), `plan` (1) and `l7r_shared` (2), and rust cover red on `measure` (`check_changes.rs` line 153) and `task`
+  (`task_add.rs` line 631). Only the `plan` lint is T176's own (its test's `held` beside `head`); `measure`'s came with 477 T620's
+  `check_changes.rs`, and `l7r_shared`'s and `task`'s with 477 T626's detection filing.
+- **Mended here, T176's own**: `procedure/tests.rs`'s `held` (beside `head`) renamed `refused` (`similar_names`), no behavior
+  changed; `make builder-checks` with lint clean on `plan` (observed 2026-12-16).
+- **Not mended here, the base holding it**: while this repair ran, staging ejected T626 and then took its repair r581
+  (7f00dd406c, the hand-in's base), which mended T626's reds and T620's `check_changes` lint and coverage beside them. This
+  repair's own fixes of those lines (the same renames, the hasher generics, a `ceil_log2` test) were met as a conflict at the
+  hand-in and the base's text kept; nothing of `measure`, `l7r_shared` or `task` is in this hand-in.
+- **Red-first**: the old code's count is the gate's own - 1 lint error in `plan` (the log above); the rename passes on the old
+  behavior, a lint and not a behavior change.
+- **The gate's other red, hooks-test, not this repair's**: `test-discard-hooks.sh`'s `git checkout -- mine.txt` (1 of 33) passed
+  33 of 33 run again in this tree (observed 2026-12-16, `bash tests/hooks/test-discard-hooks.sh`), and `test-l7r-gate.3.sh`'s embed
+  serve ended rc 137, a kill, while memguard was killing builds at the 10 GB cap that hour - neither reproduced, nothing changed.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the plan lint | clippy clean on plan | none | none | none |
