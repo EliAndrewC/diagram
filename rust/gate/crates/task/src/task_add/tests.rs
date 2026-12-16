@@ -886,6 +886,8 @@ fn the_entry_refuses_a_call_with_no_feature() {
 
 mod benefit;
 mod closed;
+// 477 T626: DETECTION=1, held by no filing hold
+mod detection;
 mod follow;
 mod in_flight;
 mod kind;

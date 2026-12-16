@@ -557,6 +557,8 @@ pub fn hold_filed_as(
 
 // GUARD_EDIT_OK: feature 477 T283 - adding an operation, the process reviewer's notes' held tasks read as a pool hold
 pub mod reviewer;
+// GUARD_EDIT_OK: feature 477 T626 - adding an operation, a [detection] filing held by no filing hold
+pub mod detection;
 // GUARD_EDIT_OK: feature 477 T344 - adding an operation, the pool's run list (make pool-run), an allow-list beside the hold
 pub mod run;
 // GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifting itself once the cap in force passes its usage

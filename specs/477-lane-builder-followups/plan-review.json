@@ -5727,6 +5727,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T626 (the GM 2026-12-16, request.md 'a gap found by hand': a gap found by hand gets a task that is \"immediately worked\")": {
+   "sha256": "8c445df5af6512e18741d46d6975262a43cac09636f5b23c20b633d372d59823",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T626 Approach (checklist part A)": {
+   "sha256": "fd0bdfa356f638f97cc1a03f88ffaf7b253a7ef193c56abbeb677329e9e62ec4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T625 (the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's fix-up r573 refused for good on a gate that had ended)": {
+   "sha256": "b2a2d26623f6a64969cc6f327a8f67d3df382489a5afd32a476ca1649222f19d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T625 Approach (checklist part A)": {
+   "sha256": "eca72621d563d6f6f32b024cd5934fbc28a893db1cf00f960e737c9cf364d735",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22935,6 +22959,138 @@
      "summary": "Green is the crate under 0.15 min with 345 tests passing (measured 3.50 s). Red records what failed, and any claim that it cannot be done goes to the arbiter. It is tagged [perf].",
      "class": "within",
      "why": "The green line is the task line's own target ('under its old time', every case kept, measured before and after). The [perf] tag matches 451 FR-013's definition of work that makes the checks faster."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T626 (the GM 2026-12-16, request.md 'a gap found by hand': a gap found by hand gets a task that is \"immediately worked\")",
+    "### T626 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "tag-and-flag",
+     "summary": "A [detection] class mark beside [bugfix]/[blocking], written by make task-add DETECTION=1 (also a builder's filing), read by the policy's one tag scan; 'class detection' refused as a record line as 'class blocking' is",
+     "class": "within",
+     "why": "The mechanism by which a filed gap task is recognized so it can be worked at once (the GM 2026-12-16: the task 'gets, like, immediately worked, or at least immediately added to the queue of tasks that we are actively working now'). Refusing it as a record line keeps the policy record from demoting the class the GM asked to be worked first; it adds no behavior beyond that."
+    },
+    {
+     "id": "never-held",
+     "summary": "A [detection] filing is held by no filing hold: not the pause, not FILINGS=on, not the run list's end",
+     "class": "within",
+     "why": "The direct mechanism of 'immediately worked, or at least immediately added to the queue'. No standing GM instruction is overridden: the 2026-12-13 root-cause pause was a one-off, and the 2026-12-10 'nothing else' bounded that night's run; the 2026-12-16 words are the later and specific ask for these tasks."
+    },
+    {
+     "id": "run-list-insertion",
+     "summary": "Under a run list, a detection task is inserted after the head of make prioritize's names and the detection tasks filed before it, its kind's follow depth recorded",
+     "class": "within",
+     "why": "'Immediately added to the queue of tasks that we are actively working now' is the run list (477 T344) read literally; recording the kind's follow depth applies the GM's 2026-12-10 per-category defaults, unchanged."
+    },
+    {
+     "id": "owed-repairs-first",
+     "summary": "An owed repair still ranks above a detection task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'immediately worked' to second place behind an owed repair, but the GM's own words supply the floor: 'or at least immediately added to the queue of tasks that we are actively working now'. The task is in the active queue at once and is next after a repair that is itself owed before any work; the purpose (the gap's detection gets built now, not left) is intact."
+    },
+    {
+     "id": "prioritize-before-detection",
+     "summary": "make prioritize's names stand before a detection task (slot 1), detection after them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from the task line's 'first after owed repairs' and from 'immediately worked' when a GM priority is set. Ruled on the GM's words, not the plan's WHY: the same sentence gives 'or at least immediately added to the queue of tasks that we are actively working now', which this meets (never held, at the head of the run list after the prioritized names), and make prioritize carries the GM's own named priority (2026-12-12, 'a priority the tools carry'). The purpose - a gap's detection is worked now rather than waiting behind ordinary work - is not gutted."
+    },
+    {
+     "id": "above-blocking",
+     "summary": "Detection ranks above [blocking] (rank_of slot 1 detection, slot 2 blocking; record classes unmoved)",
+     "class": "within",
+     "why": "'Immediately worked' read literally; no other slot moves."
+    },
+    {
+     "id": "filing-order",
+     "summary": "Among detection tasks, filing order (earlier ahead)",
+     "class": "within",
+     "why": "The request and the task line leave the order between two detection tasks open; filing order keeps each one 'immediately added' rather than pushed back by every later one."
+    },
+    {
+     "id": "builder-filing-at-head",
+     "summary": "A builder's detection filing reads no parents and joins at the head, never as a follow-up at the run list's end",
+     "class": "within",
+     "why": "Implements 'immediately' for a gap a builder finds; the task line names a builder's filing."
+    },
+    {
+     "id": "open-where-offers",
+     "summary": "set_down_hooks::open_where walks a [detection] box as a [blocking] one, so an unlisted one of a feature no form puts forward is offered",
+     "class": "within",
+     "why": "Without it a detection task in an unlisted feature would wait; it serves 'immediately worked'."
+    },
+    {
+     "id": "age-from-record",
+     "summary": "Age comes from pool-detection.json written at filing; a box tagged by hand (no DETECTION=1) is ranked first but has no make lane line",
+     "class": "within",
+     "why": "The GM's words ask for no listing and no age; the make lane line is the session's addition in the task line, which is not the GM's request or an accepted spec. The hand-tagged box still gets both things the GM named (ranked first by its tag; a title carrying the tag through task-add is read by paused()). So the gap in the listing narrows nothing that was asked; the cost reason given is not what decides it."
+    },
+    {
+     "id": "morning-summary",
+     "summary": "The morning summary gets no tool: it is the session's writing, listing from make lane's detection line, as FOR THE SESSION says",
+     "class": "within",
+     "why": "The GM's words ask for no summary; it is the task line's addition, and it is still carried, as guidance."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T625 (the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's fix-up r573 refused for good on a gate that had ended)",
+    "### T625 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T625-scope-adoption",
+     "summary": "Build the arbiter's fix only; the task line's first half (the restarted runner adopts an orphaned attempt and writes its run line or re-runs the gate, tested by killing the runner mid-gate) is not built here but filed as 477 T646, landing before T589.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line is the session's build; the GM's words on a deadlock found by hand (2026-12-16 ~15:3xZ) ask that it be filed and 'immediately worked, or at least immediately added to the queue of tasks that we are actively working now'. The adoption is not dropped or left as a known defect: it stays in this feature as T646, in the active queue, ordered ahead of T589. What the arbiter's ruling ask:lane-551-dead-attempt requires as its tooling_fix (running() keyed to the attempt's own runner and the log's gate-ended line, with the restarted-runner-then-red test) is built here in full, so the deadlock that refused r573 for good is fixed by this task."
+    },
+    {
+     "id": "T625-scope-also",
+     "summary": "The task line's ALSO (plan sections, approach blocks, plan-review.json records and queue.txt entries one file per task; collision-free task ids) is not built here; it is T589's, and T645 filed for it is withdrawn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's ~16:2xZ question ('should the plan itself perhaps be split into multiple files?') was answered by his ~16:4xZ acceptance of T589's shape: each task's plan section, review record and queue entry its own file, T<n> from one locked counter unique at filing. Carrying the work under T589 follows the shape the GM accepted (the locked counter replaces the task line's short-id/display-number idea by his own words); nothing he asked for is dropped, and withdrawing T645 only removes a duplicate."
+    },
+    {
+     "id": "T625-attempt-runner",
+     "summary": "The attempt's runner is the pid of the last lane start line (not a correctness-tier start) before the repair's last early fixup line, read from the whole lane log; no writer changes.",
+     "class": "within",
+     "why": "How 'the pid that started it' in the arbiter's tooling_fix is found; an implementation choice inside the ruling."
+    },
+    {
+     "id": "T625-no-start-line",
+     "summary": "No start line before the early line: not held.",
+     "class": "within",
+     "why": "Follows the ruling: held only while the attempt's own runner lives; with no runner of its own there is nothing to hold on."
+    },
+    {
+     "id": "T625-liveness",
+     "summary": "The own runner lives only if its pid is the one the lane's lock file names, /proc/<pid> exists and the lock is held; another runner holding the lock is not a live attempt.",
+     "class": "within",
+     "why": "Implements 'that attempt's own runner lives' and 'must not count any runner holding the lane lock'; the lock-pid comparison guards against pid reuse."
+    },
+    {
+     "id": "T625-gate-ended",
+     "summary": "The gate-ended line is 'gate green', a line opening 'GATE FAILED:', or 'make: ***', bold codes stripped, read from the log's own make output; no new marker.",
+     "class": "within",
+     "why": "Defines the ruling's 'gate-ended line' from the logs as measured; a gate killed with no line falls to the dead-runner test."
+    },
+    {
+     "id": "T625-tests-order",
+     "summary": "Red-first test of a restarted runner with the gate ended red; the cases in item 9; existing fixtures gain start lines and lock pid; lands before every 477 hand-in, with T626; green by make builder-checks on the land crate.",
+     "class": "within",
+     "why": "The test is the one the ruling names; ordering and exits are scheduling and verification of the requested fix."
     }
    ]
   }

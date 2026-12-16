@@ -62,3 +62,9 @@ Load this file when: you need feature 477's request - the GM's words verbatim, t
 > Okay, thanks. I definitely want to talk more about both of those things once you have finished the work that you already have queued and whatever follow-up tasks you end up filing on your own for them, because I do believe that both of the improvements that you have already targeted and done are great, but they are also both woefully insufficient For where we want to end up, because, for example, 4.6 seconds for a stop hook is still completely unacceptable, and that should really be, like, a fraction of a second. And in fact, I suspect that we should think about having all of our non-LLM stop hook work restricted to, in total, being under a second. Though, of course, for stop hooks which themselves dispatch to an LLM in order to ask questions about the response and then perform a review there, then those are necessarily going to take longer, and those should have their own, like, separate budget or whatever.  But unless you feel like any of this direction is already sufficient to file and work a task that is achievable with what you already have, then we should talk more when the time comes. I mean, really, we should talk more when the time comes regardless, but yeah, I just wanted to make sure that that was clear. Thank you.
 
 (the GM, 2026-12-16 ~17:4xZ, on the Stop at 4.6 s median after 477 T627's user-level part; the test work after 477 T622)
+
+## 2026-12-16: plan.md stubs, and the plan split into files (477 T625, T626)
+
+> won't that cause the same issue? ... should the plan itself perhaps be split into multiple files?
+
+(the GM, 2026-12-16 ~16:2xZ, on plan.md stubs, as 477 T625's and T626's task lines quote him, the ellipsis theirs; the shape he then accepted is T589's, above)

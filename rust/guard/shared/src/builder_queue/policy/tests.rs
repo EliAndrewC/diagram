@@ -29,6 +29,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         perf,
         bugfix,
         blocking: false,
+        detection: false,
         benefit: None,
         touches: None,
     }
@@ -719,6 +720,8 @@ mod unpromoted;
 mod run;
 // GUARD_EDIT_OK: feature 477 T539 - a tick-only task offered with the session's make tick, never a brief
 mod tick_only;
+// 477 T626: a [detection] task ranks first after an owed repair, above blocking
+mod detection;
 
 // 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 // record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,

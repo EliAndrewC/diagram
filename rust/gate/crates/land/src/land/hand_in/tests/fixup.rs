@@ -484,9 +484,15 @@ fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, Strin
     put(
         &root,
         ".git/l7r-lane/lane.jsonl",
-        &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"aaa\"], \"early\": true, \"attempt\": \"/a.log\"}}\n{wake}\n"),
+        // the attempt's own runner: this process, holding the lane's lock (477 T625)
+        &format!("{{\"event\": \"start\", \"pid\": {}}}\n{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"aaa\"], \"early\": true, \"attempt\": \"/a.log\"}}\n{wake}\n", std::process::id()),
     );
     let lock = std::fs::File::create(root.join(".git/l7r-lane/lane.lock")).unwrap();
+    std::fs::write(
+        root.join(".git/l7r-lane/lane.lock"),
+        std::process::id().to_string(),
+    )
+    .unwrap();
     assert!(l7r_shared::tool::flock(&lock, "-x"));
     (dir, root, tree, base, lock)
 }

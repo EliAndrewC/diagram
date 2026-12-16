@@ -335,9 +335,12 @@ fn status(cwd: &Path) -> Reply {
     // a task ticked over its ejected work while its repair reads open (477 T274: the queue's reading, not done or moot lines alone)
     let open: BTreeSet<String> = repairs.iter().map(|x| x.id.clone()).collect();
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);
+    // 477 T626: the open detection tasks with their age, after the hold
+    let detection = crate::detection::status_line(&common, cwd, hold::now());
     reply(
         // 486 T12: each runner's supervisor and its last restart or gave-up line, after the tier's
-        held + &tree
+        held + &detection
+            + &tree
             + &report(&r.world(), &r.subjects, &repairs)
             + &ticked
             + &built
