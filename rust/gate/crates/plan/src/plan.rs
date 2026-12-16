@@ -813,20 +813,8 @@ fn answer(
         ("push", 1 | 2) => {
             // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
             let range = words.get(1).map_or("origin/main...HEAD", String::as_str);
-            // at a review tier past the builder's (461 T173), no builder's plan review is owed at the push: the tier's own
-            // batched review is asked in its place, `tier_review_owed` - but a procedure task's close-out is no builder's review and
-            // is held at every tier: the push's `procedure-close-owed` rows are asked beside it (485 T82)
-            let tier = l7r_shared::tiers::review_tier_at(root);
-            let found = if tier.at_builder() {
-                task::push_owed(root, range, "HEAD")
-            } else {
-                let mut rows: Vec<_> = task::push_owed(root, range, "HEAD")
-                    .into_iter()
-                    .filter(|(_, rule, _)| *rule == "procedure-close-owed")
-                    .collect();
-                rows.extend(tier_review_owed(root, range, tier));
-                rows
-            };
+            // the builder's plan reviews, or past its tier the tier's review and the procedure close-outs (485 T82)
+            let found = procedure::push_rows(root, range);
             let lines: Vec<String> = found
                 .iter()
                 .map(|(f, rule, reason)| format!("{f}\t{rule}\t{reason}\n"))
