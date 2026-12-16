@@ -1,10 +1,10 @@
 On 2026-12-09 the session's classification of a run of recent tasks found about a quarter of them came from tier-review
 findings on fresh fixes: work landed, was reviewed at the batch, then filed and built again by another builder. The batch's own
-falsifier had not tripped (a dependent changed in 17 of 281 findings over the baseline week, 6.0%, under its more than 1 in 5
-over the develop-to-main tier's first twenty findings, the audit's GUESS), so the review's place was not shown wrong by that
-measure; the trial tests a different cost, the follow-up tasks the batch's findings make, against what a builder's review costs
-each task. The GM proposed it as a setting measured holistically, before the switch, after a couple of days or some tasks and
-again much later, rather than a change taken on argument.
+falsifier had not tripped (a dependent changed in 1 of the develop-to-main tier's first twenty findings, 2026-11-29, under its
+more than 1 in 5, the audit's GUESS; over the baseline week, a later window, 17 of 281, 6.0%), so the review's place was not
+shown wrong by that measure; the trial tests a different cost, the follow-up tasks the batch's findings make, against what a
+builder's review costs each task. The GM proposed it as a setting measured holistically, before the switch, after a couple of
+days or some tasks and again much later, rather than a change taken on argument.
 
 - **`set_to_builder`: one setting for the whole window.** The trial measures the knob at `builder` against the baseline at
   `develop-to-main`, so the value moves only at a check-in, on its figures: a change between them would leave a window under

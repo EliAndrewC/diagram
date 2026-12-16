@@ -8,12 +8,14 @@
 - **Taken**: `set_to_builder`, `five_figures` and `check_ins`, for the reasons why.md gives: the knob set to `builder` in
   `docs/settings/switches.json` (commit e127ed3747), its baseline 477 T289's five figures before the switch, its check-ins 477
   T304 (part 3) and T305 (part 4), each queued waiting on the session.
-- **Rejected**: `develop-to-main` kept: few defects reached develop and a builder's review cost a plan-review round every task,
-  123 s a pass's median.
+- **Rejected**: `develop-to-main` kept: few defects reached develop and preventing them earlier would cost far more (the GM,
+  `specs/461-landing-lane/request.md`, 2026-11-28 late evening, the ruling 461 T171 records), a builder's review a plan-review
+  round every task, 123 s a pass's median over 2,017 plan-review rows read 2026-11-27 (`docs/process/audits/review-tier.md`).
 - **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`): its two windows sized `HOURS`
   and `LAST`, and the `KINDS` rates were set beside its 0.62.
-- **Reopens**: each check-in, on its figures; and the audit's falsifier (`docs/process/audits/review-tier.md`), a dependent
-  changed in more than 1 finding in 5 over the develop-to-main tier's first twenty findings (the audit's GUESS).
+- **Reopens**: each check-in, on its figures. The audit's falsifier (`docs/process/audits/review-tier.md`), a dependent changed
+  in more than 1 finding in 5 over the tier's first twenty findings (its GUESS), reopens nothing here: that window closed on
+  2026-11-29 at 1 of 20 (`measurements.jsonl` line 3), and the audit names no recent one.
 
 ## The trial's sample: from the switch's landing, or from the first builder-tier brief (2026-12-09, 477 T296)
 

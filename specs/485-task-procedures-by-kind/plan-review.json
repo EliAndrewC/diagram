@@ -623,6 +623,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T158": {
+   "section_sha256": "d73dcea9ab4dc9ba0225db0a6f2a477daf8f30f5c2381e3ce0f976f5cbf32b07",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 reasons_sourced",
+     "summary": "history.md entry 1's Rejected bullet names its sources: the GM's 2026-11-28 (late evening) ruling in specs/461-landing-lane/request.md for 'few defects reached develop ... would cost far more', and docs/process/audits/review-tier.md's falsifier and cost lines for the 123 s median and the review round per task.",
+     "class": "within",
+     "why": "A format fix round of T137 (task line) under the process-format rule reasons_sourced. The cited ruling is in request-461.md verbatim ('the number of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately high'), so the source does hold the reason. Docs-only, inside the format-fix task kind the GM accepted (2026-12-16, T132)."
+    },
+    {
+     "id": "D2 task_share_thresholds window",
+     "summary": "why.md gives the figure over the window the audit's threshold actually states ('the first twenty findings', 1 of 20 dependent, 2026-11-29T08:04Z-12:04Z) and labels 17 of 281 as the baseline week's, a later window.",
+     "class": "within",
+     "why": "Makes the decision's text state which window each figure was counted over, as the format rule asks; changes no threshold and no behavior. Nothing in the GM's request or the spec is narrowed."
+    },
+    {
+     "id": "D3 Reopens bullet",
+     "summary": "The Reopens bullet says the audit's falsifier reopens nothing here because its stated window has closed, rather than listing it as a live trigger.",
+     "class": "within",
+     "why": "Describes the audit's falsifier as written and measured (window closed at 1 of 20); it does not change the audit or invent a trigger. A statement of fact in a format fix, not a carve-out from anything the GM asked."
+    },
+    {
+     "id": "D4 recent window left to T159",
+     "summary": "Choosing a recent window for review-tier.md's falsifier is not done here; filed as T159, to land before 477 T305 (the trial's part 4 check-in).",
+     "class": "within",
+     "why": "Neither 485's request nor its spec asks for the review-tier audit's threshold to be reset; T158's job is BUILDER_PRE_REVIEW's text. The never-firing falsifier is a finding about another document, recorded under Found and left and filed with an ordering before the check-in that would rely on it, not left unrecorded. No requested work is dropped."
+    },
+    {
+     "id": "D5 order and exits",
+     "summary": "Runs after T137's apply round (ad94735b50) and before T137's close-out reruns the format check; done when the rerun finds both rules HOLDS; red routed through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit of the format fix round itself; no scope decided beyond the task line."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1636,6 +1674,18 @@
   },
   "### T154 Approach (checklist part A)": {
    "sha256": "703d9a2ed22f04b3e70498ad4295b9572f4755d64a88fafa198ad194f32c6cc9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T158 (T137's format round 2, `/diagram/.git/l7r-close-out/485-T137-format2.md`: the findings verdict-apply set aside)": {
+   "sha256": "e40f44f1dc4e1811d80cfcf11d015b82c8147468221d859a8537a21837be33f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T158 Approach (checklist part A)": {
+   "sha256": "598288894ad66e001088811d7b2c624853ed6b6bad15b0f58a3069cc19b48eee",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -7516,6 +7566,46 @@
      "summary": "Order after T137's round-1 apply and before its close-out completes; done when the next process-format run finds none of the set-aside findings BROKEN; red exits through make arbiter-ask",
      "class": "within",
      "why": "Sequencing and exits of a close-out fix round, consistent with the format fix round as a task kind the GM confirmed (485 T132)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T158 (T137's format round 2, `/diagram/.git/l7r-close-out/485-T137-format2.md`: the findings verdict-apply set aside)",
+    "### T158 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 reasons_sourced",
+     "summary": "history.md entry 1's Rejected bullet names its sources: the GM's 2026-11-28 (late evening) ruling in specs/461-landing-lane/request.md for 'few defects reached develop ... would cost far more', and docs/process/audits/review-tier.md's falsifier and cost lines for the 123 s median and the review round per task.",
+     "class": "within",
+     "why": "A format fix round of T137 (task line) under the process-format rule reasons_sourced. The cited ruling is in request-461.md verbatim ('the number of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately high'), so the source does hold the reason. Docs-only, inside the format-fix task kind the GM accepted (2026-12-16, T132)."
+    },
+    {
+     "id": "D2 task_share_thresholds window",
+     "summary": "why.md gives the figure over the window the audit's threshold actually states ('the first twenty findings', 1 of 20 dependent, 2026-11-29T08:04Z-12:04Z) and labels 17 of 281 as the baseline week's, a later window.",
+     "class": "within",
+     "why": "Makes the decision's text state which window each figure was counted over, as the format rule asks; changes no threshold and no behavior. Nothing in the GM's request or the spec is narrowed."
+    },
+    {
+     "id": "D3 Reopens bullet",
+     "summary": "The Reopens bullet says the audit's falsifier reopens nothing here because its stated window has closed, rather than listing it as a live trigger.",
+     "class": "within",
+     "why": "Describes the audit's falsifier as written and measured (window closed at 1 of 20); it does not change the audit or invent a trigger. A statement of fact in a format fix, not a carve-out from anything the GM asked."
+    },
+    {
+     "id": "D4 recent window left to T159",
+     "summary": "Choosing a recent window for review-tier.md's falsifier is not done here; filed as T159, to land before 477 T305 (the trial's part 4 check-in).",
+     "class": "within",
+     "why": "Neither 485's request nor its spec asks for the review-tier audit's threshold to be reset; T158's job is BUILDER_PRE_REVIEW's text. The never-firing falsifier is a finding about another document, recorded under Found and left and filed with an ordering before the check-in that would rely on it, not left unrecorded. No requested work is dropped."
+    },
+    {
+     "id": "D5 order and exits",
+     "summary": "Runs after T137's apply round (ad94735b50) and before T137's close-out reruns the format check; done when the rerun finds both rules HOLDS; red routed through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit of the format fix round itself; no scope decided beyond the task line."
     }
    ]
   }
