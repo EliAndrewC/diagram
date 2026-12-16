@@ -44,6 +44,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T130 [kind: local/tooling] the close-out drops the decision quiz: the GM (2026-12-16: 'presumably we don't need the quiz going forward') - the quiz was the trials' check; measured at 8.7% of five close-outs' cost (2.5M of 29.2M weighted, scratchpad closeout-cost.md) plus its fix rounds - close-out-cycle and make procedure-close no longer run or require it; make decision-quiz stays for a hand run
       research: rendering
+- [ ] T131 [kind: local/tooling] the process-format bundle is 62% the tests of the code citing the ident (GUARD_MESSAGE_TERSE's 2026-12-15T23:31Z bundle: 107 KB of 173 KB, for the one rule tested_behaviors_stated) and every run judges the bundle whole - (a) carry the previous run's verdict and the diff since into runs 2 and 3, which judge the changed text and the previous run's BROKEN items only; (b) the tests section narrows to the behaviors the card states (or tested_behaviors_stated becomes a checked rule); measured before and after on the same ident's bundle bytes and a run's weighted tokens
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
