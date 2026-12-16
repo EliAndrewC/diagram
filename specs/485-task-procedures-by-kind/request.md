@@ -59,3 +59,9 @@ On '<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polle
 > it's the wrong level of detail
 
 (the GM, 2026-12-15, as 485 T54's line records it, each piece between its ellipses)
+
+## 2026-12-16, the GM (on the close-out cost measurement)
+
+> scripting the close-out sequence since making things mechanical is almost always a win
+
+(Answering the session's offer to script the close-out sequence in place of the close-out-cycle agent, whose own turns were 25% of five close-outs' cost.)
