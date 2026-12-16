@@ -9,7 +9,7 @@
 // rule ruled BROKEN, and `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`); it prints
 // the directory's files, the apply step's whole scope, and each finding with where it was placed. A finding placed outside the
 // directory (a test whose behavior the card must state) is still applied in the directory's text, so it is said, not refused.
-// REFUSED otherwise, naming the route that stands: a fix-round builder (the close-out cycle's step 1) or the run again.
+// REFUSED otherwise, naming the route that stands: a fix-round builder (the close-out workflow's step 1) or the run again.
 // PROCESS: NONE - 485 T132's kind, which no process decision holds yet.
 
 use std::fmt::Write as _;
@@ -41,7 +41,7 @@ fn files_of(root: &Path, dir: &str) -> Vec<String> {
 
 // The refusal's line, `why` said and the route that stands named.
 fn refused(why: &str) -> (i32, String) {
-    (1, format!("procedure-apply: refused - {why}; nothing to apply here: send it to a fix-round builder (.claude/agents/close-out-cycle.md step 1) or run process-format again\n"))
+    (1, format!("procedure-apply: refused - {why}; nothing to apply here: send it to a fix-round builder (.claude/workflows/close-out.js, step 1) or run process-format again\n"))
 }
 
 // `l7r-gate plan procedure-apply <ident> <verdict>`: (code, what to print).

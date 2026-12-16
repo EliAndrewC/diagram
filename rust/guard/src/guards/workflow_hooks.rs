@@ -56,6 +56,22 @@ pub(crate) const WAVE_JOBS: [&str; 17] = [
 ];
 const WAVE: &str = "check-wave";
 
+// THE SAVED CLOSE-OUT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost
+// always a win"): `.claude/workflows/close-out.js` runs a procedure task's close-out, each judgment one of these defined types and
+// each branch a condition on its structured verdict, so its prompts - bundle paths printed mid-run - are never known before the run
+// as check-wave's are. It may dispatch these alone; an inline script, or any other file, naming one is still the GUARDED rule's,
+// and the stopping rule and round caps those guards held are the script's own conditions.
+const CLOSE_OUT: &str = "close-out";
+const CLOSE_OUT_TYPES: [&str; 7] = [
+    "close-out-runner",
+    "process-format",
+    "verdict-apply",
+    "claims-triage",
+    "process-drift",
+    "round-arbiter",
+    "builder",
+];
+
 fn re(pattern: &str) -> Regex {
     crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
@@ -186,8 +202,9 @@ fn short(call: &str) -> String {
         .replace('\n', " ")
 }
 
-// Why an inline or file script is refused, or "".
-fn script_verdict(script: &str, root: &Path) -> String {
+// Why an inline or file script is refused, or "". `own`: the defined types the script may dispatch in place of the GUARDED rule - the
+// saved close-out's list for its own file (485 T133), none for any other script.
+fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
     if calls(script, "workflow")
         .iter()
         .any(|c| found(&NAMES_WAVE, c))
@@ -212,6 +229,9 @@ fn script_verdict(script: &str, root: &Path) -> String {
                 Some(m) => return format!("SESSION {} {m} {}", builder_brief::AGENT, short(&call)),
                 None => continue,
             }
+        }
+        if kind.as_deref().is_some_and(|k| own.contains(&k)) {
+            continue;
         }
         if let Some(k) = kind.as_ref().filter(|k| *k == "?" || ours.contains(k)) {
             return format!("GUARDED {k}");
@@ -535,7 +555,18 @@ pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
             why
         };
     }
-    script_verdict(&script_of(event, ctx), &ctx.root)
+    let close_out = realpath(
+        &ctx.root
+            .join(".claude/workflows")
+            .join(format!("{CLOSE_OUT}.js")),
+    );
+    let own: &[&str] =
+        if name == CLOSE_OUT || (!path.is_empty() && realpath(Path::new(path)) == close_out) {
+            &CLOSE_OUT_TYPES
+        } else {
+            &[]
+        };
+    script_verdict(&script_of(event, ctx), &ctx.root, own)
 }
 
 // The script a Workflow call runs: its file, its saved workflow's or its inline text ("" where a file cannot be read).

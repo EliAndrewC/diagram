@@ -1,5 +1,5 @@
 // `make procedure-take F=<feature> T=<task>` (`l7r-gate plan procedure-take <feature> <task>`, 485 T76): THE CLOSE-OUT'S TREE
-// TAKES THE TASK IT CLOSES. The close-out cycle (`.claude/agents/close-out-cycle.md`, 485 T56) runs in the coordinator's tree, which
+// TAKES THE TASK IT CLOSES. The close-out (`.claude/workflows/close-out.js`, 485 T56, T133) runs in the coordinator's tree, which
 // `make file-staged` never moves (477 T355) and which takes only `develop`'s tip by its sync; a hand-in lands on `staging`. So where the
 // tree lacks a commit carrying the task that `staging` holds, `staging`'s tip is taken in by `scripts/take-tip.sh` (461 T30: a
 // fast-forward, or a merge built without touching the tree's files, its uncommitted edits kept or the take refused naming each

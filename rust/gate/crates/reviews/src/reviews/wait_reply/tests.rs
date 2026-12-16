@@ -405,9 +405,10 @@ fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     assert!(!stops, "disputed item stops it (477 T508)");
 }
 
-// 485 T56: the close-out cycle waits on each agent of a conversion's close-out by its own reply's form - `process-format`'s
-// count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling, the decision
-// quiz's report line and a fix round builder's `STATE:` headline - so an interim stop of any of them is no reply.
+// 485 T56: a close-out run by hand waits on each agent of a conversion's close-out by its own reply's form (the saved
+// workflow, 485 T133, waits on none) - `process-format`'s count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE`
+// lines, the round arbiter's JSON ruling, the decision quiz's report line and a fix round builder's `STATE:` headline - so an
+// interim stop of any of them is no reply.
 #[test]
 fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     let cases = [
@@ -448,29 +449,30 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ));
 }
 
-// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as a hand
-// run's wait on them closes on. 485 T130: the cycle runs no decision quiz, so it names no quiz wait and commits no quiz run.
+// 485 T56: the quiz agents open their report line as a hand run's wait on them closes on. 485 T133: the close-out is the saved
+// workflow `.claude/workflows/close-out.js`, which waits on no reply - each agent() returns its structured verdict - so it
+// dispatches each of the close-out's types by its literal name, takes the task in first, runs no decision quiz (485 T130), and
+// the close-out-cycle agent it replaces is gone.
 #[test]
-fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
-    let text = agent("close-out-cycle.md");
-    for form in [
+fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report_line() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
+    for typ in [
         "process-format",
+        "verdict-apply",
         "claims-triage",
         "process-drift",
         "round-arbiter",
         "builder",
+        "close-out-runner",
     ] {
-        let wait = format!("make wait-reply FORM={form}");
-        assert!(text.contains(&wait), "close-out-cycle.md lacks {wait}");
+        let call = format!("agentType: '{typ}'");
+        assert!(script.contains(&call), "close-out.js lacks {call}");
     }
-    assert!(!text.contains("make wait-reply FORM=decision-quiz"));
-    assert!(text.contains("2. **No decision quiz** (485 T130"));
-    assert!(!text.contains("commit what the quiz wrote") && !text.contains("step 2's quiz run"));
-    // 485 T76: its first step takes the task into the tree
-    assert!(
-        text.contains("0. **The task taken into the tree**")
-            && text.contains("make procedure-take F=<FEATURE>")
-    );
+    assert!(!script.contains("decision-quiz"));
+    let take = script.find("make procedure-take F=${F} T=${T}").unwrap();
+    assert!(take < script.find("make process-format-bundle").unwrap());
+    assert!(!root.join(".claude/agents/close-out-cycle.md").exists());
     for name in [
         "decision-quiz-writer.md",
         "decision-quiz-reader.md",
@@ -497,5 +499,8 @@ fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
     assert_eq!(final_reply(&transcript(musing), form), None);
     assert!(Form::NAMES.ends_with("|verdict-apply"));
     assert!(agent("verdict-apply.md").contains("`verdict-apply: <IDENT> - "));
-    assert!(agent("close-out-cycle.md").contains("make wait-reply FORM=verdict-apply"));
+    // 485 T133: the close-out is the saved workflow, which dispatches the apply step as its own typed stage, waiting on no reply
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
+    assert!(script.contains("agentType: 'verdict-apply'"));
 }

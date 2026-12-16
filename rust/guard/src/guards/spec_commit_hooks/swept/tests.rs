@@ -460,13 +460,13 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     assert_eq!(std::fs::read_to_string(&store).unwrap(), before);
 }
 
-// 485 T56: the close-out cycle edits in the coordinator's tree as the spec agents do (a procedure's records, `plan-review.json`
-// by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
+// 485 T56, T133: the close-out workflow's runner edits in the coordinator's tree as the spec agents do (a procedure's
+// records, `plan-review.json` by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
 #[test]
-fn the_close_out_cycles_uncommitted_edit_is_held_from_the_sessions_broad_add() {
+fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("close-out");
     let at = r.as_str();
-    agent_edits("close-out-cycle", "Write", at, "specs/477-a/tasks.md");
+    agent_edits("close-out-runner", "Write", at, "specs/477-a/tasks.md");
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(
         &got,

@@ -64,7 +64,7 @@ const TIERS: [(&str, &str, &str); 41] = [
     ("spec-amend", "opus", "high"), // 461 T129: drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
     ("spec-cycle", "opus", "medium"), // 464 T84: runs the amend-judge loop, judging nothing itself; no tier measured (a GUESS)
     ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
-    ("close-out-cycle", "opus", "medium"), // 485 T56: runs a procedure task's close-out to its record, judging nothing itself, spec-cycle's tier (a GUESS)
+    ("close-out-runner", "sonnet", "medium"), // 485 T133: one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)
     ("verdict-apply", "opus", "medium"), // 485 T132: applies a process-format verdict's quoted fixes to one ident's text, the fix round's builder replaced; process-format's tier (a GUESS)
     ("measure-reader", "sonnet", "medium"), // 470 T103: a read-only measurement - reads and counts (CLAUDE.md: sonnet to read or extract)
     ("coverage-check", "opus", "high"), // 479 T04 (plan D7): judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)

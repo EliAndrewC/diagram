@@ -144,7 +144,7 @@ text an earlier run had seen (485 T135). Each is judged on meaning, so the check
 The builder hands in with `make builder-done` once its source notes are written, MSG's body carrying `Leaves open: <task>`:
 the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
 left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). The close-out is the session's one
-`close-out-cycle` dispatch, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
+run of the saved `close-out` workflow, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
 `docs/records/measurements/` in a conversion's diff (485 T32; 485 T24's procedure changes were ruled to ride with it once,
@@ -152,8 +152,10 @@ ask:t24-procedure-close).
 
 ## Close-out
 
-Run after the hand-in by ONE `close-out-cycle` dispatch of the session's (`.claude/agents/close-out-cycle.md`, 485 T56; the GM
-2026-12-15: "why is that not happening in a subagent?"), which runs each step below and returns one line, in this order; the task is ticked, pushed and passed by the
+Run after the hand-in by ONE run of the saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133; the GM
+2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a win"), a wave of idents one
+run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
+the steps in this order; the task is ticked, pushed and passed by the
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->

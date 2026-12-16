@@ -160,12 +160,14 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/056-T118-T118.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/059-T76-T76.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/079-T121-T121.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/086-T119-T119.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/056-T118-T118.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/057-T66-T66.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/077-T121-T121.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",
     "specs/485-task-procedures-by-kind/queue.txt",
@@ -667,6 +669,10 @@
     {
       "file": "rust/guard/shared/src/builder_queue/policy/on_main.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",

@@ -1401,6 +1401,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T133 (the GM, 2026-12-16: \"scripting the close-out sequence since making things mechanical is almost always a win\"; the close-out-cycle agent's own turns 25% of five close-outs' cost, 7.4M of 29.2M weighted, measured 2026-12-16 (scratchpad closeout-cost.md, the five transcripts' usage summed))": {
+   "sha256": "d5c549c0f93742ce8feb93260d2a04ded06aeac0d7372df1eb4c4c19c7ec4b97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T133 Approach (checklist part A)": {
+   "sha256": "dcfafe620a00b15623473e04ae6437c186a8331e3b7785cd6ce0edf025a93725",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6392,6 +6404,82 @@
      "summary": "Done is T144 standing open in tasks.md naming pending.rs, its snapshot.rs call and the held_out.rs case; budget one landing; red exit through make arbiter-ask.",
      "class": "within",
      "why": "The done condition is the task's own 'file its removal' outcome, measured by the filed row's presence."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T133 (the GM, 2026-12-16: \"scripting the close-out sequence since making things mechanical is almost always a win\"; the close-out-cycle agent's own turns 25% of five close-outs' cost, 7.4M of 29.2M weighted, measured 2026-12-16 (scratchpad closeout-cost.md, the five transcripts' usage summed))",
+    "### T133 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T133-1",
+     "summary": "The close-out becomes the saved workflow .claude/workflows/close-out.js, one Workflow call per close-out, in place of the close-out-cycle agent's turns.",
+     "class": "within",
+     "why": "Exactly the session's offer the GM answered on 2026-12-16 ('scripting the close-out sequence since making things mechanical is almost always a win'); the plain reading of the request."
+    },
+    {
+     "id": "T133-2",
+     "summary": "Each judgment is an agent() of its defined type with a structured schema (count, verdict, text); each branch a script condition on count.",
+     "class": "within",
+     "why": "This is what 'mechanical' means here: the order and branches move from an agent's turns into script conditions, and the judgments stay with the agents that make them now."
+    },
+    {
+     "id": "T133-3",
+     "summary": "Each make step runs as a step of a new close-out-runner agent (sonnet, medium, a GUESS), because a workflow script reaches no shell.",
+     "class": "within",
+     "why": "The runner holds no order and no branch: it runs one named command per dispatch, and the script holds every condition, so the sequence is still mechanical. It is the means of doing what was asked under the stated constraint, not a narrowing. The no-shell premise is the plan's citation of the Workflow tool's reference, which this bundle cannot show; if it were false, the runner would be a needless cost, not a fidelity departure. The tier is a design choice, not a ruling."
+    },
+    {
+     "id": "T133-4",
+     "summary": "The Workflow guard lets this one saved file (by name or path) dispatch its seven listed types (CLOSE_OUT_TYPES); an inline copy or any other file stays under the GUARDED rule, and a computed type is still refused.",
+     "class": "within",
+     "why": "Without it, the requested script cannot dispatch its typed judgments (red-first: GUARDED process-format). It is loosened for exactly the requested file and the types the block names (process-format, verdict-apply, builder, round-arbiter, claims triage, process-drift, close-out-runner = seven), and nothing beyond, so it serves the request and has no unrequested reach."
+    },
+    {
+     "id": "T133-5",
+     "summary": "The close-out-cycle agent is deleted, and its tier row, the swept.rs writer, the reviews test, comments, the procedure's ## Close-out, the reviews CLAUDE.md row and its audit entry (renamed audits/close-out.md) follow.",
+     "class": "within",
+     "why": "Retiring the agent the script replaces is the offer the GM accepted ('in place of the close-out-cycle agent'); the references follow from that. Aside: the follow-on list states no search space, which a removal should carry (feature 185), but that is not a plan-fidelity ruling."
+    },
+    {
+     "id": "T133-6",
+     "summary": "Process-format runs under the stopping rule: each fix round is T132's verdict-apply stage, its set-aside findings or a refusal go to a filed and briefed builder, the third run's findings are sorted into new ground (one more apply, no run) or old (make arbiter-ask and the round-arbiter).",
+     "class": "within",
+     "why": "This keeps the procedure's existing stopping rule and FR-005/SC-001's process-format under that rule, with T132's verdict-apply stage as its fix round, as the task line's FROM 485 T132 directs."
+    },
+    {
+     "id": "T133-7",
+     "summary": "process-drift with one drift fix round, then the arbiter; the process claims triage; make procedure-close and the tick; the ledger rows; the figures; make file-staged COMMITTED=1.",
+     "class": "within",
+     "why": "These are the close-out's existing steps in their fixed order (the task line names claims triage, process-drift, procedure-close and the figures), now carried by the script. The claims triage and the record FR-005/SC-001 require are kept."
+    },
+    {
+     "id": "T133-8",
+     "summary": "No quiz (T130).",
+     "class": "within",
+     "why": "The GM, 2026-12-16: 'we don't need the quiz going forward'; SC-001: 'no quiz summary asked'."
+    },
+    {
+     "id": "T133-9",
+     "summary": "The workflow returns one line to the session.",
+     "class": "within",
+     "why": "This serves T56's purpose (no close-out chatter in the main session) better than one subagent did; it is not a narrowing."
+    },
+    {
+     "id": "T133-10",
+     "summary": "Done is measured on T136's close-out, the first the workflow runs, its weighted tokens set beside the five in audits/close-out.md; adopted on the GM's word.",
+     "class": "within",
+     "why": "The task line: 'measured on the next close-out against these figures'. The GM adopted the change on his word, so the measurement confirms it and does not gate it."
+    },
+    {
+     "id": "T133-11",
+     "summary": "The verdict-apply agent the script dispatches is 485 T132's, unlanded in this tree; T136-T140 wait on both; ordered after T130-T132 and before T136-T140.",
+     "class": "within",
+     "why": "Dependency ordering, not a defect left unfixed: the task is FROM T132's report, and the runs that use the script wait until both have landed."
     }
    ]
   }

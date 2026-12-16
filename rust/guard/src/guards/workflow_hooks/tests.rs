@@ -181,6 +181,44 @@ fn a_named_or_file_script_is_read() {
     assert!(say(&json!({"scriptPath": wave}), &d, &ctx).starts_with("ARGS"));
 }
 
+// 485 T133: the saved close-out workflow, by name or by its file, dispatches the close-out's own defined types - each a judgment the
+// script branches on - and no other; the same calls inline, or in another saved script, stay the GUARDED rule's.
+#[test]
+fn the_saved_close_out_runs_its_own_defined_types_alone() {
+    let (d, ctx) = world("close-out", "exit 2");
+    let calls =
+        "agent(p, {agentType: 'process-format'}); agent(p, {agentType: 'verdict-apply'});\n\
+                 agent(p, {agentType: 'close-out-runner'}); agent(p, {agentType: 'builder'})";
+    std::fs::write(d.join(".claude/workflows/close-out.js"), calls).unwrap();
+    std::fs::write(d.join(".claude/agents/close-out-runner.md"), "x").unwrap();
+    std::fs::write(d.join(".claude/agents/process-format.md"), "x").unwrap();
+    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "");
+    let file = d.join(".claude/workflows/close-out.js");
+    assert_eq!(say(&json!({"scriptPath": file}), &d, &ctx), "");
+    assert_eq!(script(calls, &d, &ctx), "GUARDED process-format");
+    std::fs::write(d.join(".claude/workflows/other.js"), calls).unwrap();
+    assert_eq!(
+        say(&json!({"name": "other"}), &d, &ctx),
+        "GUARDED process-format"
+    );
+    // a type the close-out does not dispatch is refused there too, and a type computed at run time
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        "agent(p, {agentType: 'quote-check'})",
+    )
+    .unwrap();
+    assert_eq!(
+        say(&json!({"name": "close-out"}), &d, &ctx),
+        "GUARDED quote-check"
+    );
+    std::fs::write(
+        d.join(".claude/workflows/close-out.js"),
+        "agent(p, {agentType: t})",
+    )
+    .unwrap();
+    assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "GUARDED ?");
+}
+
 fn wave(units: &Value) -> Value {
     json!({"name": "check-wave", "args": {"agentType": "quote-check", "units": units}})
 }

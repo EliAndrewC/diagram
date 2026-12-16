@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When to dispatch this agent
 
 <!-- PROCESS: NONE - 485 T132's kind, which no process decision holds yet. -->
-The `close-out-cycle` agent dispatches this agent for each fix round of a procedure task's `process-format` run (its step 1),
+The saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133) dispatches this agent for each fix round of a procedure task's `process-format` run (its step 1),
 in place of filing, briefing and dispatching a whole builder (feature 485 T132; its procedure is
 `docs/process/procedures/verdict-apply.md`). WHY: on five close-outs a builder's fix round took 14-59 turns and 220k-1,142k
 weighted tokens, 35% of the close-outs' cost - its rules read, a plan section, `make decide`, a plan review and claims triage,

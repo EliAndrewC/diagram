@@ -296,7 +296,7 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
     (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
 }
 
-// Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/agents/close-out-cycle.md` step 1,
+// Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/workflows/close-out.js`, step 1,
 // 485 T94), the mirror guard refusing a copy beside the bundle.
 const CLOSE_OUT: &str = "l7r-close-out";
 

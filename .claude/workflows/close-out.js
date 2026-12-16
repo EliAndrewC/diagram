@@ -1,0 +1,214 @@
+export const meta = {
+  name: 'close-out',
+  description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?}',
+  phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
+}
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES
+// WHY A SCRIPT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a
+// win"): the close-out-cycle agent's own turns were 25% of five close-outs' cost (7.4M of 29.2M weighted, 85-142 turns each,
+// scratchpad closeout-cost.md) though its order is fixed. Here the order is code: each judgment is an agent() of its defined type
+// returning a structured verdict, every branch a condition on that verdict, and each `make` a close-out-runner step, since a script
+// reaches no shell. The Workflow guard lets this file alone dispatch these types (workflow_hooks.rs, CLOSE_OUT_TYPES).
+// THE STEPS are the procedure's `## Close-out` (docs/process/procedures/process-decision-conversion.md) in its order: the task
+// taken in, process-format under its stopping rule (two fix rounds, the third run's findings classed), no decision quiz (485
+// T130), the process claims triage, the ident's citations judged, make procedure-close and the tick, the ledger rows, the figures,
+// the filing. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
+// it, and the figures find the run's transcripts by it.
+const A = args || {}
+for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?}: ${k} missing`)
+}
+const { tree: TREE, feature: F, task: T, ident: ID } = A
+const HELD = !!A.held
+const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
+const REPLY = {
+  type: 'object',
+  properties: {
+    label: { type: 'string', description: 'the step label you were given' },
+    verdict: { type: 'string', description: 'your reply\'s count or ruling line, exactly as your contract writes it' },
+    count: { type: 'integer', description: 'process-format: its findings; process-drift: DRIFTED plus CANNOT-TELL; claims-triage: TOUCHES lines; verdict-apply: findings set aside, or -1 refused; round-arbiter: 1 for accept, 0 otherwise' },
+    text: { type: 'string', description: 'your whole reply, exactly as you would have written it' },
+  },
+  required: ['label', 'verdict', 'count', 'text'],
+}
+const RUN = {
+  type: 'object',
+  properties: {
+    label: { type: 'string' },
+    ok: { type: 'boolean', description: 'every command ran clean' },
+    line: { type: 'string', description: 'the line the step names, verbatim; on a failure the first error line' },
+    prompt: { type: 'string', description: 'the dispatch line or block a command printed, whole' },
+    path: { type: 'string', description: 'the file or directory the step names' },
+    text: { type: 'string', description: 'where asked' },
+    count: { type: 'integer', description: 'where asked, else 0' },
+  },
+  required: ['label', 'ok', 'line', 'prompt', 'path', 'text', 'count'],
+}
+// each judgment's call names its type literally: the Workflow guard reads it from the call (a computed type is refused)
+const ask = (step, body) => `${HEAD} ${step}\n${body}`
+const judge = {
+  'process-format': (step, body, phase) => agent(ask(step, body), { agentType: 'process-format', label: `process-format ${step}`, phase, schema: REPLY }),
+  'verdict-apply': (step, body, phase) => agent(ask(step, body), { agentType: 'verdict-apply', label: `verdict-apply ${step}`, phase, schema: REPLY }),
+  'claims-triage': (step, body, phase) => agent(ask(step, body), { agentType: 'claims-triage', label: `claims-triage ${step}`, phase, schema: REPLY }),
+  'process-drift': (step, body, phase) => agent(ask(step, body), { agentType: 'process-drift', label: `process-drift ${step}`, phase, schema: REPLY }),
+  'round-arbiter': (step, body, phase) => agent(ask(step, body), { agentType: 'round-arbiter', label: `round-arbiter ${step}`, phase, schema: REPLY }),
+}
+const run = (step, body, phase) =>
+  agent(`${HEAD} ${step}\nTREE=${TREE}\n${body}`, { agentType: 'close-out-runner', label: `runner ${step}`, phase, schema: RUN })
+const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}`
+const failed = r => !r || !r.ok
+const said = r => (r ? r.line : 'no reply (the agent died or was skipped)')
+
+// 0. the task taken into the tree, and the reply directory
+phase('Format')
+const takeCmd = HELD ? '' : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line.\n`
+const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.\nRun: git -C ${TREE} rev-parse HEAD - the sha in text.`, 'Format')
+if (failed(take)) return stopped(0, said(take))
+const OUT = `${take.path}/l7r-close-out`
+const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
+const fixes = []
+
+// A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task.
+const builderRound = async (step, verdict, what) => {
+  let block
+  if (HELD) {
+    block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
+  } else {
+    const filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
+    if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}` }
+    fixes.push(filed.line)
+    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.`
+  }
+  const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
+  const done = HELD ? /fixed|staged/i : /handed in/i
+  if (!b || !done.test(b)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
+  if (!HELD) {
+    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${F} T=${fixes[fixes.length - 1]}`, 'Format')
+    if (failed(t)) return { stop: said(t) }
+  }
+  return {}
+}
+
+// The round arbiter on findings past the stopping rule; its ruling file is the record's evidence.
+const arbiter = async (subject, why, phaseName) => {
+  const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${why}" F=${F}\nReturn the round-arbiter dispatch it printed in prompt, the trigger id in line.`, phaseName)
+  if (failed(ask)) return { stop: said(ask) }
+  const r = await judge['round-arbiter'](subject, ask.prompt, phaseName)
+  if (!r) return { stop: 'the round arbiter gave no reply' }
+  const file = `${OUT}/${F}-${T}-${subject}-ruling.md`
+  const w = await run(`${subject} ruling`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${r.text}\nTEXT>>>`, phaseName)
+  if (failed(w)) return { stop: said(w) }
+  return { accept: r.count === 1, trigger: ask.line, file, verdict: r.verdict }
+}
+
+// 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
+let format = null
+let ruled = ''
+let formatRuled = ''
+// a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
+let runNo = A.format ? 4 : Number(A.run || 1)
+let firstBundle = ''
+let base = ''
+let classed = false
+for (; runNo <= 3; runNo++) {
+  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}\nReturn the dispatch line it printed in prompt, the bundle's directory in path.`, 'Format')
+  if (failed(b)) return stopped(1, said(b))
+  if (!firstBundle) firstBundle = b.path
+  // the third run's sort reads the fix rounds' added lines against the tree as this close-out found it (a resume: as run `run` found it)
+  if (!base) base = take.text.trim()
+  const v = await judge['process-format'](`format${runNo}`, b.prompt, 'Format')
+  if (!v) return stopped(1, `process-format run ${runNo} gave no reply`)
+  const file = verdictFile(runNo)
+  const w = await run(`format${runNo} verdict`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${v.text}\nTEXT>>>`, 'Format')
+  if (failed(w)) return stopped(1, said(w))
+  if (v.count === 0) { format = file; break }
+  if (runNo < 3) {
+    const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Format')
+    if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
+    if (ap.count !== 0) {
+      const what = ap.count < 0 ? `every BROKEN finding (verdict-apply refused: ${ap.verdict})` : `the findings verdict-apply set aside: ${ap.verdict}`
+      const br = await builderRound(`process-format fix round ${runNo}`, file, what)
+      if (br.stop) return stopped(1, br.stop, file)
+    }
+    continue
+  }
+  // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter)
+  const sort = await run('format3 sort', `Sort the findings of ${file} as your file says (the first run's bundle: ${firstBundle}; BASE: ${base}). Write the NEW GROUND findings as a verdict to ${OUT}/${F}-${T}-format3-new.md: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
+  if (failed(sort)) return stopped(1, said(sort), file)
+  if (sort.count > 0) {
+    const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD ? ' HELD=1' : ''}`, 'Format')
+    if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
+    if (ap.count !== 0) {
+      const br = await builderRound('process-format new ground', sort.path, `the findings verdict-apply set aside: ${ap.verdict}`)
+      if (br.stop) return stopped(1, br.stop, sort.path)
+    }
+  }
+  if (sort.text.trim()) {
+    const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
+    if (ar.stop) return stopped(1, ar.stop, file)
+    if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
+    format = ar.file
+    ruled = ar.trigger
+    formatRuled = ar.trigger
+  } else {
+    format = file
+  }
+  classed = true
+  break
+}
+if (A.format) format = A.format
+if (!format) return stopped(1, `no format run passed (run ${runNo})`)
+
+// 3-4. the process claims triage, then the ident's citations judged; one drift fix round, then both once more, then the arbiter.
+phase('Claims')
+let triage = ''
+let drift = 'none owed'
+for (let pass = 1; pass <= 2; pass++) {
+  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed TRIAGE=<path> (its own NONE reply): return that path in path and "NONE" in line. Else return the bundle's directory in path, its dispatch line in prompt and "BUNDLE" in line.`, 'Claims')
+  if (failed(tb)) return stopped(3, said(tb))
+  if (tb.line === 'NONE') {
+    triage = tb.path
+  } else {
+    const t = await judge['claims-triage'](`triage${pass}`, tb.prompt, 'Claims')
+    if (!t) return stopped(3, 'claims-triage gave no reply')
+    triage = `${OUT}/${F}-${T}-triage${pass}.md`
+    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${tb.path} REPLY=${triage}`, 'Claims')
+    if (failed(r)) return stopped(3, said(r), triage)
+  }
+  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, its MANIFEST dispatch line in prompt, line "BUNDLE".`, 'Claims')
+  if (failed(cb)) return stopped(4, said(cb), triage)
+  if (cb.line === 'NONE') break
+  const d = await judge['process-drift'](`drift${pass}`, cb.prompt, 'Claims')
+  if (!d) return stopped(4, 'process-drift gave no reply', triage)
+  const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
+  const r = await run(`drift${pass} record`, `Write this text to ${dfile}, verbatim:\n<<<TEXT\n${d.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${cb.path} REPLY=${dfile}`, 'Claims')
+  if (failed(r)) return stopped(4, said(r), dfile)
+  drift = d.verdict
+  if (d.count === 0) break
+  if (pass === 1) {
+    const br = await builderRound('process-drift fix round', dfile, 'every DRIFTED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident\'s text made to say what the code does or the disagreement filed and pointed to')
+    if (br.stop) return stopped(4, br.stop, dfile)
+    continue
+  }
+  const ar = await arbiter(`${ID}-drift`, `the second run's DRIFTED and CANNOT-TELL claims, after one drift fix round: ${d.verdict} (${dfile})`, 'Claims')
+  if (ar.stop) return stopped(4, ar.stop, dfile)
+  if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file)
+  ruled = ruled || ar.trigger
+}
+
+// 5-8. the record and tick, the ledger rows, the figures, the filing
+phase('Record')
+const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\nReturn its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
+if (failed(close)) return stopped(5, said(close), format)
+const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="the close-out of ${F} ${T}, recorded by make procedure-close" SUBJECT="${HEAD}" COMMIT="${F} ${T}: its close-out's ledger rows"\nReturn its last line in line.`, 'Record')
+if (failed(ledger)) return stopped(6, said(ledger))
+let figures = 'none (not a conversion)'
+if (A.procedure === 'process-decision-conversion') {
+  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose first prompt opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose first prompt line opens "${HEAD}", summed by agent type); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). Then: git -C ${TREE} add -- <the file> && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the file>. Return the file's path in path.`, 'Record')
+  if (failed(fig)) return stopped(7, said(fig))
+  figures = fig.path
+}
+const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
+const fileLine = filed ? filed.line : 'no reply'
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}`

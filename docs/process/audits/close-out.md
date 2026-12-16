@@ -1,0 +1,33 @@
+---
+kind: adopted
+title: a procedure task's close-out run once - the saved close-out workflow
+for: the coordinating session spends one Workflow call and one wake on a conversion task's close-out, and no agent spends turns on its fixed order, because a script runs the close-out's judgments as typed agents and branches on their structured verdicts
+measured: unmeasured
+measurement: none yet - the before is five close-outs run by the close-out-cycle agent (485 T56), its own turns 25% of their cost (7.4M of 29.2M weighted, 85-142 turns each, scratchpad closeout-cost.md, 485 T133's line); the after is the next close-out the workflow runs (485 T136), each dispatch's minutes, turns and cost-weighted tokens set beside those figures in docs/records/measurements/2026-12-16/
+first-audit: 485 T136's close-out, the first this workflow runs: its runner steps' weighted tokens against the close-out-cycle agent's 7.4M over five
+command: make rust-test CRATE=rust/guard ONLY="guards::workflow_hooks::tests" (the saved close-out alone dispatches its listed types); make rust-test CRATE=rust/gate/crates/reviews ONLY="reviews::wait_reply::tests" (the script dispatches each type by name, takes the task first, runs no quiz)
+falsifier: a close-out workflow run that ends STOPPED on a step the old agent's judgment would have passed, or its runner steps' weighted tokens per close-out not falling below the old agent's turns' share
+threshold: two STOPPED runs a week finished by hand (a GUESS); the runner's tokens above half the old agent's 1.5M a close-out (a GUESS); close-out-runner on sonnet at medium effort is a GUESS tier, unmeasured
+cost: per close-out one runner agent (sonnet, medium) per mechanical step, each reading only its step's prompt; the judging agents' own cost unchanged
+last-audited: never
+cadence-days: 14
+covers: .claude/workflows/close-out.js
+covers: .claude/agents/close-out-runner.md
+covers: standing orders of .claude/workflows/close-out.js: the task taken in first; process-format under its stopping rule, each fix round the verdict-apply step and its set-aside findings a filed builder's; the third run's findings sorted new ground or old, old to the round arbiter; no decision quiz; the triage, process-drift and one drift fix round, then the arbiter; make procedure-close and the tick, the ledger rows by SUBJECT=, the figures, make file-staged COMMITTED=1; a one-line return
+---
+
+485 T133. The GM, 2026-12-16 (`specs/485-task-procedures-by-kind/request.md`): "scripting the close-out sequence since making
+things mechanical is almost always a win". 485 T56 had moved the close-out from the main session into one defined agent, the
+`close-out-cycle`, which dispatched and waited in its own turns; its order was fixed, yet its turns were a quarter of five
+close-outs' cost. The script holds that order as code: each judgment (`process-format`, `verdict-apply`, `claims-triage`,
+`process-drift`, `round-arbiter`, a fix round's `builder`) an `agent()` of its type returning a structured verdict, each branch a
+condition on it, and each `make` a `close-out-runner` step, since a Workflow script reaches no shell. The Workflow guard lets this
+saved file alone dispatch those types (`workflow_hooks.rs`, `CLOSE_OUT_TYPES`).
+
+Weighed and not taken: the close-out-cycle agent kept (its turns are what is cut); the mechanical steps as one Rust command (each
+step's prompt is built from the judgments' replies, so the script still needs one shell call per step, and the runner is that
+call); the check-wave route (its units are known before the run, a close-out's prompts are printed mid-run).
+
+Known limits: the per-dispatch guards a hand dispatch meets (bundle, owed, freeze, round caps) do not see the script's calls - its
+stopping rule and caps are its own conditions; a builder's brief built mid-run passes the brief guard unread, as any interpolated
+prompt does; a second run on the same task while one runs is not refused (485 T63's limit, kept).

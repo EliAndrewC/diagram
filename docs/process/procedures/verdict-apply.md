@@ -1,6 +1,6 @@
 # The verdict-apply procedure
 
-Load this file when: you are the `verdict-apply` agent (`.claude/agents/verdict-apply.md`), or the `close-out-cycle` agent
+Load this file when: you are the `verdict-apply` agent (`.claude/agents/verdict-apply.md`), or the saved `close-out` workflow
 sending a `process-format` fix round to it, or you change how a format verdict is applied.
 
 Feature 485 T132 (spec US1 scenarios 1, 4 and 5, FR-001, FR-004). A format fix round was a whole builder's task: on five
