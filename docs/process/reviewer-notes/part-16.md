@@ -83,3 +83,17 @@ Mechanical methods before reading (the GM, 2026-12-16):
 The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: mechanical methods before reading, by default", from "there would be a token-efficient way and a token-inefficient way".
 
 Context: 477 T624 timed 9,507 tests from the test harness's own JSON output and read source only for the 30 slowest; the GM wants that the default, since tasks have at times read hundreds of thousands of lines a script would have answered. A task kind's checklist (feature 485's per-kind procedures) asks first whether a mechanical method answers the question - a tool's own output, a script, a grep or a count - and reads code only for what remains; the reviewer watches tasks whose transcripts read far more than the question needed.
+
+Big savings for little effort first; every procedure change in its decision (the GM, 2026-12-16):
+
+<!-- item: RN-204 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: big savings for little effort first, on principle", from "big savings for little effort is inherently a high-priority task".
+
+Context: the scheduling policy ranks perf work by its benefit alone, not by benefit per effort; the GM's rule is that a measured big saving for small effort goes first on principle, whatever the current bottleneck (a newer toolchain, a profile setting). Also his standing rule: any procedure change lands with its process decision updated or a new one created - today's (the measurement class 477 T649, the detection tag T626, the SCHED_OK retirement T633, the 100-task cap and move of 489) touch BUILDER_SCHEDULING_POLICY and POOL_TREES_KEPT_BUSY or want a new decision. The reviewer ranks levers by measured saving per effort and checks each procedure change for its decision's update.
+
+The build and pipeline knobs, the reviewer's to tune (the GM, 2026-12-16):
+
+<!-- item: RN-205 -->
+The GM's words: `specs/491-fast-tests/request.md`, "2026-12-16: optimization by what is built, and the knobs the reviewer tunes", from "these are the kinds of numbers and settings and toggles".
+
+Context: the settings that decide the pipeline's speed and memory, each with the measurement that judges it - opt-level by artifact (test builds, built and run once at every stage, against the tool profile run thousands of times; 477 T655), the build slots and each cargo call's -j (477 T628), the builder count (T631), the memory gate's line (retired by T631), the 100-task feature cap (489), the per-test budget and thresholds (RN-195, RN-201) and the Stop's one-second budget (477 T648). Memory is the binding limit today (the cap reached and builds killed by memguard repeatedly on 2026-12-16); the reviewer measures each knob's effect over time and experiments with its setting.

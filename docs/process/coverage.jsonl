@@ -201,3 +201,5 @@
 {"id": "RN-201", "source": "docs/process/reviewer-notes.md", "anchor": "Test-time thresholds: microseconds for a unit test (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-202", "source": "docs/process/reviewer-notes.md", "anchor": "The build's shape, watched though not yet worked (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-203", "source": "docs/process/reviewer-notes.md", "anchor": "Mechanical methods before reading (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-204", "source": "docs/process/reviewer-notes.md", "anchor": "Big savings for little effort first; every procedure change in its decision (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-205", "source": "docs/process/reviewer-notes.md", "anchor": "The build and pipeline knobs, the reviewer's to tune (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
