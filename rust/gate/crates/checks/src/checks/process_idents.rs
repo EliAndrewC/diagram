@@ -305,26 +305,29 @@ fn delta(root: &Path) -> Outcome {
     Outcome::refuse(refused.join("\n") + "\n")
 }
 
+// The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).
+const MODES: [&str; 10] = [
+    "--owed",
+    "--prune",
+    "--seed",
+    "--view",
+    "--cite",
+    "--cite-all",
+    "--delta",
+    "--refs",
+    "--history-gaps",
+    "--rule",
+];
+
 // `check process-idents [--owed | --delta | ...] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);
     }
-    let mode = args.first().map(String::as_str).filter(|a| {
-        [
-            "--owed",
-            "--prune",
-            "--seed",
-            "--view",
-            "--cite",
-            "--cite-all",
-            "--delta",
-            "--refs",
-            "--history-gaps",
-            "--rule",
-        ]
-        .contains(a)
-    });
+    let mode = args
+        .first()
+        .map(String::as_str)
+        .filter(|a| MODES.contains(a));
     let owed_flag = mode == Some("--owed");
     let mut rest = &args[usize::from(mode.is_some())..];
     let named = matches!(

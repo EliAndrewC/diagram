@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 // The stub: each call recorded (its type, model, prompt's first two lines); a runner step returns a clean `NONE`, the first
 // process-format run one finding and the next none, so the apply step runs; a call of type `failType` throws as the Agent tool
 // does for a type the session lacks.
-const HARNESS: &str = r#"
+const HARNESS: &str = r"
 const fs = require('fs')
 const [file, argsJson, failType] = process.argv.slice(1)
 const body = fs.readFileSync(file, 'utf8').replace('export const meta', 'const meta')
@@ -29,7 +29,7 @@ const agent = async (prompt, opts) => {
 }
 new AsyncFunction('args', 'agent', 'phase', 'log', body)(JSON.parse(argsJson), agent, () => {}, () => {})
   .then(r => console.log(JSON.stringify({ result: r, calls })), e => console.log(JSON.stringify({ result: 'THREW ' + e, calls })))
-"#;
+";
 
 fn dry_run(extra: &Value, fail: &str) -> (String, Vec<Value>) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -119,11 +119,11 @@ fn a_close_out_in_a_session_lacking_its_types_runs_them_as_general_purpose() {
     ends(&result, "; fallback close-out-runner (general-purpose)");
     let types = stages(&calls);
     // the probe: one refused call, then the fallback
-    let typed = types
+    let probes = types
         .iter()
         .filter(|(t, _)| t == "close-out-runner")
         .count();
-    assert_eq!(typed, 1);
+    assert_eq!(probes, 1);
 
     // the builder is the session's own type, never stood in for
     let (result, _) = dry_run(&json!({"fallback": ["builder"]}), "");
