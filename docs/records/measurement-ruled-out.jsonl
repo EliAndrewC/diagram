@@ -165,7 +165,6 @@
 {"target":"process-cite","reason":"strips the summary copied after citations to the bare PROCESS: <IDENT>[.<rule>], not a figure"}
 {"target":"process-rule","reason":"prints the named process rules' card and why.md bullets, not a figure"}
 {"target":"process-refs","reason":"prints one ident's references - its citations, the files naming it and what its own files name - not a figure"}
-{"target":"process-history-gaps","reason":"lists the task ids an ident's citing code names that its history.md does not, each to weigh - a list for the converting builder, not a figure"}
 {"target":"process-owed","reason":"a list or a state, not a figure"}
 {"target":"promise-ruled","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"question-sizes","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}

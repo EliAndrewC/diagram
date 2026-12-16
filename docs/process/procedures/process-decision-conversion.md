@@ -123,8 +123,8 @@ Before the hand-in, check the directory against the six content rules of `proces
 format findings on ten decisions (69% of those beside `tested_behaviors_stated`'s 131), and 65 of the third runs' 103 fell on
 text an earlier run had seen (485 T135). Each is judged on meaning, so the check is the builder's own read.
 
-- `history_on_change`: each `<feature> T<n>` the ident's citing code and tests name (`make process-history-gaps IDENT=`
-  lists those history.md lacks) that changed a rule's behavior has an entry weighing it; the notes call the rest no change.
+- `history_on_change`: each `<feature> T<n>` named in the files `refs.json` lists as citing the ident (their tests too)
+  that changed a rule's behavior has a `history.md` entry weighing it; the notes call the rest no change.
   - Pitfall: 64 findings, each a task the code credits with a change no entry names.
 - `reasons_sourced`: each entry's reason read against the line of the task it names; a figure or cause it lacks is cut.
   - Pitfall: 59 findings, a reason restated in other words or a figure its source does not give.
