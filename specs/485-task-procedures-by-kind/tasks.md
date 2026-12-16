@@ -70,6 +70,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T162 [kind: local/tooling] rust/gate/crates/reviews/src/reviews/calibration/tests.rs line 264: the comment above ledger_of is garbled - a report header string pasted inside it ('A ledger of 20"reviewer | runs | ...\n"each for modal-depiction and modal-form') - restore 'A ledger of 20 rows each for ...'; and name each test's rule (REVIEWER_CALIBRATION.too_harsh, too_lenient, min_runs, unread_said) in its comment so ident.json's untested_by_design entry can go (485 T138, with 485 T148)
       research: rendering
+- [ ] T163 [kind: local/tooling] the close-out workflow passes the round arbiter's ruling file as FORMAT= after an accept at run 3, where make procedure-close wants run 3's verdict with RULED=<the trigger> (485 T137, 2026-12-16 ~12:3xZ: refused 'does not pass'; closed by hand with FORMAT=485-T137-format3.md RULED=ask:BUILDER_PRE_REVIEW-format) - and 'owing nothing' lane lines still wake the watchdog; each fixed with a test (with 485 T157)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
