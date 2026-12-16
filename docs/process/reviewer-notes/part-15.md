@@ -95,3 +95,10 @@ Fast tests by default, enforced when written (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: fast tests by default, enforced when a test is written", from "not only to review in a post-talk way".
 
 Context: RN-193 and RN-194 have the reviewer watch test time and the unit/end-to-end balance after the fact; the GM wants the smart thing done by default where a test is written: a builder's checklist step for each new or changed test (unit or end-to-end; if end-to-end, why no trait fake will do; its measured time) and a mechanical check in the builder's own first-tier checks (a test over the unit budget refused at hand-in unless marked end-to-end with its reason, the guards' escape pattern), the budget set from 477 T624's measured spread. The reviewer watches whether the checklist and the check hold - escapes taken, tests near the budget, end-to-end counts growing.
+
+The hooks' own time, watched (the GM, 2026-12-16):
+
+<!-- item: RN-196 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the Stop hooks slow again", from "every time I go for, like, a week without paying attention to it".
+
+Context: the coordinator's Stop hook went from 0.13 s median (2026-11-17) to 10.2 s (2026-12-16, p90 52 s, maxima at its 60 s timeout), the project's l7r-hook Stop 14.1 s median of it, with no per-check timing; the host ran at load ~41 on 22 cores. It has regressed before each time it went unwatched. The reviewer watches each hook event's time per turn against its earlier weeks, names the checks behind a rise (477 T627 adds the per-check timing and a budget the guard's tests enforce), and the host load the hooks run under.
