@@ -62,6 +62,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T154 [kind: docs/tooling] BUILDER_PRE_REVIEW process-format fix round 1 of T137: /diagram/.git/l7r-close-out/485-T137-format1.md, the findings verdict-apply set aside: verdict-apply: BUILDER_PRE_REVIEW - 11 applied, 4 set aside; committed f6fb16e2a0; set aside: task_share_thresholds at history.md (the falsifier's window and basis are in docs/process/audits/review-tier.md, outside the directory), quantities_stated at why.md (the same 1 in 5's window and basis, the audit's), rules_testable at why.md (no source or directory text states the check-ins' weighing test; choosing one is a decision), scope_and_reason at CLAUDE.md (whether boxes added other than by make task-add are checked, and why the boundary sits there, needs the guard's code)
       research: rendering
+- [ ] T155 [kind: local/tooling] the conversion procedure's opening check refuses a repair of a conversion over the files that conversion un-cited: integrate repair r570 of 485 T136 (2026-12-16 ~11:5xZ) was refused because T136's queue entry lists rust/gate/crates/record/src/record/apply_edits.rs and rust/guard/src/guards/pair_hooks.rs, whose citations T136 itself moved or removed - the opening check reads a file the task's own commits un-cited as the task's, and a REPAIR brief (an integrate repair of the task's landed change) skips the conversion's opening check, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
