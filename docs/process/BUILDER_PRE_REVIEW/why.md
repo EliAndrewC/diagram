@@ -32,7 +32,7 @@ again much later, rather than a change taken on argument.
   asked that follow-ups be judged by category, the overall number still read. The GM asked the tag set at filing, on every box,
   so the check sits in `make task-add`, the filing's command; why at filing and not at landing, and why no check
   reaches a box written by hand or in a change's diff, no source says. Such a box still counts as a follow-up under its
-  parent's kind, and its own change lands `untagged`. The kinds are few on purpose, five crossed with two domains, the
+  parent's kind. The kinds are few on purpose, five crossed with two domains, the
   tooling's rates read apart from the map engine's. A `FOLD_INTO=` note has no line of its own to tag, and a carried finding
   names the change it came from and rolls up to that change's kind. Instead of a refused filing: give `make task-add ...
   KIND=<kind>/<domain>`, or write the tag in the title.

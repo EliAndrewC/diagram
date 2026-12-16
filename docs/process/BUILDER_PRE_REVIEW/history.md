@@ -9,7 +9,7 @@
   `docs/settings/switches.json` (commit e127ed3747), its baseline 477 T289's five figures before the switch, its check-ins 477
   T304 (part 3) and T305 (part 4), each queued waiting on the session.
 - **Rejected**: `develop-to-main` kept: few defects reached develop and a builder's review cost a plan-review round every task,
-  123 s a pass's median, but the trial tests the follow-up tasks the batch's findings make.
+  123 s a pass's median.
 - **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`): its two windows sized `HOURS`
   and `LAST`, and the `KINDS` rates were set beside its 0.62.
 - **Reopens**: each check-in, on its figures; and the audit's falsifier (`docs/process/audits/review-tier.md`), a dependent
@@ -46,3 +46,13 @@
 - **Taken**: the shared crate, the gate's core re-exporting them; `follow_ups_by_kind`'s rates unchanged, the follow limits
   `BUILDER_SCHEDULING_POLICY`'s.
 - **Reopens**: a reader of the kinds the shared crate cannot reach.
+
+## The check-ins' test: each figure's change relative to the baseline's (2026-12-16, 485 T154)
+
+- **Weighed**: the earlier test, the review earning its place where (1) and (2) fall by more than (3) falls and (4) and (5)
+  rise, each figure unweighted, against each figure read as its change relative to the baseline's, (2) left out and (1)'s
+  relative fall set against each of (3)'s, (4)'s and (5)'s.
+- **Taken**: the relative reading, in `five_figures`, as why.md gives it; the weighing, the tie putting the knob back and the
+  trial carrying the burden as the changed setting are GUESSes, no ruling giving them, the check-ins' to retune.
+- **Rejected**: the earlier test: it counted (2), which reads 0 at `builder` by construction, no batch review being asked there.
+- **Reopens**: a check-in's figures, which retune the weighing.
