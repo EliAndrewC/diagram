@@ -265,11 +265,9 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
 
-// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
-// carry back.
-#[test]
-fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
-    let revert = Repair {
+// A revert that cannot be made, as the other staged entries are built from it.
+fn revert_repair() -> Repair {
+    Repair {
         id: "r3".to_owned(),
         kind: "integrate".to_owned(),
         batch: "9001-4".to_owned(),
@@ -278,7 +276,14 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         units: vec!["rust/lib.rs".to_owned()],
         changes: vec!["c".repeat(40)],
         ..Repair::default()
-    };
+    }
+}
+
+// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
+// carry back.
+#[test]
+fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
+    let revert = revert_repair();
     assert_eq!(super::super::repair_line(&revert, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
     assert_eq!(
         super::super::take(&ask_of("T01"), "9001", Some(&revert), true),
@@ -289,19 +294,6 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
             "at=refs/heads/staging",
             &format!("keep=revert:{}", "c".repeat(40))
         ])
-    );
-    // 477 T587: an eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top
-    let on_top = Repair {
-        why: "on-top".to_owned(),
-        attempt: "/l/check-1.log (red red); nothing reverted: fix the red on top of staging"
-            .to_owned(),
-        units: vec!["rust/x test".to_owned()],
-        ..revert.clone()
-    };
-    assert_eq!(super::super::repair_line(&on_top, std::path::Path::new("/nowhere")), "REPAIR r3 (batch 9001-4, integrate: revert too wide, nothing reverted): your tree stands at staging's tip, which holds the change - fix its red on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1.log (red red); nothing reverted: fix the red on top of staging");
-    assert_eq!(
-        super::super::take(&ask_of("T01"), "9001", Some(&on_top), true),
-        words(&["take", "T01", "9001", "at=refs/heads/staging"])
     );
     let red = Repair {
         why: "main".to_owned(),
@@ -454,5 +446,22 @@ fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() 
     assert_eq!(
         super::super::repair_lines::carried_first(&root, &r),
         format!("HEAD START, first: `git cherry-pick -n {copy}` - lane-end: batch lane-529's fix-up r557 (9687fe3abc) carried onto staging, which this batch lacks.\nThen run the red again BEFORE fixing anything: fix only what still stands, never a red those took.\n")
+    );
+}
+
+// 477 T587: an eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top.
+#[test]
+fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {
+    let on_top = Repair {
+        why: "on-top".to_owned(),
+        attempt: "/l/check-1.log (red red); nothing reverted: fix the red on top of staging"
+            .to_owned(),
+        units: vec!["rust/x test".to_owned()],
+        ..revert_repair()
+    };
+    assert_eq!(super::super::repair_line(&on_top, std::path::Path::new("/nowhere")), "REPAIR r3 (batch 9001-4, integrate: revert too wide, nothing reverted): your tree stands at staging's tip, which holds the change - fix its red on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1.log (red red); nothing reverted: fix the red on top of staging");
+    assert_eq!(
+        super::super::take(&ask_of("T01"), "9001", Some(&on_top), true),
+        words(&["take", "T01", "9001", "at=refs/heads/staging"])
     );
 }
