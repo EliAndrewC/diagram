@@ -5498,6 +5498,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T613 (the runner claims a builder tree and starts no builder in it: 485 T147 held b1 from 08:25:58Z on 2026-12-16 with no process and no report until the watchdog named it)": {
+   "sha256": "9cee4dc263a6d2e17b378920f73fb1def0466be4a8f465226a3bc0b480e14ab2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T613 Approach (checklist part A)": {
+   "sha256": "7417c60f6d6381b0a4b49a4fd57898d53445b5dd6c85f80fa37689bd3744d6bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22191,6 +22203,71 @@
      "summary": "Checklist part A: goal, constraints, order after 477 T82, exits (green: red-first case and whole suite; red: recorded, cannot-be-done ruled via arbiter-ask), done measured as no tier log saying 'its stderr is /dev/null'.",
      "class": "within",
      "why": "Restates the task line's goal and exit conditions; it adds no scope and cuts none."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T613 (the runner claims a builder tree and starts no builder in it: 485 T147 held b1 from 08:25:58Z on 2026-12-16 with no process and no report until the watchdog named it)",
+    "### T613 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T613-step",
+     "summary": "the run-refused move names its step (brief or launch), with tries and, where freed, released",
+     "class": "within",
+     "why": "the task line's 'records why a launch it began did not start (its log names the step)'"
+    },
+    {
+     "id": "T613-retry",
+     "summary": "a failed launch is retried once, at once, with no wait (TRIES = 2)",
+     "class": "within",
+     "why": "the task line's 'retries it once'; no wait is the literal reading, and the freed tree then lets the next sweep's RETRY_S back-off pace a fresh brief"
+    },
+    {
+     "id": "T613-release",
+     "summary": "a launch that still starts nothing frees the brief's tree by make builder-tree-release with RELEASE_OK, run under the runner's shell in the coordinator's tree; its escape log and hand-release line are the hand release's",
+     "class": "within",
+     "why": "the task line's 'releases the tree'; RELEASE_OK is needed because the hand release reads the lingering process of another task's handed-in builder as at work, and only this task's own hold is released"
+    },
+    {
+     "id": "T613-kept",
+     "summary": "a tree the task held before this brief (a fix-up's or hand brief's hold) and a resume's tree are kept, not released, and said kept on the owed line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "two cases, judged apart. A prior hold: releasing it would strip a live builder's hold (477 T556) - releasing a tree a builder is working in defeats the request's purpose, which is to stop builder capacity being lost, not to take trees from working builders. A resume's tree holds the task's uncommitted work (477 T522), and releasing it would throw that work away, again defeating the purpose. In both cases the end is still reported on a lane line, so the 'no report' half of the defect is cured"
+    },
+    {
+     "id": "T613-taken-by-this-brief",
+     "summary": "'taken by this brief' read as: no pool hold on that tree before the brief, a hand brief in between excluded by the briefing lock (477 T611)",
+     "class": "within",
+     "why": "the test that tells the case to release apart from the kept case; it does not narrow what is released beyond T613-kept"
+    },
+    {
+     "id": "T613-T143",
+     "summary": "the task line's second case, 485 T143, is found by reading the log to have started a builder (pid 2090231, stopped at the context cap), so its hold is 477 T522's resume path and the fix reaches launches that start nothing",
+     "class": "within",
+     "why": "the task line's requested behavior is for 'a launch it began [that] did not start'; the measurement shows T143's launch did start, so the requested behavior does not reach it on the task line's own terms. Nothing is carved out of what was asked: the premise the session filed was corrected by measurement"
+    },
+    {
+     "id": "T613-owed",
+     "summary": "a launch's end is said on the owed line [INFO] every time (a brief's refusal still the first time only), naming released, kept or still held with the release's refusal and the hand command",
+     "class": "within",
+     "why": "the task line's 'with a lane line'"
+    },
+    {
+     "id": "T613-resume-words",
+     "summary": "resume.rs takes the new error's words",
+     "class": "within",
+     "why": "the same refusal reported the same way on the resume path"
+    },
+    {
+     "id": "T613-found-left",
+     "summary": "check-process-idents red on this base over three tests citing BUILDER_SCHEDULING_POLICY, staging's, not fixed here, filed as T615 to land before T614",
+     "class": "within",
+     "why": "a defect outside this task's change, filed and ordered rather than left untracked; T613 does not carry it forward unfiled"
     }
    ]
   }

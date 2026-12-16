@@ -65,9 +65,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T612 [kind: local/tooling] the correctness tier's red lines (rust/gate/crates/lane/src/snapshot/red.rs: the develop-red, ejection, settled and bisection lines, 'red in {}' over the snapshot's units) say 'red in ' over a preflight red no unit names, as the runner's did before 477 T606 (lane-535, 2026-12-16): say it by attribute::preflight::red_in from the snapshot's attempt output, with a test
       research: rendering
-- [ ] T613 [kind: local/tooling] the runner claims a builder tree and starts no builder in it: 485 T147 (b1, 2026-12-16 08:26Z) and 485 T143 (b1, 09:16Z) each held a tree with no process and no report until the watchdog named it and the session briefed it by hand - the runner records why a launch it began did not start (its log names the step), retries it once, and releases the tree with a lane line if it still cannot, with a test
-      research: rendering
 - [ ] T614 [kind: local/tooling] the pool-idle Stop guard says no watchdog of this clone runs while make watchdog refuses a second because one holds /diagram/.git/l7r-lane/watchdog.lock (2026-12-16 ~10:3xZ and ~11:1xZ, three times): the guard and the lock read different things - the guard reads the same liveness the lock's holder proves (its pid alive and of this clone), so it asks for a watchdog only when make watchdog would start one, with a test
+      research: rendering
+- [ ] T615 [kind: local/tooling] check-process-idents red on staging's base (46d0bc797b) over 3 tests citing BUILDER_SCHEDULING_POLICY with no rule of its card: rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs (a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick, a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick) and rust/guard/src/guards/pool_idle_hooks/tests/pause.rs (the_pools_pause_silences_the_stop) - each cites the rule it asserts or is listed untested_by_design; found by 477 T613's make builder-checks, not its change
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering

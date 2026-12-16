@@ -157,6 +157,7 @@
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/dispatch/run.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests.rs",
+    "rust/gate/crates/lane/src/dispatch/run/tests/launch.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/resume.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/retry.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/twice.rs",
@@ -1190,6 +1191,10 @@
     },
     {
       "file": "rust/gate/crates/lane/src/dispatch/run/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/dispatch/run/tests/launch.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

@@ -111,7 +111,7 @@ pub fn again(
             if let Some(k) = &kept {
                 let _ = std::fs::rename(k, report);
             }
-            Again::Unstarted(why)
+            Again::Unstarted(why.why)
         }
     }
 }

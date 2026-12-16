@@ -241,7 +241,8 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
 
 // THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
 // started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
-// under, after one `owed` line where it is the task's first under that run list (477 T453: tried again, it writes no other) -
+// under and the `step` it stopped at, after one `owed` line where it is the task's first under that run list (477 T453: tried
+// again, it writes no other; a launch's end, its tree released or kept, is said each time, 477 T613, [`launch`]) -
 // written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
 // names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no program named (`super::program`).
 // The lines written.
@@ -259,9 +260,17 @@ pub fn next(
         return Vec::new();
     };
     let first = !refused_under(&log::read(common), &run.utc, &name);
-    let refused = |why: String| {
-        let mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why, "heads": heads(common)});
-        if !first {
+    let refused = |u: launch::Unlaunched| {
+        let why = u.why;
+        let mut mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why, "heads": heads(common), "step": u.step});
+        if u.step == launch::LAUNCH {
+            mv["tries"] = json!(launch::TRIES);
+        }
+        if let Some(t) = &u.released {
+            mv["released"] = json!(t.to_string_lossy());
+        }
+        // 477 T613: a launch's end (its tree released or kept) is said every time, a brief's refusal the first time alone
+        if !first && u.step == launch::BRIEF {
             return log::append(common, now, moves::MOVE, &mv)
                 .map(|()| log::read(common).pop().into_iter().collect())
                 .unwrap_or_default();
@@ -283,28 +292,35 @@ pub fn next(
 
 // The brief `cmd` of the run list's `name` run ([`brief_as`]) and its builder started in the block's tree as `program` on
 // [`prompt`], `then` (a RESUME line, [`resume`]) after it: the [`DISPATCHED`] move's fields but its `run` - its brief command kept
-// (`cmd`, 477 T522: the runner's brief of it again) - or why none started.
+// (`cmd`, 477 T522: the runner's brief of it again) - or why none started, at which step: a launch that started nothing tried
+// once more, then the tree the brief took released, but one its task held before the brief or a resume's ([`launch`], 477 T613).
 fn started(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     program: &str,
     (name, cmd): (&str, &str),
     then: &str,
-) -> Result<Value, String> {
-    let (block, tree) =
-        brief_as(common, env, cmd, None).map_err(|why| format!("refused: {why}"))?;
+) -> Result<Value, launch::Unlaunched> {
+    let before = launch::held(common);
+    let (block, tree) = brief_as(common, env, cmd, None)
+        .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
     let mark = marker(name);
     let mut argv = command(program);
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
     let fed = format!("{}{then}", prompt(&block, name));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
-    let sent = super::alone::start(common, &tree, &mark, &argv, &fed).map_err(|u| match u {
-        super::alone::Unstarted::Worked(w) => format!("refused: {w}"),
-        super::alone::Unstarted::Failed(why) => format!(
-            "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",
-            tree.display()
-        ),
-    })?;
+    let go = || super::alone::start(common, &tree, &mark, &argv, &fed);
+    let sent = match go() {
+        Ok(sent) => sent,
+        Err(first) => match go() {
+            Ok(sent) => sent,
+            Err(second) => {
+                let kept = launch::kept(!then.is_empty(), before.contains(&tree));
+                let at = (block.as_str(), tree.as_path());
+                return Err(launch::unlaunched(common, env, at, (&first, &second), kept));
+            }
+        },
+    };
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
     Ok(
         json!({"move": DISPATCHED, "task": name, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report, "cmd": cmd}),
@@ -828,6 +844,8 @@ pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply 
     done
 }
 
+// 477 T613: a launch that started no builder - its step, its one retry, its tree released
+pub mod launch;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
 
