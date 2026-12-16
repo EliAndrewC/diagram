@@ -222,7 +222,8 @@
         "plan-done/081-T76-T125.md"
       ],
       "T130": [
-        "plan-done/082-T130-T130.md"
+        "plan-done/082-T130-T130.md",
+        "plan-done/083-T130-T130.md"
       ]
     },
     "tasks-done.md": {
@@ -540,7 +541,8 @@
       "plan-done/079-T121-T121.md",
       "plan-done/080-T115-T115.md",
       "plan-done/081-T76-T125.md",
-      "plan-done/082-T130-T130.md"
+      "plan-done/082-T130-T130.md",
+      "plan-done/083-T130-T130.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T10.md",
