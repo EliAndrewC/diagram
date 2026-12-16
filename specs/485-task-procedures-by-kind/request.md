@@ -92,6 +92,6 @@ On the session's per-round measurement of 520 format findings and its proposals 
 
 On the second round's close-outs stopping at each fix round (485 T156, T157, T163, T166):
 
-> Okay, so it sounds like after this trial is over we'll take a look but then should go 1 at a time until we have the process nailed nown
+> Okay, so it sounds like after this trial is over we'll take a look but then should go 1 at a time until we have the process nailed down
 
-(the GM, 2026-12-16 ~12:4xZ; "nown" as dictated, read "down")
+(the GM, 2026-12-16 ~12:4xZ)
