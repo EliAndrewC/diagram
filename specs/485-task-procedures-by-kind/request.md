@@ -87,3 +87,11 @@ On the session's per-round measurement of 520 format findings and its proposals 
 > Okay, and the format fix thing you're filing fits into our general approach for different types of tasks getting different processes, right?
 
 (The GM at 05:04Z, on the session's filing of the format fix round's apply step; added by 485 T132's closing half from the session transcript.)
+
+## 2026-12-16: conversions one at a time until the process holds
+
+On the second round's close-outs stopping at each fix round (485 T156, T157, T163, T166):
+
+> Okay, so it sounds like after this trial is over we'll take a look but then should go 1 at a time until we have the process nailed nown
+
+(the GM, 2026-12-16 ~12:4xZ; "nown" as dictated, read "down")
