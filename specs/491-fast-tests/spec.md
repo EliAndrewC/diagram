@@ -20,9 +20,10 @@ of a bottleneck", "based on our measurements", perhaps at "20% of the refactor" 
 compilation, both "under control before we move forward on other stuff". These are the coordinating session's, not his words,
 and are written as its choices: the four modules (read from the record); the refactor's design - a module's decisions read a
 description of the repository's state instead of real git and make, its unit tests then running in microseconds with full branch
-coverage, a few real-git end-to-end tests kept a module - which he called "the test refactor that we're talking about" and whose
-next steps he called "good and sensible" (the focus); what each landing measures; and the stop's reading as the tier's test step
-below its other costs.
+coverage, a few real-git end-to-end tests kept a module, as reviewer note RN-201 records it
+(`docs/process/reviewer-notes/part-16.md`) - which he called "the test refactor that we're talking about" and whose next steps he
+called "good and sensible" (the focus); what each landing measures; and the stop's reading as the tier's test step below its other
+costs.
 
 ## Why
 
@@ -37,7 +38,8 @@ reviews crate took a mean of 22 s, p50 12 s, p90 53 s (the record; 477 T622 has 
 The four modules with the most serial seconds in tests of 100 ms or more (observed 2026-12-16, method: the `serial_s` column of
 the record's `tests-over-100ms.tsv` summed by test-path prefix): lane `runner::run` 358 tests, 473 s; land `hand_in` 158 tests,
 268 s; land `file_staged` 104 tests, 130 s; lane `snapshot` (`rust/gate/crates/lane/src/snapshot`, not `runner/run/snapshot`)
-103 tests, 92 s - 963 s of the 2,665 s. The record's own module table (lane `runner::run` 325 tests at 1 s or more, 1,048 s, and
+103 tests, 92 s - 963 s of the 2,665 s. Grouped the same way over every module, no other passes 92 s but the reviews crate's
+(533 s, its one 480 s test 477 T635's). The record's own module table (lane `runner::run` 325 tests at 1 s or more, 1,048 s, and
 the rest) is from its parallel run at load 50-100, not serial.
 
 ## Scope
@@ -69,11 +71,12 @@ our tests could be made mostly 10 to 100 times faster while still accomplishing 
    design; which decisions and the description's fields are the plan's, module by module).
 2. **Given** a refactored module, **When** its unit tests run, **Then** each builds its description in memory and runs no `git`
    or `make` subprocess, and together they cover every branch of the module's decision code (the session's "full branch
-   coverage"; measured by the workspace's coverage tooling, the plan naming which). "Microseconds" is the session's expectation,
-   measured (US2), not a gate.
+   coverage"; the workspace's coverage run, `cargo llvm-cov`, holds a crate's lines at 100%, so how branches are shown is the
+   plan's). "Microseconds" is the session's expectation, measured (US2), not a gate.
 3. **Given** a refactored module, **Then** a few real-git end-to-end tests are kept for the cases its `git`- and `make`-running
-   side needs, each named in the plan with why no description can stand in for it (GUESS: `KEPT_E2E` = 5 at most a module). They
-   run where the module's tests run today; moving any of them is out (477 T647).
+   side needs, each named in the plan with why no description can stand in for it, and marked apart from the unit tests (the
+   plan's how; GUESS: `KEPT_E2E` = 5 at most a module). They run where the module's tests run today until the GM rules where
+   they run (477 T647's question, held for him).
 4. **Given** a git-world test the refactor removes, **Then** the plan names the unit test or kept end-to-end test that checks
    its decision, so the module still checks what it checked ("while still accomplishing the same thing", the thresholds), and the
    module's behavior is unchanged.
@@ -90,13 +93,14 @@ The GM: "that will be based on our measurements, presumably" (the focus).
 
 1. **Given** a module about to be refactored, **When** its work begins, **Then** its tests' serial seconds are measured by the
    record's method (each test alone, libtest's `--report-time`, `--test-threads=1`, the record's environment, the host's load
-   written beside it), and the correctness tier's test-step walls over the `WINDOW_D` days before are read from the event log's
-   `Phase` lines as the record reads them (GUESS: `WINDOW_D` = 2).
+   written beside it), and the correctness tier's test minutes (its `test` and `suite` steps, as US3 reads them) over the
+   `WINDOW_D` days before are read from the event log's `Phase` lines as the record reads them, summed over every tier run and
+   over the runs holding the module's crate apart (the tier runs only the crates a change touches; GUESS: `WINDOW_D` = 2).
 2. **Given** that module's refactor landed, **When** `WINDOW_D` days of tier runs have followed it, **Then** the same two are
    measured again, and the before, the after and the difference are written in a record under `docs/records/measurements/`.
-3. **Given** the first module not yet begun, **Then** a baseline is measured once: each tier run's cost split by step - `test`
-   (a run's test step is its longest `step=test` line, as the record takes it), `build`, `suite`, `slot-wait` and `lint` - over
-   the `WINDOW_D` days before, in the same record directory.
+3. **Given** the first module not yet begun, **Then** a baseline is measured once: the tier's minutes split by step - `test` (a
+   run's test step is its longest `step=test` line, as the record takes it), `suite`, `build`, `slot-wait` and `lint` - summed
+   over the `WINDOW_D` days before, in the same record directory.
 
 ### User Story 3 - The stop, set by measurement (Priority: P1)
 
@@ -106,11 +110,11 @@ that will be based on our measurements, presumably" (the focus).
 
 **Acceptance Scenarios**:
 
-1. **Given** the baseline and each landing's measurement (US2), **When** either holds - the tier's test step is no longer its
-   largest cost (the median per run of its `step=test` wall below the median of its `build` wall), or the next module's measured
-   serial seconds would save under `STOP_SAVING_S` of a tier run's test step - **Then** the stop is reached (the session's
-   reading of "less of a bottleneck"; GUESS: `STOP_SAVING_S` = 5 s; "tests" read as the Rust `step=test` alone, the hook
-   suites' `suite` step counted among the other costs).
+1. **Given** the baseline and each landing's measurement (US2), **When** either holds - the tier's test minutes (its `test` and
+   `suite` steps, the Rust tests and the hook suites) are below its other minutes (`build`, `slot-wait` and `lint`) summed over
+   `WINDOW_D` days, or the last landing's measured saving in the tier's test minutes is under `STOP_SAVING_MIN` a day - **Then**
+   the stop is reached (the session's reading of "less of a bottleneck"; GUESS: `STOP_SAVING_MIN` = 5, the level under which the
+   record files no lever).
 2. **Given** the stop reached, **Then** no further module's refactor is begun, one in work is finished, and the session reports
    the figures to the GM; his word on going on or stopping is recorded in request.md.
 3. **Given** the baseline already meets the stop, **Then** it is reported to the GM before the first refactor is begun.
@@ -148,7 +152,7 @@ tests and compilation under control before we move forward on other stuff" (test
   behavior is unchanged (US1 scenario 4).
 - **FR-005**: Modules are begun in the order of their measured serial seconds, the four first, then the next by the same measure,
   until the stop (US1 scenario 5).
-- **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test-step walls -
+- **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test minutes -
   and a baseline split of the tier's steps is measured before the first, each written in a record (US2).
 - **FR-007**: The stop is reached by the measured rule of US3 scenario 1; once reached no further module is begun and the GM has
   the figures (US3).
@@ -157,11 +161,11 @@ tests and compilation under control before we move forward on other stuff" (test
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002): each refactored module's unit tests pass with `git` and `make` absent from `PATH`, and its
-  decision code's branch coverage is reported at every branch.
+- **SC-001** (FR-001, FR-002): each refactored module's unit tests, its kept end-to-end tests left out, pass with `git` and
+  `make` absent from `PATH`, and its decision code is shown covered at every branch.
 - **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test with its reason and each
   removed test with the test that now checks its decision.
-- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds and the tier's test-step walls,
+- **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds and the tier's test minutes,
   each with its load - and the baseline's step split is recorded before the first refactor lands; no target is set.
 - **SC-004** (FR-005, FR-007): each module begun was the slowest by the measure then current, and no module is begun after a
   measurement meeting the stop; the GM has that measurement.
