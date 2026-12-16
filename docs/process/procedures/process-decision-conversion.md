@@ -144,6 +144,9 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   arbiter ruling of accept.
   - Pitfall: in the pilot's runs after the first, 27 of 31 findings fell on text an earlier run had read whole (483 T31), so a
     run past the rule's last finds little new ground; process-format took 2.6 of the trial's minutes (5%).
+  - Pitfall: a run does not find fewer as the rounds go - the citation trials' three runs found 31, 29 and 17 (485 T65), 15, 7
+    and 9 (T67) and 22, 9 and 16 (T66), a third run finding a new gap in text earlier runs passed in three of the four
+    conversions (485 T121) - so the third run's findings are classed, never read as the directory converging.
 - The decision quiz on the sample (plan D7): the knob `conversion-quiz-every` (`make tiers`) quizzes every conversion while
   it is 1, as it is while this kind is on trial (483's next single-decision trial among them), and one of each batch of its
   value once the GM moves to batches of five (5, a GUESS). Sampled: `make decision-quiz IDENT=<IDENT>` and its dispatches;

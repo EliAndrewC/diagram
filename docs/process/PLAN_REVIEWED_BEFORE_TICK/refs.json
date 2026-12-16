@@ -320,6 +320,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/072-T80-T82.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/073-T83-T83.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/075-T102-T102.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/078-T120-T120.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/034-T60-T60.md",
@@ -334,7 +335,6 @@
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/24-t75-to-t78.md",
     "specs/485-task-procedures-by-kind/plan/25-t79-to-t74.md",
-    "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
@@ -1054,6 +1054,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/078-T120-T120.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
@@ -1064,10 +1068,6 @@
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan/33-t114-to-t120.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",

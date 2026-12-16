@@ -89,18 +89,26 @@ cycle.
      <TASK>: <the verdict file's path>, <n> BROKEN"`, its id `<FIX>` (`KIND=` is `<kind>/<domain>`, 477 T343);
    - brief it: `cd <TREE> && make builder-brief T=<FIX> F=<FEATURE> KIND=fix`, and dispatch ONE `builder` with the printed
      block whole and, after it, the line `The verdict to fix, verbatim: <the verdict file's path>; read the source notes
-     (<COMMON>/l7r-handoffs/<FEATURE>-<TASK>-sources.md) first.`; wait (`FORM=builder`);
+     (<COMMON>/l7r-handoffs/<FEATURE>-<TASK>-sources.md) first.`; wait (`FORM=builder`). A refused brief - the scheduling
+     policy's pick, the pool at its builder count, or the lane's runner's (a filed tooling task joins the run list's end) -
+     is never escaped or retried: stop (the last step) with `fix round <FIX> filed, its brief refused: <the refusal's first
+     line>`, and the session briefs it and resumes you (485 T66's close-out met all three; T121 filed the cycle's own route,
+     T129); resumed, you take the round's commit by the take below, never a merge by hand: it keeps both sides' lines of an
+     uncommitted `arbiter.jsonl` (`take_tip.rs`'s jsonl case), where T66's hand merge of `staging` aborted on one;
    - a headline that is not `handed in`: stop (the last step) with its STATE line; handed in: bring its commit into the tree by
      step 0's take (`cd <TREE> && make procedure-take F=<FEATURE> T=<FIX>`; `make file-staged` never moves the tree, 477 T355),
      then run the bundle and the dispatch again. Never edit the directory yourself.
    The third run's findings are classed, never a third fix round: those on text a fix wrote or a file new to the bundle go to one
    more fix-round builder with no further run (`new_ground_fixed`), and those on text an earlier run saw go to the round arbiter
-   in ONE `cd <TREE> && make arbiter-ask SUBJECT=<IDENT>-format WHY="<the findings, each with the run that first saw its text>"
-   F=<FEATURE>`, its printed `round-arbiter` dispatch sent and waited on (`FORM=round-arbiter`); the arbiter records its own
-   ruling. Closes on the last run passing (its verdict file) or an `accept` (the ruling's file).
+   in ONE `cd <TREE> && make arbiter-ask SUBJECT=<IDENT>-format WHY="<FEATURE> <TASK>'s close-out: <the findings, each with
+   the run that first saw its text>" F=<FEATURE>`, its printed `round-arbiter` dispatch sent and waited on
+   (`FORM=round-arbiter`); the arbiter records its own ruling. Closes on the last run passing (its verdict file) or the
+   ruling's file, an `accept` or a `continue` whose fixes are made (either serves as step 5's `FORMAT=`).
 2. **The decision quiz** (sampled by the knob `conversion-quiz-every`, `cd <TREE> && make tiers`): `cd <TREE> && make
    decision-quiz IDENT=<IDENT>`, then each agent it names dispatched on its bundle and waited on (`FORM=decision-quiz`), the
-   same command run again after each to take the answers in, with `AGENTS=` naming each agent's id as it asks. Its `summary.md`
+   same command run again after each to take the answers in: after the writer, `WRITER=<its agentId>`; after the grader, the
+   run's close, `AGENTS="writer=<id> reader=<id> [no-history=<id>] [full-source=<id>] grader=<id>"` - `AGENTS=` on any earlier
+   run is refused, `no open run to record` (485 T66). Its `summary.md`
    reads PASS, or it names the questions answered confidently wrong: then a fix-round builder briefed as in step 1 with the key's
    named source, and the reader alone rerun, until PASS. Then commit what the quiz wrote, alone (485 T76: TASK_TICK_BRANCH's
    run 2026-12-15T22-34-43Z stood untracked in the coordinator's tree, which step 8's filing leaves): `git -C <TREE> add -- docs/process/<IDENT>/measurements/quiz && git -C <TREE> commit -m
@@ -121,7 +129,10 @@ cycle.
    set aside once every claim has its verdict, and refused while one is owed.
 5. **The record.** `cd <TREE> && make procedure-close F=<FEATURE> T=<TASK> FORMAT=<the last verdict file, or the ruling's>
    QUIZ=<summary.md>|unsampled TRIAGE=<the claims-triaged reply>` (add `RULED=<trigger>` for an arbiter's accept). A refusal
-   names the evidence missing: supply it from the steps above once, else stop with it. Then tick the task, whose hand-in
+   names the evidence missing: supply it from the steps above once, else stop with it. `RULED=` waives only by an `accept`
+   whose asked, why or what names the task - `<FEATURE> <TASK>`, `F=<FEATURE> T=<TASK>` or `<TASK>` bare (485 T120) - so
+   every `make arbiter-ask` you make opens its `WHY=` with `<FEATURE> <TASK>'s close-out:`; a `continue` waives nothing
+   (485 T66: ask:t66-procedure-close, an accept naming no task, was asked again). Then tick the task, whose hand-in
    left its box open (`Leaves open:`, 485 T75): `cd <TREE> && make tick F=<FEATURE> T=<TASK> NOTE="close-out recorded by make
    procedure-close (<its line>)"`.
    In a held tree, the record is made before the hand-in, and the session runs `make builder-done`, which resets that tree: so
@@ -129,7 +140,10 @@ cycle.
    The round arbiter's rulings land in that tree's `arbiter.jsonl` whichever tree asked (485 T67).
 6. **The ledger.** `cd <TREE> && make ledger-owed WRITE="the close-out of <FEATURE> <TASK>, recorded by make procedure-close"
    AGENT="<each check dispatch's agentId, space-separated>" COMMIT="<FEATURE> <TASK>: its close-out's ledger rows"` - `AGENT=`
-   writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it.
+   writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it. A row is owed by each
+   `process-format` and `process-drift` pass alone (the ledger's checks, `l7r_shared::ledger::CHECKS`; 485 T121): the quiz's
+   agents are recorded in its `tokens.tsv`, the triage by `make claims-triaged` and the arbiter in `arbiter.jsonl`, so name
+   only those two agents' ids (485 T66: 10 dispatches named, 3 rows, process-drift's then unlogged).
 7. **The run's figures** (`process-decision-conversion` alone): write
    `docs/records/measurements/<date>/citation-trials/<IDENT>.md` as the procedure's figures step says - wall-clock minutes from
    `BRIEF_AT` to now, tokens of the builder (`cd <TREE> && make spent TRANSCRIPT=<its transcript>`, the

@@ -1190,6 +1190,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T121 (485 T66's close-out, TASK_TICK_BRANCH, 2026-12-15: six changes its figures file names, docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md)": {
+   "sha256": "e7e0a71bd901f1d268c55af37fe8cb6bcfec63b19608f914bd3d98a2c4f8dad3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T121 Approach (checklist part A)": {
+   "sha256": "0cd3045b69963f959a77cc44cf44968e7a84b1eae5ba231084f91dbbd2793a8c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5667,6 +5679,125 @@
      "summary": "The work is ordered with 485 T116 but does not build it. Exit is green on the two new red-first tests plus T31's tests, or red routed through make arbiter-ask. Budget is one landing; done when builder-checks is clean on the three crates.",
      "class": "within",
      "why": "These are procedure choices inside the task line, which names T116 as a separate task ('with 485 T116, the close-out's own records'). The figures carry their date (2026-12-15) and method (the make rust-test and builder-checks commands)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T121 (485 T66's close-out, TASK_TICK_BRANCH, 2026-12-15: six changes its figures file names, docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md)",
+    "### T121 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T121-a",
+     "summary": "Item (a), step 1's KIND=: nothing changed, because 485 T94 already changed it to KIND=docs/tooling.",
+     "class": "within",
+     "why": "The defect is already fixed. Leaving it alone drops nothing that was asked."
+    },
+    {
+     "id": "T121-b-brief",
+     "summary": "Item (b), the cycle cannot brief a fix round (SCHED_OK, builder_tree over_cap, pool-run list): the mechanism is filed as T129, to land before T126. Here the agent file's step 1 only states the stop line for a refused brief.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Measured against the GM's T56 purpose (the close-out out of the main session, 'why is that not happening in a subagent?'), leaving the main-session resume in place narrows T121's fix. Ruled as a deferral, not an exception. The behavior is not excused: the plan files it as its own task, orders it before T126, and the interim text states the stop honestly instead of hiding it. Crossing the scheduling policy, the builder cap and the run list is a different mechanism from a docs edit. The GM's 2026-12-12 ordering ('the run list of filed fixes after') puts filed fixes on the run list. The 'mechanism, not one fix' argument would earn nothing alone; filing and ordering it is what makes this legitimate. T129's filing cannot be checked from the bundle. If T129 is not filed and ordered before T126, this ruling does not hold."
+    },
+    {
+     "id": "T121-b-merge",
+     "summary": "Item (b)'s second half on the task line, 'plus a hand merge of staging into the coordinator's tree (an uncommitted arbiter.jsonl aborted the session's)', is not addressed. Neither block fixes it, files it, or lists it under 'Found and left?'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a silent drop, and it is a defect: a staging merge into the coordinator's tree aborts on an uncommitted arbiter.jsonl that the cycle's own arbiter-ask writes. A tool refuses routine state, and the main session pays for it with a hand merge, which is the chatter the GM's T56 request moved out of the main session. The plan gives no argument for leaving it, and T129 as described (the brief's policy, cap and run list) does not visibly cover it. Fix: name it in (b) and in 'Found and left?'. Either fix it here, for example by committing arbiter.jsonl where it is written or by making the merge tolerate it, or state that T129's scope includes it, or file it as its own task ordered before T126."
+    },
+    {
+     "id": "T121-c",
+     "summary": "Item (c): step 2 now gives WRITER=<id> after the writer and AGENTS=... on the closing run alone, matching decision_quiz/intake.rs's refusal.",
+     "class": "within",
+     "why": "A docs correction to what the tool takes. No scope change."
+    },
+    {
+     "id": "T121-d",
+     "summary": "Item (d): step 5 states RULED='s accept forms (from T120) and that a continue does not waive; asks open WHY= with '<FEATURE> <TASK>'s close-out:'; a continue's file serves as FORMAT= once its fixes are made.",
+     "class": "within",
+     "why": "Brings the agent file's text in line with the tool T120 built. Exactly what the item asked."
+    },
+    {
+     "id": "T121-e",
+     "summary": "Item (e): process-drift joins l7r_shared::ledger::CHECKS (red-first test). The quiz agents (tokens.tsv), claims triage (claims-triaged) and arbiter (arbiter.jsonl) stay out of the ledger as keeping their own records. Step 6 names which dispatches owe a row.",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a ledger row per dispatch. The task line reports a symptom (10 dispatches, 3 rows). The missing check pass (process-drift, the twin of the already-logged impl-drift) is added. The other dispatches are recorded elsewhere, so ledger-owed not rowing them works as intended; it is a difference, not a defect. The misleading instruction that implied rows for all of them is corrected in step 6. Part A's item 12 phrase '7 of its 10 named dispatches rowless' overstates what is owed, but it describes the finding, not a narrowing. 371's ledger text was not in the bundle, so 'a check pass owes a row' is taken as the block states it."
+    },
+    {
+     "id": "T121-f",
+     "summary": "Item (f): a second close-out pitfall states the citation trials' run counts and says the third run's findings are classed, never read as convergence. 483 T31's stopping rule is unchanged.",
+     "class": "within",
+     "why": "Corrects a false claim in the procedure's text. FR-005 runs process-format 'under its stopping rule', which is 483's, so leaving the rule alone is what the spec settles."
+    },
+    {
+     "id": "T121-partA",
+     "summary": "Part A: goal, constraints, order (T129 after), exits (red test green, builder-checks clean; red ruled via arbiter-ask), budget of one landing, n/a step table for a tooling task.",
+     "class": "within",
+     "why": "Procedure framing for the items above. It adds no scope and drops nothing beyond what is ruled above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T121 (485 T66's close-out, TASK_TICK_BRANCH, 2026-12-15: six changes its figures file names, docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md)",
+    "### T121 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T121-a",
+     "summary": "Item (a), step 1's KIND=local/docs: already changed to KIND=docs/tooling by 485 T94 (c0d2e7a01d); nothing changed here.",
+     "class": "within",
+     "why": "The finding is already fixed by a landed task the block names by commit; leaving nothing to do is not a narrowing."
+    },
+    {
+     "id": "T121-b-brief",
+     "summary": "Item (b)'s first half, the cycle cannot brief a fix round (SCHED_OK, builder_tree over_cap, the pool-run list): the mechanism is filed as T129, to land before T126; here step 1 states the stop line for a refused brief.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE. The three refusals are scheduling mechanism, not a docs edit, and bypassing them from the cycle would put a second builder beside the lane runner's pick; the item is filed (T129) with an order (before T126) and listed under Found and left, not dropped, and the stop line makes the cycle's actual behavior its stated one."
+    },
+    {
+     "id": "T121-b-merge",
+     "summary": "Item (b)'s second half, T66's hand merge of staging into the coordinator's tree aborted by an uncommitted arbiter.jsonl: settled by 485 T76 (73d21233d4, after T66's close-out), whose make procedure-take / scripts/take-tip.sh merges an append-only .jsonl keeping both sides (pinned by take_tip.rs on specs/451-x/arbiter.jsonl); step 1's stop line now says the resumed cycle takes the round that way, never by a hand merge; Found and left says so.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE was that this half was neither fixed, filed nor listed. It is now addressed: the block ties that exact failure to a landed mechanism by commit (73d21233d4), script (take-tip.sh) and pinned test (take_tip.rs), with timestamps showing it postdates T66's close-out, edits step 1 to forbid the hand merge, and lists it under Found and left. Addressed in full, not narrowed. Premise taken on the block's word: the task line's failure is an UNCOMMITTED arbiter.jsonl (a dirty working tree) aborting a merge, while the block describes take-tip.sh as keeping both sides' lines; whether the cited take_tip.rs test covers an uncommitted working copy, not only a committed conflict, is not checkable from the bundle."
+    },
+    {
+     "id": "T121-c",
+     "summary": "Item (c): step 2 now says WRITER=<id> after the writer and AGENTS=\"writer=... reader=... grader=...\" on the closing run alone, per decision_quiz/intake.rs's refusal text.",
+     "class": "within",
+     "why": "Exactly the correction the task line's item (c) names."
+    },
+    {
+     "id": "T121-d",
+     "summary": "Item (d): step 5 says the RULED= waiver takes an accept naming the task in T120's forms (<F> T<n>, F=<F> T=T<n>, bare), a continue none; every ask the cycle makes opens WHY= with '<FEATURE> <TASK>'s close-out:'; a continue ruling's file serves as FORMAT= once its fixes are made.",
+     "class": "within",
+     "why": "The task line asks the step 5 text to say so and the ask's WHY to name the task; the block does both, updated for T120's widened forms."
+    },
+    {
+     "id": "T121-e",
+     "summary": "Item (e): process-drift joins l7r_shared::ledger::CHECKS (red-first test a_returned_process_drift_logs_its_pass); the quiz agents, the claims triage and the arbiter keep their own records (tokens.tsv, claims-triaged, arbiter.jsonl) and stay out; step 6 names which dispatches owe a row; part A step 12 restates the finding as 'its process-drift pass rowless'.",
+     "class": "within",
+     "why": "Of the 7 rowless dispatches the block fixes 1 (process-drift, the twin of the already-logged impl-drift) red-first, and leaves 6 (4 quiz, 2 arbiter), each with a named record of its own (tokens.tsv, arbiter.jsonl). On the block's claim that those are not check passes owing a ledger row, their missing rows are a difference rather than a wrong outcome (constitution XIV: a defect is a wrong outcome), so nothing a defect is left; step 6 makes the doc true. Part A step 12's rewording restates T66's observation to match that reading rather than dropping a defect."
+    },
+    {
+     "id": "T121-f",
+     "summary": "Item (f): a second close-out pitfall states the citation trials' runs (T65 31-29-17, T67 15-7-9, T66 22-9-16) and that the third run's findings are classed, never read as convergence; 483 T31's stopping rule is unchanged.",
+     "class": "within",
+     "why": "The task line reports a finding that contradicts the existing pitfall's text; correcting the pitfall answers it. It does not ask for the stopping rule to change, and the stopping rule is 483's decision, so leaving it unchanged narrows nothing asked."
+    },
+    {
+     "id": "T121-order-exits",
+     "summary": "Order (T129 after T121, before T126), exits and done measured by make builder-checks CRATE=rust/guard/shared, one landing, no map stage.",
+     "class": "within",
+     "why": "Procedure fields with no scope effect beyond the items above."
     }
    ]
   }

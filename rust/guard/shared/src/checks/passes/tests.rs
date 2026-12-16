@@ -175,3 +175,16 @@ fn a_prompt_after_noise_and_two_transcripts_of_one_agent() {
         &g, "launched", &odd_input, 1.0, &done
     ));
 }
+
+// 485 T121 (e): a close-out's process-drift dispatch is a check whose pass owes its ledger row, as impl-drift's does - T66's
+// close-out wrote 3 rows for its 10 dispatches, process-drift's among those the log never kept
+#[test]
+fn a_returned_process_drift_logs_its_pass() {
+    let g = dir("process-drift");
+    let t = g.join("agent.jsonl");
+    std::fs::write(&t, transcript(&sample())).unwrap();
+    let payload = json!({"agent_type": "process-drift", "agent_id": "pd1", "agent_transcript_path": t.to_string_lossy()});
+    assert!(log_pass_at(&g, "returned", &payload, 1_762_000_000.0));
+    let logged = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
+    assert!(logged.contains("\"check\": \"process-drift\""), "{logged}");
+}

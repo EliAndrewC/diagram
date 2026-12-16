@@ -356,6 +356,7 @@
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/485-task-procedures-by-kind/tasks/04-t49-to-t59.md",
+    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "specs/486-one-writer-one-home/spec.md",
     "tests/hooks/test-coordinator-hooks.sh"
   ],
