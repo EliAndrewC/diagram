@@ -171,8 +171,10 @@ not settled here.
   close-out too, its claims triage included; the lane's mechanical checks stand for every kind (US1 scenario 5).
 - **FR-005**: The process-decision conversion kind: opening check, the task's declared scope checked to be one decision's
   directory and its citing comments, and process-format.md read, before the first edit; working checklist, the three steps of US2
-  scenario 2; close-out, process-format under its stopping rule, the decision quiz on the sample of US2 scenario 4 (1 in 5 past
-  the trial, GUESS) and the process claims triage (US2 scenario 3).
+  scenario 2; close-out, process-format under its stopping rule and the process claims triage (US2 scenario 3). The close-out
+  asks no decision quiz, on any sample (485 T130): "So presumably we don't need the quiz going forward" (the GM, 2026-12-16,
+  request.md, "2026-12-16: the close-out's decision quiz (485 T130)"). `make decision-quiz` stays, for a hand run outside the
+  close-out (T130's choice, not the GM's).
 - **FR-006**: A task reaching past a decision's directory and its citing comments is not of the conversion kind; the opening
   check refuses its declared scope (US2 scenarios 1 and 5).
 - **FR-007**: An initial list of kinds and a reading of how they relate to 477 T343's change kinds and the brief's KIND are written
@@ -181,8 +183,8 @@ not settled here.
 ## Success Criteria
 
 - **SC-001** (FR-004, FR-005, FR-006): a conversion task is ticked and pushed with no plan section, `make decide` or plan review asked,
-  and its builder's stop not held for one, once its process-format verdicts under the stopping rule, its quiz summary where
-  sampled, and its process claims triage are recorded; a test task of the same kind with its close-out unrecorded is held at the
+  and its builder's stop not held for one, once its process-format verdicts under the stopping rule and its process claims
+  triage are recorded, no quiz summary asked (FR-005); a test task of the same kind with its close-out unrecorded is held at the
   tick and the push; a test conversion task declaring files past one decision is refused at its opening check.
 - **SC-002** (FR-002, FR-004): a test task of no kind, and one of a kind whose procedure names no replacing close-out, are held
   for the plan review exactly as today, at the builder's stop, the tick and the push.
