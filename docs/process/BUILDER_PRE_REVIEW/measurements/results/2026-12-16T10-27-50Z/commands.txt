@@ -1,0 +1,2 @@
+make pre-review-figures UNTIL=2026-12-16T10:27:50Z HOURS=168 N=60 START=2026-12-09T14:48:38Z OUT=<this directory>
+# its standard output and its time: figures.txt; its five tables (changes-, tasks-, builders-window.tsv, changes-, tasks-last.tsv) left out

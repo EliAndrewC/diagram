@@ -64,7 +64,7 @@ pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
 // Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
 //
-// PROCESS: `BUILDER_PRE_REVIEW` - set to `builder` in `docs/settings/switches.json` as a measured trial (477 T290).
+// PROCESS: BUILDER_PRE_REVIEW.set_to_builder
 pub const REVIEW_TIER: &str = "review-tier";
 
 // The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
@@ -165,7 +165,7 @@ pub const KNOBS: [Knob; 19] = [
     Knob {
         name: REVIEW_TIER,
         // 483 T51 refused `staged-to-develop` while no tier asked its review; 483 T55 wired it at the correctness tier (the lane's
-        // `snapshot/review.rs`), so each value asks one. PROCESS: `BUILDER_PRE_REVIEW`
+        // `snapshot/review.rs`), so each value asks one.
         takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
         default: "develop-to-main",
         sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)",

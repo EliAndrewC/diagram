@@ -1,24 +1,47 @@
-# BUILDER_PRE_REVIEW: history
+## The task review at the builder again, as a trial (2026-12-09, 477 T289, T290)
 
-Append-only: one dated entry a change.
+- **Weighed**: the review left batched at `develop-to-main`, where 461 T171 and T173 put it on 2026-11-28 (few defects reached
+  develop; a builder's review cost a plan-review round every task), against turning on the pre-review for builders, after the
+  session's classification of 477 T150 to T279 found about a quarter came from tier-review findings on fresh fixes (477 T290's
+  line; no measurement directory holds it). The GM's proposal, 477 T289 and T290 (`specs/477-lane-builder-followups/request.md`,
+  2026-12-09), asked for it as a setting measured before, after a couple of days or some tasks and much later.
+- **Taken**: `set_to_builder`, `five_figures` and `check_ins`, for the reasons why.md gives: the knob set to `builder` in
+  `docs/settings/switches.json` (commit e127ed3747), its baseline 477 T289's five figures before the switch, its check-ins 477
+  T304 (part 3) and T305 (part 4), each queued waiting on the session.
+- **Measurements**: the baseline, `measurements.jsonl` line 1 (measured at `develop-to-main`, so no value's `measurement`).
+- **Reopens**: each check-in, on its figures; and the audit's falsifier (`docs/process/audits/review-tier.md`), a dependent
+  changed in more than 1 finding in 5.
 
-## 2026-12-09
+## The trial's sample: from the switch's landing, or from the first builder-tier brief (2026-12-09, 477 T296)
 
-Made by feature 477 T290, the GM's proposal of 2026-12-09 (`specs/477-lane-builder-followups/request.md`, the paragraph beginning
-"But do you know what I mean about that"), label `GUESS`. The knob `review-tier` set from `develop-to-main` (its default, unset in
-`docs/settings/switches.json` until now) to `builder`, taking effect when this change reaches the coordinator's tree. Its baseline
-the five figures of 477 T289 (`measurements.jsonl`, line 1: measured at `develop-to-main`, before the switch, so no value's
-`measurement`); triggers at 2 days or 25 landings (part 3, 477 T304) and 7 days or 100 (part 4, 477 T305), each waiting on the
-session; self-assessment the checklist `self-assessment.md`. Cited by `rust/guard/shared/src/tiers.rs` at `REVIEW_TIER`.
+- **Weighed**: the window opening at the switch's landing, as 477 T304's and T305's lines first had it, against opening at the
+  first brief at review-tier `builder`, after the round arbiter's ruling on `ask:pre-review-switch-blocks-old-ticks` that the
+  sample is the tasks briefed at `builder` and that one briefed before is the baseline's side, counting in neither check-in.
+- **Taken**: `START`, in `five_figures`: the window opens at it where `HOURS` reaches earlier, and a change, a builder or a task
+  counts only where each task it names was first briefed at or after it. The baseline's script ported to `make
+  pre-review-figures` (461 T211: a repeat analysis is a command), the same figures for the baseline's window.
+- **Rejected**: the switch's landing: tasks in flight then were briefed under `develop-to-main` and would count as the trial's.
+- **Measurements**: `measurements.jsonl` line 2, the run below.
+  - `measurements/results/2026-12-16T10-27-50Z/`: the figures over the window from `START` and the last 60 changes, taken at
+    the conversion, no check-in: 0.61 follow-ups and no tier-review finding a landed change (no batch review is asked at
+    `builder`), 2.03 changes to main an hour, a task's builders a median 26.7 min and 7.47 M tokens; 4 min 08 s a run where 477
+    T296's port read the baseline's window in 16.7 s.
+- **Reopens**: the knob switched again, whose own first brief would open the next sample.
 
-## 2026-12-10
+## Follow-ups read by the kind of change (2026-12-10, 477 T343)
 
-Feature 477 T343, the GM's words of 2026-12-10 (`specs/477-lane-builder-followups/request.md`): figure (1) read by the kind of
-change as well as overall. Five kinds crossed with two domains, a tag `make task-add KIND=` writes, each kind's expected follow-ups
-a landed change a `GUESS` at `rust/gate/crates/core/src/change_kind.rs` `KINDS` (`decision.md`, "Follow-ups by the kind of
-change"); `make pre-review-figures` prints the rows by kind. The knob `review-tier` unchanged.
+- **Weighed**: figure (1) as one ratio over every change, against read by category beside the overall number, from the GM's
+  words of 2026-12-10 recorded with 477 T343 (some kinds of task are expected to shake out few follow-ups, others many).
+- **Taken**: `kind_tagged` and `follow_ups_by_kind`, for the reasons why.md gives: five kinds crossed with two domains, the tag
+  asked of every box by `make task-add`, each kind's expected rate a GUESS at `KINDS`, the tasks filed 2026-12-08 and 09
+  backfilled where their lines show the kind.
+- **Reopens**: a kind's measured mean at a check-in off its expected rate, which retunes the rate.
 
-## 2026-12-10 (477 T348)
+## The kinds' home: the gate's core, or the shared crate (2026-12-10, 477 T348)
 
-The kinds and the tag's reader moved from `rust/gate/crates/core/src/change_kind.rs` to `rust/guard/shared/src/change_kind.rs`
-(the gate's core re-exports them) so the pool's run list reads each kind's follow limits; the expected rates unchanged.
+- **Weighed**: the kinds and the tag's reader kept in the gate's core, against moved down to the shared crate, after 477 T348
+  had each kind set its own run-list follow limits, which the pool's policy reads; the gate's core builds on the shared crate,
+  never the other way.
+- **Taken**: the shared crate, the gate's core re-exporting them; `follow_ups_by_kind`'s rates unchanged, the follow limits
+  `BUILDER_SCHEDULING_POLICY`'s.
+- **Reopens**: a reader of the kinds the shared crate cannot reach.

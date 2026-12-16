@@ -26,6 +26,7 @@ use l7r_shared::speckit::tasks::id_key;
 // Every column-0 task line of feature `feature`'s tasks files under `root` - `specs/<feature>-*/tasks.md`, its rolled-over `tasks/`
 // parts, `tasks-done.md` and the archive's `tasks-done/` parts - by its id's key (`T07` read as `T7`), a task on two lines read by
 // the one carrying a tag; read by `make pre-review-figures` and by [`carried`].
+// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
 #[must_use]
 pub fn lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();

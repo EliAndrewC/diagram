@@ -31,7 +31,7 @@ pub struct Kind {
     pub what: &'static str,
     pub also: &'static [&'static str],
     // Follow-up tasks filed a landed change (builder-filed boxes and carried findings), expected.
-    // PROCESS: `BUILDER_PRE_REVIEW`
+    // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
     pub expected: f64,
     pub trend: &'static str,
     // Levels of follow-ups a listed task of this kind takes into a `FOLLOW=1` run, counting down a level each (477 T348).
@@ -48,7 +48,8 @@ pub struct Kind {
 // read off that rate (477 T348): a kind expected to shake out more follows deeper and further, a local fix or docs one level and
 // two tasks, a speed-up one level (its trend is the next cost found, which a run would chase without end); retuned on the same
 // check-ins' measured rates.
-// PROCESS: `BUILDER_PRE_REVIEW`, `BUILDER_SCHEDULING_POLICY`
+// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
+// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const KINDS: [Kind; 5] = [
     Kind {
         word: "structural",

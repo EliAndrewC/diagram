@@ -662,6 +662,7 @@ spent:          ## [project] a pass's spent tokens: its transcripts' assistant r
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(TRANSCRIPT)
 
 .PHONY: pre-review-figures
+# PROCESS: BUILDER_PRE_REVIEW.five_figures
 pre-review-figures: ## [project] the builder pre-review trial's five figures (ident BUILDER_PRE_REVIEW): follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task - over the HOURS before UNTIL and the last N changes landed before it, START the sample's start (only tasks first briefed at or after it); OUT writes the tables (477 T296, 477 T289's baseline.sh ported)   [UNTIL=<ISO UTC>, default now] [HOURS=168] [N=60] [START=<ISO UTC>] [OUT=<dir>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pre-review --common "$$(git rev-parse --path-format=absolute --git-common-dir)" --until "$(or $(UNTIL),now)" $(if $(HOURS),--hours "$(HOURS)",) $(if $(N),--last "$(N)",) $(if $(START),--start "$(START)",) $(if $(OUT),--out "$(OUT)",)
 
@@ -722,6 +723,7 @@ task-add: export TASK_BENEFIT = $(BENEFIT)
 task-add: export TASK_REGRESSES = $(REGRESSES)
 task-add: export TASK_FILES = $(FILES)
 task-add: export TASK_FOLD_INTO = $(FOLD_INTO)
+# PROCESS: BUILDER_PRE_REVIEW.kind_tagged
 task-add: export TASK_KIND = $(KIND)
 task-add: export TASK_PROCEDURE = $(PROCEDURE)
 task-add: export TASK_WAITS = $(WAITS)

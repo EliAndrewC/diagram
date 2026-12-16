@@ -46,11 +46,11 @@ mod kinds;
 pub use builders::Builder;
 
 // The window's hours where `--hours` is not given: the baseline's W7 (477 T289).
-// PROCESS: `BUILDER_PRE_REVIEW`
+// PROCESS: BUILDER_PRE_REVIEW.five_figures
 pub const HOURS: f64 = 168.0;
 
 // The last changes read where `--last` is not given: the baseline's N60 (477 T289).
-// PROCESS: `BUILDER_PRE_REVIEW`
+// PROCESS: BUILDER_PRE_REVIEW.five_figures
 pub const LAST: usize = 60;
 
 // The builder kinds, in the baseline's order.
@@ -186,6 +186,7 @@ fn task_keys(named: &str) -> Vec<String> {
 }
 
 // Whether every task `named` names was first briefed at or after the sample's start (always, with no start).
+// PROCESS: BUILDER_PRE_REVIEW.five_figures
 fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f64>) -> bool {
     let Some(start) = start else {
         return true;

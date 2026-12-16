@@ -249,6 +249,10 @@
   "named_by": [
     ".claude/agents/spec-cycle.md",
     "Makefile",
+    "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
+    "docs/process/BUILDER_PRE_REVIEW/ident.json",
+    "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/decision.md",
@@ -847,6 +851,18 @@
     {
       "file": "Makefile",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/why.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",

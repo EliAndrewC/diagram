@@ -62,6 +62,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T152 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE process-format fix round 2 of T136: /diagram/.git/l7r-close-out/485-T136-format2.md, the findings verdict-apply set aside: verdict-apply: ROUND_ARBITER_RULES_AT_TRIPWIRE - 4 applied, 4 set aside; committed 0a9fc6e5ad
       research: rendering
+- [ ] T153 [kind: speed/tooling] make pre-review-figures took 4 min 08 s wall (34 s user) over 554 builder transcripts on 2026-12-16 (UNTIL=2026-12-16T10:27:50Z HOURS=168 N=60 START=2026-12-09T14:48:38Z, docs/process/BUILDER_PRE_REVIEW/measurements/results/2026-12-16T10-27-50Z/figures.txt) where 477 T296's port read the baseline's window in 16.7 s: rust/gate/crates/measure/src/measure/pre_review.rs and pre_review/builders.rs - find where the wall time goes (transcripts now 2-3x larger; the run waits on IO, user 34 s of 248 s) before the BUILDER_PRE_REVIEW check-ins (477 T304, T305) rerun it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

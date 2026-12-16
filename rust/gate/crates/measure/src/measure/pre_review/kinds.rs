@@ -38,6 +38,7 @@ impl Lines {
 }
 
 // The rows of `rows`' follow-ups by kind, in the kinds' order, the untagged last.
+// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
 pub(super) fn by_kind(out: &mut String, rows: &[Change]) {
     let _ = writeln!(
         out,

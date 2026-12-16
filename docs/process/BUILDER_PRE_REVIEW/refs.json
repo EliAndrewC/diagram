@@ -1,0 +1,264 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_PRE_REVIEW.kind_tagged"
+    },
+    {
+      "file": "rust/gate/crates/core/src/change_kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/task/src/task_add/kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.kind_tagged"
+    },
+    {
+      "file": "rust/guard/shared/src/change_kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/src/change_kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/src/tiers.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.set_to_builder"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/generated/make-targets.html",
+    "docs/process/BUILDER_SCHEDULING_POLICY/decision.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/audits/review-tier.md",
+    "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh",
+    "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
+    "docs/settings/switches.json",
+    "rust/gate/crates/core/src/change_kind.rs",
+    "rust/gate/crates/lane/src/runner/run/snapshot/red/tests.rs",
+    "rust/gate/crates/measure/CLAUDE.md",
+    "rust/gate/crates/measure/src/measure/pre_review.rs",
+    "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+    "rust/gate/crates/task/src/task_add/kind.rs",
+    "rust/guard/shared/src/change_kind.rs",
+    "rust/guard/shared/src/tiers.rs",
+    "scripts/container/builder/common.md",
+    "specs/477-lane-builder-followups/arbiter.jsonl",
+    "specs/477-lane-builder-followups/archive/plan-done/064-T296-T296.md",
+    "specs/477-lane-builder-followups/archive/plan-done/102-T343-T343.md",
+    "specs/477-lane-builder-followups/archive/plan-done/104-T348-T348.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/104-T311-T311.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/113-T289-T289.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/114-T290-T290.md",
+    "specs/477-lane-builder-followups/tasks/01-t31-to-t368.md",
+    "specs/483-process-ident-format/archive/plan-done/007-T15-T15.md",
+    "specs/483-process-ident-format/archive/plan-done/016-T17-T17.md",
+    "specs/483-process-ident-format/archive/plan-done/036-T51-T51.md",
+    "specs/483-process-ident-format/archive/plan-done/043-T42-T42.md",
+    "specs/483-process-ident-format/archive/plan-done/047-T55-T55.md",
+    "specs/483-process-ident-format/archive/plan-done/048-T57-T57.md",
+    "specs/483-process-ident-format/plan-review.json",
+    "specs/485-task-procedures-by-kind/archive/plan-done/033-T55-T55.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/053-T106-T106.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/055-T111-T111.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/073-T83-T83.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/090-T132-T145.md",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "docs/process/audits/review-tier.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "461 T171"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "461 T211"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T150"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T289"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T290"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T296"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T304"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T343"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "477 T348"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/core/src/change_kind.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/core/src/change_kind/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/pre_review.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/pre_review/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/task/src/task_add/kind.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/gate/crates/task/src/task_add/tests/kind.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/src/change_kind.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/src/change_kind/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "scripts/container/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "485 T148"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements.jsonl",
+      "name": "477 T289"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements.jsonl",
+      "name": "485 T137"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/results/2026-12-16T10-27-50Z/figures.txt",
+      "name": "docs/process/audits/review-tier.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/results/2026-12-16T10-27-50Z/figures.txt",
+      "name": "477 T343"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
+    },
+    {
+      "file": "rust/gate/crates/core/src/change_kind.rs",
+      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "rule": "BUILDER_PRE_REVIEW.five_figures"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/task/src/task_add/kind.rs",
+      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
+    },
+    {
+      "file": "rust/guard/shared/src/change_kind.rs",
+      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/src/tiers.rs",
+      "rule": "BUILDER_PRE_REVIEW.set_to_builder"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
+    }
+  ]
+}

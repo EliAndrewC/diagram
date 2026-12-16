@@ -12,6 +12,7 @@ use crate::tick::Env;
 use crate::{reply, Reply};
 
 // `title` with its kind tag: `need` where the filing must carry one (`make task-add`'s own entry).
+// PROCESS: BUILDER_PRE_REVIEW.kind_tagged
 pub(super) fn written(title: &str, env: Env, need: bool) -> Result<String, Reply> {
     let refuse = |why: String| {
         Err(reply(

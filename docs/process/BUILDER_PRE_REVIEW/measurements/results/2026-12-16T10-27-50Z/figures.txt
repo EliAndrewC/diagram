@@ -1,0 +1,59 @@
+window: 2026-12-09T14:48:38Z .. 2026-12-16T10:27:50Z (163.65 h), its sample the tasks first briefed at or after 2026-12-09T14:48:38Z; last 60: the last 60 changes landed before 2026-12-16T10:27:50Z; tables in docs/process/BUILDER_PRE_REVIEW/measurements/results/2026-12-16T10-27-50Z
+
+== window: 333 changes landed
+(1) follow-ups filed per landed change:
+    builder-filed boxes, all changes:        n=333 sum=204 mean=0.61 median=0.0 p90=2.0
+    builder-filed boxes, changes adding <=10: n=333 sum=204 mean=0.61 median=0.0 p90=2.0  (over 10: )
+    carried findings (deferred to a task):   n=333 sum=0 mean=0.00 median=0.0 p90=0.0
+    both, per change:                        n=333 sum=204 mean=0.61 median=0.0 p90=2.0
+(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed and carried a landed change, against the kind's expected rate
+    structural/tooling  n=13 mean=0.54  expected 1.50 (high, falling fast as the parts settle)
+    mechanism/tooling   n=55 mean=0.45  expected 0.80 (falling as it is first used)
+    local/tooling       n=169 mean=0.59  expected 0.10 (near zero)
+    speed/tooling       n=19 mean=1.05  expected 0.40 (the next cost found)
+    docs/tooling        n=31 mean=0.65  expected 0.10 (near zero)
+    docs/map            n=2 mean=0.00  expected 0.10 (near zero)
+    untagged            n=44 mean=0.75
+(2) tier-review findings per landed change: n=333 sum=0 mean=0.00 median=0.0 p90=0.0
+
+== last 60: 60 changes landed
+(1) follow-ups filed per landed change:
+    builder-filed boxes, all changes:        n=60 sum=44 mean=0.73 median=0.0 p90=2.0
+    builder-filed boxes, changes adding <=10: n=60 sum=44 mean=0.73 median=0.0 p90=2.0  (over 10: )
+    carried findings (deferred to a task):   n=60 sum=0 mean=0.00 median=0.0 p90=0.0
+    both, per change:                        n=60 sum=44 mean=0.73 median=0.0 p90=2.0
+(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed and carried a landed change, against the kind's expected rate
+    mechanism/tooling   n=7 mean=0.29  expected 0.80 (falling as it is first used)
+    local/tooling       n=50 mean=0.72  expected 0.10 (near zero)
+    docs/tooling        n=3 mean=2.00  expected 0.10 (near zero)
+(2) tier-review findings per landed change: n=60 sum=0 mean=0.00 median=0.0 p90=0.0
+
+== window reviews: 0 batch reviews over 0 distinct changes; 0 findings (0.000 a reviewed change), 0 carried as tasks
+   by class: 
+   a dependent had to change / the wrong case had occurred (review-tier's falsifier, docs/process/audits/review-tier.md): dependent 0 of 0, occurred 0 of 0
+
+(3) throughput: window 333 changes / 163.65 h = 2.03 an hour
+    window lane batches: 174 batches, 100 landed no change of the sample
+    last 60: 60 changes landed 2026-12-15T17:08:41Z .. 2026-12-16T10:18:25Z, 17.16 h = 3.43 an hour (N-1 over the span from the first to the last landing)
+
+(4)(5) builders started in the window: 554 transcripts; by kind: build-half 16; closing-half 16; fix 499; fixup 21; measurement 2; 
+    fix wall min: n=499 sum=13515 mean=27.08 median=19.6 p90=58.4
+    fix tokens:   n=499 sum=3846363163 mean=7708142.61 median=5265630.0 p90=18327077.0
+    measurement wall min: n=2 sum=16 mean=7.75 median=7.8 p90=12.5
+    measurement tokens:   n=2 sum=7321254 mean=3660627.00 median=3660627.0 p90=6287479.0
+    build-half wall min: n=16 sum=663 mean=41.44 median=27.9 p90=90.6
+    build-half tokens:   n=16 sum=214708509 mean=13419281.81 median=13280829.5 p90=22096319.0
+    closing-half wall min: n=16 sum=625 mean=39.08 median=34.9 p90=81.5
+    closing-half tokens:   n=16 sum=128509540 mean=8031846.25 median=4918444.5 p90=16294242.0
+    fixup wall min: n=21 sum=344 mean=16.39 median=10.0 p90=35.7
+    fixup tokens:   n=21 sum=51884205 mean=2470676.43 median=1077476.0 p90=3878657.0
+    per task (non-fixup builders summed, 385 tasks):
+      wall min: n=385 sum=14819 mean=38.49 median=26.7 p90=79.0
+      tokens:   n=385 sum=4196902466 mean=10901045.37 median=7473320.0 p90=24686871.0
+    last 60: 60 tasks named by the 60 changes, 60 with a builder started in the window
+      wall min: n=60 sum=1719 mean=28.65 median=23.5 p90=57.6
+      tokens:   n=60 sum=528083621 mean=8801393.68 median=6456146.0 p90=16527281.0
+
+real	4m8.003s
+user	0m34.282s
+sys	0m26.797s
