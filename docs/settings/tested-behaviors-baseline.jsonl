@@ -129,7 +129,7 @@
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/history/index/tests.rs","unstated":6}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/lint/tests.rs","unstated":29}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs","unstated":13}
-{"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/procedure/close/tests.rs","unstated":10}
+{"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/procedure/close/tests.rs","unstated":11}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/procedure/tests.rs","unstated":9}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/record/tests.rs","unstated":12}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"rust/gate/crates/plan/src/plan/record/tests/accept.rs","unstated":8}
