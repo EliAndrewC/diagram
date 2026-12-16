@@ -5715,6 +5715,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T622 (the GM, 2026-12-16 ~15:1xZ: \"what actually is making it take that long?\" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)": {
+   "sha256": "6da9fb71d4ebab88dc687d10673b161e8e3ff2b31a9a88f7fcdfaaa9c0f52301",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T622 Approach (checklist part A)": {
+   "sha256": "cf25d679b9d601eee1b95e3570d5c527ae2d2b233226563913acb0620fef86c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22877,6 +22889,52 @@
      "summary": "Order: this measurement; T629 and T630 (tooling); T628 (lever 1); T631 (lever 2, its before and after). Classed as performance work under 451 FR-013 (a measurement of where memory goes).",
      "class": "within",
      "why": "The order follows the task line: measurement first, the compile lever, then the instant gate retired once both stand. FR-013 counts a measurement of where the resource goes as performance work, so the classing applies an existing requirement and widens nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T622 (the GM, 2026-12-16 ~15:1xZ: \"what actually is making it take that long?\" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)",
+    "### T622 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T622-D1 time first",
+     "summary": "Time each of the crate's 345 tests with libtest's per-test report and name the slowest before changing anything; the cause is one test (480.7 s) waiting the real WAIT 160 s three times, not many tests or a serial lock.",
+     "class": "within",
+     "why": "This is the GM's own question, word for word: 'what actually is making it take that long?', and whether it is 'a whole bunch of tests'. The task line's FIRST asks for the 10 slowest with their seconds before any change, and the block reports them."
+    },
+    {
+     "id": "T622-D2 owed stages ask await_new_reply with zero wait",
+     "summary": "The slow test's three owed stages call await_new_reply with the same transcripts and PRIOR and a zero wait and step, and assert exit 3 with no reply saved, instead of going through cli's real 160 s WAIT.",
+     "class": "within",
+     "why": "The task line asks to bring the crate back under its old time without losing a case. Every owed-stage assertion is kept (exit 3, nothing saved) and the count stays at 345 before and after. Only the real-time wait goes, and the outcome never depended on it. The same pattern is already used by await_reply's own tests."
+    },
+    {
+     "id": "T622-D3 cli calls that return at once stay",
+     "summary": "The test's cli calls for exit 0 (saved), exit 1 (PRIOR unreadable) and the no-PRIOR stale take are kept, so cli's argument shape and Ok mapping are still exercised.",
+     "class": "within",
+     "why": "This keeps the coverage of the entry point, which serves 'without losing a case'."
+    },
+    {
+     "id": "T622-D4 WAIT and STEP unchanged",
+     "summary": "477 T407's WAIT 160 s and STEP 2 s are unchanged for real callers; only the test stops waiting on them.",
+     "class": "within",
+     "why": "Nothing in the request or the task line asks to change the production wait. Leaving it alone means no behavior is added or removed."
+    },
+    {
+     "id": "T622-D5 per-crate time budget filed as T632",
+     "summary": "A report comparing each crate's test time with its last week is not built here. It is filed as T632, placed after this task.",
+     "class": "within",
+     "why": "The task line's THEN says it is to be 'filed if not built here', so filing it follows the task as written. The GM's message asked whether such a check exists and asked for the matter in the process reviewer notes (the task line names RN-193). It did not ask for the check to be built inside this fix, so deferring it as a filed task narrows nothing the GM asked for."
+    },
+    {
+     "id": "T622-D6 done and exits",
+     "summary": "Green is the crate under 0.15 min with 345 tests passing (measured 3.50 s). Red records what failed, and any claim that it cannot be done goes to the arbiter. It is tagged [perf].",
+     "class": "within",
+     "why": "The green line is the task line's own target ('under its old time', every case kept, measured before and after). The [perf] tag matches 451 FR-013's definition of work that makes the checks faster."
     }
    ]
   }

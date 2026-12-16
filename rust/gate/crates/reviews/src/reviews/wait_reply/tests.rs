@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{await_reply, cli, final_reply, Form};
+use super::{await_new_reply, await_reply, cli, final_reply, Form};
 
 fn said(id: &str, text: &str) -> String {
     json!({"type": "assistant", "message": {"id": id, "content": [{"type": "text", "text": text}]}})
@@ -243,10 +243,13 @@ fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
             said("m5", INTERIM)
         ),
     ];
+    // each owed stage asked with no wait: `cli`'s real WAIT, 160 s a call, made this test 480 s of the crate's 482 (477 T622)
+    let zero = Duration::ZERO;
     for stage in &stages {
         std::fs::write(&out, stage).unwrap();
-        let owed = cli(&args);
-        assert_eq!(owed.code, 3, "{}{}", owed.stdout, owed.stderr);
+        let owed = await_new_reply(&out, &reply, Form::SpecAmend, Some(&prior), zero, zero);
+        let (said_, code) = owed.unwrap();
+        assert_eq!(code, 3, "{said_}");
         assert!(!reply.exists());
     }
     // without PRIOR, the old wait: round 1's reply is taken at once as round 2's
