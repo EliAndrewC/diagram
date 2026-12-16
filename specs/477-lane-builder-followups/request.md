@@ -74,3 +74,10 @@ Load this file when: you need feature 477's request - the GM's words verbatim, t
 The GM, 2026-12-16 ~19:1xZ, on cargo fmt, as T658's filing quoted him:
 
 > basically on every commit, and certainly like not in a way where we have to remember to run it
+
+## 2026-12-16: the one-time Stop-hook fix (477 T627)
+
+> is there some low-hanging fruit ... we could probably take a pass at this and then do a one-time fix today
+
+(the GM, 2026-12-16 ~15:4xZ, as T627's task line quotes him, its ellipsis kept; the task line adds that the user-level hooks under
+`~/.claude/hooks` may be changed directly, his words)

@@ -38,6 +38,32 @@ pub const SLOW_SECS: f64 = 1.0;
 // The events whose every guard keeps its row (477 T258).
 const STOPS: [&str; 2] = ["Stop", "SubagentStop"];
 
+// A GUARD'S OWN PARTS, A ROW EACH TOO (477 T627): a guard times the parts of its decision with [`part`], and each part leaves a row
+// beside the guard's own, named `<guard>/<part>` and kept by the same rule. WHY: on 2026-12-16 the coordinator's Stop took 14.3 s
+// median and 59.8 s at most (167 Stops), pool-idle-hooks 2.2 s median and 34.2 s p90 of it, and its one row could not say which of
+// its reads - the queue, the lane's logs, the transcript, the process table - spent them.
+// GUARD_EDIT_OK: 477 T627 - a new operation: a guard's parts timed as rows of their own, no decision changed
+thread_local! {
+    // The parts [`part`] timed since [`parts`] last took them, in the order they ended.
+    // PROCESS: NONE - a buffer between a guard's decision and the run that records its rows.
+    static PARTS: std::cell::RefCell<Vec<(&'static str, f64)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+// Run `f`, the part of a guard's decision named `name`, and keep its seconds for the run to record after the guard's own row.
+pub fn part<T>(name: &'static str, f: impl FnOnce() -> T) -> T {
+    let began = std::time::Instant::now();
+    let out = f();
+    let took = began.elapsed().as_secs_f64();
+    PARTS.with(|p| p.borrow_mut().push((name, took)));
+    out
+}
+
+// The parts timed since the last call, taken: a guard's own, asked after its decision.
+#[must_use]
+pub fn parts() -> Vec<(&'static str, f64)> {
+    PARTS.with(|p| std::mem::take(&mut *p.borrow_mut()))
+}
+
 // Whether this run's guards are timed: every event's, outside a suite's run.
 #[must_use]
 pub fn timed() -> bool {

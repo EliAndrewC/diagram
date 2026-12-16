@@ -8,7 +8,8 @@
 
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{self, BufRead, BufReader};
+use std::io::{self, BufRead, BufReader, Seek, SeekFrom};
+use std::os::unix::fs::MetadataExt;
 
 use serde_json::Value;
 
@@ -88,23 +89,107 @@ thread_local! {
     // The transcript reads a test's decisions made (477 T288).
     // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    // The transcript bytes those reads took (477 T627).
+    // PROCESS: NONE - a test-only counter, no process decision lies behind it.
+    static BYTES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+// GUARD_EDIT_OK: 477 T627 - the transcript read from where the last read of it ended, no decision changed
+// A TRANSCRIPT IS READ FROM WHERE THE LAST READ OF IT ENDED (477 T627): a transcript only grows, so what its ended lines said - the
+// wakeup prompts and whether a loop is live - is kept in the guard log's `wakeup-seen/` directory with the byte offset they end at,
+// keyed by the transcript's path, and the next read takes only the lines past it. A file of another inode, or shorter than the
+// offset, is read from its start; a last line its newline has not yet ended is read for this answer and kept for none; a keeping
+// that cannot be written costs only the next read's time. WHY: read whole, the Stop took 3.6 s median and 33.9 s at most over 167
+// coordinator Stops on 2026-12-16 (its 915 MB transcript, a cron pending at each).
 fn read(path: &str) -> io::Result<Seen> {
     #[cfg(test)]
     READS.with(|r| r.set(r.get() + 1));
-    let mut seen = Seen::default();
-    for line in BufReader::new(File::open(path)?).lines() {
-        let line = line?;
-        if !line.contains("/loop") && !line.contains("ScheduleWakeup") && !line.contains("\"loop\"")
-        {
-            continue;
+    let mut file = File::open(path)?;
+    let meta = file.metadata()?;
+    let ino = meta.ino();
+    let keep = kept_path(path);
+    let (mut seen, mut offset) = load(&keep, path, ino)
+        .filter(|(_, at)| *at <= meta.len())
+        .unwrap_or_default();
+    file.seek(SeekFrom::Start(offset))?;
+    let mut reader = BufReader::new(file);
+    let mut buf = Vec::new();
+    let mut open_line = None;
+    loop {
+        buf.clear();
+        let n = reader.read_until(b'\n', &mut buf)?;
+        if n == 0 {
+            break;
         }
-        if let Ok(r) = serde_json::from_str::<Value>(&line) {
-            absorb(&r, &mut seen)?;
-        }
+        #[cfg(test)]
+        BYTES.with(|b| b.set(b.get() + n));
+        let text = std::str::from_utf8(&buf).map_err(io::Error::other)?;
+        let Some(line) = text.strip_suffix('\n') else {
+            open_line = Some(text.to_owned());
+            break;
+        };
+        absorb_line(line.strip_suffix('\r').unwrap_or(line), &mut seen)?;
+        offset += n as u64;
+    }
+    save(&keep, path, ino, offset, &seen);
+    if let Some(line) = open_line {
+        absorb_line(&line, &mut seen)?;
     }
     Ok(seen)
+}
+
+// One transcript line taken into `seen`: only a line that can name a wakeup or a loop is parsed.
+fn absorb_line(line: &str, seen: &mut Seen) -> io::Result<()> {
+    if !line.contains("/loop") && !line.contains("ScheduleWakeup") && !line.contains("\"loop\"") {
+        return Ok(());
+    }
+    match serde_json::from_str::<Value>(line) {
+        Ok(r) => absorb(&r, seen),
+        Err(_) => Ok(()),
+    }
+}
+
+// Where what a transcript's ended lines said is kept: the guard log's `wakeup-seen/`, a file named by the path's FNV-1a hash.
+fn kept_path(path: &str) -> std::path::PathBuf {
+    let hash = path.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    log::dir()
+        .join("wakeup-seen")
+        .join(format!("{hash:016x}.json"))
+}
+
+// What was kept of the transcript at `path` (its inode `ino`): what its ended lines said and the offset they end at, or None where
+// none was kept for this file.
+fn load(keep: &std::path::Path, path: &str, ino: u64) -> Option<(Seen, u64)> {
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(keep).ok()?).ok()?;
+    if field(&v, "path") != path || v.get("ino").and_then(Value::as_u64) != Some(ino) {
+        return None;
+    }
+    let seen = Seen {
+        prompts: v
+            .get("prompts")?
+            .as_array()?
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect(),
+        live: v.get("live")?.as_bool()?,
+    };
+    Some((seen, v.get("offset")?.as_u64()?))
+}
+
+// Keep what the transcript's lines to `offset` said, written whole and renamed into place so no reader meets half of it.
+fn save(keep: &std::path::Path, path: &str, ino: u64, offset: u64, seen: &Seen) {
+    let mut prompts: Vec<&String> = seen.prompts.iter().collect();
+    prompts.sort();
+    let text = serde_json::json!({"path": path, "ino": ino, "offset": offset, "live": seen.live, "prompts": prompts});
+    let Some(dir) = keep.parent() else { return };
+    let _ = std::fs::create_dir_all(dir);
+    let fresh = keep.with_extension(format!("{}.tmp", std::process::id()));
+    if std::fs::write(&fresh, text.to_string()).is_ok() {
+        let _ = std::fs::rename(&fresh, keep);
+    }
 }
 
 const OWN_PROMPT: &str = "BLOCKED: a live /loop paces itself with its OWN prompt - \"/loop <the loop input>\" - and this wakeup carries\nsomething else, which makes it a fallback timer riding on the loop (feature 263). Re-arm with the loop prompt.";

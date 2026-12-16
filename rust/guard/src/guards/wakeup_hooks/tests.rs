@@ -183,3 +183,32 @@ fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
     ));
     assert_eq!(reads() - before, 1);
 }
+
+// RED FIRST (477 T627): a turn end with a cron pending reads only what the transcript gained since the last read of it - the whole
+// read took this Stop 3.6 s median and 33.9 s at most over 167 coordinator Stops on 2026-12-16 (its 915 MB transcript, a cron
+// pending at every one) - and a wakeup appended since is still seen, as is a loop started since.
+#[test]
+fn a_turn_end_reads_only_what_the_transcript_gained() {
+    let tr = transcript("gained", &[wake(WAKE)]);
+    let bytes = || super::BYTES.with(std::cell::Cell::get);
+    let crons = json!([cron("e1f0", WAKE), cron("a2b3", "Later.")]);
+    assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
+    let before = bytes();
+    assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
+    assert_eq!(bytes() - before, 0);
+    let more = wake("Later.").to_string() + "\n";
+    let mut f = std::fs::OpenOptions::new().append(true).open(&*tr).unwrap();
+    std::io::Write::write_all(&mut f, more.as_bytes()).unwrap();
+    let got = turn_end(&tr, &crons);
+    assert!(refused(&got, "CronDelete a2b3") && refused(&got, "CronDelete e1f0"));
+    assert_eq!(bytes() - before, more.len());
+    // a loop started since makes its own wakeup no stale one; a transcript replaced by a shorter one is read again from its start
+    let looping = loop_command().to_string() + "\n" + &wake(LOOP).to_string() + "\n";
+    std::io::Write::write_all(&mut f, looping.as_bytes()).unwrap();
+    assert!(turn_end(&tr, &json!([cron("c4d5", LOOP)])).is_empty());
+    std::fs::write(&*tr, wake(LOOP).to_string() + "\n").unwrap();
+    assert!(refused(
+        &turn_end(&tr, &json!([cron("c4d5", LOOP)])),
+        "CronDelete c4d5"
+    ));
+}

@@ -99,9 +99,17 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let mut timings = Vec::new();
     for guard in takers {
         let began = std::time::Instant::now();
+        let _ = timing::parts(); // GUARD_EDIT_OK: 477 T627 - parts timed outside a run (a decision called alone) not taken as this guard's
         let answers = (guard.decide)(event, &session);
+        // GUARD_EDIT_OK: 477 T627 - a guard's parts kept as rows of their own after its row, no decision changed
+        let parts = timing::parts();
         if timed {
-            timings.push((guard.name, began.elapsed().as_secs_f64()));
+            timings.push((guard.name.to_owned(), began.elapsed().as_secs_f64()));
+            timings.extend(
+                parts
+                    .into_iter()
+                    .map(|(p, took)| (format!("{}/{p}", guard.name), took)),
+            );
         }
         for answer in answers {
             if let Some(dir) = corpus.as_deref() {
@@ -120,6 +128,10 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             }
         }
     }
+    let timings: Vec<(&str, f64)> = timings
+        .iter()
+        .map(|(n, took)| (n.as_str(), *took))
+        .collect();
     timing::record(&event.name, &session, &timings); // GUARD_EDIT_OK: 477 T258 - the Stop guards' rows written, no decision changed
     if !refusals.is_empty() {
         return Reply {

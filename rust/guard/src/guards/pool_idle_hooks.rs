@@ -105,6 +105,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use crate::protocol::timing::part; // GUARD_EDIT_OK: 477 T627 - the Stop's parts timed
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::base_refused::Refused;
 // GUARD_EDIT_OK: feature 477 T133 - the take's standing refusal for the clone's own commits read by the Stop
@@ -356,19 +357,24 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return pre_tool(event, session, clone);
     }
     // GUARD_EDIT_OK: feature 477 T401 - the pause read in its own module, a soft cap's lifted there once its cap passes its usage
-    let (paused, lifted) = paused::read(event, session, clone);
+    // GUARD_EDIT_OK: 477 T627 - the Stop's reads timed as parts, each a row of stop-timing.tsv beside the guard's (`timing::part`)
+    let (paused, lifted) = part("paused", || paused::read(event, session, clone));
     // GUARD_EDIT_OK: feature 477 T400 - the pause silences the pool and hold rules alone (each quiet with no clone); the lane rule reads it
     // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`
     // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
     // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop, the pool rule's first
-    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
-    let said = judge_in(
-        &event.input,
-        ruled.zip(read.as_ref()),
-        builder_queue::builders(clone),
-    );
+    let read = part("reading", || {
+        clone.map(|c| lane_wake::Reading::new(common_of(c)))
+    });
+    let said = part("queue", || {
+        judge_in(
+            &event.input,
+            ruled.zip(read.as_ref()),
+            builder_queue::builders(clone),
+        )
+    });
     // GUARD_EDIT_OK: feature 461 T82 - every SCHED_OK ground recorded, whatever the verdict it leads to (FR-011: "stated with the reason")
     let ground = reason(&SCHED_ESCAPE, field(&event.input, "last_assistant_message"));
     if let Some(why) = ground.filter(|w| enough(w) && field(&event.input, "agent_id").is_empty()) {
@@ -418,7 +424,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
-    let lane = judge_lane_in(&event.input, clone, Path::new(&proc), read.as_ref());
+    let lane = part("lane", || {
+        judge_lane_in(&event.input, clone, Path::new(&proc), read.as_ref())
+    });
     match &lane {
         Lane::Quiet => {}
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),
@@ -434,20 +442,17 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
-    let hold_said = judge_hold_in(
-        &event.input,
-        ruled,
-        crate::shared::checks::now(),
-        stale_s(),
-        read.as_ref(),
-    );
+    let now = crate::shared::checks::now();
+    let hold_said = part("hold", || {
+        judge_hold_in(&event.input, ruled, now, stale_s(), read.as_ref())
+    });
     let named = match &hold_said {
         Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
         Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),
     };
     // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: the hold rule's record in `hold_logged`, `decide` under clippy's line bar
     hold_logged(&hold_said, &log);
-    handover_stop(event, root.as_deref(), clone);
+    part("handover", || handover_stop(event, root.as_deref(), clone));
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
     let mut block: String = [
         refusal(&said),

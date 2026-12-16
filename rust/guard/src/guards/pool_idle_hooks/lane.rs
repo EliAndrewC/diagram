@@ -136,8 +136,11 @@ pub(super) fn judge_lane_in(
     // GUARD_EDIT_OK: feature 477 T560 - a watchdog this Stop's own entry is starting counts once its lock is taken (`starting.rs`)
     let seen = std::cell::OnceCell::new();
     let watched = || {
+        // GUARD_EDIT_OK: 477 T627 - the wait timed as its own part, `lane` timing it within its own
         *seen.get_or_init(|| {
-            super::starting::watched(read.common(), clone, proc, super::starting::START_WAIT_S)
+            crate::protocol::timing::part("watchdog-wait", || {
+                super::starting::watched(read.common(), clone, proc, super::starting::START_WAIT_S)
+            })
         })
     };
     let stall_watched = watched;

@@ -72,3 +72,56 @@ fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
     write_rows(&d.join("plain"), "lost\n");
     assert_eq!(std::fs::read_to_string(d.join("plain")).unwrap(), "");
 }
+
+// A guard whose decision is timed in two parts.
+fn parted(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer> {
+    let n = super::part("first", || 1);
+    super::part("second", || {
+        std::thread::sleep(Duration::from_millis(20));
+    });
+    assert_eq!(n, 1);
+    Vec::new()
+}
+
+fn quiet(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer> {
+    Vec::new()
+}
+
+// RED FIRST (477 T627): a guard's parts timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they
+// ended, so a slow Stop guard (pool-idle-hooks, 34.2 s p90 on 2026-12-16) names the read that spent its time; a part timed outside
+// a run is taken by no guard.
+#[test]
+fn a_guards_parts_leave_rows_after_its_own() {
+    let d = crate::tempdir::TempDir::new("timing-parts");
+    crate::env::set("GUARD_LOG_DIR", d.path().as_os_str());
+    super::part("stray", || ());
+    let guard = |name, decide| crate::protocol::Guard {
+        name,
+        events: &["Stop"],
+        matcher: "*",
+        decide,
+    };
+    let mut stop = crate::protocol::Event {
+        name: "Stop".to_owned(),
+        input: json!({"session_id": "s-2", "cwd": "/t"}),
+    };
+    crate::protocol::run(
+        &mut stop,
+        &[guard("parted-hooks", parted), guard("quiet-hooks", quiet)],
+    );
+    crate::env::unset("GUARD_LOG_DIR");
+    let text = std::fs::read_to_string(d.join(FILE)).unwrap_or_default();
+    let rows: Vec<Vec<&str>> = text.lines().map(|l| l.split('\t').collect()).collect();
+    let names: Vec<&str> = rows.iter().map(|r| r[2]).collect();
+    assert_eq!(
+        names,
+        [
+            "parted-hooks",
+            "parted-hooks/first",
+            "parted-hooks/second",
+            "quiet-hooks"
+        ]
+    );
+    assert!(rows[2][3].parse::<f64>().unwrap() >= 0.02);
+    assert!(super::parts().is_empty());
+}

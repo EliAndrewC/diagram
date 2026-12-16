@@ -5928,6 +5928,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "round-arbiter"
+  },
+  "### T627 (the coordinator's slow Stop, the GM's one-time fix of 2026-12-16)": {
+   "sha256": "9bee7449b849ecdeff70a766051d67003196ec3d60a96d649fc7afac899a318d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T627 Approach (checklist part A)": {
+   "sha256": "d68c220833d214ddadb67dce453ae456f15f13bf533b779d09cd5a0d81b13025",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24163,6 +24175,174 @@
    ],
    "tasks": [
     "T628"
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T627 (the coordinator's slow Stop, the GM's one-time fix of 2026-12-16)",
+    "### T627 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T627-1",
+     "summary": "Per-check timing as a guard's parts: protocol::timing::part rows <guard>/<part> after the guard's own row, same keep rule; pool-idle-hooks' Stop timed in seven parts",
+     "class": "within",
+     "why": "Answers the GM's 'what are the stop hooks doing, and what's taking so long?' and the task line's part (1); the per-guard row already existed, so the parts are the finer check."
+    },
+    {
+     "id": "T627-2",
+     "summary": "wakeup-hooks' Stop reads the transcript incrementally from a kept byte offset and state (wakeup-seen/<FNV-1a>.json, keyed by path and inode; reset on another inode or a shorter file)",
+     "class": "within",
+     "why": "The plainest low-hanging fruit the measurements name (3.60 s median, 51.3 s by hand on the 915 MB transcript); a whole-file re-read each Stop is the task line's item (a) in kind; the constraint that no blocking decision changes keeps it a speed fix only."
+    },
+    {
+     "id": "T627-3",
+     "summary": "User-level ~/.claude/hooks/wakeup-guard.py stands aside beside the Rust wakeup_hooks.rs, its Stop entry in ~/.claude/settings.json tests the files in shell before Python starts, its suite gains a case",
+     "class": "within",
+     "why": "The task line's item (d) under the GM's permission to change user-level hooks directly; the settings.json entry is that hook's own command line, which (d) names. The permission is recorded only as the task line's paraphrase of the GM, not verbatim."
+    },
+    {
+     "id": "T627-4",
+     "summary": "issue_watch.py's Stop left as is (0.10-0.13 s), no task filed, because deciding it has nothing to do (its /clear adoption) needs Python",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for low-hanging fruit; a 0.1 s hook is not a slow Stop and not a defect, and the task line's own condition ('when they have nothing to do') cannot be decided in shell by the plan's account, so the short-circuit has nothing to test."
+    },
+    {
+     "id": "T627-5",
+     "summary": "No folding of the Stop path's git calls: three Command::new(\"git\") sites found in the Stop guards, none in the two dominant guards; T639 measures again with the parts",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The per-guard figures put every guard holding a git call at 0.23 s median or less; folding them is not low-hanging fruit for a 14 s Stop, the request's purpose (a fast Stop, its cost known) is not gutted, and T639 is filed to re-measure."
+    },
+    {
+     "id": "T627-6",
+     "summary": "The one sleep on the Stop path (pool_idle_hooks/starting.rs polling /proc up to START_WAIT_S) is timed as pool-idle-hooks/watchdog-wait, not cut here",
+     "class": "within",
+     "why": "The task line's (c) asked for the sleep sites to be accounted for; timing it supplies T638 the figure for pool-idle-hooks' cut, which T627-8 rules on."
+    },
+    {
+     "id": "T627-7",
+     "summary": "States that no Stop check dispatches an LLM",
+     "class": "within",
+     "why": "The task line's (e), 'say so'."
+    },
+    {
+     "id": "T627-8",
+     "summary": "pool-idle-hooks' Stop cut (2.17 s median, 34.2 s p90, 53.8 s max) deferred to T638, after a day of the new part rows names its dominant part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This guard owns the Stop's tail, so leaving it is a real narrowing of the task line's 'cut each over budget'. But the GM asked for low-hanging fruit in a one-time pass today, and a cut whose cause is not yet known is not low-hanging; this task adds the instrument that names the cause, which serves 'what's taking so long', and T638 is filed and ordered first. It is a defect left with a named successor, not dropped."
+    },
+    {
+     "id": "T627-9",
+     "summary": "The Stop time budget enforced by the guard's tests, and its quiet-machine figure, deferred to T639, set once T638's cut stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A budget set before pool-idle-hooks' cut would either fail at once or be set loose enough to miss the regression the GM described ('every time I go for a week ... it goes back'), so setting it now would defeat its own purpose. A quiet machine is not available at today's load. T639 is filed."
+    },
+    {
+     "id": "T627-10",
+     "summary": "escalation-hooks' mtime-keyed read of specs/*/gm-review.jsonl deferred to T639; finished_run's log directory read is not cut (among the other guards at 0.012 s median or less)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "At 0.23 s median for escalation and 0.012 s or less for the rest, neither read is the slow Stop the GM asked about, so 'low-hanging fruit' does not reach them. Escalation's read is filed as T639. finished_run's read is covered only by the per-guard figure, not named in Found and left."
+    },
+    {
+     "id": "T627-11",
+     "summary": "RN-196's incident is recorded; its findings line is left to the coordinating session, from this task's report",
+     "class": "within",
+     "why": "The task line's 'incident and findings to RN-196'; the findings come from the report, so the line is written after it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T627 (the coordinator's slow Stop, the GM's one-time fix of 2026-12-16)",
+    "### T627 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T627-1",
+     "summary": "Per-check timing as per-guard PARTS: protocol::timing::part rows <guard>/<part> under the existing keep rule; pool-idle-hooks' Stop timed in seven parts",
+     "class": "within",
+     "why": "Task line (1) and the one-time fix's 'per-check timing first'; the per-guard row already existed, so the parts are what is new."
+    },
+    {
+     "id": "T627-2",
+     "summary": "wakeup-hooks reads the transcript incrementally from a kept byte offset keyed by path and inode, decisions unchanged",
+     "class": "within",
+     "why": "Task line (a): a Stop check re-reading a whole file each stop reads a cache instead; the GM's 'what's taking so long' is answered by the measured 51.3 s read."
+    },
+    {
+     "id": "T627-3",
+     "summary": "User-level wakeup-guard.py stands aside beside the Rust wakeup_hooks.rs and its settings.json entry short-circuits in shell before Python",
+     "class": "within",
+     "why": "Task line (d), and the GM allowed the user-level hooks under ~/.claude/hooks to be changed directly."
+    },
+    {
+     "id": "T627-4",
+     "summary": "issue_watch.py's Stop left as is (0.10-0.13 s), because deciding it has nothing to do (its /clear adoption) needs Python",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. The shell short-circuit the task line asks for cannot decide this hook's no-op case without Python, and at 0.1 s it is not the seconds-long wait the GM reported; the remaining sub-second total is T648's, under the GM's own one-second direction."
+    },
+    {
+     "id": "T627-5",
+     "summary": "No folding of the Stop path's git calls (three sites, none in the two dominant guards); T648 measures again with the parts",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged in substance from round 1, only the follow-up id moved T639 -> T648. The GM asked for low-hanging fruit as a one-time fix today; the git sites are not where the measured time is, and the measuring rows this task adds decide the rest."
+    },
+    {
+     "id": "T627-6",
+     "summary": "(c) the one Stop-path sleep (starting.rs /proc poll) is timed as a part rather than removed; owed.rs' sleep is off the Stop path",
+     "class": "within",
+     "why": "Task line (c) asks the sleep sites be checked against the Stop path; this one is now on record as pool-idle-hooks/watchdog-wait for T648's cut."
+    },
+    {
+     "id": "T627-7",
+     "summary": "(e) no Stop check dispatches an LLM, stated",
+     "class": "within",
+     "why": "Task line (e): say so."
+    },
+    {
+     "id": "T627-8",
+     "summary": "pool-idle-hooks' Stop cut deferred to T648, after a day of part rows names its dominant part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Was T638, ruled LEGITIMATE in round 1; now carried by T648. The GM's request was a one-time low-hanging-fruit pass today; this cut's dominant part is not yet measured, and the GM's later words (~17:4xZ) ask for the Stop's non-LLM work under one second as the next step, which T648 is filed to carry."
+    },
+    {
+     "id": "T627-9",
+     "summary": "Stop time budget the suites enforce deferred to T648, set from a quiet-machine figure once the pool-idle cut stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Was T639, ruled LEGITIMATE in round 1. The GM's 17:4xZ words name the budget (non-LLM Stop work under a second) as the destination, with LLM-dispatching Stop hooks budgeted separately - none exists (T627-7) - and allowed filing a task for it; T648 is that task."
+    },
+    {
+     "id": "T627-10",
+     "summary": "escalation-hooks' mtime-keyed read of specs/*/gm-review.jsonl deferred to T648; finished_run's log directory read not cut",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Was T639, ruled LEGITIMATE in round 1. Escalation is 0.23 s median against wakeup 3.60 s and pool-idle 2.17 s; finished_run is among the guards at 0.012 s median or less, so nothing there is a measured wait. The read stays owed under T648's one-second goal, not dropped."
+    },
+    {
+     "id": "T627-11",
+     "summary": "T638 and T639 (filed only in this task's first hand-in, unlanded) folded into one follow-up T648, 'the Stop's non-LLM work under one second', the last of the chain",
+     "class": "within",
+     "why": "New this round. Nothing deferred is dropped: pool-idle cut, budget and escalation read all move to T648 (Found and left, approach line, checklist items 5, 9, 12 consistently). The GM's ~17:4xZ words allow filing a task when 'this direction is already sufficient to file and work a task that is achievable', and the one-second target T648 names is his. No box is lost: T638/T639 never landed."
+    },
+    {
+     "id": "T627-12",
+     "summary": "Exits, constraints and done-measure: no guard decision changes; green on wakeup-hooks' red-first case and the part rows' test; done when wakeup-hooks' rows stay short past the first Stop",
+     "class": "within",
+     "why": "Checklist form of the task line's measured before/after; the quiet-machine half moves with T627-9 to T648."
+    }
    ]
   }
  ]
