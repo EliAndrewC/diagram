@@ -203,13 +203,20 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 ## Review history
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 4 items (US4 unrequested, removed whole; preferred route and exception made FR-013; 485 count 65, moved once; reference search forms and resolvers named), applied.
+- 2026-12-16, round 2: CHANGES REQUIRED, 1 item (search misses hyphen-form records), applied.
 
 ## Assumptions
 
 - Every reader of a task reference can be found by a search for the forms a reference is held in: `<feature> T<n>` in prose and
-  code; a bare `T<n>` in moved material; `F=<feature> T=T<n>` make arguments; `task/<feature>-<tasks>` branches and done refs;
-  `specs/<feature>-` paths; the pool registry (`/diagram/.git/builder-pool.json`) and the `l7r-*` state in the shared git
-  directory; and the arbiter.jsonl, gm-review.jsonl and plan-review records keyed by feature and task. The search starts as
-  `rg -n --hidden -e '\b(477|485) T[0-9]+' -e 'F=(477|485)\b' -e 'task/(477|485)-' -e 'specs/(477|485)-' -e '"feature": *"?(477|485)\b' <tree> /diagram/.git/builder-pool.json /diagram/.git/l7r-*`
-  with `git for-each-ref | grep -E 'task/(477|485)-'` for the refs; the plan records its result and widens it where a reader
-  holds a reference in another form, so FR-005's list can be made complete.
+  code; a bare `T<n>` in moved material; `F=<feature> T=T<n>` make arguments; `<feature>-T<n>` in trigger ids (`ask:lane-477-T241`),
+  run markers (`run-477-T513`) and close-out file names; `<feature>-<slug>#T<n>` plan triggers
+  (`plan:477-lane-builder-followups#T295@3`); `task/<feature>-<tasks>` branches and done refs; `specs/<feature>-` paths; and every
+  state file in the shared git directory - the pool registry (`builder-pool.json`), `arbiter-ruled.jsonl` (read by
+  `rust/guard/shared/src/checks/arbiter.rs` and `rust/gate/crates/arbiter/src/arbiter/commands.rs`), `dropped-dispatches.jsonl`, the
+  `l7r-*` state (`l7r-cache/pool-idle-ranking.json`, `l7r-close-out/`) - and the arbiter.jsonl, gm-review.jsonl and plan-review
+  records keyed by feature and task. The search starts as a content search,
+  `rg -n --hidden --no-ignore -e '\b(477|485) T[0-9]+' -e 'F=(477|485)\b' -e '\b(477|485)-T[0-9]+' -e '(477|485)-[a-z0-9-]+#T[0-9]+' -e 'task/(477|485)-' -e 'specs/(477|485)-' -e '"feature": *"?(477|485)\b' <tree> /diagram/.git/*.json /diagram/.git/*.jsonl /diagram/.git/l7r-*`
+  (`--no-ignore` so a gitignored run list, hold or queue file is read), a file-name search,
+  `find <tree> /diagram/.git/l7r-* \( -name '*477-T*' -o -name '*485-T*' \)`, and `git for-each-ref | grep -E 'task/(477|485)-'`
+  for the refs; the plan records its result and widens it where a reader holds a reference in another form, so FR-005's list can
+  be made complete.
