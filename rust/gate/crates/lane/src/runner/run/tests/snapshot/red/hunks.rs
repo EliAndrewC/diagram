@@ -147,3 +147,43 @@ fn lane_125_a_set_red_only_in_what_the_fix_up_fixed_ejects_nothing() {
         "fixed"
     );
 }
+
+// A fix-up the hold-out cannot take even hunk by hunk is dropped: its one hunk edits a crate's `.rs` file only the change a red is
+// placed on made, so the held-out candidate keeps it absent and the crate is checked by `make rust-compiles` - red in this world,
+// which has no such target - and the run writes its code-1 `fixed` line and voids its review (lane-127's review f187), the batch
+// landing without it.
+#[test]
+fn a_fix_up_the_hold_out_cannot_take_even_hunk_by_hunk_is_dropped() {
+    let w = bad_world("lane-snapshot-cut-dropped");
+    std::fs::write(w.common.join("gap"), "c/m.rs - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "c/Cargo.toml", "[package]\nname = \"c\"\n");
+    let two = w.on_develop("T02", "c/m.rs", &lines(&[]));
+    let t03 = w.on_develop("T03", "c/n.rs", &lines(&[(9, "9 T03")]));
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    let fix = fix_up(&w, &[("c/n.rs", &lines(&[(9, "9 T03 mended")]))]);
+    // the gap the fix-up was owed for gone by its attempt, which is red in T03's file alone
+    std::fs::remove_file(w.common.join("gap")).unwrap();
+    std::fs::write(w.common.join("bad"), "c/n.rs\n").unwrap();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        of(&w, "held-out")[0]["held"],
+        json!([t03]),
+        "{:?}",
+        w.owed()
+    );
+    let fixed = of(&w, "fixed");
+    assert!(
+        fixed
+            .iter()
+            .any(|x| x["commit"] == json!(fix) && x["code"] == json!(1)),
+        "{fixed:?}"
+    );
+    assert_eq!(
+        of(&w, "landed")[0]["landed"],
+        json!([one, two]),
+        "{:?}",
+        w.owed()
+    );
+}

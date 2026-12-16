@@ -66,6 +66,7 @@ use super::carry::ledger::NO_UNION;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 use develop::develop_holds;
+use recorded::recorded;
 use untick::Untick;
 
 // The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_shared::ledger::folder`).
@@ -878,71 +879,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             Swap::Lost(now_at) => old = now_at,
         }
     };
-    write::append(
-        &common,
-        now,
-        "revert",
-        &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
-    )?;
-    // the tasks the tip held ticked, unticked here or not: the repair stays open against a tick main may still hold (477 T264)
-    let ticked = ticked_at(tree, &format!("{revert}^1"), e).join(" ");
-    let (unticked, reopened) = (undone.tasks.join(" "), undone.reopened);
-    if let Some(trigger) = &e.hold {
-        write::append(
-            &common,
-            now,
-            "eject",
-            &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
-                    "attempt": e.attempt, "revert": revert, "ticked": ticked, "unticked": unticked, "reopened": reopened}),
-        )?;
-        let with = withs
-            .iter()
-            .map(|sha| carried_back(tree, &common, now, e, sha, trigger))
-            .collect::<Result<_, _>>()?;
-        let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
-        back_to(tree, &tip)?;
-        return Ok(Ejected::Held {
-            revert,
-            trigger: trigger.clone(),
-            with,
-        });
-    }
-    let repair = match &e.repair {
-        Some(id) => id.clone(),
-        None => write::file_with(
-            &common,
-            now,
-            &write::Entry {
-                feature: e.feature.clone(),
-                tasks: e.tasks.clone(),
-                kind: "fix".to_owned(),
-                ejected: vec![e.change.clone()],
-                batch: e.batch.clone(),
-                why: e.why.clone(),
-                units: e.units.clone(),
-                attempt: e.attempt.clone(),
-            },
-            &[("ticked", ticked.as_str())][..usize::from(!ticked.is_empty())],
-        )?,
-    };
-    write::append(
-        &common,
-        now,
-        "eject",
-        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked,
-                "unticked": unticked, "reopened": reopened}),
-    )?;
-    let mut with = Vec::new();
-    for sha in &withs {
-        with.push(carried_back(tree, &common, now, e, sha, &repair)?);
-    }
-    let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
-    back_to(tree, &tip)?;
-    Ok(Ejected::Reverted {
-        revert,
-        repair,
-        with,
-    })
+    recorded(tree, &common, now, e, revert, &withs, undone)
 }
 
 // The tasks of `e` whose boxes the record of `rev` (the tip the revert was made on) holds ticked (477 T264): a box ticks
@@ -980,6 +917,7 @@ fn between() {
 fn between() {}
 
 mod develop;
+mod recorded;
 mod untick;
 
 #[cfg(test)]
