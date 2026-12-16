@@ -326,8 +326,19 @@ fn cause(why: &str, units: &[String], attempt: &str) -> String {
             units.join(", ")
         )
     } else {
-        format!("red in {}", units.join(", "))
+        format!("red in {}", red_in(units, attempt))
     }
+}
+
+// What a red attempt is said red in (477 T606, `attribute::preflight`): its `units`, or where none was read, the preflight's failing
+// check and first refusal from the `attempt` file's output.
+fn red_in(units: &[String], attempt: &str) -> String {
+    let output = if units.is_empty() {
+        std::fs::read_to_string(attempt).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    crate::attribute::preflight::red_in(units, &output)
 }
 
 // The changes of `with` reverted with the ejected one (their old commits).
@@ -636,7 +647,7 @@ pub(in crate::runner::run) fn bisect(
         return Ok(out);
     }
     let Some(h) = of(found).filter(|h| !out.landed.contains(&h.commit)) else {
-        out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), r.units.join(", "), short(bad), r.attempt));
+        out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), red_in(&r.units, &r.attempt), short(bad), r.attempt));
         return Ok(out);
     };
     let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
@@ -676,7 +687,7 @@ fn base_red(
     }
     let what = format!(
         "red in {}, and origin/main {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
-        r.units.join(", "),
+        red_in(&r.units, &r.attempt),
         short(&main)
     );
     main_repair(l, s, todo, &main, r, &what).map(Some)
@@ -777,7 +788,7 @@ fn main_red(
     let what = format!(
         "turns red at {}, the merge that took main, in {}",
         short(merge),
-        r.units.join(", ")
+        red_in(&r.units, &r.attempt)
     );
     main_repair(l, s, todo, merge, r, &what)
 }

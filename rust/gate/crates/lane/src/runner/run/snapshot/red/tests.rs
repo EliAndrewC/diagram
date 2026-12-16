@@ -751,3 +751,25 @@ fn a_fix_up_taken_hunk_by_hunk_that_does_not_compile_is_not_carried() {
     let checked = std::fs::read_to_string(w.root.join("../checked")).unwrap();
     assert_eq!(checked, "rust/c\n");
 }
+
+// lane-535 attempt 1's preflight red as `l7r-lane/attempts/lane-535-1.log` holds it (2026-12-16), its color kept: no unit read.
+const LANE_535: &str = "land: the green-gate stamp does not cover this content - make done\ncheck-process-idents: owed: BUILDER_PRE_REVIEW: its date trigger fell due on 2026-12-16 - measure it again\ncheck-process-idents: 109 ident(s), 638 citation(s) in 298 file(s); 2 owed\ncheck-procedures: docs/process/procedures/verdict-apply.md: `replaces: plan review`, and its `## Close-out` names no `make procedure-close`, which records it as the plan review's verdict is: name it, or write `replaces: nothing`\ncheck-procedures: 1 file(s) refused - each line above says the fix (485 T02, plan D2)\nmake[3]: *** [Makefile:1599: _quick] Error 1\nmake[2]: *** [Makefile:1583: quick] Error 2\npreflight: `make quick` failed - the gate stops here (feature 375 FR-004)\n\n\u{1b}[1mGATE FAILED: preflight\u{1b}[0m (fix it and re-run; nothing expensive has run)\nmake[1]: *** [Makefile:83: done] Error 1\nland: make done is red - nothing landed; fix it and run make land again\n";
+
+// 477 T606: an ejection's line over a red no unit names reads the preflight's failing check and its first refusal from the
+// attempt's output - lane-535 said `red in  on 485-task-procedures-by-kind T132`.
+#[test]
+fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
+    let dir = l7r_shared::tempdir::TempDir::new("t606-cause");
+    let attempt = dir.join("lane-535-1.log");
+    std::fs::write(&attempt, LANE_535).unwrap();
+    let attempt = attempt.to_string_lossy().into_owned();
+    assert_eq!(
+        cause("red", &[], &attempt),
+        "red in preflight check-procedures (docs/process/procedures/verdict-apply.md: `replaces: plan review`, and its `## Close-out` names no `make procedure-close`, which records it as the plan review's verdict is: name it, or write `replaces: nothing`)"
+    );
+    // units read are named as before, the attempt not read
+    assert_eq!(
+        cause("red", &["rust/a test".to_owned()], &attempt),
+        "red in rust/a test"
+    );
+}

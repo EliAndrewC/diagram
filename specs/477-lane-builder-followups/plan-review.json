@@ -5450,6 +5450,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T606 (lane-535, 2026-12-16 ~07:34Z, said `red in  on 485-task-procedures-by-kind T132`: a preflight red no unit names)": {
+   "sha256": "23746163eb3283c80bda60abdc816846e502d34362d8bf30c56b2a97e27fdb31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T606 Approach (checklist part A)": {
+   "sha256": "87e6e539725b4aae91fee97920911854ede3a0ef36ca3d3f4757a72531f41f6c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21976,6 +21988,52 @@
      "summary": "dispatch.rs's command for the tier-cycle agent, watchdog/judge.rs and moot.rs still pass a prompt as an argument (each a few bundle paths today). Filed as T608.",
      "class": "within",
      "why": "'Never argv' in the task line governs 'the brief', the builder's repair/run brief. These launches are not builder briefs, and no failure is observed: each prompt is a few bundle paths. Leaving them is a difference, not a defect left (constitution XIV v2.36.0). The follow-up is filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T606 (lane-535, 2026-12-16 ~07:34Z, said `red in  on 485-task-procedures-by-kind T132`: a preflight red no unit names)",
+    "### T606 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T606-reader",
+     "summary": "A new pure reader attribute/preflight.rs red_in(units, output): units as before; where none, 'preflight <check> (<first refusal line>)', the check being the '<name>: ' prefix of the last line above make's '_quick] Error' line and the refusal the first line of that check's run of lines.",
+     "class": "within",
+     "why": "This is the task line's own ask (the red line names the preflight's failing check and its first refusal line). The Makefile's _quick stops at its first failing check, so the last prefixed line above its error is that check. The fixture is lane-535-1.log's text, read 2026-12-16."
+    },
+    {
+     "id": "T606-fallback",
+     "summary": "A last line with no '<name>: ' prefix is said whole, 'preflight (<line>)'.",
+     "class": "within",
+     "why": "When no check name can be read, the line still says what refused instead of 'red in '. It serves the task's purpose and removes nothing."
+    },
+    {
+     "id": "T606-cut-240",
+     "summary": "A refusal line longer than 240 characters is cut with '...' (a declared GUESS knob).",
+     "class": "within",
+     "why": "The line still names the check and the start of its first refusal, so the reader learns which check refused and why. A length cap on a status line is a presentation choice, not a narrowing of what is named."
+    },
+    {
+     "id": "T606-no-unit",
+     "summary": "Attribution and routing are unchanged: no unit is added, so a preflight red is still placed on no change and bisected as before.",
+     "class": "within",
+     "why": "The task asks only that the red line say the check and its refusal; it does not ask that a red be attributed differently. Keeping the empty unit list leaves its other readers (attempt.rs, flaky.rs, fixup.rs, the correctness tier) as they were, which is staying inside the ask."
+    },
+    {
+     "id": "T606-read-only-unitless",
+     "summary": "red.rs reads the attempt file only where no unit was read; an md-size preflight red (already read as a unit, 468 T282) still says its units.",
+     "class": "within",
+     "why": "The defect filed is a red line that 'names no check' (an empty 'red in '). An md-size red already names what refused through its units, so it is not that defect. The task's object is the empty line, and this decision covers all of it."
+    },
+    {
+     "id": "T606-found-left-T612",
+     "summary": "The correctness tier's own 'red in {}' lines (the snapshot's develop-red, ejection and settled lines) would also say 'red in ' on a preflight red. They are not fixed here but filed into 477 as T612, ordered to land before T607 and to reuse this task's reader.",
+     "class": "within",
+     "why": "The GM's words (request.md) do not mention this bug. The task line, which is the session's build and not his words, is about the observed line: lane-535's runner line, red [] in l7r-lane/lane.jsonl. The tier's lines were found by reading the code and were not seen failing. Against what the GM asked (FR-006: findings on this work are filed into 477; FR-010: 477 closes only when every task is ticked), the defect is neither dropped nor left in place: it is filed in 477 as T612 and ordered ahead of T607, and it reuses the reader T606 adds. So nothing the GM asked is narrowed. Ambiguity, not resolvable from the bundle: the block gives the fixed lines as runner/run/snapshot/red.rs and the left ones as 'snapshot/red.rs ... a different module'. If those are one file, the split is still filed and ordered, so the classification stands. Had the defect been left unfiled, the plan's 'different module' reason would be a cost argument and would not carry a ruling."
     }
    ]
   }

@@ -975,5 +975,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+pub mod preflight;
+
 #[cfg(test)]
 mod tests;
