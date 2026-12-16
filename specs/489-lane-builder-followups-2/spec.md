@@ -6,10 +6,7 @@
 
 **Status**: Open
 
-**Affects**: rust/gate/crates/task (task-add, the move tool, the number map), rust/gate/crates/plan and land (readers of task
-references: plan gate, tick, file-staged), rust/guard and rust/guard/shared (guards naming feature-task references), the lane's run
-list, holds and queue files, specs/477-lane-builder-followups and specs/485-task-procedures-by-kind (closed), specs/489,
-specs/490 and the further successors claimed at the move (receiving; their numbers are taken then, not here)
+**Affects**: tooling
 
 **Approved**: the GM, 2026-12-16, "I think that we should close out the feature entirely as a preference"
 
