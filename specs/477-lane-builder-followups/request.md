@@ -117,3 +117,9 @@ On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier r
 > Also, every time you run into one of these issues where, like, something gets deadlocked and then we didn't catch it in an automated way, is that something that a task gets filed for to, like, catch next time automatically? And then that task gets, like, immediately worked, or at least immediately added to the queue of tasks that we are actively working now? I just want to make sure.
 
 (the GM, 2026-12-16 ~15:3xZ)
+
+## 2026-12-16: the Stop hooks slow again
+
+> It looks like the stop hooks are taking a long time to run right now. That's another thing that we've had problems with in the past, and then every time I go for, like, a week without paying attention to it, it goes back to taking a really long time for the stop hooks to run. What are the stop hooks doing, and what's taking so long?
+
+(the GM, 2026-12-16 ~15:3xZ)

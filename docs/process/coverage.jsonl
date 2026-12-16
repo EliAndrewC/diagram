@@ -193,3 +193,4 @@
 {"id": "RN-193", "source": "docs/process/reviewer-notes.md", "anchor": "Test time that grows unseen (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-194", "source": "docs/process/reviewer-notes.md", "anchor": "Unit tests, end-to-end tests, and where each runs (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-195", "source": "docs/process/reviewer-notes.md", "anchor": "Fast tests by default, enforced when written (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
+{"id": "RN-196", "source": "docs/process/reviewer-notes.md", "anchor": "The hooks own time, watched (the GM, 2026-12-16)", "status": "UNCOVERED", "returns": []}
