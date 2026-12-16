@@ -75,6 +75,7 @@
     "rust/guard/src/guards/make_only_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+    "specs/477-lane-builder-followups/tasks.md",
     "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
     "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
     "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md",
@@ -90,6 +91,7 @@
     "specs/483-process-ident-format/spec.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
     "specs/484-docs-dev-cleanup/moved.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/103-T50-T50.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
