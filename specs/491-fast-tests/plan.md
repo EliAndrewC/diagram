@@ -17,8 +17,8 @@ module's unit tests build descriptions in memory and assert the actions; at most
 Before the first module, a census and the tier's baseline split are taken (D2, D3). At the record's serial figures the order
 begins lane `runner::run`, land `hand_in`, the `sync-with-main` and `review-gate` suites, land `file_staged`, the `land-tooling`
 suite and lane `snapshot`; the four Rust modules' seams are D6 to D9, each in its own part, and a suite's section is added when a
-census picks it (D10). 477 T655's measured compile levers land as their own amendments and tasks as soon as measured, whatever
-module is in work (D11). The work stops at the GM's word (D12).
+census picks it (D10). 477 T655's measured compile levers land as their own amendments and tasks as soon as measured, where the
+change is small (FR-009), whatever module is in work (D11). The work stops at the GM's word (D12).
 
 ## Technical Context
 
@@ -129,27 +129,53 @@ RAM is our biggest bottleneck", by what is built). The opt-level lever's amendme
 what is built" as its proposal: nothing a builder compiles optimized, its own tool builds included (the GM, 2026-12-16: "if we are
 compiling in a builder, then we should probably just not need any optimization whatsoever because the builder is compiling a
 version that it and only it will ever run"), test builds unoptimized wherever else they are built (the tier's, the lane gate's),
-the tools built from `develop` optimized, a landing on main optimized only when nothing else is in flight - each setting a knob
+the hooks compiled on `develop` optimized (the GM: "hooks that are compiled on the develop branch are the actual hooks
+that we use in the project"), a landing on main optimized only when nothing else is in flight - each setting a knob
 RN-205 gives the reviewer. As modules land, test run time falls, so an unoptimized test build's slower run costs less; its
 amendment reads T655's figures against the latest census. A crate split for peak memory is compilation's later amendment (US4
 scenario 1), not an early lever unless measured small.
 
 **D12 - the stop, the rank, and what follows (US3, US4 scenarios 1 and 3, FR-007, FR-008, SC-006).** No figure stops the work;
 the session reports each module's record at the GM's check-ins and records his word to stop in request.md, with any module in
-work and how far it got (US3 scenario 2); then compilation's amendment is drafted from T655 (US4 scenario 1). The rank (the plan's choice, the
-scheduling policy's own route, no new mechanism): each of this feature's tasks is filed `[perf]` (FR-013: it makes the checks
-faster or measures where time goes) with its `[benefit: <n> min/day, <census>]` - the module's test seconds a tier run times the
-tier runs a day that held its crate, from the census that picked it - and a measurement task as `KIND=measurement`. Under 477
-T649's order (owed repairs, `[detection]`, `[blocking]`, class measurement, class perf by benefit, class bugfix, the features'
-forms) they rank after the measurement class and, where a task's benefit is at least `PERF_OVER_BUGFIX_MIN` (5 min/day, a knob in
-`rust/guard/shared/src/builder_queue/policy/benefit.rs`, 461 T248), ahead of every feature's bugfix and plain work; under it,
-as a later module or a suite with few tier runs may be, the task ranks just after class bugfix, before work of no class - its
-benefit is the census's figure, never raised to clear the line. Until T649 lands, class perf stands first, the same line
-applying. Another feature's `[perf]` task of larger benefit ranks ahead of this feature's (477 T651's map-work switch today): a
-narrowing of FR-008's and SC-006's "before other features'", since class perf holds only work that speeds the checks, ranked by
-benefit under the GM's 2026-11-30 words in `docs/settings/builder-policy.txt`, and his request weighs work by size ("the
-low-hanging fruit or the biggest intervention", 2026-12-16) - no `<key>` line of that file moves a task above a larger-benefit
-`[perf]` task, a class ranking before any feature's form.
+work and how far it got (US3 scenario 2); then compilation's amendment is drafted from T655 (US4 scenario 1). The rank (the
+session's settlement, 2026-12-16, from the GM's words): every task of this feature ranks ahead of every other feature's work -
+its `[perf]`, `[bugfix]` and plain work alike - whatever the task's estimated benefit, until the GM says otherwise (FR-008,
+SC-006); his words: "making our tests faster is going to yield such enormous speed up on all of our ability to iterate on
+everything, that that should be our primary focus at the moment" and "we might need to spend a considerable amount of time on it,
+even at the expense of other priorities" (2026-12-16, "test speed the primary focus"), "right now, the low-hanging fruit or the
+biggest intervention is clearly still the unit tests" (2026-12-16, "the stopping point is the GM's"). Two exceptions to FR-008's
+"ahead of other features' work" rank ahead of this feature's tasks: (a) the showstoppers - owed lane repairs, `[detection]` and
+`[blocking]` - on the GM's words, 2026-12-16, `specs/489-lane-builder-followups-2/request.md` "measurement tasks rank right after
+showstoppers": "things designated as, like, showstopper bug fixes or, like, critical errors that we need to correct immediately
+should obviously always be in the front of the queue"; `[blocking]` is his "showstopper", and owed lane repairs and `[detection]`
+count among the showstoppers by this plan's reading, from that section's note of the policy's order (owed lane repairs,
+`[detection]`, `[blocking]`); (b) the measurement class (477 T649) - FR-008's own "after the scheduling policy's measurement
+class", on his words in the same section: "I would want measurement tasks to happen as the next priority down, even in advance of
+other bug fixes or tooling tasks or process improvements". Until T649 lands the class does not stand, and this feature's tasks rank
+right after `[blocking]` (SC-006's "until then"). `PERF_OVER_BUGFIX_MIN` (5 min/day, 461 T248) does not apply to this feature's
+tasks: that line ranks within class perf, and this feature's tasks rank ahead of the class.
+
+Within the feature each task is filed `[perf]` (451 FR-013: it makes the checks faster or measures where time goes) with its
+`[benefit: <n> min/day, <census>]` - the module's test seconds a tier run times the tier runs a day that held its crate, from the
+census that picked it - and, once 477 T659 lands, its `[effort: <n> builder-hours, <source>]`; a measurement task is filed
+`KIND=measurement` and ranks in the measurement class. Among this feature's open tasks the order is measured saving per effort
+(477 T659; the GM, 2026-12-16, 489's request "big savings for little effort first, on principle": "big savings for little effort
+is inherently a high-priority task"), by benefit alone until T659 lands. The census still picks the module begun (FR-005): a
+module's tasks are filed when the census picks it, so saving per effort orders the tasks open at one time - a module's, a lever's
+under D11 - and never begins a module ahead of the census's order (the plan's reading).
+
+How `docs/settings/builder-policy.txt` reads it: today no line can. The policy ranks a class before any feature's form (the file's
+header; `rust/guard/shared/src/builder_queue/policy.rs`), so a `491 all` line would rank this feature after every other feature's
+`[perf]` and `[bugfix]` task, and a `[perf]` filing alone ranks by benefit among other features' `[perf]` tasks. So this
+feature's first task adds a feature form, `<key> first` (the plan's choice: a feature form, not a class line, keyed by the
+feature's number as `all`, `floor` and `share` are): a feature with `first` ranks every one of its tasks after the showstoppers
+and class measurement and ahead of class perf, class bugfix and every other feature's form, its own tasks in class perf's order;
+tested on a task of this feature with the smaller benefit ranking above another feature's larger-benefit `[perf]` task and a
+`[bugfix]` task, and below a `[blocking]` task and a measurement task; BUILDER_SCHEDULING_POLICY's card, why and history updated
+in the same change (RN-204). The file gains, only his words setting it, `491 first note=the GM 2026-12-16: "making our tests
+faster is going to yield such enormous speed up on all of our ability to iterate on everything, that that should be our primary
+focus at the moment"`. Until that task lands, this feature's tasks rank where their `[perf]` filing puts them. At the GM's word to
+stop (FR-007) the session removes the line, his words recorded: a change he directs changes the file.
 
 ## Review history
 
