@@ -5474,6 +5474,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T611 (485 T126, 2026-12-16: a hand brief printed a block for b2 while the runner's builder was starting there)": {
+   "sha256": "06a7885d458b75656166fae32fdac6284e899aa634ab5418685a4a677442c2ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T611 Approach (checklist part A)": {
+   "sha256": "055421aa666f564f40d79a11708a74b80ac3e607d98b19bcb8f065cc1094e82d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22087,6 +22099,52 @@
      "summary": "The test is the merge crate's unit test, with no lane flow-test case.",
      "class": "within",
      "why": "The task line asks for 'a test'; the red-first unit test reproduces the production refusal verbatim and checks both outcomes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T611 (485 T126, 2026-12-16: a hand brief printed a block for b2 while the runner's builder was starting there)",
+    "### T611 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T611-briefing-lock",
+     "summary": "The runner holds a per-task flock (its pid in it) from before its brief to after its run-dispatch line, in next and again; a hand brief of a task whose lock another holds is refused naming the pid; the runner's own brief passes by /proc ancestry; a lock that cannot be made leaves the runner briefing as before.",
+     "class": "within",
+     "why": "The task line asks that a hand brief not start a second builder where a runner builder stands; the measured incident window (runner take to process start, before any dispatch line or launch record exists) is exactly what this lock covers, so it carries the task line's purpose rather than adding behavior. The fail-open on an unmakeable lock does not narrow the task line's refusal of a standing process or launch record, which the other two holds still carry."
+    },
+    {
+     "id": "T611-launch-record-at-brief",
+     "summary": "A hand brief whose tasks' held pool tree has a live builder in the runner's launch record (477 T556's launched.jsonl) is refused naming it, whatever the lane log says; a zombie/dead builder no longer refuses.",
+     "class": "within",
+     "why": "The task line's own words: builder-brief refuses a tree in which a runner builder's process or launch record stands, naming it. A dead builder is no longer a builder working the tree."
+    },
+    {
+     "id": "T611-launch-record-at-dispatch",
+     "summary": "builder_brief_hooks gains rule runner-works-tree: an Agent dispatch whose tree a live runner-launched builder works is refused naming it, BUILDER_BRIEF_OK its escape as for every rule of that guard; the record's reader moves into l7r_shared::lane_wake::launched so the guard can read it.",
+     "class": "within",
+     "why": "The task line names the builder Agent guard as the second place to refuse. The escape is the guard's standing mechanism for all its rules, not a carve-out written for this case; the refusal is the default. Moving the reader is implementation placement."
+    },
+    {
+     "id": "T611-no-escape-on-brief-refusals",
+     "summary": "The two builder-brief refusals carry no escape (as 477 T484's refusal has none); the runner's own brief is distinguished by ancestry, not an environment variable.",
+     "class": "within",
+     "why": "Stricter than or equal to what the task line asks; it narrows nothing the GM's words or the task line protect."
+    },
+    {
+     "id": "T611-BRIEFING_WAIT_S",
+     "summary": "One new GUESS knob, BRIEFING_WAIT_S = 5 s: how long the runner waits for a lock a hand brief's one-shot look momentarily holds.",
+     "class": "within",
+     "why": "A mechanism detail of the lock that keeps the runner from being refused by a hand brief's brief check; it removes no case the task line asks to be refused."
+    },
+    {
+     "id": "T611-tests",
+     "summary": "Red-first cases: hand brief under the lock refused and the runner's own passing; hand brief into a tree with a live launch refused, passing once a zombie; next holding the lock during its brief; the guard refusing a marker whose tree its own live child works, passing once killed (the test signals only its own child's group, 468 T190).",
+     "class": "within",
+     "why": "The task line asks for a test; these only fail when the requested refusals are absent, so they enforce the request (GM 2026-09-20)."
     }
    ]
   }

@@ -243,6 +243,42 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     assert!(within(|| !in_flight(&common, proc)));
 }
 
+// 477 T611 (485 T126, 2026-12-16): the runner's brief of a task runs under its briefing lock, held to its dispatch line - a hand
+// brief between the two is refused on it (`run_held::briefing_refusal`) - and let go once the dispatch is written
+// (`POOL_TREES_KEPT_BUSY.runner_dispatches`).
+#[test]
+fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dispatch() {
+    let (t, common) = repo("t611-briefing");
+    let tree = t.path().join("b2");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let lock = l7r_gate_task::builder_brief::run_held::briefing_path(&common, "485", "T126");
+    // the brief fails where it can take the lock itself, so it ran under the runner's
+    let brief = format!(
+        "flock -n {} true && exit 3; printf 'BUILDER-BRIEF 485 T126 KIND=fix JOBS=1 TREE={}\\n'",
+        lock.display(),
+        tree.display()
+    );
+    run_list(&common, &["485 T126"], "2026-12-16T08:40:17Z");
+    let made = next(
+        &common,
+        &env,
+        "2026-12-16T08:44:26Z",
+        Some(("485 T126".to_owned(), brief)),
+    );
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["move"], DISPATCHED, "{made:?}");
+    assert_eq!(
+        std::fs::read_to_string(&lock).unwrap(),
+        std::process::id().to_string()
+    );
+    let f = std::fs::File::open(&lock).unwrap();
+    assert!(l7r_shared::tool::flock(&f, "-n"));
+}
+
 #[test]
 fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
     let (t, common) = repo("t416-refused");

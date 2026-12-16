@@ -16,14 +16,14 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_shared::lane_wake::agent;
-use serde_json::{json, Value};
+use l7r_shared::lane_wake::launched;
+use serde_json::json;
 
 use super::Sent;
-use crate::log;
 
-// The runner's record of the builders it launched into pool trees, one JSON line a launch, in the agents' directory.
-pub const FILE: &str = "launched.jsonl";
+// The runner's record of the builders it launched into pool trees, one JSON line a launch, in the agents' directory (its reader
+// `l7r_shared::lane_wake::launched`, which `make builder-brief` and the builder dispatch guard ask too, 477 T611).
+pub const FILE: &str = launched::FILE;
 
 // GUESS knob: the tenths of a second a launch waits for the pool's turn before it says it waits (it waits on, `turn::lock`).
 // PROCESS: GUESS
@@ -52,7 +52,7 @@ pub fn start(
     prompt: &str,
 ) -> Result<Sent, Unstarted> {
     let _turn = l7r_gate_task::builder_tree::lock(common, TRIES);
-    let file = common.join(log::DIR).join(super::DIR).join(FILE);
+    let file = launched::path(common);
     if let Some(w) = working(&file, Path::new("/proc"), tree) {
         return Err(Unstarted::Worked(w));
     }
@@ -72,22 +72,13 @@ pub fn start(
 // does.
 #[must_use]
 pub fn working(file: &Path, proc: &Path, tree: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(file).unwrap_or_default();
-    let here = tree.to_string_lossy();
-    let lines: Vec<Value> = text
-        .lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect();
-    let s = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-    let l = lines.iter().rev().find(|l| {
-        l["tree"] == here.as_ref()
-            && agent::lives(proc, l["pid"].as_u64().unwrap_or(0), &s(&l["marker"]))
-    })?;
+    let l = launched::working(file, proc, tree)?;
     Some(format!(
-        "a builder already works {here}: pid {} ({}, launched {}, its output {}) - a second there is the double launch of 477 T556",
-        l["pid"],
-        s(&l["marker"]),
-        s(&l["utc"]),
-        s(&l["agent_log"])
+        "a builder already works {}: pid {} ({}, launched {}, its output {}) - a second there is the double launch of 477 T556",
+        tree.display(),
+        l.pid,
+        l.marker,
+        l.utc,
+        l.agent_log
     ))
 }

@@ -498,6 +498,7 @@ f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKE
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6d9c81916c57b42	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 f7dd68f8d293ee02	PASS	476	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run
+f7ede4e68c2aba21	PASS	440	builder-brief-hooks	refuse	a4d0967975969a3f6		BLOCKED (builder-brief): builder run-N-TN (pid N, launched N-N-NTN:N:NZ) works in <path>: a
 f83b4e1d0043a89d	PASS	312	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make record-checked (it writes a tracked record) while this tree's
 f8cfb24182d40700	PASS	157	no-poll-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: DETACH_OK with no reason given. Give one where the token is,
 f93067dc1ca2a729	PASS	278	check-bundle-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: source-reader on its prompt: decide first - N-x TN: its plan

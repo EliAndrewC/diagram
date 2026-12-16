@@ -288,6 +288,9 @@ pub mod heartbeat;
 // GUARD_EDIT_OK: feature 477 T515 - a runner's builder whose transcript stands silent, read by the runner and the stall line
 pub mod silent;
 
+// GUARD_EDIT_OK: feature 477 T611 - the runner's launch record, read by builder-brief and the builder dispatch guard
+pub mod launched;
+
 #[cfg(test)]
 mod tests;
 

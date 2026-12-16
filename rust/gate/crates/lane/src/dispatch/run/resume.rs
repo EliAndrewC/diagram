@@ -19,6 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_task::builder_brief::run_held;
 use serde_json::Value;
 
 use super::{dispatched, started, DISPATCHED, RESUMES};
@@ -98,6 +99,8 @@ pub fn again(
     let kept = aside(report, n);
     let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
     let line = resume_line(d, kept.as_deref(), &handoffs, n);
+    // 477 T611: the task's briefing lock held to its dispatch line, as `super::next` holds it
+    let _briefing = run_held::briefing(common, name, std::process::id());
     match started(common, env, &program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();

@@ -34,6 +34,9 @@
 // - a note under the block - a line after its `REPORT to` line - that asks its builder for a coverage run (477 T71, `coverage.rs`;
 //   every kind but a batch gate's coverage repair): the GM ruled on 2026-11-26 that a builder runs none, and on 2026-12-07 the
 //   session asked it under four closing halves' blocks; `COVERAGE_ASK_OK: <reason>` on a notes line escapes, recorded;
+// - a marker whose tree the lane's runner's builder works (477 T611, `runner_works`): its launch record
+//   (`shared::lane_wake::launched`) names the tree and that builder still lives - on 2026-12-16 a hand-dispatched builder of 485
+//   T126 found the runner's `claude -p` builder's edits appearing in b2 mid-run;
 // - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
 //   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
@@ -73,6 +76,7 @@ use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_brief::{self, Marker, JOBS_MAX, KINDS};
 use crate::shared::builder_pool::{self, Tree};
 use crate::shared::escape::enough;
+use crate::shared::lane_wake::launched::{self, Launch};
 use crate::shared::layout;
 use crate::shared::log;
 use crate::shared::session::Session;
@@ -194,6 +198,8 @@ pub(crate) enum Said {
     CoverageAsk(Marker, String),
     // That note let through on a `COVERAGE_ASK_OK` line, with its reason.
     CoverageOk(String),
+    // A marker whose tree the lane's runner's live builder works (477 T611): that builder's launch.
+    Runner(Marker, Launch),
 }
 
 // Does `prompt` name `tree` - its path, ended there?
@@ -299,6 +305,13 @@ pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
     }
 }
 
+// The runner's launch into `tree` whose builder still lives under `proc`, read from the launch record of the tree's git common
+// directory; none where the tree stands in none, or no such builder does.
+fn runner_works(tree: &Path, proc: &Path) -> Option<Launch> {
+    let common = layout::common_dir(tree)?;
+    launched::working(&launched::path(&common), proc, tree)
+}
+
 // A marker held to its kind, its jobs, the pool's tree and, for a measurement, `text`'s edit lines.
 fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if !KINDS.contains(&m.kind.as_str()) {
@@ -309,6 +322,9 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     }
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
+    }
+    if let Some(l) = runner_works(&m.tree, Path::new("/proc")) {
+        return Said::Runner(m, l);
     }
     if let Some(line) = build_on(text) {
         return Said::BuildOn(m, line.trim().chars().take(120).collect());
@@ -375,6 +391,10 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
         Said::Tree(m, holder) => (
             format!("BLOCKED (builder-brief): the marker's tree {} is not held by {} {} in the pool ({holder}).\n\nRun: {}\nIt takes the task's tree from the pool and prints the block with it (make builder-trees lists who holds each).\n{OUT}", m.tree.display(), m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
             "tree-not-held",
+        ),
+        Said::Runner(m, l) => (
+            format!("BLOCKED (builder-brief): builder {} (pid {}, launched {}) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: {}\n{OUT}", l.marker, l.pid, l.utc, m.tree.display(), l.agent_log),
+            "runner-works-tree",
         ),
         Said::Edits(m, line) => (
             format!("BLOCKED (builder-brief): a KIND=measurement brief orders a source edit: `{line}`. A measurement changes no source; its report is the next builder's brief.\n\nSend the measurement alone, then: {}\n{OUT}", made(&m.task, &m.feature, "fix")),

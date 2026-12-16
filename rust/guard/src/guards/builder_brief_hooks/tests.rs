@@ -463,3 +463,61 @@ fn an_integrate_repair_s_own_line_passes() {
     let want = Said::BuildOn(marker("fix", 1, "T334", T271), line.to_owned());
     assert_eq!(said(&brief("fix", line)), want);
 }
+
+// RED FIRST (477 T611; 485 T126, 2026-12-16 ~08:44Z): a marker borne out by the pool, but its tree is one the lane's runner
+// launched a builder into that still lives (its launch record, its pid, its marker in its environment) - refused, naming that
+// builder; once it is gone, passed. The builder is this test's own child, its group killed by the test.
+#[test]
+fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
+    use std::os::unix::process::CommandExt as _;
+    let dir = crate::shared::tempdir::TempDir::new("builder-brief-runner");
+    let common = dir.path().join(".git");
+    let tree = dir.path().join(".worktrees/b1");
+    std::fs::create_dir_all(&tree).unwrap();
+    let mark = "run-451-T334";
+    let mut child = std::process::Command::new("sleep")
+        .arg("300")
+        .env(crate::shared::lane_wake::agent::ENV, mark)
+        .stdin(std::process::Stdio::null())
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let pid = child.id();
+    let record = crate::shared::lane_wake::launched::path(&common);
+    std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+    std::fs::write(&record, format!("{{\"utc\": \"2026-12-16T08:44:47Z\", \"tree\": \"{}\", \"pid\": {pid}, \"marker\": \"{mark}\", \"agent_log\": \"/l/run.log\"}}\n", tree.display())).unwrap();
+    let pool = vec![Tree {
+        tree: tree.clone(),
+        feature: "451".to_owned(),
+        tasks: vec!["T334".to_owned()],
+        since: String::new(),
+    }];
+    let m = Marker {
+        feature: "451".to_owned(),
+        task: "T334".to_owned(),
+        kind: "fix".to_owned(),
+        jobs: 1,
+        tree: tree.clone(),
+    };
+    let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
+    // up to 5 s for the child's environment to read as the marker's
+    let _ = (0..1_000).find(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        crate::shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+    });
+    let got = verdict(&call("builder", &prompt), &pool);
+    let Said::Runner(_, l) = &got else {
+        panic!("{got:?}");
+    };
+    assert_eq!((l.pid, l.marker.as_str()), (u64::from(pid), mark));
+    let (text, rule) = refusal(&got).unwrap();
+    assert_eq!(rule, "runner-works-tree");
+    assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");
+    // the test's own child's group, its pid above 1
+    crate::shared::signal::send(
+        crate::shared::signal::Target::Group(pid),
+        crate::shared::signal::SIGKILL,
+    );
+    let _ = child.wait();
+    assert_eq!(verdict(&call("builder", &prompt), &pool), Said::Pass);
+}

@@ -681,7 +681,12 @@ pub(crate) fn hinted(
     }
     // 477 T484: a hand brief of a task the runner's run-list builder still works, refused before its tree is handed out again
     if !env.lane_agent {
-        if let Some(why) = run_held::refusal(&common, &env.proc, &key, &bundle) {
+        // 477 T611: ...while the runner briefs it (before its dispatch line), or its launched builder works its tree
+        let me = u64::from(std::process::id());
+        if let Some(why) = run_held::refusal(&common, &env.proc, &key, &bundle)
+            .or_else(|| run_held::briefing_refusal(&common, &env.proc, me, &key, &bundle))
+            .or_else(|| run_held::launched_refusal(&common, &env.proc, &key, &bundle))
+        {
             return refused(why);
         }
     }

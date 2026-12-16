@@ -270,6 +270,10 @@ pub fn next(
         let owed = json!({"why": WHY, "task": name, "line": line, INFO: true});
         said(common, now, &owed, &mv)
     };
+    // 477 T611: the task's briefing lock held from before its brief to after its dispatch line - a hand brief of it between the
+    // two (485 T126's at 08:44:28Z, 2026-12-16) is refused (`run_held::briefing_refusal`); let go when this returns
+    let _briefing =
+        l7r_gate_task::builder_brief::run_held::briefing(common, &name, std::process::id());
     let mv = match started(common, env, &program, (&name, &cmd), "") {
         Ok(mv) => mv,
         Err(why) => return refused(why),

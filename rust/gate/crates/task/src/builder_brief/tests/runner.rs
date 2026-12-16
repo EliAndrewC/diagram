@@ -152,3 +152,66 @@ fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it()
     assert_eq!(ended.code, 0, "{}", ended.stderr);
     drop(dir);
 }
+
+// 477 T611 (485 T126, 2026-12-16): the runner's brief of T126 took b2 at 08:44:26Z and its builder started ~08:44:47Z, its dispatch
+// line written after; the session's hand brief at 08:44:28Z read no dispatch line and printed a block for b2. While the runner
+// holds a task's briefing lock a hand brief of it is refused, naming the runner; its own brief (a process under the holder)
+// passes, and once the lock is let go so does any.
+#[test]
+fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own_passes() {
+    let (dir, root) = world("brief-run-briefing");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let common = common_of(&root);
+    let lock = crate::builder_brief::run_held::briefing(&common, "9001 T01", 4343);
+    let hand = run(&ask, &root, &e, "");
+    assert_eq!(hand.code, 2, "{}", hand.stdout);
+    assert_eq!(hand.stderr, "builder-brief: refused - 9001 T01 is being briefed by the lane's runner (pid 4343) now: its run-list builder starts in the tree that brief takes, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n");
+    assert!(pool_of(&root).is_empty());
+    // the runner's own brief: this process's parent's parent the holder, on the test's `/proc` stand-in
+    let me = std::process::id();
+    put(
+        &e.proc,
+        &format!("{me}/stat"),
+        &format!("{me} (l7r-gate) S 4300 1\n"),
+    );
+    put(&e.proc, "4300/stat", "4300 (sh) S 4343 1\n");
+    let own = run(&ask, &root, &e, "");
+    assert_eq!(own.code, 0, "{}", own.stderr);
+    drop(lock);
+    // let go: a hand brief of it (the tree its own) passes
+    std::fs::remove_dir_all(&e.proc).unwrap();
+    let after = run(&ask, &root, &e, "");
+    assert_eq!(after.code, 0, "{}", after.stderr);
+    drop(dir);
+}
+
+// 477 T611: a hand brief of a task whose held tree the runner's launch record names with its builder alive is refused naming it,
+// though no dispatch line is written yet; the builder gone, it passes.
+#[test]
+fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_naming_it() {
+    let (dir, root) = world("brief-run-launched");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let first = run(&ask, &root, &e, "");
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    put(
+        &common_of(&root),
+        "l7r-lane/agents/launched.jsonl",
+        &format!("{{\"utc\": \"2026-12-16T08:44:47Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/run-9001-T01.log\"}}\n", tree.display()),
+    );
+    put(&e.proc, "4242/stat", "4242 (claude) S 1 1\n");
+    put(
+        &e.proc,
+        "4242/environ",
+        "HOME=/h\0L7R_LANE_AGENT=run-9001-T01\0",
+    );
+    let hand = run(&ask, &root, &e, "");
+    assert_eq!(hand.code, 2, "{}", hand.stdout);
+    assert_eq!(hand.stderr, format!("builder-brief: refused - {} is held for 9001 T01 and the lane's runner's builder run-9001-T01 (pid 4242, launched 2026-12-16T08:44:47Z, output /l/run-9001-T01.log) works in it, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n", tree.display()));
+    put(&e.proc, "4242/stat", "4242 (claude) Z 1 1\n");
+    let gone = run(&ask, &root, &e, "");
+    assert_eq!(gone.code, 0, "{}", gone.stderr);
+    drop(dir);
+}
