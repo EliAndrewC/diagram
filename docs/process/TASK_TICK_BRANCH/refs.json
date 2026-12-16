@@ -174,6 +174,7 @@
     "rust/guard/shared/src/builder_queue/tests/unlanded.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
+    "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
     "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
     "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
     "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
@@ -181,6 +182,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/027-T214-T214.md",
     "specs/477-lane-builder-followups/archive/tasks-done/028-T208-T208.md",
     "specs/477-lane-builder-followups/archive/tasks-done/029-T218-T218.md",
+    "specs/477-lane-builder-followups/plan-review.json",
     "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/003-T45-T48.md",
     "specs/484-docs-dev-cleanup/archive/tasks-done/004-T47-T47.md",
@@ -1064,6 +1066,10 @@
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
@@ -1298,6 +1304,10 @@
     {
       "file": "rust/guard/shared/src/builder_queue/tests/unlanded.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",

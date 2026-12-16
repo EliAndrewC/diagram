@@ -85,6 +85,10 @@
       "why": "make queue-add's amend of a line, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
     },
     {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs",
+      "why": "a task owed its tick or its promotion listed apart, POOL_TREES_KEPT_BUSY.queue_file's and TASK_TICK_BRANCH.done_on_develop's; asserts no rule of this card"
+    },
+    {
       "tests": "rust/gate/crates/task/src/builder_queue/tests/procedure.rs",
       "why": "a queue line's procedure tag copied (plumbing); asserts no rule of this card"
     },
@@ -251,6 +255,10 @@
     {
       "tests": "rust/guard/src/guards/pool_idle_hooks/tests/full.rs",
       "why": "the full count and the memory line, MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.no_handout_passes's; one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands asserts pass_kept - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/src/guards/pool_idle_hooks/tests/pause.rs",
+      "why": "the pool's pause silencing the Stop, POOL_TREES_KEPT_BUSY.pause_silences's and COORDINATOR_KEPT_AWAKE.pause_holds_wake's; asserts no rule of this card"
     },
     {
       "tests": "rust/guard/src/guards/pool_idle_hooks/tests/run.rs",

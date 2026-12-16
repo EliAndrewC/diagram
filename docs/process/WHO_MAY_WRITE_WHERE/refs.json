@@ -75,7 +75,9 @@
     "rust/guard/src/guards/make_only_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks/tests.rs",
-    "specs/477-lane-builder-followups/tasks.md",
+    "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/481-T615-T615.md",
+    "specs/477-lane-builder-followups/plan-review.json",
     "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
     "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
     "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md",
@@ -247,6 +249,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

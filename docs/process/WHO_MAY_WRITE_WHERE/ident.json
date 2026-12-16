@@ -98,6 +98,10 @@
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
+      "tests": "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs",
+      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
       "tests": "tests/hooks/test-coordinator-hooks.sh",
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
     },

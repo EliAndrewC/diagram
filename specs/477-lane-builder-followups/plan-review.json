@@ -5522,6 +5522,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T615 (check-process-idents red on staging: 5 tests in 3 files moved out by 485 T143 cite no rule of BUILDER_SCHEDULING_POLICY or WHO_MAY_WRITE_WHERE, observed 2026-12-16, method: `check process-idents` in this tree)": {
+   "sha256": "eaf26315273e1928558baa570836bf8f6e2bad390efa5024d270857abb6c9fb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T615 Approach (checklist part A)": {
+   "sha256": "bf3f9024226aff2d2cbf33bad0665e8cb519293d1451916ffe524e74771a17f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -22327,6 +22339,46 @@
      "summary": "Done is no pool-idle hold followed within a minute by a refused make watchdog in the coordinator's transcripts after landing.",
      "class": "within",
      "why": "Measures exactly the symptom the task line names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T615 (check-process-idents red on staging: 5 tests in 3 files moved out by 485 T143 cite no rule of BUILDER_SCHEDULING_POLICY or WHO_MAY_WRITE_WHERE, observed 2026-12-16, method: `check process-idents` in this tree)",
+    "### T615 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T615-D1 untested_by_design, not a citation",
+     "summary": "The five tests are listed in untested_by_design rather than made to cite a rule of BUILDER_SCHEDULING_POLICY / WHO_MAY_WRITE_WHERE, because each asserts rules of other cards (POOL_TREES_KEPT_BUSY, TASK_TICK_BRANCH, COORDINATOR_KEPT_AWAKE, COORDINATOR_ONLY_ORCHESTRATES).",
+     "class": "within",
+     "why": "The task line names both remedies ('each test cites the rule it asserts or is listed untested_by_design'); the plan picks the one the tests' own Asserts lines support, and a citation of a rule the test does not assert would be a false claim. The goal (check-process-idents green so the tier no longer stops) is met in full, nothing excluded."
+    },
+    {
+     "id": "T615-D2 scope: 5 tests in 3 files",
+     "summary": "Covers owed_tick.rs (2), pause.rs (1) under BUILDER_SCHEDULING_POLICY and unbriefed.rs (2) under WHO_MAY_WRITE_WHERE.",
+     "class": "within",
+     "why": "Exactly the set the task line's ALSO clause names after 485 T143 sorted the tests; nothing of the red output is left out."
+    },
+    {
+     "id": "T615-D3 unbriefed.rs as a file entry, worded as its siblings",
+     "summary": "Three entries, the coordinator_hooks one a whole-file entry worded word for word as its siblings (amend.rs, run.rs, plan_dir.rs), pointing at WHO_MAY_WRITE_WHERE's coordinator rule.",
+     "class": "within",
+     "why": "A form choice inside the remedy the task line allows; follows the existing convention in the same ident.json."
+    },
+    {
+     "id": "T615-D4 refs.json by make process-refs only; no code or test changed",
+     "summary": "Both refs.json rewritten by make process-refs; data-only change.",
+     "class": "within",
+     "why": "483 D10 makes make process-refs the only writer of refs.json; the task asks for no code change."
+    },
+    {
+     "id": "T615-D5 done measure",
+     "summary": "Done is check process-idents exit 0 with no problems line in this tree; red exit records and sets down, a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Matches the task line's stated purpose (the tier stops on these) and the check's own pass condition."
     }
    ]
   }

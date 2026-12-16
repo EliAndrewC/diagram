@@ -153,11 +153,12 @@
     "specs/477-lane-builder-followups/archive/plan-done/112-T360-T360.md",
     "specs/477-lane-builder-followups/archive/plan-done/113-T344-T344.md",
     "specs/477-lane-builder-followups/archive/plan-done/432-T613-T613.md",
+    "specs/477-lane-builder-followups/archive/plan-done/434-T615-T615.md",
     "specs/477-lane-builder-followups/archive/tasks-done/154-T348-T348.md",
     "specs/477-lane-builder-followups/archive/tasks-done/162-T360-T360.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/481-T615-T615.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md",
-    "specs/477-lane-builder-followups/tasks.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md"
@@ -330,6 +331,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task/src/builder_queue/tests/amend.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -526,6 +531,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/src/guards/pool_idle_hooks/tests/full.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/src/guards/pool_idle_hooks/tests/pause.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
