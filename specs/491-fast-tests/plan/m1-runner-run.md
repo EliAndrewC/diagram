@@ -23,8 +23,9 @@ Its tests run a scratch world (`tests/world.rs`): a bare origin, the clone, the 
   ref and its parent; the gate lock's holder and whether it lives.
 - **Decider** - forming (which hand-ins, cut where, `LANE_MAX`), then after each outcome: carry the next change; a carry in
   conflict or refused; run `make land` for a set; a green push, a failed push (again once, then one `integrate` entry); a red read
-  by `attribute` (already a function of data) - a placed change ejected, a one-pass red's fix-up, a halving (`halve`, already of
-  data), a first-pass hold or refusal, a stop; which done refs to delete; each log line and repair entry the step writes.
+  by `attribute` (which reads the attempt's Phase lines and the deltas itself today, 5 file or process calls: split as D1 splits
+  the rest, its reading the reader's) - a placed change ejected, a one-pass red's fix-up, a halving (`halve`, no file, process or
+  git call today), a first-pass hold or refusal, a stop; which done refs to delete; each log line and repair entry the step writes.
 - **Actor** - the tree brought to `origin/main`, `make carry`, `make land` with its environment (`in_tree`, `STRIPPED`), the
   attempt file, `update-ref -d`, the revert and the eject's entry, `make arbiter-ask`, a line appended to the lane's or pool's log.
 - **Outcomes** - each `make`'s exit and output, the Phase lines of the attempt's span, the unmerged paths of a stopped carry,

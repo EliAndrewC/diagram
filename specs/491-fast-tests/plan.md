@@ -17,14 +17,15 @@ module's unit tests build descriptions in memory and assert the actions; at most
 Before the first module, a census and the tier's baseline split are taken (D2, D3). At the record's serial figures the order
 begins lane `runner::run`, land `hand_in`, the `sync-with-main` and `review-gate` suites, land `file_staged`, the `land-tooling`
 suite and lane `snapshot`; the four Rust modules' seams are D6 to D9, each in its own part, and a suite's section is added when a
-census picks it (D10). 477 T655's measured compile levers slot in between modules as their own amendments (D11). The work stops
-at the GM's word (D12).
+census picks it (D10). 477 T655's measured compile levers land as their own amendments and tasks as soon as measured, whatever
+module is in work (D11). The work stops at the GM's word (D12).
 
 ## Technical Context
 
 Rust 1.87.0 (pinned by `scripts/container/setup-dev-env.sh`). The `lane` crate (`rust/gate/crates/lane/src/runner/run.rs` and
 `runner/run/`, `snapshot.rs` and `snapshot/`) and the `land` crate (`rust/gate/crates/land/src/land/hand_in.rs` and `hand_in/`,
-`file_staged.rs` and `file_staged/`). Tested by `make rust-test CRATE=rust/gate/crates/<crate>` (each crate's lines held at 100%
+`file_staged.rs` and `file_staged/`); for the suites (D10), `tests/hooks/test-*.sh` and the scripts they test, `scripts/*.sh`
+HELD (opened by `make guard-edit FILE=<file> WHY="<reason>"` before a first edit). Tested by `make rust-test CRATE=rust/gate/crates/<crate>` (each crate's lines held at 100%
 by its own tests), `make builder-checks`, `make done`; the census by the record's `run-binaries.sh`, `tests-tsv.sh` and
 `suite-cases.sh`. The profiles as they stand: `[profile.dev] opt-level = 2` (`rust/Cargo.toml`), `[profile.test]` inheriting it,
 `[profile.tool]` inheriting `release`. Performance bookends: N/A - no generator or engine change; each landing's own before and
@@ -37,6 +38,8 @@ after is D3's.
 - **V. Protecting the GM's writing**: PASS - no task edits request.md; the GM's stop is recorded there by the session (D12).
 - **VI. Verify before reporting done**: PASS - each landing measured before and after (D3), its branches shown covered (D5).
 - **X. Code discipline**: PASS - red-first where a test is new, `make static`, functions under 100 lines, files under 1,000.
+- **XVIII. A guard ships with its test, and that test runs**: PASS - a suite case is removed only where the unit test now
+  checking its decision runs in the same tier, mapped (D4, D10); each suite keeps its end-to-end cases.
 - **XIII. No known regressions**: PASS - behavior unchanged, every removed test mapped to the test now checking its decision
   (D4); the kept end-to-end tests and the lane's flow test (486) run the real `git` and `make` paths.
 - **XIV. Fix defects where you find them**: PASS - each task's "Found and left?".
@@ -58,7 +61,7 @@ read by the reader or run by the actor, its result an outcome; its own tests sta
 
 **D2 - the order and its censuses (US1 scenario 5, US2 scenario 5, FR-005).** Before each module is begun, the census is taken by
 the record's method over every Rust test binary and every `tests/hooks/test-*.sh` suite, the host's load beside it, under
-`docs/records/measurements/<date>/491-census-<n>/`, and the slowest not yet refactored is begun; the first census is taken too,
+the module's record directory (D3), and the slowest not yet refactored is begun; the first census is taken too,
 not read from the record. At the record's serial figures the order is lane `runner::run` 473 s, land `hand_in` 268 s,
 `sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot` 92 s - provisional
 until each census. The record's parallel table (`runner::run` 325 tests at 1 s or more, 1,048 s) orders nothing: it was taken at
@@ -66,9 +69,10 @@ load 50-100 (spec "Why"). Within a module, its slowest test group goes first (th
 
 **D3 - each landing's measure (US2, FR-006).** As US2 states it, not restated here: the census's serial seconds; the tier's
 test-side minutes over `WINDOW_D` days before and after, over every run and over the runs holding the module's crate; the tier's
-step split, test-side beside build-side, each with its load. The baseline split is taken once with the first census. Each
-module's record is `docs/records/measurements/<date>/491-<module>/`, with the script that read the event log beside it, and is
-reported to the GM at his next check-in (US3 scenario 1). A compile lever landed inside a module's windows is named in its record
+step split, test-side beside build-side, each with its load. Each module's record is one directory,
+`docs/records/measurements/<date>/491-<module>/`, holding the census that picked it, its before, its after and its splits, with
+the scripts that read the event log beside them (US2 scenarios 3 and 5's "same record directory"); the baseline split, taken
+once with the first census, is in the first module's. Each is reported to the GM at his next check-in (US3 scenario 1). A compile lever landed inside a module's windows is named in its record
 (D11).
 
 **D4 - kept end-to-end tests, and the map (US1 scenarios 3-4, FR-003, FR-004, SC-002).** A module's kept real-git tests live in
@@ -81,8 +85,8 @@ unit test or kept test that now checks its decision, and each kept test with its
 a part). Each part names candidates for its kept tests; its task settles them.
 
 **D5 - branch coverage shown (US1 scenario 2, FR-002, SC-001).** Each module's task runs `cargo llvm-cov --branch` over its
-crate with `RUSTC_BOOTSTRAP=1` (as the record ran libtest's unstable flags) and writes the decider's branch figure in its record;
-where the 1.87 toolchain's branch coverage does not run, the decider is written one branch a line (a match arm, an `if` body each
+crate with `RUSTC_BOOTSTRAP=1` (as the record ran libtest's unstable flags; GUESS: not yet tried on the 1.87 toolchain) and
+writes the decider's branch figure in its record; where it does not run, the decider is written one branch a line (a match arm, an `if` body each
 its own line) and the crate's line figure, held at 100% by the cover step, shows each branch, the record saying which. SC-001's
 `PATH` test: the module's unit tests run once with `git` and `make` absent from `PATH`, the run in its record.
 
@@ -99,8 +103,9 @@ its own line) and the crate's line figure, held at 100% by the cover step, shows
 world and runs a script or a binary against it (the record: "the git-world cost of the Rust tests, in shell"). Where the case
 checks a Rust binary's decision, that decision is checked by the binary's module's unit tests on its description (D1) and the
 case is removed, mapped as D4 maps a test; where it checks a shell script's (`scripts/sync-with-main.sh`'s route, 770 lines), the
-script's decision is moved into a Rust function the script calls, unit-tested so; at most `KEPT_E2E` cases a suite stay, the
-hooks run from `develop` so their end-to-end cases run at promotion (RN-194). A suite's own section - its cases, where each
+script's decision is moved into a Rust function the script calls, unit-tested so; a few cases a suite stay end to end (GUESS: at
+most 5, the plan's number, the spec's `KEPT_E2E` being a Rust module's), run where they run today until the GM rules where they
+run (477 T647's question). A suite's own section - its cases, where each
 decision goes, its kept cases - is added to this plan by an amendment when a census picks it, before it is begun (the plan's
 choice: the four Rust modules are planned now, the suites' code read when their turn comes).
 
@@ -108,9 +113,10 @@ choice: the four Rust modules are planned now, the suites' code read when their 
 peak memory, test builds apart from tool builds: the workspace's own crates' opt-level (2, 1, 0; dependencies kept at 2), the
 newest stable toolchain against 1.87, the two `build.rs` files' rerun directives, each crate's rustc peak memory and `-j` per
 cargo call. This plan states no saving. When T655 reports, each lever whose saving is measured and whose change is small - a
-profile line, a toolchain pin and its new lints, a rerun directive - gets FR-009's amendment and its task, taken before the next
-module is begun and never inside a module in work (the plan's choice: a module's before and after then measure the refactor
-alone), ahead of the next module by the GM's "worth doing sooner" (the check-ins). The opt-level lever's amendment takes "by
+profile line, a toolchain pin and its new lints, a rerun directive - gets FR-009's amendment and its task at once (T655's "a measured
+win becomes its own small task at once"; the GM's "worth doing sooner", the check-ins), whatever module is in work - a module's
+record names a lever landed inside its windows (D3). A lever's saving may be compile minutes or peak memory (the GM: "saving
+RAM is our biggest bottleneck", by what is built). The opt-level lever's amendment takes "by
 what is built" as its proposal: test builds unoptimized wherever they are built (a builder's, the tier's, the lane gate's), the
 tools built from `develop` optimized, a landing on main optimized only when nothing else is in flight - each setting a knob
 RN-205 gives the reviewer. As modules land, test run time falls, so an unoptimized test build's slower run costs less; its
@@ -119,13 +125,14 @@ scenario 1), not an early lever unless measured small.
 
 **D12 - the stop, the rank, and what follows (US3, US4 scenarios 1 and 3, FR-007, FR-008, SC-006).** No figure stops the work;
 the session reports each module's record at the GM's check-ins and records his word to stop in request.md, with any module in
-work and how far it got (US3 scenario 2); then compilation's amendment is drafted from T655 (US4 scenario 1). The rank: the
-scheduling policy's record (`docs/settings/builder-policy.txt`, read by `rust/guard/shared/src/builder_queue/policy.rs`) gains a
-class line naming one feature, `class feature 491 note=the GM 2026-12-16: "that should be our primary focus at the moment"`,
-ranking that feature's open tasks where the line stands among the class lines - after `class measurement` once 477 T649 adds it,
-before `class perf` and `class bugfix`; owed repairs and `[blocking]` stay first, and other features' work is offered when
-491 has none workable (the plan's choice: the record's own mechanism, one new line kind; a rank set by tags alone would put other
-features' perf and bugfix work first).
+work and how far it got (US3 scenario 2); then compilation's amendment is drafted from T655 (US4 scenario 1). The rank (the plan's choice, the
+scheduling policy's own route, no new mechanism): each of this feature's tasks is filed `[perf]` (FR-013: it makes the checks
+faster or measures where time goes) with its `[benefit: <n> min/day, <census>]` - the module's test seconds a tier run times the
+tier runs a day that held its crate, from the census that picked it - and a measurement task as `KIND=measurement`. Under 477
+T649's order (owed repairs, `[detection]`, `[blocking]`, class measurement, class perf by benefit, class bugfix, the features'
+forms) they rank after the measurement class and ahead of every feature's bugfix and plain work; until T649 lands, class perf
+stands first. Another feature's `[perf]` task of larger benefit still ranks ahead; closing that gap would take a line in
+`docs/settings/builder-policy.txt`, which only the GM's words set.
 
 ## Review history
 
