@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T619 [kind: local/tooling] a sync replay doubles task lines both sides already hold: at 2026-12-16 ~13:2xZ file-staged's replay (477 T591) of the coordinator's commits re-applied task-add commits whose copies staging already held (the tree had not moved onto staging's tip after earlier filings), and its result held T616 and T617 twice each (identical text), so every later filing and the runner's T617 handout stopped on 'task id is taken' - the replay skips a commit whose change staging already holds (by patch or by the task line's id and text), and file-staged moves the clone onto staging's tip after every filing or says it did not, with a test on this pair
       research: rendering
+- [ ] T620 [kind: local/tooling] promote docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count.py (which repeats t278-count.py) to a measure subcommand in rust/gate/crates/measure/ with a make target: each check-tier snapshot's changes by kind (hand-in, merge, refs.json, revert, other) and the tier minutes each kind cost, over a window (477 T616's report)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
