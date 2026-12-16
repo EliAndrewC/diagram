@@ -228,7 +228,6 @@
 {"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"REACH","kind":"rust","init":"80"}
 {"file":"rust/gate/crates/plan/src/plan/record.rs","name":"RANGE_MAX","kind":"rust","init":"100"}
 {"file":"rust/gate/crates/plan/src/plan/sections.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/plan/src/plan/sections.rs","name":"TYPO_WORDS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/plan/src/plan/status.rs","name":"JUDGED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/pool/src/cache/engine.rs","name":"BLOCK","kind":"rust","init":"64"}
 {"file":"rust/gate/crates/pool/src/walk.rs","name":"BLOCK","kind":"rust","init":"64"}

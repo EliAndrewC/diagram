@@ -35,6 +35,7 @@ thread_local! {
 
 // Words a "typo" may never touch (feature 375 FR-005(b), plan D6): a number, a quantity, a negation or a quantifier changes a
 // decision however few letters it moves - "two" -> "ten", "all" -> "any", "must" -> "may".
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 const GUARDED: [&str; 74] = [
     "zero",
     "one",
@@ -112,6 +113,7 @@ const GUARDED: [&str; 74] = [
     "least",
 ];
 // How many words a typo-scale edit may change in the whole plan.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 const TYPO_WORDS: usize = 3;
 
 // Every plan pattern, its search given no step limit. WHY (feature 449, found 2026-11-18, the class T151 and T185 name): `fancy_regex`

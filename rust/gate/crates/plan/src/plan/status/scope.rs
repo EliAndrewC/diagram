@@ -103,6 +103,8 @@ pub(super) fn cited_scope(
 // plan-delta` bundles it. An open task's section stays its own tick's (451 T84). WHY: as 477 T311's, under review-tier builder each
 // builder's review clears its own section alone, so 451 T84's scope held every push of a busy feature on blocks no landing task
 // touched (477's plan.md 33 KB).
+// Its `outside` takes every block the push changes, but [`super::in_scope`] reads it for a block inside no task's section alone, so
+// an open task's changed block is still asked only where the scope holds that task.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 pub(in super::super) fn push_scope(
     tasks: &str,

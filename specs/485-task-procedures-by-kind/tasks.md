@@ -80,6 +80,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T126 [kind: local/tooling] close-out-cycle: a scope waiver's ruling must name each path tree-relative - procedure-close's Waiver::names matches the refused path as a whole word, so 485 T68's ask:485-T68-scope (paths prefixed /diagram/.worktrees/coordinator/) waived nothing and cost a second ask (ask:485-T68-scope-paths); say it in .claude/agents/close-out-cycle.md and the round arbiter's file, or have Waiver::names strip the tree root (485 T68's figures)
       research: rendering
+- [ ] T127 [kind: local/tooling] procedure/close.rs format_refusal takes any JSON whose ruling is in RULINGS without checking it was ruled on the ident's format trigger, where PLAN_REVIEWED_BEFORE_TICK's why.md takes a round arbiter's ruling on the format trigger (process-drift DRIFTED fix: code, /diagram/.git/l7r-close-out/485-T57-drift2.md; found by 485 T83): a scope accept could stand as the FORMAT evidence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

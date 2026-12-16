@@ -268,7 +268,8 @@ pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String
 }
 
 // Each recorded block plan.md no longer has and the archive does not hold, as `(removed) <key>`: an archived block is judged as a live
-// one is (feature 385 T65), and a re-dated heading is the same block (feature 444 T20, D4).
+// one is (feature 385 T65), and a re-dated heading is the same block (feature 444 T20, D4). The unfilled stub of a task
+// closed withdrawn or built inside another's is owed here and excused by the scope, [`in_scope`] (451 T359).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 fn removed_blocks(
     have: &Map<String, Value>,
@@ -455,6 +456,8 @@ impl Layout {
 // tree): 14 were refused on the whole feature, 6 of them on other open tasks' sections or a filled template's old heading alone - an
 // open task's section is reviewed when its own task is decided (feature 375 FR-003a), not before another task's tick. A heading that
 // only names a task makes it the owner of no block inside another task's own section (451 T180).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 fn in_scope(
     keys: Vec<String>,
     review: &Value,

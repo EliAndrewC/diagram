@@ -43,7 +43,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   any change, unless it was moved unchanged to `plan-done.md` or a `plan/` part, or it was the unfilled stub of a task closed
   withdrawn (`make task-withdraw`'s dated box) or built inside another's; a filled block removed is owed whatever its box says.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
-  the Approach block of the task; every other ask stands, and the closing half's hand-in and the tick owe the section. A
+  the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
+  every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A
   measurement's hand-in owes its section as a fix's does: the landing's tick asks it whatever the kind, so a section put off
   at hand-in is refused there, past the builder who could write it.
 - **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder writes its

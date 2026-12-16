@@ -1118,6 +1118,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T83 (trial 5's process-drift rerun on PLAN_REVIEWED_BEFORE_TICK, `/diagram/.git/l7r-close-out/485-T57-drift2.md`: 2 DRIFTED fix: claim, 1 MISLABELED, 3 CANNOT-TELL)": {
+   "sha256": "0098de17d0b989bbc7ac57a2d7a381e914afdbaeb90a80436eb0af6d3effdcac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "a50e0b804dd363ba3ea6f492da54b360fb90955e981ac8eea25c8c1a0ed2a3da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5211,6 +5223,52 @@
      "summary": "Green: red-first case passes and the earlier procedure tick case holds; red: recorded, set down, impossibility ruled via make arbiter-ask",
      "class": "within",
      "why": "Procedure, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T83 (trial 5's process-drift rerun on PLAN_REVIEWED_BEFORE_TICK, `/diagram/.git/l7r-close-out/485-T57-drift2.md`: 2 DRIFTED fix: claim, 1 MISLABELED, 3 CANNOT-TELL)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T83-a",
+     "summary": "The 2 DRIFTED fix: claim (hand_in.rs section_of, build-half.md) are settled by restating why.md's and the card's build_half_later to name the feature-close check's deferral; code and build-half.md unchanged.",
+     "class": "within",
+     "why": "The drift verdicts themselves ask fix: claim, and constitution XIV (a research or decision claim the code does not match, where the behavior is fine, is fixed by restating the claim) points the same way; the task line asks exactly this. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T83-b",
+     "summary": "procedure.rs::LISTED re-cited as PROCESS: NONE - spec US3's initial list of kinds (485).",
+     "class": "within",
+     "why": "The MISLABELED verdict asked for it and the task line names it; the kinds list is FR-007/US3's, which no process decision holds."
+    },
+    {
+     "id": "T83-c",
+     "summary": "The 3 CANNOT-TELL (bundle gaps) settled by reading the code and adding citations/comments: TYPO_WORDS and GUARDED cite blocks_judged (baseline row pruned), removed_blocks' comment names in_scope, in_scope cites blocks_judged and push_scope, push_scope's comment states outside's reading; refs.json regenerated.",
+     "class": "within",
+     "why": "Citation and comment work only, no behavior moves; it is the task line's third item and serves the process-decision citation work the request's 2026-12-15 amendments shape."
+    },
+    {
+     "id": "T83-no-red-first",
+     "summary": "No red-first test, as no behavior changes; exits are builder-checks on plan and guard/shared and check process-idents clean of this delta.",
+     "class": "within",
+     "why": "A claims-only task has no old-code failure a test could pin; the checks named enforce the change, and the GM's request sets no testing requirement this drops."
+    },
+    {
+     "id": "T83-order",
+     "summary": "Lands after T75, already on the tree's base; one landing.",
+     "class": "within",
+     "why": "Ordering and budget, not scope."
+    },
+    {
+     "id": "T83-found-and-left",
+     "summary": "close.rs format_refusal taking any-trigger arbiter ruling as FORMAT evidence (a drift fix: code DRIFTED) is not fixed here; filed as T127, landing before T120.",
+     "class": "within",
+     "why": "It is a behavior defect outside T83's claims-only task line, and it is not left: it is filed as its own task with an order fixed ahead of the task that depends on the same file. Nothing the GM asked of T83 or of feature 485 is narrowed by routing a code fix to its own task."
     }
    ]
   }

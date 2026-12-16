@@ -37,7 +37,7 @@ pub const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"]
 pub const RECORDER: &str = "make procedure-close";
 
 // US3's kinds with no procedure file yet: a task tagged with one runs the default, its opening check the plan review (spec Edge Cases).
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+// PROCESS: NONE - spec US3's initial list of kinds (485), which no process decision holds.
 pub const LISTED: [&str; 4] = ["research", "implementation", "tooling", "documentation"];
 
 // What a procedure's opening line says of the plan review.

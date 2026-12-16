@@ -146,6 +146,18 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
@@ -156,6 +168,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
@@ -204,10 +220,6 @@
     {
       "file": "rust/guard/shared/src/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
-    },
-    {
-      "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/guard/src/guards/builder_stop_hooks.rs",
@@ -304,6 +316,8 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/064-T78-T78.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/065-T79-T79.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/068-T82-T82.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/069-T82-T82.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/072-T80-T82.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/034-T60-T60.md",
@@ -313,6 +327,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/064-T79-T79.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/066-T77-T77.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/067-T82-T82.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/069-T80-T80.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/24-t75-to-t78.md",
     "specs/485-task-procedures-by-kind/plan/25-t79-to-t74.md",
@@ -320,6 +335,7 @@
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
+    "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/02-t61-to-t87.md",
     "specs/485-task-procedures-by-kind/tasks/04-t49-to-t59.md",
     "specs/486-one-writer-one-home/archive/plan-done/019-T14-T14.md",
@@ -961,6 +977,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
