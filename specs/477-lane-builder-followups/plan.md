@@ -77,7 +77,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/110-t620-to-t650.md`
 - `plan/111-t635-to-t640.md`
 - `plan/112-t643-to-t649.md`
-- `plan/113-t651-to-t643.md`
+- `plan/113-t651-to-t652.md`
 - `plan/115-t652-to-t641.md`
 - `plan/116-t655-to-t656.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
@@ -166,3 +166,40 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T653 repair r582 (lane-555's fix-up b8ddc0a75f, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t643.md)
+
+- **Approach**: staging's tip 73d0437de5 already holds half of the fix-up: 5e5cc6ce39 carried its new `plan/113-t651.md`
+  (T651's stub alone), and T653's 74057b5b70 removed part 114 and cut T640 and T643 from part 113. What stood left was the
+  fix-up's rename of part 113, which conflicted with T653's edit of the same file. Since the fix-up's base, part 113 holds
+  T652's stub too, and that is T652's only copy (`grep '^### T652 ('` over plan.md and its parts, 2026-12-16: one file). So the
+  fix-up's side, which deletes part 113 for a T651-only copy, would drop T652's open stub. Resolved: staging's part 113 kept
+  whole and renamed `plan/113-t651-to-t652.md` for the sections it holds, `plan/113-t651.md` deleted (a byte-identical copy of
+  its T651 stub, 29 lines, measured 2026-12-16 (git diff of the two blobs)), and plan.md's part list naming the new file.
+- Red first (old state, staging's tip): `### T651 (` stands in two parts (`plan/113-t651.md` and `plan/113-t651-to-t643.md`),
+  and `plan/113-t651.md` is in no line of plan.md's part list (git ls-tree and grep, 2026-12-16). New state: each of T640, T643,
+  T644, T648, T649, T651 and T652 stands in exactly one file, and `l7r-gate check spec-lint --touched` returns rc 0, 2026-12-16.
+- Decisions:
+  - The fix-up's rename was not taken: it would have lost T652's stub. Part 113 keeps both stubs, and its name follows the
+    `<first>-to-<last>` form of its siblings.
+
+### T653 Approach (checklist part A)
+
+1. **The goal, in the world.** 477's open plan lays each open task's section once, in a part plan.md names.
+2. **The constraints.** spec-lint check 9 (477 T479: a plan section laid twice); plan.md's part list naming every part (477 T238).
+3. **Where each comes from.** O: the carry's conflict (the REPAIR line) and the grep counts above.
+4. **Do they describe the world here?** Yes: the duplicate T651 stub and the unlisted part stand on staging's tip (red first above).
+5. **The order.** Carries lane-555's fix-up; nothing waits on it.
+6. **The exits.** Green: spec-lint --touched rc 0 and one copy of each section. Red: recorded, the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One hand-in.
+9. **Done, measured.** The grep counts and spec-lint above.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A duplicate stub that spec-lint check 9 refuses; nothing on a map.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

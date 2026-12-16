@@ -5783,7 +5783,13 @@
    "declared": "spec-fidelity"
   },
   "### T653 Approach (checklist part A)": {
-   "sha256": "342fee153bd64b658292015938d27a1ce46f67585e9cf95d8c051455699ea82e",
+   "sha256": "f90ed7aee7b8efb2a1b1d1d4518a1f1ea93b3ed5cf25946d48b72dbcea6de778",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T653 repair r582 (lane-555's fix-up b8ddc0a75f, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t643.md)": {
+   "sha256": "aacaab291fd9d693d2b23f332af275e486e9d432a6bbe1e9865ba5ce1a3790e7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
@@ -23439,6 +23445,34 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Running these steps is physically impossible, not merely awkward. r576 is no longer open, so repair-moot R=r576 is refused as not open, and a hand-in of r576 would duplicate work already landed. Both steps existed to unfreeze the correctness tier and close r576, and that outcome already holds, with the evidence recorded (the pool log's moot line). The tooling fixes the steps were meant to prove are still built and tested here against the reproduced world: flow case 8 reproduces r576's refusal word for word, and moot::cited has 5 cases. So the purpose of the request is not weakened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T653 Approach (checklist part A)",
+    "### T653 repair r582 (lane-555's fix-up b8ddc0a75f, not carried: its carry onto staging stopped in conflict on plan.md and plan/113-t651-to-t643.md)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r582-resolution",
+     "summary": "The fix-up's rename of part 113 to a T651-only file is not taken; staging's part 113 is kept whole (T651 and T652 stubs) and renamed plan/113-t651-to-t652.md, the duplicate plan/113-t651.md deleted, plan.md's part list naming the new file.",
+     "class": "within",
+     "why": "Serves the plan-split shape the GM accepted (2026-12-16, T589/T625/T626: each task's plan section in its own place, laid once) and FR-002/FR-003's 'none dropped': the fix-up's side would have deleted T652's only stub. The repair still achieves the fix-up's purpose (one copy of T651's stub, every part listed); it narrows nothing asked."
+    },
+    {
+     "id": "r582-part-name",
+     "summary": "Part 113 named <first>-to-<last> after the sections it holds, as its siblings are.",
+     "class": "within",
+     "why": "A naming convention for the split plan; no clause of the request is touched."
+    },
+    {
+     "id": "r582-exits",
+     "summary": "Green is spec-lint --touched rc 0 and one copy of each of T640, T643, T644, T648, T649, T651, T652; red is recorded and ruled through make arbiter-ask; one hand-in.",
+     "class": "within",
+     "why": "Verification of the repair's own goal (each open section laid once, in a listed part); enforcement of what was asked, not added scope."
     }
    ]
   }
