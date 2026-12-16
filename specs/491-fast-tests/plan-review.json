@@ -1,0 +1,288 @@
+{
+ "feature": "491-fast-tests",
+ "blocks": {
+  "preamble": {
+   "sha256": "7f28c62fbbb76774fb32a860e1198264399e31965ff285c49ff51eed6feb1bf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "3ba8500310071216570a47c6a924db159ea720240fdc2f84d076fe5a2c2a2e46",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "0889f6fb00e303a4f64d70d2becafff20565f64eff77e44b2422b996e4dbce48",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "f5b8e30ea56a36401a26dc5bf7d3e1229b2bad623ffed019a616f8644d3206d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "10975ecfeec4b5b13ee5bf658fd64ce3ae302eee556285795e4baf7f940a5b2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "fc85d39a97e73eac8d73d9b8e0e707fe554d3e8e7ba2f7cece582d1bf7ef3ed2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "5cce7ae3d419507248e48b088d4de126bc395f09df569dd7da3ad5b31f3cfb61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "reader / pure decider fn next(&Desc,&[Outcome])->Action / actor seam; a struct, not a trait over git; other crates' computations are reader input or actor outcomes",
+     "class": "within",
+     "why": "The mechanism FR-001 asks for (decisions on a description, unit tests with no git or make subprocess); the spec left the shape to the plan."
+    },
+    {
+     "id": "D2",
+     "summary": "a fresh census before each module over every Rust test binary and every hook suite, serial seconds, slowest not yet refactored begun; the record's order provisional; parallel table orders nothing; slowest group first within a module",
+     "class": "within",
+     "why": "FR-005 as written; taking the first census rather than reading the record is stricter, not narrower."
+    },
+    {
+     "id": "D3",
+     "summary": "each landing's before/after record in one directory per module, baseline split in the first; reported at the GM's next check-in; a lever landed inside the windows named",
+     "class": "within",
+     "why": "FR-006 and FR-007's reporting, US2 as stated."
+    },
+    {
+     "id": "D4",
+     "summary": "kept real-git tests in an e2e test module, at most KEPT_E2E=5 (spec GUESS), each with its reason, run where they run today; 486's flow test counts toward no module's KEPT_E2E; the map in the part or a TSV beside it",
+     "class": "within",
+     "why": "FR-003, FR-004, SC-002. Read as keeping the flow test out of a module's kept-test count only; D2's census still covers every test binary, so it is not taken out of FR-005's order."
+    },
+    {
+     "id": "D5",
+     "summary": "branch coverage by cargo llvm-cov --branch with RUSTC_BOOTSTRAP=1, RUSTFLAGS fallback or stop and say so; line coverage no stand-in; one run with git and make off PATH recorded",
+     "class": "within",
+     "why": "FR-002 and SC-001 literally, with no weaker fallback."
+    },
+    {
+     "id": "D6-D9",
+     "summary": "each of the four Rust modules' seam, group order and candidate kept tests in its own plan part; kept tests settled by its task",
+     "class": "within",
+     "why": "Per-module carriers of FR-001 to FR-004; the parts themselves are not in this bundle."
+    },
+    {
+     "id": "D10",
+     "summary": "hook suites: a case checking a Rust binary's decision is removed and mapped; a shell script's decision moved into a Rust function and unit-tested; at most 5 kept cases a suite (plan GUESS), run where they run today; a suite's section added by amendment when a census picks it",
+     "class": "within",
+     "why": "The spec leaves how a suite is refactored to the plan (US1 scenario 5); deferring a suite's section until it is picked defers planning, it narrows no scope."
+    },
+    {
+     "id": "D11",
+     "summary": "T655's measured small levers (opt-level, toolchain, build.rs rerun directives, -j / peak memory) get FR-009's amendment and task at once, whatever module is in work; saving may be minutes or peak memory; the opt-level amendment proposes the GM's 'by what is built' settings as reviewer knobs; a crate split is compilation's later amendment unless measured small",
+     "class": "within",
+     "why": "FR-009 (small change, measured saving, amendment) and the GM's 'worth doing sooner' and RAM words. The opt-level settings are a proposal for a later amendment that follows his clauses (builder none; develop hooks optimized; the rest unoptimized; main optimized only when nothing else is in flight)."
+    },
+    {
+     "id": "D12-stop",
+     "summary": "no figure stops the work; records reported at check-ins; his stop recorded in request.md with any module in work; then compilation's amendment from T655",
+     "class": "within",
+     "why": "FR-007 and FR-008 as written."
+    },
+    {
+     "id": "D12-route",
+     "summary": "this feature's tasks filed [perf] with a census-derived benefit, measurement tasks KIND=measurement, ranked through the existing scheduling policy",
+     "class": "within",
+     "why": "Choosing which mechanism carries FR-008's rank is the plan's to choose. The ranking that mechanism yields is ruled on separately below."
+    },
+    {
+     "id": "D12-larger-perf-ahead",
+     "summary": "another feature's [perf] task of larger benefit ranks ahead of this feature's tasks (named in the plan as a narrowing of FR-008 / SC-006)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words. He wants tests and compilation 'under control before we move forward on other stuff, because that is the thing that is just slowing down our ability to iterate', ranks by 'the low-hanging fruit or the biggest intervention', and calls it 'all about, like, trade-offs'. A task in class perf speeds the checks by definition, so it is that same thing and not 'other stuff'. Ranking it behind a smaller-benefit task of this feature would delay more of the very speed-up the request is for. This ruling holds only while class perf holds only check-speeding work. The 2026-11-30 builder-policy words are not in the bundle and carry no weight here."
+    },
+    {
+     "id": "D12-under-line-after-bugfix",
+     "summary": "a task of this feature whose census benefit is under PERF_OVER_BUGFIX_MIN (5 min/day) ranks after every feature's class bugfix, before and after T649, its benefit never raised to clear the line",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-008 and SC-006 say this feature's tasks rank 'before other features'' until the GM says otherwise, and the request says 'even at the expense of other priorities' and 'before we move forward on other stuff'. Another feature's bugfix speeds no check, so it is other stuff. This is a different class of thing from the larger-perf exception, and that exception's argument does not cover it. It is not impossible: the only reason given is that the existing policy's line yields it ('no new mechanism'), which is implementation cost. It also guts FR-007. The demotion falls on exactly the later, smaller modules where the GM reserved the diminishing-returns judgment to himself ('the stopping point is the GM's', 'no measured figure stops or continues it on its own'), so a measured line deprioritizes the tail on its own. Fix: this feature's tasks rank ahead of every other feature's bugfix and plain work whatever their benefit, by whatever mechanism, until the GM says otherwise. The only exception is another feature's larger-benefit [perf] task. The benefit figure orders this feature's tasks among themselves and against other [perf] work, and never places them behind non-perf work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each module split into reader, pure decider over a plain description struct, and actor; outcomes fed back as a list",
+     "class": "within",
+     "why": "FR-001's seam: decisions taken on a description of the repository's state, unit tests with no git or make; the struct-not-trait choice is the spec's design"
+    },
+    {
+     "id": "D2",
+     "summary": "Fresh census before each module over every Rust binary and hook suite, slowest not yet refactored begun; the record's order is provisional; within a module its slowest test group first",
+     "class": "within",
+     "why": "FR-005 as written; the record's order is labeled provisional until each census; the group order inside a module narrows nothing FR-005 governs"
+    },
+    {
+     "id": "D3",
+     "summary": "Each landing's measure as US2 states it, one record directory per module, the baseline split in the first module's, reported at the GM's next check-in, a lever landed inside the windows named",
+     "class": "within",
+     "why": "FR-006 and SC-003 as written; the directory layout is the plan's choice inside them"
+    },
+    {
+     "id": "D4",
+     "summary": "Kept real-git tests in an e2e test module, at most KEPT_E2E (5, the spec's GUESS), run where they run today; lane flow test counts toward no module; the map in each part or a plan/map-<module>.tsv",
+     "class": "within",
+     "why": "FR-003, FR-004 and SC-002; the flow test belongs to none of the named modules, so not counting it toward their caps narrows nothing"
+    },
+    {
+     "id": "D5",
+     "summary": "Branch coverage measured with cargo llvm-cov --branch under RUSTC_BOOTSTRAP=1, a RUSTFLAGS fallback or stop-and-say; the PATH-absent run recorded",
+     "class": "within",
+     "why": "FR-002 and SC-001 measured as the spec asks; a line figure is expressly not accepted in place of branches"
+    },
+    {
+     "id": "D6-D9",
+     "summary": "The four Rust modules' seams, group order and candidate kept tests in their own parts",
+     "class": "within",
+     "why": "The modules FR-005's census names from the record; candidates only, settled by each module's task"
+    },
+    {
+     "id": "D10",
+     "summary": "Hook suites: a case checking a Rust binary's decision moves to that module's unit tests; a shell script's decision moves into a Rust function the script calls; at most 5 end-to-end cases per suite (GUESS); a suite's section added by amendment when a census picks it",
+     "class": "within",
+     "why": "US1 scenario 5 leaves how a suite is refactored to the plan; the suites stay in the census order and keep end-to-end cases; planning them when picked defers nothing the spec orders"
+    },
+    {
+     "id": "D11-early",
+     "summary": "Each T655 lever with a measured saving and a small change gets FR-009's amendment and task at once, whatever module is in work, named in the module's record; a crate split is compilation's later amendment unless measured small",
+     "class": "within",
+     "why": "FR-009 permits exactly this (measured saving, small change, its own amendment, before and after); the GM's 'worth doing sooner' in 'the stopping point is the GM's'"
+    },
+    {
+     "id": "D11-ram",
+     "summary": "A lever's saving may be compile minutes or peak memory",
+     "class": "within",
+     "why": "The GM's 'saving RAM is our biggest bottleneck' and T655's own measure of peak memory, in 'by what is built'"
+    },
+    {
+     "id": "D11-opt",
+     "summary": "The opt-level lever's amendment proposes: nothing a builder compiles optimized, test builds unoptimized wherever else built, hooks on develop optimized, a landing on main optimized only when nothing else is in flight; each a knob for the reviewer (RN-205)",
+     "class": "within",
+     "why": "Each setting is the GM's 'by what is built' proposal; test builds unoptimized elsewhere follows his reason ('the median number of times that most of the project will run after being compiled is, like, one'); it is a proposal for the amendment, not a landed setting"
+    },
+    {
+     "id": "D12-stop",
+     "summary": "No figure stops the work; the session reports each record at check-ins, records his stop in request.md with any module in work, then drafts compilation's amendment from T655",
+     "class": "within",
+     "why": "FR-007, FR-008 and US3/US4 as written; recording his words verbatim in request.md is that file's purpose"
+    },
+    {
+     "id": "D12-rank",
+     "summary": "Every task of this feature ranks ahead of every other feature's perf, bugfix and plain work whatever its estimated benefit, until the GM says otherwise; PERF_OVER_BUGFIX_MIN does not apply to it",
+     "class": "within",
+     "why": "FR-008 and SC-006 'ahead of other features'' as written, on the GM's 'primary focus ... even at the expense of other priorities'. Another feature's big-saving small-effort task is not ranked above it: the 19:0x 'prioritize that stuff sooner' is relative to where such work would sit, says nothing of ranking it above the work he called primary, and the levers he was speaking of (T655's) come into this feature as D11's tasks ordered by saving per effort"
+    },
+    {
+     "id": "D12-measurement",
+     "summary": "Exception (b): the measurement class ranks ahead of this feature's tasks",
+     "class": "within",
+     "why": "FR-008's own words, 'after the scheduling policy's measurement class', and SC-006's 'after that class's'"
+    },
+    {
+     "id": "D12-showstoppers-after-T649",
+     "summary": "Exception (a) once T649 stands: owed lane repairs, [detection] and [blocking] rank ahead of this feature's tasks",
+     "class": "within",
+     "why": "FR-008 puts this feature after the measurement class, and the GM put that class 'the next priority down' from the front of the queue, so whatever stands above that class stands above this feature by FR-008's order alone"
+    },
+    {
+     "id": "D12-blocking-before-T649",
+     "summary": "Exception (a) before T649 lands: [blocking] ranks ahead of this feature's tasks, the form ranking them right after [blocking]",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows SC-006's 'until then, ahead of other features''. Implied by the GM's own words in this request: showstopper bug fixes 'should obviously always be in the front of the queue' - 'always' covers the window before the measurement class stands, and [blocking] is the showstopper tag"
+    },
+    {
+     "id": "D12-repairs-detection-before-T649",
+     "summary": "Exception (a) before T649 lands: owed lane repairs and [detection] rank ahead of this feature's tasks, read as showstoppers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows SC-006's 'until then'. The GM asked whether 'certain types of things like critical bug fixes ... jump to the front of the queue', the things that do being owed lane repairs, [detection] and [blocking] (the section's note), and answered that showstoppers and 'critical errors that we need to correct immediately should obviously always be in the front'. Purpose test: holding them below 491 only until T649 lands, then above it once T649 lands, serves no part of FR-008's purpose and would invert the order the GM affirmed for a few days"
+    },
+    {
+     "id": "D12-within-order",
+     "summary": "Within the feature each task filed [perf] with its benefit (and effort once T659 lands), measurement tasks KIND=measurement; open tasks ordered by measured saving per effort, by benefit until T659; the census still picks the module begun and D2's group order holds within it",
+     "class": "within",
+     "why": "The GM's 'big savings for little effort first, on principle' applied among this feature's tasks; FR-005's census order is kept for which module is begun, so saving per effort never overrides it"
+    },
+    {
+     "id": "D12-form",
+     "summary": "The feature's first task adds a policy feature form '<key> first' ranking a feature after the showstoppers and the measurement class and ahead of class perf, class bugfix and every other feature's form; tested; the scheduling-policy card updated (RN-204); the file gains '491 first' with the GM's words as its note",
+     "class": "within",
+     "why": "The mechanism that carries FR-008's requested rank, which no policy line can express today; its test only fails when the requested rank is absent; the process decision updated in the same change is the GM's own 19:0x rule"
+    },
+    {
+     "id": "D12-window",
+     "summary": "Until the form's task lands, this feature's tasks rank where their [perf] filing puts them (another feature's larger-benefit [perf] task ahead, one under PERF_OVER_BUGFIX_MIN after class bugfix); make prioritize is not used; the form's task is filed first",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-008 and SC-006 for a window. The rule is impossible to honor in it: no policy route ranks a feature's tasks after the showstoppers and ahead of other features' work until the form exists, and the only route that lifts a task, make prioritize, puts it ahead of [detection], [blocking] and the measurement class, against the GM's 'should obviously always be in the front of the queue'. The window ends when the one task that removes it lands and is filed first; purpose is not gutted, since the window holds the policy change, not the test work"
+    },
+    {
+     "id": "D12-line-lifetime",
+     "summary": "The '491 first' line stays past the test work's stop while compilation's amendment follows, removed only when the GM says otherwise, his words recorded",
+     "class": "within",
+     "why": "FR-008: compilation follows the test work and the rank holds 'until he says otherwise'"
+    },
+    {
+     "id": "TC-bookends",
+     "summary": "Performance bookends N/A: no generator or engine change; each landing's before and after is D3's",
+     "class": "within",
+     "why": "The spec asks for each landing's own before and after (FR-006), which D3 carries"
+    },
+    {
+     "id": "CC",
+     "summary": "Constitution check: suite cases removed only where the unit test now checking the decision runs in the same tier, mapped; behavior unchanged; knobs are GUESSes",
+     "class": "within",
+     "why": "Restates FR-003, FR-004 and D4/D10; narrows nothing asked"
+    }
+   ]
+  }
+ ]
+}
