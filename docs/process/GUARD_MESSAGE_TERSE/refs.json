@@ -161,6 +161,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/065-T124-T124.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/068-T68-T68.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
@@ -499,6 +500,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/arbiter.jsonl",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
