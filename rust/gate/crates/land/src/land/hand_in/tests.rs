@@ -662,6 +662,7 @@ fn refused_by_the_first_pass(fx: &Fx, said: &Reply, reason: &str) {
 
 const REFS_DONE: &str = "refs/l7r/done/";
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_hand_in_whose_plan_review_is_owed_is_refused_with_its_command() {
     let (fx, tree) = at_hand_in("hand-in-plan-owed");
@@ -720,6 +721,7 @@ fn a_hand_in_whose_ledger_row_is_owed_is_refused_with_its_command_and_runs_no_co
     assert!(!log.split_whitespace().any(runs), "{log}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     // no spec directory for the feature in the tree: the real pass, rooted at the tree as the process roots it
@@ -799,6 +801,7 @@ fn brief(fx: &Fx, tree: &Path, kind: &str) {
 const UNREVIEWED: &str = "449-x's plan decisions have no current CLEAR review (feature 243)";
 const NO_APPROACH: &str = "T1's Approach block leaves part A item(s) 13 unanswered";
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_hands_in_with_its_section_still_to_come() {
     let (fx, tree) = briefed_as("hand-in-build-half", "build-half");
@@ -815,6 +818,7 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
 // 461 T60: a build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its
 // closing half answers (451 T537's build half refused so at 22:06:03Z on 2026-11-27); a fix's and a measurement's hand-in (no closing
 // half follows a measurement) and the landing still ask it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come() {
     let last = |tag: &str, kind: &str| {
@@ -851,6 +855,7 @@ const CLOSE: &str = "this tick would close the feature, and:\n  449-x has no rep
 
 // 461 T75: a measurement owes its section at hand-in as a fix does - its tick at the landing asks it (462 T278's batch stopped
 // there on 2026-11-28, its section a stub), so the hand-in asks it where the builder that holds the context answers it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_fix_a_closing_half_a_measurement_and_an_unbriefed_tree_still_owe_the_section_at_hand_in() {
     for kind in ["fix", "closing-half", "measurement", ""] {
@@ -861,6 +866,7 @@ fn a_fix_a_closing_half_a_measurement_and_an_unbriefed_tree_still_owe_the_sectio
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
     let (fx, tree) = briefed_as("hand-in-landing-owed", "build-half");
@@ -958,6 +964,7 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
 
 // THE REVIEW TIER AT HAND-IN (461 T171, T173): a fix's hand-in with no plan section reviewed and a Decisions list in its message is
 // refused at `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_main() {
     let listed = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";

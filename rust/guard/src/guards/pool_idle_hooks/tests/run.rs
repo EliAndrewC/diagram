@@ -14,6 +14,7 @@ fn listed(clone: &std::path::Path, tasks: &str) {
     pool_run::set(&clone.join(".git"), &names, ("a set", "t"), (false, 2, 10)).unwrap();
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_ready_entry_off_the_run_list_holds_no_stop_and_one_on_it_does() {
     let (_dir, clone) = world("run-off", "T3 fix crates=rust/guard files=-\n");
@@ -36,6 +37,7 @@ fn a_ready_entry_off_the_run_list_holds_no_stop_and_one_on_it_does() {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_run_list_done_is_named_once_and_holds_nothing() {
     crate::shared::log::quiet();

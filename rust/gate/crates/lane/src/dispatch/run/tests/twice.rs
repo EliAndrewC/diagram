@@ -42,6 +42,7 @@ fn kill(pid: u32) {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_launch_into_a_tree_the_fix_up_s_builder_works_is_refused() {
     let (t, common) = repo("t556-fixup-first");
@@ -72,6 +73,7 @@ fn the_run_list_s_launch_into_a_tree_the_fix_up_s_builder_works_is_refused() {
     assert!(said.contains(&pid) && said.contains("lane-486"), "{said}");
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     let (t, common) = repo("t556-run-first");
@@ -115,6 +117,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     assert!(unclaimed, "{last}");
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_tree_whose_builder_ended_takes_a_new_one() {
     let (t, common) = repo("t556-ended");

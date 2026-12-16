@@ -60,6 +60,7 @@ fn review(dir: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap()).unwrap()
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_blank_stub_rides_in_no_bundle_until_its_text_differs() {
     for perf in [false, true] {
@@ -99,6 +100,7 @@ fn a_blank_stub_rides_in_no_bundle_until_its_text_differs() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_stub_beside_a_written_block_of_its_own_is_written_and_a_stub_alone_owes_no_whole_plan_review()
 {
@@ -123,6 +125,7 @@ fn a_stub_beside_a_written_block_of_its_own_is_written_and_a_stub_alone_owes_no_
     assert_eq!(held.0, "plan-review-stale", "{held:?}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_owes_its_review() {
     let root = repo();
@@ -171,6 +174,7 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
 // the ones it moved - at the plan's end, the last-filed task's stub. That stub's last block then differed from the template by the
 // marker, was read written, and rode in every `make plan-delta` bundle in place of the asking builder's section: T313's for 477 T292's
 // and T315's builders, T316's own for T316's (`blocks-T316-97da873c`, 2 blocks, both the stub's).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle() {
     for perf in [false, true] {

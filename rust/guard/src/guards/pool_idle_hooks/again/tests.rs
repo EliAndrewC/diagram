@@ -27,6 +27,7 @@ fn ask(tool: &str, command: &str, transcript: &Path) -> Reply {
 // RED FIRST (468 T216): two starts of the clone's wait - the first passes, the second, the first running in `/proc`, is refused
 // naming its pid; the escape with its reason passes it, a bare one is refused; another tool, another command and a wait of another
 // tree pass; a background wait the transcript says still runs is named by its task.
+// Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 #[test]
 fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     crate::shared::log::quiet();

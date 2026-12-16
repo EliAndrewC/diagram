@@ -3,6 +3,7 @@
 
 use super::{feature_at, git, repo, repo_at, run, PLAN, TASKS};
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_section() {
     {
@@ -49,6 +50,7 @@ fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_sec
 
 // 464 T09: at the push the lane makes for a snapshot batch, its tier review owed or red is a row; green, an `origin` batch, no
 // batch named, the builder's tier or the hand-in base not `staged` owe nothing.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
@@ -117,6 +119,7 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
 // (f71 on 464 T129, repair r77), and the rest ran again - but the push's plan gate still read the batch's review red and refused
 // `lane batch lane-41 (tier-review-red)`, so the runner stopped. A finding on a change the batch ejected is answered by the
 // ejection: with every finding so answered the push owes nothing; a finding on a change still in the batch is still a row.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
@@ -176,6 +179,7 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing
 
 // 483 T55: at `staged-to-develop` a snapshot batch's push owes the review of the correctness tier's snapshot that moved `develop` to
 // its tip - a row while that review is owed or red, none once green, and none for a tip no reviewed move names.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
@@ -233,6 +237,7 @@ fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_deve
 // 485 T78 (485 T57's close-out, process-drift DRIFTED on plan.rs's door): a push's honored `PLAN_REVIEW_OK` is recorded with what
 // the push held at its review tier - past the builder's the tier review's rows, never `push_held`'s plan-review rows the push
 // never applied; at the builder's, `push_held`'s rows as before.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
     use l7r_shared::tiers::ReviewTier;

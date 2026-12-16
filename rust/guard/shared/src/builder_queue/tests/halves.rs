@@ -6,6 +6,7 @@ use super::*;
 
 // RED FIRST (477 T538; 486 T06 and T12, 2026-12-14): 486 T12's build half, briefed from the run list, wrote a done line with no
 // `"entry"`; its closing half, queued after, read `built` (the carry of T12's done commit owed), and the runner never briefed it.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
     let (_dir, clone) = world("halves", "T3 closing-half files=a\n", POOL);

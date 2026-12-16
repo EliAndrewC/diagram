@@ -63,6 +63,7 @@ fn staging_holds(w: &World, rev: &str) -> bool {
 
 // 486 T06, the promotion ticks nothing (plan D3): a green move writes its `promoted` line - `id`, `develop` - with no `ticked`, no
 // tick commit and no `owed` line; `develop` is the hand-in itself, main untouched and the done ref kept for the batch.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
     let (w, origin) = world("promoted-ticks");
@@ -92,6 +93,7 @@ fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
 
 // 486 T05's hand-in ticks its own box, and the task it builds inside it (`Built here: T03`): the promotion moves `develop` to that
 // commit, so `develop` holds both ticks by the hand-in's commit and the promotion adds none.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_s_own_ticks_reach_develop_with_it() {
     let (w, _origin) = world("promoted-inside");
@@ -115,6 +117,7 @@ fn a_hand_in_s_own_ticks_reach_develop_with_it() {
 
 // A blocking hand-in the direct route put on main is ticked by neither route nor promotion (486 T06): main is the hand-in itself,
 // `develop` stays at the move and no promotion line is written.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_main_already_holds_is_not_ticked_again_on_develop() {
     let (w, origin) = world("promoted-direct");
@@ -132,6 +135,7 @@ fn a_hand_in_main_already_holds_is_not_ticked_again_on_develop() {
 }
 
 // A lane repair's hand-in (`main r12`) and a hand-in owning no task id tick nothing and write nothing.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_repair_s_hand_in_ticks_nothing() {
     let (w, _origin) = world("promoted-repair");
@@ -144,6 +148,7 @@ fn a_repair_s_hand_in_ticks_nothing() {
 
 // A bisection's green prefix (`red.rs`) writes its `promoted` line as it moves `develop`, ticking nothing (486 T06); the red
 // change, ejected, ticks nothing either.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_bisections_green_prefix_writes_its_line_and_ticks_nothing() {
     let (w, _origin) = world("promoted-prefix");

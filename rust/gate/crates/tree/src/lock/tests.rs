@@ -96,6 +96,7 @@ fn the_command_line_acquires_refuses_and_says_how_to_use_it() {
     assert_eq!(ask(&[]).code, 2);
 }
 
+// Asserts NO_POLLING.make_waits_scoped.
 #[test]
 fn only_a_make_of_this_target_in_this_tree_counts() {
     let (table, top) = (scratch("own-proc"), scratch("own-top"));
@@ -115,6 +116,7 @@ fn only_a_make_of_this_target_in_this_tree_counts() {
     assert!(!own_make(&table, &top, "zed"));
 }
 
+// Asserts NO_POLLING.make_waits_scoped.
 #[test]
 fn the_own_make_command_says_how_to_use_it() {
     let table = scratch("own-proc");

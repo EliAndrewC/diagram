@@ -11,6 +11,7 @@ use super::{World, STAGED};
 
 const NEW_MD: &str = "specs/451-x/new.md";
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
     let w = World::new("file-staged-committed", STAGED);
@@ -65,6 +66,7 @@ fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
 
 // 477 T149 (f367, RED FIRST): a named path whose deletion was committed by hand is in neither the index nor the tree, so `git ls-files`
 // never listed it and its `git add` failed as `fatal: pathspec ... did not match any files`; it is said committed as the others are.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
     let w = World::new("file-staged-deleted", STAGED);
@@ -106,6 +108,7 @@ const DONE: &str = "{\"fix_of\":\"ask:a\",\"status\":\"done\",\"note\":\"n (land
 // (477 T254), and step 2 left that log uncommitted as another agent's draft, so the hold the row lifts stood until the session
 // committed it by hand. A feature's arbiter.jsonl whose only change from HEAD is done rows appended is the coordinator's, committed
 // with the filing; one holding any other change is left and named as before.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_held_home_s_done_row_is_committed_with_the_filing() {
     let w = World::new("file-staged-done-row", STAGED);

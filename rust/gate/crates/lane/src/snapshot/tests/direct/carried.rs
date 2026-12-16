@@ -49,6 +49,7 @@ fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
 // 468 T278's case (check-1384, 2026-12-06): 468 T275's box came onto `develop` by a spec-only filing, a measurement sat between
 // them, and the route picked T275's change alone onto main. Now the pick is pushed and nothing is ticked: no tick commit on main
 // or `develop`, no `carried` and no `owed` line.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
     let (w, origin) = world("direct-carried");

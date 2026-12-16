@@ -66,7 +66,7 @@ fn lane_at<'a>(w: &'a World, now: &'a dyn Fn() -> f64) -> Lane<'a> {
     Lane {
         common: &w.common,
         now,
-        env: &no_env,
+        env: &quiet_env,
         moved: unmoved(),
     }
 }

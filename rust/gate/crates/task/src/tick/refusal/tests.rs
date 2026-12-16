@@ -7,6 +7,7 @@ use serde_json::json;
 use super::{field, files_of, landed_refusal, refusal, state, truthy, waits, Ask};
 use crate::tests::{ask, env_of, repo, root_of};
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes() {
     let dir = repo("plan-gate");

@@ -108,6 +108,7 @@ fn flags_are_read() {
     assert_eq!(parse(&[]).root, ".");
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_tree_that_moves_while_the_gate_runs_is_named() {
     let root = repo("pf-moved");
@@ -141,6 +142,7 @@ fn a_tree_that_moves_while_the_gate_runs_is_named() {
     assert_eq!(go(&none, &t).0, 0);
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_head_that_cannot_be_read_stays_and_the_map_arithmetic_holds() {
     let root = repo("pf-head");
@@ -159,6 +161,7 @@ fn a_head_that_cannot_be_read_stays_and_the_map_arithmetic_holds() {
     assert_eq!(tree_moved(&a, &b), ["x", "y"]);
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     let root = repo("pf-tree");
@@ -177,6 +180,7 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
 
 // 451 T446: the gate-write guard asks this tree of the clone while the gate runs, on an add or a commit; with an entry's stat data
 // stale, the read leaves the clone's index as it was, so the gate's own commit there does not meet its lock.
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_tree_is_read_without_rewriting_the_index() {
     let root = repo("pf-tree-stale");
@@ -203,6 +207,7 @@ fn change(path: &str, old: Option<&[u8]>, new: Option<&[u8]>) -> super::Change {
     )
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     let root = repo("pf-unseen");
@@ -255,6 +260,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     )));
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_guards_question_about_a_write_is_answered() {
     let root = repo("pf-would");
@@ -308,6 +314,7 @@ fn the_guards_question_about_a_write_is_answered() {
     );
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_snapshot_that_cannot_be_written_fails() {
     let root = repo("pf-nosnap");
@@ -325,6 +332,7 @@ fn a_snapshot_that_cannot_be_written_fails() {
     );
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_pool_map_written_while_the_gate_ran_is_a_tree_move() {
     // a tracked map file moved under the gate is named whatever wrote it: no roll census excuses one since 449 T222
@@ -345,6 +353,7 @@ fn a_pool_map_written_while_the_gate_ran_is_a_tree_move() {
     assert!(!out.contains("re-rolled by the gate"));
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_probe_test_left_in_the_tree_stops_the_gate() {
     let root = crate::checks::scratch("pf-probe");
@@ -363,6 +372,7 @@ fn a_probe_test_left_in_the_tree_stops_the_gate() {
     assert!(code == 1 && out.contains("test_zz_probe_a05.py"));
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn skip_quick_runs_no_quick_and_a_regenerated_file_is_named() {
     let root = repo("pf-skip");
@@ -393,17 +403,20 @@ fn fails_and_says(target: &str, words: &str) {
     }
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn each_step_that_fails_stops_the_phase_and_says_so() {
     fails_and_says("docs", "`make docs` failed");
     fails_and_says("record", "the record does not build");
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_failing_quick_stops_the_phase_and_says_so() {
     fails_and_says("quick", "`make quick` failed");
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     let root = repo("pf-fail-pointers");
@@ -419,6 +432,7 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     assert_eq!(go(&Asked { ..asked(&root) }, &gone).0, 1);
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_tree_outside_a_repository_says_nothing_and_an_unreadable_head_is_named() {
     let bare = crate::checks::scratch("pf-norepo");
@@ -437,6 +451,7 @@ fn a_tree_outside_a_repository_says_nothing_and_an_unreadable_head_is_named() {
     assert!(code == 1 && out.contains("HEAD (a commit or a checkout)"));
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_long_failure_shows_its_tail() {
     let root = repo("pf-long");
@@ -451,6 +466,7 @@ fn a_long_failure_shows_its_tail() {
     assert!(code == 1 && out.matches('x').count() < 3100);
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_root_that_is_not_there_stops_the_phase() {
     let root = crate::checks::scratch("pf-noroot");
@@ -474,6 +490,7 @@ fn a_root_that_is_not_there_stops_the_phase() {
     );
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_command_line_runs_the_snapshot() {
     let root = repo("pf-cli");
@@ -491,6 +508,7 @@ fn the_command_line_runs_the_snapshot() {
     assert!(snap.is_file());
 }
 
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn the_phase_runs_its_steps_and_ends_clean() {
     let root = repo("pf-steps");
@@ -510,6 +528,7 @@ fn the_phase_runs_its_steps_and_ends_clean() {
 // writes in its clone while that gate runs - `make task-add`'s plan stub, a measurement record committed, a fetch log appended, even an
 // engine file edited - neither voids the gate's tree check nor moves the green-gate stamp's key; the same writes in the gated tree do
 // both, which is why options (A) and (B) are not built: nothing but the landing writes there.
+// Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/461-x/plan.md";

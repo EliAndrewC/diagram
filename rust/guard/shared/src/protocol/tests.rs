@@ -247,6 +247,7 @@ fn every(_: &Event, _: &Session) -> Vec<Answer> {
     ]
 }
 
+// Asserts GUARD_MESSAGE_TERSE.budget_by_kind.
 #[test]
 fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
     let d = crate::tempdir::TempDir::new("protocol-corpus");
@@ -300,6 +301,7 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
 
 // 477 T129: an answer said outside `run` (the Stop's idle check) is kept as a hook's where a suite names a corpus, and nowhere
 // where none is named (lane-283's r342: `keep_said` reached by no test of this crate).
+// Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn an_answer_said_outside_run_is_kept_only_under_a_suite_s_corpus() {
     let d = crate::tempdir::TempDir::new("protocol-said");

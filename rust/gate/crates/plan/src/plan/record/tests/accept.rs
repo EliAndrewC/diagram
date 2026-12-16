@@ -61,6 +61,7 @@ fn owed_now(dir: &Path) -> Vec<String> {
     owed.into_iter().chain(blocked).collect()
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn an_accept_on_one_task_s_round_clears_that_task_s_blocks_alone() {
     for (trigger, review) in [
@@ -83,6 +84,7 @@ fn an_accept_on_one_task_s_round_clears_that_task_s_blocks_alone() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn an_accepted_task_reads_as_decided_where_its_blocks_cannot_carry_it() {
     let (dir, got) = accepted_on("ask:243-T01-third-round", "plan");
@@ -110,6 +112,7 @@ fn an_accepted_task_reads_as_decided_where_its_blocks_cannot_carry_it() {
     assert!(!task_refusal(root, "243", "T02").is_empty());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     // two tasks named: both sections, and each its verdict
@@ -160,6 +163,7 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     assert_eq!(got.blocks.len(), blocks(AFTER).len());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_task_this_feature_does_not_hold_clears_nothing() {
     // RED FIRST (451 T179): `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3`, filed in 451's log, named T377 - no task of 451,
@@ -204,6 +208,7 @@ fn a_task_this_feature_does_not_hold_clears_nothing() {
     assert!(got.whole, "{got:?}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_task_named_in_lowercase_is_that_task() {
     // RED FIRST (451 T179, the round arbiter's fix on 449): `ask:449-t383-plan-round3`'s accept read no task in "t383", so it was read
@@ -215,6 +220,7 @@ fn a_task_named_in_lowercase_is_that_task() {
     assert_eq!(owed_now(&dir), ["## Shared", "## T02 the wells"]);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_removed_block_is_dropped_only_for_the_task_the_question_names() {
     let dir = feature(Some(BEFORE), None);
@@ -250,6 +256,7 @@ fn a_removed_block_is_dropped_only_for_the_task_the_question_names() {
     assert!(have.get("### T02 old notes").is_some());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_task_only_a_heading_names_is_read_as_its_section_and_a_second_accept_keeps_the_reviewer_s() {
     // T03 has no heading of its own: its section is the first heading that names it, as `task_sections` reads it
@@ -285,6 +292,7 @@ fn a_task_only_a_heading_names_is_read_as_its_section_and_a_second_accept_keeps_
     assert_eq!(entry["accepted_over"]["declared"], "spec-fidelity");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_range_of_tasks_is_every_task_in_it() {
     // RED FIRST (474 T01, found by 451 T92's builder 2026-11-21): `ask:427-plan-T07-T11` was read as T07 and T11 alone, so its accept

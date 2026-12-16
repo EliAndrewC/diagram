@@ -11,6 +11,7 @@ fn add(t: &str, procedure: &str) -> [String; 10] {
     [t, "9001", "fix", "", "", "", "docs/a.md", "", "", procedure].map(str::to_owned)
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn the_line_s_procedure_is_copied_and_a_differing_procedure_is_refused() {
     let (_dir, root) = layout_world("queue-add-procedure");

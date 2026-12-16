@@ -9,6 +9,8 @@ use l7r_shared::base_refused::{record, DEVELOP, MAIN};
 use super::ask;
 use crate::builder_tree::tests::{common_of, layout_world};
 
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_below_it() {
     let (_dir, root) = layout_world("queue-walk");
@@ -83,6 +85,8 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
 // T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
 // builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
 // route in its place; once `staging` moves the pick is named again.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     let (_dir, root) = layout_world("queue-clone-refused");

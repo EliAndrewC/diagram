@@ -9,6 +9,7 @@
 use super::{put, stop, world};
 use crate::guards::pool_idle_hooks::{judge, refusal, Said};
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_sched_ok_naming_two_picks_leaves_the_pool_hold_unchanged() {
     let (_dir, clone) = world(
@@ -34,6 +35,7 @@ fn a_sched_ok_naming_two_picks_leaves_the_pool_hold_unchanged() {
     assert_eq!(std::fs::read_to_string(&file).unwrap(), held);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_sched_ok_s_pass_stands_for_its_pick_until_the_pick_changes() {
     let (_dir, clone) = world(
@@ -80,6 +82,7 @@ fn git(at: &std::path::Path, args: &[&str]) -> String {
 
 // 468 T173 (tier finding f238 on T163), kept: a task a `SCHED_OK` passed over is named again once its hand-in moves - its done ref
 // deleted at a carry, or the lane's log naming its commit (a batch) - since its state carries its hand-ins.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_passed_over_is_named_again_once_its_hand_in_moves() {
     let (_dir, clone) = world(
@@ -122,6 +125,7 @@ fn a_task_passed_over_is_named_again_once_its_hand_in_moves() {
 // passed over until the session cleared it by hand ~20:5xZ; again 476 T89 for r292): a task a `SCHED_OK` set aside because the
 // handout yielded to an owed repair holding no tree is named again - by the Stop and in `make builder-next`'s ranking - once that
 // repair holds its tree, though its own command and hand-ins read the same; a pass on any other ground stands.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_set_aside_for_a_repair_holding_no_tree_is_named_again_once_it_holds_one() {
     let (dir, clone) = world(
@@ -166,6 +170,7 @@ fn a_task_set_aside_for_a_repair_holding_no_tree_is_named_again_once_it_holds_on
 // RED FIRST (477 T19; 477 T18's report): T18's pass ends with its repair's wait only where the `SCHED_OK` line names the repair's id
 // whole, and a line paraphrasing the handout's yield without it stuck until `make pool-hold CLEAR=1`. The held Stop now offers the
 // line to copy, the id in it, while a repair is owed holding no tree - and that line, used, ends its pass once the repair holds its tree.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_held_pick_is_offered_the_sched_ok_line_naming_the_owed_repair_and_it_ends_with_the_wait() {
     let (dir, clone) = world(
@@ -211,6 +216,7 @@ fn a_held_pick_is_offered_the_sched_ok_line_naming_the_owed_repair_and_it_ends_w
 
 // RED FIRST (477 T19): a `SCHED_OK` citing a repair with no `r<n>` while the lane owes one holding no tree is refused, naming the id
 // and the line with it, and nothing is recorded; with no repair owed, or a line on another ground, it passes over its pick as before.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_sched_ok_citing_a_repair_without_its_id_is_refused_while_one_is_owed() {
     let (_dir, clone) = world(
@@ -247,6 +253,7 @@ fn a_sched_ok_citing_a_repair_without_its_id_is_refused_while_one_is_owed() {
 
 // The guard's own run over the same citation (lane-252's fix-up r296): the Stop is blocked naming the repair's id, its verdict
 // recorded under its own rule.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_guard_blocks_a_sched_ok_citing_a_repair_without_its_id() {
     crate::shared::log::quiet();

@@ -5,6 +5,7 @@
 use super::*;
 
 // The Stop guard's free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
     let (_dir, clone) = world("perf-idle", "T3 fix files=a\n", POOL);
@@ -40,6 +41,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
 // T416's two misfires (451 T313's review, round 1): a done line names the entry it ends (`"entry": k`, the entry's ordinal among
 // its first task's lines), so two `make builder-done` runs for one entry skip no entry, and a kept tree's one run ends the entries
 // through the one it names; a done line naming none counts as before.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_done_line_names_the_entry_it_ends() {
     let halves = "T3 build-half files=a\nT3 closing-half files=a\n";
@@ -96,6 +98,7 @@ const STARTED: &str =
 // 451 T313's round-3 ruling (T421): an open performance task of an active feature with no queue line is named first, with the
 // `make queue-add` command that writes its line, its KIND by `builder_brief::mechanism`; a line naming it, in any state - `waits=`
 // among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_writes_one() {
     let (_dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
@@ -174,6 +177,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
 // 451 T481: the flag on a fix entry its brief would refuse, in its one copy here (the gate's four commands and the pool-idle Stop
 // block say it): a fix entry whose task line names a mechanism is flagged with its build-half command, a bundle naming the task
 // whose line it is; another kind, a line naming none, a task with no open box and an entry no longer open are not.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     let q = parse("T5 fix files=-\nT6,T7 fix files=-\nT8 build-half files=-\n").unwrap();
@@ -225,6 +229,8 @@ fn head(clone: &Path) -> String {
 // 461 T136, plan D21 step 3's rules (ii) and (iii): a `waits=` on a task whose newest hand-in is ejected waits whatever its refs
 // say, and a box the ejected change filed waits on the ejected task as if its line said `waits=`, until the task's repair is on
 // `develop`; a box the change only edited is not one it filed.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     assert_eq!(
@@ -319,6 +325,7 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
 // brief does (464 T144) - a task filed onto `staging` and not yet promoted to `develop` is offered, one only in the clone is not -
 // and the clone's own files at every other setting. Red first (464 T154): the policy read `develop`, so lane-43's tier review
 // (f77) found the brief and the policy disagreeing on a filing not yet promoted.
+// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_own_files_otherwise()
 {
@@ -373,6 +380,7 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
 // 463 T006 (FR-008): in the develop branch layout the coordinator's tree is a worktree (`/diagram/.worktrees/coordinator`) whose
 // `.git` is a file, so `<tree>/.git/builder-pool.json` is nothing there: the queue resolves the common directory (`/diagram/.git`)
 // and reads the pool's registry from it, and the idle rule and the policy's ranking see the free tree.
+// Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     let dir = TempDir::new("builder-queue-layout");
@@ -434,6 +442,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
 // GUARD_EDIT_OK: feature 468 T130 - the policy passes a held task over, said with its reason, and names the next picks
 // 468 T130: a task held for the GM's go (`make pool-hold`) is no pick - the next is, the held one passed over with its reason - and
 // a lane repair is never held; the idle verdict names the work after the pick, at most the builder count.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let (dir, clone) = world(
@@ -473,6 +482,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
 // this", the GM 2026-12-07) is passed over as a pool hold, said with its note; a task the same line names in another clause, and
 // one a note says is no longer held, stay offered. Red first: on 2026-12-09 `make builder-next` and the pool-idle Stop offered
 // 477 T31 READY, it was briefed, and its builder stopped on reading the hold (~100k tokens spent).
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_a_reviewer_note_holds_is_passed_over() {
     let (_dir, clone) = world(
@@ -515,6 +525,7 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
 // 470 T151: a held task whose box is ticked - in `tasks.md`, or archived in `tasks-done.md` - is lifted from the hold at the next
 // ranking (468 T149 and 470 T104 stood held from 2026-12-04 though done); an open task, a lane repair's id and a feature the clone
 // lacks stay held.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
     let (_dir, clone) = world("pool-hold-ticked", "T3 fix files=a\n", POOL);
@@ -575,6 +586,7 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 // 470 T148, T145: a pool-idle Stop reads the lane's log and the pool's log once (`lane_wake::Reading`) - its ranking
 // (`facts::Reads`) parsed both again, and a `SCHED_OK` remembered (`remember::on_lane`, in `sched-pass.json` since 470 T158),
 // written at one Stop and read by the ranking's `passed::held_over` at the next, parsed both a third time.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
     let (_dir, clone) = world("stop-reads", "T3 fix files=a\nT6 fix files=b\n", POOL);
@@ -616,6 +628,7 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
 // GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick its question clears: its own test
 // 470 T160: the walk asks each ranked pick in turn and names the first its question clears, the picks above it said passed with
 // their refusal; where it refuses every one, the ranking's first is the verdict and its refusal the walk's.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn the_walk_names_the_first_pick_its_question_clears() {
     let (_dir, clone) = world("walk", "T3 fix files=a\nT6 fix files=b\n", POOL);
@@ -659,6 +672,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
 
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the walk over no work, its None reached
 // 470 T160: the walk over no work at all asks nothing and names no pick.
+// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
 fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
     let mut asked = 0;

@@ -19,6 +19,7 @@ fn open_fix(fx: &Fx) {
 
 // RED FIRST: under a lane batch an open fix holds no landing - T1 lands, unticked, said owed; the old first pass refused it
 // (exit 2, `tick: refused - the round arbiter's tooling fix is open`).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_lands_past_an_open_fix() {
     let mut fx = fx("untick-lane-fix");
@@ -36,6 +37,7 @@ fn a_lane_batch_lands_past_an_open_fix() {
 }
 
 // ...while a hand landing (no lane batch) still asks the tick's checks of a box left open, and the open fix refuses it.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_hand_landing_still_asks_the_tick_s_checks() {
     let fx = fx("untick-hand-fix");
@@ -49,6 +51,7 @@ fn a_hand_landing_still_asks_the_tick_s_checks() {
 
 // The first pass alone, as the lane's gated attempt asks it: under a lane batch none of three tasks - two held by the open fix, one
 // already ticked - is refused (the old pass: two rows).
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_s_first_pass_asks_no_tick_check() {
     let mut fx = fx("untick-first-pass");

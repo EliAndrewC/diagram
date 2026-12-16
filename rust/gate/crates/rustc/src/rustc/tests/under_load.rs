@@ -76,6 +76,7 @@ fn group_of(out: &str) -> u64 {
         .unwrap()
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_words_are_read_and_every_wrong_one_refused() {
     let ask = parse(&words("make x", "3", "2", "1.5", "1"), 4).unwrap();
@@ -126,6 +127,7 @@ fn the_words_are_read_and_every_wrong_one_refused() {
         .contains("--burners takes a number"));
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn a_usage_error_starts_nothing_and_says_the_form() {
     let (root, _, _) = kept_crates();
@@ -150,6 +152,7 @@ fn a_usage_error_starts_nothing_and_says_the_form() {
     assert!(cli.stderr.contains("CMD is required"), "{}", cli.stderr);
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn every_loop_runs_beside_its_burners_the_red_counted_and_named_and_one_phase_line_written() {
     let (root, _, _) = kept_crates();
@@ -227,6 +230,7 @@ fn every_loop_runs_beside_its_burners_the_red_counted_and_named_and_one_phase_li
     assert_eq!(line["cmd"].as_str(), Some(cmd));
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
     let (root, _, _) = kept_crates();
@@ -270,6 +274,7 @@ fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
     assert_eq!(phases(&root)[0]["cut"].as_u64(), Some(2));
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn a_copy_deaf_to_term_is_killed_after_the_grace() {
     let (root, _, _) = kept_crates();
@@ -303,6 +308,7 @@ fn running(cmdline: &[u8]) -> usize {
         .count()
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let (root, _, _) = kept_crates();
@@ -343,6 +349,7 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     );
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_sentinel_alone_kills_its_group_at_its_bound() {
     let mut sentinel = sentinel("sh", 0.3).unwrap();
@@ -363,6 +370,7 @@ fn the_sentinel_alone_kills_its_group_at_its_bound() {
     assert!(!alive(u64::from(group)));
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn a_run_killed_by_a_signal_is_red_and_a_log_that_cannot_be_made_is_nowhere() {
     let (root, _, _) = kept_crates();
@@ -407,6 +415,7 @@ fn no_shell_is_no_run() {
     );
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_caller_starts_its_warden_in_a_group_of_its_own_and_hands_back_its_report() {
     let (root, _, _) = kept_crates();

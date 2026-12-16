@@ -1533,6 +1533,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T143 repair r569 (batch check-2896 red in rust/gate/crates/lane test: three fix-up tests read no `attribute` line; 545570d56e ejected)": {
+   "sha256": "2ae47f925a64e67aa4e00bec0e06f2b37c9d034857c0767b703b1176e1986ae6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T143 repair r569 Approach (checklist part A)": {
+   "sha256": "d76d400f13c255716c91a94168496f133ccfef5b7fc955c3c3dd81dfab341b60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7302,6 +7314,40 @@
      "class": "within",
      "summary": "Exits: green when process-idents is clean on an empty baseline and the first tier is green; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask. Order: after 485 T131, before later edits add tests to the citing code.",
      "why": "Process sequencing that narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T143 repair r569 (batch check-2896 red in rust/gate/crates/lane test: three fix-up tests read no `attribute` line; 545570d56e ejected)",
+    "### T143 repair r569 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R569-D1-race-in-tests-not-commit",
+     "summary": "The batch red is attributed to a timing race in the lane's fix-up tests (a 5 s stream reading landing between the stand-in's gap line and its Phase line under load), not to 545570d56e, which changes no line those tests run.",
+     "class": "within",
+     "why": "A diagnosis of a red gate, backed by a red-first reproduction (the paced test panics at the gate's own index on the old environment). It narrows nothing the GM asked; the GM's request does not reach the lane's fix-up tests at all."
+    },
+    {
+     "id": "R569-D2-test-env-sets-stream-knob",
+     "summary": "The tests' environment (quiet_env replacing no_env) sets L7R_LANE_STREAM_S to a day so each test gate is read at its end alone; EVERY_S and the stream's design (468 T18) are unchanged; the stream's own tests keep setting the knob themselves.",
+     "class": "within",
+     "why": "Only test scaffolding changes; production behavior is untouched and the stream reading stays covered by its own tests, so no behavior is excepted. The early fix-up on a one-pass red read is 468 T18's stated design, not a defect left."
+    },
+    {
+     "id": "R569-D3-paced-red-first-test",
+     "summary": "fixup.rs's gapped gains paced (a recipe line between gap and the rest), and a new test a_gate_slower_than_the_stream_s_first_reading_is_still_read_at_its_end runs (a)'s batch with sleep 6 after the gap.",
+     "class": "within",
+     "why": "A test whose only effect is to keep the repair from regressing; enforcement, not new behavior."
+    },
+    {
+     "id": "R569-D4-keep-t151-stub",
+     "summary": "The hand-in's unmerged plan/45-t151.md (staging's T151 stub, untouched by 545570d56e) is kept as staging holds it.",
+     "class": "within",
+     "why": "Leaves a file this repair does not own as it stands; no scope change."
     }
    ]
   }

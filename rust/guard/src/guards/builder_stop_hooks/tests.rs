@@ -140,6 +140,7 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
 // 464 T117: past review-tier `builder` a builder writes no plan section and runs no `make decide` (461 T171), so its stop is held for
 // neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
 // develop-to-main; a record that does not read is `builder`, the stricter reading.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn past_the_builder_review_tier_no_section_is_owed() {
     let w = World::new("tier");

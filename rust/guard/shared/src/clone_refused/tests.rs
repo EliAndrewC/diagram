@@ -14,6 +14,7 @@ fn put(at: &std::path::Path, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_cleared() {
     let dir = TempDir::new("clone-refused-standing");
@@ -47,6 +48,7 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
     clear(common).unwrap();
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_damaged_record_holds_nothing_and_a_missing_ref_is_an_empty_tip() {
     let dir = TempDir::new("clone-refused-damaged");

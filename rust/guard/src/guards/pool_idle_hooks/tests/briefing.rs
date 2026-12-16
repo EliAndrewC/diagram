@@ -48,6 +48,7 @@ fn stop(transcript: &Path) -> Value {
 
 // RED FIRST (477 T253): the clone's free tree and READY T3, and a `make builder-brief` running in the clone (its `make`, or the
 // `l7r-gate builder-brief` it runs) - the Stop passes, the brief recorded; one in another clone, or another make target, holds it.
+// Asserts POOL_TREES_KEPT_BUSY.brief_is_handout.
 #[test]
 fn a_running_brief_in_the_clone_passes_the_pool_rule() {
     let (dir, clone) = world("briefing", "T3 fix crates=rust/guard files=-\n");
@@ -87,6 +88,7 @@ fn a_running_brief_in_the_clone_passes_the_pool_rule() {
 // RED FIRST (477 T253): `/proc` shows no brief (it has just exited, or runs where this hook cannot see it), and the transcript holds
 // the background `make builder-brief` with no notice yet - the Stop passes; with its notice it is held again, and another clone's
 // brief never passes it. Through the guard, the pass is recorded and no block is said.
+// Asserts POOL_TREES_KEPT_BUSY.brief_is_handout.
 #[test]
 fn a_background_brief_with_no_notice_yet_passes_the_pool_rule() {
     crate::shared::log::quiet();

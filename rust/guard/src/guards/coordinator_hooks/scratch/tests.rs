@@ -54,6 +54,7 @@ fn the_helper_panics_where_no_refusal_came() {
     refused(&[]);
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 #[test]
 fn the_main_sessions_read_of_a_scratchpad_file_is_refused_naming_cat() {
     let (_d, clone) = world("refused");
@@ -66,6 +67,7 @@ fn the_main_sessions_read_of_a_scratchpad_file_is_refused_naming_cat() {
     assert!(text.contains(escape), "{text}");
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 #[test]
 fn a_part_read_names_its_sed_lines() {
     let (_d, clone) = world("part");
@@ -75,6 +77,7 @@ fn a_part_read_names_its_sed_lines() {
     assert!(text.contains(&format!("sed -n '40,59p' {file}")), "{text}");
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 #[test]
 fn the_compliant_read_by_offset_and_limit() {
     assert_eq!(compliant("/p/x", &json!({})), "cat /p/x");
@@ -85,6 +88,7 @@ fn the_compliant_read_by_offset_and_limit() {
     assert_eq!(compliant("/p/x y", &json!({})), "cat '/p/x y'");
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 #[test]
 fn what_a_scratchpad_file_is() {
     assert!(scratch(&format!("{PAD}/x.md")));
@@ -98,6 +102,7 @@ fn what_a_scratchpad_file_is() {
     assert!(!scratch("/diagram/specs/470-builder-throughput/tasks.md"));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 #[test]
 fn what_passes() {
     let (_d, clone) = world("passes");
@@ -115,6 +120,7 @@ fn what_passes() {
     assert!(read(&clone, &file, "", 1000.0).is_empty());
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
 #[test]
 fn the_escape_opens_a_permit_and_is_refused_bare() {
     let (_d, clone) = world("escape");
@@ -137,6 +143,7 @@ fn the_escape_opens_a_permit_and_is_refused_bare() {
     assert!(matches!(answers.pop(), Some(Answer::Refuse(_))));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
 #[test]
 fn a_mention_opens_no_permit() {
     let (_d, clone) = world("mention");

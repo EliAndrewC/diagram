@@ -6,6 +6,7 @@ use serde_json::json;
 
 use super::{find, last_write, transcript, Live, Readers};
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing_running() {
     let busy = std::cell::Cell::new(false);
@@ -47,6 +48,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     assert!(find(&none).is_empty());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activity() {
     let t = TempDir::new("lane-watchdog-transcript");
@@ -66,6 +68,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
 
 // The live readers over a clone: the dispatch owed until an event log or the transcript holds it,
 // and busy with a builder's tree held or an agent of the session running.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
     let t = TempDir::new("lane-watchdog-live");
@@ -132,6 +135,7 @@ fn held_b4() -> l7r_shared::builder_pool::Tree {
 
 // The live orphan reader (477 T487): none with no transcript; a held tree past the ceiling with nothing in it and no running brief
 // naming it is one, until a running agent's brief names it or a wake line has said it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     let t = TempDir::new("lane-watchdog-orphans");

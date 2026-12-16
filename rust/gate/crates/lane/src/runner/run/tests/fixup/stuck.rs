@@ -121,7 +121,7 @@ fn a_fix_up_owed_past_the_ceiling_with_no_commit_is_said_again_each_ceiling_and_
         Lane {
             common: &w.common,
             now: t,
-            env: &no_env,
+            env: &quiet_env,
             moved: Box::leak(Box::default()),
         }
     };

@@ -111,7 +111,7 @@ fn a_resume_waits_for_a_hand_landing_before_it_brings_the_tree() {
         let l = Lane {
             common: &common,
             now: &now,
-            env: &no_env,
+            env: &quiet_env,
             moved: super::unmoved(),
         };
         resume(&l, &b, &b.changes)

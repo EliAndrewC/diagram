@@ -5,6 +5,7 @@ use super::{
     wording_only,
 };
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn typo_scale_rules() {
     assert!(typo_only("a b c d", "a b c d"));
@@ -21,6 +22,7 @@ fn typo_scale_rules() {
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_task_s_own_heading_wins_its_section_over_a_mention() {
     let plan = "# plan\n\n## T04 to T10 - T48, T47's patch\n\numbrella\n\n## T10 - the split\n\n### T10 Decisions\n\nD74\n\n## T11 - the close\n";
@@ -34,6 +36,7 @@ fn a_task_s_own_heading_wins_its_section_over_a_mention() {
     assert!(sec["T48"].starts_with("## T04 to T10") && sec["T11"].starts_with("## T11"));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn every_block_a_task_s_own_headings_open_is_its_section() {
     let text = "# plan\n\n## T24, T26 - an umbrella\n\n### T26 Approach (checklist part A)\n\n1. a\n\n### T26 Decisions\n\n- **D1** x\n\n### T26 Approach (re-answered 2026-10-24T13:22Z)\n\n1. b\n\n### T26 Decisions (2026-10-24)\n\n- **D131** y\n\n## T07 - the knot\n\n### T07 Approach (checklist part A)\n\n1. c\n\n### T07 Decisions\n\n- **D126** z\n\n## T08 next\n";
@@ -55,6 +58,7 @@ fn every_block_a_task_s_own_headings_open_is_its_section() {
     );
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_repeated_heading_is_numbered_and_the_text_before_the_first_is_the_preamble() {
     let got = blocks("# t\n\n## A\n\nx\n\n## A\n\ny\n");
@@ -64,6 +68,7 @@ fn a_repeated_heading_is_numbered_and_the_text_before_the_first_is_the_preamble(
     assert_eq!(blocks("no heading")[0].1, "no heading");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_wording_only_section() {
     let sec = "## T05 - x\n\n### T05 Decisions\n\n**Wording only.** a comment.\n\n## next\n\n**D1 - elsewhere.** z\n";
@@ -76,6 +81,7 @@ fn a_wording_only_section() {
     ));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_heading_s_stem_and_the_lands_open_line() {
     assert_eq!(
@@ -131,6 +137,7 @@ fn approach(item6: &str, item2: &str, item9: &str) -> String {
     )
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn an_approach_block_of_template_wording_and_ids_decides_nothing() {
     let template = super::template_answers()[&6].clone();

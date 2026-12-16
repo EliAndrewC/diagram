@@ -12,6 +12,7 @@ use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 
 // RED FIRST: the recorded stub of a withdrawn task, removed, holds no later tick - in tasks.md or archived in tasks-done.md - while a
 // task ticked any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let root = repo();
@@ -76,6 +77,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
 
 // RED FIRST (T359-D15b): the form of the box alone exempts nothing. A box ticked by hand in the Withdrawn form whose FILLED block
 // was removed is still answered for - only a removed block whose earlier text is the unfilled template's is nobody's decision.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let root = repo();

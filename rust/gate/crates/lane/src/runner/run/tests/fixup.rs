@@ -15,9 +15,14 @@ const GAP_ENDS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-commo
 
 // A world whose `origin/main` holds that landing, its gate red with `gap`: the cover step's own lines.
 fn gapped(tag: &str, gap: &str) -> World {
+    paced(tag, gap, "")
+}
+
+// [`gapped`] with `pause`, a recipe line, run between the gap's text and the rest of the landing (its Phase lines among it).
+fn paced(tag: &str, gap: &str, pause: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let makefile = makefile.replace("land:\n", GAP);
+    let makefile = makefile.replace("land:\n", &format!("{GAP}{pause}"));
     assert!(makefile.contains(RED_CHECK));
     let ended = format!("{GAP_ENDS}{RED_CHECK}");
     put(&w.clone, "Makefile", &makefile.replace(RED_CHECK, &ended));
@@ -362,6 +367,27 @@ fn a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_the
     assert_eq!(asked.len(), 1);
     assert_eq!(asked[0]["carried"], json!([one, three]));
     assert!(open(&w).open());
+}
+
+// A GATE SLOWER THAN THE STREAM'S FIRST READING (485 T143, repair r569): (a)'s batch, its landing paused past
+// `stream::EVERY_S` between the gap's text and T02's Phase line, is read at its end all the same - the tests' lane reads no
+// running gate (`quiet_env`). Before it check-2896's gate, under load, read the gap alone at 5 s, owed the fix-up early and wrote
+// no `attribute` line: (a), (d) and (e) red.
+#[test]
+fn a_gate_slower_than_the_stream_s_first_reading_is_still_read_at_its_end() {
+    let w = paced(
+        "lane-fixup-paced",
+        "a.txt - lines no test reaches: 3\n",
+        "\t@sleep 6\n",
+    );
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
+    let three = w.hand_in("461", "T03", "lib/two/y.rs", "y\n");
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    let first = &of(&w, "attribute")[0];
+    assert_eq!(first["candidates"], json!([two, three]));
+    assert!(of(&w, "fixup").iter().all(|x| x["early"] != true));
 }
 
 // A batch whose ref cannot be kept asks no fix-up: its red goes on by the rules before it.

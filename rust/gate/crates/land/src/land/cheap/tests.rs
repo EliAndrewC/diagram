@@ -43,6 +43,7 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     assert!(later.is_empty());
 }
 
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn the_tick_check_is_asked_in_process_and_its_raise_is_the_landing_s() {
     let fx = fx("cheap-check");

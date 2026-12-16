@@ -50,6 +50,7 @@ fn tasks(feature: &str, ids: &[&str]) -> Vec<String> {
     ids.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn each_form_parses_and_anything_else_is_no_condition() {
     let on = parse("on-develop:483 T38/T39").unwrap().unwrap();
@@ -103,6 +104,7 @@ fn each_form_parses_and_anything_else_is_no_condition() {
     }
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_task_line_holds_once_develop_has_every_one_open_or_ticked_in_any_part() {
     let t = TempDir::new("wait-for-on-develop");
@@ -136,6 +138,7 @@ fn a_task_line_holds_once_develop_has_every_one_open_or_ticked_in_any_part() {
     );
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn develop_missing_is_unreadable() {
     let t = TempDir::new("wait-for-no-develop");
@@ -156,6 +159,7 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(dir.join(crate::lane_wake::FILE), text).unwrap();
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     let t = TempDir::new("wait-for-landed");
@@ -192,6 +196,7 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     assert!(holds(&common, &parse("landed:477 T5").unwrap().unwrap()).is_err());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_ref_holds_at_or_past_its_commit_and_a_batch_by_its_landed_line() {
     let t = TempDir::new("wait-for-ref");
@@ -231,6 +236,7 @@ fn a_ref_holds_at_or_past_its_commit_and_a_batch_by_its_landed_line() {
     );
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn an_owed_row_holds_only_by_a_condition_that_holds() {
     let t = TempDir::new("wait-for-row");
@@ -249,6 +255,7 @@ fn an_owed_row_holds_only_by_a_condition_that_holds() {
     }
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling() {
     let t = TempDir::new("wait-for-wait");
@@ -306,6 +313,7 @@ fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling()
     assert!(!err.is_empty());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_knobs_default_and_are_overridden() {
     assert_eq!(knobs(), (super::POLL_S, super::CEILING_S));
@@ -316,6 +324,7 @@ fn the_knobs_default_and_are_overridden() {
 
 // 477 T440: every form [`super::FORMS`] names parses as it is printed - `ref:<ref> <commit>` with a ref that holds a slash
 // (`refs/heads/develop`, `origin/main`) and a short or a full sha among them - and a slashed ref holds against its repository.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_among_them() {
     let t = TempDir::new("wait-for-forms");

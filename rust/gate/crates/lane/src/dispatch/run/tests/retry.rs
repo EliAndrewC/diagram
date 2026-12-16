@@ -7,6 +7,7 @@ use l7r_shared::lane_wake::take_unread;
 use super::super::{next, REFUSED};
 use super::{moves_named, repo, run_list, PROGRAM};
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_brief_is_tried_again_and_only_its_first_refusal_wakes() {
     let (_t, common) = repo("t453-retry");
@@ -34,6 +35,7 @@ fn refusal(task: &str, run: &str, utc: &str, heads: &str) -> serde_json::Value {
     l
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
     let at = |utc: &str| l7r_shared::iso::parse(utc).unwrap();
@@ -60,6 +62,7 @@ fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
     use super::super::{dispatch_all, heads, DISPATCHED};
@@ -120,6 +123,7 @@ fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
     assert_eq!(made[0]["move"], DISPATCHED);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     let (t, common) = repo("t453-beside");
@@ -142,6 +146,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
 
 // 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
 // the repair's.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
     use l7r_shared::handout::Pick;

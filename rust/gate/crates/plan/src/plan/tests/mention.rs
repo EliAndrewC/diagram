@@ -6,6 +6,7 @@
 use super::super::tick_gate;
 use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     let root = repo();

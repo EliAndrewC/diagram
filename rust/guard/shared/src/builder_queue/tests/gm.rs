@@ -17,6 +17,7 @@ fn board_of(clone: &Path) -> Board {
     .unwrap()
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_gm_wait_names_its_question_by_id_or_by_none() {
     let q = parse("T3 fix files=a waits=GM:468#2,T1\nT4 fix files=b waits=GM\n").unwrap();
@@ -29,6 +30,7 @@ fn a_gm_wait_names_its_question_by_id_or_by_none() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     let (_d, clone) = world("gm-none", "T3 fix files=a waits=GM\n", POOL);
@@ -76,6 +78,7 @@ fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     assert_eq!(board_of(&clone).states[0], State::Ready);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_gm_wait_by_id_holds_while_that_row_is_an_open_question() {
     let (_d, clone) = world("gm-id", "T3 fix files=a waits=GM:468#1\n", POOL);
@@ -107,6 +110,7 @@ fn a_gm_wait_by_id_holds_while_that_row_is_an_open_question() {
     assert_eq!(board_of(&clone).states[0], State::Ready);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn an_entry_with_no_gm_wait_is_asked_nothing() {
     let q = parse("T3 fix files=a waits=T1\n").unwrap();

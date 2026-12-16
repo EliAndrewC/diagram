@@ -17,6 +17,7 @@ fn names(r: &Run) -> Vec<&str> {
     r.tasks.iter().map(String::as_str).collect()
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn the_words_are_read_with_each_task_s_own_depth() {
     let got = parse("477 T343:3, 477 T151:0 451 T3 468:T108 477:T9:1 r224:2").unwrap();
@@ -39,6 +40,7 @@ fn the_words_are_read_with_each_task_s_own_depth() {
     assert!(parse("").is_err());
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_run_is_set_and_ended_beside_the_pause_and_the_hold() {
     let (_d, common) = common("set");
@@ -90,6 +92,7 @@ fn a_run_is_set_and_ended_beside_the_pause_and_the_hold() {
     assert_eq!(read(&common), None);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
     let (_d, common) = common("follow");
@@ -150,6 +153,7 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
     assert_eq!(read(&common).unwrap(), r);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn past_the_cap_the_next_follow_up_stops_the_run_and_is_held() {
     let (_d, common) = common("cap");
@@ -183,6 +187,7 @@ fn past_the_cap_the_next_follow_up_stops_the_run_and_is_held() {
 
 // A plan review of 477 T344: the pause a run lifted is kept with it, through a new list set over it, for `make pool-run CLEAR=1`
 // to put back; with no run standing there is nothing to keep it with.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn the_pause_a_run_lifted_is_kept_with_it() {
     let (_dir, common) = common("lifted");
@@ -215,6 +220,7 @@ fn the_pause_a_run_lifted_is_kept_with_it() {
 // 477 T360: a follow-up's own kind, given as it is filed, is recorded, and its own follow-ups are counted under it against its
 // kind's cap, apart from those counted under its parent's; a kind recorded with no run standing writes nothing, and a word no kind
 // is takes the run's cap.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_follow_up_s_own_kind_counts_its_follow_ups() {
     let (_d, common) = common("kind");
@@ -268,6 +274,7 @@ fn a_follow_up_s_own_kind_counts_its_follow_ups() {
 }
 
 // 477 T424: a re-set naming a follow-up that joined keeps it joined and counted under its kind; one it leaves out is gone.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_re_set_keeps_the_follow_ups_it_names_joined() {
     let (_d, common) = common("reset");
@@ -301,6 +308,7 @@ mod first;
 
 // 477 T464: under a run list a tooling or bug filing by the session (no parents) joins the list's end as a listed task, its kind
 // and that kind's depth recorded, never as a follow-up; a map filing that is no bug, one with no tag, or a builder's is held.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
     let (_d, common) = common("session");

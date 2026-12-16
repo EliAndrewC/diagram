@@ -117,15 +117,19 @@ impl World {
     }
 }
 
-fn no_env(_: &str) -> Option<String> {
-    None
+// The tests' lane environment: nothing set but the stream's reading (`stream::KNOB`, 468 T18), a day apart, so a test's gate is
+// read at its end alone however slowly it runs (485 T143, repair r569). WHY: at the default 5 s a loaded batch gate's reading fell
+// between a stand-in landing's gap and its Phase line, owed the fix-up early and turned three fix-up tests red (check-2896); the
+// stream's own tests set their knob.
+fn quiet_env(name: &str) -> Option<String> {
+    (name == super::stream::KNOB).then(|| "86400".to_owned())
 }
 
 fn now() -> f64 {
     1000.0
 }
 
-// A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`no_env`), so nothing sets it.
+// A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`quiet_env`), so nothing sets it.
 fn unmoved() -> &'static std::cell::RefCell<Option<crate::runner::Moved>> {
     Box::leak(Box::default())
 }
@@ -134,7 +138,7 @@ fn lane_of(w: &World) -> Lane<'_> {
     Lane {
         common: &w.common,
         now: &now,
-        env: &no_env,
+        env: &quiet_env,
         moved: unmoved(),
     }
 }

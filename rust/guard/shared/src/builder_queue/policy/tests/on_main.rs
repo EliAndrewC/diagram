@@ -28,6 +28,7 @@ fn done(detail: &str, sha: &str) -> String {
     format!("{{\"utc\": \"2026-11-29T03:49:40Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true, \"base\": \"staged\"}}\n")
 }
 
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_11_29_case_a_task_whose_hand_in_is_on_origin_main_is_passed_over_and_owed_its_tick() {
     let (_dir, clone) = world("on-main", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
@@ -66,6 +67,7 @@ fn the_2026_11_29_case_a_task_whose_hand_in_is_on_origin_main_is_passed_over_and
     assert!(offered.contains(&"462 T550".to_owned()), "{offered:?}");
 }
 
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_tasks_owed_their_tick_are_named_with_the_form_read() {
     let (_dir, clone) = world("owed", &format!("461 all{WORDS}\n"));
@@ -116,6 +118,7 @@ fn the_tasks_owed_their_tick_are_named_with_the_form_read() {
 }
 
 // The `Built here:` form of a task built inside another's hand-in, read from 464 T24's commit's own words; a mention is none.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_hand_in_s_message_names_a_task_built_inside_it_by_its_built_here_line_and_a_mention_by_none() {
     let t = |key: &str, m: &str| -> Vec<String> {
@@ -137,6 +140,7 @@ fn a_hand_in_s_message_names_a_task_built_inside_it_by_its_built_here_line_and_a
 
 // 468 T121: a hand-in's prose that QUOTES "closes ..." names nothing built - 468 T112's hand-in c8542339d0 said "the fix-up's
 // 'closes 472 T36's warning'" and the queue listed 472 T36 built inside it. Only the tools' own form, a `Built here:` line, is read.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn prose_quoting_closes_or_and_names_no_task_built_inside_the_hand_in() {
     let t = |m: &str| super::super::on_main::inside("468", m);
@@ -149,6 +153,7 @@ fn prose_quoting_closes_or_and_names_no_task_built_inside_the_hand_in() {
 
 // Review f25 of batch lane-21: 462 T570's only hand-in, 429c76bdb3, was ejected from staging by the revert 37ae9c3181 (repair r31),
 // and both reached origin/main - the ejected hand-in is not on main for this rule, so T570 is offered, not owed its tick.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
     let (_dir, clone) = world("ejected", &format!("462 all{WORDS}\n"));
@@ -183,6 +188,7 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
 // passed over. 477 T203 (`TASK_TICK_BRANCH`, 477 T198: a box ticks when its work reaches develop): one on `develop`, its box open, is
 // owed its TICK - its promotion's tick was refused - whether or not `staging` (which holds `develop`) holds it too; one on `staging`
 // alone is listed apart, owed its promotion.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_alone_its_promotion(
 ) {
@@ -280,6 +286,7 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
 
 // 464 T129, finding f71 of lane-41's review: a repair spanning features (`462 T621,464:T82`) is 464 T82's last hand-in, so its
 // landing on main owes 464's T82 its tick, keyed `(464, T82)` - not `(462, 464:T82)`, which left the ejected 464 T82 hand-in last.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
     use crate::lane_log::HandIn;
@@ -332,6 +339,7 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
 // 470 T56, the 2026-12-02 case: 475 T02's hand-in 7207d05bfe stood on staging, the lane's check-668 wrote an `eject` line for it
 // whose revert could not be made (integrate repair r142), and `make repair-moot R=r142` answered the repair moot - the change
 // stands. The eject line still read it as ejected, so `make builder-next` re-picked the built task. A moot answers its eject.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_promotion() {
     let (_dir, clone) = world("mooted", &format!("462 all{WORDS}\n"));
@@ -374,6 +382,7 @@ fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_promo
 // `landed` line's list still read the hand-in ejected, it was placed on no branch, and at 05:30Z the pool-idle Stop offered the
 // three as a fresh `KIND=fix JOBS=3` build. A moot answers its batch's `landed` list too; a change ejected beside it, not moot,
 // stays ejected. Old code: 463 T149 offered, nothing owed.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
     let (_dir, clone) = world("mooted-landed", &format!("462 all{WORDS}\n"));
@@ -412,6 +421,7 @@ fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
 
 // THE ONE READER over the clone's own logs (470 T135: the ranking reads them once and asks `read_from`; the escalation guard's
 // deferral rule asks `read`): the same owed list as the ranking's.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_one_reader_reads_the_pool_s_log_itself_as_the_ranking_does() {
     let (_dir, clone) = world("owed-read", &format!("462 all{WORDS}\n"));
@@ -449,6 +459,7 @@ fn the_one_reader_reads_the_pool_s_log_itself_as_the_ranking_does() {
 // T247) - the reading the lane's owed tick takes (477 T24), so `make builder-next` names no left-open task owed its tick, where it
 // named both and printed a `make tick` the lane rightly never made. A task built inside it is read the same way; a fix's message
 // (neither line) completes every task.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
     use super::super::on_main::{owed, At};
@@ -495,6 +506,7 @@ fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
 
 // 477 T275: a spanning hand-in (462 T5,464:T5) whose message completes `T5` owes 462's T5 its tick, not 464's: a bare id of its
 // message is its own feature's.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
     use super::super::on_main::{owed, At};
@@ -532,6 +544,7 @@ fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
 
 // 477 T161: a late note's box `T<n><letter>` (`tick/late.rs`, 481 T07a) is a task to each reader of an id - the queue's (its open
 // boxes, so `make builder-next` ranks it), a `Built here:` line's and a `Completes:` line's. Two letters, or a capital, are none.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_late_note_s_lettered_box_is_a_task_to_the_queue_built_here_and_completes() {
     use crate::builder_queue::is_task;
@@ -561,6 +574,7 @@ fn a_late_note_s_lettered_box_is_a_task_to_the_queue_built_here_and_completes() 
 // 477 T161: a batch fix-up's `done` line (`repair_of`, no `handed_in`: lane-283's r342, beed8e9b3e) is no hand-in, but its
 // message's `Built here:` lines are read as any hand-in's - the task it built is owed its tick on main, named by its repair. The
 // fix-up's own tasks stay their own hand-ins'.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_fix_up_s_built_here_line_is_read_though_its_done_line_is_no_hand_in() {
     let (_dir, clone) = world("fix-up-built", &format!("477 all{WORDS}\n"));
@@ -601,6 +615,7 @@ fn a_fix_up_s_built_here_line_is_read_though_its_done_line_is_no_hand_in() {
 // Review f373 of lane-300: a fix-up's `done` line spans features - lane-283's r342 (beed8e9b3e) named 477's tasks and `481:T05` -
 // so its `Built here:` ids are read under their own feature: `481:T22` is 481's T22 (not 477's, whose T22 is open and unbuilt),
 // and a bare id is read under the one feature of the line whose open box has it - none where two do.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_fix_up_spanning_features_reads_481_t22_under_481_and_a_bare_id_only_where_one_feature_has_it()
 {
@@ -670,6 +685,7 @@ fn a_fix_up_spanning_features_reads_481_t22_under_481_and_a_bare_id_only_where_o
 // the lane's owed tick (`owed_tick.rs`) ticking an unbuilt task. A bare id is ambiguous where two of the line's features have it at
 // all, open or ticked (tasks.md and tasks-done.md as origin/main or staging holds them): nothing owed. Where only one has it, ticked,
 // it is that one's, and nothing is owed either.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_nothing() {
     let (_dir, clone) = world("fix-up-ticked", &format!("477 all{WORDS}\n"));
@@ -705,6 +721,7 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
 // and the pool-idle Stop offered T250 READY, a brief that would build T254's work again. A task whose last hand-in, on a branch,
 // leaves it open with its rest filed as a task still open waits on that task, as `waits=` would; its rest ticked, it is owed its
 // tick or promotion (477 T298), where before it was offered again. A hand-in on no branch yet (not on staging) holds nothing. (A queue line's entry with its done line already reads Built.)
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest() {
     let (_dir, clone) = world("left-open", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
@@ -775,6 +792,7 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
 // 477 T271 (review f424 of lane-363): a `Leaves open:` line's ids keep their own feature, a bare one the hand-in's. A rest filed
 // in another feature (`-> 461:T254`) is that feature's task: 462 T250 waits on 461's open T254, never on 462's unrelated T254, and
 // 462 T260 waits on 461 T262, open in 461 alone. A spanning hand-in's bare `T281` is 462's, so 464 T281 waits on nothing.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_rest_filed_in_another_feature_is_looked_up_in_that_feature() {
     use super::super::on_main::{left, At};
@@ -835,6 +853,7 @@ fn a_rest_filed_in_another_feature_is_looked_up_in_that_feature() {
 // message completes: the lane's owed tick (477 T24) then makes it. Its neighbors stay as they were: a rest still open waits (477
 // T261), a rest itself left open in turn holds its task until it ticks (one step later), a hand-in on no branch holds nothing, a
 // second `Leaves open:` line naming no rest keeps it open, and a hand-in on staging alone is owed its promotion.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed() {
     use super::super::on_main::{owed, At};
@@ -912,6 +931,7 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
 
 // RED FIRST (477 T450, the 2026-12-13 case): a box open in tasks.md whose id tasks-done.md holds ticked - 477 T402's, put back
 // open by a merge beside its archived tick - is settled: no tick is owed it, though its hand-in is on main.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn an_open_box_whose_id_is_archived_ticked_is_owed_no_tick() {
     let (_dir, clone) = world("owed-archived", &format!("462 all{WORDS}\n"));

@@ -5,6 +5,8 @@ use super::*;
 // 470 T19: a `waits=` on a task handed in but not landed keeps the line WAITING, naming the done commit, until that commit is on
 // origin/main - not merely once its done ref is gone (the carry onto `staging`). Found 2026-12-01: `make builder-next` offered
 // 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     let (_dir, clone) = world(
@@ -90,6 +92,8 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
 }
 
 // A box an ejected change filed whose line also says `waits=` on that task names the task once (lane-74's fix-up r118).
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_filed_box_that_also_waits_on_its_ejected_task_names_it_once() {
     let mut f = Facts::default();
@@ -106,6 +110,8 @@ fn a_filed_box_that_also_waits_on_its_ejected_task_names_it_once() {
 // 470 T37: a `waits=` task is its own feature's, and one that feature has no box for waits, saying so - never read as another
 // feature's task of the same number. Found 2026-12-02: 472 T23's `waits=T27` meant 472's own T27, never filed, and T23 was resumed
 // once 470 T27 landed. A done line's `<feature>:<task>` is read by its own feature: `451 451:T3,470:T27` ends 451's T3, not a T27.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each_task_by_its_feature(
 ) {
@@ -136,6 +142,8 @@ fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each
 // as `staging` holds them, never `staging`'s `tasks.md` beside the clone's `tasks-done.md`, and says "no box" only where neither
 // holds one. Found 2026-12-06 (476 shakedown): `make queue F=476` read T60 "waiting on T12 (no box of 476's ...)" with T12 ticked in
 // `staging`'s tasks-done.md, the coordinator's tree not yet fast-forwarded.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_up() {
     let (_dir, clone) = world(
@@ -188,6 +196,8 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
 // origin/main. Found 2026-12-07 ~05:00Z: `make builder-next` held 479 T03 and T04 (waits=T02), "T02's done commit 84b1a1e7f6 not
 // yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 - at `staging`'s tip,
 // T03's line naming T02 (develop first held it at dcb720b4e5, 05:00:13Z): that case is [`a_wait_a_staging_start_holds_is_met`].
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     let (_dir, clone) = world(
@@ -254,6 +264,8 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
 // `staging`, the test `make builder-brief` applies; another entry waiting on the same commit, whose tree starts at `develop`, still
 // waits (470 T19). The case found: 479 T03 ("after T02") handed out b3 at `staging`'s tip holding T02's 84b1a1e7f6, while
 // `make builder-next` still held it.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_wait_a_staging_start_holds_is_met() {
     let (_dir, clone) = world(
@@ -323,6 +335,8 @@ fn a_wait_a_staging_start_holds_is_met() {
 // its tasks and archive, not `staging`'s: a task handed in - its box ticked on `staging` - but not promoted leaves the line
 // waiting, named so, and the task's own line is not offered again (`staging`'s box ticked); once the promotion brings the tick to
 // `develop`, archived there, the wait is met.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_wait_on_a_task_ticked_on_staging_is_met_once_develop_holds_its_tick() {
     let (_dir, clone) = world(

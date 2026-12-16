@@ -5,6 +5,7 @@ use crate::tests::{ask, env_of, repo, root_of};
 
 // The environment word set, T01's tick finishes its section yet nothing moves: no tasks-done.md or plan-done.md is written, and
 // tasks.md holds the ticked box where it stood.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
     let dir = repo("at-filing");
@@ -23,6 +24,7 @@ fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
 
 // The filing's archive step on a feature directory whose tasks.md cannot be read: each step that fails says so on the error stream,
 // the open tasks' roll-over among them, and nothing moves.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn the_archive_step_says_a_tasks_md_that_cannot_roll_over() {
     let dir = repo("at-filing-unreadable");

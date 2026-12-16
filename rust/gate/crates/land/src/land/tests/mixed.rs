@@ -50,6 +50,7 @@ fn count(hay: &str, needle: &str) -> usize {
 
 const PUSH: &str = "sync-with-main.sh done";
 
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     let fx = several("mixed-clean", &["450-y"]);

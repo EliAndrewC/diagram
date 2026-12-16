@@ -13,6 +13,7 @@ fn words(a: &[&str]) -> Vec<String> {
 
 // RED FIRST (486 T06): a hand tick of a task whose hand-in main holds, no `owed-tick` line of the lane naming it, goes - before it
 // was refused, "9001 T02 is owed its tick by the lane".
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_hand_tick_of_a_task_owed_its_tick_goes_with_no_lane_line() {
     let dir = repo("owed-by-lane");

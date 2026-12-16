@@ -39,6 +39,8 @@ fn stop_in(message: &str, transcript: &Path) -> Value {
 
 // 477 request.md's case: owed #234 waiting on 477 T384's line reaching develop, an event the hook cannot see come, and no wait
 // running - the old rule said nothing (Quiet).
+// Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_wait() {
     let rows = [
@@ -60,6 +62,8 @@ fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_
     assert!(block.contains("LANE_WAIT_OK"), "{block}");
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
     let rows = [row(
@@ -102,6 +106,9 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
 // GUARD_EDIT_OK: feature 477 T398 - the watchdog named as the owed list's wake source, its case
 // RED FIRST (477 T398; the GM, 2026-12-12, RN-188): a `make watchdog` of the clone running - its lock held - wakes the session when
 // it finds it idle over work, so it is a wake source as a lane-wait is, and the block names it as the other start.
+// Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
     let rows = [row("land a repair", "T384 reaches develop", "open")];
@@ -119,6 +126,8 @@ fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
 }
 
 // The whole hook over an unwoken Stop (lane-411's r458: its log line was reached by no test): the Stop blocked, naming the wait.
+// Asserts COORDINATOR_KEPT_AWAKE.unwoken_stop.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
     crate::shared::log::quiet();
@@ -156,6 +165,8 @@ fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
 // cap's pause before this rule was asked): under the pool's pause an open owed item with nothing to wake the session still holds
 // the Stop naming the wait; a rightly paused session - the GM stopped the run, nothing owed - is not held, and the lane's escape
 // naming his stop passes the held one.
+// Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_session() {
     crate::shared::log::quiet();
@@ -178,6 +189,7 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
 // GUARD_EDIT_OK: feature 477 T401 - the soft cap's pause lifted at the coordinator's Stop, said once
 // RED FIRST (477 T401): the coordinator's Stop under a soft cap's pause says nothing while the cap stands at the figure it was made
 // at; once the cap is raised above it the Stop takes the pause out and says so, once, and the GM's own pause is never lifted.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     crate::shared::log::quiet();
@@ -220,6 +232,8 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
 // RED FIRST (477 T548): and alone - the watchdog runs the wait's own step, so a lane-wait beside it only wakes the session twice;
 // the lane rule's `Held` and `Stalled` blocks name it alone too.
 // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: every lane-rule block names the watchdog alone
+// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_lane_rule_s_blocks_name_the_watchdog_alone() {
     let rows = [row("land a repair", "T384 reaches develop", "open")];

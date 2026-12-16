@@ -34,6 +34,7 @@ pub(super) fn owe(clone: &Path, runner: bool) {
 
 // RED FIRST, the yield: within a compile's 2.54 GiB of the line (5.19 GiB, both runners reserved whole) an ordinary handout yields
 // to the runner's owed repair, so every pick the Stop could name is refused - the old code held it over 451 T3 (1 of 1).
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn an_owed_repair_holding_no_tree_refuses_every_ordinary_pick_and_the_stop_passes_quoting_it() {
     let (_dir, clone) = world("yield", "T3 fix crates=rust/guard files=-\n");
@@ -59,6 +60,7 @@ fn an_owed_repair_holding_no_tree_refuses_every_ordinary_pick_and_the_stop_passe
 }
 
 // The repair's own handout never yields to itself: where the session briefs it, the policy ranks it the pick, and the Stop holds it.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_owed_repair_ranked_the_pick_is_held_within_a_compile_of_the_line() {
     let (_dir, clone) = world("yield-own", "T3 fix crates=rust/guard files=-\n");

@@ -42,6 +42,7 @@ fn edited(t05: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     (root, dir)
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan() {
     // T05 cites nothing: the stale preamble, summary, ticked T04 and open T06 refuse nothing, and are named as not asked

@@ -187,6 +187,7 @@ fn a_directory_that_is_no_repository_still_answers() {
 }
 
 // 451 T170: the refusal grows a pair of lines a dispatch left; past the first few of each it names the file holding them all.
+// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
     let dir = clone("many");

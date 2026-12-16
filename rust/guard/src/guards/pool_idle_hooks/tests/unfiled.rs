@@ -30,6 +30,7 @@ fn refused(clone: &Path) {
 
 // RED FIRST (477 T133): the old Stop read no take refusal but the base's, and held a stop over the pick (1 of 1), as it held the
 // coordinator's over r336, 477 T131 and T132 in turn from 17:36Z on 2026-12-07.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_take_refused_for_the_clones_commits_holds_no_stop_and_a_moved_tip_holds_it_again() {
     let (_dir, clone) = world("clone-refused", "T3 fix crates=rust/guard files=-\n");
@@ -45,6 +46,7 @@ fn a_take_refused_for_the_clones_commits_holds_no_stop_and_a_moved_tip_holds_it_
     assert!(refusal(&said).is_some_and(|b| b.contains("451 T3 is READY")));
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_pool_idle_ok_over_the_refusal_is_recorded_as_its_escape() {
     let (_dir, clone) = world("clone-refused-ok", "T3 fix crates=rust/guard files=-\n");
@@ -60,6 +62,7 @@ fn a_pool_idle_ok_over_the_refusal_is_recorded_as_its_escape() {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_guard_names_the_cause_and_its_route_once_and_holds_nothing() {
     crate::shared::log::quiet();
