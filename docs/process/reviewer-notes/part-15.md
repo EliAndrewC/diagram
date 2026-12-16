@@ -102,3 +102,10 @@ The hooks' own time, watched (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the Stop hooks slow again", from "every time I go for, like, a week without paying attention to it".
 
 Context: the coordinator's Stop hook went from 0.13 s median (2026-11-17) to 10.2 s (2026-12-16, p90 52 s, maxima at its 60 s timeout), the project's l7r-hook Stop 14.1 s median of it, with no per-check timing; the host ran at load ~41 on 22 cores. It has regressed before each time it went unwatched. The reviewer watches each hook event's time per turn against its earlier weeks, names the checks behind a rise (477 T627 adds the per-check timing and a budget the guard's tests enforce), and the host load the hooks run under.
+
+The builder count, raised by measurement (the GM, 2026-12-16):
+
+<!-- item: RN-197 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the builder count raised step by step once compiles are bounded", from "you as the orchestrator might be raising the builder cap one at a time".
+
+Context: 477 T621 measured memory as about 3.8 GiB + 0.24 GiB a concurrent rustc + 0.1 GiB a held tree; T628 bounds compiles in rustc and T631 bounds the builder count by non-compile memory alone. Weekly usage is the GM's soft cap's to manage, never a reason to hold builders; his review time is a bottleneck any design has. Until the reviewer takes it over, the coordinating session raises the builder count one step at a time after T628/T631 land, each step watched for load, memguard kills, hand-in retries (477 T623) and tasks landed an hour; the reviewer then owns the count and its trend.
