@@ -50,6 +50,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T134 [kind: docs/tooling] spec FR-005, SC-001 and plan D6, D7 still carry the close-out's sampled decision quiz (QUIZ=, the conversion-quiz-every knob) that T130 dropped on the GM's word of 2026-12-16 (request.md) - amend them by spec-cycle to match
       research: rendering
+- [ ] T135 [kind: local/tooling] the conversion kind's working checklist takes the format review's top content rules as pitfalls: the GM (2026-12-16 ~05:20Z: 'Okay sure let's try doing all of that, and then after making all of these changes do 5 more process conversions with the new system and measure its token spend') - of 520 format findings on ten decisions (scratchpad format-findings.md) about 70% fell on six content rules - history_on_change 64, reasons_sourced 59, decisions_weighed 54, scope_and_reason, rules_testable, quantities_stated - and 65 of run 3's 103 were on text there from the start; each becomes a checklist step with the pitfall it avoids and the check the converting builder runs before hand-in (mechanical where one can tell, as T131 makes tested_behaviors_stated)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
