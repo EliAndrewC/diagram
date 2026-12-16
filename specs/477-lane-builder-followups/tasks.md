@@ -49,6 +49,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T587 [kind: local/tooling] since 477 T580's comment sweep (every /// and //! to //, ~2,900 files) the correctness tier cannot revert an eject: its stacked revert reaches files the ejected change never touched (r554 for 485 T76 would have touched 2,917 files and was fixed on top instead; check-2824/2825 on 485 T82 is stuck the same way and owes ask:tier-485-T82-stuck) - an eject whose stacked revert reaches beyond its own files becomes an integrate repair that fixes the red on top of staging (no revert), and a revert stopping on a comment-form-only difference takes the other side as T580 did (make comment-form-fix), with a test
       research: rendering
+- [ ] T594 [kind: local/tooling] the run list hands out a task already built and ticked: 485 T92 was built and ticked inside 485 T94 (c0d2e7a01d), yet the runner briefed T92 a builder and a tree (2026-12-16 ~00:48Z), which found nothing to do - a task whose box is ticked on staging, or whose done ref stands, is never offered, whether or not its done ref has been carried, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
