@@ -325,7 +325,7 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
         &root,
     );
     assert_eq!(again.code, 2, "{}", again.stdout);
-    assert!(again.stderr.starts_with("queue-add: refused - T01 fix is already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; mend that line in queue.txt by hand, or add another once it is built\n"), "{}", again.stderr);
+    assert!(again.stderr.starts_with("queue-add: refused - T01 fix is already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; WAITS= on its own tasks and kind adds to its waits, or add another once it is built\n"), "{}", again.stderr);
     assert_eq!(std::fs::read_to_string(&at).unwrap(), before);
     // the same task's other kind is a line of its own, and its own second line is refused in turn, waiting as it is
     let half = ask("queue-add", &["T01", "9001", "closing-half"], &root);
@@ -336,7 +336,7 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     // 477 T67: an entry whose tasks overlap an open one of its kind is refused too, a bundle over a single and a single under a bundle
     let bundle = ask("queue-add", &["T01,T02", "9001", "fix"], &root);
     assert_eq!(bundle.code, 2, "{}", bundle.stdout);
-    assert!(bundle.stderr.starts_with("queue-add: refused - T01,T02 fix overlaps T01 fix, already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; mend that line in queue.txt by hand, or add another once it is built\n"), "{}", bundle.stderr);
+    assert!(bundle.stderr.starts_with("queue-add: refused - T01,T02 fix overlaps T01 fix, already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; WAITS= on its own tasks and kind adds to its waits, or add another once it is built\n"), "{}", bundle.stderr);
     let pair = ask("queue-add", &["T02,T03", "9001", "fix"], &root);
     assert_eq!(pair.code, 0, "{}", pair.stderr);
     let single = ask("queue-add", &["T03", "9001", "fix"], &root);
@@ -973,6 +973,7 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
     assert!(!super::ages(&p, at).is_empty());
 }
 
+mod amend;
 mod procedure;
 mod said;
 mod staged_box;

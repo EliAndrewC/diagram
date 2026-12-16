@@ -5426,6 +5426,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T604 (no make target amends a queued entry's waits: 485 T136-T140 stood READY an hour on 2026-12-16)": {
+   "sha256": "5de72ad879d6fca33b653eec9616b92e9448e6382490e5ba446cfb339daa0d7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T604 Approach (checklist part A)": {
+   "sha256": "65a74fa3d1d2cffbea54f9e323b7de694871d04ed14524d66a49909784252e75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21848,6 +21860,58 @@
      "summary": "After 477 T600 (landed); one landing; green exit on the three red-first tests, both crates' suites and builder-checks; red exit recorded and ruled through arbiter-ask.",
      "class": "within",
      "why": "Ordinary sequencing and exits; the tests enforce exactly the behavior the task line asks for ('with a test')."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T604 (no make target amends a queued entry's waits: 485 T136-T140 stood READY an hour on 2026-12-16)",
+    "### T604 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T604-amend",
+     "summary": "make queue-add WAITS= naming an entry already open (same tasks and kind, neither landed nor built) adds the waits to that line in place, each wait once, parsed by the queue's own parser, the line's other fields kept as written",
+     "class": "within",
+     "why": "This is the task line's own ask: 'make queue-add WAITS= on a queued task amends its waits'. Leaving out landed or built entries leaves out nothing, because a wait can only hold a task that has not started yet."
+    },
+    {
+     "id": "T604-checks",
+     "summary": "amended waits held to unmet_waits' checks first, as an appended line's are",
+     "class": "within",
+     "why": "The amended waits get the same validation as waits given at queue time. That adds no behavior beyond what the task line asks for."
+    },
+    {
+     "id": "T604-refusal-stands",
+     "summary": "with no WAITS=, or a bundle that merely overlaps the open entry, the 477 T64/T67 refusal stands, its fix now naming the amendment instead of a hand edit",
+     "class": "within",
+     "why": "Every queued task's waits can still be amended through make by naming its entry, and the refusal's fix now names that command, so the goal (set a wait through make so the runner holds the task) is reached for every queued task. If a subset or overlapping bundle could amend an entry, it would change the waits of tasks the caller did not name. The no-WAITS= refusal is the existing T64/T67 behavior, which the task line does not ask to change."
+    },
+    {
+     "id": "T604-task-add",
+     "summary": "make task-add WAITS= (TASK_WAITS) becomes the waits= of the entry a conversion's filing queues; a filing that queues nothing says WAITS= went unused and names the make queue-add that would queue it waiting",
+     "class": "within",
+     "why": "The task line says 'task-add takes WAITS=', and the observed fault was task-add queuing a procedure task READY with no waits. A filing that queues no entry has nothing to attach waits to, so a warning that names the command is the faithful handling. Nothing is silently dropped."
+    },
+    {
+     "id": "T604-help-text",
+     "summary": "queue-add's help, ADD_USAGE and the queue file's header no longer say a plain edit does as well; the coordinator guard's refusal of a plain edit is left unchanged",
+     "class": "within",
+     "why": "The task line names the mismatch between the help text and the guard as part of the fault. It asks for a make route and does not ask for the guard to be loosened, so the guard stays as it is."
+    },
+    {
+     "id": "T604-move",
+     "summary": "already_open and the amendment move into builder_queue/open.rs (builder_queue.rs 1,000 to 969 lines)",
+     "class": "within",
+     "why": "A file split with no behavior change. It is implementation layout, not a scope decision."
+    },
+    {
+     "id": "T604-tests-exits",
+     "summary": "two new tests (builder_queue/tests/amend.rs, a_conversion_s_filing_queues_it_with_its_waits), red first on the old code; done is make builder-checks on the task crate clean; one landing; failure ruled through make arbiter-ask",
+     "class": "within",
+     "why": "'with a test' is in the task line. Both tests fail only when the requested behavior is missing, so they enforce the request. The exits and the budget are procedure, not scope."
     }
    ]
   }

@@ -9,6 +9,7 @@ this part. A path a row names bare is under this crate's `src/` unless it says o
 
 | crate | look here when | builds on |
 |---|---|---|
+|  | `builder_queue/open.rs`, 477 T604: an entry already open as `make queue-add` meets it - a second line refused (477 T64, T67, moved here at the 1,000-line bar), or with `WAITS=` on its own tasks and kind its waits added to its line in place (`amended`), the coordinator guard refusing a plain edit of queue.txt; `make task-add WAITS=` is a conversion's entry's `waits=` (`task_add/procedure.rs`'s `queued`), said unused by any other filing; its tests `builder_queue/tests/amend.rs`, `task_add/tests/procedure.rs` |  |
 |  | `builder_queue.rs`'s `said`, 477 T134: while that refusal stands (`l7r_shared::handout::Refusal::Clone`) `make builder-next` and `dispatch` name no pick, the refusal and its route said in its place |  |
 |  | `pool_hold.rs`, 468 T130: `l7r-gate pool-hold` behind `make pool-hold TASKS= REASON=`, `CLEAR=1` and bare (the hold listed), over the guard's `shared::pool_hold`; `go`, a builder's tree taken for a held task lifting it, asked by `builder_tree`'s take |  |
 |  | `pool_hold.rs`'s `pause` and `resume`, 468 T140: `l7r-gate pool-pause` and `pool-resume` behind `make pool-pause REASON=` and `make pool-resume` (the tasks filed under the pause listed, still held); `task_add.rs`'s `paused`, a filing under the pause held as it is filed; `pool_hold.rs`'s `filings`, 468 T146: `make pool-hold FILINGS=on REASON=` / `FILINGS=off`, each filing held as it is filed while handouts run |  |

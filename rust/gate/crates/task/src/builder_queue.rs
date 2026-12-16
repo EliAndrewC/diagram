@@ -10,7 +10,8 @@
 // - `make queue-add T= KIND= [JOBS= MEASURES= LOAD=1 CRATE= FILES= WAITS= NOTE=]` appends one entry, read back through the one
 //   parser before it is written, refused for a task with no box in the feature's `tasks.md` (the clone's, or at `staged`
 //   `staging`'s as the ranking reads it, 477 T163) and outside the clone (the queue
-//   every command reads is the clone's file, whatever tree asks). A plain edit of the file does as well.
+//   every command reads is the clone's file, whatever tree asks). With `WAITS=` on an entry already open - its own tasks and
+//   kind - it adds those waits to that line in place (`open.rs`, 477 T604), since the coordinator guard refuses a plain edit.
 // - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_shared::builder_queue::policy`'s
 //   `ranked` over every queue, lane repair and unlisted task of the clone, `F=` its preferred feature, split by `policy::handout`
 //   as the pool-idle Stop guard splits it): the READY entry, repair or - since 461 T178, FR-012's builder tier queuing nothing -
@@ -40,8 +41,8 @@ use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 // `dir` as a reader names it: its path under the clone.
@@ -690,40 +691,6 @@ fn unmet_waits(
     Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
 }
 
-// Why `make queue-add` refuses `entry` as a second line of one already open (477 T64, T67): an entry of the same kind whose tasks
-// overlap the new one's - the same set, a bundle holding one of them or one task of a bundle - neither landed nor built, named with
-// its state and line. Another kind of the same task (a closing half after its build half) and a line after a built one (a task that
-// needs another builder) are no duplicate. A queue that does not parse is read as no queue here.
-fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<String> {
-    let board = queue::board(&p.clone, &p.common, dir, &builder_pool::read(&p.common)).ok()?;
-    let (e, s) = board.entries.iter().zip(&board.states).find(|(e, s)| {
-        e.kind == entry.kind
-            && e.tasks.iter().any(|t| entry.tasks.contains(t))
-            && !matches!(s, State::Landed | State::Built(_))
-    })?;
-    let mut want = entry.tasks.clone();
-    want.sort();
-    let mut tasks = e.tasks.clone();
-    tasks.sort();
-    let what = if tasks == want {
-        format!("{} {} is already queued", entry.name(), entry.kind)
-    } else {
-        format!(
-            "{} {} overlaps {} {}, already queued",
-            entry.name(),
-            entry.kind,
-            e.name(),
-            e.kind
-        )
-    };
-    Some(format!(
-        "{what}, {}, at {at} line {}: {}; mend that line in queue.txt by hand, or add another once it is built",
-        word(s),
-        e.line,
-        e.text()
-    ))
-}
-
 // The boxes `make queue-add` reads for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own
 // and, at `hand-in-base` `staged`, `staging`'s after it - where the ranking reads them (464 T154) and the coordinator files.
 // WHY (477 T163): the clone's files alone were read, so 484 T10-T13, filed by 484 T01's hand-in and offered by `make builder-next`,
@@ -818,10 +785,13 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         Ok(name) => entry.procedure = name,
         Err(why) => return no(why),
     }
-    if let Some(why) = already_open(p, &dir, &at, &entry) {
+    let path = dir.join(queue::FILE);
+    if let Some((text, said)) = open::amended(p, &dir, &at, &entry) {
+        return written(&dir, &at, &text, said); // 477 T604: WAITS= on an open entry
+    }
+    if let Some(why) = open::already_open(p, &dir, &at, &entry) {
         return no(why);
     }
-    let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());
     if !text.ends_with('\n') {
         text.push('\n');
@@ -845,17 +815,19 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if !flag.is_empty() {
         flag.insert_str(0, &format!("  written - the FLAG below is a notice, not a refusal: mend line {} in queue.txt as it says, never by a second make queue-add\n", entry.line));
     }
-    // a directory staging alone holds is made in the clone for its queue (477 T164); an existing one is left as it is
-    match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &text)) {
-        Ok(()) => reply(
-            format!(
-                "queue-add: {at} line {}: {}\n{flag}",
-                entry.line,
-                entry.text()
-            ),
-            String::new(),
-            0,
-        ),
+    let said = format!(
+        "queue-add: {at} line {}: {}\n{flag}",
+        entry.line,
+        entry.text()
+    );
+    written(&dir, &at, &text, said)
+}
+
+// The queue's `text` written to `dir`'s file, `said` on success. A directory staging alone holds is made in the clone for its queue
+// (477 T164); an existing one is left as it is.
+fn written(dir: &Path, at: &str, text: &str, said: String) -> Reply {
+    match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(queue::FILE), text)) {
+        Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(String::new(), format!("queue-add: {at}: {e}\n"), 1),
     }
 }
@@ -995,6 +967,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     )
 }
 
+mod open;
 mod procedure;
 #[cfg(test)]
 mod tests;

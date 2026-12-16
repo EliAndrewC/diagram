@@ -260,3 +260,44 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
         assert!(!tasks().contains("T02"), "{}", tasks());
     }
 }
+
+// RED FIRST, 477 T604: `make task-add WAITS=` writes a conversion's queue entry waiting on the tasks named - 485 T136-T140, filed
+// while T130-T135 were open, were queued READY and stood an hour so; a filing that queues nothing says WAITS= went unused.
+#[test]
+fn a_conversion_s_filing_queues_it_with_its_waits() {
+    let (_dir, root) = quick_repo("task-add-conversion-waits");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "docs/process/procedures/process-decision-conversion.md",
+        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
+    );
+    put(&root, "docs/process/NO_POLLING/what.md", "x\n");
+    landed(&root);
+    let env = env_of(&[
+        ("TASK_KIND", "docs/tooling"),
+        ("TASK_PROCEDURE", "process-decision-conversion"),
+        ("TASK_WAITS", "T01"),
+    ]);
+    let r = super::super::cli_kind_with(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
+    assert!(
+        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion waits=T01\n"),
+        "{queue}"
+    );
+    // a filing that queues nothing: WAITS= said unused, the box kept
+    let r = super::super::cli_kind_with(
+        &words(&["9001"]),
+        &root,
+        "x",
+        &env_of(&[("TASK_KIND", "docs/tooling"), ("TASK_WAITS", "T01")]),
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr.contains("task-add: WAITS=T01 unused - T03 is no conversion, the one filing task-add queues: make queue-add F=9001 T=T03 KIND=<kind> WAITS=\"T01\" queues it waiting"),
+        "{}",
+        r.stderr
+    );
+}

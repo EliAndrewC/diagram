@@ -152,15 +152,20 @@ fn wrapped(line: &str, id: &str) -> String {
 // entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory and
 // each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`); the brief reads the clone's
 // queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
-// or a refused filing, passes as it is.
+// or a refused filing, passes as it is. `waits` (`make task-add WAITS=`, 477 T604) is the entry's `waits=`; a kept filing that
+// queues nothing says it went unused, with the `make queue-add` that queues it waiting.
 pub(super) fn queued(
     (root, _, feature): (&Path, &Path, &str),
-    tid: &str,
+    (tid, waits): (&str, &str),
     line: &str,
     mut said: Reply,
 ) -> Reply {
     let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
     let (true, 0, [id]) = (conversion, said.code, &backticked(line)[..]) else {
+        // 477 T604: a filing that queues nothing says its `WAITS=` went unused, and how to queue it waiting
+        if said.code == 0 && !waits.trim().is_empty() {
+            let _ = writeln!(said.stderr, "task-add: WAITS={waits} unused - {tid} is no conversion, the one filing task-add queues: make queue-add F={feature} T={tid} KIND=<kind> WAITS=\"{waits}\" queues it waiting");
+        }
         return said;
     };
     let dir = format!("docs/process/{id}");
@@ -178,7 +183,7 @@ pub(super) fn queued(
         "",
         "",
         &files.join(" "),
-        "",
+        waits,
         "",
         "",
     ]
@@ -189,7 +194,7 @@ pub(super) fn queued(
         let _ = write!(said.stdout, "task-add: {tid} queued - {}", r.stdout);
     } else {
         let why = r.stderr.lines().next().unwrap_or_default();
-        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{}\"", files.join(" "));
+        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{}\"{}", files.join(" "), if waits.trim().is_empty() { String::new() } else { format!(" WAITS=\"{waits}\"") });
     }
     said
 }
