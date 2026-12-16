@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T663 [kind: local/tooling] a builder resuming a hand-in whose base dropped one of its changes has no way to say drop it except MOVED= or RULED= (r580's builder removed the hand-in's scratch ref and state files by hand twice, 2026-12-16, report /diagram/.git/l7r-reports/485-T176-r580.md): builder-done's resume names a change the new base no longer holds and offers DROP=<sha> (recorded, the change named in the hand-in's report), so no builder edits the hand-in's state by hand; tested
       research: rendering
+- [ ] T664 [measurement] [kind: local/tooling] each workspace crate's peak compile memory, the part of 477 T655 its builder did not measure (briefed at 18:28Z, before the GM's 19:2xZ memory words; its report /diagram/.git/l7r-reports/477-T655.md has no peak RSS): one crate at a time at -j 1 (fits beside the builders), each crate's rustc peak RSS (/usr/bin/time -v) at opt-level 2 and 0, ranked, with each crate's LOC and dependents; which crates a split would lower the per-rustc peak for, and what each split would cost; the GM: 'saving RAM is our biggest bottleneck ... break up crates into smaller crates' may be bigger than it seemed (specs/491-fast-tests/request.md); measured, nothing changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
