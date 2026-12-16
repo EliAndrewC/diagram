@@ -32,6 +32,7 @@ mod phases;
 mod plan;
 mod procedure;
 mod record;
+mod regenerated;
 mod relocated;
 mod since_base;
 mod staged;

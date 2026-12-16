@@ -81,3 +81,52 @@ fn the_promotion_and_the_landing_pass_over_a_box_the_hand_in_ticked() {
     assert!(w.ticked_at(&main, "T01"), "{}", w.tasks_at(&main));
     assert_eq!(w.taken_at(&main), Vec::<String>::new());
 }
+
+// 485 T115: a hand-in refused after it regenerated a touched ident's `refs.json` (here by its tick, the plan review not CLEAR) is
+// resumed and commits - the `refs.json` it wrote back to the base's own text held, never the work's change lost. Red before T115:
+// the resume ended NOT VERIFIED on it (485 T65's hand-in, 2026-12-15).
+#[test]
+fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
+    let w = World::new("flow-hand-in-refs");
+    let refs = "docs/process/FLOW_RULE/refs.json";
+    put(&w.root, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
+    put(&w.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
+    put(&w.root, "docs/named.md", "under FLOW_RULE\n");
+    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the ident"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let base = std::fs::read_to_string(w.root.join(refs)).unwrap();
+    // the work touches the naming file and carries the refs.json out of date
+    put(&w.tree, "docs/named.md", "under FLOW_RULE, again\n");
+    put(&w.tree, refs, &base.replace("named.md", "stale.md"));
+    let by = || l7r_shared::tiers::By {
+        why: "the flow test asks the plan review",
+        who: "t",
+        utc: "2026-12-15T00:00:00Z",
+    };
+    let clone = l7r_shared::tiers::clone_of(&w.common);
+    l7r_shared::tiers::set(&clone, l7r_shared::tiers::REVIEW_TIER, "builder", by()).unwrap();
+    let section = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n### T01 (the flow's first task)\n\n- **Approach**: the flow's work.\n";
+    put(&w.tree, &format!("{SPEC}/plan.md"), section);
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!(std::fs::read_to_string(w.tree.join(refs)).unwrap(), base);
+    // answered: the tier set back, the tick asks no plan review
+    l7r_shared::tiers::set(
+        &clone,
+        l7r_shared::tiers::REVIEW_TIER,
+        "develop-to-main",
+        by(),
+    )
+    .unwrap();
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let changed = w.changed(&tip);
+    assert!(changed.contains(&"docs/named.md".to_owned()), "{changed:?}");
+    assert_eq!(
+        git(&w.root, &["show", &format!("{tip}:{refs}")]),
+        base.trim_end()
+    );
+}

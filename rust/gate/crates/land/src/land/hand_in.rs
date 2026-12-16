@@ -482,6 +482,21 @@ impl Hand<'_> {
         io(std::fs::write(self.file("resolved"), list))
     }
 
+    // `these` added to the resolved list, each once (485 T115: the refs.json the hand-in itself regenerated).
+    fn noted(&self, these: &[String]) -> Result<(), String> {
+        let mut list = lines(&std::fs::read_to_string(self.file("resolved")).unwrap_or_default());
+        let before = list.len();
+        for line in these {
+            if !list.contains(line) {
+                list.push(line.clone());
+            }
+        }
+        if list.len() == before {
+            return Ok(());
+        }
+        self.ruled(&list)
+    }
+
     // The hand-in undone where nothing of it is to resume: the tree back at the scratch commit's content, HEAD at its old base,
     // the work uncommitted, the scratch refs and files deleted.
     fn undo(&self) -> Result<(), String> {

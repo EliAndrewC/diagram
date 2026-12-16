@@ -44,7 +44,9 @@ pub(super) fn committed(
     // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
     let page = page::regenerated(&hand.tree, &staged);
     // 486 T10 (plan D7): and the touched idents' refs.json and the claims' moved rows, the landing writing none
-    let generated = generated::written(&hand.tree, &hand.base)?;
+    let (generated, regenerated) = generated::written(&hand.tree, &hand.base)?;
+    // 485 T115: each one named in the resolved list, so a resume after a refusal below holds it as a rule's
+    hand.noted(&regenerated)?;
     // 486 T09 (plan D7): its ledger rows written into the tree before the first pass reads the ledger, committed with the work
     let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
     // ...and its commit marked where they were, so the landing reads it as no earlier hand-in (`rows_filed.rs`)
