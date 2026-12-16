@@ -559,6 +559,57 @@ fn a_waiver_reads_its_task_bare_or_under_its_feature() {
     }
 }
 
+// 485 T126 (485 T68's ask:485-T68-scope waived nothing, its paths written under `/diagram/.worktrees/coordinator/`): a waiver
+// names a path tree-relative or absolute under any tree of the repository - its main checkout, or a tree in its trees directory -
+// and never under another directory, a second tree level or a path that only ends with it.
+#[test]
+fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
+    let root = repo();
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: root.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let top = root.display().to_string();
+    let names = |what: &str| {
+        let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": "375 T06", "ruling": "accept", "what": what});
+        std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+        let waiver = super::waiver(&root, &dir, "ask:t06-close", "375", "T06").unwrap();
+        waiver.names("docs/e.md")
+    };
+    for what in [
+        "docs/e.md".to_owned(),
+        format!("the waiver covers {top}/docs/e.md."),
+        format!("{top}/.worktrees/coordinator/docs/e.md and more"),
+        format!("{top}/.worktrees/b2/docs/e.md"),
+    ] {
+        assert!(names(&what), "{what}");
+    }
+    for what in [
+        "e.md".to_owned(),
+        "/elsewhere/docs/e.md".to_owned(),
+        format!("{top}/x/docs/e.md"),
+        format!("{top}/.worktrees/docs/e.md"),
+        format!("{top}/.worktrees/a/b/docs/e.md"),
+        format!("{top}/.worktrees/coordinator/rust/docs/e.md"),
+    ] {
+        assert!(!names(&what), "{what}");
+    }
+    // a root no repository holds is its own main checkout, its trees under its own `.worktrees`
+    let bare = l7r_shared::tempdir::TempDir::new("485-t126-bare");
+    let dir = feature_at(bare.path(), Some(PLAN_TASKS), None, "375-x");
+    let top = bare.path().display().to_string();
+    let what = format!("{top}/docs/e.md and {top}/.worktrees/b1/rust/d.rs");
+    let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": "375 T06", "ruling": "accept", "what": what});
+    std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+    let waiver = super::waiver(bare.path(), &dir, "ask:t06-close", "375", "T06").unwrap();
+    let both = waiver.names("docs/e.md") && waiver.names("rust/d.rs");
+    assert!(both, "{what}");
+}
+
 // 485 T79 (485 T57's close-out, process-drift DRIFTED): a ruling given as FORMAT stands only as the ruling recorded on the
 // ident's format trigger - an ask whose id says `format` and which names the ident, in its id or its `asked` - never a reply
 // recorded on another ask or ident, or recorded nowhere.

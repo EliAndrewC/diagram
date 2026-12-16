@@ -1485,6 +1485,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T126 (485 T68's close-out: its waiver ask:485-T68-scope wrote each path under `/diagram/.worktrees/coordinator/`, so `Waiver::names`, matching the refused path as a whole word, waived nothing and a second ask, ask:485-T68-scope-paths, was needed)": {
+   "sha256": "ae65372db7a546e99450c45ac8649ff3294463d9e878e7ebceec538485616d34",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T126 Approach (checklist part A)": {
+   "sha256": "ae4728e2a558556721c86f3afa0e84bc301e7b3d468ff90ad5db328170925965",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6864,6 +6876,52 @@
      "summary": "Ordered after T121 and T133 (the saved workflow), before T126; one landing",
      "class": "within",
      "why": "Sequencing only. close-out.js has to exist (T133) before it can pass CLOSE_OUT. Nothing that was asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T126 (485 T68's close-out: its waiver ask:485-T68-scope wrote each path under `/diagram/.worktrees/coordinator/`, so `Waiver::names`, matching the refused path as a whole word, waived nothing and a second ask, ask:485-T68-scope-paths, was needed)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T126-way",
+     "summary": "Take the task line's second way: Waiver::names strips a repository tree root from a word of the ruling's what, rather than documenting tree-relative paths in the agent and arbiter files.",
+     "class": "within",
+     "why": "The task line names both ways joined by 'or'; the code way removes the wrong outcome (a waiver that waives nothing) mechanically, in line with the GM's 2026-12-16 'making things mechanical is almost always a win'."
+    },
+    {
+     "id": "T126-accepted-forms",
+     "summary": "A word names the refused path when it is the path bare, <main checkout>/<path>, or <trees dir>/<one tree>/<path>, the roots read from l7r_shared::layout::Layout.",
+     "class": "within",
+     "why": "Exactly the tree roots a ruling can prefix (ask:485-T68-scope's /diagram/.worktrees/coordinator/ is one); nothing beyond what fixes the failure the task records."
+    },
+    {
+     "id": "T126-refused-forms",
+     "summary": "A word under another directory, a second level under the trees dir, or a path that only ends with the refused one is still refused, so a waiver matches the ruling's file set exactly (485 T31).",
+     "class": "within",
+     "why": "Keeps the existing exactness of the waiver's file set that 485 T31's plan review settled; it narrows nothing asked, since the task asks only that tree-rooted paths waive."
+    },
+    {
+     "id": "T126-no-repo-root",
+     "summary": "A root no repository holds is its own main checkout, its trees under its own .worktrees.",
+     "class": "within",
+     "why": "A fallback so the stripping works in test fixtures and stray clones; adds no behavior beyond the requested stripping."
+    },
+    {
+     "id": "T126-no-agent-text",
+     "summary": "Neither agent file is edited: the close-out-cycle agent was replaced by .claude/workflows/close-out.js (485 T133), and with the code way a ruling written either way waives.",
+     "class": "within",
+     "why": "The documentation was the task line's alternative to the code way, not an addition to it; with stripping in place there is no rule left for a writer to follow, so nothing asked is left undone."
+    },
+    {
+     "id": "T126-done",
+     "summary": "Done when the new test's absolute cases (main checkout, coordinator tree, builder tree, rootless) pass, its six refused cases stay refused, and the crate suite passes; red-first recorded (1 of 1 failed on old code, 2026-12-16, make rust-test).",
+     "class": "within",
+     "why": "Enforcement of exactly the requested behavior and the constraint it must keep; the figures carry a date and method."
     }
    ]
   }

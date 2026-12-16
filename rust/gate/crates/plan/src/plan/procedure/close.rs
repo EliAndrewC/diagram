@@ -259,17 +259,29 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
 struct Waiver {
     trigger: String,
     what: String,
+    // The repository's main checkout and its trees directory, as text: a word under either names a path tree-relative (485 T126).
+    main: String,
+    trees: String,
 }
 
 impl Waiver {
     // Whether the ruling names `path`: the path itself, whole, as a word of its `what` - never a bare file name, which would reach
-    // a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly).
+    // a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly) - bare or
+    // under one of the repository's trees, `<main>/<path>` or `<trees>/<one tree>/<path>` (485 T126: 485 T68's
+    // ask:485-T68-scope wrote its paths under `/diagram/.worktrees/coordinator/` and waived nothing).
     fn names(&self, path: &str) -> bool {
         let part = |c: char| c.is_ascii_alphanumeric() || "_-./".contains(c);
+        let relative = |w: &str| -> Option<String> {
+            if let Some(rest) = w.strip_prefix(&format!("{}/", self.trees)) {
+                return rest.split_once('/').map(|(_, rel)| rel.to_owned());
+            }
+            w.strip_prefix(&format!("{}/", self.main))
+                .map(str::to_owned)
+        };
         self.what
             .split(|c: char| !part(c))
             .map(|w| w.trim_end_matches('.'))
-            .any(|w| w == path)
+            .any(|w| w == path || relative(w).as_deref() == Some(path))
     }
 }
 
@@ -317,9 +329,20 @@ fn waiver(
     {
         return Err(format!("RULED={trigger} names no {number} {task} in its asked, why or what ({task}, {number} {task} or F={number} T={task}) - the waiver is the ruled task's alone"));
     }
+    let layout = l7r_shared::layout::Layout::of(root);
+    let main = layout.as_ref().map_or_else(
+        || root.to_path_buf(),
+        l7r_shared::layout::Layout::main_checkout,
+    );
+    let trees = layout.map_or_else(
+        || root.join(l7r_shared::layout::WORKTREES),
+        |l| l.trees_dir(),
+    );
     Ok(Waiver {
         trigger: trigger.to_owned(),
         what: text("what"),
+        main: main.display().to_string(),
+        trees: trees.display().to_string(),
     })
 }
 
