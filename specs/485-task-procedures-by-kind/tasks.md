@@ -50,6 +50,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T146 [kind: local/tooling] check-procedures' recorder test is wrap-blind: rust/guard/shared/src/procedure.rs:138's contains(RECORDER) misses a make procedure-close mention wrapped across a line break (verdict-apply.md refused on lane-535, repair r564) - match on whitespace-normalized text, with a test
       research: rendering
+- [ ] T150 [kind: local/tooling] completes.rs's header and fixture show a batch landing ticking T03, against TASK_TICK_BRANCH.landing_ticks_nothing (a landing ticks nothing; the tick is the hand-in's) - read whether the fixture is stale (a pre-TASK_TICK_BRANCH shape) or the code still ticks on landing, and bring the one that is wrong in step with the rule, with a test (485 T143's report)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
