@@ -111,3 +111,9 @@ On the reviews crate's tests going from about 0.15 to about 8.1 minutes a tier r
 > And in general, I'm hoping that that's something in the long run our process reviewer can keep an eye on, not only to review in a post-talk way, but so that when we add new tests, then there's like a checklist and some like sanity checks that get applied by the builders who are doing it and stuff like that, that... Make it so that, like, we end up doing the smart thing by default and in an enforced way.
 
 (the GM, 2026-12-16 ~15:2xZ)
+
+## 2026-12-16: a gap found by hand is filed, and worked at once
+
+> Also, every time you run into one of these issues where, like, something gets deadlocked and then we didn't catch it in an automated way, is that something that a task gets filed for to, like, catch next time automatically? And then that task gets, like, immediately worked, or at least immediately added to the queue of tasks that we are actively working now? I just want to make sure.
+
+(the GM, 2026-12-16 ~15:3xZ)
