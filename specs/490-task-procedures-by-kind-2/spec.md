@@ -218,6 +218,7 @@ of the move or the cap.
 ## Review history
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 3 items (FR-008 keeps GM's limits; verdict-apply runs as agent, untasked; open count 65, measured), applied.
+- 2026-12-16, round 2: FAITHFUL.
 
 ## Assumptions
 
