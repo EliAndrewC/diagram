@@ -35,7 +35,7 @@ use l7r_shared::lane_log::write;
 use serde_json::json;
 
 // The stops no rule can flip, read by the lane's wait over a moved pair (470 T121).
-pub use super::carry::{NO_RULE, ONE_SIDE};
+pub use super::carry::{NOT_HELD, NO_RULE, ONE_SIDE};
 
 use super::branches::{self, short, Swap, MAIN, STAGING};
 use super::carry::{self, Form};

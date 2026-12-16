@@ -280,7 +280,10 @@ fn a_page_that_cannot_be_regenerated_and_a_file_with_no_rule_stop_with_the_pick_
     assert_eq!(code, 2);
     has(
         &err,
-        "in notes.txt (a file the carry has no rule for) - nothing was resolved\n",
+        &format!(
+            "in notes.txt ({}) - nothing was resolved\n",
+            super::super::NOT_HELD
+        ),
     );
     assert!(read(&root, "notes.txt").contains("<<<<<<<"));
 }

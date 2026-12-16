@@ -8,6 +8,11 @@ as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry nam
 its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
+FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up the lane's end carried onto `staging` that
+your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what still
+stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five
+files (integrate repair r560).
+
 COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):
 write the tests for every one of them first, then run `make crate-checks` once over the crates named; a second run only for
 what that run still shows. Never a run per line or per file - a coverage run is minutes, and 27 fix-ups on 2026-12-05 spent 47%

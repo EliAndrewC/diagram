@@ -847,6 +847,10 @@ pub(crate) fn hinted(
     // 485 T03 (the plan review's round 2): a batch's fix-up names each procedure its tasks run
     if a.kind == repairs::FIXUP {
         tools.push_str(&procedure::fixup_line(&clone, env.staged, &key, &bundle));
+        // 477 T599: ...and the fix-ups already carried onto staging that its batch lacks, taken first
+        if let Some(r) = repair.as_ref() {
+            tools.push_str(&repair_lines::carried_first(&clone, r));
+        }
     }
     let known = unpromoted::known(&clone, env.develop);
     let named = lines

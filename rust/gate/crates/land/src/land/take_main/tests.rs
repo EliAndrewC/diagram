@@ -608,3 +608,6 @@ fn a_merge_whose_end_does_not_verify_moves_nothing() {
     assert!(why.starts_with(&opens) && dirty, "{why}");
     assert_eq!(w.staging(), old);
 }
+
+// 477 T599 (b): a take of main whose two sides added lines at one place, one side's holding the other's
+mod held;

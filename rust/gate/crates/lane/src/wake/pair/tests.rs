@@ -8,6 +8,7 @@ use l7r_shared::base_refused::Refused;
 use l7r_shared::tempdir::TempDir;
 
 use super::{still_refused, stopped, NO_RULE};
+use l7r_gate_land::land::take_main::NOT_HELD;
 
 // `git` in `repo`, its trimmed stdout; a failure panics.
 pub(in crate::wake) fn git(repo: &Path, args: &[&str]) -> String {
@@ -155,7 +156,7 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     let main_notes = commit(&repo, Some(&base), &[("notes", "m\n")]);
     let dev_notes = commit(&repo, Some(&base), &[("notes", "x\n")]);
     let still = still_refused(&common, &r, &dev_notes, &main_notes).unwrap();
-    let want = format!("stops in notes ({NO_RULE}) - ");
+    let want = format!("stops in notes ({NOT_HELD}) - ");
     assert!(still.contains(&want), "{still}");
     // a pair git cannot read is no check: served, as before the check
     assert_eq!(
@@ -193,7 +194,7 @@ fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
     // here it stops too - the record naming what it met (a pair it passes wakes: `a_moved_pair_wakes_only_once_...`)
     let prose = refused("merge-main: origin/main NOT merged onto develop - the merge stops in notes (a line that is not prose: x = 1;) - aborted, the tree back at develop\n");
     let tried = still_refused(&common, &prose, &develop, &main).unwrap();
-    assert!(tried.contains(&format!("notes ({NO_RULE}) - ")), "{tried}");
+    assert!(tried.contains(&format!("notes ({NOT_HELD}) - ")), "{tried}");
     // beside it a file the carry has no rule for: held, the record naming that stop with its reason
     let both = refused("merge-main: ... the merge stops in notes (a line that is not prose: y), Makefile (a file the carry has no rule for) - aborted");
     let still = still_refused(&common, &both, &develop, &main).unwrap();
@@ -230,7 +231,7 @@ fn a_moved_pair_wakes_only_once_the_doors_own_rules_merge_it() {
     let notes_main = commit(&repo, Some(&base), &[("notes", "m\n")]);
     let notes_dev = commit(&repo, Some(&base), &[("notes", "x\n")]);
     let still = still_refused(&common, &prose, &notes_dev, &notes_main).unwrap();
-    let want = format!("the merge stops in notes ({NO_RULE}) - ");
+    let want = format!("the merge stops in notes ({NOT_HELD}) - ");
     assert!(still.contains(&want), "{still}");
     // git's plain merge conflicts where the rules resolve (the prose rule's comment lines): served
     let doc_main = commit(&repo, Some(&base), &[("doc.rs", "// base says more\n")]);

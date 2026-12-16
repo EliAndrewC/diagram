@@ -409,3 +409,37 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
         assert!(mixed.contains(&full), "{mixed}");
     }
 }
+
+// 477 T599 (a): a fix-up's head start names each fix-up the lane's end carried onto staging that its batch lacks - none of its own
+// batch's, none whose copy the batch already holds - taken first, then the red run again before anything is fixed.
+#[test]
+fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() {
+    let (_dir, root) = world("brief-fixup-carried");
+    let empty = |subject: &str, parent: &str| {
+        let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+        git(&root, &["commit-tree", &tree, "-p", parent, "-m", subject])
+    };
+    let cut = git(&root, &["rev-parse", "HEAD"]);
+    let other = "lane-end: batch lane-529's fix-up r557 (9687fe3abc) carried onto staging - 485 r557: lints mended";
+    let held =
+        "lane-end: batch lane-500's fix-up r400 (1111111111) carried onto staging - an older one";
+    let own = "lane-end: batch lane-530's fix-up r556 (2222222222) carried onto staging - its own";
+    let at = empty(held, &cut);
+    let on = [held, "a hand-in", other, own]
+        .iter()
+        .fold(cut, |tip, s| empty(s, &tip));
+    let r = Repair {
+        kind: "fixup".to_owned(),
+        batch: "lane-530".to_owned(),
+        at: at.clone(),
+        ..Repair::default()
+    };
+    // no staging: nothing to take
+    assert_eq!(super::super::repair_lines::carried_first(&root, &r), "");
+    git(&root, &["update-ref", "refs/heads/staging", &on]);
+    let copy = git(&root, &["rev-parse", "refs/heads/staging~1"]);
+    assert_eq!(
+        super::super::repair_lines::carried_first(&root, &r),
+        format!("HEAD START, first: `git cherry-pick -n {copy}` - lane-end: batch lane-529's fix-up r557 (9687fe3abc) carried onto staging, which this batch lacks.\nThen run the red again BEFORE fixing anything: fix only what still stands, never a red those took.\n")
+    );
+}

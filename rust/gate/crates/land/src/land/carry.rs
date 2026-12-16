@@ -111,6 +111,10 @@ const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 pub const NO_RULE: &str = "a file the carry has no rule for";
 // See [`NO_RULE`].
 pub const ONE_SIDE: &str = "added or deleted by one side";
+// A file of no other rule whose conflict is not one side's added lines holding the other's ([`added::held`], 477 T599): a rule's
+// stop, which another pair of sides may pass.
+pub const NOT_HELD: &str =
+    "a file whose one rule - one side's added lines holding the other's - does not hold";
 
 // The carry's two forms: the pick committed (`make carry`), or applied and left uncommitted ([`apply`], 461 T05).
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -418,9 +422,9 @@ fn resolved(
         .is_some_and(|ext| ext == "jsonl");
     // a file of git's union merge stopped by the pick's failing driver (461 T149): never left to a hand, whatever its kind
     let union = ledger::is_union(root, path)?;
-    if !named && !records && prose.is_none() && !union {
-        return Err(NO_RULE.to_owned());
-    }
+    // a file no rule names is still taken where one side's added lines hold the other's (477 T599, [`added::held_only`]); one side
+    // alone, or a side that is no text, stays the stop no content can flip
+    let none = !named && !records && prose.is_none() && !union;
     // a page session's checks brief both sides added, the session appending to the stub (477 T147)
     if let Some(done) = crossed::checks_brief(root, path)? {
         return Ok(done);
@@ -428,8 +432,8 @@ fn resolved(
     let mut sides = Vec::new();
     for stage in ["1", "2", "3"] {
         let (rc, text) = git(root, &["show", &format!(":{stage}:{path}")])?;
-        if rc != 0 {
-            return Err(ONE_SIDE.to_owned());
+        if rc != 0 || (none && text.contains('\0')) {
+            return Err(if none { NO_RULE } else { ONE_SIDE }.to_owned());
         }
         sides.push(text);
     }
@@ -518,6 +522,9 @@ fn ruled(
     }
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);
+    }
+    if !spec(RECORD) {
+        return added::held_only(&merge_file(root, &files)?);
     }
     let sides = own_sides(root, path, sha)?;
     let carried = plan.map(|plan| l7r_gate_plan::plan::Carried {

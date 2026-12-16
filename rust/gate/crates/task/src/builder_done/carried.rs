@@ -52,3 +52,43 @@ pub fn copies(clone: &Path, rev: &str, commits: &[String]) -> BTreeMap<String, S
         })
         .collect()
 }
+
+// THE FIX-UPS ALREADY CARRIED ONTO STAGING THAT A BATCH LACKS (477 T599 (a)): lane-529's fix-up r557 was carried onto `staging` (as
+// 50d88131fa) while lane-530's batch, cut from main without it, went red on the same lints; lane-530's fix-up r558 made the same
+// fix over again, landed it on main, and taking main into `staging` stopped on all five files (integrate repair r560, 2026-12-16).
+// So a batch's fix-up takes these first and runs the red again before it fixes anything.
+//
+// Of `clone`'s `staging`, each lane-end carry the batch at `at` does not hold, oldest first, as (commit, subject): in `at..staging`,
+// its subject not already in `at`'s history (a copy the batch holds by another sha), and not batch `batch`'s own. A label: "since
+// its batch was cut" read as "not held by the batch" - a copy older than the cut that the batch's base lacks collides the same way.
+// None where `staging` or `at` does not resolve.
+#[must_use]
+pub fn lacked(clone: &Path, at: &str, batch: &str) -> Vec<(String, String)> {
+    let grep = format!("--grep={CARRIED}");
+    let log = |range: &str| {
+        let args = [
+            "log",
+            "--reverse",
+            "--format=%H%x09%s",
+            "-F",
+            &grep,
+            range,
+            "--",
+        ];
+        let (ok, out, _) = super::git(clone, &args);
+        let rows: Vec<(String, String)> = out
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .filter(|(_, s)| s.starts_with(LANE_END))
+            .map(|(c, s)| (c.to_owned(), s.to_owned()))
+            .collect();
+        ok.then_some(rows)
+    };
+    let (Some(held), Some(new)) = (log(at), log(&format!("{at}..refs/heads/staging"))) else {
+        return Vec::new();
+    };
+    let own = format!("{LANE_END}{batch}'s ");
+    new.into_iter()
+        .filter(|(_, s)| !s.starts_with(&own) && !held.iter().any(|(_, h)| h == s))
+        .collect()
+}

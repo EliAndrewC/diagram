@@ -5304,6 +5304,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T599 (two lane fix-ups made one repair and collided at the take of main: r557 and r558, integrate repair r560)": {
+   "sha256": "a5554a2fb0cd02229da2ef9996e0858a071b958ca00232511f2bb3c688a6e6c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T599 Approach (checklist part A)": {
+   "sha256": "2e03462648f42d2148f78ba60cfc8ac17513691d7205d6732839de1d69c01563",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21421,6 +21433,59 @@
      "summary": "Red-first test on four lines (T586, T599, 485 T123, and T600's own line), where the task line names three; fixture's done commit touches every named file so only the new reading clears them.",
      "class": "within",
      "why": "A test that fails only when the requested behavior is absent is enforcement of the request; the fourth line is the same case (T600 itself cites r554), a superset of what was asked, not new behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T599 (two lane fix-ups made one repair and collided at the take of main: r557 and r558, integrate repair r560)",
+    "### T599 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 subset-as-subsequence",
+     "summary": "(b)'s 'one side a subset of the other' is read as the other's added lines held IN ORDER (a subsequence); lines held out of order stop.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than a set-subset reading of the task line, so ruled. A 'union' of two added-line sequences that disagree on order is not one text: taking the fuller side silently discards the other side's order, which in a source file is meaning, and a set test also ignores repeated lines (braces, blanks), so a 'subset' could drop a duplicated statement. Read literally, the rule would resolve without a repair a conflict the sides do not agree on, which defeats the task's purpose (merge only where both sides agree, with nothing lost). The out-of-order case keeps the existing stop and files a repair; no wrong outcome is left, and no such case was observed (r560's files differed in content, not order)."
+    },
+    {
+     "id": "D2 since-the-cut-as-not-held",
+     "summary": "(a)'s 'since its batch was cut' is read as 'not held by the batch': lane-end copies in <batch ref>..staging, less the batch's own and replayed copies; an older copy the batch's base lacks is included.",
+     "class": "within",
+     "why": "Wider than the task line's wording, not narrower: every fix-up carried since the cut is still taken, plus older ones the base lacks that would collide the same way; excluding the batch's own and replayed copies drops only commits the batch already holds. Serves the task's stated purpose (one change, not two) and the GM's 2026-12-15 'fix the biggest source of merge conflicts'."
+    },
+    {
+     "id": "D3 rule-in-the-carry",
+     "summary": "(b) is implemented as a carry rule, so a hand-in's carry and a builder tree's keep resolve such conflicts too, not only the take of main.",
+     "class": "within",
+     "why": "Nothing asked for is cut: the take of main resolves by the carry's rules, so the rule placed there covers the case the task names. The extra reach (hand-in carry, builder-tree keep) is wider, applies the same agree-only union, and falls under the GM's 2026-12-15 request to fix merge conflicts generally; recorded here so the reach is visible."
+    },
+    {
+     "id": "D4 head-start-as-brief-line",
+     "summary": "(a) is delivered as a HEAD START 'git cherry-pick -n <sha>' line in the fix-up's brief, then 'run the red again BEFORE fixing anything', not applied at handout.",
+     "class": "within",
+     "why": "The task line says the fix-up first takes each carried fix-up and re-runs the red before fixing; the brief orders exactly that, first, in the established head-start form (468 T60, T73), with a test that the brief carries it. The mechanism is not narrowed by the task line. Note: per item 4, (b) as worded would not have merged r560's five files (different comments, differently named test), so preventing the incident's class rests on (a); whether r557's carry was on staging before lane-530's fix-up was briefed is not in the bundle - a design question, not a fidelity one."
+    },
+    {
+     "id": "D5 NOT_HELD stop reason",
+     "summary": "A conflict in a file the new rule governs whose added lines do not hold one another stops with a rule's reason, carry::NOT_HELD (filing a repair), instead of NO_RULE; a NUL-byte side or one side alone keeps NO_RULE; the lane's wait tests that named the old reason are updated.",
+     "class": "within",
+     "why": "Consequence of the rule now governing those files: reporting NO_RULE for a file a rule governs would be false. Differing-lines conflicts still stop and file a repair as before, which the task line does not ask to change; the binary and one-side stops are kept. The wait-test updates follow the renamed reason (item 5)."
+    },
+    {
+     "id": "D6 no flow-test case",
+     "summary": "No lane flow-test case is added; the tests are take_main/tests/held.rs (four cases) and builder_brief/tests/repairs.rs's head-start test.",
+     "class": "within",
+     "why": "The task line asks for a test for each part; item 9 names a test for (a) and four for (b), each shown red first. A flow test was not asked for."
+    },
+    {
+     "id": "D7 order and exits",
+     "summary": "(b) first, then (a), then the wait tests; green is make builder-checks over land, task and lane; red is recorded and a cannot-be-done claim goes through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Sequencing and exits only; nothing asked for is narrowed. (Minor: the task line names three Cargo.toml files, the plan four, from reading the r560 report - no effect on scope.)"
     }
    ]
   }

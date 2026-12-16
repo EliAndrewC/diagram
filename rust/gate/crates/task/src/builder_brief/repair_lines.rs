@@ -222,3 +222,24 @@ pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> Stri
         format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - lint-fix, test, then COVERAGE, to the first red.{wait}")
     }
 }
+
+// A fix-up's head start from `staging` (477 T599 (a), `builder_done::carried::lacked`): each fix-up the lane's end carried onto
+// `clone`'s `staging` that the batch `r` stands at lacks, taken first, then the red run again before anything is fixed - else two
+// fix-ups make one fix twice and taking main into `staging` stops on every file of it (r557 and r558, integrate repair r560). Empty
+// where none is lacked.
+pub(super) fn carried_first(clone: &Path, r: &Repair) -> String {
+    let lacked = crate::builder_done::carried::lacked(clone, &r.at, &r.batch);
+    if lacked.is_empty() {
+        return String::new();
+    }
+    let mut out = String::new();
+    for (commit, subject) in &lacked {
+        let fixup = subject.split(" - ").next().unwrap_or(subject);
+        let _ = writeln!(
+            out,
+            "HEAD START, first: `git cherry-pick -n {commit}` - {fixup}, which this batch lacks."
+        );
+    }
+    out.push_str("Then run the red again BEFORE fixing anything: fix only what still stands, never a red those took.\n");
+    out
+}
