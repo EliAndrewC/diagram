@@ -130,10 +130,16 @@ fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_
     json_with(
         &root,
         "untested_by_design",
-        r#"[{"tests": "rust/gate/crates/y/src/q/tests.rs"}, {"tests": "rust/gate/crates/y/src/q/gone.rs", "why": "gone"}]"#,
+        r#"[{"tests": "rust/gate/crates/y/src/q/tests.rs"}, {"tests": "rust/gate/crates/y/src/q/gone.rs", "why": "gone"}, {"why": "names nothing"}]"#,
     );
     let got = tested_problems(&root).join("\n");
     assert!(got.contains("docs/process/NEW_RULE/ident.json: the untested_by_design entry rust/gate/crates/y/src/q/tests.rs gives no why"), "{got}");
+    assert!(
+        got.contains(
+            "docs/process/NEW_RULE/ident.json: an untested_by_design entry names no tests - write"
+        ),
+        "{got}"
+    );
     assert!(got.contains("docs/process/NEW_RULE/ident.json: the untested_by_design entry rust/gate/crates/y/src/q/gone.rs names no test of the code citing NEW_RULE - take it out"), "{got}");
     // the entry with no why still covers nothing; more.rs's two tests are unstated again
     assert!(
