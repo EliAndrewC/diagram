@@ -574,10 +574,6 @@ fn length(v: &Value) -> Result<i64, Error> {
 //
 // # Errors
 // A record that is no object, or a `houses` that has no length (the Python's `AttributeError` and `TypeError`).
-#[expect(
-    clippy::doc_markdown,
-    reason = "the claim names the `DWELLING_KINDS` constant unquoted, as the claims registry records it"
-)]
 pub fn dwellings_shown(manifest: &Value, kind: &Kind) -> Result<i64, Error> {
     let mut n = if kind.excludes_farms {
         0

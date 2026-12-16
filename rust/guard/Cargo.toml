@@ -56,6 +56,7 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 too_many_lines = "deny"
 allow_attributes_without_reason = "deny"
-# The doc-header lints off, as the workspace's (`rust/Cargo.toml`, 485 r557): clippy cannot read a `//` doc's `# Errors`
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"

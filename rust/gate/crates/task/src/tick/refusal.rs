@@ -522,11 +522,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         String::new()
     };
     let section = task_sections(&plan_text).remove(task);
-    let mut whys: Vec<String> = if permitted {
-        Vec::new()
-    } else {
-        vec![strip(&message).to_owned()]
-    };
+    let mut whys: Vec<String> = (!permitted)
+        .then(|| strip(&message).to_owned())
+        .into_iter()
+        .collect();
     let tasks = dir.join("tasks.md");
     let text = match &ask.tasks_text {
         Some(text) => text.clone(),

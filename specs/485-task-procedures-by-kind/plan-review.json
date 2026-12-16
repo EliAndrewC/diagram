@@ -426,6 +426,19 @@
      "specs/485-task-procedures-by-kind/arbiter.jsonl"
     ]
    }
+  },
+  "T76": {
+   "section_sha256": "a9f27166e7c2137adaad9a1c0d270e3c05e22221c16ba46a95c220213316e4d7",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:485-task-procedures-by-kind#T76@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T76's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -987,17 +1000,11 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T76 (485 T57's close-out, citation trial 5, 2026-12-15 ~17:40Z: the coordinator's tree lacked T57's commit 020dc6bdcd)": {
-   "sha256": "ea2f53783ba82a4efb9bd2da0a97851fac5e8bfebfe891baa6e6fc8a90a13764",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T76 Approach (checklist part A)": {
-   "sha256": "b30957b277713ff6895214eba3a31cc2cdc7dbc695b2085d9eadfd8959ad16da",
+   "sha256": "41a6a881bc3c4bf93b5580d2c1afdb2155bf9d68beec45c898fc007d955a50b4",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
   },
   "### T113 (GUARD_MESSAGE_TERSE's unnamed review rule: `owes` cited bare by 485 T68; T68's process-format round 2, /diagram/.git/l7r-close-out/485-T68-format2.md, its three tested_behaviors_stated findings)": {
    "sha256": "3832e79a527f5fb3d068a859ea7564835917a29f5ef429bad64dc895867851a8",
@@ -1007,18 +1014,6 @@
   },
   "### T113 Approach (checklist part A)": {
    "sha256": "76a2b04738fae3ce4bcb5b508a556c0f5a2ec00e9464f2345fcaec4dce7bd80d",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
-  "### T76 repair r554 (check-2820's rust-changed red: the new `make procedure-take` stood unclassed by the measurement doc)": {
-   "sha256": "850c12b5d6da3bd1d2b40a6f3e10728da495b81b634af08f4ddd568b7f5a077a",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
-  "### T76 Approach (repair r554, checklist part A)": {
-   "sha256": "2299b82933309de42795ac03976214c4d1c95045881778291c5726faaee62605",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -1214,6 +1209,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T76 repair r560 (integrate: origin/main 3f5af6b4d7 not taken onto staging e65ac07656, five paths in conflict)": {
+   "sha256": "81146d58efba339e66fec47a2da6c17a71ce511c33027e46d0e951657ba72435",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -5845,6 +5846,25 @@
      "class": "within",
      "why": "The task line names refs.json only and the bundle shows no wrong outcome from the other two writes; by the defect definition (a wrong outcome, not a same-shaped possibility) leaving them is not a defect left and does not narrow what was asked. Noted: the block says 'none' while naming two same-shape writes left without an item - for the dispatcher to weigh, not a block."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T76 Approach (checklist part A)",
+    "### T76 repair r560 (integrate: origin/main 3f5af6b4d7 not taken onto staging e65ac07656, five paths in conflict)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:485-task-procedures-by-kind#T76@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T76's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T76"
    ]
   }
  ]
