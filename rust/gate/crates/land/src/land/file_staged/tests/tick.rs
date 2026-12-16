@@ -37,9 +37,6 @@ fn open(tree: &Path) -> String {
     std::fs::read_to_string(tree.join(TASKS_MD)).unwrap()
 }
 
-// RED FIRST (477 T588): the clone's tick commit holds its box ticked in tasks.md alone; the archive move is the filing's, on the commit
-// `staging` takes after its merge, so the clone never writes tasks-done.md or a part another side writes too. Old code: the tick
-// commit held tasks-done.md, `staging` at it.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     let w = world("tick-filed", STAGED);
@@ -48,18 +45,15 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     put(&w.root, "rust/lib.rs", "fn b() {}\n");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let (tip, own) = (w.rev(STAGING), w.rev("HEAD"));
-    assert_eq!(w.rev(&format!("{own}^")), was);
-    assert_eq!(w.rev(&format!("{tip}^")), own);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", &own]);
+    let tip = w.rev(STAGING);
+    assert_eq!(w.rev(&format!("{tip}^")), was);
+    assert_eq!(w.rev("HEAD"), tip);
+    let subject = git(&w.root, &["log", "-1", "--format=%s", &tip]);
     assert_eq!(subject, "451 T9 ticked (make tick): verified by the test");
-    let changed = git(&w.root, &["show", "--name-only", "--format=", &own]);
+    let changed = git(&w.root, &["show", "--name-only", "--format=", &tip]);
     assert!(changed.contains(TASKS_MD), "{changed}");
-    assert!(!changed.contains("specs/451-x/tasks-done.md"), "{changed}");
+    assert!(changed.contains("specs/451-x/tasks-done.md"), "{changed}");
     assert!(!changed.contains("rust/lib.rs"), "{changed}");
-    assert!(open(&w.root).contains("- [x] T9"), "{}", open(&w.root));
-    let archived = git(&w.root, &["show", "--name-only", "--format=", &tip]);
-    assert!(archived.contains("specs/451-x/tasks-done.md"), "{archived}");
     assert!(
         said.stdout
             .contains("tick: left uncommitted, not the tick's own: rust/lib.rs"),
@@ -67,14 +61,13 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
         said.stdout
     );
     assert_eq!(w.rev("main"), main);
-    // a note given on the line, its first line the subject's - T11, apart from the archived T9: the note's second line is written
-    // unindented, no list line, which no merge rule settles beside a hunk the archive changed
-    let said = tick_with(&words(&["451", "T11", "seen\nand more"]), &w.root, &|_| {
+    // a note given on the line, its first line the subject's
+    let said = tick_with(&words(&["451", "T10", "seen\nand more"]), &w.root, &|_| {
         None
     });
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", "HEAD"]);
-    assert_eq!(subject, "451 T11 ticked (make tick): seen");
+    let subject = git(&w.root, &["log", "-1", "--format=%s", STAGING]);
+    assert_eq!(subject, "451 T10 ticked (make tick): seen");
 }
 
 #[test]

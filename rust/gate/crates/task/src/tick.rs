@@ -41,11 +41,6 @@ pub type Raise<T> = Result<T, String>;
 // The name the tick's automatic archive step is recorded under in the usage log (`usage_log` by the tool's one writer, feature 406
 // T03, D162), which `scripts/tool-registry.json` registers; the tick itself records no run, as `tick-task.py` recorded none.
 const USAGE_LOG_TOOL: &str = "tick-archive";
-
-// The environment word `land --tick` sets where it files the tick's commit onto `staging` (477 T588): the tick writes the box alone, its
-// archive move the filing's, made on the commit `staging` takes after its merge, so no tasks-done.md or part is written on two sides.
-pub const ARCHIVED_AT_FILING: &str = "L7R_TICK_ARCHIVED_AT_FILING";
-
 const USAGE: &str =
     "usage: tick-task.py <feature> <task> <note> [--boxes]   (make tick F=188 T=T03 NOTE=...)";
 const LAND_USAGE: &str = "usage: tick-task.py --land-check <feature> <note> <task>... [--boxes]";
@@ -430,11 +425,6 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    // ONE WRITER (477 T588): where the tick's commit is filed onto `staging` (`land --tick` at `staged`, which says so by
-    // [`ARCHIVED_AT_FILING`]), the archive move is that filing's, on the commit `staging` takes after its merge
-    if (ask.env)(ARCHIVED_AT_FILING).is_some() {
-        return reply(out, err, 0);
-    }
     let changed = archived(dir, "tick", true, &mut out, &mut err);
     // one step, the plan's archive and the tasks', recorded on every tick (before T142, only where a plan.md stood)
     let outcome = if changed { "changed" } else { "unchanged" };
@@ -442,10 +432,16 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     reply(out, err, 0)
 }
 
-// The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's tail, and the filing onto
-// `staging`'s step on the commit it takes after its merge (477 T588; `make task-add`'s first step from 484 T59 until then). Whether a plan
+// The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's tail, and `make task-add`'s
+// first step (484 T59), so a baselined tasks.md or plan.md `check md-size` holds at its row has room for a filing. Whether a plan
 // section or a ticked task moved; `plan` false leaves plan.md as it stands (a filing that writes it no section).
-pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut String) -> bool {
+pub(crate) fn archived(
+    dir: &Path,
+    tool: &str,
+    plan: bool,
+    out: &mut String,
+    err: &mut String,
+) -> bool {
     // THE PLAN ARCHIVED AT THE TICK (feature 385 T63, the GM 2026-10-18: "perhaps that should be something that is run automatically
     // when certain actions are taken"): 385's plan.md reached 168 KB with 54 finished sections, every review reading them, because
     // `make plan-archive` was a step to remember. Recorded by the one usage-log writer as an automatic step (feature 406 T03, D162).

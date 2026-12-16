@@ -24,7 +24,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
     };
-    // the title's path under T02's crate: T02 named by its line, the closed T01 never (ticked, 477 T588)
+    // the title's path under T02's crate: T02 named by its line, the closed T01 never (archived first, 484 T59)
     let said = file(
         "tick.rs drops a note in rust/gate/crates/task/src/tick.rs",
         &[],
@@ -37,7 +37,8 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
         said.stdout
     );
     assert!(
-        !said.stdout.contains("task-add: archived"),
+        said.stdout
+            .contains("task-add: archived the ticked task(s) T01 to tasks-done.md\n"),
         "{}",
         said.stdout
     );
@@ -118,8 +119,8 @@ fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
     let said = fold("the tick's note drops a quote", "T02");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("folded into T02"), "{}", said.stdout);
-    // the ticked T01 left where it stands, for the writer onto staging to archive (477 T588)
-    let open = tasks.to_owned();
+    // the ticked T01 archived first, as every filing's first step does (484 T59)
+    let (open, _, _) = l7r_shared::speckit::tasks::archive_text(tasks, "", "9001-x").unwrap();
     let want = open.replace(
         "rendering\n",
         "rendering\n      folded in: the tick's note drops a quote\n",

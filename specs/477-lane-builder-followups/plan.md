@@ -204,3 +204,39 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T588 (477 T577: 12 of 2026-12-15's 27 merge stops were roll-overs and archive moves made on both sides, 82% of the coordinator's merge cost, observed 2026-12-15, method: 477 T577's count of the coordinator's transcript)
+
+- **Approach**: plan.md and tasks.md get one roller and archiver: `make file-staged`, after its merge, on the commit `staging` takes. `make task-add` writes its box and section alone (484 T59's archive-first step and 477 T328/T330's `rolled` removed, `task_add.rs`, `task_add/wrote.rs`); the tick filed by `land --tick` writes its box alone (`tick.rs`'s `ARCHIVED_AT_FILING`, set by `file_staged/tick.rs`); the new `file_staged/settled.rs` runs `tick::archived` and `plan_parts::write` for each feature whose plan or tasks changed between `staging`'s tip and the merged commit, in the filing's scratch tree, as a commit of its own; `rolled.rs` keeps request.md and backfill alone; `checks`' md-size leaves a feature's open plan.md and tasks.md to that writer (`open_file`), their parts judged. Source figures: docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md (477 T577, counted from the coordinator's transcript, 2026-12-15).
+
+Decisions:
+- The roll and archive run on the merged commit in the filing's scratch tree as a commit of their own; the coordinator's tree is never moved (477 T355 holds).
+- md-size exempts a feature's open plan.md and tasks.md: else a side's copy past the bar refuses every `make task-add` before the filing rolls it.
+- The tick door skips the archive by an environment word (`L7R_TICK_ARCHIVED_AT_FILING`), not a new `Ask` field: the tick's callers outside the filing are unchanged.
+- `tick --archive` at `staged` is unchanged: a hand archive, asked explicitly.
+- request.md, backfill and the crate row index still roll in the clone: one-side writers, outside the task's plan.md and tasks.md.
+- The hand-in's own roll after its apply (`hand_in/plan.rs`) and archive at its tick are unchanged: it writes onto `staging` under the lane lock, the one writer there too.
+- The lane flow test's tick case now pins a commit of the tick's and one of the filing's on `staging`, the box then the archive move.
+
+### T588 Approach (checklist part A)
+
+1. **The goal, in the world.** No merge onto `staging` stops on a roll-over or archive move made on both sides: only the writer onto `staging` rolls and archives plan.md and tasks.md.
+2. **The constraints.** 477 T355 (the clone never moved by a filing); 484's md-size bar; 486 T03's tick door; the flow test rule (486 T17).
+3. **Where each comes from.** O: 477 T577's merge-stop count; G: the task line.
+4. **Do they describe the world here?** Yes: the task-add, tick and file-staged roll paths read in the code; red-first below.
+5. **The order.** After 477 T577; before T595 and T596.
+6. **The exits.** Green: the five red-first tests pass and `make builder-checks` on task, land, checks and lane is clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** Red-first on the old code, observed 2026-12-16, method: `make rust-test ONLY=` on the old and the new code: `task_add::tests::one_writer` 2 of 2 failed (T01 archived, plan/01- and tasks/01- rolled); `checks::md_size` 1 of 18 (plan.md and tasks.md at 60,000 bytes refused); `land::file_staged::tests::one_writer` 1 of 1 (the clone's commit held the parts); `land::file_staged::tests::tick` 1 of 7 (the tick's commit held tasks-done.md); `tick::tests::at_filing` failed without the word (archived T01, T09).  All green on the new code, `make builder-checks CRATE="task land checks lane"` clean, 2026-12-16.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The coordinator's merges onto `staging` stop no more on add/add parts and edited-versus-archived sections (477 T577's 12 of 27).
+
+**Found and left?**
+- The tick writes a multi-line note's later lines unindented in tasks.md, so a merge beside the filing's archive hunk stops on them (seen in `land::file_staged::tests::tick`, which ticks T11 to avoid it). Not fixed here: the tick's note writer is outside the one-writer change. Filed as T595; lands before T596.
+- `Wrote.moved` and the lane's handling of it are never filled by a filing now. Not fixed here: removing it reaches the lane crate's carry, a change of its own. Filed as T596; lands before T595.
+
+**Performance work?** no
+
+**Decided by a measurement?** no - the task is 477 T577's measurement's follow-up; its results file is named by T577's own entry.
+

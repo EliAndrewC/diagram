@@ -1,8 +1,8 @@
-// THE ROLLING FILES AT THEIR FILING (477 T328, T411, T463; 487 T08): a request.md, feature 413's money backfill and a crate's row index
-// the filing commits or the clone's commits carried past the md-size bar, rolled over by their own tools before the by-ref filing. A
-// feature's plan.md and tasks.md are not rolled here since 477 T588: the clone's commit keeps them as written, and the filing rolls
-// them over on the commit `staging` takes, after its merge ([`super::settled`]), so a part is never named on two sides. WHY (477
-// T328): the roll-over was `make plan-split` by hand, so 477's plan.md reached `staging` at 48,580 bytes against its 25,108-byte row.
+// THE OPEN PLAN'S ROLL-OVER AT ITS FILING (477 T328): `make task-add` rolls a feature's plan.md near the md-size bar over into its
+// `plan/` parts (`l7r_shared`'s `archive::plan_parts`, 477 T238) before its section goes in, and the parts' writer stages them; and
+// a plan.md the filing commits that stands past the bar is rolled over here, as a request.md is split ([`super::requests_split`]).
+// WHY: the roll-over was `make plan-split` by hand, so 477's plan.md reached `staging` at 48,580 bytes against its 25,108-byte row
+// and every lane batch failed `make done`'s preflight md-size on it (ask:lane-370-stuck-on-rows-naming-no-change, 2026-12-09).
 
 use std::path::Path;
 
@@ -19,13 +19,18 @@ const SERIES: [Series; 3] = [
 ];
 
 // The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
-pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
+fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
     let rest = path.strip_prefix("specs/")?;
     let (feature, file) = rest.split_once('/')?;
     let part = file
         .strip_prefix(series.dir)
         .is_some_and(|r| r.starts_with('/') && r.len() > 1);
     (!feature.is_empty() && (file == series.file || part)).then_some(feature)
+}
+
+// The feature directory name of a feature's plan.md or of a file under its `plan/` parts, none for any other path.
+fn feature_of(path: &str) -> Option<&str> {
+    feature_in(&plan_parts::SERIES, path)
 }
 
 // Feature `feature`'s whole file of `series` at `rev` (`HEAD`, or "" for the index), its parts read too; "" where it cannot be read.
@@ -72,12 +77,26 @@ pub(super) fn at_head(tree: &Path, feature: &str) -> Option<String> {
     (rc == 0).then(|| whole_at(tree, "HEAD", feature))
 }
 
-// Each rolling file of `mine` (the paths the filing commits) past the md-size bar rolled over by its own tool, which stages it and its
-// parts, so the commit takes them: feature 413's money backfill and a crate's row index; a line each said. A feature's plan.md and
-// tasks.md are not rolled here: the clone's commit keeps them as written, and the filing rolls them over on the commit `staging`
-// takes, after its merge (477 T588, [`super::settled`]).
+// Each plan.md of `mine` (the paths the filing commits) past the md-size bar rolled over by `make plan-split`'s own step
+// ([`plan_parts::write`], which stages plan.md and the parts, so the commit takes them), and each tasks.md likewise (477 T330,
+// [`tasks_parts::write`]); a line each said.
 pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
+    for p in mine {
+        let Some(feature) =
+            feature_in(&tasks_parts::SERIES, p).filter(|_| p.ends_with("/tasks.md"))
+        else {
+            continue;
+        };
+        let parts = tasks_parts::write(&tree.join("specs").join(feature))?;
+        if !parts.is_empty() {
+            said.push(format!(
+                "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (477 T330) and was filed with its parts: {}",
+                archive::MD_BOUND,
+                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
     // feature 413's money backfill, which every money write session appends to by hand (487 T08)
     for p in mine {
         let Some(feature) = feature_in(&backfill_parts::SERIES, p)
@@ -89,6 +108,19 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
         if !parts.is_empty() {
             said.push(format!(
                 "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: {}",
+                archive::MD_BOUND,
+                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    for p in mine {
+        let Some(feature) = feature_of(p).filter(|_| p.ends_with(plan_parts::PLAN)) else {
+            continue;
+        };
+        let parts = plan_parts::write(&tree.join("specs").join(feature))?;
+        if !parts.is_empty() {
+            said.push(format!(
+                "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (make plan-split, 477 T328) and was filed with its parts: {}",
                 archive::MD_BOUND,
                 parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
             ));
@@ -142,15 +174,26 @@ type Roll = (
     &'static str,
 );
 
-// The two rolling series a filing carries: the GM's words (477 T294) and feature 413's money backfill (487 T08), whose writer rolls
-// 413's alone. The plan and the open tasks are no longer rolled in the clone: the filing rolls them over on the commit `staging`
-// takes, after its merge (477 T588, [`super::settled`]).
-const ROLLS: [Roll; 2] = [
+// The four rolling series a filing carries: the GM's words (477 T294), the plan (477 T238), the open tasks (477 T330) and feature
+// 413's money backfill (487 T08), whose writer rolls 413's alone.
+const ROLLS: [Roll; 4] = [
     (
         archive::request::REQUEST,
         archive::request::DIR,
         archive::request::write,
         "it was split (make request-split, 477 T294)",
+    ),
+    (
+        plan_parts::PLAN,
+        plan_parts::DIR,
+        plan_parts::write,
+        "it rolled over (make plan-split, 477 T328)",
+    ),
+    (
+        tasks_parts::SERIES.file,
+        tasks_parts::DIR,
+        tasks_parts::write,
+        "it rolled over (477 T330)",
     ),
     (
         backfill_parts::FILE,
@@ -246,10 +289,7 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
 
 #[cfg(test)]
 mod tests {
-    // The feature of a plan.md or one of its parts ([`super::feature_in`] over the plan's series).
-    fn feature_of(path: &str) -> Option<&str> {
-        super::feature_in(&super::plan_parts::SERIES, path)
-    }
+    use super::feature_of;
 
     #[test]
     fn a_plan_or_its_part_names_its_feature_and_nothing_else_does() {

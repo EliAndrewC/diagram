@@ -157,28 +157,23 @@ fn split(file: &str, other: &str) -> String {
     }
 }
 
-// How a feature's plan part rolls over by hand (477 T238, T521): `make plan-split`, its newest sections moved whole into a part listed
-// after it; "" for any other file. The open plan.md itself is its writer's to roll (477 T588, [`open_file`]), never judged here.
+// How a feature's plan.md rolls over by hand (477 T238; its writers roll it over themselves since 477 T328, so a plan past the bar was
+// written by hand): `make plan-split`, its oldest open sections moved whole into
+// `plan/` parts that every plan reader reads; "" for any other file.
 fn by_hand(file: &str) -> String {
     let short = |feature: &str| feature.split('-').next().unwrap_or(feature).to_owned();
+    if let Some(feature) = file
+        .strip_prefix("specs/")
+        .and_then(|r| r.strip_suffix("/plan.md"))
+        .filter(|f| !f.contains('/'))
+    {
+        return format!("; a plan rolls over by hand: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", short(feature));
+    }
     // a part a section was appended to (477 T521): the same roll-over moves its newest sections into a part listed after it
     match file.strip_prefix("specs/").and_then(|r| r.split_once("/plan/")).filter(|(f, p)| !f.contains('/') && !p.contains('/')) {
         Some((feature, _)) => format!("; a plan part rolls over by hand: `make plan-split F={}`, its newest sections moved whole into a new part listed after it", short(feature)),
         None => String::new(),
     }
-}
-
-// THE OPEN FILES THEIR ONE WRITER ROLLS (477 T588): whether `file` is a feature's own `specs/<feature>/plan.md` or `tasks.md`, which
-// `make task-add`, `make tick` and a builder write into alone and only the writer onto `staging` (`make file-staged`, the hand-in's
-// commit) rolls over, after its merge - so a clone's or a builder's copy past the bar is not judged; their parts are. WHY: each side
-// rolled them over itself, into parts named on each side, and 12 of the 27 merge episodes of 2026-12-15 were those parts meeting
-// (477 T577); held to the bar here, a side's own filing would be refused past it.
-fn open_file(file: &str) -> bool {
-    file.strip_prefix("specs/")
-        .and_then(|r| r.split_once('/'))
-        .is_some_and(|(feature, rest)| {
-            !feature.is_empty() && (rest == "plan.md" || rest == "tasks.md")
-        })
 }
 
 // The refusal for one touched file, if any.
@@ -190,9 +185,6 @@ fn judge(
     from: Option<&str>,
     was: Option<usize>,
 ) -> Option<String> {
-    if open_file(file) {
-        return None;
-    }
     let bytes = with_commas(n);
     let row = listed.get(file).copied();
     if let Some(r) = rolling

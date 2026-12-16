@@ -464,13 +464,10 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     );
 }
 
-// RED FIRST (477 T588): a feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its
-// merge (`make file-staged`, the hand-in's commit), so a clone's or a builder's copy past the bar - `make task-add` and `make tick`
-// write into them alone - is not judged; their rolled parts still are, `make plan-split` named for a plan part. Before it the
-// side's own roll-over kept them within the bar, and its numbered part met the other side's (477 T577: 12 of the 27 merge episodes
-// of 2026-12-15). Old code: both refused as a rolling series' files past the bar.
+// lane-345 f416: the tree's own rows declare a feature's tasks.md and plan.md, which `make task-add` appends to - a baselined one
+// past its row is refused as a rolling series' file whose tool rolls over (477 T328, T330), not told to split (US4 scenario 3).
 #[test]
-fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged() {
+fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
     let rows = format!(
@@ -483,32 +480,31 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
         &[
             ("specs/1/tasks.md", &bytes(CAP + 5)),
             ("specs/1/plan.md", &bytes(CAP + 5)),
-            ("specs/1/plan/01-t01.md", "x"),
             (BASELINE, &rows),
             (ROLLING, &rolling),
         ],
     );
-    put(&dir, "specs/1/tasks.md", &bytes(3 * CAP));
-    put(&dir, "specs/1/plan.md", &bytes(3 * CAP));
-    let said = run(&dir);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    put(&dir, "specs/1/plan/01-t01.md", &bytes(2 * CAP + 1));
+    put(&dir, "specs/1/tasks.md", &bytes(CAP + 6));
+    put(&dir, "specs/1/plan.md", &bytes(CAP + 6));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
-    let said = "md-size: specs/1/plan/01-t01.md is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan/*.md whose tool rolls over";
+    // 477 T330: the open tasks' writers roll them over too, so tasks.md is a rolling series' file, held to the bar past its row
+    let said = "md-size: specs/1/tasks.md is 20,006 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/tasks.md whose tool rolls over";
     assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    // 477 T328: the plan's writers roll it over, so the plan is a rolling series' file, held to the bar past its row
+    let said = "md-size: specs/1/plan.md is 20,006 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan.md whose tool rolls over";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
+    // 477 T238: the plan names its roll-over by hand, the tasks none (the rolling refusal too, 477 T328)
     assert!(
-        refused
-            .stderr
-            .contains("a plan part rolls over by hand: `make plan-split F=1`"),
+        refused.stderr.contains(
+            "make plan-split F=1`, its oldest open sections moved whole into plan/ parts.\n"
+        ),
         "{}",
         refused.stderr
     );
-    assert!(
-        !refused.stderr.contains("specs/1/plan.md") && !refused.stderr.contains("specs/1/tasks.md"),
-        "{}",
-        refused.stderr
-    );
+    let named = refused.stderr.matches("make plan-split").count();
+    assert_eq!(named, 1);
 }
 
 // A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of

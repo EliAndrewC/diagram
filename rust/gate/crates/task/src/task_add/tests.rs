@@ -67,8 +67,8 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         " [benefit: 3 min/day, GUESS] the next thing ",
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // the ticked T01 left for the writer onto staging to archive (477 T588)
-    assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
+    // the ticked T01 archived first (484 T59)
+    assert_eq!(said.stdout, "task-add: archived the ticked task(s) T01 to tasks-done.md\ntask-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     assert!(tasks.contains("- [ ] T08 [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
     assert!(tasks.find("T08").unwrap() < tasks.find("GM review").unwrap());
@@ -890,7 +890,6 @@ mod follow;
 mod in_flight;
 mod kind;
 mod md_size;
-mod one_writer;
 mod procedure;
 mod programs;
 mod regresses;

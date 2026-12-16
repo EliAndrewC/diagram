@@ -84,15 +84,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     let Some(dir) = tick::spec_dir(&root, feature) else {
         return Ok(tick::cli_with(words, cwd, env));
     };
-    // the box alone (477 T588): its archive move is the filing's, on the commit `staging` takes after its merge
-    let at_filing = |k: &str| {
-        if k == tick::ARCHIVED_AT_FILING {
-            Some("1".to_owned())
-        } else {
-            env(k)
-        }
-    };
-    let ticked = tick::cli_with(words, cwd, &at_filing);
+    let ticked = tick::cli_with(words, cwd, env);
     if ticked.code != 0 {
         return Ok(ticked);
     }
