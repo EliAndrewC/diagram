@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T604 [kind: local/tooling] no make target amends an existing queue entry: make queue-add refuses a task already queued ('already queued, READY'), the coordinator guard refuses a plain edit of queue.txt though queue-add's help says one does as well, and make task-add queues a procedure task READY with no waits - 485 T136-T140 (2026-12-16 ~05:30Z) stood READY for an hour though the session had asked them to wait on T130-T135, and only a COORDINATOR_EDIT_OK edit set their waits - make queue-add WAITS= on a queued task amends its waits (and task-add takes WAITS=), with a test
       research: rendering
+- [ ] T606 [kind: local/tooling] the lane's red line names no check when the gate stops at its preflight: lane-535 (2026-12-16 ~07:4xZ) said 'red in  on 485-task-procedures-by-kind T132' - an empty check - where the attempt log's cause was check-procedures refusing docs/process/procedures/verdict-apply.md ('replaces: plan review' with no make procedure-close in its Close-out), stopped at make quick's preflight - the red line names the preflight's failing check and its first refusal line, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
