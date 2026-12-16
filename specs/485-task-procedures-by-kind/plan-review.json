@@ -1724,6 +1724,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T166 (the Workflow guard refused the saved close-out at 485 T138's launch, 2026-12-16 ~12:3xZ: \"spec-fidelity runs through the check-wave workflow, not a script of its own\")": {
+   "sha256": "b86e2352c37e85cf9d0a1fe0193e5e72bd037cb6d884f6b43d54e21a0c5c9fe2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T166 Approach (checklist part A)": {
+   "sha256": "7e7965ec69e6d2401e4f20d291fd5ae27a3a11e3e629c17045807393b195dfe5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7734,6 +7746,84 @@
      "summary": "lands before the 8 hand-ins waiting on the hooks-changed tier",
      "class": "within",
      "why": "Ordering a blocker ahead of the work it blocks; the GM asked blockers prioritized (2026-12-12)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T166 (the Workflow guard refused the saved close-out at 485 T138's launch, 2026-12-16 ~12:3xZ: \"spec-fidelity runs through the check-wave workflow, not a script of its own\")",
+    "### T166 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 no guard change; the admission is T156's",
+     "summary": "The cause is re-diagnosed as a staging/develop skew (T156's admission stands in staging, not develop); no new admission is written and T156's is kept as it stands.",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) asks that the guard admit spec-fidelity as the close-out's plan-review stage; the plan measured (git merge-base, 2026-12-16 12:42Z) that T156 already does so in staging, so keeping it delivers that clause. The line's parenthetical '(its bundle named literally from the builder's reply)' is not addressed by the blocks, and the bundle does not let me check whether T156's admission carries that condition; the plan's claim that 'the admission the task line asks for is T156's' is taken as stated. Nothing in request.md or the spec is narrowed."
+    },
+    {
+     "id": "D2 guard-crate test over the real close-out.js",
+     "summary": "the_repositorys_close_out_passes_the_guard: the guard's verdict over .claude/workflows/close-out.js (by name and by scriptPath, real .claude/agents/) must be empty or MARKED; rust/guard/Cargo.toml declares .claude/workflows/ and .claude/agents/ in reads.",
+     "class": "within",
+     "why": "This is the task line's 'guard test that launches the saved close-out.js', and its reads declaration only makes that check run when the script changes: enforcement of what was asked, not unrequested scope."
+    },
+    {
+     "id": "D3 workflow's own test checks types from source text, not the guard",
+     "summary": "every_type_the_close_out_names_is_one_the_workflow_guard_admits_there in close_out_dry.rs reads CLOSE_OUT_TYPES from the guard's source and checks every literal agentType but general-purpose is in it; it does not run the guard.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs only from the task line (the session's build), which says the workflow's own test 'runs the guard over close-out.js'; request.md and the spec say nothing of it. The line's purpose, 'so a script change the guard refuses fails its builder, not the session', is still carried for a refusal of any kind within one tree: D2's whole-verdict guard test is keyed to .claude/workflows/ by its reads, so a script change re-runs it at the landing's gate, and the dry test adds the common case (a new type) at the reviews crate's own checks. Of the two alternatives rejected, the dev-dependency is rejected on cost, which by itself would not legitimate the departure; the subprocess is rejected because it could run develop's binary or fail open, which is a purpose argument. Legitimacy rests on D2 covering the full verdict on a script change; if the landing's gate that runs D2 were not the builder's, this would not hold."
+    },
+    {
+     "id": "D4 the skew 'found and left' as not a defect",
+     "summary": "The guard-binary-from-develop / script-from-staging skew, which refuses every close-out launch until the guard change is promoted and recurs for any such pair, is labeled 'not a defect' (the code does what 477 T45 decided) and handed to the session in FOR THE SESSION; nothing is filed and no check targets it. Checklist goal 1 says 'a close-out launch is never refused for a type its script names'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A tool refusing valid input is a defect by constitution XIV's own definition; 'the code does what 477 T45 decided' does not make a wrong outcome right, and the block itself says every close-out launch was refused and that this recurs for any guard-and-script pair until promotion. The task was filed on exactly that incident, and the line's purpose is that such a change 'fails its builder, not the session'. Neither new test reaches it: both run the script and the guard (or its source) from one tree, so both pass on staging (T156 landed both together) and on develop (whose close-out.js has no spec-fidelity stage); the red-first was produced only by splicing develop's types into this tree by hand, a combination no gate runs. So the very incident would recur unchanged and still fall on the session, and checklist goal 1 claims what the mechanism does not deliver. Promoting T156 lifts this instance and that is fine; what is not legitimate is leaving the recurrence unfiled under a 'not a defect' label. To be CLEAR: file the recurrence as its own task (or add a check that catches the skew where it arises, e.g. at the guard's or a workflow script's promotion, comparing a staged workflow's types against develop's guard), state goal 1 as what the tests deliver (a script and guard that disagree within one tree fail the builder), and drop the 'not a defect' label. No redesign of 477 T45 is asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T166 (the Workflow guard refused the saved close-out at 485 T138's launch, 2026-12-16 ~12:3xZ: \"spec-fidelity runs through the check-wave workflow, not a script of its own\")",
+    "### T166 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The refusal's cause is the staging-script / develop-guard skew; T156's admission of spec-fidelity in CLOSE_OUT_TYPES is kept as it stands and this task adds only the tests",
+     "class": "within",
+     "why": "The task line asks that the guard admit spec-fidelity as the close-out's plan-review stage; the block reports, with a dated merge-base measurement, that T156 already does so in this tree. Keeping a change that already does what the line asks is not a narrowing, and nothing the GM said asks for a second admission."
+    },
+    {
+     "id": "D2",
+     "summary": "Guard-crate test the_repositorys_close_out_passes_the_guard runs the guard's verdict over the real close-out.js (by name and scriptPath, against real .claude/agents/), with .claude/workflows/ and .claude/agents/ declared in the guard crate's reads so a script change re-keys it",
+     "class": "within",
+     "why": "This is the line's 'guard test that launches the saved close-out.js'. Declaring the reads is enforcement of that clause, so that the test runs when the script changes. It is not added scope."
+    },
+    {
+     "id": "D3",
+     "summary": "The workflow's own test (close_out_dry.rs) reads CLOSE_OUT_TYPES from the guard's source text and checks each literal agentType, rather than running the guard",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks that 'the workflow's own test runs the guard over close-out.js so a script change the guard refuses fails its builder'. The guard's whole verdict over the real script is carried by D2, which is keyed on the script through declared reads, so a builder that changes close-out.js still fails its checks on a refusal. The line's purpose holds. The dry test adds the commonest case cheaply. Running the guard from the reviews crate would go through a subprocess that may run develop's binary (the skew itself) or fail open. Unchanged from round 1's LEGITIMATE."
+    },
+    {
+     "id": "D4",
+     "summary": "Goal 1 is restated as 'disagree within one tree fails the builder's checks'. The cross-tree skew (staging's script, develop's guard binary), which these tests cannot see, is filed as T171 to land before T157, at the hand-in, staging tip or launch, outside this task's files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 blocked because the skew was called 'not a defect' and nothing was filed. Now it is named as a recurring wrong outcome and filed as its own task, ordered before the next close-out-dependent task (T157), so it is not left. A test in a builder's tree reads one tree, where the script and the guard agree, and by construction cannot see a skew made later by promotion order. That case cannot physically be reached from this task's files. The line's purpose ('fails its builder, not the session') is fully met for what a builder can see, and the remainder has a named, ordered owner. This instance also lifts when T156 is promoted."
+    },
+    {
+     "id": "D5",
+     "summary": "Order after T156; exits are green on this tree and red on develop's 7-type CLOSE_OUT_TYPES, measured red-first",
+     "class": "within",
+     "why": "This is sequencing and verification of the requested tests only."
     }
    ]
   }

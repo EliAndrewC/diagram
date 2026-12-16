@@ -255,3 +255,40 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
     let asked = labels(&calls).iter().filter(|x| *x == ASK).count();
     assert!(asked > 1 && asked < 40, "{asked}");
 }
+
+// 485 T166: every defined type the script names is one the Workflow guard lets the saved close-out dispatch (`CLOSE_OUT_TYPES` in
+// rust/guard/src/guards/workflow_hooks.rs) - T156 added the plan review's spec-fidelity to both in one commit, and the session's
+// develop guard, a promotion behind, refused every close-out. A script change naming a type the guard does not admit fails here,
+// in its builder's checks; the guard's whole verdict over this file is its own test,
+// `workflow_hooks::tests::the_repositorys_close_out_passes_the_guard`.
+#[test]
+fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
+    let guard =
+        std::fs::read_to_string(root.join("rust/guard/src/guards/workflow_hooks.rs")).unwrap();
+    let list = guard
+        .split("const CLOSE_OUT_TYPES")
+        .nth(1)
+        .and_then(|rest| rest.split("];").next())
+        .unwrap_or_default();
+    let admitted: Vec<&str> = list
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.strip_suffix("\","))
+        .collect();
+    assert!(admitted.contains(&"close-out-runner"), "{list}");
+    let named = fancy_regex::Regex::new(r"agentType: '([\w-]+)'").unwrap();
+    let mut types: Vec<String> = named
+        .captures_iter(&script)
+        .map(|c| c.unwrap()[1].to_owned())
+        .filter(|t| t != "general-purpose")
+        .collect();
+    types.sort();
+    types.dedup();
+    assert!(types.contains(&"spec-fidelity".to_owned()), "{types:?}");
+    let refused: Vec<&String> = types
+        .iter()
+        .filter(|t| !admitted.contains(&t.as_str()))
+        .collect();
+    assert!(refused.is_empty(), "{refused:?} not in CLOSE_OUT_TYPES");
+}

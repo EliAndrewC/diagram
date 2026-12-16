@@ -675,3 +675,22 @@ fn a_refused_builder_s_call_is_told_by_its_prompt_s_opening() {
         format!("{}...", "x".repeat(40))
     );
 }
+
+// 485 T166: the saved close-out.js itself, as the repository holds it, passes the guard by name and by its file - a change to the
+// script the guard refuses fails here, in its builder's checks, not at the session's launch
+#[test]
+fn the_repositorys_close_out_passes_the_guard() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+    let ctx = Ctx {
+        root: root.clone(),
+        settings: root.join(".claude/settings.json"),
+    };
+    let file = root.join(".claude/workflows/close-out.js");
+    for input in [json!({"name": "close-out"}), json!({"scriptPath": file})] {
+        let got = say(&input, &root, &ctx);
+        assert!(got.is_empty() || got == "MARKED", "{got}");
+    }
+}
