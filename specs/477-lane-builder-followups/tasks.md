@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T610 [kind: local/tooling] the take-main carry's archive rule fails when main deleted the file: at 2026-12-16 ~08:4xZ every develop-based handout was refused - 'git checkout --theirs -- specs/485-task-procedures-by-kind/archive/plan-done/091-T141-T141.md failed: path does not have their version' - because lane-537 landed on main with 485 T141 ejected (the revert deleting T141's archive file) while develop and staging keep it through repair r565 - an archive file main deleted and develop holds keeps develop's (the ejected change comes back through its repair), and a carry rule's failed checkout stops with the file named rather than aborting every handout, with a test
       research: rendering
+- [ ] T611 [kind: local/tooling] a hand dispatch into a tree the runner's headless builder already works is not refused: 485 T126 (2026-12-16 ~08:5xZ) - make builder-brief T=T126 printed a brief for /diagram/.worktrees/b2 while the runner's claude -p builder (pid 465037) was starting in it, and the hand-dispatched builder found the other's edits appearing mid-run and stopped - builder-brief (and the builder Agent guard) refuse a tree in which a runner builder's process or launch record stands, naming it, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
