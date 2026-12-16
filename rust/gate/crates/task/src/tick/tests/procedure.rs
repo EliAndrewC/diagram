@@ -1,6 +1,7 @@
 // 485 T04 (plan D5): a task whose procedure replaces the plan review is held at the tick on its close-out record at every review
 // tier - past the builder's the plan gate is not asked, so its close-out is asked by itself - and put off at a hand-in
-// (`Section::Closing`); once `make procedure-close` writes its row the tick passes it.
+// (`Section::Closing`, and `Section::HandIn` for a hand-in mixing it with a default task, 485 T77); once `make procedure-close`
+// writes its row the tick passes it.
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
@@ -39,6 +40,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
         let owed = got.contains(OWED) && got.contains("make procedure-close F=9001 T=T06");
         assert!(owed, "{tier}: {got}");
         assert!(!asked(Section::Closing).contains("procedure"), "{tier}");
+        assert!(!asked(Section::HandIn).contains("procedure"), "{tier}");
     }
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
     put(&root, "specs/9001-x/plan-review.json", &row.to_string());

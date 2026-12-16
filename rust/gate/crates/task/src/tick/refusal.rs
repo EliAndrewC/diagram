@@ -70,9 +70,13 @@ pub struct Ask<'a> {
 // asked them, stopped 462 T278's batch at that tick on 2026-11-28), so no kind but the build half puts anything off.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Section {
-    // The section is owed: a tick, a landing, a fix's, a closing half's or a measurement's hand-in.
+    // The section is owed: a tick, a landing.
     #[default]
     Owed,
+    // The section is owed at a hand-in: a fix's, a closing half's or a measurement's, or one mixing a procedure task with a
+    // default one (485 T77) - asked as at [`Section::Owed`], but a procedure task's close-out, which runs after the hand-in
+    // (PLAN_REVIEWED_BEFORE_TICK: "The builder's stop and the hand-in ask nothing of it"), is not asked.
+    HandIn,
     // Owed later by the closing half, with the feature's close: a build half's hand-in.
     Closing,
 }
@@ -474,9 +478,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // asked in their place (`l7r_gate_plan::plan::tier_review_owed`), at a tick, a landing and a hand-in alike; the tier the task's
     // brief carried, not the one in force at the ask (477 T309: a switch is never applied to work briefed before it)
     let later =
-        ask.section != Section::Owed || !super::briefed::tier(root, dir, gated).at_builder();
+        ask.section == Section::Closing || !super::briefed::tier(root, dir, gated).at_builder();
     // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is held on its close-out record at every tier, a hand-in
-    // (`Section::Closing`) aside: its close-out asked here in place of the plan gate and its Approach block, at every tier
+    // (`Section::Closing`, `Section::HandIn`: 485 T77) aside: its close-out asked here in place of the plan gate and its Approach
+    // block, at every tier
     let procedure = l7r_gate_plan::plan::replaces_plan_review(dir, task);
     let (permitted, message) = if procedure {
         match l7r_gate_plan::plan::procedure_owed(dir, task) {

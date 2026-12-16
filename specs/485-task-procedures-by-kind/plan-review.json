@@ -1073,6 +1073,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "97cd81fb4fbca2868efae670e1c240c1178df64f98fb87132a2f3229b51634db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5046,6 +5052,46 @@
      "summary": "The push past builder now also reads each touched feature's judgment, as the builder tier already did; not counted as performance work.",
      "class": "within",
      "why": "This is a side effect of the requested hold and adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T77 (a mixed hand-in held its procedure task on a close-out that runs only after the hand-in; process-drift DRIFTED, 485 T57's close-out)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-a",
+     "summary": "A third tick::Section, HandIn; land's hand_in::section_of gives HandIn for every hand-in kind but the build half (Closing, unchanged), so a mixed hand-in gets HandIn and an all-procedure one Closing as before.",
+     "class": "within",
+     "why": "Mechanism for D5's 'the hand-in (make builder-done) asks neither' and FR-004: the close-out is the session's dispatch after the hand-in, so the hand-in must not hold a procedure task on it. Fixes the DRIFTED code back to the accepted spec; adds no behavior beyond it."
+    },
+    {
+     "id": "T77-b",
+     "summary": "refusal.rs holds a procedure task on its close-out at Section::Owed alone (the tick, the landing), and puts the plan gate off at Closing alone (was != Owed, now == Closing), so a mixed hand-in's default task still owes its plan gate and Approach block.",
+     "class": "within",
+     "why": "Keeps D5's holds at the tick, the push and the landing's first pass, and FR-002/SC-002 (a task of no kind held for the plan review exactly as today). The default task's plan gate is preserved, not loosened."
+    },
+    {
+     "id": "T77-c",
+     "summary": "The feature-close check (tick::checks, != Closing) is asked at HandIn as it was at Owed.",
+     "class": "within",
+     "why": "Leaves an unrelated check's behavior unchanged for the hand-in kinds that move from Owed to HandIn; nothing the request or spec asks to change."
+    },
+    {
+     "id": "T77-d",
+     "summary": "Found and left: the hand-in's own tick (own_tick.rs, 486 T05) still asks each completed task's tick at Section::Owed; not fixed here, filed as T75, ordered before T83.",
+     "class": "within",
+     "why": "Not dropped: filed as its own task and sequenced ahead of the claims that read the behavior. Whether a procedure task's box ticks at the hand-in sits between D5's 'the tick holds until close-out' and 'the hand-in asks neither', a separate ruling for T75; T77's task line names section_for and refusal.rs only, so splitting it out narrows nothing T77 was filed to do."
+    },
+    {
+     "id": "T77-e",
+     "summary": "Exits and Done: red-first case reproduced on the old code (observed 2026-12-15, make rust-test); done when land::hand_in::tests::procedure passes 2 of 2 and tick::tests::procedure asserts HandIn lets the procedure task through at both tiers; one landing.",
+     "class": "within",
+     "why": "Tests that only fail when the requested behavior (hand-in asks nothing of the close-out; tick still holds) is absent: enforcement of the request."
     }
    ]
   }

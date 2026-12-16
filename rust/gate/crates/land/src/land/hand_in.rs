@@ -123,16 +123,17 @@ pub(super) struct Asked<'a> {
 
 // WHAT A BUILDER'S KIND OWES OF ITS PLAN SECTION AT HAND-IN (461 T44): a build half's section is its closing half's to write, so
 // it hands in with the section's asks and the feature-close check put off, its closing half's to answer ([`Section::Closing`], 461
-// T60); every other kind owes it, as a landing does. A MEASUREMENT OWES IT TOO (461 T75): it was put off here while the landing's
-// tick still asked it, so 462 T278's batch stopped at the tick on its stub (2026-11-28) and a closing half was sent to write it;
-// the measurement now writes it and has it reviewed before it hands in, and a stub is refused here, where its builder answers it.
+// T60); every other kind owes it, as a landing does ([`Section::HandIn`], where a procedure task's close-out is not asked, 485
+// T77). A MEASUREMENT OWES IT TOO (461 T75): it was put off here while the landing's tick still asked it, so 462 T278's batch
+// stopped at the tick on its stub (2026-11-28) and a closing half was sent to write it; the measurement now writes it and has it
+// reviewed before it hands in, and a stub is refused here, where its builder answers it.
 // The kind is read from the pool's log, written by `make builder-brief`, never named by the builder.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`
 pub(super) fn section_of(kind: &str) -> Section {
     if kind == "build-half" {
         Section::Closing
     } else {
-        Section::Owed
+        Section::HandIn
     }
 }
 
