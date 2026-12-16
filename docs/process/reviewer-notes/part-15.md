@@ -130,3 +130,24 @@ Rules that deadlock together (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: why the session intervenes so much", from "why are you having to intervene so much?".
 
 Context: on 2026-12-16 promotion froze over an hour on a chain of rules each sound alone: feature 477's hand-ins held until its open arbiter tooling fix was built (feature 379); that fix's task (477 T625) refused a tree by the builder count, stepped down to 2 by instant memory readings; the trees held by 477 builders whose hand-ins the same rule refused; repairs ranked first and unheld by make pool-hold, so repair r576 was re-briefed three times, each refused for the same open fix. The session broke it by hand. The reviewer looks for combinations of rules (holds, ranks, counts, gates) that can wait on each other in a cycle, by reading each rule's preconditions against the others' effects, and by the session's hand interventions (tree releases, hand briefs past a policy) as the symptom to trace; 477 T643 fixes this one.
+
+Test-time thresholds: microseconds for a unit test (the GM, 2026-12-16):
+
+<!-- item: RN-201 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: how fast a test should be", from "even 10 milliseconds should count as a slow test".
+
+Context: 477 T624 measured 9,507 Rust tests at 2,790 s serial; the 6,538 under 100 ms averaged about 19 ms each (125 s), the 2,969 at 100 ms or more took 96% of the time, mostly "git worlds" (a bare origin, clones and worktrees built and driven through real git and make subprocesses). Pure-logic Rust tests take microseconds. The GM suspects most tests could be 10-100x faster and proposed: a unit test's norm under 1 ms; 10 ms already slow; any new test over 1 ms gets a one-time review when written (does it deserve its time). The reviewer weighs the thresholds (1 ms / 10 ms / 100 ms) against T624's spread, the decide-from-a-description refactor (decisions read a struct of the repository's state, unit-tested in microseconds, a few real-git end-to-end tests kept at validation or, for the hooks, at promotion), its order by slowest module first (lane runner::run 1,048 s), and the write-time check (RN-195) set to the chosen bar.
+
+The build's shape, watched though not yet worked (the GM, 2026-12-16):
+
+<!-- item: RN-202 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: the lower-priority build suggestions kept for the reviewer; tests then compilation before other work", from "graph shape does seem important".
+
+Context: an external system's Rust build suggestions (489 request.md, "Rust build suggestions from another system", the GM's words that they are suggestions, not his directives) were sorted against the project: lld, debug = 0 and incremental tool builds already stand; there are no top-level tests/*.rs; 477 T655 measures the --timings baselines, the workspace's own opt-level and a newer toolchain. Kept for the reviewer, not yet tasks: the crate graph's shape (deep linear chains that serialize compiling, monolith crates, map code apart from the process tooling for the coming extraction - 477 T651's inventory), dyn Trait at coarse crate boundaries against monomorphization cascades, and written build guidelines once measured. The GM's order: tests first (the bottleneck now), then compilation as it becomes the larger share, both under control before other work.
+
+Mechanical methods before reading (the GM, 2026-12-16):
+
+<!-- item: RN-203 -->
+The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-16: mechanical methods before reading, by default", from "there would be a token-efficient way and a token-inefficient way".
+
+Context: 477 T624 timed 9,507 tests from the test harness's own JSON output and read source only for the 30 slowest; the GM wants that the default, since tasks have at times read hundreds of thousands of lines a script would have answered. A task kind's checklist (feature 485's per-kind procedures) asks first whether a mechanical method answers the question - a tool's own output, a script, a grep or a count - and reads code only for what remains; the reviewer watches tasks whose transcripts read far more than the question needed.
