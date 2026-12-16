@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::super::super::tick_gate;
-use super::{ident_of, recorded, refusals, Evidence, UNSAMPLED};
+use super::{ident_of, recorded, refusals, Evidence};
 
 // A process-format reply in the agent's form on the bundle `<root>/.git/l7r-process-format/<run>/<ident>.md`, which it writes.
 fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extra: &str) -> String {
@@ -19,11 +19,6 @@ fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extr
         "BUNDLE: {}\nprocess-format: {ident} - {findings} finding(s)\nterse_card: HOLDS\n{extra}",
         path.display()
     )
-}
-
-// A quiz summary whose bar line reads `bar` (`decision_quiz::record::summary`'s form).
-fn summary(bar: &str) -> String {
-    format!("# X: the decision quiz\n\n| reader | right | cannot tell | confidently wrong |\n\nThe bar (spec US8 scenario 4), the reader's answers: {bar}\n")
 }
 
 const CONV: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
@@ -49,11 +44,10 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
         "format.md",
         &verdict(&root, "20261212T000000Z", "XX_FIXTURE", 0, ""),
     );
-    let quiz = put("summary.md", &summary("PASS - none confidently wrong"));
     let triage = put("triage.md", "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n");
-    let close = |f: &str, q: &str, t: &str| run(&root, &["procedure-close", "375", "T06", f, q, t]);
+    let close = |f: &str, t: &str| run(&root, &["procedure-close", "375", "T06", f, t]);
     // no hand-in yet: the diff cannot be read
-    let said = close(&format, &quiz, &triage);
+    let said = close(&format, &triage);
     assert!(
         said.code == 1 && said.stdout.contains("no commit carries 375-T06"),
         "{}",
@@ -67,28 +61,24 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["commit", "-qam", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
-    let said = close(&format, UNSAMPLED, &triage);
-    assert_eq!(said.code, 1, "{}", said.stdout);
-    let out = &said.stdout;
-    assert!(out.contains("QUIZ=unsampled is refused"), "{out}");
     assert!(!dir.join("plan-review.json").exists());
     assert!(!tick_gate(&dir, &root, None, "T06").0);
-    let said = close(&format, &quiz, &triage);
+    let said = close(&format, &triage);
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value =
         serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
             .unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
-    assert_eq!(review["tasks"]["T06"]["evidence"]["quiz"], json!(quiz));
+    assert!(review["tasks"]["T06"]["evidence"].get("quiz").is_none());
     // the tick's own ask of T06 is its close-out alone; a plan-review.json with no block verdicts holds the rest of the plan
     let (_, why) = tick_gate(&dir, &root, None, "T06");
     assert!(!why.contains("runs procedure"), "{why}");
     // a second close-out reads the record it wrote and keeps it; a record it cannot write is said
-    assert_eq!(close(&format, &quiz, &triage).code, 0);
+    assert_eq!(close(&format, &triage).code, 0);
     let record = dir.join("plan-review.json");
     std::fs::remove_file(&record).unwrap();
     std::fs::create_dir(&record).unwrap();
-    let said = close(&format, &quiz, &triage);
+    let said = close(&format, &triage);
     assert!(
         said.code == 2 && said.stdout.contains("not written"),
         "{}",
@@ -97,16 +87,12 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::remove_dir(&record).unwrap();
     // an untagged task, and a usage error
     assert_eq!(
-        run(
-            &root,
-            &["procedure-close", "375", "T05", &format, &quiz, &triage]
-        )
-        .code,
+        run(&root, &["procedure-close", "375", "T05", &format, &triage]).code,
         2
     );
     assert_eq!(run(&root, &["procedure-close", "375", "T06"]).code, 2);
     assert_eq!(
-        run(&root, &["procedure-close", "999", "T06", "a", "b", "c"]).code,
+        run(&root, &["procedure-close", "999", "T06", "a", "b"]).code,
         2
     );
     // a line naming no single ident
@@ -115,7 +101,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
         "- [x] T06 [procedure: conv] convert `A_B` and `C_D`\n",
     )
     .unwrap();
-    let said = close(&format, &quiz, &triage);
+    let said = close(&format, &triage);
     let (code, out) = (said.code, said.stdout);
     assert!(code == 2 && out.contains("names no one ident"), "{out}");
 }
@@ -133,23 +119,21 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         name.to_owned()
     };
     let old = verdict(&root, "20261201T000000Z", "X_Y", 0, "");
-    let (good_f, good_q, good_t) = (
+    let (good_f, good_t) = (
         put("f", &verdict(&root, "20261212T000000Z", "X_Y", 0, "")),
-        put("q", &summary("PASS - none confidently wrong")),
         put("t", "TOUCHES a.rs::f#X_Y+Z_W - its rule\n"),
     );
-    let refused = |f: &str, q: &str, t: &str| {
+    let refused = |f: &str, t: &str| {
         refusals(
             &root,
             "X_Y",
             &Evidence {
                 format: f,
-                quiz: q,
                 triage: t,
             },
         )
     };
-    assert!(refused(&good_f, &good_q, &good_t).is_empty());
+    assert!(refused(&good_f, &good_t).is_empty());
     // a round arbiter's accept on the ident's format trigger passes; a triage that cleared every claim passes
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let row = json!({"trigger": "ask:X_Y-format", "ruling": "accept", "why": "w"});
@@ -160,14 +144,14 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     );
     std::fs::create_dir_all(root.join("tb")).unwrap();
     put("tb/triage.json", r#"{"units": {"a.rs::f#X_Y": {}}}"#);
-    assert!(refused(&accept, &good_q, &put("tb/reply.md", "NONE\n")).is_empty());
+    assert!(refused(&accept, &put("tb/reply.md", "NONE\n")).is_empty());
     // 485 T20: a triage that found the ident's claims owed nothing names them checked beside its reply, NONE or another ident's
     std::fs::create_dir_all(root.join("tk")).unwrap();
     put(
         "tk/triage.json",
         r#"{"units": {}, "checked": ["a.rs::f#X_Y"]}"#,
     );
-    assert!(refused(&good_f, &good_q, &put("tk/reply.md", "NONE\n")).is_empty());
+    assert!(refused(&good_f, &put("tk/reply.md", "NONE\n")).is_empty());
     std::fs::create_dir_all(root.join("tt")).unwrap();
     put(
         "tt/triage.json",
@@ -175,7 +159,6 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     );
     assert!(refused(
         &good_f,
-        &good_q,
         &put("tt/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
     )
     .is_empty());
@@ -186,7 +169,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         "tz/triage.json",
         r#"{"units": {}, "checked": [], "cited": ["a.rs::f#X_Y"]}"#,
     );
-    assert!(refused(&good_f, &good_q, &put("tz/reply.md", "NONE\n")).is_empty());
+    assert!(refused(&good_f, &put("tz/reply.md", "NONE\n")).is_empty());
     std::fs::create_dir_all(root.join("ty")).unwrap();
     put(
         "ty/triage.json",
@@ -194,52 +177,34 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     );
     assert!(refused(
         &good_f,
-        &good_q,
         &put("ty/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
     )
     .is_empty());
-    for (f, q, t, why) in [
-        (
-            "none",
-            good_q.as_str(),
-            good_t.as_str(),
-            "FORMAT=none reads no file",
-        ),
-        ("fb", &good_q, &good_t, "FORMAT=fb does not pass"),
-        ("fc", &good_q, &good_t, "FORMAT=fc does not pass"),
+    for (f, t, why) in [
+        ("none", good_t.as_str(), "FORMAT=none reads no file"),
+        ("fb", &good_t, "FORMAT=fb does not pass"),
+        ("fc", &good_t, "FORMAT=fc does not pass"),
         (
             "fo",
-            &good_q,
             &good_t,
             "FORMAT=fo is not the verdict on X_Y's newest",
         ),
         (
             "fn",
-            &good_q,
             &good_t,
             "FORMAT=fn is not the verdict on X_Y's newest",
         ),
-        ("fr", &good_q, &good_t, "FORMAT=fr does not pass"),
-        (&good_f, "none", &good_t, "QUIZ=none reads no file"),
-        (&good_f, "qf", &good_t, "QUIZ=qf does not read the bar PASS"),
-        (&good_f, "qg", &good_t, "QUIZ=qg does not read the bar PASS"),
-        (&good_f, &good_q, "none", "TRIAGE=none reads no file"),
-        (&good_f, &good_q, "to", "TRIAGE=to names no claim of X_Y"),
+        ("fr", &good_t, "FORMAT=fr does not pass"),
+        (&good_f, "none", "TRIAGE=none reads no file"),
+        (&good_f, "to", "TRIAGE=to names no claim of X_Y"),
         (
             &good_f,
-            &good_q,
             "tw/reply.md",
             "TRIAGE=tw/reply.md names no claim of X_Y",
         ),
+        (&good_f, "tn", "TRIAGE=tn is NONE, but no triage.json"),
         (
             &good_f,
-            &good_q,
-            "tn",
-            "TRIAGE=tn is NONE, but no triage.json",
-        ),
-        (
-            &good_f,
-            &good_q,
             "tc/reply.md",
             "TRIAGE=tc/reply.md is NONE, but no triage.json",
         ),
@@ -252,8 +217,6 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         put("fo", &old);
         put("fn", "process-format: X_Y - 0 finding(s)\n");
         put("fr", r#"{"ruling": "change-route"}"#);
-        put("qf", &summary("FAIL - confidently wrong: Q3"));
-        put("qg", "| reader | right | PASS |\n");
         put("to", "TOUCHES a.rs::f#X_YZ - another ident\n");
         put("tn", "NONE\n");
         std::fs::create_dir_all(root.join("tc")).unwrap();
@@ -266,7 +229,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
             r#"{"units": {"a.rs::f#X_Y": {}}, "cited": ["a.rs::f#X_Y"]}"#,
         );
         put("tw/reply.md", "TOUCHES a.rs::f#X_YZ - another\n");
-        let got = refused(f, q, t);
+        let got = refused(f, t);
         assert!(got.len() == 1 && got[0].starts_with(why), "{why}: {got:?}");
     }
 }
@@ -285,7 +248,6 @@ fn the_ident_and_the_row() {
     assert_eq!(ident_of("- [ ] T1 none"), None);
     let e = Evidence {
         format: "f",
-        quiz: "q",
         triage: "t",
     };
     let row = recorded(json!([]), "T1", &e, "now");
@@ -360,7 +322,6 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
             "X_Y",
             &Evidence {
                 format: "f3",
-                quiz: "q",
                 triage: "t",
             },
         )
@@ -400,7 +361,6 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
         "X_Y",
         &Evidence {
             format: "f2",
-            quiz: "q",
             triage: "t",
         },
     );
@@ -423,7 +383,6 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
             rows
         });
     std::fs::write(dir.join("arbiter.jsonl"), rows).unwrap();
-    std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
     std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
     let format_of = |ruling: &str| {
         std::fs::write(root.join("f"), ruling).unwrap();
@@ -432,7 +391,6 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
             "X_Y",
             &Evidence {
                 format: "f",
-                quiz: "q",
                 triage: "t",
             },
         )
@@ -468,7 +426,7 @@ fn commit_out_of_scope(root: &std::path::Path) {
 }
 
 // 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
-// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format, quiz and
+// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format and
 // triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
 #[test]
 fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
@@ -490,7 +448,6 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
         "format.md",
         &verdict(&root, "20261212T000000Z", "XX_FIXTURE", 0, ""),
     );
-    let quiz = put("summary.md", &summary("PASS - none confidently wrong"));
     let triage = put("triage.md", "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n");
     commit_out_of_scope(&root);
     let ruling = |verdict: &str, asked: &str, what: &str| {
@@ -500,15 +457,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let close = |ruled: &str| {
         run(
             &root,
-            &[
-                "procedure-close",
-                "375",
-                "T06",
-                &format,
-                &quiz,
-                &triage,
-                ruled,
-            ],
+            &["procedure-close", "375", "T06", &format, &triage, ruled],
         )
     };
     let refused = |ruled: &str, why: &str| {
@@ -518,10 +467,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
         assert!(!dir.join("plan-review.json").exists());
     };
     // unruled, both files refused
-    let said = run(
-        &root,
-        &["procedure-close", "375", "T06", &format, &quiz, &triage],
-    );
+    let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     let out = said.stdout;
     let ok = out.contains("rust/d.rs is outside") && out.contains("docs/e.md is outside");
     assert!(ok, "{out}");
@@ -540,20 +486,6 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let out = said.stdout;
     let ok = said.code == 1 && out.contains("docs/e.md is outside") && !out.contains("rust/d.rs");
     assert!(ok, "{out}");
-    let said = run(
-        &root,
-        &[
-            "procedure-close",
-            "375",
-            "T06",
-            &format,
-            UNSAMPLED,
-            &triage,
-            "ask:t06-close",
-        ],
-    );
-    let out = said.stdout;
-    assert!(out.contains("QUIZ=unsampled is refused"), "{out}");
     // e.md named by its file name alone waives nothing: a waiver is the ruling's paths
     ruling(
         "accept",
@@ -634,13 +566,11 @@ fn a_waiver_reads_its_task_bare_or_under_its_feature() {
 fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
-    std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
     std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
     let reply = r#"{"ruling": "accept", "why": "the fixes stand", "what": "no fourth run"}"#;
     std::fs::write(root.join("f"), reply).unwrap();
     let evidence = Evidence {
         format: "f",
-        quiz: "q",
         triage: "t",
     };
     let format_on = |trigger: &str, asked: &str| {
@@ -671,4 +601,43 @@ fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
     std::fs::remove_file(dir.join("arbiter.jsonl")).unwrap();
     let got = refusals(&root, "X_Y", &evidence);
     assert!(refused(&got), "recorded nowhere: {got:?}");
+}
+
+// RED FIRST (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): the close-out records on its format
+// verdict and triage alone - no quiz asked, and none in the row.
+#[test]
+fn procedure_close_records_with_no_quiz() {
+    let root = repo();
+    std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
+    std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
+    )
+    .unwrap();
+    let format = root.join("format.md");
+    std::fs::write(
+        &format,
+        verdict(&root, "20261212T000000Z", "XX_FIXTURE", 0, ""),
+    )
+    .unwrap();
+    let triage = root.join("triage.md");
+    std::fs::write(&triage, "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n").unwrap();
+    std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    let (format, triage) = (format.display().to_string(), triage.display().to_string());
+    let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let review: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
+            .unwrap();
+    let evidence = &review["tasks"]["T06"]["evidence"];
+    let ok = evidence.get("quiz").is_none() && evidence["triage"] == json!(triage);
+    assert!(ok, "{evidence}");
 }

@@ -1227,6 +1227,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T130 (the GM 2026-12-16: \"presumably we don't need the quiz going forward\" - the close-out's decision quiz measured at 8.7% of five close-outs' cost)": {
+   "sha256": "53b6b82917b29c169ef21a13e2e48ec6d1f8798b3fb866d11cc6312dea2b3987",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T130 Approach (checklist part A)": {
+   "sha256": "5c0c4d6ab8d943498581f95b51f84cb34f523576145ba9aac2bc7f786e7c7910",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5910,6 +5922,47 @@
      "summary": "Green on builder-checks for rust/guard and rust/gate/crates/reviews plus guard-messages SUITE=blocked-fetch; done when the new test is green and the three claims are re-judged IN-STEP by the next process-drift round; found-and-left none.",
      "class": "within",
      "why": "Verifies the three fixes and nothing else; every drift item of the round is addressed, none carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T130 (the GM 2026-12-16: \"presumably we don't need the quiz going forward\" - the close-out's decision quiz measured at 8.7% of five close-outs' cost)",
+    "### T130 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T130-drop-quiz",
+     "summary": "The close-out no longer runs or requires the decision quiz: make procedure-close loses QUIZ= (Evidence, the refusals' quiz branch with quiz_passes and UNSAMPLED, the row's quiz key, run's fifth word, Makefile target, usage line, owed reason); close-out-cycle.md step 2 becomes 'No decision quiz' with its wait row, return field and exceptions removed; process-decision-conversion.md's close-out bullet says the same.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the accepted spec (FR-005's close-out and SC-001 carry the quiz on a 1-in-5 sample; plan D6 asks QUIZ=, D7 sets the sample), but the narrowing is the GM's own later word, request.md 2026-12-16 (485 T130): 'presumably we don't need the quiz going forward, so those token expenditures won't be a thing going forward.' The purpose is that the quiz's per-close-out token spend stops; removing every asker (no residual sample, no unsampled path) does exactly that. FR-005/SC-001 and D6/D7 now trail the request and should be amended to match."
+    },
+    {
+     "id": "T130-keep-hand-run",
+     "summary": "make decision-quiz, its agents and wait-reply's decision-quiz form stay, untouched, for a hand run.",
+     "class": "within",
+     "why": "The GM said the quiz is not needed going forward, i.e. it stops being run and its tokens stop being spent; he did not ask for the tooling to be deleted. Checklist item 4 names the only three askers (refusals, the Makefile target, close-out-cycle step 2, from a stated grep over rust, scripts, Makefile, .claude, docs/process/procedures) and all three are removed, so nothing runs or demands the quiz automatically; a dormant target spends nothing. Keeping it neither preserves the behavior the GM retired nor adds any."
+    },
+    {
+     "id": "T130-step-numbering",
+     "summary": "close-out-cycle.md keeps its step numbering, step 2 reading 'No decision quiz', so other steps' cross-references stand.",
+     "class": "within",
+     "why": "Presentation of the requested removal; changes nothing the GM asked about."
+    },
+    {
+     "id": "T130-old-rows",
+     "summary": "Close-outs already recorded keep their plan-review.json row with its quiz key, read by nothing; the change can land any time.",
+     "class": "within",
+     "why": "Leaves history as written and reads nothing from it; no quiz is run or required by it."
+    },
+    {
+     "id": "T130-figures-not-remeasured",
+     "summary": "The quiz's cost share (2.5M of 29.2M weighted tokens, 8.7%, five close-outs) is taken from the task line with a one-shot label (2026-12-16, the session's close-out cost tally closeout-cost.md), not re-measured.",
+     "class": "within",
+     "why": "The decision rests on the GM's word, not the figure; the figure carries a dated one-shot label and method, which the figures contract accepts. 2.5/29.2 is 8.56%, consistent with 8.7% only if 2.5M is a rounding of about 2.54M - worth a sentence, not a finding."
     }
    ]
   }

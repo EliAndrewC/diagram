@@ -65,3 +65,9 @@ On '<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polle
 > scripting the close-out sequence since making things mechanical is almost always a win
 
 (Answering the session's offer to script the close-out sequence in place of the close-out-cycle agent, whose own turns were 25% of five close-outs' cost.)
+
+## 2026-12-16: the close-out's decision quiz (485 T130)
+
+> So presumably we don't need the quiz going forward, so those token expenditures won't be a thing going forward.
+
+(The GM at 05:00Z, on the close-out cost measurement's quiz share; added by 485 T130's builder from the session transcript.)
