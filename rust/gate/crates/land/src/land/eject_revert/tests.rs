@@ -436,7 +436,8 @@ fn a_record_file_the_red_was_placed_on_is_no_unit_the_repair_tree_holding_it_as_
     e.record_red = vec![TASKS_MD.to_owned()];
     let got = eject(&w.tree, NOW, &e);
     assert!(matches!(got, Ok(Ejected::Cannot { .. })), "{got:?}");
-    assert_eq!(units(&w, 0), ["rust/c.rs"]);
+    // its stack reaches past its files (docs/x.md), so since 477 T587 a fix on top: the red's units, never the record file
+    assert_eq!(units(&w, 0), ["rust/c.rs test"]);
     let held = super::one(&w.tree, &tip, &c, &[]).unwrap();
     assert_eq!(held, Err(vec!["rust/c.rs".to_owned()]));
 }
@@ -675,6 +676,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
 }
 
 mod carry_back;
+mod comment_form;
 mod foreign;
 mod inside;
 mod ledger_readers;

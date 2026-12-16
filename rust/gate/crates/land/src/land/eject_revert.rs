@@ -13,6 +13,10 @@
 // - THE REVERT TOUCHES ONLY ITS CHANGE'S OWN FILES (464 T77, [`foreign`]): a revert whose staged diff names a path the failing
 //   change never changed - a later hand-in reverted with it reaching past the change's files - is a revert that cannot be made,
 //   never a snapshot-wide revert (lane-25's b0bee691b2 reverted 90 files of 17 later hand-ins' work to eject one 6-file change).
+//   Since 477 T587 such a revert is no revert at all: ONE `integrate` entry `why` `on-top` ([`on_top`]) fixes the red on top of the
+//   branch, its handout at `staging`'s tip as develop's own red's.
+// - A STOP ON THE COMMENT FORM ALONE (477 T587, [`form_merged`]): an unmerged Rust file that merges clean once its three sides are
+//   in the one form (`///` and `//!` read as `//`, 477 T576) is merged so, as 477 T580's sweep wrote it, and the revert goes on.
 // - ONE commit, naming the task, the snapshot and each change reverted with it, moves the branch; a lost swap builds the revert again
 //   on the tip that stands, at most [`TAKE_TRIES`] times (the taking of main's bound and reading).
 // - Each change reverted with it is then CARRIED BACK onto the new tip by the carry's no-commit form and its rules
@@ -48,6 +52,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_task::builder_done::REFS as DONE_REFS;
+use l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP;
 use l7r_shared::builder_queue::repairs::INTEGRATE;
 use l7r_shared::builder_queue::task_refs::{self, TASK_BRANCHES};
 use l7r_shared::lane_log::write;
@@ -244,6 +249,44 @@ pub(super) fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String>
     Ok(())
 }
 
+// Whether the unmerged Rust file `path` merges clean with its three sides in the one comment form (477 T587): each `///` and
+// `//!` read as `//`, as `make comment-form-fix` writes it (`l7r_gate_core::comment_form::plain`), and merged again by `git
+// merge-file`; clean, the merge is written and added, the form 477 T580's sweep left. A path not Rust, a side missing (a file one
+// side removed) or a conflict that stands in the one form is a stop as before. WHY: after T580 swept 2,905 files, a revert of a
+// change written before it stopped on each file whose doc lines the sweep rewrote beside the change's own, and stacking the sweep's
+// revert reached past the change's files (r554 for 485 T76: 2,917 files).
+fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
+    if !std::path::Path::new(path)
+        .extension()
+        .is_some_and(|e| e == "rs")
+    {
+        return Ok(false);
+    }
+    let scratch = l7r_shared::tempdir::TempDir::new("l7r-eject-form");
+    let mut sides = Vec::new();
+    for (stage, name) in [(2, "ours"), (1, "base"), (3, "theirs")] {
+        let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
+        if rc != 0 {
+            return Ok(false);
+        }
+        let file = scratch.path().join(name);
+        std::fs::write(&file, l7r_gate_core::comment_form::plain(&text, &|_| true))
+            .map_err(|why| format!("{} could not be written: {why}", file.display()))?;
+        sides.push(file.to_string_lossy().into_owned());
+    }
+    let mut args = vec!["merge-file", "-p", "-q"];
+    args.extend(sides.iter().map(String::as_str));
+    let (rc, merged) = git(tree, &args)?;
+    if rc != 0 {
+        return Ok(false);
+    }
+    let at = tree.join(path);
+    std::fs::write(&at, merged)
+        .map_err(|why| format!("{} could not be written: {why}", at.display()))?;
+    must(tree, &["add", "--", path])?;
+    Ok(true)
+}
+
 // One revert of the stack: applied (its record conflicts taken as the tip has them), or the paths that stop.
 pub(super) fn one(
     tree: &Path,
@@ -267,7 +310,7 @@ pub(super) fn one(
     for path in unmerged {
         if of_record(&path) && !red.contains(&path) {
             as_at(tree, tip, &path)?;
-        } else {
+        } else if !form_merged(tree, &path)? {
             stops.push(path);
         }
     }
@@ -285,6 +328,8 @@ type Cannot = (Vec<String>, Vec<String>);
 // took it out, where a message names it).
 enum Unmade {
     Cannot(Cannot),
+    // its stacked revert would reach past its change's own files ([`foreign`]'s words): fixed on top, nothing reverted (477 T587)
+    OnTop(Vec<String>),
     Settled(Option<String>),
 }
 
@@ -458,7 +503,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     let other = foreign(tree, tip, &e.change, &taken)?;
     if !other.is_empty() {
         back_to(tree, tip)?;
-        return Ok(Err(Unmade::Cannot((own, other))));
+        return Ok(Err(Unmade::OnTop(other)));
     }
     // the tick of a task ticked after the change taken back with its work (477 T354, [`untick`])
     let undone = untick::untick(tree, tip, e).or_else(|why| back_to(tree, tip).and(Err(why)))?;
@@ -686,6 +731,42 @@ fn cannot(
     Ok(Ejected::Cannot { repair, stops })
 }
 
+// A revert whose stack would reach past its change's own files, filed as a fix on top (477 T587): nothing reverted, ONE `integrate`
+// entry `why` [`WHY_ON_TOP`] - its units the red's, its attempt the red's output and the files the revert would have touched - handed
+// out at `staging`'s tip as develop's own red is; its `eject` line ejects nothing (`why` `revert`, as [`cannot`]'s). WHY: after 477
+// T580's comment sweep the stacked revert of r554 (485 T76) would have touched 2,917 files, and check-2824/2825 on 485 T82 stood
+// stuck the same way (ask:tier-485-T82-stuck).
+fn on_top(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<Ejected, String> {
+    let repair = write::file(
+        common,
+        now,
+        &write::Entry {
+            feature: e.feature.clone(),
+            tasks: e.tasks.clone(),
+            kind: INTEGRATE.to_owned(),
+            ejected: vec![e.change.clone()],
+            batch: e.batch.clone(),
+            why: WHY_ON_TOP.to_owned(),
+            units: e.units.clone(),
+            attempt: format!(
+                "{} ({} red); nothing reverted: fix the red on top of {} - a revert of {} reaches past its own files: {}",
+                e.attempt,
+                e.why,
+                e.branch,
+                short(&e.change),
+                stop_list(common, e, &stops)?
+            ),
+        },
+    )?;
+    write::append(
+        common,
+        now,
+        "eject",
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": "revert"}),
+    )?;
+    Ok(Ejected::Cannot { repair, stops })
+}
+
 // The stops an entry's attempt names before "(+k more, every one in <file>)" (a GUESS knob: one stop with its why runs to some 250
 // characters, and the brief's block keeps under the prefix guard's 2,000).
 // PROCESS: GUESS
@@ -750,6 +831,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
             Err(Unmade::Cannot(no)) => return cannot(&common, now, e, no),
+            Err(Unmade::OnTop(stops)) => return on_top(&common, now, e, stops),
             Err(Unmade::Settled(revert)) => return Ok(Ejected::Settled { revert }),
         };
         between();

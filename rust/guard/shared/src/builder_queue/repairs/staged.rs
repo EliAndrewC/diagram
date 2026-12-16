@@ -15,6 +15,8 @@
 //   `snapshot` and `main` keys, or the batch's two shas for an entry filed before them (r39) - and read as a conflict to merge again.
 // - `why` `revert` (`eject_revert.rs`, `cannot`): an `eject` line names it, so rules 1-4 read it as any fix's; briefed as a fix,
 //   read from the revert's output and its stopping paths ([`Repair::read`]).
+// - `why` [`WHY_ON_TOP`] (477 T587, `eject_revert.rs`, `on_top`): a revert whose stack reached past its change's files, nothing
+//   reverted; its `eject` line opens it as a `revert` entry's does, and it is handed out at `staging`'s tip keeping nothing.
 // - `why` `with` (`eject_revert.rs`, a change reverted with a failing one whose carry back stopped): open by rules 1-4, but READY
 //   only once the revert that ejected its failing change is on `develop` (T03's line): before, its fresh builder - branching from
 //   `develop` - would meet the failing change's lines still to come. The revert is the `revert` line whose `with` names the change
@@ -57,6 +59,12 @@ pub const WHY_ENDED: &str = "ended";
 // `staging`'s tip as develop's own red is, open until answered. WHY: at check-1594 (2026-12-07) such a red was said "filed as" a
 // repair handed in hours before, nothing open, and develop stood still with nothing naming the red.
 pub const WHY_HAND_INS: &str = "hand-ins";
+// GUARD_EDIT_OK: feature 477 T587 - a new operation, an eject whose stacked revert reaches past its files fixed on top
+// The `why` of an ejection whose stacked revert would reach past its change's own files (477 T587, the land crate's
+// `eject_revert.rs`, `on_top`): nothing is reverted - its `eject` line ejects nothing, as a revert that cannot be made's - and the
+// change's red is fixed on top of `staging`'s tip, handed out there as develop's own red is. WHY: after 477 T580's comment sweep
+// (every `///` and `//!` to `//`, 2,905 files) the stacked revert of r554 (485 T76) would have touched 2,917 files.
+pub const WHY_ON_TOP: &str = "on-top";
 
 // The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";

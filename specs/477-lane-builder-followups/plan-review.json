@@ -5384,6 +5384,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T587 (477 T580's comment sweep left the correctness tier unable to revert an eject: r554 for 485 T76 would have touched 2,917 files; check-2824/2825 on 485 T82 stuck the same way; observed 2026-12-15, method: the task line's figures)": {
+   "sha256": "98b67b9817b2fd5edbe7b76d5ce1eb0b9d0a87ce7e364d1efcd83fd7429168d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T587 Approach (checklist part A)": {
+   "sha256": "daa56e9262107ad3afad0da553289eaee2d5d93834cd5c9b8103bc56be31ed98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21640,6 +21652,52 @@
      "summary": "Green is the pin test passing in the crate's whole run (make builder-checks); done is the test green on the old code, a pin rather than red-first.",
      "class": "within",
      "why": "The task asks for the rule with a test; a test that passes on code already holding the rule and would fail if the rule were removed is the enforcement asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T587 (477 T580's comment sweep left the correctness tier unable to revert an eject: r554 for 485 T76 would have touched 2,917 files; check-2824/2825 on 485 T82 stuck the same way; observed 2026-12-15, method: the task line's figures)",
+    "### T587 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T587-1 comment-form-only stop merged in the one form",
+     "summary": "An unmerged .rs path with all three index stages is read through comment_form::plain (/// and //! as //, as make comment-form-fix writes) and re-merged with git merge-file -p; clean, it is written, added and the revert goes on. The task line's 'takes the other side' is read as this one-form merge rather than a blind side.",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) asks that a revert stopping on a comment-form-only difference be resolved 'as T580 did (make comment-form-fix)'; normalizing both sides to the one comment form the GM asked for on 2026-12-15 (477 T576, 'one comment form, plain // everywhere') and merging is exactly that. Taking the reverted side whole would drop a later hand-in's lines in the file, which no reading of the GM's words asks for; the one-form merge resolves every case that is a comment-form-only difference, so nothing the task covers is excluded."
+    },
+    {
+     "id": "T587-2 what stays a stop",
+     "summary": "A conflict that still stands in the one form, a non-Rust file, or a missing index stage remains a stop as before.",
+     "class": "within",
+     "why": "None of these is a comment-form-only difference: the sweep rewrote Rust /// and //! only, and a conflict surviving the one-form read is a real content conflict. The task line's rule reaches only comment-form-only differences, so leaving the rest as they were narrows nothing."
+    },
+    {
+     "id": "T587-3 stacked revert past its own files becomes an on-top integrate repair",
+     "summary": "When foreign is non-empty nothing is reverted; one integrate entry why on-top is filed (units and attempt the red's, the files the revert would have touched), plus an eject line why revert that readers already treat as ejecting nothing; eject returns Ejected::Cannot so lane callers hold the change out unchanged.",
+     "class": "within",
+     "why": "This is the task line's 'an eject whose stacked revert reaches beyond its own files becomes an integrate repair that fixes the red on top of staging (no revert)', and keeps 464 T77 (an eject reverts only its change's own files)."
+    },
+    {
+     "id": "T587-4 readers of the on-top entry",
+     "summary": "builder_brief staged_keep (staging tip, keeping nothing), repair_lines brief line, repairs.rs read, hand_in integrate serves (one plain commit on staging's tip), status segment stuck cause, and flow test CASE 5b.",
+     "class": "within",
+     "why": "Each is what makes the filed on-top repair actually brief, take, land and show; with the on-top filing removed they have nothing to read, so they are the request's own mechanism and its enforcement, not added scope."
+    },
+    {
+     "id": "T587-5 red-first tests and done measure",
+     "summary": "Red tests for the foreign on-top asserts and the comment-form-only stop (with two stays-a-stop cases), done measured by make builder-checks over land, task, lane and shared.",
+     "class": "within",
+     "why": "The task line asks 'with a test'; these tests fail only when the requested behavior is absent."
+    },
+    {
+     "id": "T587-6 runner wording left as is",
+     "summary": "The lane runner's words for an on-top filing ('whose revert on staging cannot be made ... filed as integrate repair r<n>') are left unchanged, recorded as not a defect.",
+     "class": "within",
+     "why": "The wording stays true (no revert is made) and the repair's own brief line names the fix on top; a difference in wording that misleads no one is not a defect (constitution XIV), so leaving it narrows nothing."
     }
    ]
   }

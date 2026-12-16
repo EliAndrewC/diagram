@@ -3,6 +3,7 @@
 // 1,000-line bar.
 
 use l7r_gate_core::ci::fixtures::git;
+use l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP as ON_TOP;
 
 use super::super::{eject, Ejected};
 use super::{events, units, World, NOW};
@@ -25,12 +26,20 @@ fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     let stops = vec![format!("rust/tool-source.sh (the revert of {} - stacked where a revert stopped on rust/c.rs - would touch it, a file {} never changed - an eject reverts only its change's own files)", &l[..10], &c[..10])];
     let repair = "r1".to_owned();
     assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
-    // the entry's units: what the change's own revert leaves unmerged (477 T20)
-    assert_eq!(units(&w, 0), ["rust/c.rs"]);
+    // 477 T587: no revert at all - an integrate repair that fixes the red on top of staging, its units the red's
+    assert_eq!(w.repairs()[0]["why"], ON_TOP);
+    assert_eq!(units(&w, 0), ["rust/c.rs test"]);
+    let attempt = w.repairs()[0]["attempt"].as_str().unwrap().to_owned();
+    assert!(
+        attempt.contains("nothing reverted: fix the red on top of"),
+        "{attempt}"
+    );
     // staging unmoved, the later hand-in's file standing
     assert_eq!(w.staging(), tip);
     assert!(w.at(&w.staging(), "rust/tool-source.sh").is_some());
     assert_eq!(events(&w), ["eject"]);
+    // the eject line ejected nothing, as a revert that cannot be made's
+    assert_eq!(w.log()[0]["why"], "revert");
     assert!(git(&w.tree, &["status", "--porcelain"]).is_empty());
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }
@@ -60,11 +69,10 @@ fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_t
     let stops = vec![s.clone()];
     let repair = "r1".to_owned();
     assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
-    // the entry's units: the paths the repair's tree holds unmerged - the change's own revert, the record put back, as the
-    // handout's keep makes it (`keep.rs`'s `revert`, over `one`)
-    assert_eq!(units(&w, 0), ["tests/t.sh"]);
-    let held = super::super::one(&w.tree, &tip, &c, &[]).unwrap();
-    assert_eq!(held, Err(vec!["tests/t.sh".to_owned()]));
+    // 477 T587: the repair fixes the red on top, nothing reverted - its units the red's, never the revert's unmerged paths
+    assert_eq!(w.repairs()[0]["why"], ON_TOP);
+    assert_eq!(units(&w, 0), ["rust/c.rs test"]);
+    assert_eq!(w.staging(), tip);
     // the attempt keeps the words
     let attempt = w.repairs()[0]["attempt"].as_str().unwrap().to_owned();
     assert!(attempt.contains(&s), "{attempt}");

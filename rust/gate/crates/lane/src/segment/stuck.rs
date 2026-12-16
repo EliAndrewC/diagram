@@ -9,9 +9,11 @@
 //   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
 //   that tip of main, or a later tip merges clean (a `take-main` line with `to`), beside whatever state the promotion is in;
 // - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
+// - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
+//   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
 // - `develop red` - `develop` red alone, no change to blame (`snapshot/red.rs` step 4: its entry `why` `develop`);
 //
-//   each of these four CLEARED AUTOMATICALLY at `lane-dispatch=runner`: the repair is owed through the tier's repair builder
+//   each of these five CLEARED AUTOMATICALLY at `lane-dispatch=runner`: the repair is owed through the tier's repair builder
 //   (`dispatch::builder::tier::owe`), started headless by the tier's runner (468 T98, 468 T150), whose hand-in moves `staging`, and
 //   the next snapshot runs it (at `session`, the coordinator briefs it). Where that builder ends with nothing handed in, the runner
 //   wakes the coordinator (`tier::wake`), and nothing more is automatic;
@@ -126,6 +128,9 @@ impl<'a> Repairs<'a> {
             w if w == crate::snapshot::DEVELOP_RED => "develop red",
             w if w == l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             NO_REVERT => "revert failed",
+            w if w == l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP => {
+                "revert too wide, fix on top"
+            }
             _ => return None,
         };
         Some(format!("{cause}: {}", self.state(repair)))

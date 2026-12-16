@@ -3,7 +3,7 @@
 // the record stands: T02's line, and T01's plan review record. The ejection is the land crate's (`eject_revert::eject`), on each
 // branch the lane reverts on (`develop`'s line, as a snapshot's candidate holds it, and `staging`'s tip), in the lane's tree.
 // SC-004's "its ledger rows stand" (486 T09, plan D7): the hand-in carries T01's plan review row in its commit, and the revert keeps
-// it as it keeps the rest of the record.
+// it as it keeps the rest of the record. CASE 5b (477 T587): a revert reaching past its files reverts nothing, a fix on top filed.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
@@ -64,4 +64,42 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
         let rows = w.ledger_at(&tip);
         assert!(rows.contains("task T01"), "{branch}: {rows}");
     }
+}
+
+// CASE 5b (477 T587): an eject whose stacked revert would reach past its change's own files - a later commit on `staging` changing
+// T01's file and one of its own, as 477 T580's comment sweep changed 2,905 - reverts nothing: `staging` unmoved, ONE integrate
+// repair `why` `on-top` filed for the red fixed on top, its `eject` line ejecting nothing.
+#[test]
+fn an_eject_whose_revert_reaches_past_its_files_is_fixed_on_top_nothing_reverted() {
+    let w = World::new("flow-eject-on-top");
+    w.review_t01();
+    handed(&w.hand_in());
+    let change = w.tip(STAGING);
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", &change]);
+    std::fs::write(lane.join(WORK), "swept\n").unwrap();
+    std::fs::create_dir_all(lane.join("notes")).unwrap();
+    std::fs::write(lane.join("notes/other.txt"), "swept too\n").unwrap();
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "477 T580: the sweep"]);
+    let swept = git(&lane, &["rev-parse", "HEAD"]);
+    git(&lane, &["update-ref", STAGING, &swept]);
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: change.clone(),
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: swept.clone(),
+        batch: "check-1".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["notes/flow.txt".to_owned()],
+        ..Ejection::default()
+    };
+    let ejected = eject(&lane, "2026-12-15T00:00:00Z", &e).unwrap();
+    assert!(matches!(ejected, Ejected::Cannot { .. }), "{ejected:?}");
+    assert_eq!(w.tip(STAGING), swept);
+    let entries = l7r_shared::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["why"], "on-top");
+    assert_eq!(entries[0]["units"][0], "notes/flow.txt");
 }

@@ -43,7 +43,7 @@ use std::time::SystemTime;
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
 use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
+use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, staged::WHY_ON_TOP, Repair};
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::{apply, Applied};
@@ -62,12 +62,13 @@ const OPS: [(&str, &str); 3] = [
     ("CHERRY_PICK_HEAD", "cherry-pick"),
 ];
 
-// Whether `r` is an entry this hand-in serves: an integrate repair `why` `main` or `revert`, or a red alone batch's (465 T03,
-// held under `main` as a red merge's is, and handed in as ONE ordinary commit on `staging` as that one is).
+// Whether `r` is an entry this hand-in serves: an integrate repair `why` `main`, `revert` or `on-top` (477 T587), or a red alone
+// batch's (465 T03, held under `main` as a red merge's is, and handed in as ONE ordinary commit on `staging` as that one is).
 // ... and a TASKLESS repair (468 T54, r121: a hand carry's change, no task named), which the queue holds under `main` too: its
 // change and its fix ONE ordinary commit on `staging`, as a red merge's.
 fn serves(r: &Repair) -> bool {
-    (r.kind == repairs::INTEGRATE && (r.why == "main" || r.why == "revert" || r.alone()))
+    (r.kind == repairs::INTEGRATE
+        && (r.why == "main" || r.why == "revert" || r.why == WHY_ON_TOP || r.alone()))
         || r.key == MAIN_KEY
 }
 

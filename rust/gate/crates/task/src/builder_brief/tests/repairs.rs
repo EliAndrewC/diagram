@@ -290,6 +290,19 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
             &format!("keep=revert:{}", "c".repeat(40))
         ])
     );
+    // 477 T587: an eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top
+    let on_top = Repair {
+        why: "on-top".to_owned(),
+        attempt: "/l/check-1.log (red red); nothing reverted: fix the red on top of staging"
+            .to_owned(),
+        units: vec!["rust/x test".to_owned()],
+        ..revert.clone()
+    };
+    assert_eq!(super::super::repair_line(&on_top, std::path::Path::new("/nowhere")), "REPAIR r3 (batch 9001-4, integrate: revert too wide, nothing reverted): your tree stands at staging's tip, which holds the change - fix its red on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1.log (red red); nothing reverted: fix the red on top of staging");
+    assert_eq!(
+        super::super::take(&ask_of("T01"), "9001", Some(&on_top), true),
+        words(&["take", "T01", "9001", "at=refs/heads/staging"])
+    );
     let red = Repair {
         why: "main".to_owned(),
         attempt: "/l/main-1.log".to_owned(),

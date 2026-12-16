@@ -54,6 +54,12 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds the hand-ins".to_owned(),
             "fix it on top, green; your hand-in is ONE commit there",
         ),
+        // 477 T587: an eject whose stacked revert reached past its change's files - nothing reverted, its red mended on top
+        staged::WHY_ON_TOP => (
+            "revert too wide, nothing reverted",
+            "staging's tip, which holds the change".to_owned(),
+            "fix its red on top, green; your hand-in is ONE commit there",
+        ),
         // 477 T29: an ended batch's fix-up whose carry onto `staging` stopped, picked onto it in the tree
         staged::WHY_ENDED => (
             "an ended batch's fix-up not carried",

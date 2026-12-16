@@ -727,3 +727,37 @@ fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
     );
     answered(&root, "r1");
 }
+
+// 477 T587: an eject whose stacked revert reached past its change's files files a fix on top - nothing reverted, its handout at
+// staging's tip keeping nothing - handed in as ONE plain commit there, as a red merge's repair is.
+#[test]
+fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
+    let (_dir, root, tree) = pool("integrate-on-top");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let c = on(
+        &root,
+        &base,
+        "9001 T01: the change",
+        &[("rust/lib.rs", "fn c() {}\n")],
+    );
+    git(&root, &["update-ref", STAGING, &c]);
+    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-15T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-4\", \"why\": \"on-top\", \"units\": [\"rust/lib.rs test\"], \"attempt\": \"a\"}\n");
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"event\": \"eject\", \"batch\": \"check-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    hold(&root, &tree, "9001", "T01", "r2");
+    git(&tree, &["checkout", "-q", "-f", "--detach", &c]);
+    put(&tree, "rust/lib.rs", "fn c_fixed() {}\n");
+    let said = handed(&tree, "T01", "9001");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(
+        &said.stdout,
+        "hand-in: repair r2 (on-top) committed as the commit ",
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [c]);
+    assert!(repairs::open(&root.join(".git")).is_empty());
+}
