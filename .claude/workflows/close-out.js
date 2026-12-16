@@ -126,7 +126,7 @@ const fixes = []
 // GUESS knob: the asks of a brief refused for a tree - each waits up to 170 s on a compile, so about half an hour at most.
 const BRIEF_ASKS = 10
 const NO_TREE = /no tree handed out/
-// THE FIX ROUND'S PLAN REVIEW IS THE SCRIPT'S STAGE (485 T156): a builder sent by agent() has no Agent tool, so it cannot dispatch
+// THE FIX ROUND'S PLAN REVIEW IS THE SCRIPT'S STAGE (485 T156): a builder sent by an agent call has no Agent tool, so it cannot dispatch
 // its own plan review (485 T154, T137's round 1, stopped there and the close-out with it). It works to its plan section and stops,
 // returning the review's dispatch and its commit's subject; the script runs the review (spec-fidelity, which records its own
 // verdict, `make plan-verdict`) and, CLEAR, the hand-in by a runner. One round: a BLOCKED stops for the session, which owns the
