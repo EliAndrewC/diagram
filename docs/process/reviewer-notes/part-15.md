@@ -88,3 +88,10 @@ Unit tests, end-to-end tests, and where each runs (the GM, 2026-12-16):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: unit tests apart from end-to-end tests; hook tests chosen by what changed", from "it probably makes sense to distinguish".
 
 Context: the project's tests mix fast unit tests with end-to-end tests that run real git, subprocesses and waits, all run alike at promotion (the crates a change touches and those built on them; hook suites by what changed), with no tier of slow tests kept for validation. The reviewer watches the balance: tests that could be unit tests behind a trait fake (full branch coverage, one end-to-end test kept), whether so much is faked that a test proves nothing, which end-to-end tests the hooks need at promotion because the tools run from develop, and how selectively a change's hook suites are chosen (477 T624 measures each first).
+
+Fast tests by default, enforced when written (the GM, 2026-12-16):
+
+<!-- item: RN-195 -->
+The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: fast tests by default, enforced when a test is written", from "not only to review in a post-talk way".
+
+Context: RN-193 and RN-194 have the reviewer watch test time and the unit/end-to-end balance after the fact; the GM wants the smart thing done by default where a test is written: a builder's checklist step for each new or changed test (unit or end-to-end; if end-to-end, why no trait fake will do; its measured time) and a mechanical check in the builder's own first-tier checks (a test over the unit budget refused at hand-in unless marked end-to-end with its reason, the guards' escape pattern), the budget set from 477 T624's measured spread. The reviewer watches whether the checklist and the check hold - escapes taken, tests near the budget, end-to-end counts growing.
