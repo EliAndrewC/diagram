@@ -256,9 +256,9 @@ pub(super) fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String>
 // change written before it stopped on each file whose doc lines the sweep rewrote beside the change's own, and stacking the sweep's
 // revert reached past the change's files (r554 for 485 T76: 2,917 files).
 fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
-    if !std::path::Path::new(path)
+    if std::path::Path::new(path)
         .extension()
-        .is_some_and(|e| e == "rs")
+        .is_none_or(|e| e != "rs")
     {
         return Ok(false);
     }
@@ -269,10 +269,12 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
         if rc != 0 {
             return Ok(false);
         }
-        let file = scratch.path().join(name);
-        std::fs::write(&file, l7r_gate_core::comment_form::plain(&text, &|_| true))
-            .map_err(|why| format!("{} could not be written: {why}", file.display()))?;
-        sides.push(file.to_string_lossy().into_owned());
+        untick::put(
+            scratch.path(),
+            name,
+            &l7r_gate_core::comment_form::plain(&text, &|_| true),
+        )?;
+        sides.push(scratch.path().join(name).to_string_lossy().into_owned());
     }
     let mut args = vec!["merge-file", "-p", "-q"];
     args.extend(sides.iter().map(String::as_str));
@@ -280,9 +282,7 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     if rc != 0 {
         return Ok(false);
     }
-    let at = tree.join(path);
-    std::fs::write(&at, merged)
-        .map_err(|why| format!("{} could not be written: {why}", at.display()))?;
+    untick::put(tree, path, &merged)?;
     must(tree, &["add", "--", path])?;
     Ok(true)
 }

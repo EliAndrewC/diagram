@@ -822,3 +822,16 @@ fn an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry() {
     assert!(eject(&w.tree, NOW, &ejection).is_ok());
     assert_eq!(w.log().last().unwrap()["ticked"], "");
 }
+
+// 477 T587: a revert filed as a fix on top whose entry cannot be filed (the repairs' file a directory) gives the error back and
+// writes no eject line.
+#[test]
+fn a_fix_on_top_whose_entry_cannot_be_filed_gives_the_error_back() {
+    let w = World::new("eject-on-top-unfiled", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    std::fs::create_dir_all(write::repairs_path(&w.common())).unwrap();
+    let one = vec!["a (why)".to_owned()];
+    let why = super::on_top(&w.common(), NOW, &w.ejection(&c), one).unwrap_err();
+    assert!(why.contains(write::REPAIRS), "{why}");
+    assert!(w.log().is_empty());
+}
