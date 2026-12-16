@@ -2,15 +2,16 @@
 
 **Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-16 | **Spec**: `spec.md` (FAITHFUL, round 3, 725c852a0d)
 
-**Input**: `spec.md`; `request.md` at 9056675d88, its one section, which the spec cites as "the request". This plan quotes none of
-the GM's words; it names the spec's ids.
+**Input**: `spec.md`; `request.md` at a65de9c3c2, its two sections: the first, which the spec cites as "the request", and "2026-12-16:
+moving the open tasks while they are being worked", D11's. This plan names the spec's ids; it quotes the GM's words only in D11, from
+the second section.
 
 ## Summary
 
 Three steps, in this order (D1): (1) the cap in `make task-add` - a feature's 100th task refused, a Closed feature's every task
 refused, the refusal naming the feature's successors or, with none, the two routes (US1, FR-001 to FR-003, FR-010, FR-013); (2) the
 move tool, `make task-move`, with the task map it writes, `specs/task-map.tsv`, and one resolver every reader of a task reference
-calls (US2, FR-004 to FR-006, FR-011, FR-012); (3) the session's procedure for the two moves, 477 into 489 and 485 into 490 and the
+calls (US2, FR-004 to FR-006, FR-011, FR-012); (3) the session's procedure for the two moves, which the GM accepted (D11), 477 into 489 and 485 into 490 and the
 further successors the move claims, and both features closed (US3, FR-007, FR-008). The dispatch's fourth item, request.md
 sliced for review and arbiter bundles, is not planned (D13). Task sections come with `make task-add`, after this plan.
 
@@ -169,10 +170,19 @@ it); and `task_refs.rs`'s branch and ref names. An event log is read under every
 and the new), so a task in flight across the move keeps its claims (US2 scenario 4). SC-003's scratch clone, both closed
 directories removed, is the test that the list is whole.
 
-**D11 - the session's procedure for the moves (step 3; the session's dispatch of 2026-12-16, not the GM's words in request.md at
-9056675d88).** (a) The `**Successors**:` amendments (D3), before step 1 lands. (b) Every open task of the closing feature held,
+**D11 - the session's procedure for the moves (step 3; request.md, "2026-12-16: moving the open tasks while they are being
+worked").** The GM, 2026-12-16, on the tasks filed since and the move while they are worked: "those new filed tasks are going to end
+up moving into that new feature that we file once that happens, right?", and "presumably, you will do something sensible, like even
+if it involves not assigning new tasks to builders until you are able to close out the feature so that it doesn't lag forever". The
+session answered with five steps - hold every open task of the closing feature, let in-flight builders and repairs hand in under the
+old numbers, run the move once when no one holds a tree, resume from the successors, close the old feature - and the section's note
+records his reply, "Okay, that sounds good". Those five are (b) to (f) below; (a), the unlanded-hand-in condition in (d), the
+start-base condition in (e) and the FAITHFUL gate on a further successor are the plan's own, not his or the accepted answer's.
+(a) The `**Successors**:` amendments (D3), before step 1 lands. (b) Every open task of the closing feature held,
 `make pool-hold TASKS="477 T<n> ..." REASON="489 move"`; a task's own earlier hold stays as it was and is carried by the move as
-its hold (FR-004), apart from these. (c) In-flight builders and lane repairs hand in under the old numbers and land and tick in the
+its hold (FR-004), apart from these. His "new filed tasks": one filed in the closing feature before step 1 lands is an open box at
+the hold and moves with the rest at (d); from step 1 on, none can be filed there (D1), so the hold leaves no new task of it to
+reach a builder. (c) In-flight builders and lane repairs hand in under the old numbers and land and tick in the
 old feature as now. (d) When no pool tree holds a task of the closing feature and no hand-in of one is unlanded (a done ref or task
 branch not yet carried, as `make land F=477 485 T=477:T611 ...` was carrying on 2026-12-16), the move runs once (`make task-move F=477 TO=489`,
 then `F=485 TO=490`), its changes committed and filed by `make file-staged`. (e) Resume, once the move's commit is on the builders' start base (staging promoted to
