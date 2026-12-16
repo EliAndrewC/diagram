@@ -228,6 +228,25 @@ pub(super) fn refusal(
     staged: bool,
     ok: &str,
 ) -> Option<Result<String, String>> {
+    let (task, why) = found(clone, common, key, lines, staged)?;
+    if l7r_shared::escape::enough(ok) {
+        return Some(Ok(format!(
+            "builder-brief: {key} {task}: {why}; briefed on BUILT_OK: {ok}\n"
+        )));
+    }
+    Some(Err(format!("builder-brief: refused - {key} {task}: {why} - the work may be built already (477 T159: 481 T22 and T07a were each briefed and withdrawn so). Read that evidence first: built, withdraw it, make task-withdraw F={key} T={task} WHY=\"already built - <the commit or record>\"; not built: BUILT_OK=\"<why, two words or more>\"\n")))
+}
+
+// The first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, with that evidence in one clause,
+// in the clone at `clone` whose git common directory is `common`: what [`refusal`] refuses a brief over, and what `make
+// builder-next` and the watchdog pass a pick over by (477 T602, `super::offered`). None where no line names standing evidence.
+pub(crate) fn found<'a>(
+    clone: &Path,
+    common: &Path,
+    key: &str,
+    lines: &'a [(&String, String)],
+    staged: bool,
+) -> Option<(&'a str, String)> {
     let named = |l: &str| !own_repairs(l).is_empty() || !after(l, "key", &key_id).is_empty();
     if !lines.iter().any(|(_, l)| named(l)) {
         return None;
@@ -237,13 +256,7 @@ pub(super) fn refusal(
     let reviewed = |k: &str| keys.iter().any(|x| x == k);
     let on = |c: &str| on_branch(clone, c);
     let touched = |c: &str| touched_by(clone, c);
-    let (task, why) = lines.iter().find_map(|(t, l)| {
+    lines.iter().find_map(|(t, l)| {
         evidence(l, key, t, &pool, &on, &touched, &reviewed).map(|why| (t.as_str(), why))
-    })?;
-    if l7r_shared::escape::enough(ok) {
-        return Some(Ok(format!(
-            "builder-brief: {key} {task}: {why}; briefed on BUILT_OK: {ok}\n"
-        )));
-    }
-    Some(Err(format!("builder-brief: refused - {key} {task}: {why} - the work may be built already (477 T159: 481 T22 and T07a were each briefed and withdrawn so). Read that evidence first: built, withdraw it, make task-withdraw F={key} T={task} WHY=\"already built - <the commit or record>\"; not built: BUILT_OK=\"<why, two words or more>\"\n")))
+    })
 }

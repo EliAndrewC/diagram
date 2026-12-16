@@ -678,6 +678,8 @@ mod departs;
 mod develop;
 // 477 T108: a lane repair briefed by REPAIR= alone
 mod featureless;
+// 477 T602: the pick builder-next offers is the one the brief takes
+mod offered;
 mod owed;
 // 485 T03: a tagged task's brief carries its procedure, after its opening check
 mod procedure;

@@ -243,6 +243,7 @@ fn departure(
     key: &str,
     tasks: &[String],
     ground: &str,
+    env: &Env,
 ) -> Result<Option<String>, String> {
     let holds = |t: &builder_pool::Tree| {
         !t.free() && t.feature == key && tasks.iter().all(|x| t.tasks.contains(x))
@@ -252,8 +253,13 @@ fn departure(
     }
     let r = policy::ranked(clone, "");
     let name = format!("{key} {}", tasks.join(","));
+    // 477 T602: the pick is the first piece a brief takes, as `make builder-next` offers it (`offered.rs`)
+    let (work, _) = offered::offered(clone, common, &r, env.staged, env.lane_agent);
     // a bundle asked member by member (461 T114): the refusal names the member below the pick
-    let Some((pick, me)) = policy::departs(&r, clone, key, tasks) else {
+    let Some((pick, me)) = work
+        .first()
+        .and_then(|first| policy::departs_from(first, &r, clone, key, tasks))
+    else {
         return Ok(None);
     };
     if l7r_shared::escape::enough(ground) {
@@ -881,7 +887,7 @@ pub(crate) fn hinted(
     let departed = if main || repair.is_some() {
         None
     } else {
-        match departure(&clone, &common, &key, &bundle, &env.sched) {
+        match departure(&clone, &common, &key, &bundle, &env.sched, env) {
             Ok(d) => d,
             Err(why) => return refused(why),
         }
@@ -961,6 +967,8 @@ mod by_repair;
 mod checks_line;
 // 477 T410: the build half's handoff and a conversion's source notes
 mod handoffs;
+// 477 T602: the work a brief will take, the offer's and the departure test's one reading
+pub mod offered;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
 // 485 T03: a task's procedure, its tag, file and opening check; its ident rule read by task-add too (485 T17)

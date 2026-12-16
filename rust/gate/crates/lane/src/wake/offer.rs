@@ -174,8 +174,17 @@ fn walked(
     };
     let mut owed = None;
     let back = runner.unwrap_or(&|_| false);
+    // 477 T602: a pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`)
+    let staged =
+        l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
+    let mut specs = std::collections::BTreeMap::new();
     let refused = |p: &handout::Pick| {
-        if back(p) {
+        let built = |specs: &mut _| {
+            l7r_gate_task::builder_brief::offered::built(
+                &tree, common, &p.key, &p.tasks, staged, specs,
+            )
+        };
+        if back(p) || (!p.repair && built(&mut specs).is_some()) {
             return Some(None);
         }
         handout::refusal_in(&pool, p, &mut owed).map(Some)

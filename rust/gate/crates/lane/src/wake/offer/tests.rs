@@ -281,3 +281,56 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
 }
+
+// 477 T602: the watchdog's free tree is offered no pick `make builder-brief` refuses as built already (its line names a guard
+// message key the record holds PASS) - the next pick is named, as `make builder-next` names it.
+#[test]
+fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let t = TempDir::new("lane-wake-offer-built");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    put(
+        &repo,
+        "specs/451-x/tasks.md",
+        "- [ ] T3 red on key ff8983905809d86d; bundle it\n- [ ] T4 open\n",
+    );
+    put(
+        &repo,
+        "specs/451-x/queue.txt",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/phases files=-\n",
+    );
+    git(&repo, &["add", "-A"]);
+    let id = [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "commit.gpgsign=false",
+    ];
+    git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
+    let common = repo.join(".git");
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let free = Tree {
+        tree: t.path().join("repo-b1"),
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[free]).unwrap();
+    assert_eq!(
+        free_pick(&common).first().map(String::as_str),
+        Some("451 T3")
+    );
+    put(
+        &repo,
+        "docs/records/guard-messages.tsv",
+        "key\tverdict\nff8983905809d86d\tPASS\n",
+    );
+    assert_eq!(
+        free_pick(&common).first().map(String::as_str),
+        Some("451 T4")
+    );
+}

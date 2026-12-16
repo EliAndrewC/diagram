@@ -5414,6 +5414,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T602 (make builder-next and the watchdog offered 477 T587, place 134 of the run list, while make builder-brief refused it for 477 T600, place 2, at 2026-12-16 ~04:14Z)": {
+   "sha256": "a929aead5e01e409f01596e2497cfe2c1b8a689c1740e242a15e9b59c166124e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
+  },
+  "### T602 Approach (checklist part A)": {
+   "sha256": "6baa7c64472e7c60eadfd0b20f0dc4fae387331db941dc9f6e23f62c24fb18d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-16",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -21784,6 +21796,58 @@
      "summary": "Pinned by review_round_hooks/tree_tests.rs, red on the old code and green on the new, plus the guard's module tests and builder-checks as exits.",
      "class": "within",
      "why": "Enforcement of the requested fix (the task line says 'with a test'); a test that fails only when the requested behavior is absent serves the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T602 (make builder-next and the watchdog offered 477 T587, place 134 of the run list, while make builder-brief refused it for 477 T600, place 2, at 2026-12-16 ~04:14Z)",
+    "### T602 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T602-one-reading",
+     "summary": "One function, offered.rs's offered, ranks the work a brief takes; builder-next's offer (builder_queue said) and the brief's departure test (builder_brief departure) both read it, the departure test's pick being the first piece left.",
+     "class": "within",
+     "why": "The task line asks that builder-next name the one builder-brief will take, 'sharing one function with the policy check'; this is that function."
+    },
+    {
+     "id": "T602-runner-pass-over",
+     "summary": "(a) A run-list pick the lane's runner takes (477 T419's runners_said) is passed over in the shared reading at the session's brief only (lane_agent false); the runner's own brief still ranks its pick as its walk does.",
+     "class": "within",
+     "why": "The incident's refusal was the departure test ranking T600, a pick the runner held and the session could not take, while the offer had already passed it over under 477 T419. Making the policy check read the same pass-over is the 'one function' the task line asks for; the runner's own brief keeps FR-011's departure test unchanged, so the test is not weakened for anyone who could take that pick."
+    },
+    {
+     "id": "T602-built-pass-over",
+     "summary": "(b) A pick whose line names standing evidence of being built (built.rs's found, pulled out of refusal, which asks it unchanged) is passed over by the offer and the departure test; no lane repair asked, as the brief asks none; BUILT_OK unchanged.",
+     "class": "within",
+     "why": "Named in the task line: 'builder-next skips a pick the already-built check would refuse'. Factoring found out of refusal unchanged is the shared function."
+    },
+    {
+     "id": "T602-watchdog-walk",
+     "summary": "offered::built is also asked in the lane's walk (wake/offer.rs walked), which serves the watchdog's free pick and the runner's own walk, as a pick held back.",
+     "class": "within",
+     "why": "The task line names the watchdog alongside builder-next as offering the pick the brief refused."
+    },
+    {
+     "id": "T602-tree-refused-left",
+     "summary": "A pick whose tree the handout refuses is left as it is: builder_queue's walked (470 T164) already offers it with its SCHED_OK, which the brief takes.",
+     "class": "within",
+     "why": "The task line's '(or one whose tree is refused)' is a means to the stated end, that builder-next names the one builder-brief will take; an offer carrying the SCHED_OK the brief accepts already meets that end, so leaving it unchanged does not narrow the outcome asked for."
+    },
+    {
+     "id": "T602-idle-guard-left",
+     "summary": "The pool-idle Stop guard's own walk (guard shared builder_queue idle.rs idle_walk_in) still names a built pick; not fixed here (the check lives in the gate's task crate, which the guard cannot depend on), filed as T605.",
+     "class": "within",
+     "why": "The task line names builder-next and the watchdog, not the Stop guard; a third consumer found while working is out of this task's ask, and it is filed rather than dropped. Not a narrowing of what T602 asked."
+    },
+    {
+     "id": "T602-order-exits-budget",
+     "summary": "After 477 T600 (landed); one landing; green exit on the three red-first tests, both crates' suites and builder-checks; red exit recorded and ruled through arbiter-ask.",
+     "class": "within",
+     "why": "Ordinary sequencing and exits; the tests enforce exactly the behavior the task line asks for ('with a test')."
     }
    ]
   }
