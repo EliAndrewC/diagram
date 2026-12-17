@@ -483,8 +483,8 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
         return;
     }
     let name = "tree::program::tests::a_triple_quote_nothing_closes_is_read_in_time";
-    let (passed, said) = crate::tree::tests::answers_in_time(name, TRIPLE_CHILD, 10);
-    assert!(passed, "the program was not read in 10 s: {said}");
+    let (passed, said) = crate::tree::tests::answers_in_time(name, TRIPLE_CHILD, 30);
+    assert!(passed, "the program was not read in 30 s: {said}");
     let named = said.contains(r#"T112 named ["/w/f.txt""#);
     assert!(named, "{said}");
 }

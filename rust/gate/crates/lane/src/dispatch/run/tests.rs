@@ -54,9 +54,10 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
     l7r_shared::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
-// Whether `done` holds within five seconds, asked every 20 ms.
+// Whether `done` holds within 15 s, asked every 20 ms: the stub builder lives 5 s, since under the lane's coverage run at load 20 its
+// 1 s ended before it was seen alive (lane-570, r607).
 fn within(done: impl Fn() -> bool) -> bool {
-    (0..250).any(|_| {
+    (0..750).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
         done()
     })
@@ -195,7 +196,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     let stub = t.path().join("stub");
     l7r_gate_core::write_executable(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 1\n",
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 5\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());

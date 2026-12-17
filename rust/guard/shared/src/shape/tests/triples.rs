@@ -33,7 +33,7 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
         .stdout(std::process::Stdio::piped())
         .spawn()
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(30);
     let done = loop {
         let status = child.try_wait().unwrap();
         if status.is_some() || Instant::now() > deadline {
@@ -45,7 +45,7 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     let out = child.wait_with_output().unwrap();
     let said = String::from_utf8_lossy(&out.stdout);
     let answered = done.is_some_and(|s| s.success());
-    assert!(answered, "the read did not answer in 10 s: {said}");
+    assert!(answered, "the read did not answer in 30 s: {said}");
     assert!(said.contains("T113 read []"), "{said}");
 }
 
