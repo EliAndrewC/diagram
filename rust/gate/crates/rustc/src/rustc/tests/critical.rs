@@ -143,3 +143,12 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     // the crate's re-export is the mark the lane's runners set
     assert_eq!(crate::rustc::BUILD_CRITICAL, critical::MARK);
 }
+
+#[test]
+fn a_wait_mark_another_holds_is_not_taken() {
+    let dir = scratch("critical-mark-held");
+    let slots = quick(&dir, 1);
+    let first = critical::wait_mark(&slots, "first");
+    assert!(first.is_some());
+    assert!(critical::wait_mark(&slots, "second").is_none());
+}

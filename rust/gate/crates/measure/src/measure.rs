@@ -10,9 +10,6 @@ pub mod check_changes;
 pub mod cover_builds;
 pub mod docs_audit;
 pub mod event_log;
-pub mod events;
-pub mod feature_report;
-pub mod figures;
 pub mod fix_yield;
 pub mod fixup_builders;
 pub mod fixup_prewarm;
@@ -23,30 +20,29 @@ pub mod guard_log;
 pub mod handover;
 pub mod holders;
 pub mod hook_output;
-pub mod lean;
 pub mod maps_moved;
 pub mod pool_count;
 pub mod pre_review;
 pub mod push_check_times;
 pub mod reads;
-pub mod regressions;
 pub mod review_yield;
 pub mod runstats;
-pub mod sampler;
 pub mod spec;
-pub mod spent;
 pub mod stepback_bundle;
-pub mod task_phases;
-pub mod task_time;
 pub mod tier_counts;
 pub mod tier_findings;
 pub mod tool_yield;
 pub mod tree_idle;
 pub mod turn_time;
 pub mod wave_report;
-pub mod where_time;
 pub mod work_budget_review;
 
+// The time half (477 T703): task and gate time, its events and reports, and the sampler, a crate of their own (`l7r_gate_measure_time`)
+// so neither half's test build passes 1 GB of rustc memory; named here so `measure::task_time` and its kin read as before.
+pub use l7r_gate_measure_time::measure::{
+    events, feature_report, figures, lean, regressions, sampler, spent, task_phases, task_time,
+    where_time,
+};
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
 pub use l7r_gate_trials::measure::*;

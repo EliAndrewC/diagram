@@ -341,3 +341,34 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
     // no token, nothing
     assert!(jobs::joined_on(&mut env, &slots, None).is_none());
 }
+
+#[test]
+fn a_fifo_path_holding_a_nul_gives_its_token_back() {
+    let dir = scratch("pool-nul");
+    let token = pool_at(&dir, 1, 0).take_free().unwrap();
+    let mut env = BTreeMap::new();
+    assert!(pool::join(&pool_at(&dir.join("a\0b"), 1, 0), token, &mut env).is_err());
+    assert!(env.is_empty());
+}
+
+#[test]
+fn a_call_whose_every_token_is_held_waits_says_so_and_joins_on_the_one_freed() {
+    let dir = scratch("pool-bound-wait");
+    let slots = Slots {
+        pool: Some(pool_at(&dir, 1, 0)),
+        notice: Duration::ZERO,
+        ..quick(&dir, 1)
+    };
+    let other = pool_at(&dir, 1, 0).take_free().unwrap();
+    let mut env = BTreeMap::new();
+    let (joined, waited) = std::thread::scope(|s| {
+        s.spawn(move || {
+            std::thread::sleep(Duration::from_millis(50));
+            drop(other);
+        });
+        jobs::bound(&mut env, &slots)
+    });
+    assert!(waited.is_some());
+    assert!(joined.is_some());
+    assert!(env.contains_key(FLAGS[0]), "{env:?}");
+}

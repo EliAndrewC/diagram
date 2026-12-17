@@ -632,7 +632,7 @@ fn answer_wide(
 ) -> Reply {
     let (found, said) = map_work::kept(&world.root, crates(&world.root, named));
     if found.is_empty() {
-        return map_work::nothing(said, cmd);
+        return map_work::nothing(&said, cmd);
     }
     let (mut stdout, mut stderr) = (said, String::new());
     let reads = kept_reads(cmd);

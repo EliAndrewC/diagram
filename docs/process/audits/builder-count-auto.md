@@ -10,8 +10,8 @@ threshold: any of the falsifier's reopens the knobs: OTHER_CPU_CORES (2; another
 cost: one read of the stepped count's file and the sampler's pid and /proc stat each time a reader asks the builder count (the pool-idle Stop guard, make builder-next, a handout); a step writes one small file and one line of the lane's log; a builder fewer for at least ten minutes a step; each sample reads only the event logs' lines written since the last (their ends taken at the sampler's start), a few KB; a start or re-run reads the samples file's last 1 MiB (SEED_BYTES) once for its history (470 T61: 111 re-runs in five hours on 2026-12-02 had left the 20-minute up window never filled)
 last-audited: 2026-11-30
 cadence-days: 7
-covers: rust/gate/crates/measure/src/measure/sampler/adjust.rs
-covers: rust/gate/crates/measure/src/measure/sampler/adjust/slots.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler/adjust.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/slots.rs
 covers: rust/guard/shared/src/builder_auto.rs
 covers: rust/guard/shared/src/pids.rs
 covers: rust/gate/crates/task/src/builder_tree/pids.rs
@@ -136,7 +136,7 @@ The reserve below stays for the tier's revive alone (the lane crate's `runner/ch
 (`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
-stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure/src/measure/sampler/adjust.rs`, a GUESS: eighteen
+stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`, a GUESS: eighteen
 samples, longer than one crate's compile peak). Their falsifier and threshold are this entry's memory lines (a memguard kill with no
 step or refused handout in the hour before it, the reserve too small; a step down on a passing peak, the wait too short). Covered
 here by 474 T40 (2026-12-02), after both reached main with no entry by the staged route.

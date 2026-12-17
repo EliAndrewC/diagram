@@ -10,7 +10,7 @@ threshold: one DISAGREE line, one batch of builders with no samples in its windo
 cost: one process a clone for at most twelve hours a start, 7.2 MiB resident; a sample is ten small reads of the cgroup's files and /proc, one read of the pool registry and one comm file a process (41 processes here), 0.9 ms of CPU; at most 8 MiB of samples a clone (two files of 4 MiB); since 461 T230 also one host-diag call a sample (docs/process/audits/host-contention.md) and at most 32 MiB (two files of 16 MiB, a line about 1,000 bytes), since 477 T630 a week of rotated files (about 135 MB at 2.2 KB a line); a handout runs one more program, the start, 0.39 s where it starts a sampler and less where one runs
 last-audited: 2026-11-26
 cadence-days: 30
-covers: rust/gate/crates/measure/src/measure/sampler.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler.rs
 covers: EVERY_S
 covers: MAX_H
 covers: MAX_BYTES
@@ -20,7 +20,7 @@ covers: GAP_S
 covers: rule of scripts/container/builder-brief.md: the memory sampler starts with a handout where none runs
 ---
 
-451 T274 (`rust/gate/crates/measure/src/measure/sampler.rs`, its report `sampler/report.rs`; asked for by every handout in
+451 T274 (`rust/gate/crates/measure_time/src/measure/sampler.rs`, its report `sampler/report.rs`; asked for by every handout in
 `rust/gate/crates/task/src/builder_tree.rs`). `docs/process/process-decisions.md`, "Two code builders at once": the count of builders
 is the largest that still shortens total time with peak memory under a margin, and on 2026-11-26 the memory half was a shell
 loop the coordinating session started by hand - the two- and three-builder code runs were sampled, the three- and four-at-once

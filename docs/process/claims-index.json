@@ -2827,7 +2827,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/measure/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
+ "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
   "code": "22238bb57847455d",

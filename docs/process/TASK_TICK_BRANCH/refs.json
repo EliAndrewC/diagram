@@ -74,7 +74,7 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
@@ -156,8 +156,8 @@
     "rust/gate/crates/lane/src/snapshot/tests/direct/carried.rs",
     "rust/gate/crates/lane/src/snapshot/tests/direct/ticks.rs",
     "rust/gate/crates/lane/src/snapshot/tests/promoted.rs",
-    "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
-    "rust/gate/crates/measure/src/measure/task_time/ticked_tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/ticked_tests.rs",
     "rust/gate/crates/task/src/builder_queue.rs",
     "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs",
     "rust/gate/crates/task/src/tick.rs",
@@ -182,6 +182,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/449-T644-T655.md",
     "specs/477-lane-builder-followups/archive/plan-done/457-T676-T676.md",
     "specs/477-lane-builder-followups/archive/plan-done/459-T646-T646.md",
+    "specs/477-lane-builder-followups/archive/plan-done/500-T703-T703.md",
     "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
     "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
     "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
@@ -874,10 +875,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/measure/src/measure/task_time/ticked.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
       "name": "rust/gate/crates/task/src/builder_queue.rs"
     },
     {
@@ -1263,7 +1260,7 @@
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
