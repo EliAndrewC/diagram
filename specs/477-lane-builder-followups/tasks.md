@@ -73,6 +73,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T681 [kind: local/tooling] builder-tree's keep ref for a tree's uncommitted work is an invalid git ref name, so the work is not pinned (2026-12-17 ~02:2xZ, make builder-tree T=T677 F=477 on b1: 'not pinned: git update-ref exited exit status: 128: fatal: update_ref failed for ref refs/l7r/keep/485-485:T137-477:T611-485:T143-...'): the ref joins task keys with ':' (and repeats the feature), which git refuses; build it from a sanitized form (feature-T<n>, '-' joined, no ':'), test that a tree held by several tasks' leftover work is pinned and named, and say the pinned ref in the refusal so a DISCARD is reversible
       research: rendering
+- [ ] T685 [kind: local/tooling] the lane gate's builds share T676's reserved build slot with the correctness tier (T676's builder asked whether the landing gate gets one too; the session's ruling 2026-12-17 ~03:0xZ: a second reserved slot would allow 4 compiles at once, and memguard killed a 1.1 GB rustc at 3 compiles and 6 builders, ~02:50Z - so the gate shares the one reserved slot, no added memory): the lane runner's gate builds take the reserved slot when it is free, else a shared slot, tier and gate served in arrival order; the wait line names it; measured as the gate's slot-wait minutes per batch before and after; RN-205's knob list names it; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
