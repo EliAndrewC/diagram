@@ -85,6 +85,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T736 [measurement] [kind: local/tooling] the correctness tier's tool rebuild is now the second cost of a code-changing promotion (2026-12-17 ~14:3xZ breakdown, median 5.1 min: tool rebuild 0.7 median, 1.4 min check-3020 and 2.8 min check-3021; compile 1.7; tests 0.7 wall; slot-wait 0 after check-3017's 9.1): measure when the tier rebuilds l7r-gate/l7r-guard at the fully optimized tool profile (every snapshot that changes the gate or guard crates?) and price: skipping it when the tool's own crates are unchanged, building the tier's own tool at a cheaper profile (it runs a few checks per snapshot, not thousands of hook calls), or reusing develop's good build once it is current; measured, nothing changed
       research: rendering
+- [ ] T737 [kind: structural/tooling] after T703's two-way split lands, re-split l7r_gate_lane and l7r_gate_measure by their module graphs into cohesive crates of about 10-20k lines each (the GM, 2026-12-17 ~14:5xZ, on T703/T704's 'in two': 'that's still >40k lines of code each, which seems like a lot!' - T703 was already building a two-way split, kept): the module graph measured first (modules' lines, imports, which dependents use which), the split along subsystems, each piece's compile peak, a typical edit's incremental rebuild and the dependents rebuilt, before and after
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
