@@ -6532,6 +6532,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "round-arbiter"
+  },
+  "### T716 (a 477 hand-in's tick was minutes long where the same tick alone took seconds, 477 T623)": {
+   "sha256": "e760528e91beaf88fad5a695b6f72e42f13a06c981749f016e43bab459664081",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T716 Approach (checklist part A)": {
+   "sha256": "e61b9865ddbe433dea71c271731f13373262f1eaa3b95e36d5fe39483a397148",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27520,6 +27532,52 @@
    ],
    "tasks": [
     "T649"
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T716 (a 477 hand-in's tick was minutes long where the same tick alone took seconds, 477 T623)",
+    "### T716 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T716-D1 hold asks the switch first",
+     "summary": "hold_in returns \"\" before calling state_in while docs/settings/step-back.json is off, so the hand-in's tick no longer walks the feature start (last_reopening / at_rev).",
+     "class": "within",
+     "why": "This cuts the part that holds the tick's minutes, which is what the task asks for, and the hold's answer stays the same in every state: off already gave \"\". The step-back stays suspended, not removed, as the GM's 2026-10-21 switch record has it. Fixing a slow builder loop is in line with the GM's repeated speed asks in request.md (2026-12-16 promotion time, 2026-12-17 T706)."
+    },
+    {
+     "id": "T716-D2 state_in and status unchanged",
+     "summary": "state_in itself is left as it is, so make step-back's status still reads the feature start.",
+     "class": "within",
+     "why": "Nothing the request or the task asks for is changed. It keeps the existing behavior outside the hold."
+    },
+    {
+     "id": "T716-D3 missing switch reads as on",
+     "summary": "A switch file missing from the tree is still read as on, as before.",
+     "class": "within",
+     "why": "This keeps the hold's earlier answer for that state, which the block's own constraint requires. No behavior changes."
+    },
+    {
+     "id": "T716-D4 at_rev per-file walk left, filed as T724",
+     "summary": "The per-file git show in at_rev still costs minutes wherever the walk runs (reviews checkpoint status, the guard's reopening check, an on switch). The batch read is filed as T724 and not done here.",
+     "class": "within",
+     "why": "T716's scope is the hand-in's tick, and after D1 no hand-in pays the walk. The leftover cost is not dropped: it is filed as its own task with its own measurement, which is what the GM asked for on 2026-12-16 ('a task gets filed ... immediately added to the queue'). No known defect in T716's own scope is carried past it."
+    },
+    {
+     "id": "T716-D5 after-figure from the next hand-ins",
+     "summary": "The after measurement is tick:tick on the first 477 hand-ins after landing, because the gate tool cannot be run by hand in a builder tree. The done condition names both the red case and that figure.",
+     "class": "within",
+     "why": "The task's before-and-after measurement is still owed and is written into 'Done, measured' and the exits. Measuring on real hand-ins is the same instrument as the before figure (477 T623's tick lines)."
+    },
+    {
+     "id": "T716-D6 cause read from three hand-ins plus a live sample",
+     "summary": "The part holding the minutes was found from T707, T636 and T637's tick lines and a /proc sample of T637, not from a full day of lines.",
+     "class": "within",
+     "why": "The day-long wording is the session's task line, not the GM's words. Its purpose, finding which part holds the minutes, is met: all three hand-ins put 315-359 s in tick:tick, every other part took under 1.3 s, and the red test reproduces the walk. The day-long before figure is still 477 T623's."
+    }
    ]
   }
  ]

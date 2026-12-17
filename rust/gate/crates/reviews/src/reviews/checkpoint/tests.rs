@@ -360,6 +360,25 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
     assert!(clock_of(&r)["900-x"].get("reopened").is_some());
 }
 
+// An off switch holds nothing before the feature's start is read (477 T716): the tick asks the hold of every hand-in, and the start's
+// reopening walk - up to 200 commits of the feature's directory, each read whole with one git process a file of its archive -
+// ran 315 s and 341 s of 477's hand-ins' `tick:tick` on 2026-12-17, its kept answer missed each time (the hand-in moves the
+// directory's newest commit). The clock left unwritten is the sign the start was never asked.
+#[test]
+fn an_off_switch_holds_nothing_without_reading_the_start() {
+    let r = repo("hold-off");
+    feature(&r, "900-x", "- [ ] T1\n");
+    super::super::tests::commit(&r, "filed");
+    worked(&r, 7200);
+    put(&r, "docs/settings/step-back.json", r#"{"state": "off"}"#);
+    assert_eq!(hold(&r, None), "");
+    assert!(!r.join(".git").join(CLOCK).exists());
+    // switched on, the same tree holds, and the start was read (its reopening kept in the clock)
+    std::fs::remove_file(r.join("docs/settings/step-back.json")).unwrap();
+    assert!(hold(&r, None).starts_with("the feature has run an hour since its last checkpoint"));
+    assert!(clock_of(&r)["900-x"].get("reopened").is_some());
+}
+
 #[test]
 fn the_hour_opens_once_and_its_ruling_closes_it() {
     let r = repo("open");

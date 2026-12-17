@@ -408,6 +408,11 @@ pub fn hold(root: &Path, at: Option<f64>) -> String {
 // [`hold`] with the root's environment carried (feature 451 T38).
 #[must_use]
 pub fn hold_in(root: &Rooted, at: Option<f64>) -> String {
+    // the switch first, as [`due`] asks it (477 T716): off, the hold is "" whatever the state says, and `state_in` would walk the
+    // feature's start to say so - its reopening walk, up to 200 commits each read file by file, held 477's hand-ins' tick 315-341 s
+    if !suspended(root).is_empty() {
+        return String::new();
+    }
     let st = state_in(root, at);
     if text(&st, "feature").is_empty()
         || !st.contains_key("since")
