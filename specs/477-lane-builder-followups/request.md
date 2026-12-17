@@ -81,3 +81,7 @@ The GM, 2026-12-16 ~19:1xZ, on cargo fmt, as T658's filing quoted him:
 
 (the GM, 2026-12-16 ~15:4xZ, as T627's task line quotes him, its ellipsis kept; the task line adds that the user-level hooks under
 `~/.claude/hooks` may be changed directly, his words)
+
+## 2026-12-17: builders and lint, a limited coverage, lint-fix (477 T672)
+
+The GM, ~00:47Z, as the task line quotes him: "the builder deliberately doesn't run linting ... a more limited form of coverage so that one is a good question ... the linter could usually apply fixes itself"

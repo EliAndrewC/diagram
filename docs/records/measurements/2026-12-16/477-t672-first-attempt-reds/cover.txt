@@ -1,0 +1,121 @@
+lane-469-1 rust-checks: cover FAILED on rust/guard
+lane-469-1 rust/guard/src/guards/pool_idle_hooks/autostart.rs - lines no test reaches: 72, 81
+lane-481-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-481-1 rust/gate/crates/land/src/land/hand_in/committed.rs - lines no test reaches: 87
+lane-481-1 rust/gate/crates/land/src/land/hand_in/own_tick.rs - lines no test reaches: 57, 58, 59, 60, 61, 174, 175, 176, 177
+lane-481-1 rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs - lines no test reaches: 60, 68
+lane-481-1 rust/gate/crates/land/src/land/rows_filed.rs - lines no test reaches: 182, 188, 190, 217
+lane-481-1 rust/gate/crates/land/src/land/tests.rs - lines no test reaches: 135, 136
+lane-481-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-481-1 rust/gate/crates/lane/src/dispatch/run/tests.rs - lines no test reaches: 341, 668
+lane-481-1 rust/gate/crates/lane/src/dispatch/silent.rs - lines no test reaches: 143
+lane-481-1 rust/gate/crates/lane/src/dispatch/silent/tests.rs - lines no test reaches: 65, 163
+lane-481-1 rust/gate/crates/lane/src/moot/ruled/tests.rs - lines no test reaches: 101
+lane-481-1 rust-checks: cover FAILED on rust/gate/crates/owed
+lane-481-1 rust/gate/crates/owed/src/record/owed.rs - lines no test reaches: 400
+lane-481-1 rust-checks: cover FAILED on rust/gate/crates/pages
+lane-481-1 rust/gate/crates/pages/src/coord/handoff.rs - lines no test reaches: 96, 97, 102
+lane-481-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-481-1 rust/gate/crates/task/src/builder_brief/arbiter.rs - lines no test reaches: 81
+lane-481-1 rust-checks: cover FAILED on rust/guard/shared
+lane-481-1 rust/guard/shared/src/lane_wake/heartbeat/tests.rs - lines no test reaches: 339, 340, 341, 342
+lane-481-1 rust/guard/shared/src/lane_wake/silent/tests.rs - lines no test reaches: 33, 34, 35, 36
+lane-481-1 rust/guard/shared/src/speckit/archive/backfill_parts.rs - lines no test reaches: 38
+lane-483-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-483-1 rust/gate/crates/lane/src/snapshot/direct.rs - lines no test reaches: 205
+lane-483-1 rust/gate/crates/lane/src/snapshot/tests.rs - lines no test reaches: 116, 128, 129, 130, 131, 132
+lane-484-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-484-1 rust/gate/crates/lane - lines no test reaches: 0
+lane-485-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-485-1 rust/gate/crates/land/src/land.rs - lines no test reaches: 348, 349
+lane-485-1 rust/gate/crates/land/src/land/pool_filed.rs - lines no test reaches: 77, 88, 90, 110
+lane-485-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-485-1 rust/gate/crates/lane - lines no test reaches: 0
+lane-486-1 rust-checks: cover FAILED on rust/gate/crates/claims
+lane-486-1 rust/gate/crates/claims/src/claims.rs - lines no test reaches: 121, 122, 123
+lane-486-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-486-1 rust/gate/crates/land/src/land/carry_filed.rs - lines no test reaches: 41, 79, 90
+lane-486-1 rust/gate/crates/land/src/land/parity.rs - lines no test reaches: 94
+lane-487-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-487-1 rust/gate/crates/lane/src/watchdog.rs - lines no test reaches: 269
+lane-488-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-488-1 rust/gate/crates/land/src/land/hand_in/plan/stubs.rs - lines no test reaches: 73, 83
+lane-488-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-488-1 rust/gate/crates/lane/src/review/at_once.rs - lines no test reaches: 46, 47, 53
+lane-488-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-488-1 rust/gate/crates/task/src/task_add/coordinator.rs - lines no test reaches: 16
+lane-489-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-489-1 rust/gate/crates/lane/src/watchdog.rs - lines no test reaches: 290
+lane-489-1 rust/gate/crates/lane/src/watchdog/tests.rs - lines no test reaches: 104
+lane-489-1 rust-checks: cover FAILED on rust/gate/crates/plan
+lane-489-1 rust/gate/crates/plan/src/plan/procedure/close/scope.rs - lines no test reaches: 193
+lane-489-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-489-1 rust/gate/crates/task/src/builder_tree/occupied.rs - lines no test reaches: 55
+lane-489-1 rust/gate/crates/task/src/builder_tree/rehold.rs - lines no test reaches: 79
+lane-490-1 rust-checks: cover FAILED on rust/gate/crates/plan
+lane-490-1 rust/gate/crates/plan/src/plan/procedure/close.rs - lines no test reaches: 291
+lane-513-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-513-1 rust/gate/crates/lane/src/watchdog/tests.rs - lines no test reaches: 539
+lane-513-1 rust-checks: cover FAILED on rust/gate/crates/reviews
+lane-513-1 rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs - lines no test reaches: 425, 443
+lane-513-1 rust-checks: cover FAILED on rust/guard
+lane-513-1 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs - lines no test reaches: 178, 179, 180, 181
+lane-513-1 rust/guard/src/guards/review_round_hooks/tests.rs - lines no test reaches: 742
+lane-513-1 rust-checks: cover FAILED on rust/guard/shared
+lane-513-1 rust/guard/shared - lines no test reaches: 0
+lane-515-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-515-1 rust/gate/crates/lane/src/runner/run/unowned.rs - lines no test reaches: 308
+lane-515-1 rust/gate/crates/lane/src/runner/run/unowned/past.rs - lines no test reaches: 55
+lane-520-1 rust-checks: cover FAILED on rust/guard/shared
+lane-520-1 rust/guard/shared/src/guards/conflict_marker_hooks.rs - lines no test reaches: 227
+lane-521-1 rust-checks: cover FAILED on rust/gate/crates/checks
+lane-521-1 rust/gate/crates/checks/src/checks/comment_form.rs - lines no test reaches: 128
+lane-525-1 rust-checks: cover FAILED on rust/gate/crates/plan
+lane-525-1 rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs - lines no test reaches: 432, 435, 439, 445
+lane-526-1 rust-checks: cover FAILED on rust/guard
+lane-526-1 rust/guard/src/guards/review_round_hooks/closed.rs - lines no test reaches: 70
+lane-527-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-527-1 rust/gate/crates/lane/src/watchdog/heal/tests.rs - lines no test reaches: 246, 250
+lane-527-1 rust-checks: cover FAILED on rust/guard
+lane-527-1 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs - lines no test reaches: 130, 131
+lane-529-1 rust-checks: cover FAILED on rust/gate/crates/plan
+lane-529-1 rust/gate/crates/plan/src/plan/procedure/take.rs - lines no test reaches: 78, 82
+lane-530-1 rust-checks: cover FAILED on rust/gate/crates/plan
+lane-530-1 rust/gate/crates/plan/src/plan/procedure/take.rs - lines no test reaches: 78, 82
+lane-531-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-531-1 rust/gate/crates/land/src/land/carry.rs - lines no test reaches: 445
+lane-531-1 rust/gate/crates/land/src/land/file_staged.rs - lines no test reaches: 747
+lane-531-1 rust/gate/crates/land/src/land/file_staged/rolled.rs - lines no test reaches: 195, 196
+lane-531-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-531-1 rust/gate/crates/task/src/tick.rs - lines no test reaches: 488, 489, 490, 491, 492, 493
+lane-531-1 rust-checks: cover FAILED on rust/guard/shared
+lane-531-1 rust/guard/shared - lines no test reaches: 0
+lane-534-1 rust-checks: cover FAILED on rust/gate/crates/land
+lane-534-1 rust/gate/crates/land/src/land/eject_revert.rs - lines no test reaches: 274, 285, 760
+lane-542-1 rust-checks: cover FAILED on rust/gate/crates/checks
+lane-542-1 rust/gate/crates/checks/src/checks/process_idents/later.rs - lines no test reaches: 52
+lane-542-1 rust/gate/crates/checks/src/checks/process_idents/tested.rs - lines no test reaches: 249, 250
+lane-551-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-551-1 rust/gate/crates/lane/src/dispatch/run.rs - lines no test reaches: 316
+lane-551-1 rust/gate/crates/lane/src/dispatch/run/launch.rs - lines no test reaches: 161
+lane-551-1 rust/gate/crates/lane/src/watchdog/stall.rs - lines no test reaches: 309, 313, 314, 323
+lane-551-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-551-1 rust/gate/crates/task/src/builder_brief/run_held.rs - lines no test reaches: 206
+lane-551-1 rust-checks: cover FAILED on rust/guard
+lane-551-1 rust/guard/src/guards/builder_brief_hooks/tests.rs - lines no test reaches: 510
+lane-551-1 rust-checks: cover FAILED on rust/guard/shared
+lane-551-1 rust/guard/shared/src/lane_wake/launched/tests.rs - lines no test reaches: 28
+lane-558-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-558-1 rust/gate/crates/lane/src/moot/cited.rs - lines no test reaches: 93
+lane-558-1 rust/gate/crates/lane/src/moot/cited/tests.rs - lines no test reaches: 129
+lane-558-1 rust-checks: cover FAILED on rust/gate/crates/task
+lane-558-1 rust/gate/crates/task/src/builder_done/repair_held.rs - lines no test reaches: 17, 19, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46
+lane-558-1 rust/gate/crates/task/src/tick/refusal.rs - lines no test reaches: 200, 222, 223
+lane-559-1 rust-checks: cover FAILED on rust/gate/crates/lane
+lane-559-1 rust/gate/crates/lane/src/runner/run/snapshot.rs - lines no test reaches: 398, 399, 696, 697, 698, 700, 718
+lane-560-1 rust-checks: cover FAILED on rust/guard/shared
+lane-560-1 rust/guard/shared/src/builder_queue/policy.rs - lines no test reaches: 134
+lane-561-1 rust-checks: cover FAILED on rust/gate/crates/rustc
+lane-561-1 rust/gate/crates/rustc/src/rustc/cover.rs - lines no test reaches: 115
+lane-562-1 rust-checks: cover FAILED on rust/guard
+lane-562-1 rust/guard/src/guards/wakeup_hooks.rs - lines no test reaches: 128, 129, 136, 167

@@ -5952,6 +5952,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T672 (the GM 2026-12-16 evening: lane-556 to 562 each red at attempt 1 in lint or coverage; scope corrected 2026-12-17 ~00:47Z)": {
+   "sha256": "5e9f60534d9639b7e8ae12905b73591249252488307c447691a669b53c1faa22",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T672 Approach (checklist part A)": {
+   "sha256": "94dc1f6ab7fbebfdba7cd49b6628c3f650ec553340bc0e2d9534554d48162d24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24425,6 +24437,58 @@
      "summary": "The after measurement (throughput, memguard kills, the cap's stalls) is T671's, once the change runs for days.",
      "class": "within",
      "why": "The before/after measurement is the session's own addition in the task line, not the GM's words; it is kept in the feature and cannot be taken until the change has run, so deferring it narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T672 (the GM 2026-12-16 evening: lane-556 to 562 each red at attempt 1 in lint or coverage; scope corrected 2026-12-17 ~00:47Z)",
+    "### T672 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T672-D1",
+     "summary": "Measurement only, no source changed",
+     "class": "within",
+     "why": "The task line, the session's build of the GM's words, says 'measured, nothing changed', both before and after the 00:47Z correction."
+    },
+    {
+     "id": "T672-D2",
+     "summary": "Search space: the lane's first-attempt logs since 2026-12-14 (lane-466 to 563, 87 logs), their lint-fix sidecars, cover reds read at each batch's snapshot, and lane.jsonl",
+     "class": "within",
+     "why": "The task names 'the lane's attempt logs since 2026-12-14'. The sidecars and snapshots are what part (a) (lint reds left after lint-fix) and part (b) (each cover red's cause) need."
+    },
+    {
+     "id": "T672-D3",
+     "summary": "(a) lint reds left after the lane's lint-fix, sorted by lint, each lint's route given: too_many_lines is a fix-up builder's work (T677); format_push_string, format_collect, similar_names and case_sensitive_file_extension_comparisons could be allowed, which is a policy choice (T680); missing_errors_doc is already allowed and doc_lazy_continuation is moot",
+     "class": "within",
+     "why": "This is the corrected scope's (a): which lints have no machine fix and whether each could be allowed, fixed by a rule or applied mechanically. It answers what was asked and does not narrow it."
+    },
+    {
+     "id": "T672-D4",
+     "summary": "(b) reports that no builder runs coverage (first tier has none by design, 451 T308/T381), so no narrower check passed the code; sorts the 28 cover reds by cause",
+     "class": "within",
+     "why": "The GM asked why the builder's 'more limited form of coverage' passed. The measured answer is that it does not exist. That is a finding that contradicts the premise, reported against its source. It is not a narrowing, and the cause of each red is still given."
+    },
+    {
+     "id": "T672-D5",
+     "summary": "The levers that would catch each kind before hand-in are priced in the record and filed as T677-T680, ordered (T677/T679/T680 before T678, T678 before T668), with the pick left to the session",
+     "class": "within",
+     "why": "The task asks for 'the fix that would catch each kind before hand-in, priced' and for nothing to change. Filing the gaps follows the GM's 2026-12-16 'a gap found by hand is filed'. Leaving the pick open does not drop anything from the request."
+    },
+    {
+     "id": "T672-D6",
+     "summary": "Found and left: timing-dependent coverage in 4 poll-loop test sites, and lints left after lint-fix, are not fixed here and are filed",
+     "class": "within",
+     "why": "The GM's scope says nothing is changed, so a defect found by a measurement is filed rather than fixed. Nothing is excepted from what was asked."
+    },
+    {
+     "id": "T672-D7",
+     "summary": "Order before T677-T680, exits (record and audit entry landed, or set down via make arbiter-ask), one-landing budget, performance classified as lane-time measurement",
+     "class": "within",
+     "why": "This is procedural framing of the measurement and settles no scope question."
     }
    ]
   }

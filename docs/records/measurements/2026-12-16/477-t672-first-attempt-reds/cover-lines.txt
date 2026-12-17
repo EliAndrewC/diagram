@@ -1,0 +1,165 @@
+lane-469 rust/guard/src/guards/pool_idle_hooks/autostart.rs:72 | .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
+lane-469 rust/guard/src/guards/pool_idle_hooks/autostart.rs:81 | |_| answer(None, ""),
+lane-481 rust/gate/crates/land/src/land/hand_in/committed.rs:87 | Err(refused) => return Ok(refused),
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:57 | Err(why) => {
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:58 | must(&hand.tree, &["checkout", "-q", "--", "."])?;
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:59 | must(&hand.tree, &["clean", "-q", "-f", "-d"])?;
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:60 | let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:61 | return Ok(Err(said(format!("hand-in: refused by the tick - nothing committed and no branch moved, the work app
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:174 | return Err(format!(
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:175 | "{feature} {task}'s tick refused:\n{}{}",
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:176 | said.stdout, said.stderr
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick.rs:177 | ));
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs:60 | &|_: &std::path::Path, _: &str| Ok(()),
+lane-481 rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs:68 | &|_: &std::path::Path, _: &str| Ok(()),
+lane-481 rust/gate/crates/land/src/land/rows_filed.rs:182 | return Ok(BTreeMap::new());
+lane-481 rust/gate/crates/land/src/land/rows_filed.rs:188 | let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+lane-481 rust/gate/crates/land/src/land/rows_filed.rs:190 | }
+lane-481 rust/gate/crates/land/src/land/rows_filed.rs:217 | put.map_err(|e| format!("{}: {e}", p.display()))?;
+lane-481 rust/gate/crates/land/src/land/tests.rs:135 | std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+lane-481 rust/gate/crates/land/src/land/tests.rs:136 | std::fs::write(p, "| a | b |\n").unwrap();
+lane-481 rust/gate/crates/lane/src/dispatch/run/tests.rs:341 | assert!(ended(&common, &|_: &str| None, "2026-12-12T22:00:00Z", &proc).is_empty());
+lane-481 rust/gate/crates/lane/src/dispatch/run/tests.rs:668 | let ends = ended(&common, &|_: &str| None, late, proc);
+lane-481 rust/gate/crates/lane/src/dispatch/silent.rs:143 | }
+lane-481 rust/gate/crates/lane/src/dispatch/silent/tests.rs:65 | false
+lane-481 rust/gate/crates/lane/src/dispatch/silent/tests.rs:163 | let env = |_: &str| None;
+lane-481 rust/gate/crates/lane/src/moot/ruled/tests.rs:101 | assert!(!open(&w.common).iter().any(|r| r.id == "r521"));
+lane-481 rust/gate/crates/owed/src/record/owed.rs:400 | Record::default()
+lane-481 rust/gate/crates/pages/src/coord/handoff.rs:96 | let fail = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
+lane-481 rust/gate/crates/pages/src/coord/handoff.rs:97 | std::fs::write(&part, moved).map_err(|e| fail(&part, e))?;
+lane-481 rust/gate/crates/pages/src/coord/handoff.rs:102 | .map_err(|e| fail(path, e))?;
+lane-481 rust/gate/crates/task/src/builder_brief/arbiter.rs:81 | continue;
+lane-481 rust/guard/shared/src/lane_wake/heartbeat/tests.rs:339 | && std::time::Instant::now() < deadline
+lane-481 rust/guard/shared/src/lane_wake/heartbeat/tests.rs:340 | {
+lane-481 rust/guard/shared/src/lane_wake/heartbeat/tests.rs:341 | std::thread::sleep(std::time::Duration::from_millis(5));
+lane-481 rust/guard/shared/src/lane_wake/heartbeat/tests.rs:342 | }
+lane-481 rust/guard/shared/src/lane_wake/silent/tests.rs:33 | && std::time::Instant::now() < deadline
+lane-481 rust/guard/shared/src/lane_wake/silent/tests.rs:34 | {
+lane-481 rust/guard/shared/src/lane_wake/silent/tests.rs:35 | std::thread::sleep(Duration::from_millis(5));
+lane-481 rust/guard/shared/src/lane_wake/silent/tests.rs:36 | }
+lane-481 rust/guard/shared/src/speckit/archive/backfill_parts.rs:38 | left: |_| false,
+lane-483 rust/gate/crates/lane/src/snapshot/direct.rs:205 | inside.iter().any(|(g, u, _)| g == f && u == id)
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:116 | git(&w.root, &["rev-parse", &format!("{d}^")])
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:128 | [first, tick]
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:129 | if git(&w.root, &["log", "-1", "--format=%s", tick])
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:130 | .contains("ticked (promoted onto develop") =>
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:131 | {
+lane-483 rust/gate/crates/lane/src/snapshot/tests.rs:132 | (*first).to_owned()
+lane-485 rust/gate/crates/land/src/land.rs:348 | cmd.push("--");
+lane-485 rust/gate/crates/land/src/land.rs:349 | cmd.extend(paths);
+lane-485 rust/gate/crates/land/src/land/pool_filed.rs:77 | return Ok(Some(format!("no scratch tree: {}", out.trim())));
+lane-485 rust/gate/crates/land/src/land/pool_filed.rs:88 | Ok(())
+lane-485 rust/gate/crates/land/src/land/pool_filed.rs:90 | laid.map_err(|e| format!("{rel}: {e}"))?;
+lane-485 rust/gate/crates/land/src/land/pool_filed.rs:110 | return Ok(Some(format!("its commit failed: {}", out.trim())));
+lane-486 rust/gate/crates/claims/src/claims.rs:121 | pub fn carry_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
+lane-486 rust/gate/crates/claims/src/claims.rs:122 | carry::file_keys(d, task, keys, ruling)
+lane-486 rust/gate/crates/claims/src/claims.rs:123 | }
+lane-486 rust/gate/crates/land/src/land/carry_filed.rs:41 | continue;
+lane-486 rust/gate/crates/land/src/land/carry_filed.rs:79 | .map_err(|e| super::spawn_error("git", &e))?;
+lane-486 rust/gate/crates/land/src/land/carry_filed.rs:90 | .map_err(|e| format!("land: {rel}: {e}"))?;
+lane-486 rust/gate/crates/land/src/land/parity.rs:94 | continue;
+lane-487 rust/gate/crates/lane/src/watchdog.rs:269 | live.heal(at, &heal::clean, &|t| release(common, t))
+lane-488 rust/gate/crates/land/src/land/hand_in/plan/stubs.rs:73 | .map(|j| texts[j].as_str())
+lane-488 rust/gate/crates/land/src/land/hand_in/plan/stubs.rs:83 | std::fs::write(&files[i], &left).map_err(|e| format!("{rel}: {e}"))?;
+lane-488 rust/gate/crates/lane/src/review/at_once.rs:46 | own.moved(root, m);
+lane-488 rust/gate/crates/lane/src/review/at_once.rs:47 | }
+lane-488 rust/gate/crates/lane/src/review/at_once.rs:53 | .map_or_else(|| "a task".to_owned(), |(id, _)| id.to_owned());
+lane-488 rust/gate/crates/task/src/task_add/coordinator.rs:16 | let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+lane-489 rust/gate/crates/lane/src/watchdog.rs:290 | Err(e) => reply(String::new(), e, 2),
+lane-489 rust/gate/crates/lane/src/watchdog/tests.rs:104 | lane: &|| Ok(None),
+lane-489 rust/gate/crates/plan/src/plan/procedure/close/scope.rs:193 | task_refs::read(root).map_err(|e| format!("the task's diff could not be read: {e}"))?;
+lane-489 rust/gate/crates/task/src/builder_tree/occupied.rs:55 | .is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_'))
+lane-489 rust/gate/crates/task/src/builder_tree/rehold.rs:79 | }
+lane-490 rust/gate/crates/plan/src/plan/procedure/close.rs:291 | && !t[..i].ends_with(|c: char| c.is_ascii_alphanumeric())
+lane-513 rust/gate/crates/lane/src/watchdog/tests.rs:539 | _ => None,
+lane-513 rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs:425 | let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+lane-513 rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs:443 | let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+lane-513 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:178 | && Instant::now() < until
+lane-513 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:179 | {
+lane-513 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:180 | std::thread::sleep(Duration::from_millis(10));
+lane-513 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:181 | }
+lane-513 rust/guard/src/guards/review_round_hooks/tests.rs:742 | panic!("{first:?}")
+lane-515 rust/gate/crates/lane/src/runner/run/unowned.rs:308 | return Ok(Attempt::Unowned(Some(line)));
+lane-515 rust/gate/crates/lane/src/runner/run/unowned/past.rs:55 | end(l, (id, d, n), (rows, at), lines, &tip).map(Some)
+lane-520 rust/guard/shared/src/guards/conflict_marker_hooks.rs:227 | continue;
+lane-521 rust/gate/crates/checks/src/checks/comment_form.rs:128 | return false;
+lane-525 rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs:432 | let got = out_of_scope(&binary, &scope, &|_| None);
+lane-525 rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs:435 | assert!(out_of_scope(&section(baseline, &[], &["  "]), &scope, &|_| None).is_empty());
+lane-525 rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs:439 | &|_| None
+lane-525 rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs:445 | &|_| None,
+lane-526 rust/guard/src/guards/review_round_hooks/closed.rs:70 | let dir = spec_md.parent().unwrap_or_else(|| Path::new(""));
+lane-527 rust/gate/crates/lane/src/watchdog/heal/tests.rs:246 | let none = |_: &str| None;
+lane-527 rust/gate/crates/lane/src/watchdog/heal/tests.rs:250 | assert_eq!(heal((&[], &pool[..4]), &b2(), &|_| true, &none), Heal::Wake);
+lane-527 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:130 | std::thread::sleep(Duration::from_millis(10));
+lane-527 rust/guard/src/guards/pool_idle_hooks/starting/tests.rs:131 | }
+lane-529 rust/gate/crates/plan/src/plan/procedure/take.rs:78 | .unwrap_or_else(|| feature.clone());
+lane-529 rust/gate/crates/plan/src/plan/procedure/take.rs:82 | Err(e) => return (2, format!("procedure-take: {e}\n")),
+lane-530 rust/gate/crates/plan/src/plan/procedure/take.rs:78 | .unwrap_or_else(|| feature.clone());
+lane-530 rust/gate/crates/plan/src/plan/procedure/take.rs:82 | Err(e) => return (2, format!("procedure-take: {e}\n")),
+lane-531 rust/gate/crates/land/src/land/carry.rs:445 | crossed::Bases::Agreed(text, name) => Ok((text, name)),
+lane-531 rust/gate/crates/land/src/land/file_staged.rs:747 | Err(why) => return Ok(said(String::new(), format!("file-staged: {why}\n"), 2)),
+lane-531 rust/gate/crates/land/src/land/file_staged/rolled.rs:195 | }
+lane-531 rust/gate/crates/land/src/land/file_staged/rolled.rs:196 | continue;
+lane-531 rust/gate/crates/task/src/tick.rs:488 | Err(why) => {
+lane-531 rust/gate/crates/task/src/tick.rs:489 | let _ = writeln!(
+lane-531 rust/gate/crates/task/src/tick.rs:490 | err,
+lane-531 rust/gate/crates/task/src/tick.rs:491 | "{tool}: tasks.md could not roll over (477 T330): {why}"
+lane-531 rust/gate/crates/task/src/tick.rs:492 | );
+lane-531 rust/gate/crates/task/src/tick.rs:493 | }
+lane-534 rust/gate/crates/land/src/land/eject_revert.rs:274 | .map_err(|why| format!("{} could not be written: {why}", file.display()))?;
+lane-534 rust/gate/crates/land/src/land/eject_revert.rs:285 | .map_err(|why| format!("{} could not be written: {why}", at.display()))?;
+lane-534 rust/gate/crates/land/src/land/eject_revert.rs:760 | )?;
+lane-542 rust/gate/crates/checks/src/checks/process_idents/later.rs:52 | break;
+lane-542 rust/gate/crates/checks/src/checks/process_idents/tested.rs:249 | problems.push(format!("{json}: an {DESIGN} entry names no tests - write {{\"tests\": \"<file>\" or \"<file>::<
+lane-542 rust/gate/crates/checks/src/checks/process_idents/tested.rs:250 | continue;
+lane-551 rust/gate/crates/lane/src/dispatch/run.rs:316 | Ok(sent) => sent,
+lane-551 rust/gate/crates/lane/src/dispatch/run/launch.rs:161 | let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+lane-551 rust/gate/crates/lane/src/watchdog/stall.rs:309 | .filter(|h| !r.on_main(&h.commit))
+lane-551 rust/gate/crates/lane/src/watchdog/stall.rs:313 | .and_then(|q| heartbeat::standing_in(&r, &q, now))
+lane-551 rust/gate/crates/lane/src/watchdog/stall.rs:314 | .map(|s| (s.line(), s.quiet.since));
+lane-551 rust/gate/crates/lane/src/watchdog/stall.rs:323 | .map(|x| x.id)
+lane-551 rust/gate/crates/task/src/builder_brief/run_held.rs:206 | path.display()
+lane-551 rust/guard/src/guards/builder_brief_hooks/tests.rs:510 | panic!("{got:?}");
+lane-551 rust/guard/shared/src/lane_wake/launched/tests.rs:28 | file.display()
+lane-558 rust/gate/crates/lane/src/moot/cited.rs:93 | format!(" - make tick now takes its tasks: {}", tasks.join("; "))
+lane-558 rust/gate/crates/lane/src/moot/cited/tests.rs:129 | assert!(!open(&w.common).iter().any(|r| r.id == "r60"));
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:17 | return String::new();
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:19 | let Some(r) = repairs::open(&p.common).into_iter().find(|r| &r.id == id) else {
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:22 | let key = feature_key(&r.key);
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:23 | let task = r.tasks.join(",");
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:24 | let brief = format!(
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:25 | "make builder-brief T={task} F={key} KIND={} REPAIR={id}",
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:26 | r.kind
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:27 | );
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:28 | let done = format!("make builder-done T={task} F={key}");
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:29 | let Some(held) = trees
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:30 | .iter()
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:31 | .find(|t| builder_tree::holds(t, &r.tasks, &key))
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:33 | return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:35 | let briefed = briefs(p, &held.tree, &held.holder())
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:36 | .iter()
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:37 | .filter_map(|e| e["repair"].as_str().map(str::to_owned))
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:38 | .next_back();
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:39 | let tree = held.tree.display();
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:40 | let holder = held.holder();
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:41 | if briefed.as_deref() == Some(id.as_str()) {
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:42 | format!(" - {tree} is held as {holder}, its last brief naming REPAIR={id}: {done} there is {id}'s hand-in")
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:44 | format!(
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:45 | " - {tree} is held as {holder}: brief it with REPAIR={id} ({brief}), then {done} there"
+lane-558 rust/gate/crates/task/src/builder_done/repair_held.rs:46 | )
+lane-558 rust/gate/crates/task/src/tick/refusal.rs:200 | return String::new();
+lane-558 rust/gate/crates/task/src/tick/refusal.rs:222 | .find(|r| r.id == repair)
+lane-558 rust/gate/crates/task/src/tick/refusal.rs:223 | .map_or_else(|| "fix".to_owned(), |r| r.kind);
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:398 | review::dropped(l, id, fix.commit.as_deref())?;
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:399 | fix.drop_off(l, id)?;
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:696 | |at, (old, new)| {
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:697 | if *old == at {
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:698 | new.clone()
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:700 | at
+lane-559 rust/gate/crates/lane/src/runner/run/snapshot.rs:718 | let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
+lane-560 rust/guard/shared/src/builder_queue/policy.rs:134 | Self::First => "first",
+lane-561 rust/gate/crates/rustc/src/rustc/cover.rs:115 | args.extend(["-j".to_owned(), jobs.to_string()]);
+lane-562 rust/guard/src/guards/wakeup_hooks.rs:128 | open_line = Some(text.to_owned());
+lane-562 rust/guard/src/guards/wakeup_hooks.rs:129 | break;
+lane-562 rust/guard/src/guards/wakeup_hooks.rs:136 | absorb_line(&line, &mut seen)?;
+lane-562 rust/guard/src/guards/wakeup_hooks.rs:167 | return None;
