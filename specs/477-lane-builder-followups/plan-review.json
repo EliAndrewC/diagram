@@ -2978,6 +2978,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T691": {
+   "section_sha256": "b26039e479d92ce66b7c9580c33dc57ba0069233c3d38beaf506c525be85aae0",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "a-dev-opt-level-0",
+     "summary": "[profile.dev] opt-level moves from 2 to 0 for the workspace's own crates; [profile.test] inherits it",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-16 sections on promotion time and test speed ('test speed is going to be one of the biggest limiting factors on how quickly we can iterate'): a build-time lever for the process crates' test builds, measured by 477 T661 (dated, method given). Narrows nothing asked. The 2026-11-25 pre-approval the block also cites is not in the bundle's request.md and is not relied on here."
+    },
+    {
+     "id": "b-deps-kept-at-2",
+     "summary": "[profile.dev.package.\"*\"] opt-level = 2: outside dependencies stay optimized, as both trials built them",
+     "class": "within",
+     "why": "A configuration detail that adopts exactly what T661 and T655 measured; no request clause concerns dependency opt-levels."
+    },
+    {
+     "id": "c-map-crates-kept-at-2",
+     "summary": "l7r_phases and l7r_mode_a kept at opt-level 2 by their own package entries",
+     "class": "within",
+     "why": "Judged separately from (b). The block's stated ground, the GM's 2026-11-07 complaint, is not in the bundle (request.md has no 11-07 text, spec-cited.md is empty), so it is not relied on. It stands without it: no request clause asks for the map crates' opt-level to change, and the request's 2026-12-16 T651 sections switch the map code's compilation and tests off for the process work, so these entries leave unchanged the crates the request takes out of the pipeline and do not narrow the speed the request asks for in the process crates. Keeping their geometry tests optimized also serves the request's purpose of fast tests when map work resumes."
+    },
+    {
+     "id": "d-shared-guard-test-cost",
+     "summary": "Accepts l7r_shared's and l7r_guard's own tests running about 2-3x slower (477 T655) for the clean-build saving; a warm signature edit is recorded as no faster (T661)",
+     "class": "within",
+     "why": "The author did not label this as a decision. It is a trade inside one speed lever, adopted on a recorded measurement, not a part of the request carved out, so it is not a narrowing. Its merit (whether the clean-build saving outweighs the slower shared/guard runs and the unchanged warm rebuilds in the builders' and the gate's real loop) is a design and cost question, not fidelity. Note for the session: the block's goal line ('a builder's and the gate's test builds ... take about a fifth of the time') claims more than its own records show, since T661 records a warm signature edit no faster and T655 shows the process crates' own tests 2-3x slower. The saving is in clean builds only."
+    },
+    {
+     "id": "e-tool-release-untouched",
+     "summary": "The tool and release profiles (gate, guard, hamlet binaries) are left as they are",
+     "class": "within",
+     "why": "Scope held to the test builds the request is concerned with; it narrows nothing asked."
+    },
+    {
+     "id": "f-no-red-first-no-remeasure",
+     "summary": "No red-first test; proof is make builder-checks green on l7r_shared under the new profile; the saving is T661's figure, not re-measured",
+     "class": "within",
+     "why": "A build setting with no behavior to test red-first; the figure carries its date and method (T661). No request clause asks for a re-measurement."
+    },
+    {
+     "id": "g-audit-and-comment",
+     "summary": "The profile's comment is rewritten to cite T661 and T655; declined-rust-compile-levers.md says the move is made here",
+     "class": "within",
+     "why": "A record of the change itself."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6145,6 +6195,18 @@
   },
   "### T695 Approach (checklist part A)": {
    "sha256": "b5feb7ddd03d9ee0e004273d2713190ceae58843137aa7ddbe4721c6c63710ae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T691 (477 T661's trial: the lane, land and task crates' clean test build 792 s at opt-level 2, 159 s at 0, measured 2026-12-16 (477 T661, a `git archive` built at `-j 3`))": {
+   "sha256": "8a1badef422824ecb3b7d9d3bb5e245defec208efb3eca4b671de96a9236a0cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T691 Approach (checklist part A)": {
+   "sha256": "d27541d9dcf0e0a34d8634f8bf8dca23d6bd2f116fbd0244946d3f47ef9a9abc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -25670,6 +25732,58 @@
      "summary": "Exits and done: green when the red cases pass and builder-checks on checks is clean; red recorded and a cannot-be-done claim ruled through make arbiter-ask; found and left: none.",
      "class": "within",
      "why": "No known defect carried forward; the exit routes a blocked fix to the arbiter rather than narrowing it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T691 (477 T661's trial: the lane, land and task crates' clean test build 792 s at opt-level 2, 159 s at 0, measured 2026-12-16 (477 T661, a `git archive` built at `-j 3`))",
+    "### T691 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "a-dev-opt-level-0",
+     "summary": "[profile.dev] opt-level moves from 2 to 0 for the workspace's own crates; [profile.test] inherits it",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-16 sections on promotion time and test speed ('test speed is going to be one of the biggest limiting factors on how quickly we can iterate'): a build-time lever for the process crates' test builds, measured by 477 T661 (dated, method given). Narrows nothing asked. The 2026-11-25 pre-approval the block also cites is not in the bundle's request.md and is not relied on here."
+    },
+    {
+     "id": "b-deps-kept-at-2",
+     "summary": "[profile.dev.package.\"*\"] opt-level = 2: outside dependencies stay optimized, as both trials built them",
+     "class": "within",
+     "why": "A configuration detail that adopts exactly what T661 and T655 measured; no request clause concerns dependency opt-levels."
+    },
+    {
+     "id": "c-map-crates-kept-at-2",
+     "summary": "l7r_phases and l7r_mode_a kept at opt-level 2 by their own package entries",
+     "class": "within",
+     "why": "Judged separately from (b). The block's stated ground, the GM's 2026-11-07 complaint, is not in the bundle (request.md has no 11-07 text, spec-cited.md is empty), so it is not relied on. It stands without it: no request clause asks for the map crates' opt-level to change, and the request's 2026-12-16 T651 sections switch the map code's compilation and tests off for the process work, so these entries leave unchanged the crates the request takes out of the pipeline and do not narrow the speed the request asks for in the process crates. Keeping their geometry tests optimized also serves the request's purpose of fast tests when map work resumes."
+    },
+    {
+     "id": "d-shared-guard-test-cost",
+     "summary": "Accepts l7r_shared's and l7r_guard's own tests running about 2-3x slower (477 T655) for the clean-build saving; a warm signature edit is recorded as no faster (T661)",
+     "class": "within",
+     "why": "The author did not label this as a decision. It is a trade inside one speed lever, adopted on a recorded measurement, not a part of the request carved out, so it is not a narrowing. Its merit (whether the clean-build saving outweighs the slower shared/guard runs and the unchanged warm rebuilds in the builders' and the gate's real loop) is a design and cost question, not fidelity. Note for the session: the block's goal line ('a builder's and the gate's test builds ... take about a fifth of the time') claims more than its own records show, since T661 records a warm signature edit no faster and T655 shows the process crates' own tests 2-3x slower. The saving is in clean builds only."
+    },
+    {
+     "id": "e-tool-release-untouched",
+     "summary": "The tool and release profiles (gate, guard, hamlet binaries) are left as they are",
+     "class": "within",
+     "why": "Scope held to the test builds the request is concerned with; it narrows nothing asked."
+    },
+    {
+     "id": "f-no-red-first-no-remeasure",
+     "summary": "No red-first test; proof is make builder-checks green on l7r_shared under the new profile; the saving is T661's figure, not re-measured",
+     "class": "within",
+     "why": "A build setting with no behavior to test red-first; the figure carries its date and method (T661). No request clause asks for a re-measurement."
+    },
+    {
+     "id": "g-audit-and-comment",
+     "summary": "The profile's comment is rewritten to cite T661 and T655; declined-rust-compile-levers.md says the move is made here",
+     "class": "within",
+     "why": "A record of the change itself."
     }
    ]
   }
