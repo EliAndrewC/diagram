@@ -562,6 +562,7 @@ fn take(
     let turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     large::set(&p.clone);
+    hooks_path::set(&p.clone);
     // 468 T201: a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
     if let Some(i) = grow::wanted(&trees, tasks, feature, keep) {
         drop(turn);
@@ -902,6 +903,7 @@ pub(crate) mod credentials;
 mod env;
 mod grow;
 mod held;
+mod hooks_path;
 pub(crate) mod keep;
 mod large;
 mod layout;

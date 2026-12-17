@@ -6012,6 +6012,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T665 (477 T658's measurement, docs/records/measurements/2026-12-16/477-t658-format-reds/record.md: the GM, 2026-12-16, asks the formatter run on every commit with nothing to remember; the one format red of 160 gate runs rode a commit made by hand past make builder-done)": {
+   "sha256": "e59e50a4e49a82ff2926afffc25d2f50dd606ce9c0b056b443802a185db8990a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T665 Approach (checklist part A)": {
+   "sha256": "e497d110d1db3882a43fb109c88630f5b7f1d30e8998fbd02a4c20c372660b1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25167,6 +25179,66 @@
      "summary": "The later copy of each duplicate stub (T640, T643, T644, T648, T649, T651, T652) removed and plan/114 emptied and dropped from plan.md's list; T653's bodiless stub given the task-add template.",
      "class": "within",
      "why": "Every copy was an unfilled stub, so nothing of any task's plan is lost; the lint refused this section without it. Removes nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T665 (477 T658's measurement, docs/records/measurements/2026-12-16/477-t658-format-reds/record.md: the GM, 2026-12-16, asks the formatter run on every commit with nothing to remember; the one format red of 160 gate runs rode a commit made by hand past make builder-done)",
+    "### T665 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T665-hook",
+     "summary": "A git pre-commit hook (bash, scripts/git-hooks/pre-commit) formats each staged crate-owned .rs file's staged text with rustfmt at its crate's edition, writes it back into the index, and formats the working file too",
+     "class": "within",
+     "why": "This is the request itself: 'basically on every commit, and certainly like not in a way where we have to remember to run it'. A pre-commit hook runs on every commit with nothing for anyone to remember."
+    },
+    {
+     "id": "T665-hookspath",
+     "summary": "core.hooksPath set to the relative scripts/git-hooks in the common config, by setup-dev-env.sh and by every make builder-tree handout, so it reaches builders', the session's, file-staged's and the lane's trees, each running its own checkout's hook",
+     "class": "within",
+     "why": "'On every commit' covers every tree that commits. Setting the path in both the setup and the handout is how the hook gets into every tree; it is not a choice about scope."
+    },
+    {
+     "id": "T665-unowned-left",
+     "summary": "A .rs file that no crate owns (a measurement's loose .rs, rust/parked/) is left unformatted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for cargo fmt, and cargo fmt formats only files that a workspace crate reaches. Leaving files that no crate owns is the reach of the tool he named, so this exception is implied by his own words. It also does not defeat the purpose: what goes red is the gate's format check, and that check covers the crates."
+    },
+    {
+     "id": "T665-never-refuses",
+     "summary": "The hook never refuses a commit. A file rustfmt cannot parse, a non-literal edition, or a missing rustfmt is reported on stderr and the commit goes ahead",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In those cases formatting cannot be done: rustfmt cannot format text it cannot parse, and with no rustfmt there is nothing to run. Nobody asked for a hook that blocks commits, so refusing would add behavior the GM did not request, and it would stop the lane's and file-staged's commits. Every formattable file is still formatted on every commit with nothing to remember, so the purpose holds, and the gate's check stays as the backstop."
+    },
+    {
+     "id": "T665-workspace-once",
+     "summary": "rust format --check was run once over the workspace and was clean on 35 crates, so no formatting commit was owed",
+     "class": "within",
+     "why": "The task line puts one formatting commit only where something is unformatted. A measured clean result needs none. The figure carries a date and method label."
+    },
+    {
+     "id": "T665-gate-check-kept",
+     "summary": "The gate's rust format --check is kept, and the decision is recorded in docs/process/RUST_FORMATTED_ON_COMMIT/ with declined.md",
+     "class": "within",
+     "why": "The GM did not ask to remove the gate check. Keeping it removes nothing he asked for, and recording the decision is part of the task line."
+    },
+    {
+     "id": "T665-tests",
+     "summary": "tests/hooks/test-pre-commit.sh (24 cases) is put on make hooks-test, plus a handout test that the setting is set. Two hand-in tests that placed a hook in .git/hooks now name it through core.hooksPath",
+     "class": "within",
+     "why": "These tests only enforce that the requested hook is installed and works. Adjusting the two old tests is a direct result of the setting moving git off .git/hooks and changes no requested behavior."
+    },
+    {
+     "id": "T665-found-left-T690",
+     "summary": "rust/gate's tests::the_lane_is_a_subcommand, which reads red while a detection task is open, is not fixed here and is filed as T690 to land before T338",
+     "class": "within",
+     "why": "It is a defect in a different crate's test, unrelated to the formatting request. Filing it as its own task leaves nothing out of what the GM asked for on this task."
     }
    ]
   }

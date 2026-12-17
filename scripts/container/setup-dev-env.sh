@@ -62,6 +62,13 @@ main_git_config() {
         echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
     fi
 
+    # THE PRE-COMMIT FORMAT (477 T665; PROCESS: RUST_FORMATTED_ON_COMMIT): the hooks are the tree's own scripts/git-hooks/, a path git
+    # reads against each worktree's top, so in the common config it reaches every tree, each running its own checkout's hook;
+    # `make builder-tree` sets it too, for a pool whose container never ran this.
+    if [ "$(git -C "$MAIN" config --get core.hooksPath || true)" != scripts/git-hooks ]; then
+        git -C "$MAIN" config core.hooksPath scripts/git-hooks && echo "    set core.hooksPath=scripts/git-hooks (each tree's own pre-commit format)"
+    fi
+
     # A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the
     # project out of the old skill directory; a clone holding a commit that added a file there merges main with
     # `CONFLICT (file location)` under git's default, and the clone that syncs in runs its OWN, pre-move sync script -

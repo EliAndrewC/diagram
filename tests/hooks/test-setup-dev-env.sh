@@ -68,6 +68,8 @@ ok "the main checkout's identity is the shared one" \
    '[ "$(cfg "$M" user.name)" = "Shared Name" ] && [ "$(cfg "$M" user.email)" = shared@example.invalid ]'
 ok "~/.gitconfig includes ~/.claude/gitconfig" 'grep -F "path = ~/.claude/gitconfig" "$HOME/.gitconfig" >/dev/null'
 ok "merge.directoryRenames is set in the scratch home's global config" '[ "$(git config --global --get merge.directoryRenames)" = true ]'
+ok "the main checkout's core.hooksPath is the relative scripts/git-hooks" '[ "$(cfg "$M" core.hooksPath)" = scripts/git-hooks ]'
+ok "the coordinator's tree reads it from the common config" '[ "$(git -C "$C" config --get core.hooksPath)" = scripts/git-hooks ]'
 ok "nothing was installed: no sudo, apt-get, curl or rustup call" '[ ! -e "$T/forbidden" ]'
 ok "no ~/.bashrc was written" '[ ! -e "$HOME/.bashrc" ]'
 
@@ -76,6 +78,7 @@ run
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "one include line" '[ "$(grep -cF "path = ~/.claude/gitconfig" "$HOME/.gitconfig")" = 1 ]'
 ok "receive.denyCurrentBranch not set again" '! grep -F "set receive.denyCurrentBranch" "$T/out" >/dev/null'
+ok "core.hooksPath not set again" '! grep -F "set core.hooksPath" "$T/out" >/dev/null'
 
 echo "case 3: no resolver answer (no binary: exit 1) from the coordinator's tree - its repo-local config is the main checkout's"
 setup; answer "" 1; shared_identity; run

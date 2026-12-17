@@ -12,6 +12,15 @@ fn a_commit_whose_head_cannot_be_read_is_refused_never_kept_as_nothing() {
     // RED FIRST: the old hand-in read the unreadable HEAD as "", deleted the carried refs, asked `update-ref` of "", wrote a `done`
     // line with no commit and released the tree
     let (_dir, root, e, b1) = held("done-head-unread", "T01");
+    // the handout set core.hooksPath to the tree's own scripts/git-hooks (477 T665): the stand-in hook is named there
+    git(
+        &root,
+        &[
+            "config",
+            "core.hooksPath",
+            &common_of(&root).join("hooks").to_string_lossy(),
+        ],
+    );
     std::fs::create_dir_all(common_of(&root).join("hooks")).unwrap();
     write_executable(
         &common_of(&root).join("hooks/post-commit"),
