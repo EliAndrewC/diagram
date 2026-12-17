@@ -228,6 +228,17 @@ check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
 out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
 check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
 
+# repair r599 (batch lane-567): A SKIPPED SUITE'S RENDERING IS TAKEN WHEN THE SKIP IS DECIDED. The run checked a skipped suite's keyed
+# rendering was there, then read it only after the fan-out, minutes on; another tree's green run in between wrote its own rendering of
+# that suite and removed the oldest past the bound (hookrun.sh, stamp_keep), and gather failed "no rendering at its stamp's key is
+# left" (shell-check-hooks and source-block-hooks, lane-567-2, 2026-12-17). Here land-tooling's suite, its wording the same, changes
+# so it runs, and its run removes state-sync's keyed renderings as that other tree's run did; state-sync is skipped at its stamp.
+s0=$(runs "$A" state-sync)
+printf '#!/bin/sh\nrm -f "$(dirname "$0")/../../.git/hooks-test/rendered/state-sync.sh@"*\necho ran >> "$(dirname "$0")/../../runs-land-tooling"\nmkdir -p "$L7R_MESSAGE_CORPUS"\nprintf '"'"'{"guard":"land-tooling","event":"PreToolUse","kind":"refuse","text":"the wording of land-tooling"}\\n'"'"' >> "$L7R_MESSAGE_CORPUS/messages.jsonl"\n' > "$A/tests/hooks/test-land-tooling.sh"
+out=$(mk "$A" hooks-test)
+check "a rendering removed by another run during the fan-out does not fail the skipped suite's gather" '[ "$(runs "$A" state-sync)" = "$s0" ] && [ "$(runs "$A" land-tooling)" -ge 2 ] && case $out in *"no rendering at its stamp"*|*"guard-messages-store"*) echo "$out"; false ;; *) true ;; esac'
+check "... and the skipped suite's wording is still in the tree's store" 'grep -q "the wording of state-sync" "$A/.git/hooks-test/messages/state-sync.sh.jsonl"'
+
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'

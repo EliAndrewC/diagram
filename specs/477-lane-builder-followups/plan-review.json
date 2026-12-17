@@ -6572,7 +6572,7 @@
    "declared": "spec-fidelity"
   },
   "### T718 Approach (checklist part A)": {
-   "sha256": "ffc86a16cdef3ca1cab351fbf0e4daa79df1fb0a8244fb4d2babbc84b72aeb9b",
+   "sha256": "49dbfd2fc15bef355de9094bd1975d489f5cc89ecb6d894854781e608691d46b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -6603,6 +6603,12 @@
   },
   "### T717 Approach (checklist part A)": {
    "sha256": "e3ac7b795422631a3bafa8899d75e43e9a3b2cea8b6d7681727c02bc594daf3a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T718 repair r599 (lane-567-2 red on hooks-test's guard-messages-store: two held suites' renderings removed during the fan-out)": {
+   "sha256": "9be7141b5b8ad08ec445a6efa2fad47cdd9858533414e5a30ffc9b9ff2f1e961",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -27691,6 +27697,40 @@
      "summary": "Green exit: the new merge test, flow case and left's test, make builder-checks on rust/guard/shared, rust/gate/crates/land and rust/gate/crates/lane; red exit recorded and a can't-be-done claim ruled through make arbiter-ask",
      "class": "within",
      "why": "Verification of the requested behavior only; no extra scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T718 Approach (checklist part A)",
+    "### T718 repair r599 (lane-567-2 red on hooks-test's guard-messages-store: two held suites' renderings removed during the fan-out)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T718 r599 D1",
+     "summary": "The held suite's rendering is copied into the run's own $work/rendered when kept_at decides the skip, rather than raising the eviction bound (stamp_keep) or having gather rerun the suite; both messages-gather calls read $work/rendered.",
+     "class": "within",
+     "why": "A required repair of a batch gate that went red on a race in make hooks-test, not on the code it gated (the GM 2026-12-13: a required fix needs no approval; 2026-12-16: a gap found is filed and worked at once). Choosing the mechanism that closes the window rather than narrowing it is design inside the repair; it changes no rule the GM set and leaves the bound (451 T304) as it is."
+    },
+    {
+     "id": "T718 r599 D2",
+     "summary": "kept_at's 'any shard at the key' test becomes 'any copy landed', so a shard removed between the test and the copy makes the suite run instead of failing gather.",
+     "class": "within",
+     "why": "Same answer as before for an unchanged directory; the changed case now runs the suite rather than reporting a false red. It keeps 468 T24's hold-across-fix-up behavior and only removes the wrong outcome; nothing asked for is narrowed."
+    },
+    {
+     "id": "T718 r599 red-first",
+     "summary": "A new case in tests/hooks/test-parts.3.sh in which a running suite removes the held suite's keyed renderings mid-fan-out; red on the old recipe (54 passed, 1 failed), green on the new.",
+     "class": "within",
+     "why": "A test whose only effect is to make the repair hold: enforcement of the fix, not unrequested scope."
+    },
+    {
+     "id": "T718 Approach (r599)",
+     "summary": "Goal: a batch gate's hooks-test is green or red on the code it gates, never on another tree's run; constraints 451 T281, 451 T304, 468 T24 kept; order before the lane's next attempt; exits green on the new case and the batch gate, red recorded and ruled through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Restates the repair's purpose and keeps every cited constraint standing; it sets no exception and leaves no defect (Found and left: none). The earlier Approach text (the correctness-tier repair, CLEAR in round 1) is preserved in the review record; its replacement narrows nothing the GM asked for."
     }
    ]
   }
