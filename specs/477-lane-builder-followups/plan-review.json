@@ -3371,6 +3371,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T664": {
+   "section_sha256": "22a2ee71ffa3abc4c3d46e2669b69c764b6d2912f546cd1989a98cbcc7668fca",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T664-r604-1 fix in the lane runner",
+     "summary": "r604's red is not T664's: the four lane-569 attempts were refused by the build cache's disk floor before anything ran. The repair is the lane's: a new runner/run/disk_floor.rs reads the floor's refusal line as gate_lock.rs reads the gate lock's, and attempt.rs's land stops the runner instead of halving and ejecting.",
+     "class": "within",
+     "why": "A required fix of a defect in the constitution XIV sense: an innocent change was ejected by a refusal that judged no change. The GM 2026-12-13: a required fix needs no approval. It narrows nothing the request asked for."
+    },
+    {
+     "id": "T664-r604-2 stop, not wait",
+     "summary": "On a floor refusal the runner stops with the batch open, nothing halved or ejected, and its owed line names the refusal and make cache-clean. This is a labeled choice against waiting, because the floor clears only when someone frees space.",
+     "class": "within",
+     "why": "Both stopping and waiting meet the repair's goal (no innocent change ejected, the batch resumes whole). The owed line tells the session to act, which fits the GM's 2026-12-12 words on waking a stopped coordinator. It is a design choice, not a narrowing."
+    },
+    {
+     "id": "T664-r604-3 T664's own change unchanged",
+     "summary": "T664's measurement-record change (93e0d72ace) is not edited. It stands on staging and develop.",
+     "class": "within",
+     "why": "The change was ejected without any gate judging it, so it has no defect to fix. Leaving it as it is matches the record."
+    },
+    {
+     "id": "T664-r604-4 the other gates filed as T755",
+     "summary": "The same misreading at snapshot/red.rs's prefix gate, snapshot/alone.rs and the gate beside a tier review (snapshot/review.rs) is not fixed here. It is filed as T755, to land after this repair and before T739 (the lane crate's split).",
+     "class": "within",
+     "why": "The GM 2026-12-16 ('a gap found by hand is filed, and worked at once'): a found defect is filed and queued now, and that is done here. It is not left unrecorded or deferred past the split that moves those files. r604's ejection went only through attempt.rs, so T664's repair covers the path that caused it, and the known sibling defects are fixed in an ordered task instead of being dropped."
+    },
+    {
+     "id": "T664-r604-5 red-first test and exits",
+     "summary": "The red-first test runner/run/tests/disk_floor.rs fails on the old attempt.rs (measured 2026-12-17: 0 passed, 1 failed) and passes on the new code. Green means the lane crate's first tier is clean. Red means what failed is recorded, and a claim that the fix cannot be done goes to make arbiter-ask. The budget is one landing.",
+     "class": "within",
+     "why": "The test fails only when the requested behavior (no ejection on a floor refusal) is missing. That makes it enforcement of the fix, not unrequested scope."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6934,6 +6972,18 @@
   },
   "### T735 Approach (checklist part A)": {
    "sha256": "f2564700c691226c5aa6437f55f4d9476c90454806a9e5bf00b1ee204a1a3b61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T664 repair r604 (lane-569 halved on four disk-floor refusals and ejected T664's 93e0d72ace, a change no gate judged)": {
+   "sha256": "fe409804c98ed9a02a2ee15e374f7fe76f37387a04eef0db8df4ff061fde2147",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T664 Approach (repair r604, checklist part A)": {
+   "sha256": "359e7a06950d0051cee42e601e03492d34cb74325f22d24409cd995b6ee61427",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -29065,6 +29115,46 @@
      "summary": "A git archive of HEAD 9ade0ddcd3, fresh scratch targets per config, -j 3, bare cargo; three tests that read the real repository fail alike in every config (no .git).",
      "class": "within",
      "why": "Method choices inside a measurement; the three failures are the same in every config, so they do not bias the comparison."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T664 Approach (repair r604, checklist part A)",
+    "### T664 repair r604 (lane-569 halved on four disk-floor refusals and ejected T664's 93e0d72ace, a change no gate judged)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T664-r604-1 fix in the lane runner",
+     "summary": "r604's red is not T664's: the four lane-569 attempts were refused by the build cache's disk floor before anything ran. The repair is the lane's: a new runner/run/disk_floor.rs reads the floor's refusal line as gate_lock.rs reads the gate lock's, and attempt.rs's land stops the runner instead of halving and ejecting.",
+     "class": "within",
+     "why": "A required fix of a defect in the constitution XIV sense: an innocent change was ejected by a refusal that judged no change. The GM 2026-12-13: a required fix needs no approval. It narrows nothing the request asked for."
+    },
+    {
+     "id": "T664-r604-2 stop, not wait",
+     "summary": "On a floor refusal the runner stops with the batch open, nothing halved or ejected, and its owed line names the refusal and make cache-clean. This is a labeled choice against waiting, because the floor clears only when someone frees space.",
+     "class": "within",
+     "why": "Both stopping and waiting meet the repair's goal (no innocent change ejected, the batch resumes whole). The owed line tells the session to act, which fits the GM's 2026-12-12 words on waking a stopped coordinator. It is a design choice, not a narrowing."
+    },
+    {
+     "id": "T664-r604-3 T664's own change unchanged",
+     "summary": "T664's measurement-record change (93e0d72ace) is not edited. It stands on staging and develop.",
+     "class": "within",
+     "why": "The change was ejected without any gate judging it, so it has no defect to fix. Leaving it as it is matches the record."
+    },
+    {
+     "id": "T664-r604-4 the other gates filed as T755",
+     "summary": "The same misreading at snapshot/red.rs's prefix gate, snapshot/alone.rs and the gate beside a tier review (snapshot/review.rs) is not fixed here. It is filed as T755, to land after this repair and before T739 (the lane crate's split).",
+     "class": "within",
+     "why": "The GM 2026-12-16 ('a gap found by hand is filed, and worked at once'): a found defect is filed and queued now, and that is done here. It is not left unrecorded or deferred past the split that moves those files. r604's ejection went only through attempt.rs, so T664's repair covers the path that caused it, and the known sibling defects are fixed in an ordered task instead of being dropped."
+    },
+    {
+     "id": "T664-r604-5 red-first test and exits",
+     "summary": "The red-first test runner/run/tests/disk_floor.rs fails on the old attempt.rs (measured 2026-12-17: 0 passed, 1 failed) and passes on the new code. Green means the lane crate's first tier is clean. Red means what failed is recorded, and a claim that the fix cannot be done goes to make arbiter-ask. The budget is one landing.",
+     "class": "within",
+     "why": "The test fails only when the requested behavior (no ejection on a floor refusal) is missing. That makes it enforcement of the fix, not unrequested scope."
     }
    ]
   }

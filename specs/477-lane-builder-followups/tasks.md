@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T754 [kind: local/tooling] rust/Cargo.toml: keep l7r_shared at opt-level 2 by [profile.dev.package.l7r_shared] (as T691 kept the map crates, r595 l7r_guard), then measure the correctness tier's snapshot test seconds and minutes before/after (rust/guard/shared, rust/guard, rust/gate/crates/checks lines over 3 s; checks' 8 -> 27 s rise read as contention, untested) - 477 T735 measured warm test runs s2 vs HEAD: l7r_shared 6 s wall / 19 s user against 20-24 / 55-58, l7r_guard 6 / 18 against 19-24 / 36-43, checks unchanged 13-15 user; cost a clean build of the three about +100 s wall / +700 CPU-s, warm edits unchanged (docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md)
       research: rendering
+- [ ] T755 [kind: local/tooling] the disk floor's refusal read as no red at the lane's other gates too - the snapshot prefix gate (runner/run/snapshot/red.rs gate), the gate alone (snapshot/alone.rs, which files a red repair on it) and the gate beside a tier review (snapshot/review.rs), as 477 T664 r604 reads it at runner/run/attempt.rs's land; lane-569 halved 24 changes on four floor refusals 2026-12-17 and ejected T664's 93e0d72ace
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

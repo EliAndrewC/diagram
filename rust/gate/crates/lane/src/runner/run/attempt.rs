@@ -3,9 +3,10 @@
 // [`super::stream`]), and a red attempt's refusal read for the road it takes.
 
 use super::{
-    again, attribute, change_of, fixup, gate_lock, git, in_tree, json, log, log_path_in, now_stamp,
-    on_origin, short, spec_of, spec_taken, stream, ticked, unowned, Attempt, Change, Command,
-    HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS, PUSH_FAILED, TICKS,
+    again, attribute, change_of, disk_floor, fixup, gate_lock, git, in_tree, json, log,
+    log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked, unowned,
+    Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS,
+    PUSH_FAILED, TICKS,
 };
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -101,20 +102,23 @@ pub(super) fn land(
     let lock = (!pushed && code != -1 && push_failed.is_none())
         .then(|| gate_lock::refusal(&output))
         .flatten();
-    let red = (!pushed && code != -1 && push_failed.is_none() && lock.is_none()).then(|| {
-        let events = log::lines_of(&log_path_in(tree, spec, l.env));
-        let reds = attribute::reds(&events, (&t0, &t1), tree, &output);
-        let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
-        let verdict = attribute::attribute(&reds, &changes);
-        let refused = attribute::refusal(&reds, &changes);
-        let one_pass = fixup::one_pass(&reds);
-        let own = fixup::own(l, id, tree, &reds, &changes);
-        let stray = fixup::stray(&reds, &changes);
-        let lint = fixup::head::of(&reds);
-        let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
-        ((units, one_pass, own, stray, lint), verdict, refused)
-    });
-    let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
+    // and so is the disk floor's (477 T664 r604)
+    let floor = (!pushed && code != -1 && push_failed.is_none() && lock.is_none())
+        .then(|| disk_floor::refusal(&output))
+        .flatten();
+    let red = (!pushed && code != -1 && push_failed.is_none() && lock.is_none() && floor.is_none())
+        .then(|| {
+            reds_of(
+                l,
+                (id, tree),
+                todo,
+                (spec, mixed),
+                (&t0, &t1),
+                &output,
+                (n, &at),
+            )
+        });
+    let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
     let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units});
     // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
     if let Some(b) = took {
@@ -135,31 +139,45 @@ pub(super) fn land(
     if let Some(line) = lock {
         return gate_lock::wait(l, id, n, tree, line, &at).map(|()| Attempt::Waited);
     }
-    let Some(((units, one_pass, own, stray, linted), verdict, refused)) = red else {
+    if let Some(line) = floor {
+        return disk_floor::stop(l, id, n, line, &at);
+    }
+    let Some((redden, refused)) = red else {
         return stopped(
             l,
             id,
             format!("lane: batch {id}: make land ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
         );
     };
-    read_refusal(
-        l,
-        (id, tree),
-        (n, halving),
-        &output,
-        refused,
-        Redden {
-            n,
-            attempt: at,
-            units,
-            one_pass,
-            verdict,
-            review: Vec::new(),
-            own,
-            stray,
-            lint: linted,
-        },
-    )
+    read_refusal(l, (id, tree), (n, halving), &output, refused, redden)
+}
+
+// A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`, T15): its
+// `Redden` for its ejection and its first-pass refusal.
+fn reds_of(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    todo: &[&HandIn],
+    (spec, mixed): (&str, bool),
+    t: (&str, &str),
+    output: &str,
+    (n, at): (usize, &str),
+) -> (Redden, Refusal) {
+    let events = log::lines_of(&log_path_in(tree, spec, l.env));
+    let reds = attribute::reds(&events, t, tree, output);
+    let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
+    let redden = Redden {
+        n,
+        attempt: at.to_owned(),
+        units: reds.iter().map(|r| r.unit.clone()).collect(),
+        one_pass: fixup::one_pass(&reds),
+        verdict: attribute::attribute(&reds, &changes),
+        review: Vec::new(),
+        own: fixup::own(l, id, tree, &reds, &changes),
+        stray: fixup::stray(&reds, &changes),
+        lint: fixup::head::of(&reds),
+    };
+    (redden, attribute::refusal(&reds, &changes))
 }
 
 // `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).

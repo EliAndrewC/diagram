@@ -195,3 +195,73 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T755 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T755 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+
+### T664 repair r604 (lane-569 halved on four disk-floor refusals and ejected T664's 93e0d72ace, a change no gate judged)
+
+- **Approach**: the red r604 names is no red of T664's change. Attempts 1 to 4 of batch lane-569 (2026-12-17 15:07Z to 15:20Z,
+  `/diagram/.git/l7r-lane/attempts/lane-569-{1..4}.log`) were each `make land` refused before anything ran by the build cache's
+  disk floor (`REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor`, the guard's
+  `scratch_sweep_hooks/disk.rs`), every `run` line `red []`. The runner read each refusal as a red placed on no change and halved
+  the batch's 24 changes on it (`halve.rs`) to the first, T664's 93e0d72ace, ejected `red` as r604. The fix is the lane's: a new
+  `runner/run/disk_floor.rs` reads the floor's refusal line in a landing's output as `gate_lock.rs` reads the gate lock's (464
+  T88), and `runner/run/attempt.rs`'s `land` stops the runner with the batch open, nothing halved or ejected, its owed line naming
+  the refusal and `make cache-clean` (a labeled choice: stop, not wait - the floor clears only by someone freeing space, where a
+  gate lock clears when its holder ends). T664's own change is unchanged; it stands on staging and develop.
+- **Red first**: `runner/run/tests/disk_floor.rs`'s `a_landing_the_disk_floor_refused_stops_the_runner_with_the_batch_open_and_halves_nothing`
+  on the old `attempt.rs`: 0 passed, 1 failed (`step` returned `Ok(true)`: it halved past the refusal and landed), measured
+  2026-12-17 (`make rust-test ONLY=runner::run::tests::disk_floor`); on the new code it passes.
+
+### T664 Approach (repair r604, checklist part A)
+
+1. **The goal, in the world.** A batch the disk floor refuses ejects no change: the session is told to free space and the batch
+   resumes whole.
+2. **The constraints.** The repair's one commit on staging's tip; the first tier's checks of the lane crate; the change's own
+   behavior (T664, a measurement record) untouched.
+3. **Where each comes from.** O: the lane's log for lane-569 (`run` lines n 1 to 4, `red []`, then `eject` r604 `why` `red`) and
+   the attempt files. G: constitution XIV (a defect is a wrong outcome: an innocent change ejected).
+4. **Do they describe the world here?** Yes: the four attempt files hold the floor's refusal as their first line, read 2026-12-17.
+5. **The order.** Before T755 (the same reading at the snapshot prefix gate, the gate alone and the gate beside a review).
+6. **The exits.** Green: the test passes and the lane crate's first tier is clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one refusal, one reader, mirrored on `gate_lock.rs`.
+8. **The budget.** One landing.
+9. **Done, measured.** The red-first test passes on the new code.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect: a refusal that judged no change read as a red, ejecting an innocent change (r604).
+
+**Found and left?**
+- The same misreading stands at the lane's other gates: `runner/run/snapshot/red.rs`'s prefix `gate`, `snapshot/alone.rs`
+  (which files a `red` repair on it) and the gate beside a tier review (`snapshot/review.rs`). Not fixed here: each needs its own
+  snapshot-world test, and lane-569's ejection went through `attempt.rs` alone. Filed as T755; lands before T739 (the lane crate's split, which moves these files).
+
+**Performance work?** No.
+
+**Decided by a measurement?** No: a defect fix, shown by its red-first test.
