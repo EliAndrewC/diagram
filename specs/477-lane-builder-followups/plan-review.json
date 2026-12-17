@@ -6136,6 +6136,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T695 (477 T633's hand-in refused 2026-12-17: POOL_TREES_KEPT_BUSY/history.md past md-size's bar, and no split of it accepted)": {
+   "sha256": "44c99570c0668580f345ffb6f5f054b83b0a04f912c2ae733738df0d497def60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T695 Approach (checklist part A)": {
+   "sha256": "b5feb7ddd03d9ee0e004273d2713190ceae58843137aa7ddbe4721c6c63710ae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25606,6 +25618,58 @@
      "summary": "make builder-checks over rust/gate/crates/rustc alone; the four manifests' lint-level edits are judged by the lane's lint",
      "class": "within",
      "why": "Verification scope that follows the standing rule that builders do not lint (464 T153). The manifests' edits change lint levels only, and the lane's lint still judges them, so no check is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T695 (477 T633's hand-in refused 2026-12-17: POOL_TREES_KEPT_BUSY/history.md past md-size's bar, and no split of it accepted)",
+    "### T695 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T695-a",
+     "summary": "An ident's history rolls over: history.md stays the required file and keeps the newest entries; the oldest move whole into docs/process/<IDENT>/history/<nn>.md, numbered from 01, oldest first.",
+     "class": "within",
+     "why": "The task is a defect fix (a required history entry refused with no accepted way out); a split shape that keeps every entry and keeps history.md required is the fix itself, and removes no part of the history from what was asked."
+    },
+    {
+     "id": "T695-b",
+     "summary": "One module, process_idents/history.rs, reads parts plus history.md as one text; every reader (capture, history_gaps, measurement, format, review bundle, ident admitting history/) reads through it; format holds each part to history_bullets and no_clone_words and names runs across all parts.",
+     "class": "within",
+     "why": "Holds the existing process-format rules over the whole history rather than relaxing any of them; no reader is exempted. Search space stated (grep -rn history.md over rust/, scripts/, Makefile, nine sites), so its reach is checkable."
+    },
+    {
+     "id": "T695-c",
+     "summary": "Decision quiz: parts are held from the no-history control as history.md is, never traced from, and each part's blob is in run.json's files so a changed part owes a rerun.",
+     "class": "within",
+     "why": "Extends the quiz's existing treatment of history.md to its parts, keeping the control without any history (483 US7 scenario 6, whose text the bundle does not carry; judged on the block's own statement). Nothing narrowed."
+    },
+    {
+     "id": "T695-d",
+     "summary": "md-size unchanged: the 20,000-byte bar and its mechanism kept; parts are ordinary .md within the bar, not a declared rolling series in md-rolling.jsonl; only the refusal text for a docs/process/<IDENT>/history.md changes to name the roll-over instead of 'split it by topic or date'.",
+     "class": "within",
+     "why": "484 D5 requires each refusal to name the split or roll-over to use; this does exactly that and loosens no bar. Treating parts as plain files under the bar is consistent with D5's 'a file on neither list may not cross the bar'."
+    },
+    {
+     "id": "T695-e",
+     "summary": "The roll-over is done by hand, as the refusal says; no tool.",
+     "class": "within",
+     "why": "The defect is a hand-in stranded with no accepted way out; after T695 the refusal itself names the accepted way out, so the catch is automatic and the remedy prompted, not remembered - which is what the GM's 2026-12-16 words ('catch next time automatically', 'the smart thing by default and in an enforced way') ask. Whether the roll is also tooled is design, not fidelity. Note only: 'grows slowly' rests on a size, not a measured rate, while four idents sit at 19,939-19,995 bytes, so more hand rolls are near; that is a cost, not a defect left."
+    },
+    {
+     "id": "T695-f",
+     "summary": "Order: lands before T633's resumed hand-in, which performs the first roll of POOL_TREES_KEPT_BUSY's history by the refusal's words.",
+     "class": "within",
+     "why": "Unblocks the task the defect holds; sequencing only."
+    },
+    {
+     "id": "T695-g",
+     "summary": "Exits and done: green when the red cases pass and builder-checks on checks is clean; red recorded and a cannot-be-done claim ruled through make arbiter-ask; found and left: none.",
+     "class": "within",
+     "why": "No known defect carried forward; the exit routes a blocked fix to the arbiter rather than narrowing it."
     }
    ]
   }

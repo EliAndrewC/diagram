@@ -123,7 +123,7 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         }
     }
     named.sort_by(|a, b| (&a.0, a.1).cmp(&(&b.0, b.1)));
-    let history = ids(&std::fs::read_to_string(dir.join("history.md")).unwrap_or_default());
+    let history = ids(&super::history::text(&dir));
     let in_history = |f: &str, n: u32| history.iter().any(|(hf, hn, _)| hf == f && *hn == n);
     let gaps: Vec<&(String, u32, String)> = named
         .iter()

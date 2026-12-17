@@ -12,9 +12,11 @@ use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 
 // The files an ident's directory must hold in either layout (D10; 483 plan D2), beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
-// The files it may hold where they apply (D10), the run records' directory, and the measurement units it cites (484 T10).
-const OPTIONAL: [&str; 6] = [
+// The files it may hold where they apply (D10), the run records' directory, the measurement units it cites (484 T10), and its
+// history's older parts (`history/`, 477 T695).
+const OPTIONAL: [&str; 7] = [
     "measurements.jsonl",
+    super::history::PARTS,
     "measurements",
     "declined.md",
     "self-assessment.md",

@@ -140,12 +140,8 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
                     let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
                     let (ident, rule) = (group(1), group(2));
                     let named = histories.entry(ident.to_owned()).or_insert_with(|| {
-                        review::new_layout(root, ident).then(|| {
-                            ids(&std::fs::read_to_string(
-                                root.join(DIR).join(ident).join("history.md"),
-                            )
-                            .unwrap_or_default())
-                        })
+                        review::new_layout(root, ident)
+                            .then(|| ids(&super::history::text(&root.join(DIR).join(ident))))
                     });
                     let Some(named) = named else {
                         continue;

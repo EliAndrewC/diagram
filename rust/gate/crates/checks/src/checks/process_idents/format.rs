@@ -44,13 +44,9 @@ pub(super) const HELD_ELSEWHERE: [&str; 6] = [
     "tested_behaviors_stated",
 ];
 
-// The decision's own prose files, each read for the rules of its text; `measurements/CLAUDE.md` is its tools' card.
-const PROSE: [&str; 4] = [
-    "CLAUDE.md",
-    "why.md",
-    "history.md",
-    "measurements/CLAUDE.md",
-];
+// The decision's own prose files, each read for the rules of its text; `measurements/CLAUDE.md` is its tools' card. Its history,
+// history.md and its parts (477 T695), is read beside them.
+const PROSE: [&str; 3] = ["CLAUDE.md", "why.md", "measurements/CLAUDE.md"];
 
 // The standard files, as a list line of an index opens with one (US5 scenario 2's set).
 const STANDARD_FILES: [&str; 7] = [
@@ -102,15 +98,21 @@ pub(super) fn check(ident: &str, dir: &Path, v: &Value, problems: &mut Vec<Strin
         if file == "why.md" {
             why(&at, &text, problems);
         }
-        // every line but history.md's, whose Weighed bullets and run lines keep their date's term (FR-023: the system as it stands)
-        if file != "history.md" {
-            for (n, line) in text.lines().enumerate() {
-                clone(&at, n + 1, line, problems);
-            }
+        // every line but the history's, whose Weighed bullets and run lines keep their date's term (FR-023: the system as it stands)
+        for (n, line) in text.lines().enumerate() {
+            clone(&at, n + 1, line, problems);
         }
     }
-    if let Ok(text) = std::fs::read_to_string(dir.join("history.md")) {
-        history(ident, dir, &text, problems);
+    // the history's files, each by its own path, its runs named across them all
+    let mut named: Vec<(String, String)> = Vec::new();
+    let files = super::history::files(dir);
+    for (file, text) in &files {
+        let at = format!("{}{file}", place(ident));
+        prose(&at, text, problems);
+        history(&at, text, &mut named, problems);
+    }
+    if !files.is_empty() {
+        runs(ident, dir, &named, problems);
     }
 }
 
@@ -192,15 +194,13 @@ fn why(at: &str, text: &str, problems: &mut Vec<String>) {
     }
 }
 
-// `history_bullets`, `runs_under_entries` and `no_clone_words` of history.md: each entry a heading and bold-labeled bullets, a
-// nested bullet under Measurements alone, each run named under one entry's Measurements, no "clone" in a Taken or Reopens bullet.
-fn history(ident: &str, dir: &Path, text: &str, problems: &mut Vec<String>) {
-    let at = format!("{}history.md", place(ident));
+// `history_bullets` and `no_clone_words` of one of the history's files, at `at` (history.md or a part, 477 T695): each entry a
+// heading and bold-labeled bullets, a nested bullet under Measurements alone, no "clone" in a Taken or Reopens bullet; the run
+// lines under its entries' Measurements added to `named`, by entry, for `runs`.
+fn history(at: &str, text: &str, named: &mut Vec<(String, String)>, problems: &mut Vec<String>) {
     let bullets = |n: usize, line: &str| {
         format!("{at}:{n}: {line} - an entry is a `## ` heading and bullets, each `- **<label>**: ...`, its label one of {}, a run nested under Measurements {}", LABELS.join(", "), rule("history_bullets"))
     };
-    // the run directories each entry's Measurements name, by entry
-    let mut named: Vec<(String, String)> = Vec::new();
     let mut entry: Option<(String, usize, usize)> = None;
     let mut label = String::new();
     let close = |entry: &Option<(String, usize, usize)>, problems: &mut Vec<String>| {
@@ -251,11 +251,10 @@ fn history(ident: &str, dir: &Path, text: &str, problems: &mut Vec<String>) {
             problems.push(bullets(n, "a line outside a bullet"));
         }
         if label == "Taken" || label == "Reopens" {
-            clone(&at, n, line, problems);
+            clone(at, n, line, problems);
         }
     }
     close(&entry, problems);
-    runs(ident, dir, &named, problems);
 }
 
 // `runs_under_entries`: each directory of `measurements/results/` named in exactly one entry's Measurements.

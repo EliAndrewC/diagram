@@ -627,6 +627,7 @@ mod delta;
 mod expand;
 mod format;
 mod history_gaps;
+mod history_parts;
 mod later_run;
 mod layouts;
 mod measurement;

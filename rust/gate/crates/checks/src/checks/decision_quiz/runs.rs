@@ -26,13 +26,17 @@ const FILES: [&str; 6] = [
     "measurements/CLAUDE.md",
 ]; // PROCESS: NONE - which of an ident's files are the decision a quiz tests, plan D15's list
 
-// The blob of each file of the decision `dir` holds, by its path in the directory.
+// The blob of each file of the decision `dir` holds, by its path in the directory; its history's parts (477 T695) among them.
 pub(super) fn files(root: &Path, dir: &Path) -> Value {
     let mut map = Map::new();
-    for f in FILES {
-        let path = dir.join(f);
+    let parts = crate::checks::process_idents::history::files(dir)
+        .into_iter()
+        .map(|(rel, _)| rel)
+        .filter(|rel| rel != "history.md");
+    for f in FILES.iter().map(|f| (*f).to_owned()).chain(parts) {
+        let path = dir.join(&f);
         if path.is_file() {
-            map.insert(f.to_owned(), Value::String(blob(root, &path)));
+            map.insert(f, Value::String(blob(root, &path)));
         }
     }
     Value::Object(map)

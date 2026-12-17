@@ -152,12 +152,21 @@ fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>
     }
     // each entry's named source, so `reasons_sourced` judges a reason against its text (483 T29, plan D16); a later run's of
     // the entries new or changed since alone
-    if let Ok(history) = std::fs::read_to_string(dir.join("history.md")) {
+    if dir.join("history.md").is_file() {
+        // history.md and its parts as one (477 T695), the previous bundle's read so too
+        let history = super::history::text(&dir);
         let judged = match previous {
             Some(prev) => {
-                let before = super::later::files(&prev.bundle, &place(name))
-                    .remove(&format!("{}history.md", place(name)))
-                    .unwrap_or_default();
+                let at = place(name);
+                let before = super::history::join(
+                    super::later::files(&prev.bundle, &at)
+                        .into_iter()
+                        .filter(|(f, _)| {
+                            f.strip_prefix(&at)
+                                .is_some_and(|r| super::history::holds(Path::new(r)))
+                        })
+                        .collect(),
+                );
                 super::later::changed_entries(&before, &history)
             }
             None => history,

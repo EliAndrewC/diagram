@@ -202,10 +202,11 @@ pub(super) fn writer(
     Ok(dir.join("bundle.md"))
 }
 
-// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md from the control.
+// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md and its parts
+// (477 T695) from the control.
 fn held_back(rel: &Path, reader: Reader) -> bool {
     rel.starts_with("measurements/quiz")
-        || (reader == Reader::NoHistory && rel == Path::new("history.md"))
+        || (reader == Reader::NoHistory && crate::checks::process_idents::history::holds(rel))
 }
 
 // `refs.json` as `reader` sees it: no reference its held-back files name.

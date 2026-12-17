@@ -149,8 +149,16 @@ fn size(root: &Path, rel: &str) -> usize {
 }
 
 // How to split `file`: a feature's request.md by `make request-split` (477 T294), whole dated sections into parts, the GM's
-// words never cut; any other by `other`.
+// words never cut; a process ident's history.md rolled over into its `history/` parts (477 T695, `process_idents/history.rs`);
+// any other by `other`.
 fn split(file: &str, other: &str) -> String {
+    if let Some(ident) = file
+        .strip_prefix("docs/process/")
+        .and_then(|r| r.strip_suffix("/history.md"))
+        .filter(|i| !i.contains('/'))
+    {
+        return format!("roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/{ident}/history/<nn>.md, the next number from 01 - every reader of the history reads those parts before history.md");
+    }
     match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/request.md")).filter(|f| !f.contains('/')) {
         Some(feature) => format!("split it with `make request-split F={}`, its dated sections moved whole into request/ parts", feature.split('-').next().unwrap_or(feature)),
         None => other.to_owned(),

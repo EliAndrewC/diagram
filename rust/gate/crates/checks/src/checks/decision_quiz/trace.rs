@@ -36,14 +36,15 @@ fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
     }
 }
 
-// The ident's own files a writer may trace from: never history.md, `refs.json` or `measurements/`.
+// The ident's own files a writer may trace from: never history.md or its parts (477 T695), `refs.json` or `measurements/`.
 fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
         let rel = path.strip_prefix(base).unwrap_or(&path);
-        if ["history.md", "refs.json", "measurements"]
-            .iter()
-            .any(|h| rel == Path::new(h))
+        if crate::checks::process_idents::history::holds(rel)
+            || ["refs.json", "measurements"]
+                .iter()
+                .any(|h| rel == Path::new(h))
         {
             continue;
         }

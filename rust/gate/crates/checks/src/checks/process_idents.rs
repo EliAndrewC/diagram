@@ -32,6 +32,7 @@ mod cite;
 pub mod criteria;
 mod expand;
 mod format;
+pub(in crate::checks) mod history;
 mod history_gaps;
 mod ident;
 mod later;

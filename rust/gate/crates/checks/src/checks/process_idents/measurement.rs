@@ -27,7 +27,7 @@ static MEASURED: LazyLock<Regex> = LazyLock::new(|| {
 
 // Each value of a new-layout ident's `ident.json` (`v`), its directory `dir`, judged under `root`.
 pub(super) fn check(root: &Path, ident: &str, dir: &Path, v: &Value, problems: &mut Vec<String>) {
-    let history = std::fs::read_to_string(dir.join("history.md")).unwrap_or_default();
+    let history = super::history::text(dir);
     let lines = std::fs::read_to_string(dir.join("measurements.jsonl")).unwrap_or_default();
     for (n, value) in v["values"].as_array().into_iter().flatten().enumerate() {
         let Some(name) = value["name"].as_str() else {

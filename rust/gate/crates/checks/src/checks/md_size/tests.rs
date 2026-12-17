@@ -564,3 +564,14 @@ fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     assert_eq!(super::by_hand("specs/1/plan/deeper/a.md"), "");
     assert_eq!(super::by_hand("docs/plan/a.md"), "");
 }
+
+// RED FIRST (477 T695): a process ident's history.md past the bar is named its roll-over - its oldest entries moved whole into
+// `history/<nn>.md` parts, which every reader of the history reads before it - not told to split by topic.
+#[test]
+fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
+    let dir = at_base("history", &[("docs/process/SOME_RULE/history.md", "short")]);
+    put(&dir, "docs/process/SOME_RULE/history.md", &bytes(CAP + 1));
+    let refused = run(&dir).stderr;
+    let said = "docs/process/SOME_RULE/history.md is 20,001 bytes, over the 20,000-byte bar - roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/SOME_RULE/history/<nn>.md, the next number from 01";
+    assert!(refused.contains(said), "{refused}");
+}

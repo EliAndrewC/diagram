@@ -45,6 +45,12 @@ fn ident(root: &Path, name: &str) {
         "# The decision\n",
     );
     put(root, &format!("{DIR}/{name}/history.md"), HISTORY);
+    // an older part of its history (477 T695), held from the control and the writer as history.md is
+    put(
+        root,
+        &format!("{DIR}/{name}/history/01.md"),
+        "- 2026-11-30: PART-SAYS-SO 461 T7.\n",
+    );
     put(root, &format!("{DIR}/{name}/ident.json"), "{}\n");
     put(
         root,
@@ -161,6 +167,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     .collect();
     assert!(order.windows(2).all(|w| w[0] < w[1]), "{bundle}");
     assert!(bundle.contains("only record") && !bundle.contains("HISTORY-SAYS-SO"));
+    assert!(!bundle.contains("- 461 T7:"), "{bundle}");
     let early = step(&at(&root, "SOME_RULE", &out, first, Some("reader=a"))).unwrap_err();
     assert!(early.contains("has no run to record"), "{early}");
 
@@ -201,6 +208,8 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
         .join("reader/ident/measurements/results/2026-12-09T08-13-54Z/counts.tsv")
         .exists());
     assert!(!out.join("no-history/ident/history.md").exists());
+    assert!(out.join("reader/ident/history/01.md").exists());
+    assert!(!out.join("no-history/ident/history/01.md").exists());
     // 485 T45: the bundle names each file ident/ holds, ident.json's triggers among them, never the held-back
     let told = std::fs::read_to_string(out.join("reader/bundle.md")).unwrap();
     for file in [
