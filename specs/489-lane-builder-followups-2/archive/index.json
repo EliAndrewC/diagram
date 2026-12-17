@@ -44,6 +44,9 @@
       ],
       "T03": [
         "tasks-done/004-T03-T03.md"
+      ],
+      "T20": [
+        "tasks-done/005-T20-T20.md"
       ]
     }
   },
@@ -59,7 +62,8 @@
       "tasks-done/001-T01-T09.md",
       "tasks-done/002-T08-T08.md",
       "tasks-done/003-T13-T13.md",
-      "tasks-done/004-T03-T03.md"
+      "tasks-done/004-T03-T03.md",
+      "tasks-done/005-T20-T20.md"
     ]
   },
   "bound": 20000
