@@ -15,3 +15,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T02 [kind: mechanism/tooling] 489 plan step 1, the cap (D2, D3; US1, FR-001 to FR-003, FR-010, FR-013): make task-add refuses a feature's 100th task counting every task it holds (TASK_CAP, one setting), refuses any task in a Closed feature, and names the feature's **Successors**: or, with none, the GM's two routes; SC-001
       research: rendering
+- [ ] T03 [kind: docs/tooling] 489 plan step 2a, the reader walk recorded (D10; FR-005, FR-008): from speckit.rs feature_dirs/feature/features and builder_queue/policy/spec_reads.rs walked outward through their callers, every reader of a task reference named with what would fail if the closed directory were gone; read-only, its record the list 2d moves onto the resolver
+      research: rendering
