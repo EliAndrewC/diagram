@@ -3315,6 +3315,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T735": {
+   "section_sha256": "1969c84675a217e52b708e1d078bf8aa8e540aff4cddbdcee0e1ce29420bae3d",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 lever split to T754",
+     "summary": "T735 is a measurement that changes no source; the per-crate opt-level lever ([profile.dev.package.l7r_shared] opt-level = 2) and the tier snapshot minutes before/after are filed as T754.",
+     "class": "within",
+     "why": "Nothing asked is dropped: the task line's conditional lever and its before/after tier measure are carried whole by T754, and checklist item 9 makes T754's filing with that done-measure part of T735's done. The GM asked that filed follow-ups be actually done (2026-12-10) and that measurement come first (2026-12-16); splitting the measurement from the fix into two filed tasks honors both. Task granularity is not something his words fix."
+    },
+    {
+     "id": "D2 lever on l7r_shared only",
+     "summary": "Only l7r_shared gets the lever; l7r_guard (already at 2, its cost is l7r_shared's) and l7r_gate_checks (no effect at any level) get none.",
+     "class": "within",
+     "why": "Applies the task line's own condition ('if a crate's test run is the larger cost') crate by crate on the measured figures: the guard's excess disappears when l7r_shared alone is at 2 (s2), and checks shows 11-16 s user at every level, so a lever there would do nothing."
+    },
+    {
+     "id": "D3 checks' tier rise left as a labeled guess",
+     "summary": "checks' tier rise (8 -> 27 s median) is read as contention with the two suites beside it, labeled a GUESS, to be tested by T754's after-measurement.",
+     "class": "within",
+     "why": "The task asked whether opt-level 0 slowed these crates; for checks the measurement says no, which answers it. The leftover rise is not an opt-level finding and is openly labeled unmeasured rather than asserted. Non-blocking; T754 measures snapshot minutes, so the session should make sure its after-measurement reads checks' own test lines if it means to test this guess."
+    },
+    {
+     "id": "D4 shared machine, user CPU as the steady figure",
+     "summary": "The trial ran on the shared machine (load 7-146), not 'one quiet machine', relying on user CPU with the config order rotated.",
+     "class": "within",
+     "why": "'Quiet machine' is the session's task line, not the GM's words; its purpose is a steady comparison, which user CPU with rotated config order serves, and checklist item 4 states the limit openly. No conclusion rests on the noisy wall times alone."
+    },
+    {
+     "id": "D5 incremental build reported for l7r_shared's edit",
+     "summary": "Warm edit rebuilds are reported as the same CPU at every level (12-17 s for an l7r_shared edit); guard and checks incremental figures are not stated in the block.",
+     "class": "within",
+     "why": "The incremental build figure decides only the crate that gets a lever, and that is l7r_shared alone (the guard is already at 2, checks shows no test effect), so the omitted figures decide nothing here; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D6 opt-level 1 declined again",
+     "summary": "Workspace opt-level 1 is declined (its tests match 2); the record is named in declined-rust-compile-levers.md.",
+     "class": "within",
+     "why": "The task line only asked that 1 be measured too, and it was. Choosing the level is a design choice. Aside: as written, 1's clean build (1,158 s) is cheaper than 2's (1,336 s) at equal test speed, which reads against 'buys nothing over 2'. T754 should check which level it pins."
+    },
+    {
+     "id": "D7 the then-figures' caveat checked first",
+     "summary": "Tier lines of 0-3 s (a binary already passed, running nothing) are excluded and medians of lines over 3 s used.",
+     "class": "within",
+     "why": "The task line asks for exactly this check first."
+    },
+    {
+     "id": "D8 trial method",
+     "summary": "A git archive of HEAD 9ade0ddcd3, fresh scratch targets per config, -j 3, bare cargo; three tests that read the real repository fail alike in every config (no .git).",
+     "class": "within",
+     "why": "Method choices inside a measurement; the three failures are the same in every config, so they do not bias the comparison."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6866,6 +6922,18 @@
   },
   "### T744 Approach (checklist part A)": {
    "sha256": "04a65cb6aa018baff73e20d77f4492923de54eaef882c86ec2dd3be5fd23eb49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T735 (the correctness tier's test seconds for rust/guard/shared, rust/guard and checks rose after 477 T691's workspace opt-level 0)": {
+   "sha256": "ef8a6a9975a4499647359da81e7638bd0de11ce6f191366e9d47b31039e20d58",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T735 Approach (checklist part A)": {
+   "sha256": "f2564700c691226c5aa6437f55f4d9476c90454806a9e5bf00b1ee204a1a3b61",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -28939,6 +29007,64 @@
      "summary": "rust/guard/shared coverage gaps in builder_queue/policy/closed.rs, policy/run.rs, repairs/set_aside.rs are not fixed here; filed as T752.",
      "class": "within",
      "why": "Lines outside this task's code and outside the heartbeat; filed rather than dropped. The request does not reach them, so leaving them to their own task narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T735 (the correctness tier's test seconds for rust/guard/shared, rust/guard and checks rose after 477 T691's workspace opt-level 0)",
+    "### T735 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 lever split to T754",
+     "summary": "T735 is a measurement that changes no source; the per-crate opt-level lever ([profile.dev.package.l7r_shared] opt-level = 2) and the tier snapshot minutes before/after are filed as T754.",
+     "class": "within",
+     "why": "Nothing asked is dropped: the task line's conditional lever and its before/after tier measure are carried whole by T754, and checklist item 9 makes T754's filing with that done-measure part of T735's done. The GM asked that filed follow-ups be actually done (2026-12-10) and that measurement come first (2026-12-16); splitting the measurement from the fix into two filed tasks honors both. Task granularity is not something his words fix."
+    },
+    {
+     "id": "D2 lever on l7r_shared only",
+     "summary": "Only l7r_shared gets the lever; l7r_guard (already at 2, its cost is l7r_shared's) and l7r_gate_checks (no effect at any level) get none.",
+     "class": "within",
+     "why": "Applies the task line's own condition ('if a crate's test run is the larger cost') crate by crate on the measured figures: the guard's excess disappears when l7r_shared alone is at 2 (s2), and checks shows 11-16 s user at every level, so a lever there would do nothing."
+    },
+    {
+     "id": "D3 checks' tier rise left as a labeled guess",
+     "summary": "checks' tier rise (8 -> 27 s median) is read as contention with the two suites beside it, labeled a GUESS, to be tested by T754's after-measurement.",
+     "class": "within",
+     "why": "The task asked whether opt-level 0 slowed these crates; for checks the measurement says no, which answers it. The leftover rise is not an opt-level finding and is openly labeled unmeasured rather than asserted. Non-blocking; T754 measures snapshot minutes, so the session should make sure its after-measurement reads checks' own test lines if it means to test this guess."
+    },
+    {
+     "id": "D4 shared machine, user CPU as the steady figure",
+     "summary": "The trial ran on the shared machine (load 7-146), not 'one quiet machine', relying on user CPU with the config order rotated.",
+     "class": "within",
+     "why": "'Quiet machine' is the session's task line, not the GM's words; its purpose is a steady comparison, which user CPU with rotated config order serves, and checklist item 4 states the limit openly. No conclusion rests on the noisy wall times alone."
+    },
+    {
+     "id": "D5 incremental build reported for l7r_shared's edit",
+     "summary": "Warm edit rebuilds are reported as the same CPU at every level (12-17 s for an l7r_shared edit); guard and checks incremental figures are not stated in the block.",
+     "class": "within",
+     "why": "The incremental build figure decides only the crate that gets a lever, and that is l7r_shared alone (the guard is already at 2, checks shows no test effect), so the omitted figures decide nothing here; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D6 opt-level 1 declined again",
+     "summary": "Workspace opt-level 1 is declined (its tests match 2); the record is named in declined-rust-compile-levers.md.",
+     "class": "within",
+     "why": "The task line only asked that 1 be measured too, and it was. Choosing the level is a design choice. Aside: as written, 1's clean build (1,158 s) is cheaper than 2's (1,336 s) at equal test speed, which reads against 'buys nothing over 2'. T754 should check which level it pins."
+    },
+    {
+     "id": "D7 the then-figures' caveat checked first",
+     "summary": "Tier lines of 0-3 s (a binary already passed, running nothing) are excluded and medians of lines over 3 s used.",
+     "class": "within",
+     "why": "The task line asks for exactly this check first."
+    },
+    {
+     "id": "D8 trial method",
+     "summary": "A git archive of HEAD 9ade0ddcd3, fresh scratch targets per config, -j 3, bare cargo; three tests that read the real repository fail alike in every config (no .git).",
+     "class": "within",
+     "why": "Method choices inside a measurement; the three failures are the same in every config, so they do not bias the comparison."
     }
    ]
   }

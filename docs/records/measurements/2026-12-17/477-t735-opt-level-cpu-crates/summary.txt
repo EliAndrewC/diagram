@@ -1,0 +1,50 @@
+config	crate	run wall med	run user med	run user+sys med	ser wall	ser user+sys
+head	l7r_shared	28.1	58.1	83.0	113/99	74/78
+head	l7r_guard	27.5	42.9	66.2	112/120	54/55
+head	l7r_gate_checks	21.1	14.6	36.8	79/139	34/39
+o0	l7r_shared	50.4	62.9	89.7	81	70
+o0	l7r_guard	51.0	50.0	76.6	73	51
+o0	l7r_gate_checks	18.1	15.3	39.2	35	34
+o1	l7r_shared	57.2	21.7	46.4	102	39
+o1	l7r_guard	42.7	30.3	72.3	84	35
+o1	l7r_gate_checks	6.6	11.2	34.5	48	32
+o2	l7r_shared	12.1	20.2	45.9	67	40
+o2	l7r_guard	65.8	34.4	90.5	93	48
+o2	l7r_gate_checks	8.4	12.5	37.6	64	30
+s2	l7r_shared	6.2	19.3	44.5		
+s2	l7r_guard	6.2	17.7	37.4		
+s2	l7r_gate_checks	3.7	13.6	36.7		
+
+config	edit	wall a/b	user+sys a/b
+head	shared-l7r_shared	18/74/52	12/15/13
+head	shared-l7r_guard	7/68/39	9/11/10
+head	shared-l7r_gate_checks	17/30/47	17/20/18
+head	guard	6/15/30	9/11/10
+head	checks	3/11/4	4/6/4
+o0	shared-l7r_shared	53/61	16/13
+o0	shared-l7r_guard	8/76	11/10
+o0	shared-l7r_gate_checks	18/99	21/20
+o0	guard	6/15	9/9
+o0	checks	17/23	5/5
+o1	shared-l7r_shared	39/21	16/17
+o1	shared-l7r_guard	17/24	10/11
+o1	shared-l7r_gate_checks	51/144	20/18
+o1	guard	6/10	9/10
+o1	checks	3/5	5/5
+o2	shared-l7r_shared	60/24	15/15
+o2	shared-l7r_guard	12/10	10/10
+o2	shared-l7r_gate_checks	79/196	24/23
+o2	guard	59/11	11/11
+o2	checks	6/4	5/5
+s2	shared-l7r_shared	26/70	15/14
+s2	shared-l7r_guard	58/7	10/8
+s2	shared-l7r_gate_checks	24/30	20/16
+s2	guard	10/33	8/8
+s2	checks	23/3	4/4
+
+config	clean build (nr + warm) wall s	user+sys s
+head	402	830
+o0	348	589
+o1	1158	2223
+o2	1336	2594
+s2	592	1531

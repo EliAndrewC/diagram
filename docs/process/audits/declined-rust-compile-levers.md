@@ -31,3 +31,9 @@ it is a time lever, not a memory one. The memory lever is the crate split, which
 The first split, measured by 477 T740 (`docs/records/measurements/2026-12-17/477-t740-measure-split-rss/results.md`): 477 T703
 cut l7r_gate_measure into measure (33.3k lines) and measure_time (34.8k). At opt-level 0 their harnesses peak at 0.60-0.63 and
 0.65 GB against the whole crate's 1.05, 38% lower, 4-10% over the fit's projection; an incremental rebuild peaks at 0.40-0.41.
+
+The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
+2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
+(58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;
+`l7r_gate_checks`' are 11-16 s at every level. Opt-level 1 bought little over 2: tests the same, clean build 1,158 s against
+1,336 s (13% less, 3.3x opt-level 0's). `l7r_shared` kept at 2 by its own package entry is filed as its own task, not made here.
