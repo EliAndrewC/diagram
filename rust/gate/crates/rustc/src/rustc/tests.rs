@@ -29,6 +29,7 @@ mod dependents;
 mod drain;
 mod failed;
 mod fmtfile;
+mod fn_length;
 mod hold_mark;
 mod hung;
 mod jobs;

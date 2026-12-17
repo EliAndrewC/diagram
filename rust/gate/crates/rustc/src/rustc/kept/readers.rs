@@ -183,7 +183,7 @@ impl Source {
 }
 
 // `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
-fn blanked(text: &str) -> String {
+pub(in super::super) fn blanked(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let at = |j: usize| chars.get(j).copied();
     let mut out = String::with_capacity(text.len());

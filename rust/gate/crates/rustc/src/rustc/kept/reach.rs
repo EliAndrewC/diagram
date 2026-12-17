@@ -94,7 +94,11 @@ fn in_tests(module: &str) -> bool {
 
 // The lines (from 0) the delta since `base` changed, by file from the tree's root, under the directories `dirs`: a hunk's new lines,
 // or the two lines either side of a removal; an untracked file whole (`usize::MAX`).
-fn changed_lines(root: &Path, base: &str, dirs: &[String]) -> BTreeMap<String, BTreeSet<usize>> {
+pub(in super::super) fn changed_lines(
+    root: &Path,
+    base: &str,
+    dirs: &[String],
+) -> BTreeMap<String, BTreeSet<usize>> {
     let mut lines: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
     let mut args = vec!["diff", "--no-renames", "--no-color", "-U0", base, "--"];
     args.extend(dirs.iter().map(String::as_str));

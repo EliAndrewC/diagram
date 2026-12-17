@@ -23,10 +23,10 @@ pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
-pub(super) use reach::reached;
+pub(super) use reach::{changed_lines, reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
-pub(super) use readers::{declared_readers, readers_refused, readers_said};
+pub(super) use readers::{blanked, declared_readers, readers_refused, readers_said};
 pub(super) use run_key::Covered;
 use run_key::{keyed, run_key};
 use stood::{keep_line, kept_lines, line_of, now, time_of};

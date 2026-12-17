@@ -5988,6 +5988,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T677 (477 T672's measurement: too_many_lines left after the lane's lint-fix in 10 of 30 first-attempt lint reds, 2026-12-14..17)": {
+   "sha256": "f71eb4f4430ec76cda868938176d9222e6202f2383b2810c45fcf2035d826a73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T677 Approach (checklist part A)": {
+   "sha256": "99d47ba181a2ba5acc9f2d946ad5b51683f4939e3a4f4f4f6a5be16a2d5ee214",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24842,6 +24854,64 @@
      "summary": "Part A item 12: the tier runs one at a time under its lock, so the reserved slot is free whenever a promotion build asks for it, unless that same run's own build is already in flight.",
      "class": "within",
      "why": "This is the plan's argument that the slot achieves the GM's purpose (the promotion's builds stop queueing for a slot). It is a statement of reasoning, not a carve-out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T677 (477 T672's measurement: too_many_lines left after the lane's lint-fix in 10 of 30 first-attempt lint reds, 2026-12-14..17)",
+    "### T677 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T677-D1 home",
+     "summary": "The check is a verb of the rustc crate (l7r-gate rust fn-length), not a check of the checks crate.",
+     "class": "within",
+     "why": "Where the code lives is design; the task line asks for a builder-side function-length check with no compile, and either home delivers it."
+    },
+    {
+     "id": "T677-D2 changed fns only",
+     "summary": "Only functions holding a line the delta changed (every function of a file new to git) are judged, not every function of a changed file.",
+     "class": "within",
+     "why": "The task line says 'over the delta's changed fns' verbatim; an untouched function is as develop has it, and develop's lint is green, so nothing the lane's lint would flag for this change is dropped."
+    },
+    {
+     "id": "T677-D3 when it runs",
+     "summary": "Run first on a code delta in make builder-checks, before the test build, red into rc without stopping later steps; a comment-only delta skips it as it skips every build step.",
+     "class": "within",
+     "why": "The task line puts it in make builder-checks. Skipping a comment-only delta loses nothing because clippy's count (ported here) does not count comment lines, so a comment-only change cannot push a function past the bar."
+    },
+    {
+     "id": "T677-D4 the count",
+     "summary": "Clippy's too_many_lines text rule ported: body between braces, lines with code outside comments, refused past 100; nested fns counted on their own and inside their outer fn; closures never.",
+     "class": "within",
+     "why": "The task line asks for 'the 100-line bar clippy's too_many_lines holds'. This is that bar and that rule, checked against clippy both ways on the real tree (measured 2026-12-17)."
+    },
+    {
+     "id": "T677-D5 left alone",
+     "summary": "An allow/expect of the lint on the function or the file is honoured, and files of no crate (rust/parked, which nothing compiles) are skipped.",
+     "class": "within",
+     "why": "Clippy itself does not fire in either case, so the lane's lint would not go red there either. Skipping them keeps the check from refusing work the lint accepts. The purpose (catching what lint-fix leaves for a fix-up builder) is untouched."
+    },
+    {
+     "id": "T677-D6 --all",
+     "summary": "An --all mode that scans the whole tree, kept for later measurements against clippy.",
+     "class": "within",
+     "why": "Its only use is to verify that the requested check agrees with clippy. That is enforcement or verification of the requested behavior, not new behavior."
+    },
+    {
+     "id": "T677-D7 merge base",
+     "summary": "The delta's merge base is taken from the held tree's own recorded start (485 T69) where the pool records one, else from --base.",
+     "class": "within",
+     "why": "This is how 'the delta' is found, a mechanism choice inside the task line's 'delta's changed fns'."
+    },
+    {
+     "id": "T677-D8 found and left",
+     "summary": "rust/gate's the_lane_is_a_subcommand test, red on any tree while a detection task is open, is not fixed in T677. It is filed as T687 and lands before T678.",
+     "class": "within",
+     "why": "This is a defect in another crate's test, outside what T677 asks for. Filing it and queueing it before the next lever is what the GM asked on 2026-12-16 ('a task gets filed ... immediately added to the queue'). It does not narrow T677's own scope."
     }
    ]
   }
