@@ -86,11 +86,13 @@ pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
 }
 
 // The step a check run in `answer`'s loop is, where it is one: a lint, a format, and a test run's `cargo test` (its build booked
-// apart first, `stepped`).
+// apart first, `stepped`), and `check --dependents`' compile of each crate (477 T629: its slot's start mark is step `check`, which
+// this line closes for `make holder-peaks`).
 pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     match cmd {
         "lint" => Some("lint"),
         "format" => Some("format"),
+        "check" => Some("check"),
         c if c.starts_with("test") => Some("test"),
         _ => None,
     }

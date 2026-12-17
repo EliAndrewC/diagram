@@ -29,7 +29,7 @@ const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:0
 {"ev":"Phase","step":"suite","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:41:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r-guard.sh"}
 {"ev":"Phase","step":"build","t0":"2026-12-01T10:12:00.000Z","t1":"2026-12-01T10:13:00.000Z","clone":"/c/x","scratch":true}
 {"ev":"Phase","step":"build","t0":"2026-12-01T11:00:00.000Z","t1":"2026-12-01T11:30:00.000Z","clone":"/c/x"}
-{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:50:00.000Z","t1":"2026-12-01T10:50:30.000Z","clone":"/c/none"}
+{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:38:00.000Z","t1":"2026-12-01T10:38:30.000Z","clone":"/c/none"}
 {"ev":"Run","step":"Phase"}
 {"ev":"Phase" not json
 "#;
@@ -353,6 +353,38 @@ fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     has(&out, "\nholds: 7 marks; 3 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
     has(&out, "\nguard cases (tier) ");
     has(&out, " 35s wide [l7r_guard]\n");
+}
+
+// THE DEPENDENTS' COMPILE IS READ (477 T629): `check --dependents`' `cargo check` (477 T281) writes a `check` Phase line a crate,
+// so M9, a `check` mark at 10:38:00 in `-b4` (a room slot's), is closed by its line of 10:38:00-10:38:30 and read as a wide
+// holder's span of 30 s, its kind `dependents check (builder)`; before, its step was none `WORK` names, its mark counted apart.
+#[test]
+fn a_dependents_check_line_closes_its_mark_and_is_a_wide_span() {
+    let dir = common();
+    std::fs::write(
+        dir.join("l7r-events/477-z.jsonl"),
+        concat!(
+            r#"{"ev":"Phase","src":"rust","step":"check","t0":"2026-12-01T10:38:00.000Z","t1":"2026-12-01T10:38:30.000Z","code":0,"make":"builder-checks","clone":"/c/diagram-backlog-b4","crates":["rust/gate/crates/task"]}"#,
+            "\n"
+        ),
+    )
+    .unwrap();
+    let slots = slots(&dir);
+    let mut holds = std::fs::read_to_string(Path::new(&slots).join("holds.jsonl")).unwrap();
+    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:38:00.000Z","clone":"/c/diagram-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/task"],"pid":1,"slot":"room"}"#);
+    holds.push('\n');
+    // M10, a `check` mark at 10:01:30 that no line closes, taken before the logs' first `check` line: written before the step had
+    // a line (the 2,043 marks of 2026-12-14..16), so it stays counted apart - never read as open or as killed by the 9.50 at
+    // 10:02:00, within the 30 s reach the closed `check` span gives it
+    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:30.000Z","clone":"/c/diagram-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/land"],"pid":1,"slot":"wide"}"#);
+    holds.push('\n');
+    std::fs::write(Path::new(&slots).join("holds.jsonl"), holds).unwrap();
+    let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let out = got.stdout;
+    has(&out, "\nholds: 9 marks; 3 closed by a Phase line, 1 killed (a span from its mark to the kill), 3 open (no Phase line, no kill in reach), 2 of a step no Phase line closes\n");
+    has(&out, "\ndependents check (builder) ");
+    has(&out, " 30s wide [task]\n");
 }
 
 // A second builder test build in `-b2` (its `slot-wait`, wide), before B and adding less, (two waits and two steps on one tree and make, each matched

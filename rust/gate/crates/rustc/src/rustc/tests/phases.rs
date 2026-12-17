@@ -142,6 +142,21 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
     assert_eq!(lines, Vec::<Value>::new());
 }
 
+// THE DEPENDENTS' COMPILE WRITES ITS LINE (477 T629): `check --dependents`' `cargo check` of each crate (477 T281) takes a build
+// slot and writes its start mark as step `check`, so it writes a `check` Phase line a crate, which closes that mark for `make
+// holder-peaks`; with none, 2,043 marks of 2026-12-14..16 were "of a step no Phase line closes" and their compiles unread.
+#[test]
+fn a_dependents_check_writes_a_check_line_a_crate() {
+    let (root, world) = built("phases-check");
+    let (done, lines) = during(&root, 0, || answer(&world, "check", &[], false));
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert_eq!(
+        steps(&lines),
+        [step("check", "rust/a", 0), step("check", "rust/b", 0)]
+    );
+    assert_eq!(super::super::phase::step_of("check"), Some("check"));
+}
+
 // The counting-free run (`make counters-inert`'s `test-no-counters`) is split as a fresh run is, with its own features on both calls;
 // a build that fails is booked `build` with its code, and nothing runs after it.
 #[test]

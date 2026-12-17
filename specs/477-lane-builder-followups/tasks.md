@@ -29,7 +29,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/10-t570.md`
 - `tasks/11-t567-to-t612.md`
 - `tasks/13-t620-to-t623.md`
-- `tasks/15-t627-to-t629.md`
 - `tasks/16-t630-to-t633.md`
 - `tasks/17-t636.md`
 - `tasks/18-t637.md`
@@ -70,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T704 [measurement-filed] [kind: structural/tooling] split l7r_shared (103k lines, test harness 1.46 GB peak rustc, 31 dependents, the critical path's gate) and l7r_guard (83k, 1.06 GB, no dependents) for compile memory, each in two by lines or along its own seams: halves projected at 0.85 and 0.57 GB by 477 T664's fit (docs/records/measurements/2026-12-16/477-t664-crate-peak-rss/results.md); l7r_shared's split moves imports in 31 crates (a facade keeps paths but rebuilds every dependent on any edit), l7r_guard's keeps guards() fixed order; measured after by the same wrap.sh run
       research: rendering
 - [ ] T706 [kind: local/tooling] the correctness tier and the lane gate never wait on a builder's pre-warm or tool rebuild in the shell build slot (the GM, 2026-12-17 ~06:0xZ: 'one commit promoting since 12:11 ... more than half an hour to promote one single commit ... something has become extremely broken about our promotion process in a way that is grinding things nearly to a halt'): check-2996 waited 300+ s in scripts/hooks/lib/build-slot.sh's two slots (feature 461 T207) held by b3's pre-warm (cargo test --no-run) and b3's tool build - a different lock from T628's rustc slots, so T676's reserved slot does not reach it; fix: (1) a pre-warm never holds a build slot while a tier or gate build waits - it yields at once (killed, its cache kept) and pre-warms run only when no tier or gate build is queued; (2) build-slot.sh reserves one slot for the tier's and the gate's tool builds, as T676 does for rustc; (3) the tier's and gate's wait line names its holders and their class; measured: the tier's slot-wait minutes per snapshot before/after (check-2950.. figures in T694's record); tested; T700 (the jobserver) folds the rest in later
+      research: rendering
+- [ ] T702 [kind: local/tooling] make task-time and where-time book the dependents' compile: since 477 T629 the check --dependents run writes a check Phase line a crate, which where_time/columns/ran.rs's kind books to no category, so its compile minutes stay out of every task's breakdown (rust/gate/crates/measure/src/measure/where_time/columns/ran.rs; rust/gate/crates/rustc/src/rustc/phase.rs)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering

@@ -2,12 +2,13 @@
 // `docs/records/measurements/2026-12-02/470-t45-holder-peaks/holders.py`, which 470 T48's check reruns): `make holder-peaks`.
 //
 // It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step compiles or runs tests - `build`,
-// `cover-build`, `tool-build`, `guard-cases`, `prewarm`, `lint`, `test`, `cover-run`, `suite` - and the sampler's rows (one every 10 s; their
-// `shared.used`, the figure memguard and the handout line read). A holder's span is its step's `[t0, t1]`, its start moved past
-// its own `slot-wait` / `slot-small` waits. A wait's OWNER is the step of its tree and make that holds it inside its span and
-// began last before it: a lane gate's make runs its steps side by side, so a wait inside a long step (a coverage build) is often a
-// later step's. A `build` or `lint` whose `slot-small` line has code 0 took the small lane; every other build, cover-build,
-// tool-build, guard-cases run (470 T78) and pre-warm a wide slot; a test run, a coverage run and a hooks suite take none (461 T252).
+// `cover-build`, `tool-build`, `guard-cases`, `prewarm`, `lint`, `test`, `cover-run`, `suite`, `check` (477 T629) - and the
+// sampler's rows (one every 10 s; their `shared.used`, the figure memguard and the handout line read). A holder's span is its
+// step's `[t0, t1]`, its start moved past its own `slot-wait` / `slot-small` waits. A wait's OWNER is the step of its tree and
+// make that holds it inside its span and began last before it: a lane gate's make runs its steps side by side, so a wait inside a
+// long step (a coverage build) is often a later step's. A `build` or `lint` whose `slot-small` line has code 0 took the small lane; every other build, cover-build,
+// tool-build, guard-cases run (470 T78), dependents check (477 T629) and pre-warm a wide slot; a test run, a coverage run and a
+// hooks suite take none (461 T252).
 //
 // The report (`holders/report.rs`): each kind's memory added over its BASE, read ALONE / NO-WIDE / ANY; the least-squares mean a
 // live span of each group adds; the high samples by whether a coverage build was live; and, with `--at FROM TO`, each sample of a
@@ -38,7 +39,9 @@ const GIB: f64 = 1_073_741_824.0;
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
 // The steps that compile or run tests: a span each.
 // `guard-cases` (470 T78): `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, a wide slot's holder, its line written since then.
-const WORK: [&str; 9] = [
+// `check` (477 T629): `check --dependents`' `cargo check` of each crate built on a changed one (477 T281), a wide slot's holder,
+// its line written since then.
+const WORK: [&str; 10] = [
     "build",
     "cover-build",
     "tool-build",
@@ -48,6 +51,7 @@ const WORK: [&str; 9] = [
     "test",
     "cover-run",
     "suite",
+    "check",
 ];
 // A wait's slack: a wait owned by a step may start or end this many seconds past it (the logs' stamps are to the millisecond).
 const SLACK: f64 = 0.05;
@@ -126,6 +130,7 @@ fn kind(r: &Value) -> String {
         ),
         "suite" => format!("hooks suite ({})", by("tier", "other")),
         "guard-cases" => format!("guard cases ({})", by("tier", "other")),
+        "check" => format!("dependents check ({})", by("tier", "builder")),
         "prewarm" => "pre-warm".to_owned(),
         "lint" => "lint".to_owned(),
         "test" => "test run".to_owned(),
@@ -221,9 +226,8 @@ fn spans(work: &[Value], mut waits: Waits) -> Vec<Span> {
             }
             let slot = match text(r, "step") {
                 "build" | "lint" if lane == Some(0) => "small",
-                "build" | "lint" | "cover-build" | "tool-build" | "guard-cases" | "prewarm" => {
-                    "wide"
-                }
+                "build" | "lint" | "cover-build" | "tool-build" | "guard-cases" | "prewarm"
+                | "check" => "wide",
                 _ => "none",
             };
             let crates = r["crates"]

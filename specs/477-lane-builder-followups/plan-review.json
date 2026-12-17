@@ -6216,6 +6216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T629 (477 T621's measurement, 2026-12-16: 1,560 wide and 250 room slot takes of `check` closed by no Phase line, 2,043 marks \"of a step no Phase line closes\")": {
+   "sha256": "04fddbb16c5ecd0f3edf5b11d8b1d58d8857f9ae54929d83b73e853623f1db7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T629 Approach (checklist part A)": {
+   "sha256": "1133c30e1286310107766f90becfd1e03ea42591e51f0d7030fae181412bdcb9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25830,6 +25842,131 @@
      "summary": "Order: after 477 T655, before T676, T678 and T661; budget one landing; a measurement record named by the declined-levers audit entry.",
      "class": "within",
      "why": "Sequencing and bookkeeping; the GM ranked measurement tasks right after showstoppers (request-491, 2026-12-16 ~17:5xZ), and measuring before the tasks that consume the peaks follows."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T629 (477 T621's measurement, 2026-12-16: 1,560 wide and 250 room slot takes of `check` closed by no Phase line, 2,043 marks \"of a step no Phase line closes\")",
+    "### T629 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 step name `check`",
+     "summary": "phase::step_of names `check` a step of its own; the line is written under the cargo subcommand's name, not `dependents`.",
+     "class": "within",
+     "why": "Anchor: request.md 2026-12-16 (compiles bounded by count, 477 T621) and the follow-ups-get-worked passages; spec-cited is empty and the task line is the session's. The name is what joins the line to the existing start mark; it is the mechanism of 'holder-peaks reads the dependents' compile', and narrows nothing."
+    },
+    {
+     "id": "D2 one Phase line a crate, fields as a lint's",
+     "summary": "stepped writes a check line at each crate's end: span, code, crates (shown), make target.",
+     "class": "within",
+     "why": "Carries the task as asked; the same fields every other step's line carries."
+    },
+    {
+     "id": "D3 wide holder; room slot read as wide",
+     "summary": "A check span is a wide holder, never the small lane; a room slot (a wide take past the count, 472 T11) is read as wide, as a room-slot build already is.",
+     "class": "within",
+     "why": "A classification of what the compile takes, stated from the code (no lane ask, no `alone` key); consistent with how the reader already treats room-slot builds. Nothing of the ask is left out."
+    },
+    {
+     "id": "D4 kind names",
+     "summary": "Kind `dependents check (builder)`, or `(tier)` under check-tier.",
+     "class": "within",
+     "why": "Labeling of the new rows; no scope effect."
+    },
+    {
+     "id": "D5 unclosed check marks read as any WORK step's",
+     "summary": "From landing on, a check mark closed by no line reads killed where a kill-high sample falls in its reach, else open.",
+     "class": "within",
+     "why": "For marks written after the line exists, an unclosed mark is a real anomaly and the existing WORK rule is the reader's ordinary answer for it."
+    },
+    {
+     "id": "D6a no lines back-written for 2026-12-14..16",
+     "summary": "The 1,560 wide and 250 room takes the task line names get no Phase line; no line can be written for them now.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's motivating takes are left without a reading, which narrows it, but a Phase line records a compile's span and code at its end and those were never recorded: writing them now is not possible (the block's claim; the bundle holds nothing against it). The rule going forward is the request's purpose (every compile seen), and it is delivered."
+    },
+    {
+     "id": "D6b old check marks re-read as open or killed instead of counted apart",
+     "summary": "Bundled under D6: the same historical marks, which today are counted apart as 'of a step no Phase line closes', will once `check` joins WORK be read by any window over 2026-12-14..16 as open, or as killed where a kill-high sample falls in their reach.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Adjudicated apart from D6a: the impossibility of writing lines does not force this; it is a chosen reader behavior. Those 1,810 compiles finished; reading them as open holders (reach running on to the window's end) or as killed is a wrong answer from the tool on the very question it exists for - which compiles held memory and which were killed - over the exact window T621 measured and that the compile-bound and builder-count work (request.md 2026-12-16, 'raising the builder cap one at a time as you monitor what the numbers seem to be doing') compares against. Today the report says honestly that it cannot read them; after the change it would misreport them. That is a defect introduced, not a difference. Fix: keep check marks no `check` line could have closed (those before the first `check` Phase line, or before the landing) counted apart as now, and apply the WORK open/killed rule only to check marks written after; a red-first test that a pre-landing unclosed check mark is still counted apart."
+    },
+    {
+     "id": "D7 scope: check only",
+     "summary": "Only the check step gains a line; the 2,043 - 1,810 = 233 other unclosed marks are untouched.",
+     "class": "within",
+     "why": "The task line names the dependents' compile; the done-measure says the count falls by the check marks, which is consistent."
+    },
+    {
+     "id": "D8 task-time booking found and left, T702",
+     "summary": "where_time's kind books no check line; left, filed as T702, lands next.",
+     "class": "within",
+     "why": "Task-time was not asked; the minutes stay unbooked exactly as before (there was no line), so no wrong outcome is introduced or left by this task, and the gap is filed and scheduled next, per the request's 'a gap found ... is filed, and worked at once'."
+    },
+    {
+     "id": "D9 exits and done-measure",
+     "summary": "Green: two new tests and builder-checks on the two crates; done measured by the first holder-peaks after landing showing dependents check rows.",
+     "class": "within",
+     "why": "Measures the asked-for outcome; figures carry their date and method (T621 2026-12-16; make rust-test ONLY= 2026-12-17)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T629 (477 T621's measurement, 2026-12-16: 1,560 wide and 250 room slot takes of `check` closed by no Phase line, 2,043 marks \"of a step no Phase line closes\")",
+    "### T629 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T629-D1 step named check",
+     "summary": "The dependents' compile's Phase line is step `check` (the cargo subcommand), not `dependents`.",
+     "class": "within",
+     "why": "The start mark already writes step `check` and the join is by step; any other name would leave every mark unclosed and defeat the task line. A mechanism choice inside the task."
+    },
+    {
+     "id": "T629-D2 check span is a wide holder",
+     "summary": "A `check` span is read as a wide holder (a room slot past the count read as wide), never the small lane.",
+     "class": "within",
+     "why": "A factual classification of what the compile takes (it never asks the lane); it makes holder-peaks read the compile as the task line asks, and narrows nothing the request or task line names."
+    },
+    {
+     "id": "T629-D3 kind names dependents check (builder)/(tier)",
+     "summary": "The holder kind is `dependents check (builder)`, or `(tier)` under check-tier.",
+     "class": "within",
+     "why": "Labeling of the new rows; serves the reader seeing the compile, decides nothing the request left to the GM."
+    },
+    {
+     "id": "T629-D4 no lines back-written for 2026-12-14..16",
+     "summary": "The 1,560 wide and 250 room takes the task line names get no Phase line; only compiles after the landing are read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible: the span, code and crates were never recorded for those compiles, so no line can be written for them now. Round 1 ruled the same; unchanged."
+    },
+    {
+     "id": "T629-D5 pre-line check marks stay counted apart",
+     "summary": "An unclosed `check` mark taken before the logs' first `check` line stays counted apart (LINED_LATE), as today; only marks at or after it are read as killed or open.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE D6b: the historical marks are no longer re-read as open or killed (a false reading of T621's own window), they keep today's reading. Nothing the request or task line asks is narrowed; the rule by the first line rather than a date is mechanism. Its red-first case is recorded."
+    },
+    {
+     "id": "T629-D6 task-time booking left (T702)",
+     "summary": "where-time/task-time keeps not booking `check` lines; filed as T702, landing after this task.",
+     "class": "within",
+     "why": "Neither the request's T621 amendment nor the task line asks for task-time booking; the minutes stay unbooked as before (no regression, no defect introduced), and the follow-up is filed rather than dropped."
+    },
+    {
+     "id": "T629-D7 exits and done measure",
+     "summary": "Green on the two new tests and builder-checks over rustc and measure; done shown by the first holder-peaks after landing showing dependents check rows and the unclosed count falling by the check marks.",
+     "class": "within",
+     "why": "Verification of exactly what the task line asks (the compile visible to holder-peaks); enforcement of the request, not added scope."
     }
    ]
   }

@@ -12,7 +12,7 @@
 // that ended; GUESS, a knob - a stopped holder's mark would otherwise take a burst hours later). Its kind is its step's, marked
 // ` (killed)`, so the regression counts it in its group. Any other is OPEN and counted, no span: its end is unknown. A step no
 // `Phase` line ever closes (none of `WORK`; `guard-cases` was one until 470 T78 gave `tests/hooks/guard-cases.sh` its line) is
-// counted apart.
+// counted apart. So is a `check` mark taken before the logs' first `check` line (477 T629, `LINED_LATE`).
 
 use std::collections::HashMap;
 
@@ -23,6 +23,11 @@ use super::{kind, text, Row, Span, WORK};
 
 // memguard's kill point on the sampler's `shared.used`, in GiB (about 9.3, 470 T40; `report.rs`'s last edge).
 const KILL_GIB: f64 = 9.3;
+
+// The steps whose marks were written before the step had a `Phase` line (477 T629: `check`, the dependents' compile of 477 T281,
+// its line written since 477 T629 - 2,043 marks of 2026-12-14..16 closed by none). A mark of one taken before the logs' first line
+// of its step could never be closed, so it is counted apart as before, never read as open or killed: those compiles ended.
+const LINED_LATE: [&str; 1] = ["check"];
 
 // A `Phase` line's closing: its `t1`, `clone` and `make`.
 type Close = (f64, String, String);
@@ -62,6 +67,8 @@ pub(super) fn join(
 ) -> Joined {
     let mut by_key: HashMap<(String, Vec<String>), Vec<Close>> = HashMap::new();
     let mut by_step: HashMap<&str, Vec<Close>> = HashMap::new();
+    // each `LINED_LATE` step's first line's start in the logs
+    let mut lined_from: HashMap<String, f64> = HashMap::new();
     for r in logs
         .iter()
         .flat_map(|t| t.lines())
@@ -75,6 +82,11 @@ pub(super) fn join(
             text(&r, "make").to_owned(),
         );
         let k = key(&r);
+        if LINED_LATE.contains(&k.0.as_str()) {
+            let t0 = epoch_iso(text(&r, "t0"));
+            let at = lined_from.entry(k.0.clone()).or_insert(t0);
+            *at = at.min(t0);
+        }
         by_step
             .entry(WORK.iter().find(|s| **s == k.0).copied().unwrap_or(""))
             .or_default()
@@ -118,6 +130,10 @@ pub(super) fn join(
             never += 1;
             continue;
         };
+        if LINED_LATE.contains(&step) && lined_from.get(step).is_none_or(|at| t0 < *at) {
+            never += 1;
+            continue;
+        }
         let reach = t0 + longest(step);
         let first = rows.partition_point(|r| r.t < t0);
         let run: Vec<&Row> = rows[first..]
