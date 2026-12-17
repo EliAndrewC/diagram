@@ -88,3 +88,23 @@ fn the_guard_names_the_cause_and_its_route_once_and_holds_nothing() {
     assert!(first.contains("make file-staged"), "{first}");
     assert_eq!(second, "");
 }
+
+// 477 T631 fix-up r592: since the memory line retired, the walk's refusal other than the base (the count, the take's) is asked
+// first by the Stop itself, so it reaches the walk only where the Stop's reading of the lane stands under another common
+// directory than the clone's (or the take's refusal lands between the two reads): that refusal is said in the handout's words.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn a_take_refused_under_the_stop_s_reading_alone_is_said_as_the_handout_s_refusal() {
+    let (dir, clone) = world("clone-refused-read", "T3 fix crates=rust/guard files=-\n");
+    let other = dir.join("o");
+    refused(&other);
+    let read = crate::shared::lane_wake::Reading::new(other.join(".git"));
+    let said = super::super::judge_in(&stop("done"), Some((&clone, &read)), 3);
+    assert_eq!(
+        said,
+        super::Said::Refused(format!(
+            "make builder-tree refuses every take until staging or origin/main moves: {} (477 T133)",
+            SAID.trim_start_matches("builder-tree: ").trim_end()
+        ))
+    );
+}
