@@ -137,3 +137,31 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
         "make queue-add T=T4"
     );
 }
+
+// 477 T249: over the caller's reading of the lane, the owed repair's own pick passes the count as it does read afresh.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
+    let dir = TempDir::new("handout-refusal-read");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    owe(&common);
+    let read = crate::lane_wake::Reading::new(common.clone());
+    let pool = Pool {
+        common: &common,
+        clone: &clone,
+        held: &[],
+        counted: 2,
+        builders: 2,
+        read: Some(&read),
+    };
+    assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
+    assert_eq!(
+        refusal(&pool, &pick(&["T3"], false)),
+        Some(Refusal::Count {
+            held: 2,
+            builders: 2
+        })
+    );
+}
