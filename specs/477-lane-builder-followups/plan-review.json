@@ -6042,6 +6042,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T651 (the GM 2026-12-16, specs/489-lane-builder-followups-2/request.md: the map code switched off while the process work runs, and kept apart from the process tooling)": {
+   "sha256": "d8ca9fdd90382d653fe700309899acc2137560360b8bbcd4c037b3a0fab9755a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T651 Approach (checklist part A)": {
+   "sha256": "8422e9dce70e53b4dd06d7eefeddc5b2e98965a8e4aaae8a975569dae50b6030",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25357,6 +25369,53 @@
      "summary": "Recorded in critical.rs's header, tool-source.sh, the crate's guide row, the build-slot audit's -j section (an Adopted 2026-12-17 paragraph with its falsifier) and RN-205's knob list.",
      "class": "within",
      "why": "The task line asks for RN-205's knob list to name it; RN-205 is the GM's 2026-12-16 ask for a reviewer watching for an emerging bottleneck. The other records state the moved constant where it is read."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T651 (the GM 2026-12-16, specs/489-lane-builder-followups-2/request.md: the map code switched off while the process work runs, and kept apart from the process tooling)",
+    "### T651 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 split",
+     "summary": "T651 becomes the measurement only (the crates, the checks, the dependencies and the price); the switch itself, its skips, its test, its switches.json entry and the rest of the task line are filed as T697, built from the record's section 2 and landing before T683.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows T651's line, which also includes the switch. It drops nothing the GM asked for. It puts his request in an order, and that order is the task line's own: 'FIRST measure which crates and checks are map-only ... (nothing the tooling builds or runs is switched off), then the switch'. The switch's scope cannot be set until the measurement exists, so building the switch in the same task would not get it in sooner. His 'able to do that now?' and 'turn off the map code, get things working now' are not defeated by one extra landing, because T697 is scheduled ahead of T683 and the GM ranks measurement tasks first after showstoppers (request-489, 2026-12-16 ~17:5xZ). The purpose, saving RAM, CPU and wall clock in the short run, survives. One limit: T697's line is not in the bundle. That it is filed and carries the whole rest of T651's line (comment-only edits still pass the house-style and citation checks; a test that a map-only change runs no map build or test; make switches lists it; no process reviewer note) is the block's claim, and I could not see it. If T697 omits any of those, the split stops being legitimate."
+    },
+    {
+     "id": "D2 shared stays on",
+     "summary": "Nothing the process tooling builds or runs is switched off; the gate crates pool, registry, research and core are shared and stay built.",
+     "class": "within",
+     "why": "The task line says this, and it is physically necessary, because process commands build those crates. It does not keep the map code building on process changes. The block measures that no gate or guard crate depends on mode_a or phases. Its inventory also lists builder-checks' compile of crates built on a changed one, the Rust checks over every package, the pre-warm and the rest, which are exactly the paths a switch must cut. 424 of the 432 key moves come in through dependencies, so the switch's reach is decided at those paths, and they are listed."
+    },
+    {
+     "id": "D3 browser/embed not map-only",
+     "summary": "rust/browser and rust/embed are classed shared, not map-only, because the archive and uncited fetch through l7r-browser and the research search runs l7r-embed.",
+     "class": "within",
+     "why": "The task line leaves it open: 'whichever of rust/browser, rust/embed are map-only'. The answer is measured by its stated method (git grep -w for each binary's callers, each hit read), and that method can support it. Keeping process-run tools on is the GM's own boundary: he asked to turn off the mapping code, not the process tooling."
+    },
+    {
+     "id": "D4 move or decouple nothing",
+     "summary": "No code is moved or decoupled now; the map/process/shared split and every cross-dependency are written down as the inventory for the later extraction.",
+     "class": "within",
+     "why": "These are the GM's words: 'my inclination is to just turn off the map code, get things working now, and then pull it out into its own repo once things are in a better state'. The task line says the same: 'nothing is moved or decoupled in this task'. His 'keep map code completely separate' points to that extraction later, and the dependency inventory serves it."
+    },
+    {
+     "id": "D5 stale Python paths to T697",
+     "summary": "The stale .py engine patterns in the root CLAUDE.md, delta.rs and stamp.rs (visible effect: the browser stamp area matches no file) are left for T697.",
+     "class": "within",
+     "why": "The task line puts the CLAUDE.md drop 'in the same change' as the switch, so carrying it in T697 with the switch follows the line. This may be a defect: a stamp area that matches no file. If so, it is not dropped. It is filed into the very next task, which lands before T683, so the rule to fix it before moving on is kept. It rides on D1."
+    },
+    {
+     "id": "D6 routine",
+     "summary": "The audit entry docs/process/audits/map-work-switch.md naming the record; [perf] measurement, not engine speed; budget of one landing; no step table; red exit through make arbiter-ask.",
+     "class": "within",
+     "why": "These are house mechanics for a measurement that decides a choice. None adds behavior the GM did not ask for. The audit entry records the measured basis of the switch's scope. It is not a process reviewer note (RN-), which the GM ruled out."
     }
    ]
   }

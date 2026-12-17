@@ -95,3 +95,19 @@ The GM, ~00:47Z, as the task line quotes him: "the builder deliberately doesn't 
 > Can we reserve a builder slot for the promotion queue?
 
 (the GM, 2026-12-17 ~01:4xZ, as T676's task line quotes him)
+
+## 2026-12-16: the map code switched off while the process work runs (477 T651)
+
+> Speaking of our tests and which tests we run, many of our tests have to do with our actual mapping code which the project notionally is about, even though we have put that on hold in order to do all of this process work. With this in mind, because we know for a fact that we are not working on our mapping right now, and that it will actually be quite some time, possibly weeks, before we pick it back up, then are we able to, like, switch off the mapping tests so that we just don't ever run any of them for the foreseeable future until we decide to pick the mapping work back up? That seems like it would save quite a lot of time. Now, I realize that one way in which we might be challenged in this is that some of our process work involves modifying comments in the mapping code such that our mapping comments should be updated to refer to process decisions and process rules by their idents. But I think that we could still turn off all compilation and all tests and all of that stuff, like our, our static checks and whatnot, for the mapping code while still doing this in order to speed up our development pipeline, given that we're just not gonna be actually using the mapping code for a very long time. I mean, days or weeks. So, I would like to save that RAM and that CPU and that wall clock time. And we can still update the comments and, hey, you know what? If it turns out that there end up being linting errors or things that we have to fix when we do pick the mapping code back up, that's fine. That will be much easier to do in, like, a one-time pass days or weeks from now than it will be to maintain it along the way. Do you think you'd be able to do that now? This would not be a long-term thing because once we nail our process down, then of course we will want to turn all of this back on. But I really think that this will help us in the short run.
+
+> So unlike our other kind of changes, this isn't the kind of thing I would want the process reviewer to consider, because in the long run, it would be completely silly for the process reviewer to be thinking about whether or not our mapping code is important in a mapping project, ha ha. But I think we should do this now in order to get to the point where we even have a process reviewer to be able to turn on, you know?
+
+(the GM, 2026-12-16 ~18:0xZ - no process reviewer note: a short-run switch, his to turn back on)
+
+## 2026-12-16: map code kept apart from the process tooling; the extraction later (477 T651)
+
+> For what it's worth also, um, I would like to keep map code completely separate from tooling code, or I guess completely separate from tooling code where the tooling is about process tooling rather than like map tooling, you know? Because remember that one of the things that we have as a goal for this is that we want to eventually pull the process stuff and like our build pipeline and everything about the software factory that we are building out into its own project. I mean, honestly, if we're disabling map code, then I suppose a question we might need to ask ourselves is whether it makes sense to do that now instead of waiting. But my inclination is to just turn off the map code, get things working now, and then pull it out into its own repo once things are in a better state, because that just seems much better to me.
+
+(the GM, 2026-12-16 ~18:2xZ, on 477 T651's map-work switch)
+
+(copied verbatim from specs/489-lane-builder-followups-2/request.md, where they were first recorded)
