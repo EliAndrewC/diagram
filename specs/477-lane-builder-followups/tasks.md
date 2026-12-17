@@ -84,6 +84,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T687 [kind: local/tooling] rust/gate's test tests::the_lane_is_a_subcommand (gate/src/lib.rs:486) asserts the live lane status opens 'lane: ', red whenever a detection task is open: lane status now prints a 'detection: 1 open ...' line first (477 T626; seen 2026-12-17 with 477 T684 open, in 477 T677's builder-checks test --dependents); read past the detection line or assert on a fixture
       research: rendering
+- [ ] T689 [kind: local/tooling] the correctness tier's and lane gate's builds run with more compile jobs in the reserved slot (measured 2026-12-17 ~03:4xZ, 32 tier snapshots check-2950..2981: code-changing promotions 13-52 min, compile 76% of their time, slot-wait 0% median, tests 3%, hooks 3%; check-2981 after T676 31.4 min, ~25 in rust-changed): T628 caps every build at -j 3 (its report: cold builds ~2.3x as long) and the tier's are on everyone's critical path - the reserved slot's builds take L7R_BUILD_JOBS_CRITICAL jobs (a knob, start at 8) with their memory judged against T664's per-crate peaks and memguard's line; measured as the tier's compile minutes per code-changing snapshot before and after; RN-205's knob list names it; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
