@@ -1517,7 +1517,8 @@
         "plan-done/496-T730-T730.md"
       ],
       "T652": [
-        "plan-done/497-T652-T652.md"
+        "plan-done/497-T652-T652.md",
+        "plan-done/501-T652-T652.md"
       ],
       "T679": [
         "plan-done/498-T679-T679.md"
@@ -3623,7 +3624,8 @@
       "plan-done/497-T652-T652.md",
       "plan-done/498-T679-T679.md",
       "plan-done/499-T697-T697.md",
-      "plan-done/500-T703-T703.md"
+      "plan-done/500-T703-T703.md",
+      "plan-done/501-T652-T652.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",

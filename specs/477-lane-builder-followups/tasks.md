@@ -77,6 +77,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T748 [kind: local/tooling] lane's coverage red at the base, found by 477 T703's make builder-checks CRATE=rust/gate/crates/lane on 2026-12-17: rust/gate/crates/lane/src/end/fixup_tree.rs line 136 (scratch's spawn-error map_err) and end/fixup_tree/tests.rs lines 60, 86, 113, 139 (the never closures' unreachable!() bodies) reached by no test (477 T636's code); and a test comment in lane/src/attribute/tests.rs still names rust/gate/crates/measure/src/measure/ for a module T703 moved to measure_time
       research: rendering
+- [ ] T749 [kind: local/tooling] an express lane for short checks: a check that compiles little or nothing (one test, an already-built test binary, a no-compile check) never queues behind a long compile (the GM, 2026-12-17 ~15:4xZ: 'this is like the express lane at the grocery store ... a 0.1-second test does not need to wait nine minutes on a really slow compile'; the builder sample: slot waits at least 33% of ten builders' 716 min, T716's 0.10 s red test took 560 s, four checks hit the 590-600 s ceiling): a check whose test binary is current runs without taking a compile token, and short compiles (one crate's incremental rebuild under a size estimate) draw from a small reserved express share of T700's token pool that the long builds (cover, full builder-checks, pre-warm) may not take; measured as builders' slot-wait minutes and the p50/p90 of a single-test check's wall time before and after; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
