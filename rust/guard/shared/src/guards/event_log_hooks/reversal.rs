@@ -181,6 +181,29 @@ pub(super) fn reversal(log: &Path, path: &Value, old: &Value, new: &Value) -> bo
         && std::fs::File::open(log).is_ok_and(|f| index::olds(&f, log, path, CHUNK).contains(new))
 }
 
+// Whether some check has dispatched rounds on `path`'s subject (a page's `q:NNNN`, a pop-up's `modal:<kind>/<name>`) in the clone's
+// check state - the rounds `make arbiter-bundle` puts to a reversal's ruling (477 T726, ask:b4-facts-reversal). A file with none,
+// a builder's own code or a page no check has read, owes the arbiter nothing: its bundle is refused as empty ("a reversal with no
+// check rounds on ..."), and on 2026-12-17 such a row on a builder's `facts.rs` held the coordinator at least 17 minutes. That
+// iteration is the builder's own brief tripwire's.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
+pub(super) fn has_rounds(root: &Path, path: &str) -> bool {
+    let subject = crate::checks::rounds::subject_of_path(path);
+    let state = crate::checks::state_path(&root.to_string_lossy())
+        .map(|p| crate::checks::load(&p))
+        .unwrap_or(Value::Null);
+    let on = |d: &Value| {
+        d.get("subjects")
+            .and_then(Value::as_array)
+            .is_some_and(|s| s.iter().any(|x| x.as_str() == Some(&subject)))
+    };
+    !subject.is_empty()
+        && state
+            .get("dispatches")
+            .and_then(Value::as_object)
+            .is_some_and(|m| m.values().any(on))
+}
+
 mod index;
 
 #[cfg(test)]

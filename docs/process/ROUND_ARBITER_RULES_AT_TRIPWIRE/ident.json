@@ -235,7 +235,7 @@
     },
     {
       "tests": "rust/guard/shared/src/guards/event_log_hooks/tests.rs",
-      "why": "the event log's lines and filing, HOOK_EVENTS_LOGGED's; an_edit_that_puts_back_replaced_text_owes_the_arbiter and a_builder_s_own_reversals_are_swept_at_its_hand_in assert reversal_tripped - their rule comments wait on 485 T148"
+      "why": "the event log's lines and filing, HOOK_EVENTS_LOGGED's; its reversal tests moved to tests/reversal.rs, which cites reversal_tripped (477 T726)"
     },
     {
       "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/background.rs",
@@ -276,6 +276,10 @@
     {
       "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/soft_cap.rs",
       "why": "the soft cap's lines, HOOK_EVENTS_LOGGED's"
+    },
+    {
+      "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/two_features.rs",
+      "why": "one clone's lines filed under two features, HOOK_EVENTS_LOGGED's (split out of tests.rs, 477 T726)"
     },
     {
       "tests": "rust/guard/shared/src/guards/event_log_hooks/tests/verdict.rs",

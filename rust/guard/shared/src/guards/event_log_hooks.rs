@@ -610,6 +610,7 @@ pub fn append(
         && path.is_file()
         && row.get("heading").is_none()
         && reversal::reversal(&path, field("path"), field("old"), field("new"))
+        && reversal::has_rounds(&root, &text_of(Some(field("path"))))
     {
         let p = text_of(Some(field("path")));
         // owed by the session and builder whose Edit put it back, and held against only their dispatches (449 arbiter fix,

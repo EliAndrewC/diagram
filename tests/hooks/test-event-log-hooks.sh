@@ -54,14 +54,20 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Bash","tool_use_id":"tu4","tool_input":{"command":"grep -n make Makefile"}}'
 [ "$(field cat)" = "other tool" ] && [ -z "$(field make)" ] && ok "a mention of make is not a make run" || no "mention" "$(last)"
 
-fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu5","tool_input":{"file_path":"/x/a.md","old_string":"A","new_string":"B"}}'
+# a reversal owes a ruling only on a file some check has rounds on (477 T726): a page with a dispatch on its subject
+printf '{"dispatches": {"x": {"check": "quote-check", "subjects": ["q:0001"], "t": 1}}}\n' > "$CLONE/.git/checks-open.json"
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu5","tool_input":{"file_path":"/x/research/questions/0001-a.html","old_string":"A","new_string":"B"}}'
 old1="$(field old)"; new1="$(field new)"
-[ "$(field cat)" = edit ] && [ "$(field path)" = /x/a.md ] && [ -n "$old1" ] && [ "$old1" != "$new1" ] \
+[ "$(field cat)" = edit ] && [ "$(field path)" = /x/research/questions/0001-a.html ] && [ -n "$old1" ] && [ "$old1" != "$new1" ] \
   && ok "an Edit keeps its path and both strings' digests" || no "edit digests" "$(last)"
-fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu6","tool_input":{"file_path":"/x/a.md","old_string":"B","new_string":"A"}}'
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu6","tool_input":{"file_path":"/x/research/questions/0001-a.html","old_string":"B","new_string":"A"}}'
 [ "$(field new)" = "$old1" ] && [ "$(field old)" = "$new1" ] && ok "a reversal reads as its digests swapped (the A -> B -> A wire)" || no "reversal" "$(last)"
-jq -e '."reversal:/x/a.md" | .sid == "s1" and (has("by") | not)' "$CLONE/.git/arbiter-owed.json" >/dev/null 2>&1 \
+jq -e '."reversal:/x/research/questions/0001-a.html" | .sid == "s1" and (has("by") | not)' "$CLONE/.git/arbiter-owed.json" >/dev/null 2>&1 \
   && ok "the reversal's trigger names the session whose Edit put it back (449 arbiter fix: it holds only its author)" || no "reversal author" "$(cat "$CLONE/.git/arbiter-owed.json" 2>&1)"
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu6a","tool_input":{"file_path":"/x/b.rs","old_string":"A","new_string":"B"}}'
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu6b","tool_input":{"file_path":"/x/b.rs","old_string":"B","new_string":"A"}}'
+jq -e 'has("reversal:/x/b.rs") | not' "$CLONE/.git/arbiter-owed.json" >/dev/null 2>&1 \
+  && ok "a reversal on a file no check has rounds on owes no ruling (477 T726: its bundle is refused as empty)" || no "reversal without rounds" "$(cat "$CLONE/.git/arbiter-owed.json" 2>&1)"
 
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu7","tool_input":{"subagent_type":"quote-check","prompt":"read /tmp/l7r-check/0100-quote-check/MANIFEST.md"}}'
 [ "$(field cat)" = "record check" ] && [ "$(field agent)" = quote-check ] && [ "$(field manifest)" = /tmp/l7r-check/0100-quote-check/MANIFEST.md ] \

@@ -10,6 +10,7 @@ use serde_json::json;
 
 use super::super::append;
 use super::clone;
+use super::reversal::rounds_on;
 use crate::checks::arbiter::{owed, ENDED_S};
 use crate::checks::{common_dir, now, with_owed};
 
@@ -19,6 +20,13 @@ use crate::checks::{common_dir, now, with_owed};
 #[test]
 fn a_hand_in_sweeps_the_reversals_of_builders_that_ended() {
     let d = clone("reversal-ended");
+    // pages some check has rounds on, so their reversals owe a ruling (477 T726); `page` is each one's file, `short` its key here
+    rounds_on(&d, &["q:0001"]);
+    let page = |x: &str| format!("/research/questions/0001-{}.html", &x[1..]);
+    let short = |k: &str| {
+        k.replace("/research/questions/0001-", "/")
+            .replace(".html", "")
+    };
     let home = d.join("home");
     let session = home.join(".claude/projects/p/s1/subagents");
     std::fs::create_dir_all(&session).unwrap();
@@ -41,12 +49,24 @@ fn a_hand_in_sweeps_the_reversals_of_builders_that_ended() {
     .into_iter()
     .enumerate()
     {
-        append(&edit(by, file, "A", "B"), &format!("{n}a"), &d, &none).unwrap();
-        append(&edit(by, file, "B", "A"), &format!("{n}b"), &d, &none).unwrap();
+        append(
+            &edit(by, &page(file), "A", "B"),
+            &format!("{n}a"),
+            &d,
+            &none,
+        )
+        .unwrap();
+        append(
+            &edit(by, &page(file), "B", "A"),
+            &format!("{n}b"),
+            &d,
+            &none,
+        )
+        .unwrap();
     }
     with_owed(&common_dir(&d), &mut |state| {
         for (key, row) in state.as_object_mut().unwrap() {
-            if key != "reversal:/j" {
+            if short(key) != "reversal:/j" {
                 row["t"] = json!(now() - ENDED_S - 60.0);
             }
         }
@@ -54,7 +74,7 @@ fn a_hand_in_sweeps_the_reversals_of_builders_that_ended() {
     })
     .unwrap();
     let keys = || {
-        let mut k: Vec<String> = owed(&d).keys().cloned().collect();
+        let mut k: Vec<String> = owed(&d).keys().map(|k| short(k)).collect();
         k.sort();
         k
     };

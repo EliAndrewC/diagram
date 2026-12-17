@@ -6612,6 +6612,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T726 (the round arbiter's tooling fix, ask:b4-facts-reversal: a reversal owed on a file no bundle can be built for)": {
+   "sha256": "ae1652f0545d4d4187734db03dd19c10a8496c13796fda9321c384d3e79ec359",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T726 Approach (checklist part A)": {
+   "sha256": "48ffe34f4c73018a9bed0ac4e08ed95e3b9716014af4282a336d2010251b2cda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27731,6 +27743,61 @@
      "summary": "Goal: a batch gate's hooks-test is green or red on the code it gates, never on another tree's run; constraints 451 T281, 451 T304, 468 T24 kept; order before the lane's next attempt; exits green on the new case and the batch gate, red recorded and ruled through make arbiter-ask; one landing.",
      "class": "within",
      "why": "Restates the repair's purpose and keeps every cited constraint standing; it sets no exception and leaves no defect (Found and left: none). The earlier Approach text (the correctness-tier repair, CLEAR in round 1) is preserved in the review record; its replacement narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T726 (the round arbiter's tooling fix, ask:b4-facts-reversal: a reversal owed on a file no bundle can be built for)",
+    "### T726 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T726-D1a",
+     "summary": "The reversal tripwire owes no ruling for a reversal on a file with no check rounds and no history (the incident case, the one make arbiter-bundle refuses).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is exactly the case ask:b4-facts-reversal's tooling_fix names ('the very case make arbiter-bundle refuses as empty') and its what orders ('a reversal with no check rounds is no longer owed a ruling'). It is the ruling itself, not a carve-out from it."
+    },
+    {
+     "id": "T726-D1b",
+     "summary": "Rounds alone decide it, not the bundle's whole refusal: a file with no check rounds but with history (a bundle could be built) also owes nothing. Keying on subject_of_path means no code file in any tree ever trips; only pages (q:NNNN) and pop-ups (modal:<kind>/<name>) with dispatched checks do.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ruling's own operative sentences give rounds as the only condition, twice: tooling_fix 'owes no arbiter ruling for a reversal on a file with no check rounds', what 'a reversal with no check rounds is no longer owed a ruling'. Neither has a history half. Its why reasons from rounds, not history: 'no review finding is reversed ... there is no loop to judge'. That reasoning holds whether or not git history exists. The parenthetical ('the very case make arbiter-bundle refuses as empty') describes the incident that prompted the rule and does not limit it. Adding a history condition would put in a qualifier the ruling does not carry. The plan's no-git-log-in-an-Edit-hook argument is only about cost and counts for nothing on its own; it is not needed, because the ruling's words carry this decision. The block states openly that code files never have a subject, so this narrowing is in plain view."
+    },
+    {
+     "id": "T726-D1c",
+     "summary": "Within D1b: a code file in the coordinator's own tree, with history but no rounds, also owes nothing. The block leaves it 'to the builder's own brief tripwire'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ruling's condition is not limited by tree. 'A reversal on a file with no check rounds' covers the coordinator's tree as written, and the why ('no loop to judge') applies there equally. 'Such in-tree builder iteration' describes the incident; it does not limit the rule. The block's stated reason for this case is wrong: nothing in the bundle shows the coordinator's tree has a builder's brief tripwire, so that phrase cannot be what justifies it. What justifies it is the ruling's unscoped condition. The decision stands; only its wording is inaccurate."
+    },
+    {
+     "id": "T726-D2",
+     "summary": "Every dispatch state counts as a round (running, returned, aborted), as rounds_section counts them.",
+     "class": "within",
+     "why": "Keeps the tripwire owing wherever a bundle could rule on rounds. It narrows nothing; it is the conservative side of the ruling."
+    },
+    {
+     "id": "T726-D3",
+     "summary": "Rounds are read from the clone's checks-open.json, matched on checks::rounds::subject_of_path, the same subjects arbiter-bundle's rounds_section collects.",
+     "class": "within",
+     "why": "Carries out the ruling's 'no check rounds' using the bundle's own notion of rounds. That the two sources agree is the plan's premise, read in rounds.rs and bundle.rs (item 4). The bundle cannot verify it, and the stated test is meant to pin it."
+    },
+    {
+     "id": "T726-D4",
+     "summary": "The check-state read happens only after reversal::reversal fires, so an ordinary Edit pays nothing.",
+     "class": "within",
+     "why": "Implementation order. It changes no behavior, and it keeps to the GM's 2026-12-09 hook-latency words."
+    },
+    {
+     "id": "T726-D5",
+     "summary": "Done: a red-first unit test (a_reversal_owes_the_arbiter_only_where_a_check_has_rounds) plus a shell case for no rounds; a reversal on a checked page or pop-up still trips as before.",
+     "class": "within",
+     "why": "This is the 'with its test' the ruling's what requires, and it checks that the case still owed keeps tripping. It enforces the ruling."
     }
    ]
   }
