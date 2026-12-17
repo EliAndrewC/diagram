@@ -33,9 +33,8 @@ const AREAS: [Area; 4] = [
         name: "browser",
         root: "",
         patterns: &[
-            "l7r/diagram/interactive/*.py",
+            // no `.py` (477 T697): 0 tracked under `l7r/` or `tests/` since feature 444 T39 deleted the Python engine
             "l7r/diagram/interactive/assets/*",
-            "tests/full/interactive/page_browser/*.py",
             "research/*.html",
         ],
         raw: true,
@@ -48,8 +47,8 @@ const AREAS: [Area; 4] = [
         // every path `delta::is_engine` names (the pool's `.json`, `.svg` and `.notes.md` too, feature 449 T224): a pool-only change
         // routed GATED left this key unmoved, so `make land` skipped the `make done` the push then refused it for; a parity test
         // (`every_engine_path_is_in_the_diagram_area`) holds the two lists together
+        // no `*.py` (477 T697), as `delta::ENGINE_DIRS` names none
         patterns: &[
-            "*.py",
             "l7r/*/buildings/types.json",
             "rust/*.rs",
             "rust/*Cargo.toml",

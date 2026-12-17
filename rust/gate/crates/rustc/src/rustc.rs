@@ -16,9 +16,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
-
 use crate::Reply;
+use fancy_regex::Regex;
 
 mod across;
 mod alive;
@@ -34,6 +33,7 @@ mod fn_length;
 mod kept;
 mod left;
 mod lint;
+mod map_work;
 mod named;
 mod only;
 mod phase;
@@ -630,11 +630,13 @@ fn answer_wide(
     formatting_check: bool,
     wide: usize,
 ) -> Reply {
-    let found = crates(&world.root, named);
-    let (mut stdout, mut stderr) = (String::new(), String::new());
+    let (found, said) = map_work::kept(&world.root, crates(&world.root, named));
+    let (mut stdout, mut stderr) = (said, String::new());
     if found.is_empty() {
         return Reply {
-            stdout: format!("rust-checks: no Rust crate under {CRATES}/ - nothing to {cmd}\n"),
+            stdout: format!(
+                "{stdout}rust-checks: no Rust crate under {CRATES}/ - nothing to {cmd}\n"
+            ),
             stderr,
             code: 0,
         };

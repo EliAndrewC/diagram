@@ -354,7 +354,7 @@ pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
         && line.contains(" timer ")
 }
 
-// `l7r-gate switches show | state AXIS | idle | set AXIS STATE --why W`.
+// `l7r-gate switches show | state AXIS | idle | map-skip WHAT | set AXIS STATE --why W`.
 pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
     let say = |stdout: String, stderr: String, code: i32| crate::Reply {
         stdout,
@@ -371,6 +371,11 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         ["state", "claims"] => say(format!("{}\n", read(root).claims.state), String::new(), 0),
         ["state", "port"] => say(format!("{}\n", read(root).port.state), String::new(), 0),
         ["state", "research"] => say(format!("{}\n", read(root).research.state), String::new(), 0),
+        // 477 T697: a map path's skip, its line said and 0 where the map work is off; 1, silent, where it runs
+        ["map-skip", what] if l7r_shared::map_work::off_at(root) => {
+            say(format!("{}\n", l7r_shared::map_work::skipped(what)), String::new(), 0)
+        }
+        ["map-skip", _] => say(String::new(), String::new(), 1),
         ["idle"] => say(
             format!(
                 "{}\n",
@@ -385,7 +390,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         },
         _ => say(
             String::new(),
-            "usage: l7r-gate switches show | state AXIS | idle | set AXIS STATE --why W\n"
+            "usage: l7r-gate switches show | state AXIS | idle | map-skip WHAT | set AXIS STATE --why W\n"
                 .to_owned(),
             2,
         ),

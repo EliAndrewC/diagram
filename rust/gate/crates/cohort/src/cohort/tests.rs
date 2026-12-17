@@ -15,13 +15,13 @@ use crate::fixture::{built, short};
 
 // `ci`'s `repo`, built in two git processes: one engine file, `origin/main` at it.
 fn bare(tag: &str) -> TempDir {
-    built(tag, &[&[("l7r/diagram/m.py", "x = 1\n")]], 0).0
+    built(tag, &[&[("pool/m.json", "x = 1\n")]], 0).0
 }
 
 // main's engine at the first return; a `work` commit changes it at the second.
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
     let switches = port.map(|p| json!({"port": {"state": p}}).to_string());
-    let mut commits: Vec<&[(&str, &str)]> = vec![&[("l7r/diagram/m.py", "x = 1\n")]];
+    let mut commits: Vec<&[(&str, &str)]> = vec![&[("pool/m.json", "x = 1\n")]];
     let with_port = [(
         "docs/settings/switches.json",
         switches.as_deref().unwrap_or_default(),
@@ -29,7 +29,7 @@ fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
     if switches.is_some() {
         commits.push(&with_port);
     }
-    commits.push(&[("l7r/diagram/m.py", "x = 2\n")]);
+    commits.push(&[("pool/m.json", "x = 2\n")]);
     let (root, ids) = built(tag, &commits, commits.len() - 2);
     let (base, head) = (short(&ids[ids.len() - 2]), short(&ids[ids.len() - 1]));
     (root, base, head)
@@ -448,7 +448,7 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
         &json!({"utc": "u", "seeds": []}).to_string(),
     );
     assert_eq!(flag(&root).stdout, "");
-    put(&root, "l7r/diagram/m.py", "x = 3\n");
+    put(&root, "pool/m.json", "x = 3\n");
     assert!(flag(&root)
         .stdout
         .contains("rolled over an uncommitted engine diff"));
@@ -706,8 +706,8 @@ fn two_pairs_in_one_run_each_read_their_own_versions() {
     let (root, ids) = built(
         "pairs",
         &[
-            &[("l7r/diagram/m.py", "x = 1\n"), ("pool/a.json", "1\n")],
-            &[("l7r/diagram/m.py", "x = 2\n"), ("pool/a.json", "2\n")],
+            &[("pool/m.json", "x = 1\n"), ("pool/a.json", "1\n")],
+            &[("pool/m.json", "x = 2\n"), ("pool/a.json", "2\n")],
         ],
         1,
     );
@@ -723,7 +723,7 @@ fn a_mode_change_alone_is_counter_only() {
     let (root, _, _) = work("mode", Some("integrated"));
     let before = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["config", "core.fileMode", "true"]);
-    git(&root, &["update-index", "--chmod=+x", "l7r/diagram/m.py"]);
+    git(&root, &["update-index", "--chmod=+x", "pool/m.json"]);
     git(&root, &["commit", "-qm", "mode"]);
     assert!(Repo::new(&root).counter_only(&before, "HEAD"));
 }

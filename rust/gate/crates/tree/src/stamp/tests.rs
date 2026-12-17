@@ -92,18 +92,19 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
 #[test]
 fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored() {
     let dir = repo("area");
-    put(&dir, ".gitignore", "ignored.py\n");
-    put(&dir, "a.py", "x = 1\n");
+    put(&dir, ".gitignore", "pool/ignored.json\n");
+    put(&dir, "pool/a.json", "{}\n");
+    // no `.py` is in the area (477 T697): none is tracked under `l7r/` or `tests/`
     put(&dir, "tests/t.py", "x = 1\n");
-    put(&dir, "bett\u{14d}.py", "x = 1\n");
-    put(&dir, "ignored.py", "x = 1\n");
+    put(&dir, "pool/bett\u{14d}.json", "{}\n");
+    put(&dir, "pool/ignored.json", "{}\n");
     put(&dir, "rust/a/b.rs", "fn f() {}\n");
     commit(&dir);
-    put(&dir, "new.py", "x = 1\n");
+    put(&dir, "pool/new.json", "{}\n");
     let files = area_files(&dir, area_named("diagram").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "a.py\nbett\u{14d}.py\nnew.py\nrust/a/b.rs\n"
+        "pool/a.json\npool/bett\u{14d}.json\npool/new.json\nrust/a/b.rs\n"
     );
     assert_eq!(listing(&[PathBuf::from("/elsewhere/x")], &dir), "",);
 }
@@ -380,11 +381,11 @@ fn only_the_browser_area_has_a_salt() {
 #[test]
 fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     let dir = repo("flow");
-    put(&dir, "a.py", "x = 1\n");
+    put(&dir, "pool/a.json", "x = 1\n");
     commit(&dir);
     git(&dir, &["branch", "base"]);
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1,);
-    put(&dir, "a.py", "x = 2\n");
+    put(&dir, "pool/a.json", "x = 2\n");
     commit(&dir);
     let refused = call(&dir, &["--check", "base"]);
     assert_eq!(refused.code, 1);
@@ -397,14 +398,14 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
     assert_eq!(call(&dir, &["--check", "base"]).code, 0);
-    put(&dir, "a.py", "x = 3\n");
+    put(&dir, "pool/a.json", "x = 3\n");
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1);
     assert!(call(&dir, &["--check", "base"])
         .stderr
         .contains("diagram: the last green gate ran against DIFFERENT code"));
     let key = call(&dir, &["--key", "diagram"]);
     assert_eq!((key.code, key.stdout.trim().len()), (0, 64));
-    assert_eq!(call(&dir, &["--list", "diagram"]).stdout, "a.py\n");
+    assert_eq!(call(&dir, &["--list", "diagram"]).stdout, "pool/a.json\n");
     let usage: String = std::fs::read_to_string(common(&dir).join("tool-usage.jsonl")).unwrap();
     assert!(
         usage.contains("\"tool\": \"gate-stamp\", \"kind\": \"check\", \"outcome\": \"refused\"")
@@ -461,12 +462,13 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     for path in [
         "l7r/diagram/interactive/classes/not-on-disk.py",
         "l7r/diagram/interactive/assets/x.css",
-        "l7r/diagram/interactive/page.py",
         concat!("research", "/anything.html"),
     ] {
         assert!(in_raw_area(&dir, path), "{path}");
     }
     for path in [
+        // the browser area names no `.py` (477 T697): none is tracked under `l7r/` or `tests/`
+        "l7r/diagram/interactive/page.py",
         "l7r/diagram/ci/delta.py",
         "docs/x.md",
         "tests/full/interactive/page_browser/test_x.py",
@@ -476,13 +478,13 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     }
 }
 
-// The keys are taken in process since feature 449 T247, so no `python3` is asked: a `.py` file is keyed by its blob id.
+// The keys are taken in process since feature 449 T247, so no `python3` is asked: a file not Rust is keyed by its blob id.
 #[test]
-fn a_python_file_is_keyed_by_its_bytes() {
+fn a_file_not_rust_is_keyed_by_its_bytes() {
     let dir = repo("py");
-    put(&dir, "a.py", "\"\"\"doc\"\"\"\n");
+    put(&dir, "pool/a.json", "\"\"\"doc\"\"\"\n");
     let before = call(&dir, &["--key", "diagram"]).stdout;
-    put(&dir, "a.py", "\"\"\"words\"\"\"\n");
+    put(&dir, "pool/a.json", "\"\"\"words\"\"\"\n");
     let after = call(&dir, &["--key", "diagram"]).stdout;
     assert_ne!(before, after);
 }
@@ -493,18 +495,18 @@ fn a_python_file_is_keyed_by_its_bytes() {
 #[test]
 fn trees_of_different_content_keep_each_others_green_keys() {
     let dir = repo("two-trees");
-    put(&dir, "a.py", "x = 1\n");
+    put(&dir, "pool/a.json", "x = 1\n");
     commit(&dir);
     git(&dir, &["branch", "base"]);
-    put(&dir, "a.py", "x = 2\n");
+    put(&dir, "pool/a.json", "x = 2\n");
     commit(&dir);
     let stamp = common(&dir).join("gate-green-diagram");
     let first = call(&dir, &["--key", "diagram"]).stdout.trim().to_owned();
     std::fs::write(&stamp, &first).unwrap();
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
-    put(&dir, "a.py", "x = 3\n");
+    put(&dir, "pool/a.json", "x = 3\n");
     assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
-    put(&dir, "a.py", "x = 2\n");
+    put(&dir, "pool/a.json", "x = 2\n");
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
     assert_eq!(call(&dir, &["--check", "base"]).code, 0);
     assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
@@ -514,14 +516,14 @@ fn trees_of_different_content_keep_each_others_green_keys() {
         (2, Some(first.as_str()))
     );
     for n in 4..=9 {
-        put(&dir, "a.py", &format!("x = {n}\n"));
+        put(&dir, "pool/a.json", &format!("x = {n}\n"));
         assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
     }
     assert_eq!(
         std::fs::read_to_string(&stamp).unwrap().lines().count(),
         super::STAMP_KEEP
     );
-    put(&dir, "a.py", "x = 2\n");
+    put(&dir, "pool/a.json", "x = 2\n");
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1);
     assert!(!std::fs::read_dir(common(&dir))
         .unwrap()

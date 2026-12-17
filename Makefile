@@ -33,7 +33,7 @@ rust-tooling:   ## [tests] every check, hook, gate and make target that reads Py
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check rust-tooling
 
 work-budget-review: ## [performance] the push's ratchet: on a push carrying engine code, every ACCEPTED hamlet stage held to its accepted figure and twice its budget at 40 and 80 households (a form at its own sizes), every pool-sheet stage to twice its budget on each sheet, re-counted only where what it reads moved; a stage nothing counts is printed, never passed silently; no arbiter accept clears it (features 443, 444 FR-022, 449 T224)   ROUTE=<GATED|GATED-LOCAL|DIRECT>
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure work-budget-review "$(ROUTE)"
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "the work-budget review" || "$$g" measure work-budget-review "$(ROUTE)"
 
 work-budget-bundle: ## [performance] the work-budget agent's bundle: MODE=budget a stage's derivation (refused holding code or today's counts), MODE=audit the landed code against its counters (feature 443)   MODE=budget|audit PHASE=<stage> [DERIVATION=<file>] [BUDGET=<file>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" work-budget-bundle "$(MODE)" "$(PHASE)" $(if $(DERIVATION),--derivation "$(DERIVATION)",) $(if $(BUDGET),--budget "$(BUDGET)",)
@@ -296,7 +296,7 @@ render-sync: guard ## [maps] {internal} regenerate MAIN's renders (called by syn
 	  case "$$1" in --skill-dir|--main-repo) [ "$$(cd "$${2:-/nonexistent}" 2>/dev/null && pwd -P)" = "$$here" ] || { printf 'render-sync: ARGS names %s %s, not this tree - it renders the tree it runs in (feature 449 T222): cd there and run it with no ARGS\n' "$$1" "$${2:-<nothing>}" >&2; exit 2; }; shift 2 ;; \
 	  *) printf 'render-sync: ARGS holds %s, which it does not take - it renders the tree it runs in (feature 449 T222): cd there and run it with no ARGS\n' "$$1" >&2; exit 2 ;; esac; done
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; root="$$(git rev-parse --show-toplevel)"; failed=""; \
-	"$$g" pool map --all || failed="$$failed a map (above)"; \
+	"$$g" switches map-skip "render-sync's maps (pool map --all)" || "$$g" pool map --all || failed="$$failed a map (above)"; \
 	"$$g" pool index || failed="$$failed the pool index"; \
 	if site=$$("$$g" record site-stale --root "$$root"); then printf "render-sync: the record's site %s (research/site/index.html)\n" "$$site"; else failed="$$failed the record's site"; fi; \
 	[ -z "$$failed" ] || { printf 'render-sync: FAILED -%s; every other step ran\n' "$$failed" >&2; exit 1; }
@@ -1621,7 +1621,7 @@ _quick:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" make-docs . --check
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record check glossary
 	@if "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check needs partial-citations; then "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check partial-citations .; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a building-programs --check
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's mode-a building-programs --check" || "$$g" mode-a building-programs --check
 	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
 	@$(STATE) green-local quick
 

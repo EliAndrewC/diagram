@@ -38,6 +38,7 @@ mod lint;
 mod lint_fix;
 mod lint_rewrite;
 mod lint_wide;
+mod map_work;
 mod named;
 mod only;
 mod overflow;

@@ -347,3 +347,26 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     let shown = describe(&sw);
     assert!(shown.contains("\n  MISSING - ") && !shown.contains("MALFORMED"));
 }
+
+// 477 T697: a map path's skip says its line and exits 0 where the clone's record reads map-work off; 1 and silent where it runs.
+#[test]
+fn the_map_skip_answers_by_the_map_work_knob() {
+    let dir = scratch("map-skip");
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    let runs = ask(&dir, &["map-skip", "render-sync's maps"]);
+    assert_eq!((runs.code, runs.stdout.as_str()), (1, ""));
+    put(
+        &dir,
+        "docs/settings/switches.json",
+        r#"{"map-work": {"state": "off", "why": "w"}}"#,
+    );
+    let skips = ask(&dir, &["map-skip", "render-sync's maps"]);
+    assert_eq!(skips.code, 0);
+    assert!(
+        skips
+            .stdout
+            .starts_with("map-work off: render-sync's maps skipped"),
+        "{}",
+        skips.stdout
+    );
+}

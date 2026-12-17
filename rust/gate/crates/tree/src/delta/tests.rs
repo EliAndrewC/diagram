@@ -53,7 +53,6 @@ fn delta(dir: &Path) -> serde_json::Value {
 #[test]
 fn every_path_kind_is_pinned() {
     for path in [
-        "l7r/diagram/pipeline/gencache.py",
         "pool/hamlets/i/i.spec.json",
         "pool/hamlets/i/i.json",
         // a hand-drawn sheet the pool sweep judges, and a generated sheet's program (449 T218: an edit to either landed DIRECT,
@@ -75,6 +74,8 @@ fn every_path_kind_is_pinned() {
         assert!(is_engine(path), "{path}");
     }
     for path in [
+        // no `.py` is engine (477 T697): none is tracked under `l7r/` since feature 444 T39 deleted the Python engine
+        "l7r/diagram/pipeline/gencache.py",
         "l7r/diagram/ci/dispatch.py",
         "tests/pipeline/t.py",
         // the frozen exhibits' notes: no sweep reads them, their reason - documentation (the GM 2026-08-25) - still holds
@@ -107,15 +108,15 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     put(&dir, "docs/a.md", "b\n");
     commit(&dir);
     assert_eq!(delta(&dir)["engine"], serde_json::json!([]));
-    // a `.py` file's docstring edit is engine since feature 449 T247: its id is its blob id, `codeid.py`'s AST id gone with it
-    put(&dir, "l7r/diagram/w.py", "\"\"\"doc\"\"\"\n");
+    // a non-Rust engine file's id is its blob id (feature 449 T247), so any edit of its bytes is engine
+    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
     commit(&dir);
-    put(&dir, "l7r/diagram/w.py", "\"\"\"words\"\"\"\n");
+    put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
     commit(&dir);
     let wording = delta(&dir);
-    let files = serde_json::json!(["docs/a.md", "l7r/diagram/w.py"]);
+    let files = serde_json::json!(["docs/a.md", "l7r/diagram/buildings/types.json"]);
     assert_eq!(wording["files"], files);
-    let engine = serde_json::json!(["l7r/diagram/w.py"]);
+    let engine = serde_json::json!(["l7r/diagram/buildings/types.json"]);
     assert_eq!(wording["engine"], engine);
 }
 
@@ -125,10 +126,14 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
     let dir = repo("delta-engine");
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    2\n}\n");
-    put(&dir, "l7r/diagram/added.py", "x = 1\n");
+    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
     put(&dir, "pool/a.json", "{}\n");
     commit(&dir);
-    let engine = serde_json::json!(["l7r/diagram/added.py", "pool/a.json", "rust/phases/m.rs"]);
+    let engine = serde_json::json!([
+        "l7r/diagram/buildings/types.json",
+        "pool/a.json",
+        "rust/phases/m.rs"
+    ]);
     assert_eq!(delta(&dir)["engine"], engine);
     assert_eq!(delta(&dir)["base"], git(&dir, &["rev-parse", "base"]));
 }
@@ -154,11 +159,11 @@ fn a_comment_alone_keeps_the_worktree_key() {
         "/// a comment\nfn f() -> u8 {\n    1 // and one more\n}\n",
     );
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
-    // a `.py` file's docstring is its bytes since feature 449 T247, so it moves the key
-    put(&dir, "l7r/diagram/w.py", "\"\"\"doc\"\"\"\n");
-    let with_py = engine_key_worktree(&dir).unwrap();
-    put(&dir, "l7r/diagram/w.py", "\"\"\"words\"\"\"\n");
-    assert_ne!(engine_key_worktree(&dir).unwrap(), with_py);
+    // a non-Rust engine file is its bytes since feature 449 T247, so any edit of it moves the key
+    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
+    let with_json = engine_key_worktree(&dir).unwrap();
+    put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
+    assert_ne!(engine_key_worktree(&dir).unwrap(), with_json);
 }
 
 // The last part of the key's test, on a repository of its own (feature 449 T167, as above).
@@ -229,7 +234,7 @@ fn the_command_line_answers_and_refuses() {
         cli(
             &args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
             &dir,
-            &mut "l7r/a.py
+            &mut "pool/a.json
 docs/b.md
 "
             .as_bytes(),
@@ -241,7 +246,7 @@ docs/b.md
         ask(&["key", "HEAD"]).stdout
     );
     assert_eq!(ask(&["compute", "base"]).code, 0);
-    assert_eq!(ask(&["engine-paths"]).stdout, "l7r/a.py\n");
+    assert_eq!(ask(&["engine-paths"]).stdout, "pool/a.json\n");
     assert_eq!(ask(&["nonsense"]).code, 2);
     let bad = ask(&["compute", "no-such-ref"]);
     assert_eq!(bad.code, 1);

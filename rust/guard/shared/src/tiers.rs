@@ -120,8 +120,13 @@ pub const RESTART_MAX: &str = "restart-max";
 // PROCESS: GUESS
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
+// GUARD_EDIT_OK: feature 477 T697 - adding an operation, the map-work switch
+// Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases` (477 T697, the GM 2026-12-16:
+// "the map code switched off while the process work runs"): [`crate::map_work`].
+pub const MAP_WORK: &str = "map-work";
+
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 19] = [
+pub const KNOBS: [Knob; 20] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -262,6 +267,13 @@ pub const KNOBS: [Knob; 19] = [
         takes: Takes::Seconds,
         default: "3600",
         sets: "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
+    },
+    // 477 T697: its default the rule before the knob, every check whole; the GM's words of 2026-12-16 set it `off`
+    Knob {
+        name: MAP_WORK,
+        takes: Takes::Words(&["on", "off"]),
+        default: "on",
+        sets: "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, a tree's pre-warm, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
     },
 ];
 

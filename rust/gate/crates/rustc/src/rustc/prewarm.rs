@@ -320,11 +320,14 @@ fn changed_since(world: &World, since: &str, head: &str) -> BTreeSet<String> {
 fn moved(world: &World, changed: &[&BTreeSet<String>]) -> (Vec<Vec<PathBuf>>, Kept) {
     let all = crates(&world.root, &[]);
     let kept = Kept::read(world, "test", Reads::Source, &all);
+    // the map crates left out while the map work is off (477 T697)
+    let off = l7r_shared::map_work::off_at(&world.root);
     let lists = changed
         .iter()
         .map(|files| {
             let mut found: Vec<(usize, PathBuf)> = all
                 .iter()
+                .filter(|m| !super::map_work::left_out(&world.root, off, m))
                 .filter(|m| kept.reads_any(&world.root, STEP, m, files))
                 .map(|m| (kept.builds_from(&world.root, m), m.clone()))
                 .collect();

@@ -102,7 +102,7 @@ section (463 step 11 rewords them).
   brief names (on its task branch `task/<feature>-<tasks>`). `scripts/sync-with-main.sh sync-in` starts every piece of work.
 - Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto
   `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`. The delta picks the route: no engine
-  code -> DIRECT; engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
+  code -> DIRECT; engine code (`l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
   -> GATED on a green `make done`. `make land F= T= NOTE=` lands and ticks a task; `make land-tooling FILES=` lands tooling
   alone; a builder hands in with `make builder-done`.
 - The three branches: a hand-in lands on `staging`; PROMOTION moves it to `develop` once the correctness tier's checks pass;

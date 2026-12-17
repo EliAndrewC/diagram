@@ -6354,6 +6354,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T697 (the map-work switch, measured by 477 T651: docs/records/measurements/2026-12-16/477-t651-map-split/results.md)": {
+   "sha256": "f0dcacd93c77df8f26af44934b3226bf1d2ceaf2b2192aa2822b2480c822880b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T697 Approach (checklist part A)": {
+   "sha256": "49cc625034108e2819cd89dcbe48013bb4bd222c4d5a4185a5ce5d00b03d48d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26475,6 +26487,80 @@
      "summary": "green is make builder-checks CRATE=guard with the test listed ignored and every other guard test passing; red recorded and set down, an impossibility claim ruled via make arbiter-ask; STOP_BUDGET_SECS unchanged",
      "class": "within",
      "why": "Done criteria for D1-D3 only; moves no constant and narrows nothing further."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T697 (the map-work switch, measured by 477 T651: docs/records/measurements/2026-12-16/477-t651-map-split/results.md)",
+    "### T697 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T697-D1 knob",
+     "summary": "The switch is a tiers knob `map-work` (code default `on`), its switches.json row set `off` with the GM's 2026-12-16 words; `make tiers SET=map-work=on` restores everything with no edit.",
+     "class": "within",
+     "why": "The GM: 'switch off the mapping tests ... until we decide to pick the mapping work back up' and 'once we nail our process down ... we will want to turn all of this back on'. A switch that is off now and restores whole with one command is exactly that."
+    },
+    {
+     "id": "T697-D2 left out while off",
+     "summary": "While off, rust/mode_a and rust/phases are left out of the Rust checks' run (rust-test, static, rust-changed, lint-changed, cover, builder-checks' built-on compile and reaching tests, the lane's tiers) and the tree pre-warm, each skip printing a `map-work off` line naming them and how to restore.",
+     "class": "within",
+     "why": "The GM: 'turn off all compilation and all tests and all of that stuff, like our static checks and whatnot, for the mapping code ... save that RAM and that CPU and that wall clock time'. Every build, test, lint and coverage path is reached through answer_wide and prewarm's moved. The skip line naming the switch serves 'his to turn back on'. Ruled on the blocks' dated observation (T651's crate table, read 2026-12-17) that these two crates are the map code and nothing else depends on them. T651's results are not in this bundle and spec-cited.md is empty."
+    },
+    {
+     "id": "T697-D3 gate crates kept",
+     "summary": "The gate crates pool, registry, research and core are never left out.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "l7r-gate is built from these crates, so leaving them out would stop the process tooling itself from building. The switch exists to speed up that tooling ('to get to the point where we even have a process reviewer'), so applying the rule to them literally defeats the request's purpose and is not possible in practice. The GM also put the separation of map code from tooling code later ('turn off the map code, get things working now, and then pull it out into its own repo once things are in a better state'), so map-flavored code living in a gate crate, such as `pool map`, is kept building now by his own words. Its map RUN, render-sync's `pool map --all`, is still skipped (D4)."
+    },
+    {
+     "id": "T697-D4 browser and embed kept",
+     "summary": "rust/browser and rust/embed are never left out.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately from D3. The task line and the Approach constraints give the reason for keeping these two as 'which l7r-gate builds or runs' / 'the gate crates l7r-gate builds or runs', and T651's crate table is cited as the dated observation (2026-12-17). On that premise they are process-tooling dependencies, and leaving them out breaks the tooling, for the same reason as D3. The ruling rests only on that stated premise. If either crate is map code that l7r-gate neither builds nor runs, this ruling does not cover it, and keeping it on would be NOT LEGITIMATE. The fact that T651's table listed only two crates is not on its own a reason."
+    },
+    {
+     "id": "T697-D5 map binaries' process paths skipped",
+     "summary": "make quick's `mode-a building-programs --check`, work-budget-review (and so land's budget_run and the push ratchet in sync-with-main.sh) and render-sync's `pool map --all` each ask `l7r-gate switches map-skip`, and skip with the skip line while off.",
+     "class": "within",
+     "why": "These run the map code's binaries, which is 'all of that stuff ... for the mapping code'. Skipping them is the request, and the printed line serves restoring it."
+    },
+    {
+     "id": "T697-D6 stale gate runs the step",
+     "summary": "A stale gate's usage exit 2 makes the step run rather than skip.",
+     "class": "within",
+     "why": "This chooses which way to fail in a short window while a binary is stale, and narrows nothing in steady state. Failing the other way would risk skipping map checks while the switch is `on`, against 'turn all of this back on'."
+    },
+    {
+     "id": "T697-D7 text checks on a comment-only map delta: partial-citations and gm-attributions",
+     "summary": "A delta of only the map crates' comments still runs partial-citations and gm-attributions.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words imply it: 'some of our process work involves modifying comments in the mapping code such that our mapping comments should be updated to refer to process decisions and process rules by their idents ... we can still update the comments'. These two checks judge whether that process edit's citations and GM attributions are correct. They do not judge the map code. Neither one compiles or tests, so keeping them spends none of the RAM, CPU or wall clock the switch is meant to save, and they are not the maintenance of map code that he deferred to a one-time pass."
+    },
+    {
+     "id": "T697-D8 text checks on a comment-only map delta: house-style",
+     "summary": "A delta of only the map crates' comments still runs house-style.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from D7, because the citation argument does not carry it. On a comment-only delta, house-style judges the comment text that the process work is writing, which the GM said continues ('we can still update the comments'). It does not judge the map code's own style or lint state: clippy, fmt and lint-changed are skipped under D2. So it is not the 'maintain it along the way' that he moved to a one-time pass, and it neither builds nor tests, so it costs nothing against 'save that RAM and that CPU and that wall clock time'. The legitimacy depends on it reading only the delta's comment text. A house-style sweep of the map crates' whole files would be map-code maintenance."
+    },
+    {
+     "id": "T697-D9 stale Python paths dropped",
+     "summary": "The same change drops the root CLAUDE.md's `l7r/**/*.py`, delta.rs ENGINE_DIRS' l7r/ .py, stamp.rs's diagram `*.py` and the browser area's two `.py` patterns, and moves their tests onto types.json and a pool/ JSON.",
+     "class": "within",
+     "why": "This is not a narrowing, so no MODE 1 ruling is owed. But it is not carried by any clause of the GM's words: a grep of request.md and request-489.md for python, .py, stale, l7r/, ENGINE_DIRS, stamp, T695 and T696 finds nothing about it. Only the task line, which is the session's build, carries it, so it rides in as housekeeping, not as part of the switch. A factual point for the session, not a block: the evidence for 'changes no route' (Approach item 12, 'matched nothing tracked') is a count of tracked .py under l7r/ and tests/ only. It does not cover the space of stamp.rs's `*.py` or the browser area's two patterns, so it does not establish that dropping those changes nothing. Measure that space, for example with git ls-files '*.py' across the whole tree, before relying on it."
+    },
+    {
+     "id": "T697-D10 process items",
+     "summary": "Order any time (default on changes nothing until the row lands); one-landing budget; exits by the named tests at first tier; red-first not run on the old code; rustc.rs held at 1,000 lines; tagged [perf] against T651's GUESS of about 60 min/day.",
+     "class": "within",
+     "why": "These are build and test practice, not the scope of what was asked. Each figure carries a dated one-shot label with its method."
     }
    ]
   }

@@ -14,7 +14,7 @@ fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
     let dir = repo("route");
     commit(&dir, "docs/a.md", "x");
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "DIRECT\n");
-    commit(&dir, "l7r/diagram/m.py", "x = 2\n");
+    commit(&dir, "pool/m.json", "x = 2\n");
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "GATED\n");
 }
 
@@ -34,13 +34,13 @@ fn engine_delta(tag: &str) -> l7r_shared::tempdir::TempDir {
         "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
          [user]\n\temail = t@t\n\tname = t\n[maintenance]\n\tauto = false\n",
     );
-    commit(&dir, "l7r/diagram/m.py", "x = 1\n");
+    commit(&dir, "pool/m.json", "x = 1\n");
     std::fs::copy(
         dir.join(".git/refs/heads/main"),
         dir.join(".git/refs/remotes/origin/main"),
     )
     .unwrap();
-    commit(&dir, "l7r/diagram/m.py", "x = 2\n");
+    commit(&dir, "pool/m.json", "x = 2\n");
     dir
 }
 
@@ -79,7 +79,7 @@ fn a_green_local_done_pushes_until_the_code_changes() {
     assert!(done
         .stdout
         .contains("a green local `make done` on exactly the engine content"));
-    commit(&dir, "l7r/diagram/m.py", "x = 3\n");
+    commit(&dir, "pool/m.json", "x = 3\n");
     assert!(ask(&dir, &["gated-check"])
         .stdout
         .contains("the code changed since"));
@@ -88,10 +88,10 @@ fn a_green_local_done_pushes_until_the_code_changes() {
 #[test]
 fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists() {
     let dir = repo("conflict");
-    commit(&dir, "l7r/diagram/m.py", "ours = 1\n");
+    commit(&dir, "pool/m.json", "ours = 1\n");
     let head = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["reset", "-q", "--hard", "HEAD~1"]);
-    commit(&dir, "l7r/diagram/m.py", "theirs = 1\n");
+    commit(&dir, "pool/m.json", "theirs = 1\n");
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     git(&dir, &["reset", "-q", "--hard", &head]);
     let got = ask(&dir, &["gated-check"]);

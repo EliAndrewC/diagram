@@ -1,0 +1,101 @@
+// THE MAP WORK SWITCHED OFF (477 T697): while the clone's record reads `map-work` `off`, a map-only change runs no map build or test -
+// `rust/mode_a` and `rust/phases` are left out of a run's crates, said by a line naming the switch - and `on` restores them.
+
+use std::path::Path;
+
+use super::{answer, calls, two_crates, world_with};
+use crate::rustc::map_work::{kept, left_out};
+
+// `rust/a`, `rust/b` and the two map crates, in a clone with its own git directory whose record holds `map-work` at `state`.
+fn clone(state: &str) -> l7r_shared::tempdir::TempDir {
+    let (root, ..) = two_crates();
+    for dir in ["rust/mode_a", "rust/phases"] {
+        std::fs::create_dir_all(root.join(dir).join("src")).unwrap();
+        std::fs::write(root.join(dir).join("Cargo.toml"), "[package]\n").unwrap();
+        std::fs::write(root.join(dir).join("src/lib.rs"), "// x\n").unwrap();
+    }
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    let body = format!("{{\"map-work\": {{\"state\": \"{state}\", \"why\": \"w\"}}}}");
+    std::fs::write(root.join("docs/settings/switches.json"), body).unwrap();
+    root
+}
+
+fn named(dirs: &[&str]) -> Vec<String> {
+    dirs.iter().map(|d| (*d).to_owned()).collect()
+}
+
+#[test]
+fn a_map_only_change_runs_no_map_build_or_test_while_off() {
+    let root = clone("off");
+    let world = world_with(&root, "exit 0");
+    let done = answer(
+        &world,
+        "test",
+        &named(&["rust/mode_a", "rust/phases"]),
+        false,
+    );
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(
+        done.stdout.contains(
+            "rust-checks: map-work off: the Rust checks of rust/mode_a, rust/phases skipped"
+        ),
+        "{}",
+        done.stdout
+    );
+    // no cargo was asked anything: nothing built, nothing tested
+    assert!(calls(&world).is_empty(), "{:?}", calls(&world));
+    // every crate: the process crates alone
+    let all = answer(&world, "dead", &[], false);
+    assert!(
+        all.stdout.contains("dead clean on 2 crate(s)"),
+        "{}",
+        all.stdout
+    );
+    assert!(
+        all.stdout.contains("rust/mode_a, rust/phases skipped"),
+        "{}",
+        all.stdout
+    );
+}
+
+#[test]
+fn on_restores_the_map_crates() {
+    let root = clone("on");
+    let world = world_with(&root, "exit 0");
+    let done = answer(&world, "dead", &named(&["rust/mode_a"]), false);
+    assert!(
+        done.stdout.contains("dead clean on 1 crate(s)"),
+        "{}",
+        done.stdout
+    );
+    assert!(!done.stdout.contains("map-work"), "{}", done.stdout);
+    let all = answer(&world, "dead", &[], false);
+    assert!(
+        all.stdout.contains("dead clean on 4 crate(s)"),
+        "{}",
+        all.stdout
+    );
+}
+
+#[test]
+fn the_pre_warm_and_the_dependents_leave_out_a_map_crate_alone() {
+    let root = clone("off");
+    let manifest = |d: &str| root.join(d).join("Cargo.toml");
+    assert!(left_out(&root, true, &manifest("rust/mode_a")));
+    assert!(left_out(&root, true, &manifest("rust/phases")));
+    assert!(!left_out(&root, true, &manifest("rust/a")));
+    assert!(!left_out(&root, false, &manifest("rust/mode_a")));
+    let (found, said) = kept(&root, vec![manifest("rust/a")]);
+    assert_eq!((found, said), (vec![manifest("rust/a")], String::new()));
+    assert!(
+        said_of(&root).contains("of rust/mode_a skipped"),
+        "{}",
+        said_of(&root)
+    );
+}
+
+// The line a run over the map crate alone says.
+fn said_of(root: &Path) -> String {
+    kept(root, vec![root.join("rust/mode_a/Cargo.toml")]).1
+}

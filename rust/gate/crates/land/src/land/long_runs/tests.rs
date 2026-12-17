@@ -54,6 +54,17 @@ fn the_work_budget_review_s_refusal_stops_the_landing() {
         "0",
     );
     assert_eq!(fx.land.long_runs(), Ok(0));
+    // 477 T697: a review skipped while the map work is off says its line, the switch named
+    fx.answer(
+        "make --no-print-directory work-budget-review ROUTE=GATED",
+        "out",
+        "map-work off: the work-budget review skipped\n",
+    );
+    assert_eq!(fx.land.long_runs(), Ok(0));
+    assert!(fx
+        .said()
+        .0
+        .contains("map-work off: the work-budget review skipped"));
 }
 
 #[test]

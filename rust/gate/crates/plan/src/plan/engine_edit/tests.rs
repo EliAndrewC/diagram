@@ -25,8 +25,8 @@ fn ask(root: &Path, path: &Path, tool: &str, input: &serde_json::Value) -> i32 {
 
 #[test]
 fn an_engine_edit_waits_and_anything_else_passes() {
-    let root = clone_with("l7r/diagram/a.py", "X = 1\n");
-    let path = root.join("l7r/diagram/a.py");
+    let root = clone_with("pool/a.json", "X = 1\n");
+    let path = root.join("pool/a.json");
     assert_eq!(ask(&root, &path, "NotebookEdit", &json!({})), 0);
     let other = root.join("docs.md");
     std::fs::write(&other, "x").unwrap();
@@ -47,8 +47,8 @@ fn a_tree_that_is_not_the_diagram_is_not_this_guard_s() {
 
 #[test]
 fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
-    let root = clone_with("l7r/diagram/a.py", "X = 1\n");
-    let path = root.join("l7r/diagram/a.py");
+    let root = clone_with("pool/a.json", "X = 1\n");
+    let path = root.join("pool/a.json");
     assert_eq!(
         ask(
             &root,
@@ -61,7 +61,7 @@ fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
     assert_eq!(
         ask(
             &root,
-            &root.join("l7r/diagram/missing.py"),
+            &root.join("pool/missing.json"),
             "Write",
             &json!({"content": "y"})
         ),
@@ -69,12 +69,12 @@ fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
     );
 }
 
-// A `.py` engine file's docstring edit waits since feature 449 T247: the semantic id that let it pass (the GM, 2026-10-27) was
+// A non-Rust engine file's every edit waits (477 T697: no `.py` is engine now, a `pool/` JSON in its place); a `.py` docstring edit waited since feature 449 T247: the semantic id that let it pass (the GM, 2026-10-27) was
 // `codeid.py`'s, deleted with the last `.py` file (`ask:449-T158-codeid`); a Rust file's comment edit waited before and waits now.
 #[test]
 fn a_docstring_edit_waits_as_a_code_change_does() {
-    let root = clone_with("l7r/diagram/a.py", "\"\"\"Doc.\"\"\"\nX = 1\n");
-    let path = root.join("l7r/diagram/a.py");
+    let root = clone_with("pool/a.json", "\"\"\"Doc.\"\"\"\nX = 1\n");
+    let path = root.join("pool/a.json");
     let docstring = ask(
         &root,
         &path,

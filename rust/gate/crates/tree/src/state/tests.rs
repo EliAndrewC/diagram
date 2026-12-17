@@ -29,9 +29,9 @@ fn put(dir: &Path, rel: &str, text: &str) {
 // a main checkout whose registry names it, so its own git directory and the common one differ, as every tree's do).
 fn repo(tag: &str) -> (crate::layout_world::Checkout, PathBuf) {
     let dir = crate::layout_world::checkout(&format!("gate-state-{tag}"));
-    put(&dir, "a.py", "x = 1\n");
+    put(&dir, "pool/a.json", "x = 1\n");
     put(&dir, "scripts/s.sh", "true\n");
-    git(&dir, &["add", "a.py", "scripts/s.sh"]);
+    git(&dir, &["add", "pool/a.json", "scripts/s.sh"]);
     git(&dir, &["commit", "-qm", "c"]);
     let at = dir.to_path_buf();
     (dir, at)
@@ -80,7 +80,7 @@ fn a_green_gate_stands_against_a_green_subset_on_the_same_content() {
     assert!(!gate.commit.is_empty() && !gate.engine_key.is_empty());
     assert_eq!(write(&dir, GREEN, "quick").unwrap(), gate);
     assert_eq!(read(&dir).unwrap().unwrap(), gate);
-    put(&dir, "a.py", "x = 2\n");
+    put(&dir, "pool/a.json", "x = 2\n");
     let later = write(&dir, GREEN, "quick").unwrap();
     assert_eq!(later.target, "quick");
     let text = std::fs::read_to_string(state_file(&dir)).unwrap();
@@ -145,7 +145,7 @@ fn only_a_green_gate_on_exactly_this_content_is_reused() {
         .1
         .contains("the engine code it tested (Python, Rust, the pool's sources) changed"));
     write(&dir, GREEN, "done").unwrap();
-    put(&dir, "b.py", "y = 1\n");
+    put(&dir, "pool/b.json", "y = 1\n");
     assert!(why(&dir).1.contains("the engine code it tested"));
     // a record from before the engine key was kept vouches for nothing (the diagram area now holds every engine path, T224, so a
     // record whose hash stands differs only here)

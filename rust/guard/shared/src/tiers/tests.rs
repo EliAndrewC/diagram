@@ -102,7 +102,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs, US4's GUESSes
             "300",
             "3",
-            "3600"
+            "3600",
+            // 477 T697: the map-work switch, every check whole by default
+            "on"
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
@@ -203,7 +205,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work");
 }
 
 #[test]
@@ -292,7 +294,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    assert_eq!(lines.len(), 39); // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12)
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work
+    assert_eq!(lines.len(), 41);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"

@@ -28,7 +28,8 @@ use crate::codeid::{self, stated, Cache};
 // current. What only the page reads (its modal texts, `assets/`, `knobs.json`, the research fragments its modals link) stays out: the
 // page's, not the route's (feature 188, the GM 2026-09-05: "there's no actual reason to rerun all the tests for style sheet changes").
 pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 4] = [
-    ("l7r/", &[".py", "/buildings/types.json"]),
+    // no `.py` (477 T697): 0 tracked under `l7r/` or `tests/` since feature 444 T39 deleted the Python engine
+    ("l7r/", &["/buildings/types.json"]),
     ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
     ("pool/", &[".json", ".svg", ".notes.md"]),
     ("legacy-hand-authored-pool/", &[".json"]),

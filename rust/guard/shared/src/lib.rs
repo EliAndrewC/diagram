@@ -49,6 +49,8 @@ pub mod ledger;
 pub mod listed;
 pub mod log;
 pub mod make;
+// GUARD_EDIT_OK: feature 477 T697 - adding an operation, the map-work switch's reader
+pub mod map_work;
 pub mod memuse;
 pub mod once;
 // GUARD_EDIT_OK: feature 470 T114 - adding an operation, the owed list's due rule shared with make lane-wait

@@ -255,6 +255,10 @@ impl Land {
             &[],
         )?;
         if rc == 0 {
+            // its skip while the map work is off said, the switch named (477 T697: `make work-budget-review` skips it)
+            if out.contains("map-work off:") {
+                self.say(strip(&out));
+            }
             return Ok(String::new());
         }
         Ok(format!(
