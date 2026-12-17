@@ -10,6 +10,18 @@ use super::*;
 
 // `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
 fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
+    keyed(w, &format!("77 {task}"), None, files, built_on)
+}
+
+// `files` handed in under `detail` (`77 T58`, or a tier repair's `main r603`): a commit on `staging`, its `done` line a
+// hand-in's, or where `repair_of` names one a tier repair's as `make builder-done T=r<n> F=main` writes it (no `handed_in`).
+fn keyed(
+    w: &World,
+    detail: &str,
+    repair_of: Option<&str>,
+    files: &[(&str, &str)],
+    built_on: &[String],
+) -> String {
     let side = w.root.with_file_name("hand");
     if !side.is_dir() {
         git(
@@ -22,11 +34,15 @@ fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> S
         std::fs::write(side.join(f), text).unwrap();
     }
     git(&side, &["add", "-A"]);
-    git(&side, &["commit", "-qm", &format!("77 {task}: a hand-in")]);
+    git(&side, &["commit", "-qm", &format!("{detail}: a hand-in")]);
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
     let mut line = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
-        "detail": format!("77 {task}"), "commit": sha, "handed_in": true, "base": "staged"});
+        "detail": detail, "commit": sha, "base": "staged"});
+    match repair_of {
+        Some(r) => line["repair_of"] = serde_json::json!(r),
+        None => line["handed_in"] = serde_json::json!(true),
+    }
     if !built_on.is_empty() {
         line["built_on"] = serde_json::json!(built_on);
     }
@@ -201,6 +217,42 @@ fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on
     assert!(step_once(&w));
     assert_eq!(w.tip(DEVELOP), green);
     assert_eq!(ejected(&w), [x, repair]);
+}
+
+// 489 T09: a tier repair is handed in keyed `main r<n>` (`repair_of` r<n>, no `handed_in`, no task of its own), so it shares no
+// task with the change it repairs, and where that change was itself such a repair no hand-in of it is read at all: r603's fix
+// c8101e5a3f reached `staging` at 16:25Z 2026-12-17, yet 477 T740 (4190836ae6), built on r602's ejected f9f6f87844, waited on it
+// 3.4 h. A `done` line answering the eject's repair answers the wait.
+#[test]
+fn a_tier_repair_handed_in_keyed_main_r_n_answers_the_wait_on_the_change_it_repairs() {
+    let w = world("waits-main-repair");
+    let x = keyed(
+        &w,
+        "main r0",
+        Some("r0"),
+        &[("mod.txt", "m\n"), ("bad.txt", "b\n")],
+        &[],
+    );
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone()]);
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["repair"], "r1");
+    // the repair, keyed as `make builder-done T=r1 F=main` keys it, reaches staging: the wait lifts and the chain runs green
+    let r = keyed(&w, "main r1", Some("r1"), &[("mod.txt", "m\n")], &[]);
+    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    step_once(&w);
+    assert_eq!(
+        ejected(&w),
+        [x, other],
+        "the dependent {d} is never charged"
+    );
+    let runs = of(&w, "run");
+    let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
+    assert_eq!(at_d["code"], 0, "{at_d}");
+    assert_eq!(at_d["repaired"], serde_json::json!([r]), "{at_d}");
 }
 
 #[test]

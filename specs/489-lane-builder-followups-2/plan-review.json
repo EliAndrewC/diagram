@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T09 (a correctness-tier repair handed in as `main r<n>` never lifted the tier's wait: r603, 2026-12-17 15:57-19:2xZ)": {
+   "sha256": "60fb87b02eadd13f771a872d04e645bdbc9f2415bc077ff7ca7eb8fe9c669926",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "9a664dcdf6bdf8b06bf7a7bce91d26fecfcaeaf6a949dd86581de69aa023be02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -347,6 +359,46 @@
      "summary": "Review history adds a second 'round 1' line for the D8 amendment",
      "class": "within",
      "why": "A record, not a decision; the counter resets after an amendment to an accepted document, so 'round 1' is the right number."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T09 (a correctness-tier repair handed in as `main r<n>` never lifted the tier's wait: r603, 2026-12-17 15:57-19:2xZ)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-D1 reader not keying",
+     "summary": "Mend the tier's reader (a new `later` in snapshot/waits.rs read by `answered` and `repaired`) instead of re-keying a tier repair's hand-in under its batch (check-<n> r<n>) as the task line sketches.",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; no clause of request.md names a route. The outcome the task asks for - the tier reads a tier repair's hand-in and lifts the wait, proved by a test replaying r603's keying - is delivered whole, on the link both log lines already carry (done repair_of r603, eject repair r603). It serves the GM's 2026-12-17 ask that promotion keep landing work on develop; a stalled wait stops exactly that. A choice of mechanism toward the same outcome narrows nothing."
+    },
+    {
+     "id": "T09-D2 done lines without handed_in count",
+     "summary": "A done line whose repair_of names the ejected change's repair answers the wait whether or not it carries handed_in, still required on the snapshot's tip, off the revert, and not ejected.",
+     "class": "within",
+     "why": "This is the case the task exists to fix (a tier repair's done line has no handed_in); it widens what answers the wait to the case asked for while keeping 470 T36/T63/T64 and f148's guards. Nothing asked is dropped."
+    },
+    {
+     "id": "T09-D3 repair applied to the bisection prefix",
+     "summary": "`repaired` reads the same `later`, so a prefix between the dependent and such a repair runs with the repair applied (470 T63).",
+     "class": "within",
+     "why": "Keeps an existing constraint consistent with the mended reader; no part of the request or task is narrowed."
+    },
+    {
+     "id": "T09-D4 flow case filed as T12",
+     "summary": "The 486 T17 flow-test case for a tier repair keyed main r<n> lifting a wait is not built here (the flow world has no tier-repair hand-in); filed as T12, landing before T07. The tier's real step is exercised by the replay test.",
+     "class": "within",
+     "why": "Neither request.md nor the task line asks for a flow case; the task line asks for a test replaying r603's keying, which the plan delivers through snapshot::step. What is deferred is an added project-rule test, not a part of what was asked, and it is not a defect left (no wrong outcome: the behavior itself is fixed and tested), and it is filed with an ordering before T07. No ruling owed."
+    },
+    {
+     "id": "T09-D5 last resort",
+     "summary": "If the step is switched off, `make repair-moot R=r<n>` by hand remains the fallback, as before.",
+     "class": "within",
+     "why": "Unchanged existing behavior named as a fallback; narrows nothing."
     }
    ]
   }

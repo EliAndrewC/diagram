@@ -70,22 +70,42 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
         .to_owned()
 }
 
-// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, its
-// repair answered moot, or `x` itself answered moot by change (470 T64, `make repair-moot C=`: a change the tripwire held names
-// no repair to moot). A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
-// on waiting until a hand-in of the same tasks stands (lane-97's tier review, finding f148: 14 of the 98 `eject` lines named a
-// repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
+// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks, or one answering its repair ([`later`]), that
+// `at` holds and its revert does not, its repair answered moot, or `x` itself answered moot by change (470 T64, `make
+// repair-moot C=`: a change the tripwire held names no repair to moot). A later hand-in ejected itself (a red repair reverted on
+// `staging`) answers nothing, so the dependent goes on waiting until a hand-in of the same tasks stands (lane-97's tier review,
+// finding f148: 14 of the 98 `eject` lines named a repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
 fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
     if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
     }
-    let Some(hx) = t.all.iter().find(|h| names(&h.commit, x)) else {
-        return false;
-    };
-    t.all
+    later(t.all, t.pool, t.lane, x, repair)
+        .any(|c| holds(t.tree, c, at) && !holds(t.tree, c, revert))
+}
+
+// The later hand-ins that may repair `x`, none ejected: each sharing a task of `x`'s own hand-in, and each `done` line answering
+// `repair`, the eject's (489 T09: a tier repair is handed in keyed `main r<n>`, `repair_of` r<n> and no task of its own, so it
+// shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all - r603's c8101e5a3f
+// reached `staging` while 477 T740, built on r602's ejected f9f6f87844, waited 3.4 h on it).
+fn later<'a>(
+    all: &'a [HandIn],
+    pool: &'a [Value],
+    lane: &'a [Value],
+    x: &'a str,
+    repair: &'a str,
+) -> impl Iterator<Item = &'a str> {
+    let hx = all.iter().find(|h| names(&h.commit, x));
+    let shared = all
         .iter()
-        .filter(|o| o.commit != hx.commit && o.shares(hx) && !ejected(&o.commit, t.lane))
-        .any(|o| holds(t.tree, &o.commit, at) && !holds(t.tree, &o.commit, revert))
+        .filter(move |o| hx.is_some_and(|hx| o.shares(hx)))
+        .map(|o| o.commit.as_str());
+    let answering = pool
+        .iter()
+        .filter(move |l| !repair.is_empty() && l["event"] == "done" && l["repair_of"] == repair)
+        .filter_map(|l| l["commit"].as_str());
+    shared
+        .chain(answering)
+        .filter(move |c| !names(c, x) && !ejected(c, lane))
 }
 
 // What [`answered`] reads: the tree, every hand-in, the pool's log and the lane's.
@@ -97,9 +117,9 @@ struct Ask<'a> {
 }
 
 // The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
-// the repair's and its commit - the first later hand-in of the dependency's tasks the chain holds after the dependent, that its
-// revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or none)
-// names nothing: the prefix holds its repair, or the wait holds the chain.
+// the repair's and its commit - the first later hand-in of the dependency's tasks or answering its repair ([`later`]) the chain
+// holds after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the
+// chain (one on `develop` already, or none) names nothing: the prefix holds its repair, or the wait holds the chain.
 pub(super) fn repaired(
     tree: &Path,
     chain: &[String],
@@ -114,16 +134,13 @@ pub(super) fn repaired(
             if !ejected(x, lane) {
                 continue;
             }
-            let (Some(revert), Some(hx)) =
-                (revert_of(lane, x), all.iter().find(|h| names(&h.commit, x)))
-            else {
+            let Some(revert) = revert_of(lane, x) else {
                 continue;
             };
-            let found = all
-                .iter()
-                .filter(|o| o.commit != hx.commit && o.shares(hx) && !ejected(&o.commit, lane))
-                .filter(|o| !holds(tree, &o.commit, &revert))
-                .filter_map(|o| at_of(&o.commit).filter(|j| *j > i))
+            let repair = repair_of(lane, x);
+            let found = later(&all, pool, lane, x, &repair)
+                .filter(|c| !holds(tree, c, &revert))
+                .filter_map(|c| at_of(c).filter(|j| *j > i))
                 .min();
             if let Some(j) = found {
                 if !out.iter().any(|(a, b, _)| (*a, *b) == (i, j)) {
