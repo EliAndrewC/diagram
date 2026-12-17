@@ -1,6 +1,6 @@
 # L7R Diagram - the settlement and building map generator
 
-<!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target -->
+<!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target .tools-cache:/home/agent/.cache/l7r-tools -->
 
 This repository is the diagram project of the GM's L5R worldbuilding: building plans (Mode A) and settlement maps
 (Mode B), deliberately one package (`docs/guidance/maps/package-boundary.md`). This file holds what every session needs every time
