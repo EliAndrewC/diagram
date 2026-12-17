@@ -11,6 +11,10 @@
 // dropped by the next runner, where the hold is read by every runner at every tick), and the batch in flight finishes first, as
 // `make lane-stop` leaves it. `make lane-stop NOW=1` still ends that batch at once; it is resumed after the release.
 //
+// A WIND-DOWN PARKS THE BATCH INSTEAD (477 T751, [`hold_as`]): `make lane-hold WIND_DOWN=1`, or any hold standing under the pool's
+// pause (`lane_hold::winding`), has the runner park its batch in flight before its next gate attempt and start no builder
+// (`runner/run/park.rs`), the batch left open for the release's resume - a plain hold, for a landing by hand, still lets it finish.
+//
 // THE RELEASE STARTS THE RUNNER where work waits for one (a decision): from phase 2's base, an open batch or a waiting hand-in.
 // The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
 // lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
@@ -66,10 +70,13 @@ pub fn status_line(common: &Path, now: f64) -> String {
     let Some(h) = standing(common) else {
         return String::new();
     };
-    let runner = if runner::held(common) {
-        "; the runner is finishing its batch in flight"
-    } else {
-        ""
+    let runner = match (runner::held(common), lane_hold::winding(common)) {
+        // 477 T751: a wind-down parks the batch rather than finishing it
+        (true, Some(_)) => {
+            "; the runner parks its batch in flight at its next safe point (a wind-down)"
+        }
+        (true, None) => "; the runner is finishing its batch in flight",
+        (false, _) => "",
     };
     format!(
         "lane: HELD ({}) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release{runner}\n",
@@ -126,6 +133,19 @@ pub fn hold(
     who: Option<&str>,
     wait_s: f64,
 ) -> Reply {
+    hold_as(common, cwd, (reason, who), false, wait_s)
+}
+
+// [`hold`], a WIND-DOWN where `wind_down` (477 T751, `make lane-hold WIND_DOWN=1`): the running runner parks its batch in flight at
+// its next gate attempt or builder launch ([`crate::runner::run`]'s `park`), rather than finishing it.
+#[must_use]
+pub fn hold_as(
+    common: &Path,
+    cwd: &Path,
+    (reason, who): (Option<&str>, Option<&str>),
+    wind_down: bool,
+    wait_s: f64,
+) -> Reply {
     let reason = reason.unwrap_or_default().trim();
     if !l7r_shared::escape::enough(reason) {
         return reply(
@@ -152,15 +172,14 @@ pub fn hold(
         utc: l7r_gate_core::record::repo::utc_now(),
         reason: reason.to_owned(),
         who,
+        wind_down,
     };
-    let wrote = lane_hold::write(common, &h).and_then(|()| {
-        log::append(
-            common,
-            &h.utc,
-            "hold",
-            &json!({"reason": h.reason, "who": h.who}),
-        )
-    });
+    let mut line = json!({"reason": h.reason, "who": h.who});
+    if wind_down {
+        line["wind_down"] = json!(true);
+    }
+    let wrote =
+        lane_hold::write(common, &h).and_then(|()| log::append(common, &h.utc, "hold", &line));
     if let Err(e) = wrote {
         return reply(String::new(), e + "\n", 1);
     }
@@ -168,10 +187,17 @@ pub fn hold(
         "lane: held by {}: {} - a hand-in commits and queues and starts no runner, make lane-start starts only the correctness tier's runner; make lane-release lifts it\n",
         h.who, h.reason
     );
+    // 477 T751: a wind-down (this hold's, or any hold under the pool's pause) parks the batch in flight rather than finishing it
+    let winding = lane_hold::winding(common);
+    if let Some(why) = &winding {
+        let _ = writeln!(out, "lane: winding down ({why}): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped");
+    }
     if runner::held(common) {
         let pid = runner::holder(common).map_or_else(String::new, |p| format!(" (pid {p})"));
         let _ = if runner::within(wait_s, || !runner::held(common)) {
             writeln!(out, "lane: the runner{pid} ended, no batch in flight")
+        } else if winding.is_some() {
+            writeln!(out, "lane: the runner{pid} parks at its next safe point (make lane shows it; make lane-stop NOW=1 ends it at once)")
         } else {
             writeln!(out, "lane: the runner{pid} ends after its batch in flight (make lane shows it; make lane-stop NOW=1 ends it at once)")
         };

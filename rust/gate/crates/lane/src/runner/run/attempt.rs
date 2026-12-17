@@ -35,6 +35,8 @@ pub(super) fn attempt_named(
     l: &Lane,
     name: &str,
 ) -> Result<(PathBuf, std::fs::File, std::fs::File), String> {
+    // 477 T751: the wind-down's safe point, before any gate starts
+    super::park::before(l, "a gate attempt")?;
     let attempt = l.common.join(log::DIR).join(ATTEMPTS).join(name);
     let (file, err) = std::fs::create_dir_all(attempt.parent().unwrap_or(l.common))
         .and_then(|()| std::fs::File::create(&attempt))

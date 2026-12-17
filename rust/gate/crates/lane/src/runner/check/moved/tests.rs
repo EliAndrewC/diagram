@@ -208,6 +208,7 @@ fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
         utc: "2026-11-29T05:00:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the tree c".to_owned(),
+        wind_down: false,
     };
     l7r_shared::lane_hold::write(&w.common, &standing).unwrap();
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());

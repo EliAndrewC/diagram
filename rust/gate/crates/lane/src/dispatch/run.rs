@@ -777,6 +777,10 @@ pub fn sweep(
     made.extend(ended(common, env, now, proc));
     made.extend(landed(common, now));
     let retry_s = crate::runner::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
+    // 477 T751: a wind-down briefs no listed task, its ends and landings still read
+    if l7r_shared::lane_hold::winding(common).is_some() {
+        return made;
+    }
     let most = l7r_shared::builder_pool::read(common).len();
     made.extend(dispatch_all(
         common,

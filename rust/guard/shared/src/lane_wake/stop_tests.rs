@@ -66,6 +66,7 @@ fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
         utc: "2026-11-28T01:00:00Z".to_owned(),
         reason: "a test".to_owned(),
         who: "t".to_owned(),
+        wind_down: false,
     };
     crate::lane_hold::write(&common, &hold).unwrap();
     (common, at + 7300.0)

@@ -7103,6 +7103,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T751 (a held lane was not quiet for the GM's filesystem cutover, 2026-12-17: the runner finished its batch in flight - fix-up r605 dispatched 16:24Z, ~10 min after the hold, observed 2026-12-17, method: the task line; further gates; and b3's release after T735 started an idle pre-warm under the pool's pause, killed by hand)": {
+   "sha256": "685dbb0103c5e3da72b9d0d7ad63b0d1b05dcd3d36990654582e3347de618fbf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T751 Approach (checklist part A)": {
+   "sha256": "cc22df0e6627db64c2109fce34574626b6fd6ef0bc35d2617e9e85ec1d9ff0cf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29729,6 +29741,147 @@
      "summary": "Neither half waits on another task; T747's subject is the status line's agent entry",
      "class": "within",
      "why": "Scheduling; the task line offers the watchdog or T747, and this picks the watchdog."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T751 (a held lane was not quiet for the GM's filesystem cutover, 2026-12-17: the runner finished its batch in flight - fix-up r605 dispatched 16:24Z, ~10 min after the hold, observed 2026-12-17, method: the task line; further gates; and b3's release after T735 started an idle pre-warm under the pool's pause, killed by hand)",
+    "### T751 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 opt-in wind-down on the hold",
+     "summary": "Hold gains wind_down (make lane-hold WIND_DOWN=1), written only where it stands; a plain hold is unchanged and still lets the batch finish.",
+     "class": "within",
+     "why": "The task line asks for 'a hold that names a wind-down'; keeping the plain hold as it was is constitution XIII's no-regression, not a narrowing."
+    },
+    {
+     "id": "D2 the pause alone winds nothing down",
+     "summary": "lane_hold::winding is true for a hold placed with WIND_DOWN or any hold standing under the pool's pause; a pool pause with no hold does not park the lane.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's '(or a pause of the pool)' can be read as a pause alone parking the lane. But the GM's own words on a pool pause (2026-12-13, request.md 'a root-cause pause') are 'Stop assigning new tasks to builders ... while the in-progress stuff promotes and validates its way to main': a pause alone that parked the lane would defeat the GM's stated use of the pause. A hold under a pause still winds down, which covers the 2026-12-17 incident (pool paused and lane held). The exception is implied by the GM's own words."
+    },
+    {
+     "id": "D3 safe point is before each gate start",
+     "summary": "park.rs's before runs before every gate the runner starts (landing, bisection prefix/base, gate alone, reviewed attempt, gate beside a review, develop's re-check), writes one park line and ends the step; a running gate finishes; the batch stays open and the release's start resumes it.",
+     "class": "within",
+     "why": "The task line: 'parks the in-flight batch at its next safe point - no new gate attempt - keeping its state for the next lane-start'."
+    },
+    {
+     "id": "D4 park as a lane-log event; stop why make lane-hold; make lane says parks",
+     "summary": "A new park event in lane_log::write's list and data-model.md's table; runner::work stops as on the hold so the supervisor treats it as by design; make lane and make lane-hold say the runner parks.",
+     "class": "within",
+     "why": "These are how the wind-down is recorded and shown, and how the supervisor leaves it stopped rather than restarting it. They serve the requested parking and add no other behavior."
+    },
+    {
+     "id": "D5 no fix-up builder and no run-list sweep under a wind-down",
+     "summary": "owe_with starts no fix-up builder (owed line kept, naming the brief command); sweep briefs no listed task.",
+     "class": "within",
+     "why": "The task line: 'no new fix-up dispatched'. Holding back a sweep-briefed builder serves the same purpose (a machine quiet for the cutover). It widens what stops, it narrows nothing, and it ends with the wind-down."
+    },
+    {
+     "id": "D6 no new idle pre-warm at a release under the pause",
+     "summary": "builder_tree/prewarm.rs's idle starts no pre-warm at a release while the pool is paused, and says so.",
+     "class": "within",
+     "why": "The task line: 'a pool pause stops pre-warms too', for the exact incident (b3's release started an idle pre-warm under the pause)."
+    },
+    {
+     "id": "D7 found-and-left 1: a running pre-warm builds on (489 T16)",
+     "summary": "An idle pre-warm already running when the pool is paused is not ended; only a new one is refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's own model of a wind-down is 'parks at its next safe point - no new fix-up dispatched, no new gate attempt': work already in flight runs to the end (a running gate finishes under D3). Read alongside that, 'a pool pause stops pre-warms too' means no new pre-warm, and its incident was a pre-warm STARTED under the pause, which D6 refuses. So the limit is implied by the request's own words. The plan's reason (where the code lives) does not by itself make it legitimate. 489 T16 is not visible in the bundle and is not relied on."
+    },
+    {
+     "id": "D8 found-and-left 2: an owed fix-up is not re-dispatched after release (489 T17)",
+     "summary": "A fix-up owed under a wind-down stays owed after the release; nothing re-dispatches it, and the session must brief it by hand.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks that the parked batch keep 'its state for the next lane-start', and the block's own goal (checklist item 1) is that 'after the release the batch runs on from where it stood'. For a batch parked owing a fix-up, the plan breaks both. The suppression in owe_with is this task's own change, and the release does not undo it: the batch waits on a builder nobody starts until the session steps in. That is the hand resume the GM objected to on 2026-12-16 ('why are you having to resume things by hand ... why did task 625 get stuck') and the kind of stall in 'a stall nothing woke the session on'. It is not impossible, and no GM words imply it. The plan's reason is that the code lives elsewhere ('a change to the fix-up's road'), which is cost, not fidelity. Fix: T751's release / lane-start dispatches the fix-up owed under the wind-down, or the hold's removal does, with a case that a parked batch owing a fix-up reaches its builder after the release without a hand brief. 489 T17 is not visible in the bundle and is not relied on."
+    },
+    {
+     "id": "D9 found-and-left 3: T750's deliberate-stop lines (489 T18)",
+     "summary": "T750's deliberate-stop lines do not yet name a wind-down; lane_hold::winding is provided for T750 to read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T750 is not built, so its lines do not exist for this task to change: the impossibility ground holds. T751 provides the reader (winding) that T750's lines are to use, so the request's clause is kept for when they exist."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T751 (a held lane was not quiet for the GM's filesystem cutover, 2026-12-17: the runner finished its batch in flight - fix-up r605 dispatched 16:24Z, ~10 min after the hold, observed 2026-12-17, method: the task line; further gates; and b3's release after T735 started an idle pre-warm under the pool's pause, killed by hand)",
+    "### T751 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 wind_down on the hold",
+     "summary": "Hold gains an optional wind_down field, written only where it stands; a hold.json without it is a plain hold, which still lets the batch finish.",
+     "class": "within",
+     "why": "The task line asks for 'a hold that names a wind-down'; keeping the plain hold as it was is constitution XIII's no-regression, and nothing in the request asks for the plain hold to change."
+    },
+    {
+     "id": "D2 the pause alone winds nothing down",
+     "summary": "lane_hold::winding is true for a hold placed with WIND_DOWN, or for any hold standing under the pool's pause; a pool pause with no lane hold does not park the lane.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This text is unchanged since round 1, which ruled it LEGITIMATE. The task line's '(or a pause of the pool)' sits inside 'a hold that names a wind-down', so a hold standing under a pause counts as a wind-down, and that covers the incident: the cutover had both a lane hold and a pool pause. The plan adds no new reason to revisit that ruling."
+    },
+    {
+     "id": "D3 the safe points",
+     "summary": "Every gate the runner starts (the landing, a bisection's prefix or base, the gate alone, a reviewed attempt, the gate beside a review, develop's re-check) parks first through attempt_named: one park line, PARKED's error ends the step.",
+     "class": "within",
+     "why": "'parks the in-flight batch at its next safe point - ... no new gate attempt'. Placing the safe point before every gate attempt is exactly that."
+    },
+    {
+     "id": "D4 park stops as the hold does, the batch kept",
+     "summary": "runner::work ends its loop on PARKED as on the hold (stop why make lane-hold, read by the supervisor as by design), the batch left open, and the release's start resumes it.",
+     "class": "within",
+     "why": "'keeping its state for the next lane-start'; the supervisor must not restart a deliberate stop, or the park would not stay quiet."
+    },
+    {
+     "id": "D5 no builder launches under a wind-down",
+     "summary": "owe_with starts no fix-up builder (its owed line stays put, marked with the brief that would have started it); dispatch/run.rs's sweep briefs no run-list task.",
+     "class": "within",
+     "why": "'no new fix-up dispatched'. Run-list builders that the runner's own sweep starts are the same runner-started builds that kept the machine from being quiet (the goal's 'no new fix-up or run-list builder'). Withholding them serves the requested quiet and adds no behavior beyond it."
+    },
+    {
+     "id": "D6 the owed fix-up is briefed after the release (changed since round 1)",
+     "summary": "Once no wind-down stands, the runner's sweep after every step (moves.rs, wound.rs's rewind) briefs each fix-up owed under the wind-down for a still-open batch, once, on its line as it stood, so the parked batch reaches its builder with no hand brief. 489 T17 is built here and withdrawn in 489.",
+     "class": "within",
+     "why": "'keeping its state for the next lane-start': a batch that resumes but whose owed fix-up never starts has not kept its state. This replaces round 1's NOT LEGITIMATE found-and-left (D8, the session briefing it by hand) and now honors the request whole. Withdrawing 489 T17 is bookkeeping for work this task now does."
+    },
+    {
+     "id": "D7 no idle pre-warm at a release under the pause",
+     "summary": "builder_tree/prewarm.rs's idle starts no pre-warm at a release while the pool is paused, and says so.",
+     "class": "within",
+     "why": "'a pool pause stops pre-warms too', in the observed case: b3's release started an idle pre-warm under the pause."
+    },
+    {
+     "id": "D8 found-and-left: a running pre-warm builds on (489 T16)",
+     "summary": "A pre-warm already running when the pool is paused is not ended here; only a new one is refused. Filed as 489 T16, landing before 489 T18.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This text is unchanged since round 1, which ruled it LEGITIMATE. The incident was a new pre-warm started at a release under the pause, and that case is fixed here. Ending a pre-warm already running belongs to the pause's own road and is filed with an order, not dropped."
+    },
+    {
+     "id": "D9 found-and-left: T750's deliberate-stop lines (489 T18)",
+     "summary": "T750's deliberate-stop line does not yet name a wind-down; lane_hold::winding is provided for it to read, filed as 489 T18 to land before 477 T750.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This text is unchanged since round 1, which ruled it LEGITIMATE. T750 is not built, so its lines cannot name the wind-down yet. The hook they will read is built here and the naming is ordered before T750 lands. That defers the work without removing it."
+    },
+    {
+     "id": "D10 the exits and the measured done",
+     "summary": "Red-first on the shared crate's wind-down case, then green over the hold, park, dispatch, sweep and moves cases (now covering the wound fix-up briefed after the release) and the pre-warm case; builder-checks clean.",
+     "class": "within",
+     "why": "'tested'. The cases only enforce the requested behavior. Each figure carries its date and method."
     }
    ]
   }

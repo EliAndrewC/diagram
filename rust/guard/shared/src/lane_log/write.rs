@@ -31,7 +31,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
-pub const EVENTS: [&str; 52] = [
+pub const EVENTS: [&str; 53] = [
     "start",
     "stop",
     "batch",
@@ -169,6 +169,10 @@ pub const EVENTS: [&str; 52] = [
     // `runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid), `restarts` (their
     // times), `why`, `line` - the lane's wait owes it once; its `restart` lines carry `supervisor`, `died`, `why`, `n`, `outcome`
     "gave-up",
+    // GUARD_EDIT_OK: feature 477 T751 - a new operation, the wind-down's park of the batch in flight
+    // the lane's runner parked its batch in flight for a wind-down (477 T751, the lane's `runner/run/park.rs`): `batch` (where one is
+    // open), `before` (what it parked before: `a gate attempt`), `why` (`lane_hold::winding`'s words) - the batch stays open
+    "park",
 ];
 
 // The repairs' file, in the lane's directory.

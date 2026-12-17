@@ -68,6 +68,8 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
             &env,
             Path::new("/proc"),
         ));
+        // 477 T751: a fix-up owed under a wind-down, briefed once the hold is lifted
+        made.extend(crate::dispatch::builder::wound::rewind(common, &env));
     }
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));

@@ -66,14 +66,16 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             in_clone(&|c| crate::watchdog::stop(c, env("REASON").as_deref(), hold::now()))
         }
         ["watchdog", "report"] => in_clone(&|c| crate::watchdog::report_cli(c, env, hold::now())),
-        // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them
+        // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them; 477 T751:
+        // `WIND_DOWN=1` a wind-down
         ["hold"] => in_clone(&|c| {
             let (reason, who) = (env("REASON"), env("WHO"));
-            hold::hold(
+            let wind_down = env("WIND_DOWN").is_some_and(|v| v.trim() == "1");
+            hold::hold_as(
                 c,
                 cwd,
-                reason.as_deref(),
-                who.as_deref(),
+                (reason.as_deref(), who.as_deref()),
+                wind_down,
                 runner::STOP_WAIT_S,
             )
         }),

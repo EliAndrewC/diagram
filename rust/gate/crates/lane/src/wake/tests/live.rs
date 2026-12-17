@@ -239,6 +239,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
         utc: "2026-11-28T03:30:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
+        wind_down: false,
     };
     l7r_shared::lane_hold::write(c, &hold).unwrap();
     // hand-ins wait and no runner serves them, far past the grace: quiet, ended only by a line
@@ -297,6 +298,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         utc: "1970-01-01T00:00:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
+        wind_down: false,
     };
     l7r_shared::lane_hold::write(c, &old).unwrap();
     // stale from the tenth sleep, nothing waiting under it: quiet, ended only by a line

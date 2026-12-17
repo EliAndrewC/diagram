@@ -79,6 +79,7 @@ pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
         utc: "2026-11-26T11:00:00Z".to_owned(),
         reason: "the cutover".to_owned(),
         who: "the coordinator".to_owned(),
+        wind_down: false,
     };
     lane_hold::write(&common, &hold).unwrap();
     let made = layout(&clone, dir, "move", "trees");

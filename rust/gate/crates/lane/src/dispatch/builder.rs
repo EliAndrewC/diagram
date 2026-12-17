@@ -338,6 +338,16 @@ pub fn owe_with(
     mut fields: Value,
 ) -> Result<Option<Built>, String> {
     let line = fields["line"].as_str().unwrap_or_default().to_owned();
+    // 477 T751 (`wound.rs`): a wind-down starts no fix-up builder - its line written unmoved, saying so, and kept with its brief so
+    // the runner's sweep briefs it once the hold is lifted
+    if let Some(why) = l7r_shared::lane_hold::winding(common) {
+        fields["line"] = json!(format!("{line} - no builder started: {why}; the runner briefs it once make lane-release lifts the hold"));
+        fields[wound::WOUND] = json!(brief_cmd);
+        fields[wound::LINE] = json!(line);
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &fields)?;
+        return Ok(None);
+    }
     let (items, folds) = mend_folding(common, batch, &line);
     let sent = send(common, env, (batch, repair), brief_cmd, &items);
     match (&sent, fields.as_object_mut()) {
@@ -676,6 +686,7 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
 }
 
 pub mod tier;
+pub mod wound;
 
 #[cfg(test)]
 mod tests;

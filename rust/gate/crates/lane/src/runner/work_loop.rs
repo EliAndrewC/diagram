@@ -40,8 +40,13 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         started["built"] = json!(run.built);
     }
     log::append(common, &stamp(), "start", &started)?;
+    // 477 T751 (`run::park`): a resume or step parked for the wind-down ends the loop as the hold does, the batch left open
+    let held = || end(HELD).map(|()| HELD.to_owned());
     if let Some(b) = open {
-        (run.resume)(&b, &remaining(&b, &BTreeSet::new())).map_err(fail)?;
+        match (run.resume)(&b, &remaining(&b, &BTreeSet::new())) {
+            Err(e) if crate::runner::run::park::parked(&e) => return held(),
+            r => r.map_err(fail)?,
+        }
     }
     if let Some(why) = moved_stop(run, &end)? {
         return Ok(why);
@@ -79,7 +84,11 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         // recorded after LANE_IDLE_S is still taken at the next poll (lane-23 idled out 3600 s after its check was owed, 2026-11-29)
         // 477 T416: a run-list builder the runner started holds the clock too, so its end is read and said
         let run_builder = crate::dispatch::run::in_flight(common, Path::new("/proc"));
-        if (run.step)().map_err(fail)? || awaits_session(common) || run_builder {
+        let stepped = match (run.step)() {
+            Err(e) if crate::runner::run::park::parked(&e) => return held(),
+            r => r.map_err(fail)?,
+        };
+        if stepped || awaits_session(common) || run_builder {
             last = (run.now)();
         }
         if let Some(why) = moved_stop(run, &end)? {

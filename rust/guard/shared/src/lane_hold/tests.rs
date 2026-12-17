@@ -18,6 +18,7 @@ fn hold() -> Hold {
         utc: "2026-11-28T19:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
         who: "the tree diagram-backlog".to_owned(),
+        wind_down: false,
     }
 }
 
@@ -125,4 +126,40 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     assert_eq!(young.waiting, 1);
     assert!(!young.stale(STALE_S));
     assert!(standing(&common, AT + STALE_S).unwrap().stale(STALE_S));
+}
+
+// GUARD_EDIT_OK: feature 477 T751 - tests of the hold's wind-down
+// THE WIND-DOWN (477 T751): a hold written with it reads it back and is said by `winding`; a plain hold is no wind-down unless the
+// pool is paused beside it; a pause with no hold winds nothing down; a hold's file without the field (every hold before T751) a
+// plain one.
+#[test]
+fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
+    let t = TempDir::new("lane-hold-wind-down");
+    let common = t.path();
+    assert_eq!(super::winding(common), None);
+    // the pool's pause alone winds nothing down: no hold stands
+    crate::pool_hold::pause(common, "the GM's cutover", "2026-12-17T16:00:00Z").unwrap();
+    assert_eq!(super::winding(common), None);
+    // a plain hold under the pause winds the lane down, naming both
+    write(common, &hold()).unwrap();
+    assert_eq!(
+        super::winding(common).as_deref(),
+        Some("the lane is held (by the tree diagram-backlog: the hand landing of T101) under the pool's pause (the GM's cutover)")
+    );
+    crate::pool_hold::resume(common).unwrap();
+    // a plain hold with no pause: the batch in flight finishes, as before
+    assert_eq!(super::winding(common), None);
+    let wound = Hold {
+        wind_down: true,
+        ..hold()
+    };
+    write(common, &wound).unwrap();
+    assert_eq!(read(common), Some(wound));
+    let text = std::fs::read_to_string(path(common)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(v["wind_down"], json!(true));
+    assert_eq!(
+        super::winding(common).as_deref(),
+        Some("the lane is wound down by make lane-hold WIND_DOWN=1 (by the tree diagram-backlog: the hand landing of T101)")
+    );
 }

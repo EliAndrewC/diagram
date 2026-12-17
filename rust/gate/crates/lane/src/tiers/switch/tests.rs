@@ -72,6 +72,7 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
             utc: NOW.to_owned(),
             reason: "by hand".to_owned(),
             who: "S".to_owned(),
+            wind_down: false,
         },
     )
     .unwrap();

@@ -46,6 +46,9 @@ pub struct Hold {
     pub reason: String,
     // Who placed it.
     pub who: String,
+    // GUARD_EDIT_OK: feature 477 T751 - adding an operation, the hold's wind-down mode (make lane-hold WIND_DOWN=1)
+    // Whether it WINDS THE LANE DOWN (477 T751, [`winding`]): the batch in flight parked at its next safe point, not finished.
+    pub wind_down: bool,
 }
 
 // The hold's path under the git common directory `common`.
@@ -84,7 +87,31 @@ pub fn read(common: &Path) -> Option<Hold> {
         utc: field("utc", ""),
         reason: field("reason", "its file does not parse"),
         who: field("who", "an unread holder"),
+        // 477 T751: a file with no field (every hold before it), or one that does not parse, is a plain hold
+        wind_down: v["wind_down"] == true,
     })
+}
+
+// GUARD_EDIT_OK: feature 477 T751 - adding an operation, the wind-down's reading
+// THE WIND-DOWN (477 T751): why the lane winds down under `common` - a hold placed with it (`make lane-hold WIND_DOWN=1`), or any
+// hold standing while the pool is paused (`make pool-pause`, [`crate::pool_hold::paused`]: the GM's run stopped) - none where no
+// hold stands or it is a plain hold with no pause. Under it the lane's runner parks its batch in flight at its next safe point (no
+// new gate attempt, no builder launched) rather than finishing it, as a plain hold lets it (the lane crate's `runner/run/park.rs`).
+// The pause alone winds nothing down: the lane, unheld, still lands what the pool handed in.
+#[must_use]
+pub fn winding(common: &Path) -> Option<String> {
+    let h = read(common)?;
+    let by = format!("by {}: {}", h.who, h.reason);
+    if h.wind_down {
+        return Some(format!(
+            "the lane is wound down by make lane-hold WIND_DOWN=1 ({by})"
+        ));
+    }
+    let pause = crate::pool_hold::paused(common)?;
+    Some(format!(
+        "the lane is held ({by}) under the pool's pause ({})",
+        pause.reason
+    ))
 }
 
 // `hold` recorded under `common`, written whole: beside the file, then renamed over it, so a reader sees no hold or all of it.
@@ -95,7 +122,12 @@ pub fn read(common: &Path) -> Option<Hold> {
 pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     let file = path(common);
     let tmp = dir(common).join(format!("{FILE}.{}", std::process::id()));
-    let text = json!({"utc": hold.utc, "reason": hold.reason, "who": hold.who}).to_string() + "\n";
+    let mut v = json!({"utc": hold.utc, "reason": hold.reason, "who": hold.who});
+    // GUARD_EDIT_OK: feature 477 T751 - the wind-down written only where it stands, a plain hold's file as before
+    if hold.wind_down {
+        v["wind_down"] = json!(true);
+    }
+    let text = v.to_string() + "\n";
     std::fs::create_dir_all(dir(common))
         .and_then(|()| std::fs::write(&tmp, text))
         .and_then(|()| std::fs::rename(&tmp, &file))

@@ -479,6 +479,7 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
         utc: "2026-11-29T05:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
         who: "the tree c".to_owned(),
+        wind_down: false,
     };
     l7r_shared::lane_hold::write(&common, &hold).unwrap();
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);

@@ -168,6 +168,7 @@ fn a_waiting_hand_in_develop_lacks_stands_and_a_hold_is_named_beside_it() {
         utc: "2026-11-28T01:00:00Z".to_owned(),
         reason: "a test".to_owned(),
         who: "t".to_owned(),
+        wind_down: false,
     };
     crate::lane_hold::write(t.path(), &hold).unwrap();
     let now = at + 7200.0;

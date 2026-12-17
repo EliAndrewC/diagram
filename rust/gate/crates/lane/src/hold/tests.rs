@@ -19,7 +19,7 @@ use crate::runner::{self, Run, HELD};
 const AT: f64 = 1_795_892_400.0;
 
 // A stand-in for `l7r-gate`, as the runner's tests': it takes the lock, writes its pid there and sleeps holding it.
-fn fake_exe(dir: &Path) -> PathBuf {
+pub(super) fn fake_exe(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-l7r-gate");
     l7r_gate_core::write_executable(
         &exe,
@@ -33,12 +33,13 @@ pub(super) fn placed(common: &Path) -> Hold {
         utc: "2026-11-28T19:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
         who: "the tree c".to_owned(),
+        wind_down: false,
     };
     lane_hold::write(common, &h).unwrap();
     h
 }
 
-fn words(a: &[&str]) -> Vec<String> {
+pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
@@ -492,3 +493,4 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
 }
 
 mod hand;
+mod wind;

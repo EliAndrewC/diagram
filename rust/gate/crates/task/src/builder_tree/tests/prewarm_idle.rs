@@ -178,3 +178,30 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
         }
     }
 }
+
+// 477 T751: UNDER THE POOL'S PAUSE A RELEASE PRE-WARMS NOTHING - on 2026-12-17, the pool paused for the GM's wind-down, b3's release
+// after 477 T735 started an idle pre-warm (`cargo test --no-run`) that was killed by hand; the resume lets the next release warm it.
+#[test]
+fn under_the_pool_s_pause_a_released_tree_is_not_pre_warmed() {
+    let (dir, root) = warm_world("pool-prewarm-paused");
+    let mut e = env(&dir);
+    e.prewarm_idle = true;
+    run(&words(&["take", "T01", "9001"]), &root, &e);
+    commit(&root, "rust/a/src/lib.rs", "// x\n");
+    let common = common_of(&root);
+    l7r_shared::pool_hold::pause(
+        &common,
+        "the GM's filesystem cutover",
+        "2026-12-17T16:00:00Z",
+    )
+    .unwrap();
+    let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert!(freed.stdout.contains("builder-tree: not pre-warmed while it is idle - the pool is paused (the GM's filesystem cutover); make pool-resume, and the next handout warms it\n"), "{}", freed.stdout);
+    assert_eq!(events(&root, "prewarm-idle"), 0);
+    // off by its knob: the pause is not said, as nothing would have started
+    e.prewarm_idle = false;
+    run(&words(&["take", "T02", "9001"]), &root, &e);
+    let off = run(&words(&["release", "T02", "9001"]), &root, &e);
+    assert!(!off.stdout.contains("the pool is paused"), "{}", off.stdout);
+    l7r_shared::pool_hold::resume(&common).unwrap();
+}

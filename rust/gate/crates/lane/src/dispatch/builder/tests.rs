@@ -680,3 +680,64 @@ fn a_long_mend_item_is_carried_cut() {
     assert!(p.contains(cut), "{p}");
     assert!(p.ends_with("- a minor finding\n"), "{p}");
 }
+
+// 477 T751 (`runner/run/park.rs`, `wound.rs`): a wind-down starts no fix-up builder, even at `runner` - the brief is not run, and
+// the line, unmoved, says so; once the hold is lifted the runner's sweep briefs it on its line as it stood, once, and only while
+// its batch is open.
+#[test]
+fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs_it() {
+    let (t, common, _) = repo("t751-owe");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\nexec sleep 30\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let marker = t.path().join("briefed");
+    let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    log::append(
+        &common,
+        "t",
+        "batch",
+        &json!({"batch": "lane-9", "changes": ["fffffff6"]}),
+    )
+    .unwrap();
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-12-17T16:14:00Z".to_owned(),
+        reason: "the GM's cutover".to_owned(),
+        who: "the coordinator".to_owned(),
+        wind_down: true,
+    };
+    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    assert_eq!(
+        owe(&common, &env, ("lane-9", "r7"), &cmd, "lane: r7"),
+        Ok(None)
+    );
+    // a wound line of a batch long ended is never briefed
+    let ended = json!({"batch": "lane-2", "repair": "r1", "line": "lane: r1", super::wound::WOUND: cmd, super::wound::LINE: "lane: r1"});
+    log::append(&common, "t", "owed", &ended).unwrap();
+    assert!(!marker.exists());
+    let lines = log::read(&common);
+    let owed = &lines[lines.len() - 2];
+    assert_eq!(owed["repair"], "r7");
+    assert!(owed.get("moved").is_none());
+    assert_eq!(owed["line"], "lane: r7 - no builder started: the lane is wound down by make lane-hold WIND_DOWN=1 (by the coordinator: the GM's cutover); the runner briefs it once make lane-release lifts the hold");
+    // under the wind-down the sweep briefs nothing
+    assert!(super::wound::rewind(&common, &env).is_empty());
+    // the release: briefed on its line as it stood, its builder started, and once only
+    l7r_shared::lane_hold::remove(&common).unwrap();
+    let made = super::wound::rewind(&common, &env);
+    assert_eq!(made.len(), 1);
+    assert_eq!(
+        made[0]["line"],
+        "lane: r7 - briefed after the wind-down's release (477 T751)"
+    );
+    assert_eq!(made[0]["moved"], true);
+    assert!(made[0].get(super::wound::WOUND).is_none());
+    assert!(marker.exists());
+    assert!(super::wound::rewind(&common, &env).is_empty());
+    let _ = Command::new("kill")
+        .arg(made[0]["pid"].to_string())
+        .status();
+}

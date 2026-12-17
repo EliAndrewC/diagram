@@ -126,6 +126,7 @@ fn a_hold_that_replaced_the_landing_s_own_stands_and_one_lifted_already_is_said(
         utc: "2026-11-28T19:30:00Z".to_owned(),
         reason: "the session holds it on purpose".to_owned(),
         who: "the coordinator".to_owned(),
+        wind_down: false,
     };
     lane_hold::write(&common, &other).unwrap();
     h.lift();
@@ -219,6 +220,7 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
             utc: "2026-11-28T19:30:00Z".to_owned(),
             reason: reason.to_owned(),
             who,
+            wind_down: false,
         };
         lane_hold::write(&common, &other).unwrap();
         h.lift_stopped();

@@ -518,6 +518,15 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     )
     .unwrap();
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
+    // 477 T751: a wind-down briefs no listed task - the sweep reads ends alone and stops before the pick
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-12-17T16:14:00Z".to_owned(),
+        reason: "the GM's cutover".to_owned(),
+        who: "the coordinator".to_owned(),
+        wind_down: true,
+    };
+    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

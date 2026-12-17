@@ -17,7 +17,7 @@
 //   as a pre-warm lasts, then counts from the commit the idle one advanced to, leaving out what it kept warm (468 T237).
 //
 // A tree left holding work not in the clone's HEAD is not pre-warmed (the build would be of that work), nor one gone from disk.
-// `L7R_PREWARM_IDLE=0` (or `L7R_PREWARM=0`) starts none at a release.
+// `L7R_PREWARM_IDLE=0` (or `L7R_PREWARM=0`) starts none at a release, and neither does the pool's pause (477 T751).
 
 use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;
@@ -110,6 +110,17 @@ pub(super) fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
         .ok()
         .and_then(|dir| read(&dir, BUILT).or_else(|| read(&dir, BASE)));
     let on = env.prewarm && env.prewarm_idle;
+    // 477 T751: NONE UNDER THE POOL'S PAUSE - the GM's run is stopped (a wind-down for a filesystem cutover, 2026-12-17: b3's
+    // release after 477 T735 started one at 17:1xZ, killed by hand), and an idle tree's build is no builder's need
+    if let Some(z) = on
+        .then(|| l7r_shared::pool_hold::paused(&p.common))
+        .flatten()
+    {
+        return format!(
+            "builder-tree: not pre-warmed while it is idle - the pool is paused ({}); make pool-resume, and the next handout warms it\n",
+            z.reason
+        );
+    }
     let (true, Some(base), (Some(0), head)) = (on, warm, git(tree, &["rev-parse", "HEAD"])) else {
         return String::new();
     };
