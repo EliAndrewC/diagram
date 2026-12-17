@@ -22,7 +22,8 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
     let named = names(&r.work);
     assert!(!named.contains(&"462 T533".to_owned()), "{named:?}");
     assert!(named.contains(&"462 T301".to_owned()), "{named:?}");
-    assert_eq!(named.first().map(String::as_str), Some("462 T301"));
+    // 477 T649: the measurement the brief takes ranks first, the default ranking class measurement ahead of class perf
+    assert_eq!(named.first().map(String::as_str), Some("462 T534"));
     let set: Vec<(String, String)> = r
         .oversized
         .iter()

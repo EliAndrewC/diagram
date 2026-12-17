@@ -130,3 +130,9 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 > one commit promoting since 12:11 ... more than half an hour to promote one single commit ... something has become extremely broken about our promotion process in a way that is grinding things nearly to a halt
 
 (the GM, 2026-12-17 ~06:0xZ, as 477 T706's task line holds his words; an ellipsis where the line cuts them)
+
+## 2026-12-16: measurement tasks rank right after showstoppers (477 T649)
+
+> But I think that I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements, because the measurement tasks are often how we determine which fixes it is that will actually do a lot of good.
+
+(the GM, 2026-12-16 ~17:5xZ, recorded whole in 489's request.md under the same heading, which 477 T649's task line names)

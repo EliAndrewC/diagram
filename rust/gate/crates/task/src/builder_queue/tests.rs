@@ -609,14 +609,18 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
     assert!(listed.stdout.contains("FLAG: T10 is typed fix but names"));
     assert!(!listed.stdout.contains("FLAG: T12"));
     assert_eq!(listed.stdout.matches("FLAG: ").count(), 2);
-    // builder-next names T02 first, unflagged; with T02 landed, T10 with its flag under its command
+    // builder-next names T11 first, unflagged - a measurement, its class ranked first (477 T649); with T11 and T02 landed, T10
+    // with its flag under its command
     let first = ask("builder-next", &["9001"], &root).stdout;
-    assert!(first.contains("KIND=fix ENTRY=1\n") && !first.contains("FLAG"));
+    let measured = first.contains("T=T11 F=9001 KIND=measurement");
+    assert!(measured && !first.contains("FLAG"), "{first}");
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
         &root,
         "specs/9001-x/tasks.md",
-        &tasks.replace("- [ ] T02 ", "- [x] T02 "),
+        &tasks
+            .replace("- [ ] T02 ", "- [x] T02 ")
+            .replace("- [ ] T11 ", "- [x] T11 "),
     );
     let next = ask("builder-next", &["9001"], &root).stdout;
     let want = format!("  make builder-brief T=T10 F=9001 KIND=fix ENTRY=1\n  {FLAG10}\n    {HALF10}\n    {MISREAD}\n    {FIX10}\n");

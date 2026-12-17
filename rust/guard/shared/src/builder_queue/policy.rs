@@ -10,6 +10,7 @@
 // it (FR-011: "a change the GM directs changes the record"):
 //
 // ```text
+// class measurement note=<his words> a measurement, right after the showstoppers - the first class line or none (477 T649)
 // class perf note=<his words>        performance work first, of any feature (451 FR-013's membership)
 // class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1), a defect's fix
 // <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form (491 T01)
@@ -18,7 +19,7 @@
 // <key> share note=<his words>       the default form of every feature the record does not name
 // ```
 //
-// A record with no class line keeps the default's two (perf, then bugfix): a line giving one feature its form never silently
+// A record with no class line keeps the default's three (measurement, perf, then bugfix): a line giving one feature its form never silently
 // drops the standing performance-first rule. `class none note=<his words>`, alone among class lines, ranks no class.
 //
 // THE BLOCKING CLASS (461 T228), no record's line: a box tagged [`BLOCKING_TAG`] (make task-add BLOCKING=1) - a defect that breaks
@@ -30,11 +31,18 @@
 // closing a gap the session found by hand - ranks above blocking, first after an owed repair (the GM 2026-12-16: "that task gets,
 // like, immediately worked"); `make prioritize`'s names stand before it.
 //
+// THE MEASUREMENT CLASS (477 T649), a record line: where `class measurement` is the record's first class line, a measurement -
+// a box tagged [`MEASUREMENT_TAG`] or `[measure]`, a line [`crate::builder_brief::measurement`] reads as one, a queue entry briefed
+// KIND=measurement ([`measurement`]) - ranks right after blocking, ahead of a feature `first` and every other class (the GM
+// 2026-12-16, 489 request.md: "I would want measurement tasks to happen as the next priority down, even in advance of other bug
+// fixes or tooling tasks or process improvements"). Its place is fixed, so the line must stand first among the class lines; the
+// default ranks it too, since his words set it as they set perf and bugfix (the plan review, 2026-12-17).
+//
 // THE RANK, the first difference decides ([`Ranked::key`]):
 // 0. AN OWED REPAIR OR FIX-UP of the lane (461 T234; its task line, 2026-11-30: "an owed fix-up or repair of an open batch is the
 //    batch's critical path and outranks every class, [blocking] included"): first of all, whatever its task's class, which it keeps
 //    and says beside (lane-34's fix-up r66 was refused at ~06:45Z as departing from the blocking pick 462 T614);
-// 1. THE CLASS: detection work first, then blocking; then a class line's work before any other, in the record's order of class lines - "priority over everything else
+// 1. THE CLASS: detection work first, then blocking, then measurement (477 T649); then a class line's work before any other, in the record's order of class lines - "priority over everything else
 //    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
@@ -42,9 +50,9 @@
 //    the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
 //    landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
 //    1d. A FEATURE `first` (491 T01, plan D12; the GM 2026-12-16: "that should be our primary focus at the moment"): its every
-//        task ranks after the showstoppers (step 0, detection, blocking) and ahead of every class the record names and every other
-//        form, in [`Class::First`], its own tasks in class perf's order (benefit, the larger first; PERF_OVER_BUGFIX_MIN unread);
-//        the measurement class (477 T649) not yet ranked, the form stands right after blocking;
+//        task ranks after the showstoppers (step 0, detection, blocking) and the measurement class (477 T649), and ahead of every
+//        other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit, the
+//        larger first; PERF_OVER_BUGFIX_MIN unread);
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
@@ -55,8 +63,8 @@
 //    "below the classes"), which refused the brief of a fix-up the lane owed; `LANE_REPAIR_FIRST` is still not read here. A queue's own order
 //    (462 T549's `#! order=queue`) is this step and no more: it never puts an entry above a class, inside its feature or out.
 //
-// THE DEFAULT, where [`FILE`] is absent: `class perf`, then `class bugfix`, every feature `share` - the GM's standing rules
-// (performance first, 2026-11-20, 451 FR-013; process bugfixes with it, 2026-11-28). It ranks as the tooling did before it but in
+// THE DEFAULT, where [`FILE`] is absent: `class measurement` (477 T649), then `class perf`, then `class bugfix`, every feature `share` - the GM's standing rules
+// (performance first, 2026-11-20, 451 FR-013; process bugfixes with it, 2026-11-28; measurement ahead of both, 2026-12-16). It ranks as the tooling did before it but in
 // three ways: the bugfix class; a repair no longer first of all (step 5); and a listed performance entry before an unlisted
 // performance task of its feature, where the Stop block named the unlisted one first. A malformed record reads as the default too, with its errors in [`Read::why`] for every reader
 // to say: a broken record never silently hands out by an order nobody wrote.
@@ -108,6 +116,9 @@ pub const BLOCKING_TAG: &str = "[blocking]";
 // GUARD_EDIT_OK: feature 477 T626 - the detection class, ranked first after an owed repair
 // The detection class's tag (477 T626): a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
 pub const DETECTION_TAG: &str = "[detection]";
+// GUARD_EDIT_OK: feature 477 T649 - the measurement class's tag, read beside `[measure]` by the brief's measurement reading
+// The measurement class's tag (477 T649), read with `[measure]` by [`crate::builder_brief::measurement`].
+pub const MEASUREMENT_TAG: &str = "[measurement]";
 
 // A class of task ranked before every feature's other work.
 #[derive(
@@ -122,11 +133,14 @@ pub enum Class {
     Detection,
     // A task of a feature whose form is `first` (491 T01): after blocking, above every class the record names; a form, no class line.
     First,
+    // A measurement (477 T649), where the record's first class line names it: after blocking, ahead of a feature `first`.
+    Measurement,
 }
 
 impl Class {
     fn word(self) -> &'static str {
         match self {
+            Self::Measurement => "measurement",
             Self::Perf => "perf",
             Self::Bugfix => "bugfix",
             Self::Blocking => "blocking",
@@ -158,7 +172,7 @@ pub struct Policy {
 impl Default for Policy {
     fn default() -> Self {
         Self {
-            classes: vec![Class::Perf, Class::Bugfix],
+            classes: vec![Class::Measurement, Class::Perf, Class::Bugfix],
             features: BTreeMap::new(),
         }
     }
@@ -187,10 +201,13 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             let class = match c {
                 "perf" => Some(Class::Perf),
                 "bugfix" => Some(Class::Bugfix),
+                // GUARD_EDIT_OK: feature 477 T649 - the measurement class, its line the record's first class line
+                "measurement" if *classed => return Err("class measurement is the first class line: it ranks right after the showstoppers, ahead of every other class (477 T649)".to_owned()),
+                "measurement" => Some(Class::Measurement),
                 "none" => None,
                 "blocking" => return Err("class blocking is no record line: a [blocking] task ranks above every class by the GM's standing rule (461 T228), whatever the record says".to_owned()),
                 "detection" => return Err("class detection is no record line: a [detection] task ranks first after an owed repair by the GM's rule of 2026-12-16 (477 T626), whatever the record says".to_owned()),
-                _ => return Err(format!("`{c}` is no class (perf, bugfix, none)")),
+                _ => return Err(format!("`{c}` is no class (measurement, perf, bugfix, none)")),
             };
             if *classed && (class.is_none() || p.classes.is_empty()) {
                 return Err("class none stands alone: no other class line beside it".to_owned());
@@ -222,7 +239,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
         }
         _ => {
             return Err(
-                "no line of the policy (class <perf|bugfix>, or <feature key> all|first|floor <n>|share)"
+                "no line of the policy (class <measurement|perf|bugfix>, or <feature key> all|first|floor <n>|share)"
                     .to_owned(),
             )
         }
@@ -284,7 +301,7 @@ pub fn read(clone: &Path) -> Read {
             ..Read::default()
         },
         Err(why) => Read {
-            why: format!("{why}\nthe default policy ranks until it is mended (class perf, class bugfix, every feature share)"),
+            why: format!("{why}\nthe default policy ranks until it is mended (class measurement, class perf, class bugfix, every feature share)"),
             ..Read::default()
         },
     }
@@ -321,6 +338,14 @@ pub fn ranks_blocking(title: &str) -> bool {
 #[must_use]
 pub fn detection(title: &str) -> bool {
     tagged(title, DETECTION_TAG)
+}
+
+// Is a task a measurement (477 T649)? Its line is read as one by [`crate::builder_brief::measurement`], the reading that briefs it
+// KIND=measurement: a `[measurement]` or `[measure]` tag, an opening `measure`, `re-measure` or `trace`, or `measure first`. `title`
+// is the line after the id.
+#[must_use]
+pub fn measurement(title: &str) -> bool {
+    crate::builder_brief::measurement(&format!("- [ ] T {title}")).is_some()
 }
 
 // Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
@@ -381,7 +406,7 @@ impl PartialOrd for Source {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "four independent class marks a task line carries (perf, bugfix, blocking, detection), each read alone by the policy"
+    reason = "five independent class marks a task line carries (perf, bugfix, blocking, detection, measurement), each read alone by the policy"
 )]
 pub struct Work {
     // The feature's key, which orders features as their directories' names do (`45-` before `451-`, `451-` before `9-`).
@@ -398,6 +423,10 @@ pub struct Work {
     // A `[detection]` task among them (477 T626): first after an owed repair, above blocking.
     #[serde(default)]
     pub detection: bool,
+    // A measurement among them (477 T649, [`measurement`], or a queue entry briefed KIND=measurement): after blocking, where the
+    // record names the class.
+    #[serde(default)]
+    pub measurement: bool,
     // GUARD_EDIT_OK: feature 461 T220 - the expected benefit a [perf] task's line carries, the largest of its tasks'
     // The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     // as a reader is told it; none where no task carries one.
@@ -480,25 +509,29 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
     // GUARD_EDIT_OK: feature 477 T626 - detection work ranks 1, blocking 2: the record's classes start at 3, so no slot moves
+    // 477 T649: a measurement ranks 2 where the record names the class (its first class line), a feature `first` 3, and the
+    // record's other classes from 4 (even), the slot after bugfix's (odd) a perf task under the line
     let class = if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
+    } else if w.measurement && at(Class::Measurement).is_some() {
+        Some((2, Class::Measurement))
     } else if first {
-        Some((2, Class::First))
+        Some((3, Class::First))
     } else {
         p.classes
             .iter()
-            // the blocking class is never the record's (its own branch above): matched by neither
+            // the blocking and measurement classes have their own branches above: matched by neither
             .position(|c| {
                 (*c == Class::Perf && w.perf && !small) || (*c == Class::Bugfix && w.bugfix)
             })
-            .map(|i| (2 * i + 3, p.classes[i]))
+            .map(|i| (2 * i + 4, p.classes[i]))
             .or_else(|| {
                 let perf = at(Class::Perf).filter(|_| small)?;
                 Some(match at(Class::Bugfix).filter(|b| *b > perf) {
-                    Some(b) => (2 * b + 4, Class::Perf),
-                    None => (2 * perf + 3, Class::Perf),
+                    Some(b) => (2 * b + 5, Class::Perf),
+                    None => (2 * perf + 4, Class::Perf),
                 })
             })
     };
@@ -554,12 +587,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a feature `first` (491 T01); 4, 6.. the record's classes, the
-            // slot after bugfix's a perf task under the line (461 T248); then no class (461 T234)
+            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a measurement (477 T649); 4 a feature `first` (491 T01); 5,
+            // 7.. the record's classes, the slot after bugfix's a perf task under the line (461 T248); then no class (461 T234)
             if owed.is_some() {
                 0
             } else {
-                class.map_or(2 * p.classes.len() + 3, |(i, _)| i) + 1
+                class.map_or(2 * p.classes.len() + 4, |(i, _)| i) + 1
             },
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
@@ -618,6 +651,9 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
                 detection: e.tasks.iter().any(|t| detection(title(t))),
+                // 477 T649: a measurement by its line, or an entry briefed KIND=measurement
+                measurement: e.kind == "measurement"
+                    || e.tasks.iter().any(|t| measurement(title(t))),
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
                 touches: None,
             });
@@ -649,7 +685,7 @@ pub struct Ground<'a> {
     // The open performance tasks no queue line names ([`super::unlisted`]).
     pub unlisted: Vec<Unlisted>,
     // The open process bugfixes of every active feature, `<key> <task>` ([`crate::guards::set_down_hooks::open_bugfix`]), the
-    // blocking boxes among them (461 T228): the class ranks across every feature, so one no queue line names is named as T313
+    // blocking, detection and measurement boxes among them (461 T228, 477 T626, T649): the class ranks across every feature, so one no queue line names is named as T313
     // names performance work.
     pub bugfixes: BTreeSet<String>,
     // The Makefile's targets, by which an unlisted task's kind is read ([`crate::builder_brief::mechanism`]).
@@ -821,6 +857,7 @@ fn unlisted_work(
         bugfix: bugfix(title),
         blocking: ranks_blocking(title),
         detection: detection(title),
+        measurement: measures.is_some(),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
         // GUARD_EDIT_OK: feature 477 T539 - a tick-only task joins no bundle, a bundle being a brief
         touches: (measures.is_none() && !crate::builder_brief::tick_only(&line))
@@ -855,6 +892,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| ranks_blocking(x)),
             detection: ours(&|_, x| detection(x)),
+            measurement: ours(&|_, x| measurement(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
             touches: None,
         });

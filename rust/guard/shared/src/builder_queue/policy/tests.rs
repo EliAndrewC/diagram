@@ -30,6 +30,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         bugfix,
         blocking: false,
         detection: false,
+        measurement: false,
         benefit: None,
         touches: None,
     }
@@ -69,7 +70,10 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     let dir = TempDir::new("policy-read");
     let r = read(&dir);
     assert!(r.absent && r.why.is_empty());
-    assert_eq!(r.policy.classes, vec![Class::Perf, Class::Bugfix]);
+    assert_eq!(
+        r.policy.classes,
+        vec![Class::Measurement, Class::Perf, Class::Bugfix]
+    );
     assert!(r.policy.features.is_empty());
     put(&dir.join(FILE), "461 all\n");
     let r = read(&dir);
@@ -80,8 +84,11 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     put(&dir.join(FILE), &format!("461 all{WORDS}\n"));
     let r = read(&dir);
     assert_eq!((r.why.as_str(), r.absent), ("", false));
-    // no class line: the default's two stand
-    assert_eq!(r.policy.classes, vec![Class::Perf, Class::Bugfix]);
+    // no class line: the default's three stand
+    assert_eq!(
+        r.policy.classes,
+        vec![Class::Measurement, Class::Perf, Class::Bugfix]
+    );
     assert_eq!(r.policy.form("461"), Form::All);
 }
 
@@ -724,6 +731,8 @@ mod tick_only;
 mod detection;
 // 491 T01: a feature `first` ranks after the showstoppers, ahead of every class and form
 mod first;
+// 477 T649: class measurement ranks right after the showstoppers, ahead of a feature `first`
+mod measurement;
 
 // 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 // record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,

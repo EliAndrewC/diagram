@@ -180,3 +180,15 @@
 - **Rejected**: retiring the pass record (`sched_pass`, its skip, `pass_kept`) in the same task: a change to the ranking's
   reading beyond the Stop's own, filed as 477 T686.
 - **Reopens**: a writer of a pass again, which makes `pass_kept` a live rule.
+
+## Measurement right after the showstoppers: a class line or a tag (2026-12-17, 477 T649)
+
+- **Weighed**: the GM's words of 2026-12-16 in 489's request ("I would want measurement tasks to happen as the next priority
+  down, even in advance of other bug fixes or tooling tasks or process improvements") read by a tag outside the record, as
+  `[blocking]` and `[detection]` are, or by a record line, `class measurement`.
+- **Taken**: a record line, as 477 T649's task line asks (only his words set it), its place fixed: a measurement - a box
+  tagged `[measurement]` or `[measure]`, a line the brief reads as a measurement, a queue entry briefed KIND=measurement -
+  ranks after `[blocking]` and ahead of a `<key> first` feature and every other class (`rank_order`); the line is refused
+  anywhere but first among the class lines, so the file's order never says another; the default (the file absent or malformed) ranks it there too.
+- **Rejected**: a tag outside the record: the record would not say the class stands, and `class none` could not drop it.
+- **Reopens**: the GM's word that measurement no longer ranks there, which removes the line.

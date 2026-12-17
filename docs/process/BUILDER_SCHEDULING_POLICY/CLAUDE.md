@@ -1,11 +1,11 @@
 The next builder task is the scheduling policy's pick, and a brief or a start that departs from it states why
 
-- `policy_record`: the order is `docs/settings/builder-policy.txt`, a line the GM's dated words; absent, perf then bugfix then
+- `policy_record`: the order is `docs/settings/builder-policy.txt`, a line the GM's dated words; absent, measurement, perf then bugfix then
   every feature `share`; malformed, read so and said.
 - `one_ranking`: `make builder-next`, `make builder-done`, `make builder-brief`, `make task-start` and the watchdog's pick
   wake ask one ranking (`policy::ranked`).
-- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature's every task, by benefit; the
-  class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue lines,
+- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a measurement, where `class measurement` is the
+  file's first class line; a `<key> first` feature's every task, by benefit; the other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue lines,
   then unlisted tasks.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix.

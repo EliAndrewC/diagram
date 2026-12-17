@@ -34,6 +34,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
         bugfix: any(&|_, x| bugfix(x)),
         blocking: any(&|_, x| ranks_blocking(x)),
         detection: any(&|_, x| detection(x)), // GUARD_EDIT_OK: feature 477 T626 - the detection class read as blocking is
+        measurement: any(&|_, x| super::measurement(x)), // 477 T649: the measurement class read as detection is
         benefit: benefit_of(
             &mut tasks
                 .iter()

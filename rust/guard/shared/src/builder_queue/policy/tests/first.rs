@@ -3,7 +3,7 @@
 // feature ranks after the showstoppers (an owed lane repair, [detection], [blocking]) and ahead of class perf, class bugfix and
 // every other feature's form, its own tasks in class perf's order (benefit, the larger first, an unestimated one last), whatever
 // PERF_OVER_BUGFIX_MIN says. Before it no record line could: `491 all` ranked after every other feature's [perf] and [bugfix] task.
-// The measurement class (477 T649) is not yet ranked, so the form stands right after [blocking] (SC-006's "until then").
+// The measurement class (477 T649) ranks between them: a measurement stands above the form (`tests/measurement.rs`).
 
 use super::*;
 

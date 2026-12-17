@@ -132,6 +132,7 @@
     "rust/guard/shared/src/builder_queue/policy/stopped.rs",
     "rust/guard/shared/src/builder_queue/policy/tests/detection.rs",
     "rust/guard/shared/src/builder_queue/policy/tests/first.rs",
+    "rust/guard/shared/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/src/builder_queue/remember.rs",
     "rust/guard/shared/src/change_kind.rs",
     "rust/guard/shared/src/guards/set_down_hooks.rs",
@@ -146,6 +147,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
     "specs/477-lane-builder-followups/archive/plan-done/442-T626-T626.md",
     "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
+    "specs/477-lane-builder-followups/archive/plan-done/489-T649-T649.md",
     "specs/477-lane-builder-followups/archive/tasks-done/154-T348-T348.md",
     "specs/477-lane-builder-followups/archive/tasks-done/162-T360-T360.md",
     "specs/477-lane-builder-followups/archive/tasks-done/484-T615-T615.md",
@@ -598,6 +600,14 @@
     },
     {
       "file": "rust/guard/shared/src/builder_queue/policy/tests/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/measurement.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/measurement.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {

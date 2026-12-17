@@ -177,7 +177,7 @@ pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
 // GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the policy's pick names KIND=measurement
 // THE THINGS A TASK'S LINE MEASURES, where the line implies a measurement, or none (461 T237: 461 T162, `[perf] trace the builds
 // ...`, was offered `KIND=fix`, and the session's `KIND=measurement` with no `MEASURES=` was refused, 2026-11-29). A measurement is
-// a `[measure]` tag, an opening verb - `measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses - or
+// a `[measure]` or `[measurement]` tag (477 T649), an opening verb - `measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses - or
 // `first measure` / `measure first` anywhere. Kept simple, as [`mechanism`] is: a line citing a measurement (`measured by`) or
 // quoting one is none. The THINGS are the question words of the line (`which`, `whether`, `what`, `how`), at least one: a GUESS
 // the session recounts where it knows better (T162's three questions were briefed `MEASURES=4`).
@@ -185,7 +185,11 @@ pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
 pub fn measurement(line: &str) -> Option<usize> {
     // GUARD_EDIT_OK: feature 477 T539 - the walk past the tags shared with tick_only, the reading unchanged
     let (tags, rest) = past_tags(line)?;
-    let tagged = tags.iter().any(|t| t.eq_ignore_ascii_case("[measure]"));
+    // GUARD_EDIT_OK: feature 477 T649 - `[measurement]` read too, the scheduling policy's measurement class tag
+    let tagged = tags.iter().any(|t| {
+        t.eq_ignore_ascii_case("[measure]")
+            || t.eq_ignore_ascii_case(crate::builder_queue::policy::MEASUREMENT_TAG)
+    });
     let word = |w: &str| {
         w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')
             .to_lowercase()

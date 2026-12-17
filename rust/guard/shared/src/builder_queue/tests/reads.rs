@@ -127,7 +127,8 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         tasks: String::new(),
         command: String::new(),
         flag: String::new(),
-        why: "class perf first, then share".to_owned(),
+        // 477 T649: T6, a measurement, is the pick by class measurement, which the default ranks ahead of class perf
+        why: "class measurement first, then share".to_owned(),
         // 461 T178: the first is the pick, each by the brief that hands it out
         unlisted: [
             ("T6", "measurement", " MEASURES=1"),

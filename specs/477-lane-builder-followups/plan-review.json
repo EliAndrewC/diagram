@@ -3139,6 +3139,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T649": {
+   "section_sha256": "678d59437bf2754d8dcafcce1acce941d5bee360c9d391a898c135297e4b5324",
+   "reviewed": "2026-12-17",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T649@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T649's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6513,6 +6526,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T649 Approach (checklist part A)": {
+   "sha256": "6b64e31281dfcbe8866f70a8b0ad7481e14c87ae3d788794250d6695c4941624",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -27354,6 +27373,153 @@
      "class": "within",
      "why": "The check's source already admits history/ (T695, on develop and staging), so no wrong outcome is carried in source by this task; the refusal is filed as its own task T721, as the GM's 2026-12-16 'a gap found by hand is filed' asks. Whether the stale build has a tooling cause is T721's to settle, not T718's."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T649 (the GM, 2026-12-16, 489 request.md 'measurement tasks rank right after showstoppers': measurement tasks had no class)",
+    "### T649 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T649-rank",
+     "summary": "class measurement ranks 3: after an owed repair (0), [detection] (1), [blocking] (2); ahead of the perf and bugfix classes and every other class line",
+     "class": "within",
+     "why": "The GM, 2026-12-16 (489 request.md, 'measurement tasks rank right after showstoppers'): showstoppers 'should obviously always be in the front of the queue', and measurement tasks 'as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements'. This is that order."
+    },
+    {
+     "id": "T649-showstopper-set",
+     "summary": "unlabelled: the showstoppers ahead of measurement are the policy's existing front - owed lane repairs, [detection], [blocking] - unchanged by T649",
+     "class": "within",
+     "why": "The GM asked about the 'certain types of things like critical bug fixes that jump to the front of the queue ... Is that right?', and the request records that front as owed lane repairs, [detection], [blocking] (489 request.md's note). He asked for measurement to go next after them, not for them to be reordered. T649 puts nothing new ahead of measurement and keeps the front he asked about. Where owed repairs rank against 461 FR-011's text was decided before T649 and is not this block's decision."
+    },
+    {
+     "id": "T649-first-form",
+     "summary": "measurement ranks ahead of the 491 `first` feature form, which moves to rank 4",
+     "class": "within",
+     "why": "His 'in advance of other bug fixes or tooling tasks or process improvements' covers 491's test-speed work, which is tooling and process work. 491 D12 settles the same order from the same words."
+    },
+    {
+     "id": "T649-membership",
+     "summary": "a measurement is a KIND=measurement queue entry or a line tagged [measurement] (or the brief's existing [measure]), read by one reader policy::measurement via builder_brief::measurement",
+     "class": "within",
+     "why": "This defines 'measurement tasks' as the work already marks them, and the task line names this membership. Using one reader means the class and the brief cannot disagree. This serves the request and does not narrow it."
+    },
+    {
+     "id": "T649-open-where",
+     "summary": "the class walk (set_down_hooks::open_where) offers an unlisted measurement box, as it does [bugfix]/[blocking]/[detection] boxes",
+     "class": "within",
+     "why": "Without this, a measurement task that no queue lists would never be offered at its rank. The walk is what makes the requested rank actually happen."
+    },
+    {
+     "id": "D-T649-1",
+     "summary": "the measurement class's place is fixed; a `class measurement` line anywhere but first among the class lines is refused",
+     "class": "within",
+     "why": "This enforces the exact order the GM gave ('the next priority down' after showstoppers, ahead of other fixes and tooling), so the file can never imply a rank other than the one in effect. It is a refusal limited to the thing he asked for."
+    },
+    {
+     "id": "D-T649-2",
+     "summary": "the default policy (file absent or malformed) ranks no measurement class and keeps only the two classes (perf, bugfix) it held before",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a carve-out from the GM's order: in the default state a free builder is offered [perf] or [bugfix] work while a measurement waits, which is the failure the block's own checklist item 12 names. The ground given, 'only the GM's words set it', does not separate measurement from the two classes the default keeps: his words set measurement's rank on 2026-12-16 just as earlier words set perf and bugfix. No words of his (request.md, request-489.md, request-461.md, searched for default/absent/malformed/fallback/missing) say the fallback stays frozen. 'The default keeps the two classes it held before' preserves behavior he did not ask to preserve. Nothing about it is impossible: the rank is a constant in the same code as the other two. Fix: the default ranks measurement at the same place, right after [blocking] and ahead of the perf and bugfix classes, or the plan drops a separate default ranking so there is only one place the order is stated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T649 (the GM, 2026-12-16, 489 request.md 'measurement tasks rank right after showstoppers': measurement tasks had no class)",
+    "### T649 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T649-class-rank",
+     "summary": "A measurement class ranked 3: after owed repairs (0), [detection] (1), [blocking] (2), ahead of everything else",
+     "class": "within",
+     "why": "The GM 2026-12-16 (489 request): showstoppers 'always be in the front of the queue', measurement 'as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements'. The showstoppers are the policy's owed repairs, [detection], [blocking] as his own note of the order records."
+    },
+    {
+     "id": "T649-ahead-of-first",
+     "summary": "Measurement ranks ahead of a feature's `first` form (491 test-speed work), which moves to rank 4",
+     "class": "within",
+     "why": "His words put measurement ahead of every non-showstopper task ('even in advance of other bug fixes or tooling tasks or process improvements'); 491 plan D12 already names this as the second exception to its rank, on the same words."
+    },
+    {
+     "id": "T649-membership",
+     "summary": "Membership: a KIND=measurement queue entry, or a box tagged [measurement] (beside the existing [measure]), read by one reader shared with builder_brief",
+     "class": "within",
+     "why": "The task line's 'every KIND=measurement task and any box tagged [measurement]'; one reader keeps the class and the brief's KIND reading one line one way. Accepting [measure] too widens membership only to what the brief already calls a measurement - it serves 'measurement tasks'."
+    },
+    {
+     "id": "T649-class-walk",
+     "summary": "set_down_hooks::open_where offers an unlisted measurement box as it does [bugfix]/[blocking]/[detection] boxes",
+     "class": "within",
+     "why": "Without it an unqueued measurement would never be offered ahead of other work, defeating the requested rank."
+    },
+    {
+     "id": "T649-one-ranked",
+     "summary": "builder-next, runner pick and pool-idle walk unchanged: they already ask the one ranked()",
+     "class": "within",
+     "why": "Task line: 'all ask the one ranked()'; 461 FR-011's one record read in one place."
+    },
+    {
+     "id": "D-T649-1",
+     "summary": "The measurement line's place is fixed; the line is refused anywhere but first among class lines",
+     "class": "within",
+     "why": "Enforces exactly the order the GM gave: the file cannot state a rank other than 'right after showstoppers'. The record still carries the line with his words; a change he directs changes code and record together. No reach beyond the requested rank."
+    },
+    {
+     "id": "D-T649-2",
+     "summary": "The default (file absent/malformed, or no class line) ranks measurement first, then perf, then bugfix",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE finding: the GM's words set the measurement rank as they set perf and bugfix, so a broken or classless file no longer offers [perf]/[bugfix] while a measurement waits."
+    },
+    {
+     "id": "T649-tests",
+     "summary": "Tests: measurement above a larger-benefit [perf], a [bugfix] and a `first` task; below [blocking], [detection], an owed repair; a KIND=measurement queue entry; red-first on old code",
+     "class": "within",
+     "why": "The task line's tests plus the other bounds of the same order; enforcement of the requested rank only."
+    },
+    {
+     "id": "T649-order",
+     "summary": "Lands after 491 T01 (the `first` form), whose slot moves one down",
+     "class": "within",
+     "why": "Sequencing; the requested rank is unchanged."
+    },
+    {
+     "id": "T649-docs",
+     "summary": "BUILDER_SCHEDULING_POLICY card, why and history updated in the same change; builder-policy.txt gains 'class measurement' with his words",
+     "class": "within",
+     "why": "The GM's RN-204 and 461 FR-011 (only his words set the record)."
+    },
+    {
+     "id": "T649-found-T722",
+     "summary": "rustc.rs past the 1,000-line bar (builder-checks red) not fixed here; filed as T722, lands before T649",
+     "class": "within",
+     "why": "Another task's file outside the request; the defect is not carried forward - it is filed and fixed before this task lands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T649 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T649@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T649's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T649"
    ]
   }
  ]

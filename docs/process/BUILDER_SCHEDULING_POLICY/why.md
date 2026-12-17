@@ -4,7 +4,7 @@ a floor, performance and process bugfixes first whatever their feature - to be e
 remember them. So the order is one written record, every handout reads it, and a departure from it says why.
 
 - **`policy_record`: the order is the GM's, so only his words write it.** Each line carries them after `note=`, dated, and a
-  change he directs changes the file, never an escape. A file with no class line keeps perf then bugfix, so a line giving one
+  change he directs changes the file, never an escape. A file with no class line keeps measurement, perf then bugfix, so a line giving one
   feature its form never drops his standing performance-first rule; `class none` alone ranks no class. A malformed file ranks
   as the default and every reader says its errors, so a broken record never hands out by an order nobody wrote. It sets the
   order alone: whether a task is open, waits or overlaps a held tree is `POOL_TREES_KEPT_BUSY.ready_entry`'s.
@@ -23,7 +23,10 @@ remember them. So the order is one written record, every handout reads it, and a
   own order never lifts an entry above a class. A feature `first` ranks its every task after the showstoppers and above the
   classes, since the GM made faster tests "our primary focus at the moment" and no other line could: `all` ranks below every
   class, and a `[perf]` filing ranks by benefit among other features' estimates, one under `PERF_OVER_BUGFIX_MIN` after class
-  bugfix. Its own tasks rank by benefit, as class perf's do.
+  bugfix. Its own tasks rank by benefit, as class perf's do. A measurement ranks right after the showstoppers, ahead of that
+  form and every other class, since the GM wants measurement tasks "as the next priority down, even in advance of other bug
+  fixes or tooling tasks or process improvements": a measurement is how the work that does the most good is found. Its place is
+  fixed, so its line must be the file's first class line; the default ranks it too, as it ranks perf and bugfix.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
   slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing). Under `PERF_OVER_BUGFIX_MIN`, 5
