@@ -11,8 +11,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - none: no map, sheet, glyph or placement changes
 
 ## Tasks
-- [ ] T03 [kind: docs/tooling] 489 plan step 2a, the reader walk recorded (D10; FR-005, FR-008): from speckit.rs feature_dirs/feature/features and builder_queue/policy/spec_reads.rs walked outward through their callers, every reader of a task reference named with what would fail if the closed directory were gone; read-only, its record the list 2d moves onto the resolver
-      research: rendering
 - [ ] T05 [kind: mechanism/tooling] (waits: T04 lands) 489 plan step 2c, make task-move (D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors in run-list order, each renumbered by next_id, its line, plan section, plan-review record, queue entry, run-list place and holds moved, every part file read (a duplicate box once), the fill at most 50 (one setting) and never to the cap, further successors claimed, the old box ticked 'Withdrawn <date>: moved to <new>'; red-green on SC-002 and SC-005
       research: rendering
       folded in: [kind: mechanism/tooling] T02's count (rust/gate/crates/task/src/task_add/id.rs count) subtracts the ids specs/task-map.tsv records as moved out of a feature (489 D2's last clause), once the map's reader (T04) and the move exist

@@ -91,12 +91,6 @@
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
   },
-  "### T03 (<why: the finding or measurement that files it>)": {
-   "sha256": "a8b4490bd82beecbc8e53d0af5960259bfeacec0e0515530d50a90de8ef07cca",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-17",
-   "declared": "spec-fidelity"
-  },
   "### T04 (489 plan step 2b, the map's reader: D5, D6; FR-004, FR-005)": {
    "sha256": "0fc051916717b0b186ac096e19b754a1d602024e51ace83c053cb505e9499ccc",
    "verdict": "CLEAR",
@@ -105,6 +99,18 @@
   },
   "### T04 Approach (checklist part A)": {
    "sha256": "c5da0f69949da518f279da68694b689715c540cf40d87b25149af612394af88b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T03 (D10's first unit: the readers 2d moves onto the resolver, walked from FR-008's starting points)": {
+   "sha256": "59d96c22b45ca552775a4b60f8ee4bac08ace71f3b6f5c45ce7f9c568e96514e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "f08d1b892fac8bbf85e481e2e5fe06ffae9af0a38491547770b086ba9ad1cbce",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -755,6 +761,135 @@
      "summary": "One landing",
      "class": "within",
      "why": "Cost, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T03 (D10's first unit: the readers 2d moves onto the resolver, walked from FR-008's starting points)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T03-search-space",
+     "summary": "The walk's search space: grep -rn over rust/**/*.rs for the starting points' names and for fn (spec_dir|spec_dirs|feature_dir|feature_dirs|dir_of), tests left out, each definition read and its callers followed outward; same-named twins taking a path or kind read and left out (checklist item 7).",
+     "class": "within",
+     "why": "FR-008 asks for the readers derived from speckit.rs's feature_dirs/feature/features and spec_reads.rs walked outward through callers, asking what fails if the directory were gone; the block states its search space and method (feature 185's rule), and make's targets reach a reference through the Rust they call. Whether the list is whole is SC-003's scratch clone to show (checklist item 9), not this ruling."
+    },
+    {
+     "id": "T03-resolve-placement",
+     "summary": "Where each group resolves: policy's run-list/hold/repair keys at facts::key_of and repairs.rs::key_of before dir_of; tick::spec_dir in each caller that holds a task (it takes none); builder_brief, plan::resolve_feature, the arbiter lookups, builder_stop_hooks, ledger whose.rs, untick.rs, cited.rs, feature_key, task_refs names and lane_log::own as resolve points.",
+     "class": "within",
+     "why": "D10(b): a reference is resolved by moved::resolve where its (feature, task) pair is parsed, before any directory is looked up. Resolving keys D10(a) also rewrites adds a second safeguard and drops nothing."
+    },
+    {
+     "id": "T03-history-feature-only",
+     "summary": "No resolve for readers that take a feature alone and read that feature's own record: speckit::features (make speckit-todo), stale_terms.rs, measure_time/regressions.rs, claims/impl_check.rs, plan/bundle/other_requests.rs, speckit/marks.rs, and land/carry/paths.rs::feature_dir (a changed file's own path).",
+     "class": "within",
+     "why": "FR-005 is owed by readers of a TASK reference and D10(b) by places a (feature, task) pair is parsed; per the block these parse no task reference. FR-008's own test (SC-003: both directories removed, the lane's scheduling, task-add and the moved tasks' make targets run as before) is not broken by a reader that lists what exists or reads a closed feature's history."
+    },
+    {
+     "id": "T03-feature-unwalked",
+     "summary": "speckit::feature, one of FR-008's three named starting points in speckit.rs, has no callers and no failure recorded: group 1 lists callers of features and feature_dirs only.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-008 and D10 name feature by name as a point the walk starts from, and the Approach claims 'a whole list'. The block must give feature's callers walked outward with what fails for each, or state (with its search) that it has none; a named starting point with no result is a walk not done, and completing it in my head ('presumably uncalled') is exactly what this review must not do."
+    },
+    {
+     "id": "T03-landing-both-ways",
+     "summary": "reviews/closing/landing.rs is in group 6 as a caller of arbiter feature_dir, whose failure the block states as 'an owed ruling reads unruled, arbiter-fix refuses', and again in item 9 among 'the rest', ruled 'HISTORY, no resolve'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "On the block's own words a wrong outcome (an owed ruling read as unruled) is left if item 9's exclusion governs, and 2d's work-list (the block's purpose) cannot say which. The block must place landing.rs once: a resolve point under group 6, or HISTORY with the reason group 6's failure does not reach it."
+    },
+    {
+     "id": "T03-event-log-readers",
+     "summary": "measure_time/events.rs::spec_dir (callers where_time.rs and feature_report.rs) is ruled HISTORY, no resolve, while item 10 closes 'Event logs keyed by slug are read under both slugs (D10)' without naming any reader that does so.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D10 requires an event log to be read under every reference of the task's chain, old slug and new; where_time.rs is itself a resolve point in group 3, so a moved task's time report resolves to 489 and then reads 489's slug only by item 9's ruling. The block must name where the both-slugs read is placed (events.rs, or the readers of l7r-events/<slug>.jsonl it found) or state why measure_time's reading of a moved task's log is not one D10 covers."
+    },
+    {
+     "id": "T03-d10b-sources-gm-review-base-ref",
+     "summary": "gm_review/listing.rs::spec_dirs is ruled 'no task reference, an old row simply absent', and the list names no place a GM-review record's task reference or a base ref (D10(b): 'a done or base ref') is parsed; task_refs is described by branch and done refs only.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D10(b) names 'an arbiter or GM-review record' and 'a done or base ref' among the references resolved where their pair is parsed. The block covers the other named sources (make's arguments, branches, done refs, triggers, plan triggers, arbiter records, citations) but for these two either dismisses the one reader it found or names none, while its Approach claims the list is whole. It must state where a GM-review record's (feature, task) and a base ref are parsed, as resolve points, or that none carries a task reference (with the search), and say whether listing's 'old row absent' can be an owed review of a moved task."
+    },
+    {
+     "id": "T03-approach-checklist",
+     "summary": "Order before T04-T06 with T06 waiting on it; exits (CLEAR, or set down and arbiter-ask); done measured by SC-003's scratch clone in 2d; read-only, not a defect fix; nothing found and left.",
+     "class": "within",
+     "why": "Restates D10's 'Step 2's first unit ... records the list in its plan section' and SC-003 as the test the list is whole; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T03 (D10's first unit: the readers 2d moves onto the resolver, walked from FR-008's starting points)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-read-only-record",
+     "summary": "T03 changes no source; it records the walked reader list as 2d's (T06) work-list, finished when the plan review is CLEAR, with SC-003's scratch clone (in 2d) as the test that the list is whole.",
+     "class": "within",
+     "why": "D10 makes step 2's first unit exactly this: walk FR-008's starting points through their callers and record the list in its plan section."
+    },
+    {
+     "id": "T03-feature-walked",
+     "summary": "Group 1 now lists speckit::feature's callers (speckit::features and land/file_staged/held.rs:122, the latter handed by path a directory that a staged delta changes) and states the failure: none, since each is handed an existing directory, never a number or task; stalls.rs::numbered is a resolve point.",
+     "class": "within",
+     "why": "This settles round 1's T03-feature-unwalked: FR-008's third named starting point is walked with its failure stated, and leaving out a reader given a directory by path follows FR-008's question of what would fail."
+    },
+    {
+     "id": "T03-landing-resolve",
+     "summary": "reviews/closing/landing.rs appears only in group 6, where task_of's parse of a fix row's '<feature> <task>' is a resolve point; it is gone from item 9's HISTORY list.",
+     "class": "within",
+     "why": "This settles round 1's T03-landing-both-ways, so the file now has one classification. That classification is a resolve point, as FR-005 requires of a reader of a task reference."
+    },
+    {
+     "id": "T03-event-log-readers",
+     "summary": "Item 10 names where an event log is read under both slugs: event_log_hooks.rs log_path/log_path_in, measure_time/events.rs::event_logs (where_time, feature_report, task_time) and land/ready.rs. segment/active.rs and snapshot/red.rs already read every log. events.rs::spec_dir stays HISTORY at the directory level, and the both-slugs read sits at event_logs.",
+     "class": "within",
+     "why": "This settles round 1's T03-event-log-readers: D10's 'an event log is read under every reference of the task's chain' now has named readers. where_time.rs no longer appears under tick::spec_dir because the restated method also reads imports, so the count is 23."
+    },
+    {
+     "id": "T03-gm-review-and-base-ref",
+     "summary": "GM-review references are resolved where builder_queue/gm.rs parses a queue entry's waits=GM:<feature>#<row>, and the listing still finds owed reviews through D7's copied rows. A base ref is formed from registry or hand-in (feature, tasks) and never parsed, so it resolves where those are keyed (feature_key). A tree held across the move is excluded by D11 (d).",
+     "class": "within",
+     "why": "This settles round 1's T03-d10b-sources-gm-review-base-ref: each D10(b) source (GM-review record, base ref) now has its parse point or a stated reason it has none, and that reason rests on accepted D7 and D11."
+    },
+    {
+     "id": "T03-history-readers",
+     "summary": "stale_terms, regressions, impl_check, other_requests and marks feature_dir lookups take a feature alone and read its own history, so they get no resolve. untick.rs and cited.rs read task references and are resolve points.",
+     "class": "within",
+     "why": "Unchanged from the text round 1 judged and not flagged there. FR-005 binds readers of a task reference, and these read a feature's own record, not a moved task's live state."
+    },
+    {
+     "id": "T03-twins-left-out",
+     "summary": "Same-named local twins (carry/paths.rs::feature_dir, record/reserve.rs, tree/state.rs, git_dir_of, file_staged/held.rs, builder_tree/settled.rs, spec_commit_hooks.rs) take a path or a kind, not a feature. Each was read and left out.",
+     "class": "within",
+     "why": "Applies FR-008's 'what would fail, not which files mention a token': a function that is handed a path is not a reader of a task reference."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "(removed) ### T03 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-template-removed",
+     "summary": "The removed block was an unfilled task template: a heading whose 'why' is the literal placeholder, an Approach line that is the placeholder text, and an empty table with headers only. Deleting it removes no task scope, no requirement coverage and no measurement.",
+     "class": "within",
+     "why": "The block decided nothing - it named no task, no FR, no step and no figure - so its removal neither narrows nor widens what request.md or the spec asks; no requirement in spec-index.md is carried only by it."
     }
    ]
   }
