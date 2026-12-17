@@ -34,3 +34,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T22 [detection] [kind: local/tooling] the plan's deferral lint (plan/src/plan/lint/deferral.rs) cannot read a deferral to a task filed in a successor feature ('Filed as 489 T16' from a 477 task), so every builder of a capped or closing feature needs DEFER_FORM_OK (477 T751's builder, 2026-12-17, its report l7r-reports/477-T751-ended-1.md: found, not filed for its context cap)
       research: rendering
+- [ ] T23 [detection] [kind: local/tooling] the watchdog's batch-silent check reads a parked batch as a stall while validation=off: lane-571 (stopped by lane-stop NOW=1 at 22:4xZ, its attempt log ending 'make: *** [land] Terminated', parked by 489 T08's switch) woke the session at 23:3xZ with 'batch lane-571 has written no line for 45 minutes (carrying) with the runner alive'; under validation=off a parked batch is no stall, as make lane already says (sibling of 477 T750, the deliberate-stop reading)
+      research: rendering
