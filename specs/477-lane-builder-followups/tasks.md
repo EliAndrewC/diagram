@@ -84,6 +84,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T685 [kind: local/tooling] the lane gate's builds share T676's reserved build slot with the correctness tier (T676's builder asked whether the landing gate gets one too; the session's ruling 2026-12-17 ~03:0xZ: a second reserved slot would allow 4 compiles at once, and memguard killed a 1.1 GB rustc at 3 compiles and 6 builders, ~02:50Z - so the gate shares the one reserved slot, no added memory): the lane runner's gate builds take the reserved slot when it is free, else a shared slot, tier and gate served in arrival order; the wait line names it; measured as the gate's slot-wait minutes per batch before and after; RN-205's knob list names it; tested
       research: rendering
+- [ ] T689 [kind: local/tooling] the correctness tier's and lane gate's builds run with more compile jobs in the reserved slot (measured 2026-12-17 ~03:4xZ, 32 tier snapshots check-2950..2981: code-changing promotions 13-52 min, compile 76% of their time, slot-wait 0% median, tests 3%, hooks 3%; check-2981 after T676 31.4 min, ~25 in rust-changed): T628 caps every build at -j 3 (its report: cold builds ~2.3x as long) and the tier's are on everyone's critical path - the reserved slot's builds take L7R_BUILD_JOBS_CRITICAL jobs (a knob, start at 8) with their memory judged against T664's per-crate peaks and memguard's line; measured as the tier's compile minutes per code-changing snapshot before and after; RN-205's knob list names it; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
