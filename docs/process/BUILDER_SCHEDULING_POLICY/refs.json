@@ -94,20 +94,8 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
-    },
-    {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->"
-    },
-    {
-      "file": "scripts/container/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept -->"
     }
   ],
   "named_by": [
@@ -150,7 +138,6 @@
     "rust/guard/shared/src/pool_hold/run.rs",
     "rust/guard/shared/src/sched_pass.rs",
     "rust/guard/shared/src/tiers.rs",
-    "rust/guard/src/guards/pool_idle_hooks.rs",
     "scripts/container/builder-brief.md",
     "specs/477-lane-builder-followups/archive/plan-done/104-T348-T348.md",
     "specs/477-lane-builder-followups/archive/plan-done/112-T360-T360.md",
@@ -158,12 +145,14 @@
     "specs/477-lane-builder-followups/archive/plan-done/432-T613-T613.md",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
     "specs/477-lane-builder-followups/archive/plan-done/442-T626-T626.md",
+    "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
     "specs/477-lane-builder-followups/archive/tasks-done/154-T348-T348.md",
     "specs/477-lane-builder-followups/archive/tasks-done/162-T360-T360.md",
     "specs/477-lane-builder-followups/archive/tasks-done/484-T615-T615.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/521-T633-T633.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md",
-    "specs/477-lane-builder-followups/tasks/16-t630-to-t633.md",
+    "specs/477-lane-builder-followups/tasks.md",
     "specs/477-lane-builder-followups/tasks/25-t659-to-t662.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
@@ -323,7 +312,15 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "477 T649"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "477 T686"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -527,66 +524,6 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/base.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/briefing.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/free.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/full.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/pause.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/run.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/sched.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/undecided.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/unfiled.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/unwoken.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/walk.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/yields.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "485 T148"
     },
     {
@@ -688,19 +625,15 @@
       "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "scripts/container/builder-brief.md",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
-      "file": "scripts/container/builder-brief.md",
-      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
-    },
-    {
-      "file": "scripts/container/builder-brief.md",
+      "file": "specs/477-lane-builder-followups/tasks.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     }
   ]

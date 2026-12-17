@@ -274,6 +274,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/371-T494-T494.md",
     "specs/477-lane-builder-followups/archive/plan-done/392-T548-T548.md",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
+    "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
     "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
     "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -551,47 +552,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/base.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/briefing.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/free.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/full.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/run.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/sched.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/undecided.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/unfiled.rs"
+      "name": "rust/guard/src/guards/pool_idle_hooks/tests/retired.rs"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/src/guards/pool_idle_hooks/tests/unwoken.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/walk.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/src/guards/pool_idle_hooks/tests/yields.rs"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
@@ -912,10 +877,6 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
-    },
-    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
@@ -934,10 +895,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
@@ -1182,6 +1139,10 @@
     {
       "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md",

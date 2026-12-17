@@ -6366,6 +6366,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T633 (the GM, 2026-12-16, 477 request.md \"the per-turn scheduler demand\": the pool-idle Stop's demand mostly restates what the runner knows, at a full-context turn a firing)": {
+   "sha256": "bae7a92f8213bd0c9d95d5ba086ac4239aee7d3626b2947506fc12da10374b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T633 Approach (checklist part A)": {
+   "sha256": "d2a1128d9f25d2c8626e6262106d860daf7750c1c85cda34d9446cc3d9c47618",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26561,6 +26573,121 @@
      "summary": "Order any time (default on changes nothing until the row lands); one-landing budget; exits by the named tests at first tier; red-first not run on the old code; rustc.rs held at 1,000 lines; tagged [perf] against T651's GUESS of about 60 min/day.",
      "class": "within",
      "why": "These are build and test practice, not the scope of what was asked. Each figure carries a dated one-shot label with its method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T633 (the GM, 2026-12-16, 477 request.md \"the per-turn scheduler demand\": the pool-idle Stop's demand mostly restates what the runner knows, at a full-context turn a firing)",
+    "### T633 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T633-count-first",
+     "summary": "Count the pool-idle Stop's firings 2026-12-10..2026-12-17 and what each led to before removing anything (1,403 firings, 66 held, 44 SCHED_OK, 0 POOL_IDLE_OK; the 45 after run-dispatch=runner broken down 32/3/2/2/4/2)",
+     "class": "within",
+     "why": "The GM asked whether the per-turn demand should exist at all; measuring what it produces before removing it answers that question. The breakdown sums to 45 and carries a dated method label."
+    },
+    {
+     "id": "T633-remove-whole-pool-rule",
+     "summary": "Remove the pool rule of the Stop entirely (judge, refusal, held, brief, pick, waits_once, queue log, POOL_IDLE_OK/SCHED_OK tokens, pass recording; full.rs, briefing.rs, ten test files), keeping nothing, on the run's finding that since 2026-12-13T17:21Z no held Stop led to a brief no other mechanism made",
+     "class": "within",
+     "why": "The GM: 'a very outdated design to me that we probably want to stop doing ... is any of that even something that we should be doing anymore?', citing the other mechanisms that detect stalls. Removing the demand whole, with nothing kept because the measurement found nothing only it covers, is the full reading of the request, not a reduction of it."
+    },
+    {
+     "id": "T633-watchdog-pick-wake",
+     "summary": "A free tree's pick still reaches the session: the runner briefs run-list picks, and the watchdog's existing pick finding (wake::offer::free_pick) wakes a session idle 60 s naming any other pick",
+     "class": "within",
+     "why": "The GM named exactly these mechanisms - automated tooling and the periodic check - as cheaper replacements for a per-message demand, and asked earlier (2026-12-12) that the watchdog wake only when its conditions are met and after inactivity; the plan routes the pick there rather than adding anything new."
+    },
+    {
+     "id": "T633-other-stop-rules-stand",
+     "summary": "The lane, stall, owed-dispatch, pause and soft-cap-lift rules of the same Stop are kept (COORDINATOR_KEPT_AWAKE's)",
+     "class": "within",
+     "why": "The request is about the per-turn scheduler demand, the SCHED_OK one; the GM himself asked (2026-12-12) for Stop rules that keep the coordinator from ending a turn it should not. His broader question - whether a type of hook should exist - he gave to the process reviewer, not to this task. Leaving rules he did not name is within his words."
+    },
+    {
+     "id": "T633-cards-and-citations",
+     "summary": "POOL_TREES_KEPT_BUSY's idle_stop becomes idle_pick, brief_is_handout retired, six claims reworded to the watchdog's wake, a history entry with the figures; BUILDER_SCHEDULING_POLICY's one_ranking and pass_kept reworded, the final-message SCHED_OK escape dropped; citations renamed and the claims index's rows brought in step",
+     "class": "within",
+     "why": "The task line and RN-204 ask that the decision's card, why and history change in the same change; this is that."
+    },
+    {
+     "id": "T633-new-reopens",
+     "summary": "New Reopens: a free tree's pick unbriefed past the watchdog's wake, or tree-idle above 15% of tree-minutes over the last 50 tasks (a GUESS); done measured by make watchdog-report's pick wakes acted on",
+     "class": "within",
+     "why": "The GM asked (2026-12-12) that the watchdog's wakes be measured over time for whether each was right; a reopen condition on the retired demand is how the decision record watches the removal. It adds no behavior."
+    },
+    {
+     "id": "T633-pass-record-left",
+     "summary": "The SCHED_OK pass record's reader (shared::sched_pass, builder_queue::remember, idle_walk_in's skip, pass_kept) is left in place with no writer; kept passes lapse within 4 hours (LAPSE_SECS, a GUESS); its removal is filed as T686",
+     "class": "within",
+     "why": "Not a defect by constitution XIV: no wrong outcome, a reader with nothing to read that drains itself within hours. The demand the GM asked about is gone either way; the dead reader is cleanup, filed and not carried as a known defect."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T633 (the GM, 2026-12-16, 477 request.md \"the per-turn scheduler demand\": the pool-idle Stop's demand mostly restates what the runner knows, at a full-context turn a firing)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T633-count-first",
+     "summary": "Firings since 2026-12-10 counted and each held Stop matched to what followed (run 2026-12-17T02-45-00Z) before anything is removed",
+     "class": "within",
+     "why": "The GM asked whether the per-turn demand serves a purpose ('is any of that even something that we should be doing anymore?'); the task line asks to count first. The count is the measurement that answers him."
+    },
+    {
+     "id": "T633-remove-whole",
+     "summary": "The pool-idle Stop's demand removed entirely (judge, Said, refusal, held, brief, pick, waits_once, queue log, POOL_IDLE_OK/SCHED_OK tokens, pass record), nothing kept, because since 2026-12-13T17:21Z no held Stop led to a brief no other mechanism made",
+     "class": "within",
+     "why": "The GM called the hook 'a very outdated design ... that we probably want to stop doing' because other mechanisms detect stalls more cheaply. Removing it, on a measured finding that nothing else depends on it, is the request; keeping nothing is not a narrowing since the task asks to keep only what no other mechanism covers."
+    },
+    {
+     "id": "T633-watchdog-carries-pick",
+     "summary": "The free-tree pick is named by the existing watchdog pick finding (wake::offer::free_pick) waking a session idle 60 s",
+     "class": "within",
+     "why": "Names where the residual function lives, as the task line asks ('named, if anything, with where it moves: the watchdog or the hourly check'); the GM himself pointed to the automated periodic checks as the mechanism. No new behavior is introduced."
+    },
+    {
+     "id": "T633-other-stop-rules-stand",
+     "summary": "The lane, stall, owed-dispatch, pause and soft-cap-lift rules of the same Stop hook stand",
+     "class": "within",
+     "why": "The GM's question was about the per-turn scheduler-OK demand (SCHED_OK); these are other rules under COORDINATOR_KEPT_AWAKE. Not touching them is scope discipline, not a carve-out from the request. The GM's broader 'should this type of hook exist' review is addressed to the process reviewer, not to this task."
+    },
+    {
+     "id": "T633-red-first-test",
+     "summary": "tests/retired.rs pins that a free tree with a ready pick holds no Stop and its escapes are not read; pool cases in the hooks suite replaced",
+     "class": "within",
+     "why": "Enforcement of the requested removal: delete the removal and the test has nothing left to check."
+    },
+    {
+     "id": "T633-decisions-in-step",
+     "summary": "POOL_TREES_KEPT_BUSY: idle_stop -> idle_pick, brief_is_handout retired, six claims reworded to the watchdog's wake, card sections moved, history entry; BUILDER_SCHEDULING_POLICY: one_ranking names the wake, pass_kept reads a recorded pass only, SCHED_OK final-message form dropped, history entry",
+     "class": "within",
+     "why": "The task line (and RN-204) requires the affected process decisions' cards, why and history brought in step in the same change."
+    },
+    {
+     "id": "T633-citations",
+     "summary": "Citations renamed, make process-refs, claims-index rows of removed citations dropped and two renamed",
+     "class": "within",
+     "why": "Mechanical consequence of removing the code the decisions cited; part of bringing citations in step as asked."
+    },
+    {
+     "id": "T633-resume-history-rollover",
+     "summary": "On resumption, POOL_TREES_KEPT_BUSY/history.md rolled over under md-size: four oldest entries moved whole into history/01.md",
+     "class": "within",
+     "why": "The history entry the request requires pushed the file past the size rule; moving the oldest entries whole loses nothing and changes no decision. A housekeeping step, not a scope change."
+    },
+    {
+     "id": "T633-resume-refile",
+     "summary": "The kept work applied onto develop after 477 T695 landed; the T688 filing dropped, refiled and landed as T695; process-refs re-run",
+     "class": "within",
+     "why": "Mechanics of resuming the work on a moved base; it changes nothing about what T633 does or what the GM asked."
     }
    ]
   }

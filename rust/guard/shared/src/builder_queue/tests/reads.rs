@@ -5,7 +5,7 @@
 use super::*;
 
 // The Stop guard's free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
     let (_dir, clone) = world("perf-idle", "T3 fix files=a\n", POOL);
@@ -40,7 +40,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
 // T416's two misfires (451 T313's review, round 1): a done line names the entry it ends (`"entry": k`, the entry's ordinal among
 // its first task's lines), so two `make builder-done` runs for one entry skip no entry, and a kept tree's one run ends the entries
 // through the one it names; a done line naming none counts as before.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_done_line_names_the_entry_it_ends() {
     let halves = "T3 build-half files=a\nT3 closing-half files=a\n";
@@ -97,7 +97,7 @@ const STARTED: &str =
 // 451 T313's round-3 ruling (T421): an open performance task of an active feature with no queue line is named first, with the
 // `make queue-add` command that writes its line, its KIND by `builder_brief::mechanism`; a line naming it, in any state - `waits=`
 // among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_writes_one() {
     let (_dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
@@ -175,7 +175,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
 // 451 T481: the flag on a fix entry its brief would refuse, in its one copy here (the gate's four commands and the pool-idle Stop
 // block say it): a fix entry whose task line names a mechanism is flagged with its build-half command, a bundle naming the task
 // whose line it is; another kind, a line naming none, a task with no open box and an entry no longer open are not.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     let q = parse("T5 fix files=-\nT6,T7 fix files=-\nT8 build-half files=-\n").unwrap();
@@ -626,7 +626,7 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
 // GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick its question clears: its own test
 // 470 T160: the walk asks each ranked pick in turn and names the first its question clears, the picks above it said passed with
 // their refusal; where it refuses every one, the ranking's first is the verdict and its refusal the walk's.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_names_the_first_pick_its_question_clears() {
     let (_dir, clone) = world("walk", "T3 fix files=a\nT6 fix files=b\n", POOL);
@@ -670,7 +670,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
 
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the walk over no work, its None reached
 // 470 T160: the walk over no work at all asks nothing and names no pick.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
     let mut asked = 0;

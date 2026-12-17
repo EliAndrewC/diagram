@@ -170,3 +170,13 @@
 - **Rejected**: a class line: a class is membership by a task's tag, and the rank is the feature's whatever its tasks' tags.
 - **Reopens**: the measurement class (477 T649), which ranks ahead of the form when it lands; the GM's word that test speed is
   no longer the primary focus, which removes the line.
+
+## A pass with no Stop to record it (2026-12-16, 477 T633)
+
+- **Weighed**: with the pool-idle Stop's per-turn demand retired (`POOL_TREES_KEPT_BUSY`'s history, 477 T633), its
+  final-message `SCHED_OK:` line, the one writer of a kept pass, kept as an escape no turn needs, or dropped from the card.
+- **Taken**: dropped; `one_ranking` names the watchdog's pick wake in the Stop's place, and `pass_kept` reads a recorded pass
+  only, one already kept standing to its end.
+- **Rejected**: retiring the pass record (`sched_pass`, its skip, `pass_kept`) in the same task: a change to the ranking's
+  reading beyond the Stop's own, filed as 477 T686.
+- **Reopens**: a writer of a pass again, which makes `pass_kept` a live rule.

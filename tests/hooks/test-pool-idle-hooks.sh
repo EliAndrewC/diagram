@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# test-pool-idle-hooks.sh - prove pool-idle-hooks still bites (feature 451 T313): the coordinating session's Stop over a free pool
-# tree and a READY queue entry that overlaps nothing in flight is blocked, naming the tree, the task and the one command; a builder
-# or any subagent, a coordinator's tree with no pool tree, the settled count reached, a queue whose open entries wait or run alone, an overlapping
-# entry, a malformed queue and the escape with its reason where no pick stands pass (470 T133: over a pick, it is held). Red when the guard's block is removed: every expect_block then
-# finds no decision.
+# test-pool-idle-hooks.sh - prove pool-idle-hooks still bites (feature 451 T313): the coordinating session's Stop is held over an
+# open batch with no wake source, an owed item with nothing to wake the session and a stale lane hold, each naming its one
+# command; a subagent, a running wait and each escape with its reason pass. The pool rule's demand over a free tree and a READY
+# entry is retired (477 T633): that Stop, a bare SCHED_OK and a bare POOL_IDLE_OK pass. Red when the guard's block is removed:
+# every expect_block then finds no decision.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
 pass=0 fail=0
@@ -41,154 +41,34 @@ expect_allow() {  # <what the case is> [message] [extra json fields]
 }
 
 # --- blocked: a free tree, one tree held (under the count of 3), a READY entry that overlaps nothing in flight
+# --- 477 T633: the pool rule's demand retired - a free tree, one tree held (under the count of 3) and a READY entry that overlaps
+# nothing in flight hold no Stop, and the escapes it read are words now
 pool '["T5"]'
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\nT4 fix jobs=2 crates=rust/gate/crates/task files=Makefile\n'
-expect_block 'the tree, the task and the command' "$B1 is free and 451 T4 is READY"
-expect_block 'the one command' 'make builder-brief T=T4 F=451 KIND=fix JOBS=2 CRATE=\"rust/gate/crates/task\"'
-expect_block 'the departure named' 'start a final-message line with: SCHED_OK: <N TN>'
-# nothing held: the first READY entry
-pool '[]'
-expect_block 'nothing in flight' '451 T5 is READY'
-pool '["T5"]'
-# the escape with no reason, and a mention of it in a sentence, do not pass
-expect_block 'the escape bare' 'POOL_IDLE_OK with no reason' 'POOL_IDLE_OK: ok'
-expect_block 'a mention is no escape' '451 T4 is READY' 'I could write POOL_IDLE_OK: but the tree is simply free'
-# the token STARTS its line, and the block says so: after a bullet or in backticks it is not taken
-expect_block 'the block says where the token goes' 'Or, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: '
-expect_block 'a bulleted token is no escape' '451 T4 is READY' $'Stopping.\n- POOL_IDLE_OK: the next entries wait on the GM'
-expect_block 'a backticked token is no escape' '451 T4 is READY' '`POOL_IDLE_OK: the next entries wait on the GM`'
-# --- the pool's pause (468 T140, make pool-pause): the same stop says nothing, the pass recorded; lifted, it blocks again
+expect_allow 'a free tree and a READY entry'
+expect_allow 'a bare SCHED_OK' 'SCHED_OK:'
+expect_allow 'a bare POOL_IDLE_OK' 'POOL_IDLE_OK:'
+expect_allow 'a POOL_IDLE_OK over the pick' $'Stopping for now.\nPOOL_IDLE_OK: nothing else can be briefed'
+# --- the pool's pause (468 T140, make pool-pause): the stop says nothing, the pass recorded
 printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
 expect_allow 'the pool paused'
 grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
 rm -f "$CM/pool-hold.json"
-expect_block 'the pause lifted' '451 T4 is READY'
 # --- the soft cap's pause (477 T401, make pool-pause SOFT_CAP=1): it stands while the account's cap is at the figure it was made
-# at; raised above it, the Stop takes it out, its line ending the block, once (the cap's state where USAGE_CAP_DIR names it)
+# at; raised above it, the Stop takes it out, its line printed with no block, once (the cap's state where USAGE_CAP_DIR names it)
 export USAGE_CAP_DIR="$W/usage-cap"; mkdir -p "$USAGE_CAP_DIR"
 printf '{"tasks": [], "paused": {"reason": "the weekly soft cap (60%%) is reached", "utc": "2026-12-10T00:18:39Z", "soft_cap": {"account": "a", "usage": 61, "cap": 60}}}\n' > "$CM/pool-hold.json"
 printf '{"a": {"cap": 60}}\n' > "$USAGE_CAP_DIR/caps.json"
 expect_allow 'the soft cap paused'
 printf '{"a": {"cap": 85}}\n' > "$USAGE_CAP_DIR/caps.json"
-expect_block 'the soft cap raised past the pause' 'pause lifted (the cap now 85%)'
+run 'The builders are running.'
+if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the cap now 85%)' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the lift said with no block, got rc=$RC: $OUT"; fi
 grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the lifted pause is still in the file"; } || pass=$((pass+1))
 run 'The builders are running.'
 grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || pass=$((pass+1))
 rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
-# --- the handout's base refused over develop and main as they are (470 T108): no block, the wait named once a session
-D=1111111111111111111111111111111111111111 M=2222222222222222222222222222222222222222
-mkdir -p "$CM/refs/remotes/origin"
-echo "$D" > "$CM/refs/heads/develop"; echo "$M" > "$CM/refs/remotes/origin/main"
-printf '{"develop": "%s", "main": "%s", "said": "merge-main: stops in scripts/both.py"}\n' "$D" "$M" > "$CM/pool-base-refused.json"
-run 'The builders are running.' '{"session_id": "s-base"}'
-if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused while origin/main 2222222222' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait named (a refused base), got rc=$RC: $OUT"; fi
-expect_allow 'a refused base, its wait said already' 'The builders are running.' '{"session_id": "s-base"}'
-rm -f "$CM/pool-base-refused.json" "$CM/refs/heads/develop"
-# --- 477 T133: every take refused for the clone's own commits holds no Stop, the refusal and its route said once
-echo "$D" > "$CM/refs/heads/staging"
-printf '{"staging": "%s", "main": "%s", "said": "builder-tree: refused - no tree handed out: the clone'"'"'s HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator'"'"'s commits reach a builder only through staging and develop - file them: make file-staged MSG=\\"<subject>\\" in /c, then make builder-tree again"}\n' "$D" "$M" > "$CM/pool-clone-refused.json"
-run 'The builders are running.' '{"session_id": "s-clone"}'
-if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused until staging or origin/main moves - builder-tree said: refused' <<< "$OUT" && grep -qF 'make file-staged' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the take's refusal named (the clone's own commits), got rc=$RC: $OUT"; fi
-expect_allow 'the take refused, its refusal said already' 'The builders are running.' '{"session_id": "s-clone"}'
-rm -f "$CM/pool-clone-refused.json" "$CM/refs/heads/staging" "$CM/refs/remotes/origin/main"
-expect_block 'the refused base gone' '451 T4 is READY'
-expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
-
-# --- 470 T133: the escape is no decision over a pick that stands - held, naming the pick (its reason recorded)
-expect_block 'the escape over a standing pick' 'POOL_IDLE_OK does not clear 451 T4 - only a recorded decision does' $'Stopping for now.\nPOOL_IDLE_OK: nothing else can be briefed'
-grep -rqs '"rule": *"POOL_IDLE_OK-undecided"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the undecided escape is not in the guard log"; }
-# --- allowed: a builder or any subagent
+# --- allowed: a builder or any subagent, and no queue
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
-# --- allowed: the settled count reached
-L7R_BUILDERS=1 expect_allow 'the count reached'
-# --- allowed: every READY entry overlaps the task in flight, waits, or runs alone while a tree is held
-queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\n'
-expect_allow 'the READY entry overlaps the task in flight'
-queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=GM\nT4 fix files=docs/b.md waits=T3\n'
-expect_allow 'the open entries wait on the GM and on a task'
-# --- allowed: the escape on a line of the final message, with its reason (recorded), where no pick stands
-expect_allow 'the escape' $'Stopping for now.\nPOOL_IDLE_OK: the next entries wait on the GM'
-grep -rqs '"rule": *"POOL_IDLE_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the escape's use is not in the guard log"; }
-queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=alone\n'
-expect_allow 'the only READY entry runs alone and a tree is held'
-# --- 468 T90: a waits=GM no open GM question names holds nothing: READY, and the block flags it
-queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=GM\n'
-expect_block 'a GM wait with no question is handed out' '451 T4 is READY'
-expect_block 'and flagged' 'FLAG: T4 waits=GM but no open GM question names it. Ask one'
-expect_block 'its command kept above the flag' 'make builder-brief T=T4 F=451 KIND=fix'
-# --- 468 T94: a waits=lane:<batch|repair> holds while that batch is open in the lane's log; naming none, it is READY and flagged
-queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=lane:lane-3\n'
-expect_block 'a lane wait on no batch is handed out' '451 T4 is READY'
-expect_block 'and flagged' "FLAG: T4 waits=lane:lane-3 but the lane's log names no such batch or repair, so it is READY."
-expect_block 'its command kept above the lane flag' 'make builder-brief T=T4 F=451 KIND=fix'
-mkdir -p "$CM/l7r-lane"
-printf '{"event":"batch","batch":"lane-3","changes":[]}\n' > "$CM/l7r-lane/lane.jsonl"
-expect_allow 'a lane wait on an open batch holds' $'Stopping.\nLANE_WAIT_OK: the suite starts no lane-wait'
-printf '{"event":"landed","batch":"lane-3"}\n' >> "$CM/l7r-lane/lane.jsonl"
-expect_block 'the batch landed, the wait ends on its own' '451 T4 is READY'
-rm -r "$CM/l7r-lane"
-queue 'T1 fix files=-\n'
-expect_allow 'every entry landed'
-# a task whose box the tick archived to tasks-done.md is landed too, and a wait on it is over
-printf -- '- [x] T9 archived\n' > "$C/specs/451-x/tasks-done.md"
-queue 'T9 fix files=-\n'
-expect_allow 'the one entry is archived as landed'
-queue 'T9 fix files=-\nT3 fix files=docs/a.md waits=T9\n'
-expect_block 'a wait on an archived task is over' '451 T3 is READY'
-# --- allowed: no free tree; no pool tree; a queue that cannot be read; no queue
-queue 'T3 fix files=docs/a.md\n'
-printf '{"trees": [%s, {"tree": "%s", "feature": "451", "tasks": ["T5"], "since": ""}]}\n' "$(coord)" "$B0" > "$CM/builder-pool.json"
-expect_allow 'no free tree'
-printf '{"trees": [%s]}\n' "$(coord)" > "$CM/builder-pool.json"
-expect_allow "no pool tree beside the coordinator's"
-pool '["T5"]'
-queue 'T3 mend files=docs/a.md\n'
-expect_allow 'a malformed line holds nobody'
-grep -rqs 'queue-unread' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the unread queue is not in the guard log"; }
-# another feature's file of the same name that is no builders' queue (a page session's queue.txt, as features 269 and 280 hold)
-# hides nothing: the readable queue's READY entry is still reached, and with none to hand out the Stop passes
-mkdir -p "$C/specs/269-pages"; printf '/c/briefs/h1-write.md then:/c/briefs/h1-checks.sh\n' > "$C/specs/269-pages/queue.txt"
-queue 'T3 fix files=docs/a.md\n'
-expect_block "another feature's queue.txt of another form hides nothing" '451 T3 is READY'
-queue 'T3 fix files=docs/a.md waits=GM\n'
-expect_allow "another feature's queue.txt of another form holds nobody"
-rm -r "$C/specs/269-pages"
-# --- 451 T313's round-3 ruling (T421), as 461 T178 restated it: an open performance task of a started feature with no queue line
-# is named as the scheduling policy's pick, with the make builder-brief command that hands it out, though nothing is READY; its
-# line with waits= quiets it
-printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/tasks.md"
-printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$CM/task-starts.jsonl"
-expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick"
-expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
-expect_block 'and the one that records what it waits on' 'make queue-add T=T6 F=451 KIND=fix WAITS='
-queue 'T3 fix files=docs/a.md waits=session\nT6 fix files=- waits=session\n'
-expect_allow 'its line with waits= quiets it'
-rm "$CM/task-starts.jsonl"
-# --- 451 T481: a READY fix entry whose task line names a new mechanism is a command make builder-brief refuses: the block says
-# make queue's flag under it, with the build-half command
-printf -- '- [ ] T3 a new guard over the queue\n' > "$C/specs/451-x/tasks.md"
-queue 'T3 fix files=docs/a.md\n'
-expect_block 'a refused fix command is flagged' "FLAG: T3 is typed fix but names a new mechanism"
-expect_block 'with the build-half command' 'make builder-brief T=T3 F=451 KIND=build-half ENTRY=1'
-# --- 477 T631 (was 470 T160's memory refusal): the handout reads no memory, so at 6.00 of 10.00 GiB in use the fix ranked first is
-# still the pick, handed out ahead of the measurement under it, no work passed over
-printf -- '- [ ] T3 open\n- [ ] T4 open\n' > "$C/specs/451-x/tasks.md"
-queue 'T3 fix files=docs/a.md\nT4 measurement measures=1 files=-\n'
-mkdir -p "$CM/l7r-events/samples" "$W/proc-empty"
-printf '{"shared": {"used": 6442450944, "max": 10737418240}}\n' > "$CM/l7r-events/samples/mem-samples.jsonl"
-POOL_IDLE_PROC="$W/proc-empty" expect_block 'the fix ranked first is the pick at any memory reading' '451 T3 is READY'
-POOL_IDLE_PROC="$W/proc-empty" expect_block 'and it is briefed, nothing passed over' 'make builder-brief T=T3 F=451 KIND=fix'
-rm "$CM/l7r-events/samples/mem-samples.jsonl"
-# --- 477 T19: the lane's runner owes repair r266 of 451 T9, holding no tree: the held Stop offers the SCHED_OK line naming its id,
-# and a SCHED_OK citing a repair with no id is held, the line said again with the id
-mkdir -p "$CM/l7r-lane" "$C/docs/settings"
-printf '{"lane-dispatch": {"state": "runner", "why": "477 T19 suite", "who": "t", "utc": "2026-12-06T01:20:00Z"}}\n' > "$C/docs/settings/switches.json"
-printf '{"utc": "2026-12-06T01:20:00Z", "repair": "r266", "feature": "451-x", "tasks": ["T9"], "kind": "fix", "ejected": ["0123456789abcdef0123456789abcdef01234566"], "batch": "lane-1", "why": "red", "units": ["rust/gate lint"], "attempt": "/c/a.log"}\n' > "$CM/l7r-lane/repairs.jsonl"
-printf '{"utc": "2026-12-06T01:20:00Z", "event": "eject", "batch": "lane-1", "change": "0123456789abcdef0123456789abcdef01234566", "repair": "r266", "why": "red"}\n{"utc": "2026-12-06T01:20:01Z", "event": "owed", "batch": "lane-1", "repair": "r266", "line": "lane: ...", "moved": true}\n' > "$CM/l7r-lane/lane.jsonl"
-queue 'T3 fix files=docs/a.md\n'
-expect_block 'the SCHED_OK line naming the owed repair offered' "SCHED_OK: 451 T3 yields to the lane's owed repair 451 T9 (repair r266), which holds no tree yet"
-expect_block 'a SCHED_OK citing a repair with no id held' "SCHED_OK: 451 T3 waits on the lane's owed repair (repair r266)" "SCHED_OK: 451 T3 waits on the lane's owed repair"
-rm "$CM/l7r-lane/repairs.jsonl" "$CM/l7r-lane/lane.jsonl" "$C/docs/settings/switches.json"
 rm "$C/specs/451-x/queue.txt"
 expect_allow 'no queue'
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's

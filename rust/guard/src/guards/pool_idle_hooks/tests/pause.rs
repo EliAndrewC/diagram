@@ -7,7 +7,8 @@ use crate::guards::pool_idle_hooks::GUARD;
 use crate::protocol::{run, Event};
 
 // 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing (an open
-// batch still holds it, 477 T400); a subagent's stop reads no pause; the resume holds it again.
+// batch still holds it, 477 T400); a subagent's stop reads no pause; the resume names no pick either (477 T633: the pool rule's
+// demand retired).
 // GUARD_EDIT_OK: feature 477 T400 - the pause test's doc names the open batch case
 // Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
@@ -35,7 +36,9 @@ fn the_pools_pause_silences_the_stop() {
     let lane = ask(stop("done"));
     let waits = lane.contains("watchdog") && !lane.contains("builder-brief");
     assert!(waits, "{lane}");
+    // GUARD_EDIT_OK: feature 477 T633 - the resume holds no Stop over the pick: the pool rule's demand is retired
     crate::shared::pool_hold::resume(&common).unwrap();
-    assert!(ask(stop("done")).contains("make builder-brief T=T3"));
+    let resumed = ask(stop("done"));
+    assert!(!resumed.contains("make builder-brief"), "{resumed}");
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }

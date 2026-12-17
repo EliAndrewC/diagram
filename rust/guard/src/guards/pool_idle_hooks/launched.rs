@@ -37,21 +37,15 @@ pub(crate) fn running(transcript: &Path, clone: &Path, proc: &Path) -> Option<St
     })
 }
 
-// GUARD_EDIT_OK: feature 477 T253 - a background make builder-brief of the clone with no notice yet is the pick's handout
-// The background task id of the newest Bash call of the session's transcript running a `make builder-brief` of `clone` that has
-// not yet ended (477 T253): any call with a background result, a foreground one the harness moved there too.
-pub(crate) fn briefing(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
-    newest(transcript, proc, ("builder-brief", clone), &|call, cwd| {
-        runs_make(command(call), cwd, clone, brief_make)
-    })
-}
-
 // A Bash call block's command.
 fn command(call: &Value) -> &str {
     call["input"]["command"].as_str().unwrap_or_default()
 }
 
-// Whether `argv` is a `make builder-brief`: its one target `builder-brief`, past its flags and `VAR=` words (477 T253).
+// GUARD_EDIT_OK: feature 477 T633 - the running brief's reading gone with the pool rule; its matcher kept for the reader's tests
+// Whether `argv` is a `make builder-brief`: its one target `builder-brief`, past its flags and `VAR=` words (477 T253). The pool
+// rule that asked it is retired (477 T633); the tests ask it of the transcript reader as a second matcher beside the lane-wait's.
+#[cfg(test)]
 pub(crate) fn brief_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
         return false;

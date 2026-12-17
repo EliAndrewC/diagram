@@ -5557,7 +5557,7 @@
  },
  "rust/guard/shared/src/builder_queue/idle.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_pick`",
   "code": "57d342411bbfd2c9",
   "note": "free tree on disk, count unreached (runners' trees left out), a pick stands, every queue walked, an unread queue said only where none has work",
   "pages": {
@@ -11826,47 +11826,6 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::(file)#POOL_TREES_KEPT_BUSY": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`",
-  "code": "977d7bba24f9a168",
-  "note": "the count in the doc now reads 4, as idle_stop's \"(`L7R_BUILDERS`, 4, a GUESS...)\" does, so the last verdict's finding is fixed. The Stop is held only when a tree is free and on disk (l.560-565), the count is unreached (`full::before`, l.590) and a pick stands (`Said::Held`, l.635)",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "verdict": "IN-STEP"
- },
  "rust/guard/src/guards/pool_idle_hooks.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`",
@@ -12215,70 +12174,6 @@
    }
   },
   "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/src/guards/pool_idle_hooks/briefing.rs::(file)#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.brief_is_handout`",
-  "code": "e4f531ff1a45907a",
-  "note": "a running builder-brief (in /proc or as an un-notified background call) passes, recorded brief-running",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pool_idle_hooks/full.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -13290,7 +13185,7 @@
    }
   },
   "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_stop -->",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->",
   "code": "6eeb81c99ec55605",
   "note": "a turn ending with a free tree, the count (4) unreached and a READY entry is refused",
   "pages": {

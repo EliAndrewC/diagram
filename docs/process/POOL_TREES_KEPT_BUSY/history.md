@@ -1,58 +1,3 @@
-## A queue the session remembers, or a file code reads and a Stop held over a free tree (2026-11-26, 451 T313)
-
-- **Weighed**: the queue as prose in `queue.md`, handed out from memory, against a queue code reads and a check at each
-  builder's end and at the Stop naming the next task and its command (451 T313's line, the GM's words of 2026-11-26 in 451's
-  `request.md`), with the overlap named at dispatch (451 T297) and a form `make builder-done` reads (451 T395).
-- **Taken**: the file and the Stop, `queue_file`, `ready_entry`, `next_named` and `idle_stop`, for the reasons why.md gives; the
-  trees idle 336 of 1,440 tree-minutes (23%) in the window measured (`docs/records/measurements/2026-11-27/tree-idle/results.md`).
-- **Weighed**: the file's form: tab-separated columns or a fenced block of `queue.md`, against one entry a line with two words
-  by place and every other field named.
-- **Rejected**: tab columns and the fence: a tab cannot be seen and a row a cell short reads as another row, and a fence in
-  prose breaks with the prose (the head of `rust/guard/shared/src/builder_queue.rs`).
-- **Taken**: one entry a line, two words by place, every other field named, `queue_file`.
-- **Weighed**: an entry's state typed in a column, against computed from the boxes, the pool's log and its registry; an
-  in-flight task the queue does not list held back on, against said `not checked`; the guard asking the gate's binary, against
-  reading the shared module in process.
-- **Rejected**: a typed state column, which went stale as `queue.md`'s "LANDED" and "In flight" did; holding back on an
-  in-flight task the queue does not list, which would idle the pool for every task briefed outside it; the gate's binary, a
-  build and a process that can time out at a Stop, where the module read in process has neither
-  (`docs/process/audits/pool-idle-queue.md`).
-- **Taken**: the state computed (`queue_file`), the unlisted tree said `not checked` and holding nothing (`ready_entry`), and
-  the shared module read in process.
-- **Weighed**: the Stop block T313 asks, against 451 T183's rule that a Stop hook never blocks to keep the session busy, which
-  retired 451 T88's rolling-dispatch block.
-- **Taken**: T313's block, the later words; narrower than T88's, reading a written queue and the registry, never a
-  transcript, and saying one command (the head of `pool_idle_hooks.rs`).
-- **Reopens**: the trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks, the queue never short, a
-  GUESS (`docs/process/audits/pool-idle-queue.md` sets the 15% over an eight-hour window; restated over tasks).
-
-## The pick: a queue entry alone, or an open task no line names too (2026-11-29, 461 T178)
-
-- **Weighed**: `make builder-next` offering queue entries alone, against offering the policy's first open task no queue line
-  names, as it offers a READY entry, with the Stop reading the same pick.
-- **Rejected**: entries alone: with tasks briefed directly and nothing queued, it answered "the queue is empty" over 20-odd open
-  bugfix and performance tasks (461 T178's line).
-- **Taken**: the unlisted pick in `next_named` and `idle_stop`, the block printing its `make queue-add ... WAITS=` beside its brief.
-- **Reopens**: an unlisted task the policy ranks first that no command names.
-
-## A pick held for the GM's go: asked again at each freed tree, or recorded once (2026-12-03, 468 T107, T130)
-
-- **Weighed**: a standing escape that let one `POOL_IDLE_OK` pass every later Stop over the same pick (468 T107), against a hold
-  the session records once with its reason, which the policy passes over (468 T130).
-- **Rejected**: the standing escape alone: a freed tree re-armed it, and at ~11:10Z on 2026-12-03 the Stop blocked again for
-  468 T108, held for the GM's go and passed minutes before (468 T130's line).
-- **Taken**: `make pool-hold`, a recorded decision of `decision_clears`.
-- **Reopens**: a held pick briefed with no go given, or one left held once its go is given.
-
-## The run stopped: a Stop held for each filing, or a pause (2026-12-03, 468 T140)
-
-- **Weighed**: the rule as it stood while the GM had stopped the run, against a pause under which it says nothing and each
-  filing is held.
-- **Rejected**: as it stood: from 15:40Z on 2026-12-03 each new filing blocked the Stop once, about 10 forced turns spent on
-  `make pool-hold` alone (468 T140's line).
-- **Taken**: `make pool-pause` and `make pool-resume`, `pause_silences`.
-- **Reopens**: a pause left standing over a run the GM restarted.
-
 ## A pick no handout would serve: held, or passed (2026-12-04 to 12-07, 470 T108, T140, T157; 477 T133)
 
 - **Weighed**: the Stop held over a free tree and a pick while `make builder-tree` would refuse it, against reading the
@@ -245,3 +190,22 @@
     5,668 over 454 landed tasks, 771 Stops held over a free tree, 6 `POOL_IDLE_OK` held over a pick, all on 2026-12-05,
     none passed since 2026-12-06T00:50Z; in the span of the last 50 landed tasks (from 2026-12-13T07:49Z) 26 held over a free
     tree and no `POOL_IDLE_OK`, none of the 50, under the Reopens; 17 `SCHED_OK` lines (`BUILDER_SCHEDULING_POLICY`'s).
+
+## The Stop's per-turn demand: kept, or retired to the runner and the watchdog (2026-12-16, 477 T633)
+
+- **Weighed**: the pool-idle Stop held over a free tree's pick at every turn's end, against no held Stop, the run list's
+  picks left to the lane's runner and every other pick to the watchdog's wake; 477 request.md asks whether the per-turn
+  scheduler demand still briefs anything.
+- **Rejected**: kept. From 2026-12-10 to 2026-12-17T02:13Z it fired 1,403 times, 66 Stops held over a free tree and 44
+  `SCHED_OK` passes, no `POOL_IDLE_OK`. Of the 45 held after `run-dispatch` = `runner` (2026-12-13T03:48Z), 32 were answered
+  by a pass or a wait restating what the runner or the handout already knew; 3 briefed lane repairs before the runner briefed
+  repairs (its first at 2026-12-13T17:21Z); 2 named run-list picks the runner takes; 2 raced the runner's own brief, one
+  putting a second builder in its tree; 4 followed a refusal that had already woken the session; 2 were followed by nothing.
+  Since 17:21Z no held Stop led to a brief no other mechanism made.
+- **Taken**: `idle_pick` (the rule renamed from the Stop's) and `wake_elsewhere`, the watchdog's pick wake.
+- **Reopens**: a free tree's pick left unbriefed past the watchdog's wake, or the pool trees idle above 15% of the
+  tree-minutes over the last 50 landed tasks.
+- **Measurements**:
+  - `measurements/results/2026-12-17T02-45-00Z/` - the pool-idle firings 2026-12-10 to 2026-12-17T02:13Z (`counts.tsv`), each
+    held Stop and what followed it (`blocks.tsv`), the commands (`commands.txt`): the counts above; since
+    2026-12-13T17:21Z no held Stop led to a brief no other mechanism made.

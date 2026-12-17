@@ -1,0 +1,18 @@
+measure	window	value
+pool-idle firings	2026-12-10 to 2026-12-17T02:13Z	1403
+blocked/tree-idle (the Stop held over a free tree and a pick)	same	66
+escaped/SCHED_OK	same	44
+blocked/POOL_IDLE_OK-undecided, escaped/POOL_IDLE_OK	same	0
+blocked/tree-idle on 2026-12-16 (UTC)	2026-12-16	18
+escaped/SCHED_OK on 2026-12-16 (UTC)	2026-12-16	11
+held Stops before run-dispatch=runner	2026-12-12T19:14Z to 2026-12-13T03:48:44Z	21
+  followed by the session's brief of the pick	same	20
+  followed by nothing within 3 minutes	same	1
+held Stops after run-dispatch=runner	2026-12-13T03:48:44Z to 2026-12-17T02:13Z	45
+  answered by a SCHED_OK or a recorded wait restating what the runner or the handout knew	same	32
+  followed by a brief no other mechanism made then (lane repairs r494, r495, r497, before the runner briefed repairs from 2026-12-13T17:21Z)	same	3
+  followed by a session brief of a run-list pick the runner takes (485 T70, T157)	same	2
+  followed by a session brief racing the runner's own (485 T126, 477 T626)	same	2
+  followed by a session brief after the runner's own was refused, that refusal waking the session (477 T556, T599, r570, r576/T653)	same	4
+  followed by nothing (a brief already in hand; nothing within 3 minutes)	same	2
+held Stops after 2026-12-13T17:21Z followed by a brief no other mechanism made	2026-12-13T17:21Z to 2026-12-17T02:13Z	0

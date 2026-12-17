@@ -106,22 +106,20 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   session runs no `make builder-tree-release`, `make task-withdraw` or `make file-staged` for it. The standing block holds no room
   for the line (its 2,000-character cap), so the brief's own prose carries it; `common.md` tells every builder.
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->
-<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_stop -->
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
-<!-- PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept -->
 - THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/<feature>/queue.txt` holds one entry a
   line, in the order to hand out - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>]
   [note=...]` - a lane condition is `lane:<batch|repair>`, which ends on its own when that batch lands (468 T94) - written by `make queue-add` or a plain edit. `make queue` lists it with each state computed (landed, built, in
-  flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and
+  flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and
   files overlap no task holding a tree, with its exact `make builder-brief` command and each entry passed over. Paste that command whole: its `ENTRY=<k>` is
   logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE
   dispatch: a mechanism is two lines (its build half, its closing half), a line stays until its task is landed, and a task that
-  needs another builder gets another line. A turn that ends with a pool tree free, fewer than the builder count (4; `make builders-set N=`, `L7R_BUILDERS` over it, 461 T161) held and a READY
-  entry is refused (`rust/guard/src/guards/pool_idle_hooks.rs`); where the pick should wait, RECORD why (470 T133: the guard passes a
-  decision, not a word) - its queue line's `waits=` (`make queue-add ... WAITS=`), `make pool-hold`, or a final-message line that
-  STARTS `SCHED_OK: <the pick's name> <why>`; a `POOL_IDLE_OK: <reason>` line clears no pick that stands, and is recorded only where
-  none does.
+  needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
+  demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
+  (`make watchdog`); where the pick should wait, RECORD why - its queue line's `waits=` (`make queue-add ... WAITS=`) or `make
+  pool-hold`.
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
   `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that

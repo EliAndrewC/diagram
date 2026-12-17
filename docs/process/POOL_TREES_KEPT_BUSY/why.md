@@ -24,62 +24,51 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   the done commit; a later entry waiting on the task still waits for the carry. A tree held for a task no queue line names is
   said `not checked` and holds nothing: its files are unknown. A tree handed out by hand over an overlap is noticed on stderr,
   naming the tasks it overlaps, never refused.
-- **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the Stop names are
-  the same pick, the scheduling policy's, with the `make builder-brief` command to paste; an open task no queue line names is
+- **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the watchdog's wake
+  names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; an open task no queue line names is
   offered too, since tasks are briefed without a queue line, and a lane repair the policy ranks first is offered before them. A
-  fix entry whose task line names a new mechanism (a command or a guard) stays READY but is flagged, in `make queue`, `make
-  builder-next` and the Stop's block, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix.
-- **`idle_stop`: the Stop is the moment the session stops looking.** It is held while a builder's tree of the coordinator's pool
-  (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are held
-  (`L7R_BUILDERS`, 4, a GUESS; `MEASURED_MAX_BUILDERS`; the lane runner's fix-up and repair builders' trees and the
-  coordinator's own tree are outside the count) and a pick stands - a READY entry, a lane repair or an open task no queue line
-  names - naming the tree, the pick and its brief, and for an unlisted pick the `make queue-add ... WAITS=` that records what it
-  waits on. A free tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form
-  (the page sessions' queues) hides no other: the walk goes on past it, and an unread queue is said only where no queue has
-  work, the Stop then passing, recorded `queue-unread`, since a malformed line is `make queue`'s error and never a held session.
-  A session whose tree has no pool is no feature's coordinator and is never held. Which sessions a Stop rule holds at all is
-  `COORDINATOR_KEPT_AWAKE.coordinator_alone`'s.
-- **`decision_clears`: the guard passes a decision, not a word.** Only a recorded decision clears a pick that stands, so the
-  escape clears none: the line's `waits=`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason, a
-  process reviewer's note saying the task is held (read as a pool hold, named with its note), or a `SCHED_OK` naming the pick
-  and why (its rules are `BUILDER_SCHEDULING_POLICY`'s). A `waits=GM` holds only while an open GM question names the task, and a
+  fix entry whose task line names a new mechanism (a command or a guard) stays READY but is flagged, in `make queue` and `make
+  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix.
+- **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
+  coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
+  held (`L7R_BUILDERS`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
+  tree are outside the count) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
+  tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form (the page
+  sessions' queues) hides no other: the walk goes on past it, since a malformed line is `make queue`'s error. No Stop is held
+  over a pick: the run list's picks are the lane's runner's (`runner_dispatches`) and any other wakes an idle session
+  (`wake_elsewhere`), so a turn-end demand would only restate what those two already act on.
+- **`decision_clears`: a pick is set aside by a decision, not a word.** Only a recorded decision sets aside a pick that
+  stands: the line's `waits=`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason, a
+  process reviewer's note saying the task is held (read as a pool hold, named with its note), or a kept `SCHED_OK` pass naming
+  the pick and why (its rules are `BUILDER_SCHEDULING_POLICY`'s). A `waits=GM` holds only while an open GM question names the task, and a
   `waits=lane:` only while the lane's log reads its batch or repair unlanded; past that the entry is READY and flagged. A hold
   ends when its task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at
   `make pool-hold CLEAR=1`. A lane repair is held by its id alone (`TASKS=r224`), never by its task's name: a repair is the
   batch's critical path, so only a hold naming it sets it aside, and one that does keeps the memory line's yield and the count
-  from holding room for a repair the session cannot work. Over a pick, a `POOL_IDLE_OK` line holds the Stop and is recorded
-  `POOL_IDLE_OK-undecided`; where no pick stands it passes, recorded with its reason. A reason under the escape floor, two
-  words and eight characters (`GUARD_ESCAPE_STATES_REASON`'s), is held whether or not a pick stands. The line must START the
-  final message's line, so a mention in a sentence, after a bullet or in backticks is not taken. `make pool-hold`'s file that
-  does not parse holds nothing: a hold only silences a nudge, so failing open costs one block naming the pick.
-- **`no_handout_passes`: a block over a pick no handout would serve forces a turn that decides nothing.** The Stop asks the one
-  decision `make builder-tree` makes - the memory line, the yield to a lane repair owed no tree, the merge of `origin/main` onto
-  `develop` refused for the pair of tips it was asked of, the coordinator's own commits its hand-in's base lacks, a `SCHED_OK`
-  naming the tool's refusal with no tree freed since - and passes where every pick would be refused, its reason recorded. At the
-  builder count it passes before asking any pick, recorded with the count's refusal, and the session's walk names no pick there
-  (`idle_stop`); yet `make builder-tree` lets an owed lane repair's own handout past the count, and the lane's runner's walk asks
-  it of each pick and takes that repair. So at the count the two disagree over an owed repair the session would brief: the Stop
-  passes while its handout would be served. Why the session's Stop does not ask there is unexplained; it is filed to be weighed. The memory line is 0.7 of the containers' 10 GiB cap less a reserve for the lane's
+  from holding room for a repair the session cannot work. `make pool-hold`'s file that does not parse holds nothing: a hold
+  only silences a wake, so failing open costs one wake naming the pick.
+- **`no_handout_passes`: a wake over a pick no handout would serve forces a turn that decides nothing.** The walk asks each
+  pick the one decision `make builder-tree` makes - the memory line, the yield to a lane repair owed no tree, the merge of
+  `origin/main` onto `develop` refused for the pair of tips it was asked of, the coordinator's own commits its hand-in's base
+  lacks - and offers none where every pick would be refused. At the builder count the session's walk names no pick
+  (`idle_pick`); yet `make builder-tree` lets an owed lane repair's own handout past the count, and the lane's runner's walk asks
+  it of each pick and takes that repair. So at the count the two disagree over an owed repair the session would brief: no wake
+  names it while its handout would be served. Why the session's walk does not ask there is unexplained; it is filed to be weighed. The memory line is 0.7 of the containers' 10 GiB cap less a reserve for the lane's
   and the tier's runners, 5.19 to 7.00 GiB (a GUESS, recalibrated on samples), and within a compile's measured 2.54 GiB of it an
   ordinary handout yields to an owed lane repair; no ident records either value yet. A measurement's warm handout stands up to
-  its share past the line (1 GiB, a GUESS: a measurement session's shell, scripts and log reading, well under one), so the Stop
-  over a measurement pick is held there and passes only past the share; a cold tree is refused it as any. The handout of a
+  its share past the line (1 GiB, a GUESS: a measurement session's shell, scripts and log reading, well under one), so a
+  measurement pick is offered there and only past the share is not; a cold tree is refused it as any. The handout of a
   round-arbiter tooling fix whose trigger is open yields to no repair, since the repairs it would yield to are the ones the fix
   answers. Under a refused base, a pick whose handout starts at `staging`'s tip (a `[blocking]` pick, or one whose line names a
-  commit `staging` holds) is served, so held. A refused base or a refused take is said once a pair of tips, the refusal's cause
-  and route, since the same tips meet the same refusal. A record of a refusal that cannot be read holds nothing.
-- **`brief_is_handout`: a brief takes the tree only when it gets there.** A `make builder-brief` of the coordinator's tree in `/proc`, or a
-  background Bash call of this session running one with no notice yet, is the handout the block would ask for, so the Stop passes,
-  recorded `brief-running`.
-- **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` the rule holds nothing, the pass
-  recorded `pool-paused`, and each task filed meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back
+  commit `staging` holds) is served, so offered.
+- **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` no pick is offered, and each task filed meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back
   no burst of picks. `make pool-hold FILINGS=on` holds each filing the same way while handouts still run, with no pause. A
   pause set for the weekly soft cap (`SOFT_CAP=1`) records its account and figure, and the first Stop after that account's cap
   is raised above it lifts it, said once; the GM's own pause never lifts itself (unexplained: the source names only the soft
   cap's pause). What the pause leaves holding is `COORDINATOR_KEPT_AWAKE.pause_holds_wake`'s.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** While
   `make pool-run` stands, only its tasks are picks, in its order, a listed task's own lane repairs with them: a READY entry off
-  the list holds no Stop, and a listed task with no queue line is named. An owed lane repair is offered first whatever the list,
+  the list is offered by no wake, and a listed task with no queue line is named. An owed lane repair is offered first whatever the list,
   its task listed or not: it is the lane's own work, never the list's to confine. Setting a list lifts a standing pause, kept
   with the run for `make pool-run CLEAR=1` to put back. Each task filed meanwhile is held as it is filed, but the session's own
   tooling or bug filing, which joins the list's end: a filed fix is worked at once by the GM's rule, while a builder's filing
@@ -113,6 +102,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
   waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more); a third stop wakes the
   session.
-- **`wake_elsewhere`: a stopped session is woken by the watchdog, not by this rule.** This rule judges a Stop as it happens; the
-  watchdog that asks the same pick of a session already stopped, and when it wakes it, is
-  `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`.
+- **`wake_elsewhere`: a pick reaches a stopped session by the watchdog, never by a held turn.** The watchdog asks the same walk
+  of a session already stopped and idle, and wakes it naming the pick and its brief, so the pick is put to the session once it
+  is idle rather than at every turn's end; a pick `decision_clears` sets aside, or any under `pause_silences`, wakes no one.
+  When it wakes is `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s.

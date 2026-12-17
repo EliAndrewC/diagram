@@ -9,7 +9,7 @@ remember them. So the order is one written record, every handout reads it, and a
   as the default and every reader says its errors, so a broken record never hands out by an order nobody wrote. It sets the
   order alone: whether a task is open, waits or overlaps a held tree is `POOL_TREES_KEPT_BUSY.ready_entry`'s.
 - **`one_ranking`: two orders cannot disagree where there is one.** Before it, performance first, the caller's own queue, the
-  name order of the queues and repairs first were each a rule kept by one path, and the pool-idle Stop and `make builder-next`
+  name order of the queues and repairs first were each a rule kept by one path, and the session's turn-end offer and `make builder-next`
   could name different work. Each became a form of the one ranking. It covers the handout paths named; which pick a path
   serves where the handout refuses the first (the builder count, the memory line) is the handout's own, not the ranking's.
 - **`rank_order`: what blocks everything outranks what waits on it.** An owed repair or fix-up is its batch's critical path: a
@@ -42,13 +42,14 @@ remember them. So the order is one written record, every handout reads it, and a
   one morning. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features'
   forms: a start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held,
   performance first, stays the class's.
-- **`pass_kept`: a pass that satisfied one Stop alone was asked again at every Stop.** One morning the Stop named two picks
-  that could not be worked at alternate Stops, each a forced turn, so a pass stands while its pick's state reads the same.
+- **`pass_kept`: a pass that satisfied one turn alone was asked again at every turn.** One morning a held turn-end named two
+  picks that could not be worked at alternate turns, each a forced turn, so a pass stands while its pick's state reads the
+  same. No Stop records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept
+  stands to its end.
   It is kept in its own file, never with the GM's holds: kept among them, two passed tasks read as held for the GM's go until
   lifted by hand, so a pass is never said as a hold. A pass lapses after 4 hours (`LAPSE_SECS`, a GUESS longer than a builder's
   usual task), and `make builder-next` lists those over an hour (`STALE_SECS`, a GUESS): three passes once outlived their
-  reasons by hours. A Stop line naming a repair with no `r<n>` while the lane owes one is held, naming the ids, since such a
-  pass could not lift itself. A pass file that does not parse keeps nothing: failing open costs one block naming the pick.
+  reasons by hours. A pass file that does not parse keeps nothing: failing open costs one wake naming the pick.
 - **`follow_by_kind`: a kind of change that leaves more work behind follows further.** The GM asked that each category of task
   carry its own defaults for how many follow-ups join a run and how deep. Each kind's depth and cap is a GUESS read off its
   expected follow-ups a landed change (`BUILDER_PRE_REVIEW.follow_ups_by_kind`): `structural` 3 levels and 12 joined,

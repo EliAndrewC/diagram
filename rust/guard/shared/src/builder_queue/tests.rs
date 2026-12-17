@@ -499,7 +499,7 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     crate::env::unset("L7R_BUILDERS");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     let (_dir, clone) = world(
@@ -541,7 +541,7 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
 
 // 461 T48: a closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
 // `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
     let (_dir, clone) = world(
@@ -574,7 +574,7 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.idle_stop.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     // no pool: not this feature's coordinator

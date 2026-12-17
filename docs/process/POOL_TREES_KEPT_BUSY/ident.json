@@ -1,14 +1,15 @@
 {
   "label": "RULED",
-  "summary": "A free pool tree is not left idle while a task is ready: the coordinator's Stop holds until it is handed out",
+  "summary": "A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a `POOL_IDLE_OK` line, passed or held over a pick (make guard-log GUARD=pool-idle), in the span of more than 10% of the last 50 landed tasks, a bound from above (each firing in the span taken as a task of its own), or the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short (GUESS)"}],
+  "triggers": [{"kind": "event", "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"}],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the coordinator's Stop is held over a free tree and the policy's pick"},
+    {"kind": "tool", "what": "rust/gate/crates/lane/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"},
+    {"kind": "tool", "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
     {"kind": "tool", "what": "rust/guard/shared/src/builder_queue.rs cites it: the queue file, each entry's state and the idle rule"},
     {"kind": "tool", "what": "rust/gate/crates/task/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
   ],
-  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts each verdict of the guard since 2026-11-28 against main's landed tasks, recorded under measurements/results/"}],
+  "self_assessment": [{"kind": "tool", "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"}],
   "untested_by_design": [
     {"tests": "rust/gate/crates/lane/src/dispatch/run/tests.rs::a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and_once", "why": "a run builder's end waking the session, the wake being COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
     {"tests": "rust/gate/crates/lane/src/dispatch/run/tests.rs::a_report_owes_nothing_only_where_it_handed_in_and_says_nothing_owed", "why": "the run builder's report read for what it owes the session; COORDINATOR_KEPT_AWAKE's wake, no rule of this card"},

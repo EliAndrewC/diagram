@@ -1,0 +1,8 @@
+ls ~/.claude/guard-log | awk '$0>="20261210"' | xargs grep -l '"guard": "pool-idle"' | xargs jq -c '{u:.utc,e:.event,r:.rule,d:.detail}'   # 1403 entries, read 2026-12-17T02:40Z
+jq -r '"\(.e) \(.r)"' | sort | uniq -c                                   # 66 blocked/tree-idle, 44 escaped/SCHED_OK
+make tiers                                                                # run-dispatch runner since 2026-12-13T03:48:44Z (477 T416, T419, T420)
+grep -F 'make builder-brief' <the coordinator's transcript> | jq '.timestamp, the Bash commands running make builder-brief T=...'   # the session's own briefs
+ls /diagram/.git/l7r-lane/agents/run-*.log                                # the runner's builders, task and start; its first repair builder 2026-12-13T17:21:30Z (run-main-r...)
+jq 'select(.event=="move" and .move=="run-listed")' /diagram/.git/l7r-lane/lane.jsonl   # 485 T70 and T157 on the run list when the session briefed them
+# each held Stop joined to the SCHED_OK lines within 120 s and the session's briefs within 180 s after it, the briefs after the
+# runner took the run list read by hand in the transcript (each brief's result: served, refused, or the runner's already): blocks.tsv

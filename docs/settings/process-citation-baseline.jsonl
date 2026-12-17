@@ -460,7 +460,6 @@
 {"file":"rust/guard/src/guards/guard_file_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"3600.0"}
 {"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
-{"file":"rust/guard/src/guards/pool_idle_hooks/full.rs","name":"TAIL","kind":"rust","init":"16 << 10"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
 {"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SNAP_MAX_BYTES","kind":"rust","init":"2_000_000"}
