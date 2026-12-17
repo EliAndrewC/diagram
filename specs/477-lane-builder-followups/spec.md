@@ -6,6 +6,8 @@
 
 **Status**: Open - the follow-ups of features 468 and 470, filed at the GM's asking (2026-12-06)
 
+**Successors**: 489
+
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-06, "Okay. I think I still like closing those things for tidiness, even if it does not end up saving tokens. And... So I think I would like to... Close out... 468 and 470 in addition to 463 and 449."
