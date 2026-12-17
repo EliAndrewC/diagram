@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T06 [kind: mechanism/tooling] 489 plan step 2d, the readers moved onto the resolver (D10; FR-005, FR-008): every reader step 2a recorded resolves an old reference through speckit/moved.rs; SC-002 in a test feature, and SC-003's scratch clone with the closed directories removed
       research: rendering
+- [ ] T07 [kind: local/tooling] 489 plan step 3, the moves (D11; US3, FR-007): run by the session once no pool tree holds a 477 or 485 task and no hand-in of one is unlanded - make task-move F=477 TO=489, then F=485 TO=490, filed by make file-staged; resume on the new references once on develop; 477's and 485's Status Closed naming every successor; SC-003 checked
+      research: rendering
