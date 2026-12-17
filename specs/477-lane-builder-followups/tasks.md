@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T717 [kind: local/tooling] builder-done's archive-rename rule runs git mv on a path still conflicted, so a hand-in whose base moved across a feature's archive rollover sticks (2026-12-17 ~08:4xZ, 477 T706 in /diagram/.worktrees/b4 after the base moved four times: 'git mv -- specs/477-lane-builder-followups/archive/plan-done/482-T651-T684.md .../483-T651-T684.md failed: fatal: conflicted'; left conflicted archive/INDEX.md, archive/index.json, archive/plan-done/482-T651-T684.md, 482-T684-T706.md, plan/138-t684.md; handoff /diagram/.git/l7r-handoffs/d1747a16-72b8-4a04-a47a-9eff0b87d45f.md): the rename rule resolves the archive's conflicted paths (take staging's archive, re-lay the task's own sections) before any git mv, or the hand-in regenerates the archive from staging's after the carry; flow test of a hand-in across an archive rollover
       research: rendering
+- [ ] T725 [kind: local/tooling] a plan block's round-3 trigger fires on a task whose section is still make task-add's unfilled template, costing an arbiter dispatch each time (2026-12-17: T648 ~02:2xZ and T649 ~10:4xZ, both ruled accept - 'the CLEAR round reviewed an empty template', the bundle counting 0 rounds after the 2026-12-16T22:46:13Z epoch while the trigger said 3): the round counter counts no review of an unfilled template, and the trigger and the bundle read the same count; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
