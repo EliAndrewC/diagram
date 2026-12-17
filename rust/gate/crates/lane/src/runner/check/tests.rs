@@ -29,6 +29,16 @@ struct World {
     common: PathBuf,
 }
 
+// 477 T753: a runner still holding the tier's lock when its test ends - an assertion failed before its stop - is ended with the
+// world, never left to outlive it (pid 2578358 ran 3 d 18 h).
+impl Drop for World {
+    fn drop(&mut self) {
+        if holder(&self.common).is_some() {
+            let _ = stop(&self.common, true, 2.0);
+        }
+    }
+}
+
 // A clone one directory down; with `branches`, `staging`, `develop` and `origin/main` at its one commit.
 fn world(tag: &str, branches: bool) -> World {
     let dir = l7r_shared::tempdir::TempDir::new(tag);
@@ -370,12 +380,13 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
-// A stand-in runner that holds the tier's lock until its stop request is left, then ends.
+// A stand-in runner that holds the tier's lock until its stop request is left, then ends - or its directory is gone with its test
+// (477 T753: a heeding one outlived its test 3 d 18 h, polling a request that could no longer be left).
 fn heeding_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-heeds.sh");
     l7r_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nwhile [ ! -f \"$5/l7r-lane/check-stop-request\" ]; do sleep 0.05; done\n",
+        "#!/bin/sh\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nwhile [ -d \"$5\" ] && [ ! -f \"$5/l7r-lane/check-stop-request\" ]; do sleep 0.05; done\n",
     );
     exe
 }
@@ -445,4 +456,30 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     // it stayed until its builder ended (2.5 s), never idling out at 0.5 s
     assert!(took >= 2.4, "{took}");
+}
+
+// Whether `pid` still runs: its `/proc` entry there and no zombie.
+fn runs(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|s| {
+        s.rsplit(')')
+            .next()
+            .and_then(|r| r.split_whitespace().next())
+            != Some("Z")
+    })
+}
+
+// 477 T753: a test that ends before its stop (an assertion failed first) left its stand-in runner behind - a heeding one, its
+// stop request's directory gone with the test's, polled 3 d 18 h (pid 2578358, 2026-12-17). The world's drop ends it.
+#[test]
+fn a_world_dropped_with_its_runner_alive_leaves_none_behind() {
+    let w = world("check-runner-left", true);
+    assert_eq!(
+        start(&w.common, &fake_launcher(&w.root), "setsid", WAIT_S).code,
+        0
+    );
+    let pid = holder(&w.common).unwrap();
+    assert!(runs(pid));
+    drop(w);
+    let ended = crate::runner::within(WAIT_S, || !runs(pid));
+    assert!(ended, "pid {pid} outlived its test");
 }

@@ -30,6 +30,8 @@ use serde_json::{json, Value};
 use crate::shared::log::civil;
 use crate::shared::tool::{ask_within, Said};
 
+pub(crate) mod leaked;
+
 // The runner resumes a minute or so after the wait it logged; five minutes of slack covers that and no more.
 const RETRY_SLACK: f64 = 300.0;
 
@@ -53,6 +55,8 @@ pub(crate) struct Paths {
     pub tmux: Vec<String>,
     pub stall_after: f64,
     pub long_run: f64,
+    // 477 T753: past it a process under a session's shell or the tests' scratch directory is named ([`leaked`]).
+    pub leak_age: f64,
     pub dry: bool,
 }
 
@@ -81,6 +85,9 @@ impl Paths {
             long_run: set("STALL_LONG_RUN")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(LONG_RUN),
+            leak_age: set("STALL_LEAK_AGE")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(leaked::LEAK_AGE),
             dry: set("STALL_DRYRUN").is_some(),
         }
     }
@@ -787,7 +794,9 @@ fn long_run_line(p: &Paths, entry: &Value, regs: &[Value], now: f64) -> Option<S
 pub(crate) fn run_pass(p: &Paths, now: f64) -> Vec<String> {
     let _ = std::fs::create_dir_all(&p.state);
     let regs = live_sessions(p);
-    let mut said = Vec::new();
+    // GUARD_EDIT_OK: feature 477 T753 - adding an operation: a process left behind is named once, killed by nothing
+    // A process left behind under a session's shell or the tests' scratch directory, named once (477 T753).
+    let mut said = leaked::leak_lines(p, &regs, now);
     for entry in &regs {
         said.extend(long_run_line(p, entry, &regs, now));
         let Some(stall) = judge(p, entry, now) else {

@@ -7091,6 +7091,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T753 (processes found leaked before the cutover: a session shell's pipeline and a test's stand-in lane runner)": {
+   "sha256": "a127cf932a6a1d522f362215d08c4993c56bbd7acef84eec914fff8712bbfce8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T753 Approach (checklist part A)": {
+   "sha256": "2877cc360f368224ce2086551588b1e3344b52acf27d41f307e0b555ea8158b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29534,6 +29546,189 @@
      "summary": "The checklist answers 'Performance work? Yes ([perf], 451 FR-013)', and the performance checklist is not applied because this is not engine speed",
      "class": "within",
      "why": "Bounding the runner's memory so memguard does not kill it and stall the lane speeds the builders' loop, which is inside FR-013's definition and the GM's RAM-is-the-bottleneck words. It narrows nothing. (Aside: the task line as shown carries no [perf] tag, so this answer changes no scheduling by itself.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T753 (processes found leaked before the cutover: a session shell's pipeline and a test's stand-in lane runner)",
+    "### T753 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 World Drop",
+     "summary": "check/tests.rs's World gets a Drop that ends any runner still holding the tier's lock (stop NOW=1), so a panicking test leaves none; red-first test a_world_dropped_with_its_runner_alive_leaves_none_behind",
+     "class": "within",
+     "why": "The task line's half (1) verbatim in mechanism: 'the test harness kills its runners on exit (a guard or a drop handler)'. The red-first test only fails when the requested behavior is absent, so it is enforcement of the request, not scope."
+    },
+    {
+     "id": "D2 polling stand-ins end when their directory is gone",
+     "summary": "heeding_launcher (check/tests.rs) and polite (runner/tests.rs) stop polling and exit once their temp directory is removed",
+     "class": "within",
+     "why": "Serves the same clause: the found leak (pid 2578358) was a heeding stand-in polling a stop request in a removed directory; ending it when its test's directory goes is the harness ending its runner on exit."
+    },
+    {
+     "id": "D3 harness kill limited to check/tests.rs lock-holders; other stand-ins left to end by themselves",
+     "summary": "No harness kill outside check/tests.rs's World, and only for a runner holding the tier's lock; every other stand-in in the lane crate's tests is left to end by its own sleep 30 / sleep 300, on a grep for 'while [' and 'sleep'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than the task line's 'kills its runners on exit', but what it leaves is not the class the task exists for (processes nobody reaps, found alive 20 h and 3 d 18 h): a stand-in that exits by itself within minutes of its test is reaped, leaves no wrong outcome, and is far under the 6 h bound, so leaving it is not leaving a defect. The ruling rests on the plan's premise that every other stand-in is self-bounded; that premise's search space ('while [' and 'sleep') visibly misses other unbounded forms ('while true', 'while :', 'until', 'tail -f', a blocking 'read', 'wait') and is drawn from tokens rather than from every place the tests spawn a stand-in, so the revision should widen it - a stand-in it finds unbounded is a defect left and outside this ruling."
+    },
+    {
+     "id": "D4 the watchdog, not 477 T747's stuck check",
+     "summary": "Half (2) is a new module of the stall watchdog's pass, pass/leaked.rs",
+     "class": "within",
+     "why": "The task line names either: 'the watchdog (or 477 T747's stuck check)'."
+    },
+    {
+     "id": "D5 named in the log once per process, no wake, kills nothing",
+     "summary": "Each process is named once (pid and start time kept in the state directory's leaked), in the watchdog's log, with its age, place and command line; nothing is killed or woken",
+     "class": "within",
+     "why": "The task line asks that the watchdog 'names' such a process 'with its age'; it asks for no kill and no wake, the stall watchdog kills nothing, and the GM's 2026-12-12 words weigh against a wake every pass. Once-per-process naming is a means of naming."
+    },
+    {
+     "id": "D6 'under a live session'",
+     "summary": "Only processes with a live session above them are examined (outside the /l7r-tmp/ branch)",
+     "class": "within",
+     "why": "A literal reading of the task line's 'under a session': a process whose session has ended is no longer under one. Processes orphaned by a dead session that are not in /l7r-tmp/ fall outside the task line as written; see the aside in the verdict."
+    },
+    {
+     "id": "D7 shell-only: the session's direct child must be bash, sh or zsh",
+     "summary": "A process under a session is examined only if it descends from a shell the session started; an MCP server and other direct non-shell children of the session are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Every command a session (or its in-process subagents) runs goes through a shell it starts, so both found shapes (case 1's pipeline under bash 157862) and every command of the class are in scope. What is excluded is what the harness itself starts directly - MCP servers and the like - whose lifetime is the session's own by design: under a live session they are in use, not leaked, and have no condition that can fail to arrive. Naming them would name every MCP server of every session past 6 h, a report that is always false, and the task line's own class is 'leaked processes nobody reaps'."
+    },
+    {
+     "id": "D8a pass-over: make watchdog",
+     "summary": "A running make watchdog, its descendants and its parents below the session, are not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The watchdog is the instrument doing the naming and runs for the session's life by design; naming it is naming the pass's own ancestor, a report that is always false and can never be a leak while it runs. Its descendants are its own passes; its parents below the session are the shell that runs it. Its siblings under that shell are still examined, so a forgotten pipeline beside it is not hidden."
+    },
+    {
+     "id": "D8b pass-over: make lane-wait, l7r-gate lane wait, a conditional waiter",
+     "summary": "A long-by-design wait - make lane-wait, l7r-gate lane wait, a conditional waiter - with every process under it and every parent of it below its session, is passed over at any age",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Adjudicated per item, the three share one fault. None of the three routes holds: naming such a wait is not impossible; no GM words exempt waits from a leak report (his 2026-12-12 words ask for waiters that wake the session, not for waiters nobody can see); and applying the rule literally defeats nothing - the module kills nothing and wakes no one, so a healthy wait past 6 h costs one log line, once. The carve-out, by contrast, is purpose-fatal for exactly the found shape: leak 2 was a stand-in polling for a condition that could never arrive (its stop request, in a removed directory), and leak 1 showed a finished subagent as 'waiting on one shell'. A lane wait or conditional wait whose lane or task can no longer reach its condition is that same thing - a process waiting forever that nobody reaps - and 'long-by-design' cannot tell it from a healthy wait, while the pass-over has no age limit of its own, so such a wait is never named. Fix: drop these three from the pass-over (name them once past the bound like any other process), or give them a bound of their own past which they are named; the descendant and parent reach goes with them."
+    },
+    {
+     "id": "D9 STALL_LEAK_AGE six hours, a GUESS knob",
+     "summary": "The age bound is a new knob at 6 h",
+     "class": "within",
+     "why": "The task line asks for 'a bound'; 6 h is under both found ages (20 h, 3 d 18 h), so both found shapes are caught. The plan calls it LEAK_AGE in step 10 and STALL_LEAK_AGE in the Approach; one name, not a fidelity matter."
+    },
+    {
+     "id": "D10 /l7r-tmp/ match, 'runs from or in'",
+     "summary": "A process whose command runs from, or whose working directory is in, a path containing /l7r-tmp/ is examined regardless of session",
+     "class": "within",
+     "why": "The task line's '/tmp/l7r-tmp'; matching the /l7r-tmp/ segment covers it and catches leak 2's command line (/tmp/l7r-tmp/l7r-check-runner-heeds-.../l7r-gate-heeds.sh)."
+    },
+    {
+     "id": "D11 tests on a fake /proc and a dry run",
+     "summary": "pass/leaked/tests.rs covers both found shapes, the passed-over cases, a cycle, missing stat and boot time, once-only naming, and a dry run that names and writes nothing",
+     "class": "within",
+     "why": "The task line's 'tested'; tests that fail only when the requested naming is absent are enforcement of the request. The tests of the pass-over cases follow D8's rulings."
+    },
+    {
+     "id": "D12 order and independence from 477 T747",
+     "summary": "No wait on another task; T747 is apart",
+     "class": "within",
+     "why": "The task line names T747 only as an alternative home for the check; scheduling is not settled by the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T753 (processes found leaked before the cutover: a session shell's pipeline and a test's stand-in lane runner)",
+    "### T753 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 World Drop ends a lock-holding runner",
+     "summary": "check/tests.rs's World gets a Drop that stops (NOW=1) any runner still holding the tier's lock, so a panicking test leaves none; red-first test a_world_dropped_with_its_runner_alive_leaves_none_behind",
+     "class": "within",
+     "why": "The task line's 'the test harness kills its runners on exit (a guard or a drop handler)', taken literally."
+    },
+    {
+     "id": "D2 polling stand-ins end when their directory is gone",
+     "summary": "heeding_launcher (check/tests.rs) and polite (runner/tests.rs) also exit once their temp directory is removed",
+     "class": "within",
+     "why": "Serves the same clause: the leaked pid 2578358 was exactly such a stand-in polling a removed directory; it closes the found shape rather than adding behavior."
+    },
+    {
+     "id": "D3 harness kill limited to check/tests.rs's World; other stand-ins self-ending",
+     "summary": "No Drop kill outside the correctness tier's World; every other stand-in in the lane crate's tests is left to end by its own sleep 30 / sleep 300 & wait, on a census of while [, while true, while :, until, tail -f, sleep infinity, read and wait over rust/gate/crates/lane/src, each hit read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling, and its census is now wider and stated with its search space. The clause's purpose is that no test leaves a runner alive behind it; a stand-in bounded to 30 s or 300 s by its own body is not left, and the only two unbounded loops the census found are fixed here (D2). Applying a kill to self-ending stand-ins adds nothing the purpose needs."
+    },
+    {
+     "id": "D4 the watchdog names, once per process, in its log",
+     "summary": "New pass module leaked.rs names each qualifying process once (pid + start time key, kept in the state directory's leaked file) with its age, place and command line",
+     "class": "within",
+     "why": "The task line: 'the watchdog ... names any process older than a bound ... with its age'. Once per process is how a name is given, not a narrowing of what is named."
+    },
+    {
+     "id": "D5 LEAK_AGE six hours, knob STALL_LEAK_AGE",
+     "summary": "A GUESS bound of 6 h: past the Bash tool's 2 h background cap and every gate run, under the 20 h and 3 d 18 h found",
+     "class": "within",
+     "why": "The task line asks for 'a bound' and does not set it; the value catches both found cases."
+    },
+    {
+     "id": "D6 'under a session' read as through a shell the session started",
+     "summary": "A process under a live session is examined only if the session's direct child above it is bash, sh or zsh; the harness's own children (an MCP server, its helper, a subagent's claude) are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling, now with its premise measured (2026-12-17: the 6 claude processes' direct children were bash 5, sh 1 and the harness's own). Every command a session runs stands under such a shell, so the found shape (awk|head under bash 157862) and any like it are reached. The harness's children live with the session by design; naming each long session's MCP servers would bury the signal the clause exists to give, and a subagent's claude is the subject the task line itself hands to 477 T747's stuck check ('the watchdog (or 477 T747's stuck check)')."
+    },
+    {
+     "id": "D7 the scratch directory matched as /l7r-tmp/, by command or cwd",
+     "summary": "A process that runs from or in /l7r-tmp/ (the tests' scratch directory) is named past the bound, wherever its parent is",
+     "class": "within",
+     "why": "The task line's 'or /tmp/l7r-tmp'; matching the path's l7r-tmp component by command line or working directory reaches the found runner and is no narrower."
+    },
+    {
+     "id": "D8a pass-over: make watchdog",
+     "summary": "The coordinator's running make watchdog, every process under it and every parent of it below its session, are not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling: it is the process doing the naming and runs for the session's life by design; naming it would report the instrument as its own finding every session. It reserves nothing a leak could hide in beyond its own subtree."
+    },
+    {
+     "id": "D8b waits named like any process",
+     "summary": "make lane-wait, l7r-gate lane wait and make wait-for are no longer passed over: named past the bound like any process",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on the wait pass-over by following the task line literally; both found leaks were waits for a condition that could not come, which a wait pass-over would have hidden."
+    },
+    {
+     "id": "D9 kills nothing",
+     "summary": "The watchdog half reports only, as the long-run warning does",
+     "class": "within",
+     "why": "The task line asks the watchdog to 'name' such processes; killing is asked only of the harness (D1)."
+    },
+    {
+     "id": "D10 malformed /proc bounded",
+     "summary": "A cycle, a missing stat and a missing boot time are passed over or bounded; a daemon outside any session and outside /l7r-tmp/ is not named",
+     "class": "within",
+     "why": "A daemon is outside both scopes the task line names; the rest is robustness of the requested naming, not a change of what is named."
+    },
+    {
+     "id": "D11 tests on a fake /proc",
+     "summary": "pass/leaked/tests.rs: both found shapes named, a lane-wait and its shell named, an MCP server, a young process, a daemon, make watchdog with shell and child, a cycle, missing stat and boot time, named once, a dry run writing nothing",
+     "class": "within",
+     "why": "The task line's 'tested'; enforcement of the requested behavior."
+    },
+    {
+     "id": "D12 order: apart from 477 T747",
+     "summary": "Neither half waits on another task; T747's subject is the status line's agent entry",
+     "class": "within",
+     "why": "Scheduling; the task line offers the watchdog or T747, and this picks the watchdog."
     }
    ]
   }

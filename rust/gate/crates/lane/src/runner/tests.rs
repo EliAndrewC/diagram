@@ -162,7 +162,7 @@ fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its
     let polite = runner_like(
         dir.path(),
         "polite",
-        "while [ ! -f \"$3/l7r-lane/stop-request\" ]; do sleep 0.05; done\n",
+        "while [ -d \"$3\" ] && [ ! -f \"$3/l7r-lane/stop-request\" ]; do sleep 0.05; done\n",
     );
     assert_eq!(start(&common, &polite, "setsid", 5.0).code, 0);
     let pid = holder(&common).unwrap();

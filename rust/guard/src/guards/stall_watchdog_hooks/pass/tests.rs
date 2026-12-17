@@ -56,6 +56,8 @@ fn world(tag: &str) -> World {
     std::fs::write(root.join("tmux"), format!("case \"$1\" in display) touch {base}/tty-$4; echo {base}/tty-$4 ;; capture-pane) cat {base}/screen 2>/dev/null ;; send-keys) echo \"$*\" >> {base}/sent ;; esac\n")).unwrap();
     let r = root.to_path_buf();
     let mut p = Paths::from_env(&|_| None);
+    // the real `/proc` read by most passes here: no process of this machine named as left behind (477 T753)
+    p.leak_age = 1e15;
     p.sessions = r.join("sessions");
     p.projects = r.join("projects");
     p.state = r.join("state");
