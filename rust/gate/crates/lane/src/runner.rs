@@ -51,6 +51,7 @@ use serde_json::json;
 
 use crate::log::{self, Batch};
 
+pub(crate) mod arena;
 mod built;
 mod left;
 pub use left::remaining;

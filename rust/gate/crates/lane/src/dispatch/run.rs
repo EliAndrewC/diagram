@@ -821,6 +821,8 @@ pub fn dispatch_all(
 // `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`] on a scoped thread every `poll_s`, stopped and joined
 // before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
 pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T {
+    // 477 T732: the runner's arenas capped before its sweep's thread is started (`runner/arena.rs`)
+    crate::runner::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     std::thread::scope(|s| {
         s.spawn(|| beside(common, poll_s, &stop));
@@ -840,6 +842,8 @@ pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) 
     while !stop.load(Ordering::Relaxed) {
         let now = l7r_gate_core::record::repo::utc_now();
         let _ = sweep(common, &env, &now, Path::new("/proc"));
+        // 477 T732: the sweep's parsed logs freed, their pages given back (`runner/arena.rs`)
+        crate::runner::arena::trim();
         let until = std::time::Instant::now() + poll;
         while std::time::Instant::now() < until && !stop.load(Ordering::Relaxed) {
             std::thread::sleep(std::time::Duration::from_millis(100));

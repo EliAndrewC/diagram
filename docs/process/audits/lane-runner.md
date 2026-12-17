@@ -16,6 +16,8 @@ covers: POLL_S
 covers: START_WAIT_S
 covers: STOP_WAIT_S
 covers: TAKE_S
+covers: ARENA_MAX
+covers: M_ARENA_MAX
 ---
 
 461 T12 (`rust/gate/crates/lane/src/runner.rs`). LANE_IDLE_S = 3600 is the plan's GUESS (D2): a stopped runner costs one restart
@@ -50,3 +52,8 @@ The fix, filed:
 - T732: cap the arenas and trim after each poll;
 - T733: read each log once a poll, as an incremental tail;
 - T734: parse the lane's log into what the scheduler needs.
+
+T732, BUILT (2026-12-17): `runner/arena.rs` caps the runner's malloc arenas at `ARENA_MAX` (2, a GUESS knob; `M_ARENA_MAX` is glibc's
+`mallopt` parameter) before the sweep's thread starts, and calls `malloc_trim(0)` after each step and each sweep. Its test counted 10
+arenas in a child run with no cap and at most 2 with it, measured 2026-12-17 (`malloc_info`). Its falsifier is the live A/B
+(489 T19): the runner's VmHWM over a batch above 400 MB (GUESS, T730's), or a step or sweep slowed by the shared arenas' locks.
