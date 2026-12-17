@@ -86,6 +86,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T671 [kind: docs/tooling] 477 T631's after: throughput (hand-ins a day), memguard kills and the cap's stalls (count-refused) over a window of days once the memory gate's retirement is on every tree, by docs/records/measurements/2026-12-16/477-t631-memory-gate/before.py against its before.txt (memory refusals 105 in 7 days, 60 on 12-16; memguard kills 7 on 12-16)
       research: rendering
+- [ ] T672 [measurement] [kind: local/tooling] why nearly every lane batch is red at its first attempt in lint or coverage a builder's own checks should have caught (2026-12-16 evening: lane-556, 557, 559, 560, 561, 562 each red at attempt 1 in clippy lint or cover-run, each costing a fix-up builder and 15-40 minutes, often for a 1-change batch): from the lane's attempt logs since 2026-12-14, each first-attempt red's check and crate, whether the hand-in's builder ran that check (make done, make static or the narrower targets builder-done runs) on that code, and why it passed there (a narrower crate set, a toolchain or flag difference, a merge on staging that made the red, a check the builder path skips); the fix that would catch each kind before hand-in, priced; measured, nothing changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
