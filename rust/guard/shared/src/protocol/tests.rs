@@ -377,8 +377,10 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
         ],
     );
     let got = rows();
-    assert_eq!(got.len(), 2);
-    let named: Vec<_> = got
+    // the Stop's rows end with its total (477 T648)
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[2][2], super::timing::TOTAL);
+    let named: Vec<_> = got[..2]
         .iter()
         .map(|r| (r[1].as_str(), r[2].as_str(), r[4].as_str(), r[5].as_str()))
         .collect();
@@ -395,12 +397,12 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
     // a subagent's Stop is timed as well; a suite's run is not
     stop.name = "SubagentStop".to_owned();
     run(&mut stop, &[stop_guard("held-hooks", hold)]);
-    assert_eq!(rows()[2][1], "SubagentStop");
+    assert_eq!(rows()[3][1], "SubagentStop");
     crate::env::set("L7R_MESSAGE_CORPUS", d.join("corpus").as_os_str());
     run(&mut stop, &[stop_guard("held-hooks", hold)]);
     crate::env::unset("L7R_MESSAGE_CORPUS");
     crate::env::unset("GUARD_LOG_DIR");
-    assert_eq!(rows().len(), 3);
+    assert_eq!(rows().len(), 5);
 }
 
 fn mark(with: &Value) {

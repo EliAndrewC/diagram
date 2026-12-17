@@ -212,3 +212,28 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     assert_eq!(said, Lane::Quiet);
     assert!(ran.exists(), "{restarted:?}");
 }
+
+// GUARD_EDIT_OK: 477 T648 - fixing a slow Stop: a live starter read at once, its red-first case
+// RED FIRST (477 T648): the turn end's lane rule, an open batch on the lane, no watchdog lock held and a starter of the clone's
+// watchdog alive, passes the stop AT ONCE - a starter alive counts (T614), so the wait for its lock changed no answer but the one of a
+// starter that died lockless, and cost the Stop up to 10 s: 21 coordinator Stops at 10.1-10.2 s in stop-timing.tsv (to
+// 2026-12-17T00:01Z), against the GM's one second for the Stop's whole non-LLM work (477 request.md, 2026-12-16).
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_turn_end_reads_a_live_starter_at_once() {
+    let (tmp, coord) = world();
+    let proc = tmp.path().join("proc");
+    let at = proc.join("41");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("cmdline"), "make\0watchdog\0").unwrap();
+    std::os::unix::fs::symlink(&coord, at.join("cwd")).unwrap();
+    let began = Instant::now();
+    let said = judge_lane(
+        &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
+        Some(&coord),
+        &proc,
+    );
+    let took = began.elapsed();
+    assert_eq!(said, Lane::Quiet);
+    assert!(took < Duration::from_secs(1), "{took:?}");
+}

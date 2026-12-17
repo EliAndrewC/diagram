@@ -70,13 +70,31 @@ pub fn timed() -> bool {
     crate::env::opt("L7R_MESSAGE_CORPUS").is_none()
 }
 
-// The rows `event` keeps of `timings`: a Stop's every guard, another event's at or past [`SLOW_SECS`].
+// GUARD_EDIT_OK: 477 T648 - adding an operation: each Stop's total row beside its guards', against the one-second budget
+// THE STOP'S WHOLE NON-LLM WORK IN ONE SECOND (the GM, 2026-12-16, 477 request.md "the Stop hooks under one second": "all of our
+// non-LLM stop hook work restricted to, in total, being under a second"): every Stop entry together, this guard's and the user-level
+// hooks' - the bar `stop_budget`'s test holds this guard's Stop to, as a process of its own. A Stop check that dispatches an LLM
+// (none does, 477 T627) would have a budget of its own.
+// PROCESS: NONE - the GM's figure, not a knob.
+pub const STOP_BUDGET_SECS: f64 = 1.0;
+
+// The row that ends a Stop's rows, its guards' seconds summed (477 T648): each turn end's whole time in one row, read against
+// [`STOP_BUDGET_SECS`], where its guards' rows had to be added by hand. A part's row (`<guard>/<part>`) is within its guard's and
+// counts once.
+pub const TOTAL: &str = "(all)";
+
+// The rows `event` keeps of `timings`: a Stop's every guard and its [`TOTAL`], another event's at or past [`SLOW_SECS`].
 fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
-    timings
+    let mut out: Vec<(&'a str, f64)> = timings
         .iter()
         .filter(|(_, took)| STOPS.contains(&event) || *took >= SLOW_SECS)
         .copied()
-        .collect()
+        .collect();
+    if STOPS.contains(&event) && !out.is_empty() {
+        let guards = out.iter().filter(|(name, _)| !name.contains('/'));
+        out.push((TOTAL, guards.map(|(_, took)| took).sum()));
+    }
+    out
 }
 
 // Append one row a guard of `timings` (its name and seconds) that `event` keeps ([`kept`]) for `session`, in the guard log's

@@ -35,7 +35,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/18-t637.md`
 - `tasks/19-t640.md`
 - `tasks/20-t643.md`
-- `tasks/22-t648.md`
 - `tasks/23-t646.md`
 - `tasks/24-t641-to-t658.md`
 - `tasks/25-t659-to-t662.md`
@@ -72,6 +71,14 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T680 [kind: local/tooling] the pedantic lints the lane's lint-fix leaves and a rule could end: format_push_string (5 sites) and format_collect (3) rewritten by a rule in make lint-fix (write! into the String), similar_names (4) and case_sensitive_file_extension_comparisons (3) allowed in rust/Cargo.toml's workspace lints or kept, the session's choice; 15 of 46 distinct sites left after lint-fix 2026-12-14..17; measured by 477 T672 (docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md)
       research: rendering
 - [ ] T681 [kind: local/tooling] builder-tree's keep ref for a tree's uncommitted work is an invalid git ref name, so the work is not pinned (2026-12-17 ~02:2xZ, make builder-tree T=T677 F=477 on b1: 'not pinned: git update-ref exited exit status: 128: fatal: update_ref failed for ref refs/l7r/keep/485-485:T137-477:T611-485:T143-...'): the ref joins task keys with ':' (and repeats the feature), which git refuses; build it from a sanitized form (feature-T<n>, '-' joined, no ':'), test that a tree held by several tasks' leftover work is pinned and named, and say the pinned ref in the refusal so a DISCARD is reversible
+      research: rendering
+- [ ] T673 [perf] [kind: local/tooling] [benefit: 0.75 min/day, 477 T648] the user-level Stop entries' share of the one-second Stop budget (477 T648, the GM 2026-12-16): ~/.claude/hooks/tab-title.sh stop starts two Pythons (0.05-0.08 s its first alone, dry run, load ~10) and issue_watch.py hook stop one (0.11-0.18 s, load ~10), measured 2026-12-16 by hand (/usr/bin/time, 3 runs), ~0.27 s with wakeup-guard's 0.045 s, against the project guard's 0.32-0.35 s (stop-timing.tsv's coordinator Stops 00:44-00:51Z); stand each aside in shell before Python where it has nothing to do (as T627 did wakeup-guard), and record each entry's seconds a turn beside the guard's (all) row - user-level files, so the GM's leave to change them is asked first
+      research: rendering
+- [ ] T674 [perf] [kind: speed/tooling] [benefit: 0.3 min/day, 477 T648] escalation-hooks' Stop pays its patterns' first builds each turn end: 0.126 s its first Stop in a process against 0.025 s after (an in-process probe on the coordinator's transcript, 2026-12-16, load ~10), its rows 0.15-0.28 s on the coordinator's Stops (stop-timing.tsv 00:37-00:51Z, parts filter/kept/promise/turn/detect timed since 477 T648); build only the patterns a text can match (shared::regex::Lazy, 451 T97) - rust/guard/src/guards/escalation_hooks.rs, escalation_hooks/promise.rs
+      research: rendering
+- [ ] T675 [perf] [kind: speed/tooling] [benefit: 0.3 min/day, 477 T648] pool-idle-hooks' Stop part queue (judge_in: the pool rule's run list, queue and pool reads) takes 0.10-0.13 s of its 0.14-0.19 s on every coordinator Stop (stop-timing.tsv pool-idle-hooks/queue rows, 2026-12-17T00:37-00:51Z, load ~10-13): name its reads by parts and cut the slowest, rust/guard/src/guards/pool_idle_hooks.rs (477 T648's budget)
+      research: rendering
+- [ ] T684 [detection] [kind: local/tooling] a plan review's round 3 deadlocks: the Agent dispatch of spec-fidelity for 477 T648 round 3 is refused 'a tripwire is owed its ruling first' while the round-arbiter dispatch for the same trigger is refused 'already ruled' - the ruling (accept, 2026-12-17T02:17:28Z) stands only in the coordinator's tree's uncommitted specs/477-lane-builder-followups/arbiter.jsonl, and copied into the builder's tree it still did not clear the dispatch guard; the tick then refuses the hand-in for no current CLEAR review (the section revised after round 2's BLOCKED as round 2's fix said). Observed 2026-12-17 ~02:30Z, method: the three refusals by hand, tree b4. Also: that ruling's reasons read one CLEAR round in its bundle where rounds 1 and 2 were BLOCKED (/tmp/sfv-477-T648, /tmp/sfr-477-T648 verdicts)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering

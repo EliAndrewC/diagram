@@ -2,7 +2,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::json;
 
-use super::{kept, record, rows, timed, write_rows, FILE, ROLL_BYTES, SLOW_SECS};
+use super::{kept, record, rows, timed, write_rows, FILE, ROLL_BYTES, SLOW_SECS, TOTAL};
 use crate::session::Session;
 
 #[test]
@@ -38,8 +38,12 @@ fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
     assert_eq!(kept("PreToolUse", &timings), [("slow-hooks", SLOW_SECS)]);
     assert_eq!(kept("UserPromptSubmit", &timings[..1]), []);
-    assert_eq!(kept("Stop", &timings), timings);
-    assert_eq!(kept("SubagentStop", &timings), timings);
+    let total = (TOTAL, timings[0].1 + timings[1].1);
+    assert_eq!(kept("Stop", &timings), [timings[0], timings[1], total]);
+    assert_eq!(
+        kept("SubagentStop", &timings),
+        [timings[0], timings[1], total]
+    );
 }
 
 #[test]
@@ -119,9 +123,23 @@ fn a_guards_parts_leave_rows_after_its_own() {
             "parted-hooks",
             "parted-hooks/first",
             "parted-hooks/second",
-            "quiet-hooks"
+            "quiet-hooks",
+            TOTAL
         ]
     );
     assert!(rows[2][3].parse::<f64>().unwrap() >= 0.02);
     assert!(super::parts().is_empty());
+}
+
+// RED FIRST (477 T648): a Stop's rows end with one row of its whole time, its guards' seconds summed and each part counted within its
+// guard's alone - the turn end read against the one-second budget (the GM, 2026-12-16) without adding its rows by hand.
+#[test]
+fn a_stops_rows_end_with_its_total_its_parts_counted_once() {
+    let timings = [("a-hooks", 0.25), ("a-hooks/read", 0.2), ("b-hooks", 0.5)];
+    assert_eq!(
+        kept("Stop", &timings),
+        [timings[0], timings[1], timings[2], (TOTAL, 0.75)]
+    );
+    assert_eq!(kept("Stop", &[]), []);
+    assert_eq!(kept("PreToolUse", &[("a-hooks", 0.1)]), []);
 }

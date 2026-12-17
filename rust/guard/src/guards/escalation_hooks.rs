@@ -24,7 +24,8 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use crate::guards::agent_prefix_hooks::lines_kept;
-use crate::protocol::{Answer, Event, Guard, Reply};
+use crate::protocol::timing::part;
+use crate::protocol::{Answer, Event, Guard, Reply}; // GUARD_EDIT_OK: 477 T648 - the Stop's parts timed
 use crate::shared::ledger;
 use crate::shared::log::{self, civil};
 use crate::shared::session::Session;
@@ -666,7 +667,8 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
 }
 
 fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    let missing = unnamed(clone, &event.input);
+    // GUARD_EDIT_OK: 477 T648 - the kept questions' read timed as a part, no decision changed
+    let missing = part("kept", || unnamed(clone, &event.input));
     if !missing.is_empty() {
         let key = message_key(&event.input);
         if get(&read_state(clone), "kept_told") != key {
@@ -713,8 +715,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     };
     if event.name == "Stop" {
         // GUARD_EDIT_OK: feature 461 T143 - the promise rules' refusals beside the filter's own
-        let mut answers = stop(event, session, &clone);
-        answers.extend(promise::stop(event, session, &clone));
+        // GUARD_EDIT_OK: 477 T648 - the Stop's two halves timed as parts (`timing::part`), no decision changed
+        let mut answers = part("filter", || stop(event, session, &clone));
+        answers.extend(part("promise", || promise::stop(event, session, &clone)));
         answers
     } else if event.name == "SubagentStop" {
         // GUARD_EDIT_OK: feature 461 T143 - the filter's return ends the promise rule's wait

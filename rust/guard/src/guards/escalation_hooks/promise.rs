@@ -531,8 +531,11 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     if !field(input, "agent_id").is_empty() {
         return Vec::new();
     }
-    let turn = turn(field(input, "transcript_path"));
-    let (hits, released) = promises(&turn, field(input, "last_assistant_message"));
+    // GUARD_EDIT_OK: 477 T648 probe - the turn's read and its detection timed apart
+    let turn = crate::protocol::timing::part("turn", || turn(field(input, "transcript_path")));
+    let (hits, released) = crate::protocol::timing::part("detect", || {
+        promises(&turn, field(input, "last_assistant_message"))
+    });
     for h in &released {
         log::fire(
             "owed",

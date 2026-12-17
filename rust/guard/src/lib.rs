@@ -8,6 +8,9 @@ pub mod guards;
 pub use l7r_shared as shared;
 pub use l7r_shared::protocol;
 pub mod suite_tools;
+// the Stop's guards together held to the one-second budget, as a process of their own (477 T648)
+#[cfg(test)]
+mod stop_budget; // GUARD_EDIT_OK: 477 T648 - adding an operation, the stop budget's test
 
 use protocol::{run, Answer, Event, Guard, Reply};
 

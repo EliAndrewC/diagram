@@ -5964,6 +5964,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T648 (the Stop's non-LLM work under one second, the GM 2026-12-16)": {
+   "sha256": "f92ebe787f8aca8cb026344c5694e88af2d16281a8b8d80e3eb09267e98cace4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T648 Approach (checklist part A)": {
+   "sha256": "57fdb54abc436d06470e13be22f6b7025285da6c4a80142fe51b576f331a413c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24489,6 +24501,206 @@
      "summary": "Order before T677-T680, exits (record and audit entry landed, or set down via make arbiter-ask), one-landing budget, performance classified as lane-time measurement",
      "class": "within",
      "why": "This is procedural framing of the measurement and settles no scope question."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T648 (the Stop's non-LLM work under one second, the GM 2026-12-16)",
+    "### T648 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T648-1 the wait",
+     "summary": "pool_idle_hooks/starting.rs START_WAIT_S 10 s -> 0; a live starter is read at once; red-first test the_turn_end_reads_a_live_starter_at_once",
+     "class": "within",
+     "why": "Removing the one 10 s wait is the cut the GM's 'under a second' calls for (his words: 4.6 s 'completely unacceptable'). It changes one guard answer (a starter that dies lockless inside the old window), which the plan names in its constraints and restates in the knob's comment; no wrong outcome is introduced."
+    },
+    {
+     "id": "T648-2a (all) row leaves out the user-level entries",
+     "summary": "the per-turn (all) row and the budget test cover the guard binary only; the user-level entries (~0.27 s, plus wakeup-guard 0.045 s) are recorded and cut by T673, which asks the GM's leave",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 'all of our non-LLM stop hook work ... in total' includes them, so leaving them out narrows. It is legitimate on the GM's own words in the same message: 'unless you feel like any of this direction is already sufficient to file and work a task that is achievable with what you already have, then we should talk more'. The user-level hooks live outside the repository, the leave to change them directly (request.md, under T627) was given for T627's one-time fix, and asking again for a standing change is consistent with 'we should talk more'. The plan measures them (0.27 s) and files T673 to carry them. I could not read T673's line (not in the bundle), so this ruling rests on the block's statement that T673 carries them."
+    },
+    {
+     "id": "T648-2b (all) row leaves out the launcher and l7r-guard.sh, unmeasured",
+     "summary": "'the (all) row sums the guard's own rows only ... the launcher, l7r-guard.sh ... run outside the binary, and T673 records theirs'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a separate item from the user-level entries, but one justification is stretched over both. The binary's row cannot physically time the wrapper that starts it. That reason, though, is about the row's mechanism, not about the task. l7r-guard.sh is by its name the project's own wrapper, in the repository and 'achievable with what you already have'. Its time is part of the GM's 'in total'. The block gives no figure for it anywhere, and the Found-and-left list does not name it (T673 is filed there for 'the user-level entries' 0.27 s' only). So checklist items 1 ('each turn's total is on record') and 9 cannot show that the GM's total is under one second. Fix: measure the launcher's and l7r-guard.sh's Stop time (labeled) and either record it in this task or name it, with its figure, in Found-and-left under the task that carries it."
+    },
+    {
+     "id": "T648-3 the budget test holds CPU, not wall",
+     "summary": "src/stop_budget.rs holds each guard process's CPU seconds under STOP_BUDGET_SECS; 'a sleep spends no CPU, so the wait is held by its own test (1)'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's budget is the time a Stop takes: he was reacting to 4.6 s of turn-end latency, and he had just said that 'every time I go for, like, a week without paying attention to it, it goes back to taking a really long time'. A test that holds only CPU holds a different quantity. Followed literally, a guard that sleeps, waits on a lock, or blocks on a child or on I/O for 5 s passes it. That is exactly the class of the defect that motivated this task (the 10 s START_WAIT_S sleep), and only that one wait is held, by its own test (1). The per-turn row is a record that nothing fails on, and the plan decides on no notice, so a new wait would creep back unseen: the recurrence the GM described. The reason given, that a wall red under load would be flaky, is an awkwardness argument, not impossibility. Its premise ('a gate at load ~40 doubles wall time') carries no measurement label. And the task line itself says 'under today's load as well as a quiet machine'. Fix: the budget test must also fail on time a guard spends off-CPU, for example by holding wall minus CPU (blocked time), or wall with a load-independent bound on waits, so that any wait and not only START_WAIT_S breaks it. CPU may stay as the load-robust half."
+    },
+    {
+     "id": "T648-4 escalation-hooks parts rows",
+     "summary": "escalation-hooks' Stop timed as parts filter, kept, promise, turn, detect in stop-timing.tsv",
+     "class": "within",
+     "why": "Serves the per-turn report of the Stop's time and the follow-up cut T674."
+    },
+    {
+     "id": "T648-5 no turn-end notice past the budget",
+     "summary": "the (all) row is the report; no refusal or notice at the Stop when the total passes 1 s",
+     "class": "within",
+     "why": "The GM asked for the work to be under a second, not for a per-turn notice. His SCHED_OK words the same day ('adding time, turns, and tokens to, like, everything'; periodic checks are 'much, much cheaper') point away from a Stop-time notice."
+    },
+    {
+     "id": "T648-6 T674 and T675 left as follow-ups",
+     "summary": "escalation-hooks' first pattern builds (~0.1 s) and pool-idle-hooks' queue part (0.10-0.13 s) not cut here",
+     "class": "within",
+     "why": "With the 10 s wait gone, the block's figures put the guard at 0.32-0.35 s, so these are further reductions toward 'a fraction of a second', not a budget miss and not a defect left. They are filed and sequenced after this task."
+    },
+    {
+     "id": "T648-7 LLM-dispatching Stop checks",
+     "summary": "the blocks are silent on the separate budget for Stop checks that dispatch an LLM",
+     "class": "within",
+     "why": "None exists today (task line), so there is nothing to budget. Silence decides nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T648 (the Stop's non-LLM work under one second, the GM 2026-12-16)",
+    "### T648 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T648-1",
+     "summary": "(1) START_WAIT_S cut from 10 s to 0; a live starter is read at once, changing only the answer for a starter that dies lockless within the old bound",
+     "class": "within",
+     "why": "The GM: 'all of our non-LLM stop hook work restricted to, in total, being under a second'. The 10 s wait is the measured cause of 10.1-10.2 s pool-idle-hooks rows. Removing a wait that breaks the budget is what was asked, and the one changed answer is named and restated in the knob's comment."
+    },
+    {
+     "id": "T648-2",
+     "summary": "(2) STOP_BUDGET_SECS = 1.0 and an (all) row closing each Stop's rows: the turn's guard time, reported per turn",
+     "class": "within",
+     "why": "1.0 is the GM's figure. A per-turn total is what lets the budget be seen held, and it serves the request rather than adding behavior."
+    },
+    {
+     "id": "T648-2a",
+     "summary": "The (all) row and the budget test leave out the user-level entries (~0.27 s, wakeup-guard 0.045 s); T673 records and cuts them, asking the GM's leave",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1 unchanged in substance. Those entries live outside the repository, are measured and filed, and the plan asks the GM's leave before touching them."
+    },
+    {
+     "id": "T648-2b",
+     "summary": "The (all) row leaves out the launcher chain (l7r-hook, l7r-guard.sh, the binary's start), now measured at 0.014-0.017 s a call",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's objection (unmeasured) is cured. The binary cannot time what runs before it starts, and the measured cost is small against the budget. One caveat: 'under 2% of the budget' is a per-call figure. A Stop runs each guard as its own process, so the per-Stop cost is that figure times the number of guard calls, which the text does not state. It stays small either way, so this does not change the ruling."
+    },
+    {
+     "id": "T648-3",
+     "summary": "The budget test holds the run's CPU seconds and its seconds not computing (wall less CPU) EACH under STOP_BUDGET_SECS, rather than their total (the wall)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'restricted to, in total, being under a second'. Two halves each under 1.0 s admit a Stop of nearly 2 s, so 0.9 s of CPU with 0.9 s waited passes. That is the GM's figure doubled in the very check that is meant to hold it. Round 1's fault (a sleep passed) is cured, but the reason given does not support the split. (a) Run-queue time under load falls into 'wall less CPU' as well, so splitting buys no immunity to load: it only doubles the allowance. (b) The cited 14.3 s median at load ~41 is T627's Stop with the 10 s START_WAIT_S wait still in it, so it measures the wait this task removes, not load stretching the guard's own work. (c) The plan's own after-fix run is 0.200 CPU s, and no after-fix waited figure is given. Nothing shown makes holding the total under 1.0 s flaky, so the literal rule is not shown to defeat the purpose. Fix: hold CPU + waited together (the run's total) under STOP_BUDGET_SECS, and state whether that is per guard process or summed over the Stop's guards (the text says 'the run'). Alternatively, measure that total at the day's load, show that it fails for reasons the guard did not cause, and take a different hold through make arbiter-ask."
+    },
+    {
+     "id": "T648-4",
+     "summary": "(4) escalation-hooks' Stop timed as parts filter/kept/promise/turn/detect in stop-timing.tsv",
+     "class": "within",
+     "why": "This is measurement that serves cutting the Stop's time. It changes no behavior."
+    },
+    {
+     "id": "T648-5",
+     "summary": "Test fixture: a transcript of some 20 MB (GUESS) with the GM message at its start, a kept question, a cron pending, an open batch and a live starter",
+     "class": "within",
+     "why": "A fixture choice inside the enforcement test. It is labeled as a guess and narrows nothing that was asked."
+    },
+    {
+     "id": "T648-6",
+     "summary": "No turn-end refusal or notice when the total passes the budget; the row is the report",
+     "class": "within",
+     "why": "The GM asked for no notice. Adding a Stop refusal would be new behavior that also costs the coordinator turns."
+    },
+    {
+     "id": "T648-7",
+     "summary": "Left to their own tasks: the user-level 0.27 s (T673), escalation-hooks' pattern builds ~0.1 s (T674), pool-idle-hooks' queue part 0.10-0.13 s (T675)",
+     "class": "within",
+     "why": "With the 10 s wait gone, the measured totals (guard ~0.33 s plus user-level ~0.32 s) are under the GM's 1 s, so no known breach of the budget is carried forward. These are further cuts, filed with their figures, and the GM asked to talk more about going further."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T648 (the Stop's non-LLM work under one second, the GM 2026-12-16)",
+    "### T648 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T648-1",
+     "summary": "START_WAIT_S cut from 10 s to 0: a live starter is read at once, changing the guard's answer only for a starter that died lockless within the old bound",
+     "class": "within",
+     "why": "The GM asked for the Stop's non-LLM work under a second in total; the 10 s wait is the measured cause of 10.1-10.2 s Stops. Removing it is the requested cut, and the one answer it changes is named in the constraints."
+    },
+    {
+     "id": "T648-2",
+     "summary": "STOP_BUDGET_SECS = 1.0 and an (all) row ending each Stop's rows, the guards' seconds summed",
+     "class": "within",
+     "why": "Carries the GM's figure (under one second in total) and records each turn's total so the budget can be seen held."
+    },
+    {
+     "id": "T648-2a",
+     "summary": "The (all) row and the budget test leave out the user-level entries (~0.27 s, wakeup-guard 0.045 s); T673 records and cuts them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since rounds 1 and 2 ruled it LEGITIMATE. The binary cannot time processes that run outside it, and the user-level hooks are not in the repository its tests cover, so this is a physical limit, not a preference. The measured total (guard 0.32-0.35 s, user-level ~0.27 s, wakeup-guard 0.045 s, launcher ~0.015 s a call) is under the GM's one second, and T673 is filed to record and cut the rest. Aside: the T627 line in request.md says the GM allowed the ~/.claude/hooks hooks to be changed directly, so T673's premise that his leave is still needed may be stale. That does not change this ruling."
+    },
+    {
+     "id": "T648-2b",
+     "summary": "The (all) row leaves out the launcher chain (l7r-hook, l7r-guard.sh, the binary's start), measured at 0.014-0.017 s a call, one process a Stop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 2 ruled it LEGITIMATE, apart from a new parenthetical that strengthens it: the binary cannot time its own launch, the cost is measured at under 2% of the budget, and with one process a Stop the figure is paid once per Stop, not once per guard."
+    },
+    {
+     "id": "T648-3",
+     "summary": "The budget test runs every Stop guard in one process a Stop, as l7r-hook Stop runs them, and holds the whole run (CPU seconds and waiting together) under the one STOP_BUDGET_SECS",
+     "class": "within",
+     "why": "This repairs round 2's NOT LEGITIMATE: one bar on the Stop's total, not two bars of a second each, matches the GM's 'in total, being under a second'. The opening clause 'as a process of its own' is governed by the added sentence ('one process a Stop with every Stop guard in it ... held whole'), which the new parenthetical in 2b repeats, so it is not a per-guard bar. How the test fares under load is design, not fidelity."
+    },
+    {
+     "id": "T648-3f",
+     "summary": "The test fixture: a second Stop of the session over a clone with a kept question, a ~20 MB transcript (GUESS), a pending cron, an open batch and a live watchdog starter",
+     "class": "within",
+     "why": "Exercises the Stop guards' expensive paths so that the budget test enforces the requested bound. It enforces the request and adds no scope."
+    },
+    {
+     "id": "T648-4",
+     "summary": "escalation-hooks' Stop timed as parts filter, kept, promise, turn and detect in stop-timing.tsv",
+     "class": "within",
+     "why": "Measures the Stop's cost so the next cut (T674) can be aimed. It serves the GM's under-one-second request."
+    },
+    {
+     "id": "T648-5",
+     "summary": "No turn-end notice or refusal when the total passes the budget; the row is the report",
+     "class": "within",
+     "why": "The GM did not ask for a notice. Declining to add Stop behavior he did not request narrows nothing, and the per-turn row still records the total."
+    },
+    {
+     "id": "T648-6",
+     "summary": "Left to filed tasks: the user-level entries (T673), escalation-hooks' first pattern builds (~0.1 s, T674) and pool-idle-hooks' queue part (0.10-0.13 s, T675), each landing after T648",
+     "class": "within",
+     "why": "With the 10 s wait cut, the measured total is under the GM's one second, so none of these is a defect carried forward. They are further cuts toward 'a fraction of a second', and each is filed with its figure."
+    },
+    {
+     "id": "T648-7",
+     "summary": "Approach checklist: the goal is under one second of non-LLM work every turn with each total on record; the order is after T627 and before T673, T674 and T675; done means the (all) rows stay under 1 s and no pool-idle row reaches 10 s",
+     "class": "within",
+     "why": "Restates the GM's figure as the goal and the done-measure. The ordering and exits decide nothing the request left open in a narrower direction."
     }
    ]
   }

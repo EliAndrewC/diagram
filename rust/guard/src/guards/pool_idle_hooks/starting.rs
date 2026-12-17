@@ -6,7 +6,7 @@
 // took it and hold the stop with "no watchdog of this clone runs", though this same turn end was starting one. Where the lock is
 // free but a starter of the clone's watchdog lives - the restart's `--watchdog-start`, `l7r-gate lane watchdog` (or its
 // `l7r-gate.sh` launcher) or `make watchdog`, its working directory in the clone - the check waits for the lock, up to
-// [`START_WAIT_S`], and ends the wait at once when no starter is left. A starter that ends without the lock (refused, killed, a
+// [`START_WAIT_S`] (none since 477 T648: a live starter counts at once), and ends the wait at once when no starter is left. A starter that ends without the lock (refused, killed, a
 // gate that could not be run) leaves the hold as before. A STARTER ALIVE AT THE BOUND COUNTS (477 T614): its pid alive and of the
 // clone, it is the watchdog being started, so `make watchdog` by hand would be refused once it takes the lock - the hold asks for
 // a watchdog only where none runs or is starting. WHY of T614: the Stop's restart, slowed by the build-slot wait, took the lock at
@@ -23,9 +23,13 @@ use super::process;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::shared::lane_wake;
 
-// PROCESS: GUESS - The longest the check waits for a starting watchdog's lock, in seconds: UNRESEARCHED, a knob - the start
-// takes well under a second on an idle machine, so this is load's margin, inside the Stop entry's 60 s timeout.
-pub(super) const START_WAIT_S: f64 = 10.0;
+// GUARD_EDIT_OK: 477 T648 - fixing a slow Stop: the turn end reads a live starter at once, no decision changed but a lockless one's
+// PROCESS: NONE - The longest the turn end's check waits for a starting watchdog's lock, in seconds: none (477 T648). A starter alive
+// at the bound counts (T614), so the wait changed only the answer for a starter that ended without the lock inside it - refused as a
+// second (one runs, and the next Stop passes it by its lock), killed, or a gate that could not run, each the restart's own entry's
+// to report - and it cost the Stop up to 10 s: 21 coordinator Stops at 10.1-10.2 s in stop-timing.tsv to 2026-12-17T00:01Z, against
+// the GM's one second for the Stop's non-LLM work (477 request.md, 2026-12-16). `watched` keeps its bound for a caller that waits.
+pub(super) const START_WAIT_S: f64 = 0.0;
 
 // PROCESS: NONE - How often the wait reads the lock and `/proc` again: a polling interval, UNRESEARCHED.
 const POLL: Duration = Duration::from_millis(50);

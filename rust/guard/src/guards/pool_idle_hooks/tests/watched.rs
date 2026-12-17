@@ -61,7 +61,8 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
 // GUARD_EDIT_OK: feature 477 T560 - a watchdog the Stop's own entry is starting passes the hold once its lock is taken, its case
 // RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
 // started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
-// starter of the clone's watchdog alive, the check waits for the lock; a starter that ends without it leaves the hold.
+// starter of the clone's watchdog alive passes the stop at once (477 T648: no wait for its lock, a live starter counting as T614
+// counted it at the bound); its lock taken passes it; with neither, the hold stands.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -69,29 +70,23 @@ fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock()
     let (_dir, clone, proc) = lane_world("starting");
     let argv = "bash\0/diagram/scripts/hooks/l7r-guard.sh\0--watchdog-start\0";
     super::process(&proc, "40", argv, &clone);
-    let late = clone.clone();
-    let taker = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(300));
-        let watch = hold(&late, WATCHDOG_LOCK);
-        std::thread::sleep(Duration::from_secs(2));
-        assert!(crate::shared::tool::flock(&watch, "-u"));
-    });
-    let said = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
-    taker.join().unwrap();
-    assert_eq!(said, Lane::Quiet);
-    // a starter that ends without the lock (refused, a gate that could not run) holds the stop as before, the wait cut short
-    let gone = proc.join("40");
-    let ender = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(300));
-        std::fs::remove_dir_all(gone).unwrap();
-    });
     let began = Instant::now();
-    let held = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
-    ender.join().unwrap();
-    assert!(matches!(held, Lane::Held { .. }), "{held:?}");
-    assert!(
-        began.elapsed() < Duration::from_secs(5),
-        "{:?}",
-        began.elapsed()
+    assert_eq!(
+        judge_lane(&stop("The batch runs."), Some(&clone), &proc),
+        Lane::Quiet
     );
+    let took = began.elapsed();
+    assert!(took < Duration::from_secs(1), "{took:?}");
+    // the starter gone with its lock taken: the running watchdog passes it
+    std::fs::remove_dir_all(proc.join("40")).unwrap();
+    let watch = hold(&clone, WATCHDOG_LOCK);
+    assert_eq!(
+        judge_lane(&stop("The batch runs."), Some(&clone), &proc),
+        Lane::Quiet
+    );
+    // neither a starter nor the lock: the stop is held as before
+    assert!(crate::shared::tool::flock(&watch, "-u"));
+    drop(watch);
+    let held = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
+    assert!(matches!(held, Lane::Held { .. }), "{held:?}");
 }
