@@ -116,10 +116,9 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     if !staged {
         return closes(clone, "HEAD", features);
     }
-    let index = super::super::task_index::generations;
-    let Some((commit, gens)) = index(clone) else {
-        return closes(clone, super::super::facts::STAGING, features);
-    };
+    // with no `staging` the features come here none (`task_index::spec_facts` reads no spec there, so none closed); were one to,
+    // the empty rev's log fails and no close dates its boxes, as a log at the missing `staging` did
+    let (commit, gens) = super::super::task_index::generations(clone).unwrap_or_default();
     let file = super::super::common_of(clone).join(KEPT);
     let kept: Kept = std::fs::read_to_string(&file)
         .ok()
@@ -140,18 +139,17 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
         .filter(|(f, (k, _))| gens.get(*f) == Some(k))
         .map(|(f, e)| (f.clone(), e.clone()))
         .collect();
-    // a feature `staging` holds no directory of is answered afresh and kept nowhere
+    // a feature `staging` holds no directory of is kept nowhere
     for f in &moved {
         if let Some(g) = gens.get(*f) {
             next.insert((*f).to_owned(), (g.clone(), fresh.get(*f).cloned()));
         }
     }
+    // a feature with no generation is not asked: `task_index::spec_facts` reads one `staging` lacks as no spec, so never closed
     let out = features
         .iter()
         .filter_map(|f| {
-            let ids = next
-                .get(*f)
-                .map_or_else(|| fresh.get(*f).cloned(), |(_, i)| i.clone());
+            let ids = next.get(*f).and_then(|(_, i)| i.clone());
             ids.map(|i| ((*f).to_owned(), i))
         })
         .collect();

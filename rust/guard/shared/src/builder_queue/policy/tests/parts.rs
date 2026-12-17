@@ -4,6 +4,7 @@
 // they list. The parts are preloaded with them: the git starts a ranking makes do not grow with a feature's parts.
 
 use super::*;
+use std::fmt::Write as _;
 
 // 461's open tasks rolled into `n` parts on `staging`, at `hand-in-base` `staged`, the tree's own copy left whole.
 fn split(clone: &Path, n: usize) {
@@ -28,7 +29,7 @@ fn split(clone: &Path, n: usize) {
             &d.join(&name),
             &format!("- [ ] T{} a rolled-over task\n", 900 + i),
         );
-        list += &format!("- `{name}`\n");
+        writeln!(list, "- `{name}`").unwrap();
     }
     let parts = crate::speckit::archive::tasks_parts::MARK;
     let end = crate::speckit::archive::tasks_parts::END;

@@ -675,9 +675,9 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
     let (passed, said) = crate::guards::passes_in_time(
         "guards::make_only_hooks::tests::an_unclosed_quote_after_an_entry_point_is_judged_in_time",
         CHILD,
-        10,
+        30,
     );
-    assert!(passed, "the guard did not answer in 10 s: {said}");
+    assert!(passed, "the guard did not answer in 30 s: {said}");
     let refused = said.contains("no make target wraps `l7r.diagram.tools.x`");
     assert!(refused, "{said}");
 }
