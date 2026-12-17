@@ -52,6 +52,11 @@ l7r_shared = { path = "shared", features = ["test-env"] }
 name = "l7r-guard"
 path = "src/main.rs"
 
+# the coverage build's own cfg, as the workspace's lints declare it: `src/lib.rs` leaves the Stop budget's time bar out of it (477 T648)
+# GUARD_EDIT_OK: 477 T648 r593 - declares cfg(coverage) so the stop budget's time test is left out of the coverage build; no guard changed
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
+
 [lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
