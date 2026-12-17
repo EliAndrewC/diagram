@@ -30,3 +30,23 @@ by a live runner each POLL_S (`fixup::poll`: one `git rev-parse` of the batch's 
 idle stop runs as over an empty lane, so the runner can end while the builder works and the fix-up's hand-in must start it again;
 that wait's own bound is `docs/process/audits/lane-fixup.md`'s (`FIXUP_STALL_S`), not a knob of this entry. Weighed in the plan (D2) and not taken: the Workflow tool and a loop of the coordinator's turns
 (each step a turn); Gas Town's Refinery (a standing agent).
+
+THE RUNNER'S RESIDENT SET, MEASURED (477 T730, 2026-12-17; `docs/records/measurements/2026-12-17/477-t730-runner-memory/results.md`):
+the `cost:` above ("one sleeping process") no longer holds. memguard killed the runner twice on 2026-12-17 (~10:03Z, 1.2 GB;
+~13:00Z, 1.1 GB). Its successor reached 1,145,612 kB VmHWM within 15 minutes of its start and held 832 to 851 MB. Of that,
+720.9 MB is eleven 64 MB glibc per-thread arena heaps, filled by the step thread and the run-list sweep thread (477 T453).
+Each poll, those two threads parse `lane.jsonl` (11.66 MB) and `builder-pool.log` (4.49 MB) whole into `Value`s:
+
+- the step's thread: 1,102.7 MB read and 24.2 s CPU per 30 s;
+- the sweep's thread: 100.5 MB read and 21.2 s CPU per 30 s.
+
+Controls for the same reads:
+
+- `make lane`, one thread: peaks at 218 MB;
+- the 2-thread check-tier runner: holds 184 MB, with no arena heap.
+
+The fix, filed:
+
+- T732: cap the arenas and trim after each poll;
+- T733: read each log once a poll, as an incremental tail;
+- T734: parse the lane's log into what the scheduler needs.

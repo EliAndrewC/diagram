@@ -3202,6 +3202,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T730": {
+   "section_sha256": "a091085abc2a2829df09c9b9c7b477d111f6cba48ff254a44dddc99f82948ef1",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T730-measure-only",
+     "summary": "T730 is a measurement only: it changes no source, writes the record (results.md, named in lane-runner.md) and files the fix as T732-T734 instead of making it.",
+     "class": "within",
+     "why": "The task line is tagged [measurement] and asks to measure what the runner holds and what a scheduler needs, with 'the fix named' - naming, not making, the fix. The GM's words on known bugs (2026-12-13 'wouldn't that kind of pause just leave a bunch of known bugs in place?'; 2026-12-16 a gap found 'gets filed ... and then that task gets, like, immediately worked, or at least immediately added to the queue') are met: each defect found is filed with its done-measure and queued, nothing is left unfiled."
+    },
+    {
+     "id": "T730-method",
+     "summary": "Method: /proc/<pid>/status and smaps sampled on the live runner over a resumed open batch, per-thread io/stat counters 30 s apart, with make lane (single read, MALLOC_ARENA_MAX 1/2) and the 2-thread check-tier runner as controls; no heap profile because strace and perf are refused in the container.",
+     "class": "within",
+     "why": "The task line offers 'heap profile or /proc/<pid>/smaps over a batch'; the plan takes the smaps branch, over a batch, and states that the arena attribution rests on map layout plus controls. A choice between the alternatives the task line itself names."
+    },
+    {
+     "id": "T730-holders-attribution",
+     "summary": "What the runner holds is attributed by memory region (720.9 MB in eleven 64 MB per-thread arena heaps, 57.8 MB [heap]) and by reads (step and run-list sweep re-parsing lane.jsonl and builder-pool.log about 11 times a 5 s poll; child output to files, none buffered), with the live data bounded by the controls (218,328 kB one read; 184,212 kB check-tier runner). The task line's candidates 'the snapshot's tree state' and 'cached builds' get no sentence of their own.",
+     "class": "within",
+     "why": "The candidate list is the session's own parenthetical, not the GM's words (request.md holds none on T730), and the measurement accounts for the whole resident set: the excess over the controls sits in arena retention, which the controls bound for any live structure, snapshot or cache, at about 0.2 GB. Silence on two candidates leaves no part of the 0.8-1.1 GB unaccounted, so nothing asked is narrowed. Aside: the record would read more plainly with one line each on those two candidates."
+    },
+    {
+     "id": "T730-scheduler-needs",
+     "summary": "What a scheduler needs: the open batch, the unlanded hand-ins, the open repairs and the in-flight builders, all from the log's tail.",
+     "class": "within",
+     "why": "Answers the task line's 'and what a scheduler needs' directly."
+    },
+    {
+     "id": "T730-fixes-filed",
+     "summary": "The fix named as three levers: T732 arenas capped plus malloc_trim after each poll; T734 typed rows or landed history moved to a segment; T733 one shared incremental tail read a poll. 'Drop caches between batches' is not among them.",
+     "class": "within",
+     "why": "The task line's fix list ('stream instead of slurp, drop caches between batches, a smaller resident set') is illustrative; the measurement found no cache dominating and chose levers that are stream-not-slurp (T733) and a smaller resident set (T732, T734), serving its stated purpose 'so memguard never picks it over a compile'."
+    },
+    {
+     "id": "T730-order",
+     "summary": "Order of the follow-ups: T732 first (local, stops the kills), then T734, then T733.",
+     "class": "within",
+     "why": "Sequences filed follow-ups; puts first the lever aimed at the kills the task line names, consistent with the GM's 'immediately worked' and FR-013's performance-first ordering. No GM words set a different order."
+    },
+    {
+     "id": "T730-perf-classification",
+     "summary": "Classed as performance work ([perf], 451 FR-013) as a measurement of where the runner's memory and CPU go; stated not to be an engine-speed task, so the performance checklist does not apply.",
+     "class": "within",
+     "why": "451 FR-013 (spec-cited.md) counts work that measures where the time goes as performance work for scheduling, and the GM (2026-12-16) ranks measurement tasks right after showstoppers; the classification only moves it earlier. The checklist's scope rule is not in the bundle, but no GM words ask for that checklist on this task, and a measurement that changes no source has no engine speed for it to govern, so nothing asked is narrowed."
+    },
+    {
+     "id": "T730-done-exits",
+     "summary": "Done: the record holds the figures and T732-T734 are filed, each with its done-measure in its line; red exit records the failure, sets the task down and rules an impossibility claim through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Matches the task line's measure-and-name scope; the purpose ('memguard never picks it over a compile') is carried by the filed levers' done-measures, and the controls (0.18-0.22 GB) show the target is reachable."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6645,6 +6701,18 @@
   },
   "### T640 Approach (checklist part A)": {
    "sha256": "0f490f75a219b4edbbda56cbdb20d3c6c7722bd0869fd9184389a9eaf126575f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T730 (memguard killed the lane runner, l7r-gate lane --work, twice on 2026-12-17, each kill stalling the lane)": {
+   "sha256": "61d8b7c216f0610f57921ff9c50742fb716c239d1b62436c036904ae77af2714",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T730 Approach (checklist part A)": {
+   "sha256": "0a51cfc0b375c8accc6564973935389a46af35ebefabfb845384e03d6c35d0a3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -27980,6 +28048,134 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Round 1 ruled this NOT LEGITIMATE when the deferral rested on cost ('a change across the lane crate and the shared crate beyond this task's reads') and T727 carried only the lane-log readers. By the plan's own figures those are 1.65 of a builder-next's 5.3 billion instructions, so fixing all of them could not reach 2 s, and the rest of the gap belonged to no task: a part of the bar was dropped. The diff against round 1 changes exactly that. T727 now carries the WHOLE gap for both commands to the same 2 s bar, names the profile beyond the lane log (allocation, copying, lossy UTF-8, SipHash, serde_json), and sends an unreachable bar to make arbiter-ask instead of letting it lapse. Nothing of the bar is excepted any more; the remainder is put in order behind a landed 30x cut, and feature 477 cannot close until T727 ticks (FR-010). That sequencing is already in the GM's own words. 2026-12-10: follow-up work filed from asked tasks is to be done too, 'so that basically the things that I have already asked to be done are actually done instead of only partially done'. 2026-12-16: improvements that are 'great, but ... woefully insufficient' are landed, and the follow-up tasks filed on them are finished. 2026-12-16: a gap that is filed is 'immediately added to the queue of tasks that we are actively working'. Holding the landed cut back under Approach item 6's 'set down' exit would defeat the request's purpose: the session and the runner would keep waiting 40-120 s on every scheduling decision while T727 is worked. The new reason ('each its own profiling round') is read as sequencing, not as a ground for dropping work, and the verdict does not rest on it. A plan-wording point that changes no ruling: item 6's exits name only green or set down, and item 9's land-and-file path is a third route that item 6 should name."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T730 (memguard killed the lane runner, l7r-gate lane --work, twice on 2026-12-17, each kill stalling the lane)",
+    "### T730 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T730-D1 measurement only, no source changed",
+     "summary": "T730 measures the live runner and changes no source; the fix is named and filed, not made here.",
+     "class": "within",
+     "why": "The task line asks to measure what the runner holds and what a scheduler needs and to name the fix. Filing the fix as tasks names it. The GM (2026-12-16, T649) wants measurement first because it decides which fixes do good. No GM text asks that T730 itself land the fix."
+    },
+    {
+     "id": "T730-D2 method: /proc smaps and per-thread io/stat on the live runner, plus controls",
+     "summary": "Resident set read from /proc/<pid>/status and smaps, and thread reads and CPU from /proc task io/stat. The arena reading is inferred from map layout and two controls (single-thread make lane; the 2-thread check-tier runner) because strace and perf are refused.",
+     "class": "within",
+     "why": "The task line itself names '/proc/<pid>/smaps over a batch' as an acceptable method. Every figure is dated with its method. That the arena attribution is inferred is stated openly, not hidden. Whether the inference is sound is design, not fidelity."
+    },
+    {
+     "id": "T730-D3 suspects reported by measured account rather than one by one",
+     "summary": "The task line lists suspects (lane.jsonl and event logs read whole, snapshot tree state, cached builds, child output buffered). The block reports logs re-read about 11 times a poll and child output unbuffered, and it accounts for 720.9 of about 850 MB as per-thread arena heaps with only 57.8 MB [heap]. Snapshot tree state and cached builds get no line of their own.",
+     "class": "within",
+     "why": "The suspect list is the session's own parenthetical in a session-built task line, not the GM's words. The arena account, with [heap] at 57.8 MB and the controls at 184-218 MB, bounds what live data such as tree state or caches could hold. That answers 'what it holds' at the level the goal (memguard never picking it) needs. No GM clause is narrowed."
+    },
+    {
+     "id": "T730-D4 the three levers filed (T732 arenas capped + malloc_trim; T734 typed rows / landed history to a segment; T733 one shared incremental tail read)",
+     "summary": "These replace the task line's illustrative fixes (stream instead of slurp, drop caches, smaller resident set).",
+     "class": "within",
+     "why": "The task line's fixes are given as examples ('the fix named (...)'). The filed levers are the same family: a smaller resident set (T732, T734) and stream instead of slurp (T733). They are filed into 477's active queue, which meets the GM's 2026-12-16 'filed, and worked at once' and his 2026-12-13 rule that a required fix needs no approval (none is asked)."
+    },
+    {
+     "id": "T730-D5 order T732, then T734, then T733",
+     "summary": "T732 first, as local and the step expected to stop the kills, then T734, then T733.",
+     "class": "within",
+     "why": "This sequences filed work. No GM text orders these levers. The claim that T732 'stops the kills' is unmeasured, but it decides only the order of tasks that are all filed, not what gets done, so it narrows nothing."
+    },
+    {
+     "id": "T730-D6 found-and-left: arena-driven resident set",
+     "summary": "Left unfixed in T730, filed as T732, lands before T734.",
+     "class": "within",
+     "why": "A measurement task that names the fix and files it as the next task leaves no defect unowned. T732 is the first lever, and the rule to fix known defects before moving on is met by the filed order."
+    },
+    {
+     "id": "T730-D7 found-and-left: lane log parsed whole into Values and growing daily",
+     "summary": "Left unfixed in T730, filed as T734, lands before T733.",
+     "class": "within",
+     "why": "Same as D6: filed and ordered, nothing dropped."
+    },
+    {
+     "id": "T730-D8 found-and-left: step and sweep re-read whole logs many times a poll",
+     "summary": "Left unfixed in T730, filed as T733, last of the three levers.",
+     "class": "within",
+     "why": "Same as D6: filed and ordered, nothing dropped."
+    },
+    {
+     "id": "T730-D9 scheduling class: performance work under 451 FR-013",
+     "summary": "The block calls T730 performance work ([perf], 451 FR-013) though its line is tagged [measurement]. It declines the engine-speed performance checklist.",
+     "class": "within",
+     "why": "451 FR-013 counts work that measures where time goes as performance work for ordering. The GM's 2026-12-16 T649 words rank measurement tasks right after showstoppers. Either reading schedules it early, which is what the GM asked for. Declining the engine-speed checklist for a runner-memory measurement narrows no GM clause."
+    },
+    {
+     "id": "T730-D10 done-measure: record written and levers filed",
+     "summary": "Done means the figures are recorded in results.md, named from docs/process/audits/lane-runner.md, and T732-T734 are filed with their done-measures. It does not mean the kills have stopped.",
+     "class": "within",
+     "why": "The task line's 'so memguard never picks it over a compile' is the purpose of the named fix, which the filed levers carry with their own done-measures. A measurement's done-measure being the measurement plus the filed fix matches the task line, and the GM's 2026-12-16 T649 words describe measurements as how fixes are chosen."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T730 (memguard killed the lane runner, l7r-gate lane --work, twice on 2026-12-17, each kill stalling the lane)",
+    "### T730 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T730-measure-only",
+     "summary": "T730 is a measurement only: it changes no source, writes the record (results.md, named in lane-runner.md) and files the fix as T732-T734 instead of making it.",
+     "class": "within",
+     "why": "The task line is tagged [measurement] and asks to measure what the runner holds and what a scheduler needs, with 'the fix named' - naming, not making, the fix. The GM's words on known bugs (2026-12-13 'wouldn't that kind of pause just leave a bunch of known bugs in place?'; 2026-12-16 a gap found 'gets filed ... and then that task gets, like, immediately worked, or at least immediately added to the queue') are met: each defect found is filed with its done-measure and queued, nothing is left unfiled."
+    },
+    {
+     "id": "T730-method",
+     "summary": "Method: /proc/<pid>/status and smaps sampled on the live runner over a resumed open batch, per-thread io/stat counters 30 s apart, with make lane (single read, MALLOC_ARENA_MAX 1/2) and the 2-thread check-tier runner as controls; no heap profile because strace and perf are refused in the container.",
+     "class": "within",
+     "why": "The task line offers 'heap profile or /proc/<pid>/smaps over a batch'; the plan takes the smaps branch, over a batch, and states that the arena attribution rests on map layout plus controls. A choice between the alternatives the task line itself names."
+    },
+    {
+     "id": "T730-holders-attribution",
+     "summary": "What the runner holds is attributed by memory region (720.9 MB in eleven 64 MB per-thread arena heaps, 57.8 MB [heap]) and by reads (step and run-list sweep re-parsing lane.jsonl and builder-pool.log about 11 times a 5 s poll; child output to files, none buffered), with the live data bounded by the controls (218,328 kB one read; 184,212 kB check-tier runner). The task line's candidates 'the snapshot's tree state' and 'cached builds' get no sentence of their own.",
+     "class": "within",
+     "why": "The candidate list is the session's own parenthetical, not the GM's words (request.md holds none on T730), and the measurement accounts for the whole resident set: the excess over the controls sits in arena retention, which the controls bound for any live structure, snapshot or cache, at about 0.2 GB. Silence on two candidates leaves no part of the 0.8-1.1 GB unaccounted, so nothing asked is narrowed. Aside: the record would read more plainly with one line each on those two candidates."
+    },
+    {
+     "id": "T730-scheduler-needs",
+     "summary": "What a scheduler needs: the open batch, the unlanded hand-ins, the open repairs and the in-flight builders, all from the log's tail.",
+     "class": "within",
+     "why": "Answers the task line's 'and what a scheduler needs' directly."
+    },
+    {
+     "id": "T730-fixes-filed",
+     "summary": "The fix named as three levers: T732 arenas capped plus malloc_trim after each poll; T734 typed rows or landed history moved to a segment; T733 one shared incremental tail read a poll. 'Drop caches between batches' is not among them.",
+     "class": "within",
+     "why": "The task line's fix list ('stream instead of slurp, drop caches between batches, a smaller resident set') is illustrative; the measurement found no cache dominating and chose levers that are stream-not-slurp (T733) and a smaller resident set (T732, T734), serving its stated purpose 'so memguard never picks it over a compile'."
+    },
+    {
+     "id": "T730-order",
+     "summary": "Order of the follow-ups: T732 first (local, stops the kills), then T734, then T733.",
+     "class": "within",
+     "why": "Sequences filed follow-ups; puts first the lever aimed at the kills the task line names, consistent with the GM's 'immediately worked' and FR-013's performance-first ordering. No GM words set a different order."
+    },
+    {
+     "id": "T730-perf-classification",
+     "summary": "Classed as performance work ([perf], 451 FR-013) as a measurement of where the runner's memory and CPU go; stated not to be an engine-speed task, so the performance checklist does not apply.",
+     "class": "within",
+     "why": "451 FR-013 (spec-cited.md) counts work that measures where the time goes as performance work for scheduling, and the GM (2026-12-16) ranks measurement tasks right after showstoppers; the classification only moves it earlier. The checklist's scope rule is not in the bundle, but no GM words ask for that checklist on this task, and a measurement that changes no source has no engine speed for it to govern, so nothing asked is narrowed."
+    },
+    {
+     "id": "T730-done-exits",
+     "summary": "Done: the record holds the figures and T732-T734 are filed, each with its done-measure in its line; red exit records the failure, sets the task down and rules an impossibility claim through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Matches the task line's measure-and-name scope; the purpose ('memguard never picks it over a compile') is carried by the filed levers' done-measures, and the controls (0.18-0.22 GB) show the target is reachable."
     }
    ]
   }
