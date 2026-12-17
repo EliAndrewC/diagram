@@ -30,10 +30,11 @@ emptied of every byte returned or left unread. A lone build so takes all 8, wher
 the pool's count however many slots are held. Tokens 0-1 (`L7R_BUILD_TOKENS_RESERVED`, 2) only a run marked
 `L7R_BUILD_CRITICAL` takes - the correctness tier's makes and, since this, the lane gate's. A call waiting for its first token
 holds `token-want`, and no broker takes a further token meanwhile. The slots stay, bounding the compiling cargo calls; the
-shell's tool builds (`build-slot.sh`) keep their fixed -j for now. Falsifier: a memguard kill or a shared sample past 9.0 GiB
-with no more than 8 rustc live, or the tier's compile minutes a code-changing snapshot no lower than 477 T694's before
-(check-2951..2985, 192.1 compile minutes over 19 snapshots); either sends `L7R_BUILD_TOKENS` down or the pool back
-(`L7R_BUILD_TOKENS=0`, cargo's own -j).
+shell's tool builds (`build-slot.sh`) join the same pool since 477 T707, through a jobserver the shell keeps (a fifo a build and
+a bash broker, `_build_slot_broker`: they build the l7r-rust that holds the Rust broker), the develop refresh on the reserve.
+Falsifier: a memguard kill or a shared sample past 9.0 GiB with no more than 8 rustc live, or the tier's compile minutes a
+code-changing snapshot no lower than 477 T694's before (check-2951..2985, 192.1 compile minutes over 19 snapshots); either sends
+`L7R_BUILD_TOKENS` down or the pool back (`L7R_BUILD_TOKENS=0`, cargo's own -j).
 
 
 ## The tier's tool builds on the critical slot, and the pre-warm's yield (477 T706)

@@ -15,7 +15,7 @@ has() { # label needle haystack
   case $3 in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted it to hold [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-unset CARGO_BUILD_JOBS L7R_BUILD_JOBS L7R_BUILD_JOBS_SMALL L7R_BUILD_SLOT_HELD L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
+unset CARGO_BUILD_JOBS CARGO_MAKEFLAGS MAKEFLAGS L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_JOBS L7R_BUILD_JOBS_SMALL L7R_BUILD_SLOT_HELD L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
 
 C="$TMP/tree"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/rust/guard"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
@@ -29,9 +29,15 @@ cat > "$TMP/cargo" <<'EOF'
 s=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done
 echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
 echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
+echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
+for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=free" >> "$JOBSLOG" || echo "token-$i=held" >> "$JOBSLOG"; done
+# PROBE_GROW: one more token read from the jobserver (the broker offers it), token-3 then held, and the byte given back
+if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t 5 -u 7 b; then
+  flock -n "$SLOTS/token-3" true 2>/dev/null && echo "grown=token-3:free" >> "$JOBSLOG" || echo "grown=token-3:held" >> "$JOBSLOG"; printf %s "$b" >&7
+fi
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in l7r-gate l7r-rust l7r-guard; do
-  printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
+  printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\necho "tool-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
 done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
@@ -303,31 +309,65 @@ is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 smal
 is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
 release
 
-# 17. THE SLOT'S -j (477 T628, `slot/jobs.rs`): the tool build runs at its slot's fixed -j - a wide slot's L7R_BUILD_JOBS (3), the
-#     lane's L7R_BUILD_JOBS_SMALL - and past the ceiling at the wide one's still; under a holder's mark the holder's own; `0` cargo's
-#     own; and the tool it then runs gets the caller's own CARGO_BUILD_JOBS back, or none
+# 17. THE TOOL BUILDS JOIN THE TOKEN POOL (477 T707; `slot/pool.rs`, 477 T700): no slot has a fixed -j since the pool, so the tool
+#     build - which builds the l7r-rust that holds the pool's broker - joins it through a jobserver kept in the shell: its first token
+#     (token-2, past the 2 reserved) held, a fifo named by CARGO_MAKEFLAGS, a broker that offers a further token while cargo reads and
+#     frees it when cargo gives it back; every token freed and the fifo gone at the drop, the tool it then runs given the caller's own
+#     variables back; past the ceiling with no slot it joins still; under a holder's mark the holder's own; `L7R_BUILD_TOKENS=0` is
+#     cargo's own -j; and where every token it may take is held it waits for one, booked as a slot-wait
 jobs_of() { grep "^$1=" "$JOBSLOG" | tail -n 1; }
 fresh; rm -f "$JOBSLOG"
 gate x > /dev/null
-is "jobs: a wide slot's build at -j 3" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
-is "jobs: the tool it runs gets none" "tool-jobs=unset" "$(jobs_of tool-jobs)"
+is "tokens: no fixed -j on the build" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+has "tokens: the build joins a jobserver fifo beside the slots" "cargo-flags=-j --jobserver-auth=fifo:$SLOTS/jobserver-" "$(jobs_of cargo-flags)"
+is "tokens: its first token past the reserve, the reserve left" "token-0=free token-2=held" "$(jobs_of token-0) $(jobs_of token-2)"
+is "tokens: the tool it runs gets no -j and no jobserver" "tool-jobs=unset tool-flags=unset" "$(jobs_of tool-jobs) $(jobs_of tool-flags)"
+is "tokens: no fifo left behind" "" "$(ls "$SLOTS" | grep jobserver)"
+held_tokens() { local i s=; for i in 0 1 2 3 4 5 6 7; do flock -n "$SLOTS/token-$i" true 2>/dev/null || s+=" token-$i"; done; printf %s "${s# }"; }
+is "tokens: every token freed once it ended" "" "$(held_tokens)"
 fresh
-CARGO_BUILD_JOBS=7 gate x > /dev/null
-is "jobs: the caller's own -j is not the build's" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
-is "jobs: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
+PROBE_GROW=1 gate x > /dev/null
+is "tokens: the broker offers a further token while cargo reads" "grown=token-3:held" "$(jobs_of grown)"
+is "tokens: and frees it when cargo gives it back" "" "$(held_tokens)"
 fresh
-L7R_TOOL_BUILD_SLOT=small L7R_BUILD_JOBS_SMALL=1 gate x > /dev/null
-is "jobs: the lane's build at the lane's -j" "cargo-jobs=1" "$(jobs_of cargo-jobs)"
+CARGO_BUILD_JOBS=7 MAKEFLAGS=-k gate x > /dev/null
+is "tokens: the caller's own -j is not the build's" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+is "tokens: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
+fresh
+L7R_BUILD_TOKENS=4 L7R_BUILD_TOKENS_RESERVED=9 gate x > /dev/null
+is "tokens: a reserve past the count leaves one token" "token-0=free token-2=free" "$(jobs_of token-0) $(jobs_of token-2)"
 fresh; hold small-0 slot-0 slot-1
-L7R_BUILD_SLOT_CEILING=0 L7R_BUILD_JOBS=3 gate x > /dev/null
-is "jobs: past the ceiling, no slot, still the wide -j" "cargo-jobs=3" "$(jobs_of cargo-jobs)"
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+has "tokens: past the ceiling, no slot, still joined" "cargo-flags=-j --jobserver-auth=fifo:" "$(jobs_of cargo-flags)"
 release
 fresh
-L7R_BUILD_SLOT_HELD=1 CARGO_BUILD_JOBS=5 gate x > /dev/null
-is "jobs: under a holder's mark, the holder's -j" "cargo-jobs=5" "$(jobs_of cargo-jobs)"
+L7R_BUILD_SLOT_HELD=1 CARGO_BUILD_JOBS=5 CARGO_MAKEFLAGS=theirs gate x > /dev/null
+is "tokens: under a holder's mark, the holder's own" "cargo-jobs=5 cargo-flags=theirs" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
 fresh
-L7R_BUILD_JOBS=0 gate x > /dev/null
-is "jobs: 0 is cargo's own" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
+L7R_BUILD_TOKENS=0 gate x > /dev/null
+is "tokens: 0 is cargo's own" "cargo-jobs=unset cargo-flags=unset" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
+fresh; hold token-2 token-3 token-4 token-5 token-6 token-7
+( gate x > /dev/null; echo done > "$TMP/tok-ended" ) & tokw=$!
+sleep 1
+is "tokens: every token it may take held, it waits" "" "$(cat "$TMP/tok-ended" 2>/dev/null)"
+kill "$HELD_token_5"; wait "$tokw"
+is "tokens: built once a token freed" done "$(cat "$TMP/tok-ended" 2>/dev/null)"
+has "tokens: the wait booked as a slot-wait" "slot-wait:" "$(last "$PHASES")"
+release
+# a launcher killed mid-build leaves no broker holding tokens: the broker ends once its launcher is gone
+rm -f "$TMP/broker"
+bash -c '. "$1/scripts/hooks/lib/build-slot.sh"; build_slot_take "killed launcher" 900 x x measure; echo "$BUILD_SLOT_BROKER" > "$2"; exec sleep 60' _ "$C" "$TMP/broker" &
+launcher=$!
+for _ in $(seq 100); do [ -s "$TMP/broker" ] && break; sleep 0.05; done
+broker=$(cat "$TMP/broker")
+is "tokens: the launcher's broker runs" yes "$([ -n "$broker" ] && [ -d "/proc/$broker" ] && echo yes)"
+[ "$launcher" -gt 1 ] && kill -9 "$launcher"; wait "$launcher" 2>/dev/null
+for _ in $(seq 100); do [ -d "/proc/$broker" ] || break; sleep 0.05; done
+is "tokens: the launcher killed, its broker ends" gone "$([ -d "/proc/$broker" ] && echo alive || echo gone)"
+is "tokens: and no token stays held" "" "$(held_tokens)"
+has "tokens: a killed launcher's fifo is left" "jobserver-$launcher-" "$(ls "$SLOTS")"
+fresh; gate x > /dev/null
+is "tokens: the next build sweeps a gone maker's fifos" "" "$(ls "$SLOTS" | grep jobserver)"
 
 # 18. THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `_build_slot_live`): past the ceiling the build waits while a slot's signer is
 #     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held
@@ -354,7 +394,7 @@ L7R_BUILD_CRITICAL=1 gate x > /dev/null
 has "critical: built in critical-0 with every wide slot held" "\"slot\":\"critical\"" "$(last "$SLOTS/holds.jsonl")"
 has "critical: critical-0 signed by the build" "tree (pid " "$(cat "$SLOTS/critical-0")"
 is "critical: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
-is "critical: at the critical -j" "cargo-jobs=8" "$(jobs_of cargo-jobs)"
+is "critical: on the reserved token-0, no fixed -j" "token-0=held cargo-jobs=unset" "$(jobs_of token-0) $(jobs_of cargo-jobs)"
 release
 fresh; hold slot-0 slot-1 critical-0
 ( L7R_BUILD_CRITICAL=1 gate x > /dev/null; echo done > "$TMP/crit-ended" ) & critw=$!

@@ -375,13 +375,12 @@ tools_refresh() {
     # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
     # landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
     # fake cargo takes the machine's slots only where it names its own directory
-    # AT THE CRITICAL -j (477 T689): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z 2026-12-17,
-    # three hand-ins waiting, compiling at a wide slot's -j 3), so it runs at `L7R_BUILD_JOBS_CRITICAL` (8), the critical slot's -j
+    # ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
+    # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so it joins the token pool as a critical run does
     local seam=${L7R_TOOLS_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-} t0
     . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-      # PROCESS: GUESS - the critical slot's -j, `slot/critical.rs`'s `JOBS_DEFAULT`
-      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "${L7R_BUILD_JOBS_CRITICAL:-8}"
+      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
     else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
     t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
     # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it

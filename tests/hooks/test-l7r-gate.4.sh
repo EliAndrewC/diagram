@@ -199,26 +199,26 @@ is "...and stamped the switch home's" "$CO" "$(cat "$T10/good/clone" 2>/dev/null
 # the refresh stamps the switch home it built from (case 2's build, the coordinator's tree above)
 is "the refresh stamps its build with the switch home it came from" "$C" "$(cat "$TOOLS/good/clone" 2>/dev/null)"
 
-# 11. THE REFRESH COMPILES AT THE CRITICAL -j (477 T689): develop's tool refresh is on the critical path - at ~03:31Z 2026-12-17 the
-# lane's runner waited 6+ minutes on the tools lock while it compiled at a wide slot's -j 3 - so it takes the critical slot's
-# `L7R_BUILD_JOBS_CRITICAL` (8) jobs, never the wide slot's `L7R_BUILD_JOBS`; `0` cargo's own, a knob that is no number the default
-cat > "$TMP/cargo-jobs" <<'EOF'
+# 11. THE REFRESH TAKES THE RESERVED TOKENS (477 T689; 477 T707): develop's tool refresh is on the critical path - at ~03:31Z
+# 2026-12-17 the lane's runner waited 6+ minutes on the tools lock while it compiled at a wide slot's -j 3 - so it joins the token
+# pool (`slot/pool.rs`) as a critical run does, on the reserved token-0, with no fixed -j; `L7R_BUILD_TOKENS=0` is cargo's own
+cat > "$TMP/cargo-jobs" <<'EOS'
 #!/usr/bin/env bash
-echo "jobs=${CARGO_BUILD_JOBS:-unset}" >> "$JOBS_LOG"
+t=held; flock -n "$L7R_BUILD_SLOT_DIR/token-0" true 2>/dev/null && t=free
+echo "jobs=${CARGO_BUILD_JOBS:-unset} token-0=$t flags=${CARGO_MAKEFLAGS:+set}" >> "$JOBS_LOG"
 exec "$CARGO_TOOLS" "$@"
-EOF
+EOS
 chmod +x "$TMP/cargo-jobs"
 develop v11; d11=$(git -C "$C" rev-parse develop)
 refresh_jobs() { # [VAR=value ...]: one refresh of develop's tip in a fresh tools directory under a scratch slot directory; its cargo's -j
   local t="$TMP/t11"; rm -rf "$t" "$TMP/jobs.log"; mkdir -p "$t"
-  ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export "$@" L7R_BUILD_SLOT_DIR="$TMP/slots11" JOBS_LOG="$TMP/jobs.log" \
+  ( unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_SLOT_HELD CARGO_MAKEFLAGS; . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export "$@" L7R_BUILD_SLOT_DIR="$TMP/slots11" JOBS_LOG="$TMP/jobs.log" \
     CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; tools_refresh "$C" "$d11" > /dev/null 2>&1 )
   tail -n 1 "$TMP/jobs.log" 2>/dev/null
 }
-is "the refresh: the critical -j, 8, not the wide slot's" "jobs=8" "$(refresh_jobs L7R_BUILD_JOBS=3)"
-is "the refresh: the critical knob moves it" "jobs=5" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=5)"
-is "the refresh: the critical knob 0 is cargo's own" "jobs=unset" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=0)"
-is "the refresh: a critical knob that is no number reads as 8" "jobs=8" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=lots)"
+is "the refresh: on the reserved token, no fixed -j" "jobs=unset token-0=held flags=set" "$(refresh_jobs L7R_BUILD_JOBS=3)"
+is "the refresh: the old critical knob is read no more" "jobs=unset token-0=held flags=set" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=5)"
+is "the refresh: no pool is cargo's own" "jobs=unset token-0=free flags=" "$(refresh_jobs L7R_BUILD_TOKENS=0)"
 is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "$("$TMP/t11/good/l7r-gate" x 2>/dev/null)"
 record origin
 

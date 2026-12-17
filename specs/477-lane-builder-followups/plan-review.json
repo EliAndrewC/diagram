@@ -6453,6 +6453,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T707 (the shell's tool builds ran at a fixed -j outside 477 T700's compiler token pool)": {
+   "sha256": "9ca49089d18e4eb86ad9eb0f66715d9cb1ba34bc03033451f8bb4ce751194282",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T707 Approach (checklist part A)": {
+   "sha256": "366a024ebfa104485d6b3e663dfafd04e0e11593489c8fa86c35d1dbde9eeb1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26932,6 +26944,71 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task line asks for before/after slot-wait minutes per snapshot. The after half is physically impossible before the code lands and runs snapshots; it is filed as its own task with an order, not dropped. Only its successor changed (T709 for T700, which has since landed)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T707 (the shell's tool builds ran at a fixed -j outside 477 T700's compiler token pool)",
+    "### T707 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T707-join",
+     "summary": "The shell's tool builds (the three launchers' cargo build --profile tool and guard-cases.sh) join pool.rs's one token pool: same token-<i> flock files, same reserve, same token-want waiter, same fifo jobserver form; the fixed L7R_BUILD_JOBS* -j values are no longer read.",
+     "class": "within",
+     "why": "The GM 2026-12-17 (T700): 'only a safe number of compilers are running at a time by doing just whatever locking we need'. A fixed -j outside the pool is exactly a per-builder limit he asked to replace; joining the one machine-wide pool carries his words."
+    },
+    {
+     "id": "T707-shell-broker",
+     "summary": "The broker is a jobserver kept in bash (mkfifo, flock, builtins), not the last good l7r-rust.",
+     "class": "within",
+     "why": "The task line offers both; the GM asked for whatever locking works. A fresh tree has no l7r-rust to run, so the shell broker is the one that covers every case - an implementation choice, not a narrowing."
+    },
+    {
+     "id": "T707-critical-reserve",
+     "summary": "The develop refresh's seventh argument becomes 'critical', taking the pool's reserved tokens 0..k instead of its old -j 8.",
+     "class": "within",
+     "why": "The refresh was already the critical class (L7R_BUILD_JOBS_CRITICAL); it keeps its class under the reserve the GM asked for promotions in T676, now inside the machine-wide count."
+    },
+    {
+     "id": "T707-quiet-offer",
+     "summary": "Where it differs from pool.rs: an offer finding no free token, or a call waiting for its first, puts the next offer 250 ms away rather than the Rust broker's 25 ms tick (labeled GUESS).",
+     "class": "within",
+     "why": "A pacing choice that can only make the shell build take extra tokens more slowly; it never lets more rustc run than the pool's count, so the limit asked for is untouched."
+    },
+    {
+     "id": "T707-launcher-death",
+     "summary": "A broker whose launcher is gone ends within a tick, freeing its tokens; a dead maker's fifo (shell or pool.rs) is swept at the next join; the pid is read before the fork.",
+     "class": "within",
+     "why": "Keeps tokens from leaking so the count stays true - serves the request's limit."
+    },
+    {
+     "id": "T707-alone-fallback",
+     "summary": "Where the token files cannot be opened or the fifo cannot be made, the build runs at -j 1 (jobs.rs' ALONE).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to 'every rustc is the pool's count', taken only where joining the pool is physically impossible (no token files, no fifo). It runs the minimum one compiler rather than refusing to build the tools that the pool itself needs, and is the same fallback the Rust side (jobs.rs ALONE) already applies under T700."
+    },
+    {
+     "id": "T707-last-resort",
+     "summary": "The rollback lever is L7R_BUILD_TOKENS=0, cargo's own -j.",
+     "class": "within",
+     "why": "An operator-set off switch of the pool (one of pool.rs's own knobs per checklist item 10), not a default and not a case carved out of the limit in normal running; a rollback column, not a design departure."
+    },
+    {
+     "id": "T707-tests",
+     "summary": "test-l7r-gate.5.sh case 17 rewritten as the token pool's cases (plus case 19's critical case and a killed-launcher case), test-l7r-gate.4.sh case 11 for the refresh on the reserved token; red-first on HEAD.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: with the pool join removed these checks have nothing left to check."
+    },
+    {
+     "id": "T707-audit-note",
+     "summary": "The build-slot audit's T700 entry is updated to say the shell builds join.",
+     "class": "within",
+     "why": "Keeps the record of T700's pool true; no behavior beyond the request."
     }
    ]
   }
