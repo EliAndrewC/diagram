@@ -545,11 +545,6 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
         return String::new();
     }
     let trigger = format!("{prefix}{round_no}");
-    // GUARD_EDIT_OK: 477 T684 - a round the arbiter already ruled owes no ruling: held as owed, it deadlocked, the arbiter's own
-    // dispatch refused "already ruled" (477 T648's round 3 under an accept, 2026-12-17)
-    if checks::arbiter::ruled(root, &trigger) {
-        return String::new();
-    }
     let refusal = arbiter_trip(
         root,
         &trigger,
@@ -968,8 +963,6 @@ mod cycle_tests;
 mod frozen_tests;
 #[cfg(test)]
 mod refused_tests;
-#[cfg(test)]
-mod ruled_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

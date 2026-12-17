@@ -155,3 +155,38 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T684 (a plan review's round 3 deadlocked under an arbiter accept, 477 T648, 2026-12-17)
+
+- **Approach**: `review_round_hooks.rs`'s `plan_cap_held` let a capped plan round through only on `continue` rulings (`checks::arbiter::continues`). So a round whose own trigger was ruled `accept` (or `process-fault`) was held as owed and tripped again. Meanwhile the `round-arbiter` dispatch of the same trigger was refused "already ruled" (`checks/handle.rs`). Nothing could clear it, and a copied `arbiter.jsonl` did not either, since an accept never counted as a continue. Now a capped round is not held where `checks::arbiter::ruled` finds its trigger ruled: in the trigger's own feature's rulings (this tree's and the home tree's) or in the common record of rulings (477 T321). One ruling per trigger, so a ruled trigger owes nothing. The round past it trips its own trigger as before. Red-first 2026-12-17: `ruled_tests.rs`'s `a_capped_round_the_arbiter_ruled_is_not_held_as_owed` failed on the old code (0 of 1 passed: `plan-round-cap` where `other-mode` was expected). After the fix, `make builder-checks CRATE=rust/guard` passed 1131 tests, and `make guard-messages SUITE=review-round-hooks` was green, with no wording changed (measured 2026-12-17, the runs' own output). The test has its own file because `tests.rs` went past the 1,000-line bar with it (1,014 lines, measured 2026-12-17 by `make task-add`'s file-scale check).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| a ruled capped round is not held | the old code holds it (red-first above) | n/a, tooling | none | n/a |
+
+### T684 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder can dispatch a capped plan round once the arbiter has ruled on it; the round after the ruled one is held again.
+2. **The constraints.** ROUND_ARBITER_RULES_AT_TRIPWIRE (one ruling per trigger, binding); 477 T321 (a ruling recorded in one tree clears its trigger in every tree).
+3. **Where each comes from.** O: the three refusals reproduced by hand in tree b4, 2026-12-17 ~02:30Z (the task line); R: ROUND_ARBITER_RULES_AT_TRIPWIRE.
+4. **Do they describe the world here?** Yes, by reading the code: `plan_cap_held` counts only continues, and `dispatch_mode` refuses the arbiter dispatch for a trigger already ruled.
+5. **The order.** No dependency either way.
+6. **The exits.** Green: the red-first test passes and the crate's other tests stay green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The test above: red on the old code, green on the new.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** On a ruled round a builder was refused every way forward (the dispatch, the arbiter, the tick): a wrong outcome.
+
+- **Decision (not dictated by the task line)**: an `accept` on the round lets the round run; it does not stand as the builder's verdict. The accept's CLEAR is recorded only in the home tree, and it was stale against a section revised after round 2, so the tick needs a current review.
+
+**Found and left?**
+- The ruling's bundle showed one CLEAR round, where 477 T648's rounds 1 and 2 were both BLOCKED, so the arbiter ruled on a wrong history. Not fixed here: it is in the arbiter's bundle, apart from this guard. Filed as T710; lands before none.
+- An accept on a builder task's plan review writes its CLEAR into the home tree's `plan-review.json` only, never into the builder's tree, so the builder's tick refuses. Not fixed here: it is in the arbiter crate's verdict writer, apart from this guard; this task's fix lets the round run instead. Filed as T712; lands before none.
+- The spec-review cap (`spec_cap_refusal`) counts continues the same way: not a defect, because there a closing ruling ends the pass through `accepted_pass`, so it does not deadlock.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+
