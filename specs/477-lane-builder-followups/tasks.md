@@ -71,6 +71,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T715 [kind: local/tooling] make builders-set (and make tiers SET=) leaves its switches.json commit unfiled in the coordinator's tree, and every builder handout is refused until the session runs make file-staged (2026-12-17 ~08:2xZ: the runner's brief of 477 T636 refused - 'the clone's HEAD holds 1 commit(s) refs/heads/staging lacks ... b95f349e95 docs/settings/switches.json'): a tiers knob change files itself onto staging in the same command (as make task-add does since 477 T542), or the handout reads the knob from the coordinator's tree without requiring the commit on staging; tested
       research: rendering
+- [ ] T741 [measurement] [kind: local/tooling] where a builder's wall time goes, now that compiles are faster (the GM, 2026-12-17 ~15:3xZ: 'how soon do you think we should be able to see massively faster compile times, and thus ... significantly faster builders'): over the builders that ran since 2026-12-17T12:30Z (the token pool, opt-level 0 and pre-warm yielding live) and a like sample from 2026-12-16, each builder's wall minutes split into compiling (build phases), waiting on tokens/slots, running tests and checks (builder-checks, guard-messages, crate-checks), plan review and other review waits (make wait-reply), the hand-in (builder-done incl. the tick), and the rest (the model's own turns); the median split before and after, and the next lever named by its share; measured, nothing changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
