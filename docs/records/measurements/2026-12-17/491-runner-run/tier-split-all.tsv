@@ -1,0 +1,10 @@
+side	step	lines (test: runs)	minutes	mean load1
+test-side	test	760	618.5	26.2
+test-side	suite	1802	535.5	22.4
+test-side	guard-cases	84	51.0	19.3
+build-side	build	1108	534.1	14.7
+build-side	slot-wait	260	283.1	16.5
+build-side	tool-build	393	266.4	21.1
+build-side	slot-small	268	3.2	18.8
+build-side	slot-tell	1108	0.3	14.2
+test-side	suite (merged wall)	-	113.4	-

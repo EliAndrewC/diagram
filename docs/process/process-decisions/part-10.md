@@ -139,3 +139,23 @@ reading over `/diagram/.git/l7r-events/*.jsonl` that the record gives.
 
 **Falsifier**: a serial re-run whose spread moves the 100 ms line's share past 10% of the serial sum, or a tier run of the fast
 tests alone that does not cut the test step's p90 of 53 s.
+
+## The first census picks lane `runner::run`; the order after it moved (491 T02, measured by its builder, 2026-12-17)
+
+**Taken, as plan D2 and D3 ask.** Feature 491 (fast tests) picks each module by a census taken before its work begins.
+**Measured**: `docs/records/measurements/2026-12-17/491-runner-run/results.md`, with its scripts, `modules.tsv`, `suites.tsv`
+and the tier's split. Each Rust test ran alone, as 477 T624's method runs it, and each hook suite ran serially, with the host's
+load beside each run.
+
+- **The pick.** Lane `runner::run` is the slowest module: 412 tests, 488.5 s serial. It is T03's module, as D6 expected.
+- **The order moved.** After it come `sync-with-main` 163.4 s, lane `snapshot` 100.4, `entry-gate` 99.8, rustc `rustc` 88.8,
+  `review-gate` 86.5, land `hand_in` 61.1 (D2's second, at 268) and land `file_staged` 55.5. Inside `runner::run`, `tests::fixup`
+  (64.8 s) and `tests::stream` (62.0 s) now outweigh the rest of `tests::snapshot` (52.2 s).
+- **The tier's baseline** (2026-12-15T12Z to 12-17T12Z). Test-side is 1,205 minutes summed, or 783 with the suites' overlap
+  merged. Build-side is 1,087 minutes. The runs holding the lane crate took 229.3 test-step minutes at a mean load of 28.2.
+
+**Command**: the record's `run-binaries.sh`, `tests-tsv.sh`, `modules.sh`, `suites.sh` and `tier-split.sh`.
+
+**Weighed and not taken**: reading the census from 477 T624's record, which D2 rules out ("taken, not read from the record").
+
+**Falsifier**: a census before T04 whose `runner::run` groups put `tests::snapshot::review` below the rest of `tests::snapshot`.
