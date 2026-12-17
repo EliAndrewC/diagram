@@ -201,6 +201,7 @@ not settled here.
 - 2026-12-12, round 3: FAITHFUL.
 - 2026-12-16, round 1: CHANGES REQUIRED, 5 items (US2 scenarios 3-4 drop quiz; edge case: none quizzed; Input notes quiz withdrawn; D5 reason drops quiz; T05 T11 T40 lines match), applied.
 - 2026-12-16, round 2: FAITHFUL.
+- 2026-12-17, round 1 (the Successors line, 489 D3, 8daf326e76): FAITHFUL.
 
 ## Assumptions
 
