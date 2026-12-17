@@ -81,6 +81,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T734 [kind: structural/tooling] lane.jsonl parsed to what the scheduler needs: 11.66 MB and 31,792 rows since 2026-11-28, growing about 1 MB a day (0.94 to 1.55 MB a day 2026-12-13..16), each read parsed whole into serde_json Values (one make lane read peaks 218 MB); owed rows are 4.10 MB of it (35%) - archive the rows of landed batches to a dated segment, or read them into typed rows, so the runner's resident set stops growing with the lane's history (T730, docs/records/measurements/2026-12-17/477-t730-runner-memory/results.md)
       research: rendering
+- [ ] T735 [measurement] [kind: local/tooling] did T691's workspace opt-level 0 slow the CPU-bound crates' test runs (2026-12-17 ~13:4xZ: tier test seconds then/now - guard/shared 12.7 -> 47-50 s, guard 18.6 -> 47 s, checks 9.9 -> 39-41 s, while code-changing promotions fell to a 6.4 min median; T661 measured opt 0 only on the lane, land and task suites): run guard, guard/shared and checks tests warm at opt-level 0 and 2 (and 1) on one quiet machine, each crate's test-run and its incremental build; if a crate's test run is the larger cost, set [profile.dev.package.<crate>] opt-level per crate (as T691 kept the map crates at 2) and measure the tier snapshot minutes before/after; the then-figures' own caveat (per-run means that may cover a subset) checked first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
