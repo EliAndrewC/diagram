@@ -10,7 +10,11 @@
 //   them - the queue already offers them - but ONE `owed` line [`OWED`] names them, said ONCE AN UNHELD SPELL: a repair found held
 //   after it was said is marked by one [`HELD`] line, and found unheld again it is said again (its builder released the tree with
 //   the repair still open: the handout at `staging` may hold nothing to merge, and only `develop`'s move closes it).
-// - NONE OPEN: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
+// - NONE OPEN, THE TAKING'S OWN CONFLICT REPAIR ANSWERED (477 T652; a `take-main` line with a `conflict` names it): nothing is
+//   filed - `develop` takes that main when the correctness tier promotes `staging`, which holds it - but ONE `owed` line [`OWED`]
+//   names that repair, said once. WHY: on 2026-12-16 r577's hand-in reached `staging` at 17:28Z, at 17:29Z this rule filed r578
+//   for the same taking, and its builders found nothing to hand in or close, four times.
+// - NONE OPEN, NO SUCH REPAIR: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
 //   conflict, as the lane's own `red::unmerged` files one, but `closes` `develop`
 //   (`l7r_shared::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
 //   `staging` holds both ends, which is how r489 closed with `develop` unmoved. ONE `owed` line [`OWED`] names it. Filed once a
@@ -108,6 +112,40 @@ fn spell(
     )
 }
 
+// The repair the tier's taking of main `main` filed for its conflict: the last `take-main` line of `lane` with that `main`, a
+// `conflict` and a `repair` (`l7r_gate_land::land::take_main`).
+fn conflict_of(lane: &[Value], main: &str) -> Option<String> {
+    lane.iter()
+        .rev()
+        .find(|x| x["event"] == "take-main" && x["main"] == main && x.get("conflict").is_some())
+        .and_then(|x| x["repair"].as_str())
+        .map(str::to_owned)
+}
+
+// The taking's own conflict repair `r`, answered (no open repair names the taking): nothing filed, ONE [`OWED`] line naming `r`,
+// said once - `develop` takes that main when the correctness tier promotes `staging`, which no builder's hand-in moves (477 T652).
+fn answered(
+    l: &Lane,
+    lane: &[Value],
+    r: &str,
+    (d, main): (&str, &str),
+    stood: f64,
+) -> Result<(), String> {
+    if said(lane, r) {
+        return Ok(());
+    }
+    let text = format!(
+        "lane: a taking of origin/main {} has held the batch {} minutes - develop {} does not hold it, and its conflict repair {r} answered it on staging: nothing more is filed, develop takes it when the correctness tier promotes staging (477 T652)",
+        short(main),
+        (stood / 60.0).round(),
+        short(d)
+    );
+    l.append(
+        "owed",
+        &json!({"why": OWED, "repair": r, "repairs": [r], "snapshot": d, "main": main, "line": text}),
+    )
+}
+
 // The step's decline `why`, a taking of main in flight over `develop`'s tip `d` (the module's doc): its entry and `owed` line
 // where due.
 //
@@ -136,6 +174,9 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
         .collect();
     if !naming.is_empty() {
         return spell(l, &lane, &naming, (d, main), now - since);
+    }
+    if let Some(r) = conflict_of(&lane, main) {
+        return answered(l, &lane, &r, (d, main), now - since);
     }
     let batch = key(d, main);
     if repairs::read(l.common)

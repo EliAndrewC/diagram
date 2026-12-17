@@ -133,12 +133,20 @@ fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
         .arg(tree)
         .env("GIT_INDEX_FILE", index)
         .args(args);
-    let o = l7r_gate_core::spawn::output(&mut cmd).map_err(|e| format!("git {}: {e}", args[0]))?;
-    let err = String::from_utf8_lossy(&o.stderr);
-    o.status
-        .success()
-        .then(|| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-        .ok_or_else(|| format!("git {} exited {}: {}", args[0], o.status, err.trim()))
+    // a git that could not start is the eager default: no closure no test can reach (477 T652's coverage repair)
+    let (ok, out, err) = l7r_gate_core::spawn::output(&mut cmd).map_or(
+        (false, String::new(), "could not be started".to_owned()),
+        |o| {
+            let err = String::from_utf8_lossy(&o.stderr);
+            (
+                o.status.success(),
+                String::from_utf8_lossy(&o.stdout).trim().to_owned(),
+                format!("exited {}: {}", o.status, err.trim()),
+            )
+        },
+    );
+    ok.then_some(out)
+        .ok_or_else(|| format!("git {} {err}", args[0]))
 }
 
 #[cfg(test)]

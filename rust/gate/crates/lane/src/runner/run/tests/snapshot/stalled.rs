@@ -192,3 +192,49 @@ fn hold(w: &World, id: &str) {
     trees.push(tree);
     l7r_shared::builder_pool::write(&w.common, &trees).unwrap();
 }
+
+// RED FIRST (477 T652): THE TAKING'S OWN CONFLICT REPAIR ANSWERED (r577 on 2026-12-16: the tier's taking of 19b2472aa2 stopped in
+// conflict at 17:10Z, its hand-in reached `staging` at 17:28Z and closed it, and at 17:29Z the rule filed r578 beside it, whose
+// builders found nothing to hand in four times) - past the bound nothing is filed: ONE `owed` line names that repair, said once.
+#[test]
+fn a_taking_of_main_whose_conflict_repair_staging_answered_files_no_second_and_names_it_once() {
+    let w = world("lane-snapshot-take-main-answered");
+    let (_, main) = taken(&w);
+    let e = l7r_shared::lane_log::write::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: format!("main-{main}"),
+        why: "main".to_owned(),
+        units: vec!["a.txt (both sides)".to_owned()],
+        attempt: "git merge of origin/main into staging, aborted".to_owned(),
+    };
+    let now = "2026-12-16T17:10:14Z";
+    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let took = json!({"main": main, "conflict": ["a.txt"], "repair": r});
+    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    // staging holds that main: the repair is answered
+    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    let past = || 1000.0 + declines::OWED_S + 1.0;
+    assert_eq!(step(&lane_of(&w)), Ok(false));
+    assert_eq!(step(&lane_at(&w, &past)), Ok(false));
+    assert_eq!(
+        repairs::read(&w.common).len(),
+        1,
+        "{:?}",
+        repairs::read(&w.common)
+    );
+    let said = stalled_lines(&w);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(said[0]["repair"], r.as_str());
+    let line = said[0]["line"].as_str().unwrap();
+    assert!(
+        line.contains(&format!("its conflict repair {r} answered")),
+        "{line}"
+    );
+    // said once
+    assert_eq!(step(&lane_at(&w, &past)), Ok(false));
+    assert_eq!(stalled_lines(&w).len(), 1);
+    assert_eq!(repairs::read(&w.common).len(), 1);
+}

@@ -155,8 +155,8 @@
     "specs/477-lane-builder-followups/archive/tasks-done/525-T633-T633.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md",
-    "specs/477-lane-builder-followups/tasks.md",
     "specs/477-lane-builder-followups/tasks/25-t659-to-t662.md",
+    "specs/477-lane-builder-followups/tasks/30-t703-to-t724.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
@@ -652,7 +652,7 @@
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
-      "file": "specs/477-lane-builder-followups/tasks.md",
+      "file": "specs/477-lane-builder-followups/tasks/30-t703-to-t724.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     }
   ]

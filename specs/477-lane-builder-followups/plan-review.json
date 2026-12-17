@@ -6716,6 +6716,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T652 (r577 and r578 filed for one take-main conflict, 2026-12-16)": {
+   "sha256": "06135cd4019d540fdefc6d996a65ab54d0d2e4ce75b1e8f61b5e916c892ca574",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T652 Approach (checklist part A)": {
+   "sha256": "c966976ce8003c85032d4f5e8a41ef98845e3da74de5d8cbbeee5a57cc871722",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -28176,6 +28188,58 @@
      "summary": "Done: the record holds the figures and T732-T734 are filed, each with its done-measure in its line; red exit records the failure, sets the task down and rules an impossibility claim through make arbiter-ask; budget one landing.",
      "class": "within",
      "why": "Matches the task line's measure-and-name scope; the purpose ('memguard never picks it over a compile') is carried by the filed levers' done-measures, and the controls (0.18-0.22 GB) show the target is reachable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T652 (r577 and r578 filed for one take-main conflict, 2026-12-16)",
+    "### T652 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T652 Approach (answered case)",
+     "summary": "The develop-stall rule, finding no open repair naming the taking, looks up the taking's own conflict repair from the last take-main line for that main; if one exists it files nothing and names it. The task line said r577 was open; the measured logs show it was answered, so the fix targets the answered case (the open case is already named by spell).",
+     "class": "within",
+     "why": "The task line's goal is 'one conflict files one repair; the develop-stall rule names the ... staging-side repair instead of filing a second'. Correcting the task line's premise (open vs answered) by measurement of repairs.jsonl/lane.jsonl, while the open case stays covered by spell, implements that goal on the case that actually occurred; it narrows nothing."
+    },
+    {
+     "id": "T652 r489 case still files",
+     "summary": "With no take-main conflict line for that main, the stall rule still files its stalled- entry (477 T476).",
+     "class": "within",
+     "why": "The task asks only that a taking with a conflict repair not get a second one; a stall with no conflict repair is not a second repair, so keeping T476's filing there is outside the change, not a carve-out from it."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "Name the answered repair rather than file a new one.",
+     "class": "within",
+     "why": "This is the task line's 'names the ... repair instead of filing a second' verbatim in effect."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "The owed main-stalled line naming the repair is said once ever per repair, no repeating spell; a frozen promotion is left to the tier's repeating frozen watchdog lines.",
+     "class": "within",
+     "why": "The request asks one repair per conflict and that stalls wake the session (T617 section); the session is still told (an owed line) and a frozen promotion still repeats through the tier's frozen watchdog. How often the naming line repeats is a design detail the task does not settle; nothing asked for is dropped."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "Match only the last take-main conflict line for the exact main tip.",
+     "class": "within",
+     "why": "A conflict repair for an earlier tip does not answer a taking of a later main, so filing for the new tip is not a second repair for the same conflict; the open form of an earlier taking is spell's. The task's 'one conflict files one repair' is fully carried."
+    },
+    {
+     "id": "Decision 4",
+     "summary": "The stall line reads 'its conflict repair <r> answered it on staging', why stays main-stalled so the wake path is unchanged.",
+     "class": "within",
+     "why": "Wording and preserving the existing wake path; no scope change."
+    },
+    {
+     "id": "Found and left: fixup_tree coverage",
+     "summary": "make builder-checks was red on coverage in the lane crate (fixup_tree.rs line 136 and four unreachable! closures in its tests), holding the landing tier red; fixed here by map_or's eager default and one shared never function reached by a should_panic test.",
+     "class": "within",
+     "why": "A check holding the landing red is a known defect in the step being worked; the GM's standing rule is to fix known bugs as found ('wouldn't that kind of pause just leave a bunch of known bugs in place?', 2026-12-13; 'a gap found by hand is filed, and worked at once', 2026-12-16). Making the crate's own gate pass adds no behavior the GM did not ask for."
     }
    ]
   }

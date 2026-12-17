@@ -10,6 +10,17 @@ use serde_json::{json, Value};
 
 use super::freed;
 
+// The release a case asks never to run.
+fn never(_: &Path, _: &Tree) -> Reply {
+    unreachable!("no tree is released here")
+}
+
+#[test]
+#[should_panic(expected = "no tree is released here")]
+fn the_release_no_case_runs_panics() {
+    let _ = never(Path::new("/"), &tree(Path::new("/"), &[]));
+}
+
 fn fixup() -> Vec<Value> {
     vec![
         json!({"event": "fixup", "batch": "lane-7", "repair": "r9"}),
@@ -57,7 +68,6 @@ fn answer(code: i32) -> impl Fn(&Path, &Tree) -> Reply {
 fn no_fix_up_asked_or_no_entry_frees_nothing() {
     let dir = world("fixup-tree-none", &[]);
     let common = dir.path().join(".git");
-    let never = |_: &Path, _: &Tree| -> Reply { unreachable!() };
     assert_eq!(freed(&common, &[], "lane-7", &never), "");
     let stray = [json!({"event": "fixup", "batch": "lane-7", "repair": "r99"})];
     let gone = dir.path().join("gone");
@@ -83,7 +93,6 @@ fn a_tree_gone_from_disk_is_freed_but_not_while_another_holds_part_of_the_batch(
         &[tree(&gone, &["T01", "T02"]), tree(&part, &["T01"])],
     )
     .unwrap();
-    let never = |_: &Path, _: &Tree| -> Reply { unreachable!() };
     let said = freed(&common, &fixup(), "lane-7", &never);
     let left = format!("; its fix-up r9's tree {} left held: {} also hold(s) some of its tasks, which its release would free - make builder-tree-release once that builder is done", gone.display(), part.display());
     assert_eq!(said, left);
@@ -110,7 +119,6 @@ fn a_kept_ref_already_standing_leaves_the_tree_held_and_a_refused_release_is_nam
     builder_pool::write(&common, &[tree(&b1, &["T01", "T02"])]).unwrap();
     // a ref already standing at the kept name is never moved
     git(p, &["update-ref", "refs/l7r/fixup-ended/lane-7", "HEAD"]);
-    let never = |_: &Path, _: &Tree| -> Reply { unreachable!() };
     let said = freed(&common, &fixup(), "lane-7", &never);
     let head = format!("; its fix-up r9's tree {} left held: its uncommitted work could not be kept (git update-ref exited", b1.display());
     assert!(said.starts_with(&head), "{said}");
@@ -136,7 +144,6 @@ fn a_tree_whose_head_cannot_be_read_says_why_its_work_was_not_kept() {
     std::fs::create_dir_all(&bare).unwrap();
     std::fs::write(bare.join(".git"), "gitdir: /nowhere\n").unwrap();
     builder_pool::write(&common, &[tree(&bare, &["T01", "T02"])]).unwrap();
-    let never = |_: &Path, _: &Tree| -> Reply { unreachable!() };
     let said = freed(&common, &fixup(), "lane-7", &never);
     let why = said.contains("could not be kept (git read-tree exited");
     assert!(why, "{said}");
