@@ -354,9 +354,10 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
         let shown = dir.display().to_string();
         let env = |k: &str| match k {
             DIR => Some(shown.clone()),
-            // no token pool (477 T700), so a call past its slot's ceiling holds nothing
-            CEILING | crate::rustc::slot::pool::TOKENS => Some("0".to_owned()),
+            CEILING => Some("0".to_owned()),
             COUNT => Some("1".to_owned()),
+            // no token pool (477 T700), so a call past its slot's ceiling holds nothing
+            crate::rustc::slot::pool::TOKENS => Some("0".to_owned()),
             _ => None,
         };
         let world = world_with(&root, "exit 0").map(|w| World {

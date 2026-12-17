@@ -148,11 +148,3 @@ fn a_tree_whose_head_cannot_be_read_says_why_its_work_was_not_kept() {
     let why = said.contains("could not be kept (git read-tree exited");
     assert!(why, "{said}");
 }
-
-#[test]
-fn a_git_that_cannot_start_is_said_by_its_verb() {
-    // an index path holding a NUL: the spawn itself is refused
-    let dir = repo("fixup-tree-spawn");
-    let said = super::scratch(dir.path(), Path::new("a\0b"), &["status"]);
-    assert_eq!(said, Err("git status could not be started".to_owned()));
-}

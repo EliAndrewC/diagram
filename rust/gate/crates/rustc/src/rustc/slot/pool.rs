@@ -248,21 +248,20 @@ pub(in crate::rustc) fn join(
         .dir
         .join(format!("jobserver-{}-{n}", std::process::id()));
     let _ = std::fs::remove_file(&fifo);
-    // made, then opened read and write, so the open never blocks on the other end and no read waits; a path holding a NUL, a
-    // fifo that cannot be made and one that cannot be opened all give the token back
-    let end = CString::new(fifo.as_os_str().as_bytes())
-        .ok()
-        // SAFETY: `path` is a NUL-terminated string that outlives the call
-        .filter(|path| unsafe { mkfifo(path.as_ptr(), 0o600) } == 0)
-        .and_then(|_| {
-            OpenOptions::new()
-                .read(true)
-                .write(true)
-                .custom_flags(O_NONBLOCK)
-                .open(&fifo)
-                .ok()
-        });
-    let Some(end) = end else {
+    let Ok(path) = CString::new(fifo.as_os_str().as_bytes()) else {
+        return Err(first);
+    };
+    // SAFETY: `path` is a NUL-terminated string that outlives the call
+    if unsafe { mkfifo(path.as_ptr(), 0o600) } != 0 {
+        return Err(first);
+    }
+    // read and write, so the open never blocks on the other end; no wait on a read
+    let Ok(end) = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(O_NONBLOCK)
+        .open(&fifo)
+    else {
         return Err(first);
     };
     let flags = format!("-j --jobserver-auth=fifo:{}", fifo.display());
