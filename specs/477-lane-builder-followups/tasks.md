@@ -71,6 +71,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T680 [kind: local/tooling] the pedantic lints the lane's lint-fix leaves and a rule could end: format_push_string (5 sites) and format_collect (3) rewritten by a rule in make lint-fix (write! into the String), similar_names (4) and case_sensitive_file_extension_comparisons (3) allowed in rust/Cargo.toml's workspace lints or kept, the session's choice; 15 of 46 distinct sites left after lint-fix 2026-12-14..17; measured by 477 T672 (docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md)
       research: rendering
+- [ ] T681 [kind: local/tooling] builder-tree's keep ref for a tree's uncommitted work is an invalid git ref name, so the work is not pinned (2026-12-17 ~02:2xZ, make builder-tree T=T677 F=477 on b1: 'not pinned: git update-ref exited exit status: 128: fatal: update_ref failed for ref refs/l7r/keep/485-485:T137-477:T611-485:T143-...'): the ref joins task keys with ':' (and repeats the feature), which git refuses; build it from a sanitized form (feature-T<n>, '-' joined, no ':'), test that a tree held by several tasks' leftover work is pinned and named, and say the pinned ref in the refusal so a DISCARD is reversible
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
