@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T726 [blocking] [kind: local/tooling] the round arbiter's tooling fix (ask:b4-facts-reversal, 2026-12-17 ~11:5xZ): narrow the reversal tripwire so it owes no arbiter ruling for a reversal on a file with no check rounds - the very case make arbiter-bundle refuses as empty ('a reversal with no check rounds on ... and no history of ...') - leaving such in-tree builder iteration to the builder's own brief tripwire; a guard owing a ruling its bundle tool cannot build held the coordinator at least 17 minutes (reversal:/diagram/.worktrees/b4/rust/guard/shared/src/builder_queue/facts.rs, owed ~11:2xZ to 11:46Z); tested; built with ARBITER_FIX=ask:b4-facts-reversal
       research: rendering
+- [ ] T730 [measurement] [kind: local/tooling] the lane runner (l7r-gate lane --work) holds 1.0-1.2 GB resident and is memguard's biggest-process target - killed twice on 2026-12-17 (~10:03Z at 1.2 GB, ~13:00Z at 1.1 GB, containers 19% and 34% stalled), each kill stalling the lane: measure what it holds (heap profile or /proc/<pid>/smaps over a batch: the lane.jsonl and event logs read whole, the snapshot's tree state, cached builds, child output buffered) and what a scheduler needs; the fix named (stream instead of slurp, drop caches between batches, a smaller resident set), so memguard never picks it over a compile
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
