@@ -101,3 +101,9 @@ On the second round's close-outs stopping at each fix round (485 T156, T157, T16
 > Looks like you're making pretty good progress, so, um, I guess keep going with all these tasks and fix-ups, and then after you've made them, then I guess you're gonna do that one new trial conversion for the new system. And then after that, I want you to stop and talk to me about how it went, and then we'll talk together and then proceed. Sound good?
 
 (the GM, 2026-12-16 ~14:0xZ: the session lands the close-out's fix-ups, then runs one conversion's close-out on the fixed system - 485 T138 - and stops to report before T139's and T140's close-outs)
+
+## 2026-12-17: the one-at-a-time conversion trials, once the pre-talk run list is done
+
+> So, if you do make it through all of these tasks that you currently still have waiting, then I would like for you to begin those one-at-a-time conversion trials that we talked about, which, if memory serves, has you doing a single conversion and then measuring how long it took and where the tokens went, and then if there's any obvious changes to make, and then repeating it, and so on. One at a time. And then we can check in when I get back and see where things are at, which again, might not even come up because I think that i- if you're not even done with the pre-queuing talk tasks, then maybe that won't even matter, and then I can decide at that time whether I still want you to do that with the next five conversions or stop and do that later, you know? But if you don't hear from me between now and when you are finished with the other still-waiting tasks, then I do want you to proceed with those one-at-a-time tasks, which I think we decided would do no more than five process decision conversions in that manner. Does that sound good to you?
+
+(the GM, 2026-12-17 ~22:5xZ, leaving ~00:00Z until ~03:00-04:00Z; open then: 485 T138-T140, T136 and T137 done)
