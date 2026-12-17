@@ -1,0 +1,3 @@
+opt2 rc=101 wall=2337 load 15.78->11.43
+opt2 rc=0 wall=6608 load 8.75->10.29
+opt0 rc=0 wall=1099 load 10.29->20.69

@@ -22,3 +22,8 @@ fell from 792 s to 159 s, and the crates' unit time from 1,975 s to 304 s. Their
 were 1.02 (lane), 1.02 (land) and 1.09 (task), and the parallel medians were within the load's noise. A warm rebuild after a
 signature edit of `l7r_shared` was no faster (75 and 46 s against 54 and 58 s). It is not declined: the move, with the map crates
 kept at 2, is made by 477 T691 (`rust/Cargo.toml`'s `[profile.dev]`).
+
+Peak memory, measured by 477 T664 (`docs/records/measurements/2026-12-16/477-t664-crate-peak-rss/results.md`): each crate's
+test-harness rustc at `-j 1` peaks at about 0.22 GB + 11.8 MB per 1,000 lines (r² 0.975 over 35 crates). The four over 1 GB
+are l7r_shared 1.46, l7r_gate_lane 1.23, l7r_gate_measure 1.14 and l7r_guard 1.06. Opt-level 0 lowers a peak by 3-10% only, so
+it is a time lever, not a memory one. The memory lever is the crate split, which is filed open, not decided here.

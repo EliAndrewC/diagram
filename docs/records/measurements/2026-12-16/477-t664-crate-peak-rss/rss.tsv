@@ -1,0 +1,199 @@
+opt2	___	proc-macro	?	34372	0.0	0
+opt2	l7r_shared	lib	2	892652	252.9	0
+opt2	l7r_gate_core	lib	2	261412	32.0	0
+opt2	l7r_gate_research	lib	2	381256	62.3	0
+opt2	l7r_gate_pool	lib	2	223040	12.9	0
+opt2	l7r_gate_registry	lib	2	233188	17.5	0
+opt2	l7r_gate_tree	lib	2	219576	14.2	0
+opt2	l7r_gate_reviews	lib	2	414628	77.8	0
+opt2	l7r_gate_owed	lib	2	314244	51.1	0
+opt2	l7r_gate_plan	lib	2	371736	61.1	0
+opt2	l7r_gate_downloads	lib	2	227456	16.1	0
+opt2	l7r_gate_claims	lib	2	389988	69.6	0
+opt2	l7r_gate_cohort	lib	2	253368	20.4	0
+opt2	l7r_gate_bundle	lib	2	273056	26.4	0
+opt2	l7r_gate_trials	lib	2	331480	43.5	0
+opt2	l7r_gate_arbiter	lib	2	248312	15.8	0
+opt2	l7r_gate_archive	lib	2	242816	16.1	0
+opt2	l7r_gate_ci	lib	2	190888	13.0	0
+opt2	l7r_gate_measure	lib	2	790608	212.4	0
+opt2	l7r_gate_task	lib	2	507336	84.1	0
+opt2	l7r_gate_checks	lib	2	457852	88.6	0
+opt2	l7r_gate_rustc	lib	2	387840	60.6	0
+opt2	l7r_gate_land	lib	2	444380	70.7	0
+opt2	l7r_gate_uncited	lib	2	233848	13.8	0
+opt2	l7r_gate_semantic	lib	2	225704	13.9	0
+opt2	l7r_gate_pages	lib	2	249380	19.3	0
+opt2	l7r_gate_record	lib	2	287332	33.2	0
+opt2	l7r_gate_lane	lib	2	596728	102.8	0
+opt2	l7r_gate_diffrun	lib	2	242272	17.2	0
+opt2	l7r_gate_author	lib	2	203104	8.2	0
+opt2	l7r_mode_a	lib	2	636368	115.7	0
+opt2	l7r_embed	lib	2	157680	0.3	1
+opt0	l7r_shared	lib	?	860432	37.6	0
+opt0	l7r_gate_core	lib	?	238864	3.7	0
+opt0	l7r_gate_research	lib	?	349580	8.3	0
+opt0	l7r_gate_pool	lib	?	205448	2.5	0
+opt0	l7r_gate_registry	lib	?	212680	2.2	0
+opt0	l7r_gate_tree	lib	?	201600	1.9	0
+opt0	l7r_gate_reviews	lib	?	377352	12.9	0
+opt0	l7r_gate_owed	lib	?	287636	6.7	0
+opt0	l7r_gate_plan	lib	?	313160	4.2	141
+opt2	___	proc-macro	?	34488	0.0	0
+opt2	l7r_shared	lib	2	811772	233.5	0
+opt2	l7r_gate_core	lib	2	261588	23.9	0
+opt2	l7r_gate_research	lib	2	364336	55.3	0
+opt2	l7r_gate_pool	lib	2	218144	13.5	0
+opt2	l7r_gate_registry	lib	2	231108	23.9	0
+opt2	l7r_gate_tree	lib	2	219680	11.2	0
+opt2	l7r_gate_reviews	lib	2	422400	78.1	0
+opt2	l7r_gate_owed	lib	2	324084	44.8	0
+opt2	l7r_gate_plan	lib	2	365156	61.2	0
+opt2	l7r_gate_downloads	lib	2	224464	24.4	0
+opt2	l7r_gate_claims	lib	2	386644	78.2	0
+opt2	l7r_gate_cohort	lib	2	245776	25.4	0
+opt2	l7r_gate_bundle	lib	2	268492	29.5	0
+opt2	l7r_gate_trials	lib	2	318412	50.1	0
+opt2	l7r_gate_arbiter	lib	2	242192	24.1	0
+opt2	l7r_gate_archive	lib	2	239972	20.0	0
+opt2	l7r_gate_ci	lib	2	188184	15.0	0
+opt2	l7r_gate_task	lib	2	426212	140.8	0
+opt2	l7r_gate_measure	lib	2	685164	273.1	0
+opt2	l7r_gate_checks	lib	2	410456	127.0	0
+opt2	l7r_gate_rustc	lib	2	364656	77.8	0
+opt2	l7r_gate_land	lib	2	406092	110.1	0
+opt2	l7r_gate_semantic	lib	2	225776	25.8	0
+opt2	l7r_gate_uncited	lib	2	236308	27.7	0
+opt2	l7r_gate_pages	lib	2	248276	27.4	0
+opt2	l7r_gate_record	lib	2	284192	30.4	0
+opt2	l7r_gate_lane	lib	2	521188	88.2	0
+opt2	l7r_gate_diffrun	lib	2	238172	16.3	0
+opt2	l7r_gate_author	lib	2	199412	8.9	0
+opt2	l7r_mode_a	lib	2	626740	171.7	0
+opt2	l7r_embed	lib	2	274336	35.6	0
+opt2	l7r_gate	lib	2	170048	2.1	0
+opt2	l7r_guard	lib	2	640332	141.2	0
+opt2	l7r_browser	lib	2	191840	9.6	0
+opt2	l7r_phases	rlib	2	295352	38.2	0
+opt2	hamlet	test	2	123288	0.4	0
+opt2	l7r_browser	test	2	103300	0.2	0
+opt2	l7r_guard	test	2	128960	0.5	0
+opt2	l7r_gate	test	2	211000	0.7	0
+opt2	l7r_embed	test	2	126008	0.4	0
+opt2	l7r_mode_a	test	2	141072	0.5	0
+opt2	l7r_mode_a	test	2	830380	194.8	0
+opt2	l7r_embed	test	2	284268	34.5	0	embed/src/lib.rs
+opt2	l7r_gate	test	2	414544	5.7	0	gate/src/lib.rs
+opt2	l7r_gate_record	test	2	345008	50.9	0	gate/crates/record/src/lib.rs
+opt2	l7r_gate_lane	test	2	1285604	336.6	0	gate/crates/lane/src/lib.rs
+opt2	l7r_rust	test	2	112720	0.3	0	gate/crates/rustc/src/main.rs
+opt2	l7r_gate_land	test	2	826072	148.6	0	gate/crates/land/src/lib.rs
+opt2	l7r_gate_semantic	test	2	259460	17.1	0	gate/crates/semantic/src/lib.rs
+opt2	l7r_gate_uncited	test	2	285392	24.4	0	gate/crates/uncited/src/lib.rs
+opt2	l7r_gate_archive	test	2	295160	25.1	0	gate/crates/archive/src/lib.rs
+opt2	l7r_gate_checks	test	2	660684	122.9	0	gate/crates/checks/src/lib.rs
+opt2	l7r_gate_ci	test	2	216580	9.3	0	gate/crates/ci/src/lib.rs
+opt2	l7r_gate_task	test	2	855644	158.9	0	gate/crates/task/src/lib.rs
+opt2	l7r_gate_measure	test	2	1191292	475.0	0	gate/crates/measure/src/lib.rs
+opt2	l7r_gate_arbiter	test	2	328100	40.2	0	gate/crates/arbiter/src/lib.rs
+opt2	l7r_gate_claims	test	2	531424	147.3	0	gate/crates/claims/src/lib.rs
+opt2	l7r_gate_cohort	test	2	304864	44.7	0	gate/crates/cohort/src/lib.rs
+opt2	l7r_gate_owed	test	2	377516	78.1	0	gate/crates/owed/src/lib.rs
+opt2	l7r_gate_bundle	test	2	322832	43.9	0	gate/crates/bundle/src/lib.rs
+opt2	l7r_gate_trials	test	2	419092	89.0	0	gate/crates/trials/src/lib.rs
+opt2	l7r_gate_pages	test	2	300764	44.5	0	gate/crates/pages/src/lib.rs
+opt2	l7r_gate_plan	test	2	573512	148.8	0	gate/crates/plan/src/lib.rs
+opt2	l7r_gate_rustc	test	2	556400	137.0	0	gate/crates/rustc/src/lib.rs
+opt2	l7r_gate_registry	test	2	260472	25.0	0	gate/crates/registry/src/lib.rs
+opt2	l7r_gate_reviews	test	2	604356	143.8	0	gate/crates/reviews/src/lib.rs
+opt2	l7r_pool	test	2	112956	0.2	0	gate/crates/pool/src/main.rs
+opt2	l7r_gate_research	test	2	463200	103.7	0	gate/crates/research/src/lib.rs
+opt2	l7r_gate_tree	test	2	255240	25.1	0	gate/crates/tree/src/lib.rs
+opt2	l7r_gate_core	test	2	322136	49.0	0	gate/crates/core/src/lib.rs
+opt2	l7r_gate_pool	test	2	258984	26.7	0	gate/crates/pool/src/lib.rs
+opt2	l7r_gate_downloads	test	2	260316	20.8	0	gate/crates/downloads/src/lib.rs
+opt2	l7r_gate_author	test	2	223588	10.3	0	gate/crates/author/src/lib.rs
+opt2	l7r_gate_diffrun	test	2	282092	27.5	0	gate/crates/diffrun/src/lib.rs
+opt2	l7r_guard	test	2	1112040	319.2	0	guard/src/lib.rs
+opt2	l7r_shared	test	2	1528580	428.7	0	guard/shared/src/lib.rs
+opt2	l7r_browser	test	2	241648	15.8	0	browser/src/lib.rs
+opt2	l7r_phases	test	2	392124	46.6	0	phases/src/lib.rs
+opt0	___	proc-macro	?	34432	0.0	0	
+opt0	l7r_shared	lib	?	717720	22.7	0	guard/shared/src/lib.rs
+opt0	l7r_gate_core	lib	?	225028	2.8	0	gate/crates/core/src/lib.rs
+opt0	l7r_gate_research	lib	?	316144	5.3	0	gate/crates/research/src/lib.rs
+opt0	l7r_gate_pool	lib	?	198708	1.8	0	gate/crates/pool/src/lib.rs
+opt0	l7r_gate_registry	lib	?	199612	1.7	0	gate/crates/registry/src/lib.rs
+opt0	l7r_gate_tree	lib	?	189324	1.2	0	gate/crates/tree/src/lib.rs
+opt0	l7r_gate_reviews	lib	?	331236	6.9	0	gate/crates/reviews/src/lib.rs
+opt0	l7r_gate_owed	lib	?	271540	4.2	0	gate/crates/owed/src/lib.rs
+opt0	l7r_gate_plan	lib	?	341428	8.7	0	gate/crates/plan/src/lib.rs
+opt0	l7r_gate_downloads	lib	?	206084	3.1	0	gate/crates/downloads/src/lib.rs
+opt0	l7r_gate_claims	lib	?	359976	9.2	0	gate/crates/claims/src/lib.rs
+opt0	l7r_gate_cohort	lib	?	238844	4.5	0	gate/crates/cohort/src/lib.rs
+opt0	l7r_gate_bundle	lib	?	248804	3.7	0	gate/crates/bundle/src/lib.rs
+opt0	l7r_gate_trials	lib	?	300540	6.8	0	gate/crates/trials/src/lib.rs
+opt0	l7r_gate_arbiter	lib	?	233888	2.6	0	gate/crates/arbiter/src/lib.rs
+opt0	l7r_gate_archive	lib	?	225196	2.9	0	gate/crates/archive/src/lib.rs
+opt0	l7r_gate_ci	lib	?	186660	0.9	0	gate/crates/ci/src/lib.rs
+opt0	l7r_gate_measure	lib	?	727060	34.8	0	gate/crates/measure/src/lib.rs
+opt0	l7r_gate_task	lib	?	445544	12.8	0	gate/crates/task/src/lib.rs
+opt0	l7r_gate_checks	lib	?	410472	12.7	0	gate/crates/checks/src/lib.rs
+opt0	l7r_gate_rustc	lib	?	344992	9.8	0	gate/crates/rustc/src/lib.rs
+opt0	l7r_gate_land	lib	?	426620	16.2	0	gate/crates/land/src/lib.rs
+opt0	l7r_gate_semantic	lib	?	210916	3.4	0	gate/crates/semantic/src/lib.rs
+opt0	l7r_gate_uncited	lib	?	219896	3.7	0	gate/crates/uncited/src/lib.rs
+opt0	l7r_gate_pages	lib	?	233112	5.1	0	gate/crates/pages/src/lib.rs
+opt0	l7r_gate_record	lib	?	269680	5.7	0	gate/crates/record/src/lib.rs
+opt0	l7r_gate_lane	lib	?	578916	26.8	0	gate/crates/lane/src/lib.rs
+opt0	l7r_gate_diffrun	lib	?	219316	3.4	0	gate/crates/diffrun/src/lib.rs
+opt0	l7r_gate_author	lib	?	186856	1.3	0	gate/crates/author/src/lib.rs
+opt0	l7r_mode_a	lib	?	597364	21.7	0	mode_a/src/lib.rs
+opt0	l7r_embed	lib	?	261620	6.0	0	embed/src/lib.rs
+opt0	l7r_gate	lib	?	204264	1.2	0	gate/src/lib.rs
+opt0	l7r_guard	lib	?	579268	26.2	0	guard/src/lib.rs
+opt0	l7r_browser	lib	?	184928	2.2	0	browser/src/lib.rs
+opt0	l7r_phases	rlib	?	279128	7.5	0	phases/src/lib.rs
+opt0	hamlet	test	?	122572	0.2	0	phases/src/bin/hamlet.rs
+opt0	l7r_browser	test	?	102916	0.3	0	browser/src/main.rs
+opt0	l7r_guard	test	?	138848	0.8	0	guard/src/main.rs
+opt0	l7r_gate	test	?	321216	1.3	0	gate/src/main.rs
+opt0	l7r_embed	test	?	126036	0.3	0	embed/src/main.rs
+opt0	l7r_mode_a	test	?	185160	0.5	0	mode_a/src/main.rs
+opt0	l7r_mode_a	test	?	787208	41.4	0	mode_a/src/lib.rs
+opt0	l7r_embed	test	?	264868	5.9	0	embed/src/lib.rs
+opt0	l7r_gate	test	?	709264	6.3	0	gate/src/lib.rs
+opt0	l7r_gate_record	test	?	318140	10.7	0	gate/crates/record/src/lib.rs
+opt0	l7r_gate_lane	test	?	1183108	113.4	0	gate/crates/lane/src/lib.rs
+opt0	l7r_rust	test	?	122020	0.4	0	gate/crates/rustc/src/main.rs
+opt0	l7r_gate_land	test	?	795492	56.9	0	gate/crates/land/src/lib.rs
+opt0	l7r_gate_archive	test	?	272276	6.8	0	gate/crates/archive/src/lib.rs
+opt0	l7r_gate_semantic	test	?	237476	6.7	0	gate/crates/semantic/src/lib.rs
+opt0	l7r_gate_uncited	test	?	258384	7.6	0	gate/crates/uncited/src/lib.rs
+opt0	l7r_gate_checks	test	?	594960	38.9	0	gate/crates/checks/src/lib.rs
+opt0	l7r_gate_ci	test	?	282932	3.0	0	gate/crates/ci/src/lib.rs
+opt0	l7r_gate_task	test	?	757740	42.4	0	gate/crates/task/src/lib.rs
+opt0	l7r_gate_measure	test	?	1103756	83.1	0	gate/crates/measure/src/lib.rs
+opt0	l7r_gate_arbiter	test	?	314944	7.8	0	gate/crates/arbiter/src/lib.rs
+opt0	l7r_gate_claims	test	?	482176	21.7	0	gate/crates/claims/src/lib.rs
+opt0	l7r_gate_cohort	test	?	286092	5.3	0	gate/crates/cohort/src/lib.rs
+opt0	l7r_gate_owed	test	?	343760	16.1	0	gate/crates/owed/src/lib.rs
+opt0	l7r_gate_bundle	test	?	285968	8.9	0	gate/crates/bundle/src/lib.rs
+opt0	l7r_gate_trials	test	?	380732	13.8	0	gate/crates/trials/src/lib.rs
+opt0	l7r_gate_plan	test	?	508404	22.0	0	gate/crates/plan/src/lib.rs
+opt0	l7r_gate_pages	test	?	276724	7.2	0	gate/crates/pages/src/lib.rs
+opt0	l7r_gate_rustc	test	?	514448	23.2	0	gate/crates/rustc/src/lib.rs
+opt0	l7r_gate_registry	test	?	235940	7.1	0	gate/crates/registry/src/lib.rs
+opt0	l7r_pool	test	?	120376	0.3	0	gate/crates/pool/src/main.rs
+opt0	l7r_gate_reviews	test	?	545456	23.2	0	gate/crates/reviews/src/lib.rs
+opt0	l7r_gate_research	test	?	414568	16.9	0	gate/crates/research/src/lib.rs
+opt0	l7r_gate_core	test	?	288444	7.5	0	gate/crates/core/src/lib.rs
+opt0	l7r_gate_diffrun	test	?	258116	5.3	0	gate/crates/diffrun/src/lib.rs
+opt0	l7r_gate_downloads	test	?	234088	3.7	0	gate/crates/downloads/src/lib.rs
+opt0	l7r_gate_author	test	?	201836	3.0	0	gate/crates/author/src/lib.rs
+opt0	l7r_gate_tree	test	?	229972	5.1	0	gate/crates/tree/src/lib.rs
+opt0	l7r_gate_pool	test	?	237708	5.6	0	gate/crates/pool/src/lib.rs
+opt0	l7r_shared	test	?	1475548	89.3	0	guard/shared/src/lib.rs
+opt0	l7r_browser	test	?	214584	6.2	0	browser/src/lib.rs
+opt0	l7r_guard	test	?	1042624	60.7	0	guard/src/lib.rs
+opt0	l7r_phases	test	?	370148	14.1	0	phases/src/lib.rs

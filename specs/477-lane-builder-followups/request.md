@@ -111,3 +111,10 @@ The GM, ~00:47Z, as the task line quotes him: "the builder deliberately doesn't 
 (the GM, 2026-12-16 ~18:2xZ, on 477 T651's map-work switch)
 
 (copied verbatim from specs/489-lane-builder-followups-2/request.md, where they were first recorded)
+
+## 2026-12-16: RAM is the build's bottleneck (477 T664)
+
+> saving RAM is our biggest bottleneck ... any Rust changes which make compiling take less RAM would be huge
+
+(the GM, 2026-12-16 ~19:2xZ, as `specs/491-fast-tests/request.md` records him, the ellipsis its own; T664's task line also
+paraphrased him on breaking up crates into smaller crates, words no request.md holds)

@@ -6210,6 +6210,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T664 Approach (checklist part A)": {
+   "sha256": "8d76f1c8cd9014dfdd95f75090c9285b1e481bba52a092454579f963ccb01983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25784,6 +25790,46 @@
      "summary": "The profile's comment is rewritten to cite T661 and T655; declined-rust-compile-levers.md says the move is made here",
      "class": "within",
      "why": "A record of the change itself."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T664 (the peak compile memory 477 T655's builder did not measure, wanted by the GM's words on RAM of 2026-12-16 ~19:2xZ)",
+    "### T664 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T664-D1",
+     "summary": "Measure on a git archive of HEAD a448bb5641 with a fresh target: cargo test --workspace --no-run -j 1, once with the workspace crates at opt-level 2 and once at 0, dependencies held at 2; a RUSTC_WORKSPACE_WRAPPER logs each workspace rustc's /usr/bin/time -v peak RSS, wall time and unit.",
+     "class": "within",
+     "why": "The task line asks for each workspace crate's rustc peak RSS by /usr/bin/time -v, one crate at a time at -j 1, at opt-level 2 and 0; -j 1 runs one rustc at a time, and holding dependencies at 2 isolates the workspace crates the task line names. Serves the GM's 'saving RAM is our biggest bottleneck' (request.md 2026-12-16 ~19:2xZ)."
+    },
+    {
+     "id": "T664-D2",
+     "summary": "Rank all 35 crates' harness and library peaks at both opt-levels with LOC and workspace dependents from cargo metadata (rank.py -> ranked.tsv); green exit is 35 of 35 recorded.",
+     "class": "within",
+     "why": "Exactly the task line's 'ranked, with each crate's LOC and dependents'. The green exit names only the peaks, but the goal (item 1) and constraints (item 2) still carry the split pricing and the Found-and-left names which crates a split lowers; nothing asked is dropped."
+    },
+    {
+     "id": "T664-D3",
+     "summary": "Nothing changed: the four crates over 1 GB (l7r_shared, l7r_gate_lane, l7r_gate_measure, l7r_guard) are filed as split tasks T703 (the two gate leaves, cheap) and T704 (shared, guard), ordered before T676's ordering and jobs step.",
+     "class": "within",
+     "why": "The task line says 'measured, nothing changed' and asks which crates a split would lower the peak for and what each would cost; the splits are identified, graded by cost and filed open rather than declined, so the GM's 'any Rust changes which make compiling take less RAM would be huge' is carried forward, not narrowed."
+    },
+    {
+     "id": "T664-D4",
+     "summary": "Opt-level 0 lowers peaks 3-10% and times 3.0-8.4x, so it is recorded as a time lever not a memory one; T661 (opt-level 0) is told memory does not argue either way; no lever adopted here.",
+     "class": "within",
+     "why": "A reading of the measurement, not a scope decision: opt-level 0 is not declined here (T661 owns it, and the GM's 2026-12-16 ~19:2xZ words favour no optimization in builders). Nothing the GM asked is left out."
+    },
+    {
+     "id": "T664-D5",
+     "summary": "Order: after 477 T655, before T676, T678 and T661; budget one landing; a measurement record named by the declined-levers audit entry.",
+     "class": "within",
+     "why": "Sequencing and bookkeeping; the GM ranked measurement tasks right after showstoppers (request-491, 2026-12-16 ~17:5xZ), and measuring before the tasks that consume the peaks follows."
     }
    ]
   }
