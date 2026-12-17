@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "6",
-    "why": "b5 holds T633's finished work with no builder (waits on T695) and counts against the 5, so T695 itself cannot start - 6 counted = 5 working; back to 5 when T633 resumes",
+    "state": "5",
+    "why": "b5 now works T711 (T633's work kept at refs/l7r/keep/477-T633-work), so 6 counted would mean 6 working - memguard killed a rustc at 6 (2026-12-17 ~02:50Z)",
     "who": "Eli Courtwright",
-    "utc": "2026-12-17T04:47:38Z"
+    "utc": "2026-12-17T06:46:48Z"
   },
   "lane-dispatch": {
     "state": "runner",
