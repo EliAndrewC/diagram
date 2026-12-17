@@ -6359,7 +6359,7 @@
    "declared": "spec-fidelity"
   },
   "### T700 Approach (checklist part A)": {
-   "sha256": "aa5bc96170265f1a95a6353b8ada90d6cec42671a980db2d71f2204449d6afd5",
+   "sha256": "c181f3d7950cc4edf35d304e334ec299af98d628b027f4ec9fdb07f716609a05",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -6480,6 +6480,12 @@
   },
   "### T637 Approach (checklist part A)": {
    "sha256": "6158f2151f00de91f754f46256fb9f976cd03a493bd2e63291502b629b14f539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T700 repair r597 (origin/main cdf061187c did not merge into staging 353b117a74: a conflict in rustc's tests/critical.rs)": {
+   "sha256": "c50e28664736fdb511ce33a4601156ebe11660989c2f08da03e344cf6f2ecc6f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -27141,6 +27147,48 @@
      "summary": "T637 runs after T481 and T551 and independently of T617. Done means one named test covering each case: same state, an unrelated hand-in, the repair's filing, another repair's brief, its own brief, and 3599 s against 3600 s.",
      "class": "within",
      "why": "Ordering is scheduling. The test enforces exactly what the task line asks for ('with a test'), so it serves the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T700 Approach (checklist part A)",
+    "### T700 repair r597 (origin/main cdf061187c did not merge into staging 353b117a74: a conflict in rustc's tests/critical.rs)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r597 critical.rs taken at staging's side",
+     "summary": "The conflict in rustc's tests/critical.rs is resolved to staging's side: main's const { assert!(JOBS_DEFAULT > WIDE_DEFAULT) } clippy mend is dropped with the assertion it mended, since T700 removed the jobs field and both constants it reads.",
+     "class": "within",
+     "why": "The GM's T700 words retire per-builder compiler limits in favour of one machine-wide limit; staging already removed the per-slot -j and its constants under that request, so main's mend has no code left to mend and would not compile. The constraint 'r594's clippy mends kept wherever the code they mend still stands' keeps every mend that still has a subject. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "r597 rest of cdf061187c carried as it stands",
+     "summary": "lane's runner/run/orphan.rs and its test from main merged cleanly and are carried unchanged.",
+     "class": "within",
+     "why": "Taking main's change whole is the repair's goal (staging and develop carry origin/main so the tier can take main again); no part of main is dropped."
+    },
+    {
+     "id": "Approach block now holds the repair's checklist",
+     "summary": "The '### T700 Approach (checklist part A)' block, earlier T700's token-pool checklist (CLEAR in round 2), now states the r597 repair's goal, constraints, exits and done-measure.",
+     "class": "within",
+     "why": "It changes no behavior of T700: the token pool is already on staging (353b117a74), and the repair's constraints name T700's pool as binding. It records the current pass's checklist, not a reduction of the GM's machine-wide limit; the pool's after-measurement remains T708's, which this block does not withdraw."
+    },
+    {
+     "id": "Found and left: rustc.rs at 1002 lines (T720)",
+     "summary": "rust/gate/crates/rustc/src/rustc.rs is 1002 lines on staging, past the 1,000-line bar, so builder-checks is red on staging's own content; not split here, filed as T720 to land before T717.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A known defect (a gate check red) is left unfixed by this pass, so it is a narrowing and presumed wrong. It is legitimate because the GM's own words (2026-12-16, 'a gap found by hand is filed, and worked at once') ask that such a find be filed and 'immediately worked, or at least immediately added to the queue', which T720 does with an ordering ahead of T717; and the defect is staging's own content (main holds the file at 1000), outside the merge's files, not something the repair introduced or can fix by resolving the conflict. The defect is not dropped, only carried by its own task."
+    },
+    {
+     "id": "Found and left: POOL_TREES_KEPT_BUSY history refused by check-process-idents (T721)",
+     "summary": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md (477 T633) is refused by check-process-idents on staging; not fixed here, filed as T721 to land before T717.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately from T720: a different file and check, but the same grounds. It is staging's own content from 477 T633, outside the repair's files and untouched by the conflict; the GM's own words ask a found gap to be filed and at least queued at once, and T721 is filed and ordered ahead of T717. Nothing is left unfiled."
     }
    ]
   }

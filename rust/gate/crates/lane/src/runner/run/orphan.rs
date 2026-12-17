@@ -57,26 +57,22 @@ pub(super) fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, b
     let line = &all[i];
     let at = line["attempt"].as_str()?;
     let n = line["n"].as_u64()?;
-    let r = line["repair"].as_str()?;
+    // a line naming no repair is none of the lane's fix-ups
+    line["repair"].as_str()?;
     let name = Path::new(at).file_name()?.to_string_lossy().into_owned();
     let beside = name.starts_with(&format!("{}.{BESIDE}-{n}.", b.id));
     if line[fixup::EARLY] != true || (name != format!("{}-{n}.log", b.id) && !beside) {
         return None;
     }
     // its gate's end anywhere in the log (a fix-up re-owed by a late red reply, `fixup/late.rs`, writes its early line again after
-    // that gate's `beside` line), or its repair's ended line after it
+    // that gate's `beside` line); its repair's ended line needs no test of its own, being the batch's last `fixup` line, never early
+    // (`fixup.rs` drops `early` as it writes `ended`), so the test above has already said none
     let gate_end = |l: &Value| {
         l["batch"] == b.id.as_str()
             && (l["event"] == "run" || l["event"] == BESIDE)
             && l["attempt"] == at
     };
-    let ended = |l: &Value| {
-        l["batch"] == b.id.as_str()
-            && l["event"] == fixup::KIND
-            && l["repair"] == r
-            && l["ended"] == true
-    };
-    if all.iter().any(gate_end) || all[i + 1..].iter().any(ended) {
+    if all.iter().any(gate_end) {
         return None;
     }
     let by = all[..i]
@@ -134,7 +130,7 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     );
     let output = output + &super::stream::steps(l.common, &events, (span.0, &span.1), &tree);
     let reds = attribute::reds(&events, (span.0, &span.1), &tree, &output);
-    let lint = fixup::head::of(&reds);
+    let head_start = fixup::head::of(&reds);
     let units: Vec<String> = reds.into_iter().map(|x| x.unit).collect();
     let set: Vec<String> = line["carried"]
         .as_array()
@@ -156,7 +152,7 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
         review: Vec::new(),
         own: Vec::new(),
         stray: Verdict::Unplaced,
-        lint,
+        lint: head_start,
     };
     fixup::owed(l, &b.id, &tree, &[], &mut out, false, &mut Fix::default())?;
     Ok(true)

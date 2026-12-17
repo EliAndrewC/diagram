@@ -240,3 +240,106 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T720 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T720 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T721 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T721 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+
+### T700 repair r597 (origin/main cdf061187c did not merge into staging 353b117a74: a conflict in rustc's tests/critical.rs)
+
+- **Approach**: the correctness tier's merge of origin/main cdf061187c (lane-566 fix-up r594) into staging 353b117a74 stopped in
+  `rust/gate/crates/rustc/src/rustc/tests/critical.rs`. From the merge base bc66dfdbfc, main's side turned the line
+  `assert!(JOBS_DEFAULT > crate::rustc::slot::jobs::WIDE_DEFAULT);` into a `const { assert!(...) }` block, a clippy mend
+  (`assertions_on_constants`). Staging's side, 477 T700 (one machine-wide token pool in place of each slot's fixed `-j`), deleted that
+  line, the `Slots::critical(..).jobs` assertion above it and its comment, along with the `jobs` field, `critical::JOBS_DEFAULT` and the
+  `-j` knobs they read. Resolved to staging's side: the block is gone. Main's clippy mend has nothing left to mend, and keeping it would
+  name a field and a constant staging no longer has, so it would not compile. The rest of cdf061187c (`lane`'s `runner/run/orphan.rs`
+  and its test) merged cleanly and is carried as it stands. Red-first: none to show. This is a merge conflict, not a behavior; its red
+  is the merge stopping (observed 2026-12-17, method: `git status` in the held tree, 1 unmerged path) and `<<<<<<<` markers in the file
+  (staged only after `git checkout --ours`, the guard refusing a marked file before that).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| critical.rs taken at staging's side | rustc's 374 tests green on the merged tree (observed 2026-12-17, method: `make builder-checks` test step) | none | none | none |
+| main's lane orphan change carried | lane's 1215 tests green on the merged tree (observed 2026-12-17, method: `make builder-checks` test step) | none | none | none |
+
+### T700 Approach (checklist part A)
+
+1. **The goal, in the world.** Staging and develop carry origin/main cdf061187c, so the correctness tier can take main again.
+2. **The constraints.** 477 T700 (the token pool, no per-slot `-j`); r594's clippy mends, kept wherever the code they mend still stands.
+3. **Where each comes from.** O: `git diff bc66dfdbfc cdf061187c` and `git diff bc66dfdbfc 353b117a74` of the file (2026-12-17).
+4. **Do they describe the world here?** Yes: HEAD's rustc has no `jobs` field and no `critical::JOBS_DEFAULT` (observed 2026-12-17,
+   method: grep of `rust/gate/crates/rustc/src` for `JOBS_DEFAULT`, `WIDE_DEFAULT` and `pub jobs`; the only hit is cover.rs's own
+   private constant).
+5. **The order.** After 477 T700 and lane-566's fix-up r594, both landed on their own sides. Before the next take of main.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane rust/gate/crates/rustc"` tests green (lane 1215, rustc 374,
+   and lane's dependent rust/gate). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None. The conflict is one assertion line, and the side that removed what it reads wins.
+8. **The budget.** One landing.
+9. **Done, measured.** No marker is left (`grep -c '<<<<'` 0), and the merge is handed in through `make builder-done`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on the map changes. Staging cannot take main until this lands.
+
+**Found and left?**
+- `rust/gate/crates/rustc/src/rustc.rs` is 1002 lines on staging 353b117a74, past the 1,000-line bar (observed 2026-12-17, method: `wc -l`
+  of `git show HEAD:` the file; main has it at 1000), so `make builder-checks` is red on staging's own content, not this merge.
+  Not fixed here: it is outside the repair's files, and a split is more than one pass. Filed as T720; lands before T717.
+- `docs/process/POOL_TREES_KEPT_BUSY/history/01.md` (477 T633) is refused by check-process-idents, also staging's own content.
+  Not fixed here: it is outside the repair's files. Filed as T721; lands before T717.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
