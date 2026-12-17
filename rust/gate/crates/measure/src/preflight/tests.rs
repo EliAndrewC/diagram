@@ -534,8 +534,14 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
     const RECORD: &str = "docs/records/measurements/2026-11-27/x/results.md";
+    // an engine file the diagram key reads: `A`, a `.py`, is none since 477 T697
+    const ENGINE: &str = "rust/phases/src/a.rs";
     let clone = repo("pf-lane-clone");
-    for (path, text) in [(PLAN, "# plan\n"), (FETCHED, "{\"a\": 1}\n")] {
+    for (path, text) in [
+        (PLAN, "# plan\n"),
+        (FETCHED, "{\"a\": 1}\n"),
+        (ENGINE, "pub fn a() {}\n"),
+    ] {
         std::fs::create_dir_all(clone.join(path).parent().unwrap()).unwrap();
         std::fs::write(clone.join(path), text).unwrap();
     }
@@ -564,6 +570,7 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
         append(PLAN, "### T99 (<why>)\n");
         append(FETCHED, "{\"b\": 2}\n");
         append(A, "z = 3\n");
+        append(ENGINE, "pub fn z() {}\n");
         std::fs::create_dir_all(root.join(RECORD).parent().unwrap()).unwrap();
         std::fs::write(root.join(RECORD), "measured\n").unwrap();
         git(root, &["add", RECORD]);
@@ -582,7 +589,7 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     writes(&lane);
     let (code, out) = go(&check, &t);
     assert_eq!(code, 1);
-    for named in [PLAN, FETCHED, A, RECORD] {
+    for named in [PLAN, FETCHED, A, ENGINE, RECORD] {
         assert!(out.contains(named), "{named}: {out}");
     }
     assert_ne!(key(), before);

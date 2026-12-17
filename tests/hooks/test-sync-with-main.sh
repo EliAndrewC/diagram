@@ -682,6 +682,8 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/docs/settings"; cp "$HERE/../../Makefile" "$R/Makefile"; echo '{}' > "$R/docs/settings/switches.json"
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
+# `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`
+case "${1:-} ${2:-}" in "switches map-skip") [ -n "${MAP_OFF:-}" ] || exit 1; echo "map-work off: $3 skipped"; exit 0 ;; esac
 case "${1:-} ${2:-}" in "log "*|"switches "*) exit 0 ;; esac
 # the layout resolver (463 T076), answered from LAYOUT_<NAME> and unlogged; unset, exit 2, as a binary built before T076 answers;
 # `layout shape` is never answered (exit 2, as once R0 drops it): no recipe asks it since 476 T96
@@ -707,6 +709,11 @@ rm -f "$R/.calls"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "every map drawn: render-sync exits 0" 0 $?
 [ "$(cat "$R/.calls" 2>/dev/null)" = "$want" ] && yes_ || no_ "render-sync did not run the driver, the index and the site, in that order: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 expect_out "render-sync: the record's site fresh (research/site/index.html)"
+# the map work off (477 T697): no map drawn, the skip said, the index and the site still brought up to date
+rm -f "$R/.calls"
+OUT=$(cd "$R" && MAP_OFF=1 MAP_FAILS=1 make --no-print-directory render-sync 2>&1); check "map work off: render-sync exits 0" 0 $?
+[ "$(cat "$R/.calls" 2>/dev/null)" = "$(printf 'pool index\nrecord site-stale --root %s' "$R")" ] && yes_ || no_ "map work off: render-sync drew a map or skipped the index or the site: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
+expect_out "map-work off: render-sync's maps (pool map --all) skipped"
 # the main-tree guard: the resolver's main-checkout is main, refused without the GM's override, which sync-with-main.sh sets
 # (476 T54: the old shape's arm, a tree holding .clones/ is main, removed with step 11)
 local RP; RP=$(cd "$R" && pwd -P); rm -f "$R/.calls"; mkdir -p "$R/.clones"

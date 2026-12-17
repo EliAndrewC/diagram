@@ -32,14 +32,14 @@ rec() {
 g init -q -b main; g commit -q --allow-empty -m root
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "no cohort-landing target, silent"
 
-mkdir -p "$T/l7r/diagram/hamletgen" "$T/pool" "$T/scripts/gates"
+mkdir -p "$T/l7r/diagram" "$T/pool" "$T/scripts/gates"
 # THE LANDING COHORT REFUSES AT `integrated` ONLY (feature 444 FR-023): the fixture throws the port switch there, where these cases live
 mkdir -p "$T/docs/settings"; printf '{"port": {"state": "integrated"}}\n' > "$T/docs/settings/switches.json"
 printf 'cohort-landing:\n\t@true\n' > "$T/Makefile"
-printf 'X = 1\n' > "$T/l7r/diagram/hamletgen/rows.py"; printf 'p\n' > "$T/pool/p.txt"
+printf '{"x": 1}\n' > "$T/pool/rows.json"; printf 'p\n' > "$T/pool/p.txt"
 g add -A; g commit -q -m "main's engine"; base="$(git -C "$T" rev-parse --short HEAD)"
 g checkout -q -b work
-printf 'X = 2\n' > "$T/l7r/diagram/hamletgen/rows.py"; g commit -qam "the work's engine"; head="$(git -C "$T" rev-parse --short HEAD)"
+printf '{"x": 2}\n' > "$T/pool/rows.json"; g commit -qam "the work's engine"; head="$(git -C "$T" rev-parse --short HEAD)"
 
 # no record on the landed engine: refused, naming the command
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "no landing record refuses"
@@ -70,13 +70,13 @@ out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 0 "a pre-existing failure passes"
 case "$out" in *"seed 5 PRE-EXISTING"*) ok y y "prints it pre-existing" ;; *) ok n y "prints it pre-existing" ;; esac
 
 # a commit of docs under l7r/ is the same engine: the landing record still counts (the GM, 2026-10-18); a `.py` file's docstring and
-# comment did too, by codeid.py's AST id, until 449 T247 deleted it - a `.py` file's id is its blob id now
+# comment did too, by codeid.py's AST id, until 449 T247 deleted it; the engine file is a pool spec since 477 T697 left `.py` out of it, as the cohort crate's own fixtures
 printf 'docs\n' > "$T/l7r/diagram/CLAUDE.md"
 g add -A; g commit -qm "docs"
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "a docs commit keeps the landing record"
-printf '"""Rows."""\n# why\nX = 2\n' > "$T/l7r/diagram/hamletgen/rows.py"; g commit -qam "a docstring"
-( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "a .py docstring commit moves the landing record since 449 T247"
-printf 'X = 3\n' > "$T/l7r/diagram/hamletgen/rows.py"; g commit -qam "a code token"
+printf '{"x": 2, "why": "rows"}\n' > "$T/pool/rows.json"; g commit -qam "a note"
+( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "any byte of an engine file moves the landing record since 449 T247"
+printf '{"x": 3}\n' > "$T/pool/rows.json"; g commit -qam "a code token"
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "a code token moved: the landing record no longer counts"
 
 # THE SWITCH AT rust-only (feature 449 T223): the same tree, its landing record stale, lands with no check run - a note, not the

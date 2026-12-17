@@ -30,3 +30,15 @@ pub(super) fn kept(root: &Path, found: Vec<PathBuf>) -> (Vec<PathBuf>, String) {
     let line = map_work::skipped(&format!("the Rust checks of {}", names.join(", ")));
     (kept, format!("rust-checks: {line}\n"))
 }
+
+// A run left no crate to `cmd`: `said`, the line of those left out, then that line (477 T718: out of `rustc.rs`, at 1,002 lines).
+pub(super) fn nothing(said: String, cmd: &str) -> crate::Reply {
+    crate::Reply {
+        stdout: format!(
+            "{said}rust-checks: no Rust crate under {}/ - nothing to {cmd}\n",
+            super::CRATES
+        ),
+        stderr: String::new(),
+        code: 0,
+    }
+}

@@ -26,7 +26,7 @@ check() { # label expected-rc actual-rc
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 MAIN=$TMP/main; git init -q -b main "$MAIN"
 mkdir -p "$MAIN/scripts/hooks/lib" "$MAIN"
-echo 'echo guard' > "$MAIN/scripts/hooks/x-hooks.sh"; echo 'x = 1' > "$MAIN/m.py"; echo doc > "$MAIN/README.md"
+echo 'echo guard' > "$MAIN/scripts/hooks/x-hooks.sh"; echo 'x = 1' > "$MAIN/m.py"; mkdir -p "$MAIN/rust/x"; echo 'pub const X: u32 = 1;' > "$MAIN/rust/x/e.rs"; echo doc > "$MAIN/README.md"
 git -C "$MAIN" add -A; git -C "$MAIN" commit -qm base
 W=$TMP/clone; git clone -q "$MAIN" "$W"
 
@@ -46,7 +46,9 @@ mkdir -p "$W/l7r/diagram/ci"; echo 'x = 1' > "$W/l7r/diagram/ci/decision.py"; gi
 # `source = ["l7r"]`), and feature 177 found `make done` answering "already verified" on a delta that
 # rewrote four ci modules. A surface that owes 100% coverage must be able to re-open the gate that
 # enforces it. GM 2026-09-03: *"I think a short-circuit for 'measured but engine' is best."*
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "ci-only change NOW needs a stamp (178 FR-001 supersedes FR-025's local half)" 1 $?
+# 477 T697 left `.py` out of the diagram area (0 tracked under l7r/ since 444 T39 deleted the Python engine, its coverage floor
+# with it), so a ci `.py` owes no stamp again: the module that case guarded is gone
+OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a ci .py change needs no stamp since 477 T697" 0 $?
 # ...and then REMOVE it, restoring the fixture exactly as the cases below found it. Under FR-001 the
 # ci file is diagram-area content, so leaving it behind (as this case did while ci/ was excluded)
 # hands every later case an unstamped diagram change and they fail on that instead of on what they
@@ -68,10 +70,10 @@ echo 'echo edited again' > "$W/scripts/hooks/x-hooks.sh"; git -C "$W" commit -qa
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "scripts/ edited after the stamp -> refused" 1 $?
 case $OUT in *"DIFFERENT code"*) : ;; *) echo "FAIL  stale-stamp refusal must say the code differs: $OUT"; FAILED=1 ;; esac
 
-# the hooks stamp does not vouch for engine Python, and vice versa
+# the hooks stamp does not vouch for engine code, and vice versa (a Rust file: no `.py` is engine code since 477 T697)
 ( cd "$W" && "$STAMP" stamp --write hooks )
-echo 'x = 2' > "$W/m.py"; git -C "$W" commit -qam engine
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "engine Python change, only a hooks stamp -> refused" 1 $?
+echo 'pub const X: u32 = 2;' > "$W/rust/x/e.rs"; git -C "$W" commit -qam engine
+OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "engine Rust change, only a hooks stamp -> refused" 1 $?
 case $OUT in *"diagram: no green gate"*) : ;; *) echo "FAIL  refusal must name the diagram area: $OUT"; FAILED=1 ;; esac
 ( cd "$W" && "$STAMP" stamp --write diagram )
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "both areas stamped -> allowed" 0 $?
@@ -92,9 +94,9 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edited a
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  stale page stamp must say the code differs: $OUT"; FAILED=1 ;; esac
 ( cd "$W" && "$STAMP" stamp --write page )
 
-# THE REGISTRY'S DOCSTRINGS ARE PAGE PROSE (feature 189): a docstring edit owes `page` - and `diagram` too since 449 T247, a `.py`
-# file's id its blob id (the registry's Python, the feature's subject, left with 449 T149 and T158);
-# a code edit in the same file owes both. The new file is stamped in both areas first, so only the EDIT is judged.
+# THE REGISTRY'S DOCSTRINGS ARE PAGE PROSE (feature 189): a docstring edit owes `page`, and a code edit in the same file `page`
+# too - never `diagram` since 477 T697 left `.py` out of it (the registry's Python, the feature's subject, left with 449 T149 and
+# T158). The new file is stamped in both areas first, so only the EDIT is judged.
 mkdir -p "$W/l7r/diagram/interactive/classes"
 printf 'class Farmhouse:\n    """What: a house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/l7r/diagram/interactive/classes/homestead.py"
 git -C "$W" add -A; git -C "$W" commit -qm registry; ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
@@ -103,13 +105,14 @@ printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n
 git -C "$W" commit -qam prose
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a DOCSTRING edit in the registry -> refused (page)" 1 $?
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  the docstring edit must stale the page stamp: $OUT"; FAILED=1 ;; esac
-case $OUT in *"diagram: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  a .py docstring edit re-opens the gate since 449 T247: $OUT"; FAILED=1 ;; esac
+case $OUT in *"diagram:"*) echo "FAIL  a .py edit owes no diagram stamp since 477 T697: $OUT"; FAILED=1 ;; *) : ;; esac
 ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "page-check re-stamped -> the prose edit lands" 0 $?
 printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farm house"\n' > "$W/l7r/diagram/interactive/classes/homestead.py"
 git -C "$W" commit -qam code
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a CODE edit in the registry -> refused" 1 $?
-case $OUT in *"diagram: the last green gate ran against DIFFERENT code"*"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  a code edit must owe BOTH stamps: $OUT"; FAILED=1 ;; esac
+case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  a code edit must owe the page stamp: $OUT"; FAILED=1 ;; esac
+case $OUT in *"diagram:"*) echo "FAIL  a .py code edit owes no diagram stamp since 477 T697: $OUT"; FAILED=1 ;; *) : ;; esac
 ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
 
 # a comment added AFTER the green run is not "different code" (GM 2026-08-26): the stamp hashes a .rs file's comment-free
@@ -119,8 +122,8 @@ mkdir -p "$W/rust/x"; printf 'fn f() -> i32 {\n    2\n}\n' > "$W/rust/x/m.rs"; g
 printf '// see research/contents.json#water\nfn f() -> i32 {\n    2 // unchanged\n}\n' > "$W/rust/x/m.rs"; git -C "$W" commit -qam why
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a .rs comment edit after the stamp -> still allowed" 0 $?
 printf '"""why this is 2"""\nx = 2\n' > "$W/m.py"; git -C "$W" commit -qam why-py
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a .py docstring edit after the stamp -> refused since 449 T247" 1 $?
-echo 'x = 3' > "$W/m.py"; git -C "$W" commit -qam engine3
+OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a .py edit after the stamp -> allowed since 477 T697" 0 $?
+echo 'pub const X: u32 = 3;' > "$W/rust/x/e.rs"; git -C "$W" commit -qam engine3
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "code edit after the stamp -> refused" 1 $?
 ( cd "$W" && "$STAMP" stamp --write diagram )
 
@@ -129,7 +132,7 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "code edit afte
 ( cd "$W" && "$STAMP" stamp --fresh hooks ); check "--fresh hooks right after the stamp -> 0" 0 $?
 echo 'echo edited once more' > "$W/scripts/hooks/x-hooks.sh"
 ( cd "$W" && "$STAMP" stamp --fresh hooks ); check "--fresh hooks after a guard edit -> 1" 1 $?
-echo 'x = 4' > "$W/m.py"
+echo 'pub const X: u32 = 4;' > "$W/rust/x/e.rs"
 ( cd "$W" && "$STAMP" stamp --fresh diagram ); check "--fresh diagram after an engine edit -> 1" 1 $?
 git -C "$W" commit -qam guard3
 

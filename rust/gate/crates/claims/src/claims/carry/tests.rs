@@ -198,10 +198,11 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
 }
 
 #[test]
-fn a_python_change_is_engine_code_as_any_engine_path_s_is() {
-    // a Python module in the merge base's first commit (the fixture holds none since feature 449 T158)
-    let root = crate::claims::tests::fixture_with("claims-carry-python", &|r| {
-        put(r, "l7r/diagram/m.py", "GAP = 12\n");
+fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
+    // a Rust module in the merge base's first commit; a `.py` file is no engine code since 477 T697 (the Python engine deleted by
+    // feature 444 T39)
+    let root = crate::claims::tests::fixture_with("claims-carry-module", &|r| {
+        put(r, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
     });
     feature(&root);
     commit_as_origin(&root, "features");
@@ -211,14 +212,21 @@ fn a_python_change_is_engine_code_as_any_engine_path_s_is() {
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
-    // a comment alone is engine code since feature 449 T247: the docstring-blind id left with `codeid.py`
-    put(&root, "l7r/diagram/m.py", "GAP = 12  # a comment\n");
-    assert!(touches_engine(&root));
-    put(&root, "l7r/diagram/m.py", "GAP = 12\n");
     put(&root, "l7r/diagram/added.py", "x = 1\n");
+    assert!(!touches_engine(&root));
+    std::fs::remove_file(root.join("l7r/diagram/added.py")).unwrap();
+    // a comment alone is engine code since feature 449 T247: the docstring-blind id left with `codeid.py`
+    put(
+        &root,
+        "rust/phases/src/m.rs",
+        "pub const GAP: u32 = 12; // a comment\n",
+    );
+    assert!(touches_engine(&root));
+    put(&root, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
+    put(&root, "rust/phases/src/added.rs", "pub fn x() {}\n");
     assert!(touches_engine(&root));
     put(&root, ".specify/feature.json", "{}");
-    std::fs::remove_file(root.join("l7r/diagram/added.py")).unwrap();
+    std::fs::remove_file(root.join("rust/phases/src/added.rs")).unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn x() {}\n");
     assert!(carry(&root, &target, "405", "", &["k".into()], "")
         .unwrap_err()

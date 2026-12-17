@@ -235,6 +235,7 @@ _build_slot_join() {
     _build_slot_set CARGO_BUILD_JOBS 1; return 0
   fi
   BUILD_SLOT_TOKEN=$_BUILD_SLOT_TOKEN
+  # PROCESS: NONE - a counter naming this shell's next fifo apart from its last, no setting (477 T718)
   _BUILD_SLOT_FIFO_N=$((${_BUILD_SLOT_FIFO_N:-0} + 1))
   fifo=$dir/jobserver-$me-$_BUILD_SLOT_FIFO_N
   rm -f "$fifo" "$fifo.tick"

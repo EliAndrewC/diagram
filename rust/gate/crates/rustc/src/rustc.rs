@@ -631,16 +631,10 @@ fn answer_wide(
     wide: usize,
 ) -> Reply {
     let (found, said) = map_work::kept(&world.root, crates(&world.root, named));
-    let (mut stdout, mut stderr) = (said, String::new());
     if found.is_empty() {
-        return Reply {
-            stdout: format!(
-                "{stdout}rust-checks: no Rust crate under {CRATES}/ - nothing to {cmd}\n"
-            ),
-            stderr,
-            code: 0,
-        };
+        return map_work::nothing(said, cmd);
     }
+    let (mut stdout, mut stderr) = (said, String::new());
     let reads = kept_reads(cmd);
     if reads == Some(Reads::Tests) {
         let blind = undeclared(&found);

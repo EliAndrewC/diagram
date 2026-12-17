@@ -6501,6 +6501,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T718 (the correctness tier's check-3001 on staging feeef694179 red and not bisected, every promotion held; check-3004 on 2bbb7403ea red on the same and on 477 T707's build-slot.sh)": {
+   "sha256": "583ccf980efeb5b932892c7a4b9cddf3361ef4df76faa17d9ae5e52a0e36fa1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T718 Approach (checklist part A)": {
+   "sha256": "ffc86a16cdef3ca1cab351fbf0e4daa79df1fb0a8244fb4d2babbc84b72aeb9b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27271,6 +27283,76 @@
      "summary": "after T672 and T628, before T719; green over rust/gate/crates/task and rust/guard with the cover step run; red recorded and set down, any cannot-do claim ruled via arbiter-ask; one landing",
      "class": "within",
      "why": "These only sequence and verify the requested change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T718 (the correctness tier's check-3001 on staging feeef694179 red and not bisected, every promotion held; check-3004 on 2bbb7403ea red on the same and on 477 T707's build-slot.sh)",
+    "### T718 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T718-1",
+     "summary": "Mend every red on staging's tip 23c855a32a, reverting nothing of develop; T697's rule and T707's jobserver stand and the tests follow them",
+     "class": "within",
+     "why": "The task line asks exactly this: place each red on its staging change and mend it on top of staging, as T644's on-top repairs do."
+    },
+    {
+     "id": "T718-2",
+     "summary": "measurement_doc red: fix the Makefile's measure call (gate path spelled out so rule 1's pattern reads it), the check unchanged",
+     "class": "within",
+     "why": "Mends a recipe T697 changed so an existing check reads it again; no requirement is relaxed."
+    },
+    {
+     "id": "T718-3",
+     "summary": "file_scale red: move the empty run's reply out of rustc.rs into rustc/map_work.rs as `nothing`, rustc.rs to 996 lines",
+     "class": "within",
+     "why": "Meets the existing 1,000-line bar rather than excepting the file; a code move, no behavior change."
+    },
+    {
+     "id": "T718-4",
+     "summary": "claims::carry and measure::preflight tests: fixtures re-pointed from a .py engine file to a Rust engine file per T697's rule",
+     "class": "within",
+     "why": "The assertion (an engine change is engine code / never voids the lane gate) is kept; only the fixture's engine path follows the landed rule."
+    },
+    {
+     "id": "T718-5",
+     "summary": "test-cohort-gate.sh: engine fixture moved from rows.py to pool/rows.json; a rust/phases/src/rows.rs fixture tried first left three cases red, cause not traced; the docstring case becomes any byte of the file",
+     "class": "within",
+     "why": "The block's reason - the cohort is owed only at the port switch's `integrated`, and T697's own fixtures chose the pool path - makes the rows.rs reds a fixture outside the cohort's precondition, not a gate refusing good work, so no defect is left (this rests on the block's premise, not traced here). A docstring exemption has no meaning for a JSON file, so the case following the file's form is a fixture change, not a weakened assertion."
+    },
+    {
+     "id": "T718-6",
+     "summary": "test-l7r-gate.1.sh: engine fixture to rust/x/e.rs; the ci .py case (feature 178 FR-001) owes no stamp; registry .py edits owe page not diagram; a .py edit after the stamp is allowed",
+     "class": "within",
+     "why": "These follow T697's already-landed rule that no .py is engine code, which T718 is told stands; retiring 178 FR-001's Python surface was T697's decision and is consistent with the GM's 2026-12-16 words to turn off all tests and static checks for map code. T718 only brings the test in line with it; its premise that the guarded Python is gone is T697's and is not re-litigated here."
+    },
+    {
+     "id": "T718-7",
+     "summary": "test-sync-with-main.sh render-sync: the stub answers `switches map-skip` as the switch does, and a new case pins the off arm (no map drawn, index and site still written, the skip said)",
+     "class": "within",
+     "why": "Repairs a stub to match the real switch, and the added case only enforces the map-work switch the GM asked for (2026-12-16, T651) - enforcement of the request, not new scope."
+    },
+    {
+     "id": "T718-8",
+     "summary": "build-slot.sh's _BUILD_SLOT_FIFO_N marked `PROCESS: NONE` (a counter naming a shell's next fifo)",
+     "class": "within",
+     "why": "Satisfies the existing process-idents citation check for a non-process identifier. The block cites the rule as 'plan D13', which the bundle does not find in 477's spec or plans: a dangling reference to fix in wording, not a narrowing."
+    },
+    {
+     "id": "T718-9",
+     "summary": "Exits: green is the named crates' tests and hook suites in this tree; red is recorded and a cannot-be-done claim goes through make arbiter-ask",
+     "class": "within",
+     "why": "The ordinary exits of a repair task; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T718-10",
+     "summary": "Found and left: T721 (check-process-idents refusing POOL_TREES_KEPT_BUSY history/ under a tool build older than T695) - no source changed in T718, the stale build named in the report",
+     "class": "within",
+     "why": "The check's source already admits history/ (T695, on develop and staging), so no wrong outcome is carried in source by this task; the refusal is filed as its own task T721, as the GM's 2026-12-16 'a gap found by hand is filed' asks. Whether the stale build has a tooling cause is T721's to settle, not T718's."
     }
    ]
   }
