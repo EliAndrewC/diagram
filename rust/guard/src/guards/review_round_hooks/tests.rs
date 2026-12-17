@@ -8,7 +8,7 @@ use super::{answer, classify_mode, cli, decide, plan_rounds, verdict, verdict_of
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-const NO_STALE: &str = "true";
+pub(super) const NO_STALE: &str = "true";
 const NO_ACTIVE: &str = "true";
 
 pub(super) fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
@@ -24,7 +24,7 @@ pub(super) fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
 }
 
 // The gate stub: `plan door active-task` answers `active`, every other call `stale` (feature 449 T141: the guard asks the gate itself).
-fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
+pub(super) fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
     crate::guards::write_executable(
         &d.join("scripts/gates/l7r-gate.sh"),
@@ -38,7 +38,7 @@ fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
 }
 
 // The active feature's arbiter record: one row a `<trigger>:<ruling>`.
-fn ruled(d: &Path, rows: &[&str]) {
+pub(super) fn ruled(d: &Path, rows: &[&str]) {
     std::fs::create_dir_all(d.join(".specify")).unwrap();
     std::fs::write(
         d.join(".specify/feature.json"),
@@ -96,7 +96,7 @@ pub(super) fn rewritten(o: &Outcome) -> Value {
     rewrite_of(o).unwrap()
 }
 
-fn refused(o: &Outcome, words: &str) -> bool {
+pub(super) fn refused(o: &Outcome, words: &str) -> bool {
     matches!(&o.answer[..], [Answer::Refuse(t)] if t.contains(words))
 }
 

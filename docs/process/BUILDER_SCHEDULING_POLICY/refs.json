@@ -145,11 +145,11 @@
     "specs/477-lane-builder-followups/archive/plan-done/432-T613-T613.md",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
     "specs/477-lane-builder-followups/archive/plan-done/442-T626-T626.md",
-    "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
+    "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
     "specs/477-lane-builder-followups/archive/tasks-done/154-T348-T348.md",
     "specs/477-lane-builder-followups/archive/tasks-done/162-T360-T360.md",
     "specs/477-lane-builder-followups/archive/tasks-done/484-T615-T615.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/521-T633-T633.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/525-T633-T633.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md",
     "specs/477-lane-builder-followups/tasks.md",
@@ -629,7 +629,7 @@
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/477-T633-T633.md",
+      "file": "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {

@@ -6378,6 +6378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T684 repair r596 (check-2999 red in rust-changed: the Stop-budget test over its budget, measured 2026-12-17 (check-2999.log); T684 ejected by 9e9f78d742)": {
+   "sha256": "fe9e8862a3567f9767131390c0f7413ff9c09ff75f64fd68995b6a29c3f4759f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T684 repair r596 Approach": {
+   "sha256": "4a89b4e8a07a95d0c874ef16866f5743a86471701b387e69ff64d5afc2dc8040",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26688,6 +26700,46 @@
      "summary": "The kept work applied onto develop after 477 T695 landed; the T688 filing dropped, refiled and landed as T695; process-refs re-run",
      "class": "within",
      "why": "Mechanics of resuming the work on a moved base; it changes nothing about what T633 does or what the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T684 repair r596 (check-2999 red in rust-changed: the Stop-budget test over its budget, measured 2026-12-17 (check-2999.log); T684 ejected by 9e9f78d742)",
+    "### T684 repair r596 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r596-reapply-whole",
+     "summary": "T684 (2e8852a1c7) is re-applied whole with its code unchanged; the red is attributed to the Stop-budget test, not T684",
+     "class": "within",
+     "why": "The repair re-delivers the fix as filed, nothing narrowed. The attribution is backed by recorded attempt logs: the same test was red on check-2997 (no 2e8852a1c7) and check-3000 (holding the revert), and T684's added call sits only on a PreToolUse spec-fidelity path the Stop event never reaches."
+    },
+    {
+     "id": "r596-no-stop-budget-change",
+     "summary": "No change to the Stop-budget test or its 1 s budget in this repair; T711 (on staging) owns that test",
+     "class": "within",
+     "why": "This block neither relaxes nor removes the GM's Stop-under-a-second budget (2026-12-16); it leaves the test to the task that owns it. Whatever T711 decided about that test is T711's block and its own review, not this one. Not adding work beside T684 keeps the repair to what it repairs."
+    },
+    {
+     "id": "r596-red-first-from-gate",
+     "summary": "No new red reproduced; the gate's own check-2999 red and the no-T684 snapshots' runs stand as the red-first evidence",
+     "class": "within",
+     "why": "The failure being repaired is not T684's behavior, so there is no defect of T684's to reproduce; the evidence is cited by log and checked against snapshot ancestry."
+    },
+    {
+     "id": "r596-order-after-T711",
+     "summary": "The hand-in sits on staging's tip after T711, so it meets the test as T711 left it",
+     "class": "within",
+     "why": "Sequencing only; it changes nothing the GM asked for."
+    },
+    {
+     "id": "r596-exits-done",
+     "summary": "Done when make builder-checks CRATE=rust/guard and the review-round-hooks suite are green on this tree; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "The exits check that T684's fix still works and that the crate is green; nothing narrows the fix's reach."
     }
    ]
   }
