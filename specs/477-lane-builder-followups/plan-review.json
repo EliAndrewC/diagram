@@ -6054,6 +6054,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T694 (477 T689's critical -j 8 landed 2026-12-17 04:39Z on staging, 04:47Z on develop; the task line asks its before and after)": {
+   "sha256": "80c3e3800aafc9eae8be161631664e82b3065aafae3ede194331e8adf8c3b41e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T694 Approach (checklist part A)": {
+   "sha256": "b1648989c06fd1db5b8532477b592e2cc826cec6bdd1098678ec5cddf70b1c99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25416,6 +25428,54 @@
      "summary": "The audit entry docs/process/audits/map-work-switch.md naming the record; [perf] measurement, not engine speed; budget of one landing; no step table; red exit through make arbiter-ask.",
      "class": "within",
      "why": "These are house mechanics for a measurement that decides a choice. None adds behavior the GM did not ask for. The audit entry records the measured basis of the switch's scope. It is not a process reviewer note (RN-), which the GM ruled out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T694 (477 T689's critical -j 8 landed 2026-12-17 04:39Z on staging, 04:47Z on develop; the task line asks its before and after)",
+    "### T694 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T694-measure-only",
+     "summary": "A measurement with no source changed; L7R_BUILD_JOBS_CRITICAL stays at 8 (T689's value) until T699 judges it, its last resort 3.",
+     "class": "within",
+     "why": "The GM asked how promotion's time breaks down and for a slot reserved for promotion (2026-12-16 ~14:5xZ, 2026-12-17 ~01:2xZ/~01:4xZ); measuring T689's knob before moving it serves that, and leaving a knob unmoved pending data narrows nothing he asked."
+    },
+    {
+     "id": "T694-compile-method",
+     "summary": "The before compile share is a union of check-tree Phase intervals over check-2951..2985 (70%), not the attempt logs the task line read over 2950..2981 (76%); the difference is stated in step 4.",
+     "class": "within",
+     "why": "A method choice for the same figure, disclosed with both numbers; nothing in the request fixes the method."
+    },
+    {
+     "id": "T694-after-to-T699",
+     "summary": "The after half (compile minutes per code-changing snapshot, refresh minutes, memory peak at -j 8) is not measured here but filed as T699, ordered before T683; this task records the before half only.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible now: the knob had run about 15 minutes with one code-changing snapshot (check-2990), too short to judge it. The work is not dropped or waived but filed as its own task with an order, so the request's purpose - knowing whether promotion got faster without a memory kill - is kept whole."
+    },
+    {
+     "id": "T694-tools-lock-wait",
+     "summary": "The lane runner's tools-lock wait has no record of its own (no Phase line); the before figure is bounded by the refresh build time (10 refreshes, 28.1 min) instead of measured, and T699 reads it or states that none is recorded.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A past wait that was never logged cannot be measured after the fact - physically impossible, not merely awkward - and the bound is stated as a bound. The figure is the task line's own decomposition, not a clause of the GM's words; his purpose (where promotion's time goes) is still served by the refresh minutes that bound it, and T699 must answer it explicitly rather than drop it silently."
+    },
+    {
+     "id": "T694-order",
+     "summary": "After T689; T699 after a working window; both before T683.",
+     "class": "within",
+     "why": "Sequencing only; the GM set no order for these tasks (FR-009)."
+    },
+    {
+     "id": "T694-falsifier",
+     "summary": "The knob is judged against T689's falsifier: a memguard kill, or a shared sample past 9.0 GiB with the critical slot or refresh held, against T621's fit.",
+     "class": "within",
+     "why": "Restates the standing falsifier from the build-slot audit; adds no scope and relaxes none."
     }
    ]
   }

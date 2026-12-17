@@ -1,4 +1,4 @@
-# build-slot - part 1 of 1
+# build-slot - part 1 of 2
 
 Part 1 of [build-slot.md](../build-slot.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
@@ -157,21 +157,6 @@ the room exists - every wide holder kind's NO-WIDE p90 under 1.76 GiB in a `make
 4.5 + 2 x 1.90 + 0.64 + 0.66 = 9.6 GiB, past the 9.3 kill at the p90s; the same restated threshold reopens it with 0.66 for the
 second 0.64. The day's waits are the wide slots' and the memory's, not the lane's width.
 
-## The hold's start mark (470 T49)
-
-Each slot taken writes one line to `holds.jsonl` beside the slot files at its take (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`,
-`scripts/hooks/lib/build-slot.sh`), so a holder the memguard kills, which writes no `Phase` line, is still there to join: at the
-2026-12-02 01:40:20Z kill, 12 to 19 rustc and 7.33-8.00 GiB had only a one-crate lint recorded
-(`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
-five days at 2026-12-01's 4,000 holds, moved aside once to `holds.1.jsonl`; it costs disk, not time - one append a hold. What would
-move it: a census wanting a longer window than the two files hold.
-
-`make holder-peaks` (470 T50, `rust/gate/crates/measure/src/measure/holders/report.rs`) is T45's `holders.py` made a measure
-subcommand, the census that reads each holder kind's memory against this entry's slots. Its `SHORTEST_S` (20 s: a holder shorter is
-left out, two samples at the most at the sampler's 10 s) and `BASE_S` (30 s: a holder's base is the lowest sample in that many seconds
-before it starts) are the script's own cut-offs, GUESS knobs of a measurement, not of the slots: they cost nothing at run time. What
-would move them: a sampler interval other than 10 s.
-
 ## The slot's -j (477 T628)
 
 Adopted 2026-12-16: every slot-taking cargo runs at its slot's fixed -j (`CARGO_BUILD_JOBS`, `rustc/slot/jobs.rs`, the tool
@@ -197,3 +182,7 @@ the develop tool refresh (`tool-source.sh`) compiles at it from a counted wide s
 compile 76% of a code-changing promotion's 13-52 minutes; the lane's runner 6+ minutes on the tools lock at ~03:31Z). With every
 slot held the pool reaches 17 rustc, 22 with the refresh too (477 T621's fit 7.8 and 9.0 GiB). Falsifier: a memguard kill or a
 shared sample past 9.0 GiB with the critical slot or the refresh held; either sends the knob back to 3.
+Left for more data 2026-12-17 (477 T694, `docs/records/measurements/2026-12-17/477-t694-critical-jobs/results.md`): the
+before half - check-2951..2985's 19 code-changing snapshots, 273.3 min wall, 192.3 compiling (70%); the refresh's 10 rebuilds
+over 30 s, 28.1 min - against one light snapshot after (check-2990, 7.5 min) and no real refresh; the after window's peak 7.85
+GiB at 8 rustc. The knob stands at 8; 477 T699 measures the after half.

@@ -78,6 +78,7 @@ peaks - a candidate once the re-measurement shows it coinciding).
 
 ## Parts
 
-This file is split by its own headings into 1 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
+This file is split by its own headings into 2 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
 
-- [part-1.md](build-slot/part-1.md): The small lane (451 T347); Every lint pass in the lane (461 T258); The hold's start mark (470 T49); The slot's -j (477 T628)
+- [part-1.md](build-slot/part-1.md): The small lane (451 T347); Every lint pass in the lane (461 T258); The slot's -j (477 T628)
+- [part-2.md](build-slot/part-2.md): The hold's start mark (470 T49)
