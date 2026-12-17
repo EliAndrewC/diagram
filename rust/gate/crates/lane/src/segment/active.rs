@@ -14,6 +14,12 @@
 // last [`TAIL`] bytes are read. The feature log's lines stamped 19:56Z to 20:11Z on 2026-12-12, 15 minutes of five builders at
 // work, are 259,301 bytes (484 lines, 84,356 bytes of them other than `Phase` lines), measured 2026-12-12 21:15Z
 // (`docs/process/audits/status-builders-active.md`'s command over `477-lane-builder-followups.jsonl`).
+//
+// TWO MORE SIGNS OF A BUILDER AT WORK (477 T745): at ~14:55Z 2026-12-17 the line read 2 / 5 while 5 builders worked - two repairs
+// (`main r601`, `main r602`), whose tool lines carry no task, a session's in-process builder, whose lines were filed under the
+// session's own task, and quiet runs past [`LIVE_S`]. So a held tree also counts where a recent line names it as its `clone` (every
+// make run's `Phase` line does, whoever ran it), or where a live process's working directory (`/proc/<pid>/cwd`) lies in it - a
+// headless builder's own `claude -p` runs there, and so does a long compile or test whatever writes no line meanwhile.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -35,8 +41,16 @@ pub(super) const TAIL: u64 = 4 * 1024 * 1024;
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
 
-// How many of the builders' trees held under `common` are held by a builder active at `now`.
-pub(super) fn count(common: &Path, now: SystemTime) -> usize {
+// A recent line's file name (its stem), its task and the tree it names as its `clone`, each where it carries one.
+struct Recent {
+    stem: String,
+    task: Option<String>,
+    clone: Option<PathBuf>,
+}
+
+// How many of the builders' trees held under `common` are held by a builder active at `now`, the processes read under `proc`
+// (`/proc`).
+pub(super) fn count(common: &Path, proc: &Path, now: SystemTime) -> usize {
     let held: Vec<Tree> = l7r_shared::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
@@ -48,7 +62,26 @@ pub(super) fn count(common: &Path, now: SystemTime) -> usize {
         .checked_sub(Duration::from_secs(LIVE_S))
         .unwrap_or(SystemTime::UNIX_EPOCH);
     let recent = recent_lines(&events_dir(common), since);
-    held.iter().filter(|t| live(t, &recent)).count()
+    let cwds = cwds(proc);
+    held.iter()
+        .filter(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)))
+        .count()
+}
+
+// The working directory of each process under `proc`, where it can be read (another user's, or one gone meanwhile, is skipped).
+fn cwds(proc: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(proc)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .bytes()
+                .all(|b| b.is_ascii_digit())
+        })
+        .filter_map(|e| std::fs::read_link(e.path().join("cwd")).ok())
+        .collect()
 }
 
 // The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
@@ -58,8 +91,8 @@ fn events_dir(common: &Path) -> PathBuf {
         .map_or_else(|| common.join("l7r-events"), PathBuf::from)
 }
 
-// Each event file's name (its stem) and the tasks of its lines stamped at `since` or later, of the files modified since then.
-fn recent_lines(dir: &Path, since: SystemTime) -> Vec<(String, String)> {
+// The lines stamped at `since` or later of the event files modified since then.
+fn recent_lines(dir: &Path, since: SystemTime) -> Vec<Recent> {
     let at = since
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_secs_f64());
@@ -83,10 +116,12 @@ fn recent_lines(dir: &Path, since: SystemTime) -> Vec<(String, String)> {
                 continue;
             };
             let stamped = v["t"].as_str().and_then(l7r_shared::iso::parse);
-            if let (Some(task), Some(t)) = (v["task"].as_str(), stamped) {
-                if t >= at {
-                    out.push((stem.clone(), task.to_owned()));
-                }
+            if stamped.is_some_and(|t| t >= at) {
+                out.push(Recent {
+                    stem: stem.clone(),
+                    task: v["task"].as_str().map(str::to_owned),
+                    clone: v["clone"].as_str().map(PathBuf::from),
+                });
             }
         }
     }
@@ -107,12 +142,14 @@ fn tail(path: &Path) -> Option<String> {
     text.split_once('\n').map(|(_, rest)| rest.to_owned())
 }
 
-// Whether `tree`'s holder wrote one of the `recent` lines: a line of one of its tasks in its feature's file (`<feature>` or
-// `<feature>-<name>`), or in any file for a repair's tree.
-fn live(tree: &Tree, recent: &[(String, String)]) -> bool {
+// Whether `tree`'s holder wrote one of the `recent` lines: a line naming the tree as its `clone`, or a line of one of its tasks in its
+// feature's file (`<feature>` or `<feature>-<name>`), or in any file for a repair's tree.
+fn live(tree: &Tree, recent: &[Recent]) -> bool {
     let feature = tree.feature.as_str();
-    recent.iter().any(|(stem, task)| {
-        tree.tasks.contains(task)
-            && (feature == MAIN || stem == feature || stem.starts_with(&format!("{feature}-")))
+    recent.iter().any(|r| {
+        let named = r.clone.as_deref() == Some(tree.tree.as_path());
+        let own = r.task.as_ref().is_some_and(|t| tree.tasks.contains(t))
+            && (feature == MAIN || r.stem == feature || r.stem.starts_with(&format!("{feature}-")));
+        named || own
     })
 }

@@ -6999,6 +6999,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T745 (the status line read 2 / 5 builders active while 5 worked, 2026-12-17 ~14:55Z)": {
+   "sha256": "3d05c26bc023f9978eb0150aad3cf51d0a037248399a7d128851485f483a3745",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T745 Approach (checklist part A)": {
+   "sha256": "60e603319dfaa734b13c31ccd667a2a73f73293edcfd69e86816ac9e33a6b1f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T741 (<why: the finding or measurement that files it>)": {
+   "sha256": "e81582a61b90b1bea326a2ce3c96c7c02ae48d42bca2dabf5c284801e10531d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T741 Approach (checklist part A)": {
+   "sha256": "19584467fa9901d6debde0e2a47296d3a8b2d9dc66f71f19f492a72b9cd5ca94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29201,6 +29225,107 @@
      "summary": "The root cause (the take-main merge runs rename detection over specs/*/archive/, where each side numbers its own parts) is not fixed in this repair; it is filed as T757, landing before T456.",
      "class": "within",
      "why": "The GM's 2026-12-16 words ask that a gap found by hand be filed as a task and worked at once or at least queued; filing T757 and ordering it ahead of the archive-conflict measurement does exactly that, and it serves the 2026-12-15 merge-conflict request rather than narrowing it. The defect this repair met (the stopped merge) is fixed by the repair itself; changing the lane's merge rules is a separate task, not a carve-out from anything this task was asked to do."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T745 (the status line read 2 / 5 builders active while 5 worked, 2026-12-17 ~14:55Z)",
+    "### T745 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T745-signs",
+     "summary": "A held tree counts as active on any of three signs: its task's recent line (unchanged), a recent event-log line naming the tree as its clone, or a live process whose cwd lies in the tree (read from /proc, fake root in tests; no ps).",
+     "class": "within",
+     "why": "The GM asked for 'Y / X builders active' (2026-12-12); counting the builders at work more completely is what Y is for. The mechanism choice is design, not fidelity."
+    },
+    {
+     "id": "T745-whoever",
+     "summary": "Unlabelled: signs (2) and (3) count a held tree active when ANYONE works in it (a session's or reviewer's make run, any process there), not only its builder.",
+     "class": "within",
+     "why": "The tree is held, so it occupies a builder slot, and work is happening in it; 'active' covers it. The GM's figure is not made wrong by it."
+    },
+    {
+     "id": "T745-(a)",
+     "summary": "The new cases are tested in the segment's unit tests (fake /proc root), not in the flow test the task line names.",
+     "class": "within",
+     "why": "'Flow test of each case' is the session's task line, not the GM's words. The GM asked for fast unit tests kept apart from end-to-end ones (2026-12-16). The unit test fails if the counting is absent, so it enforces what was asked."
+    },
+    {
+     "id": "T745-(b)",
+     "summary": "A session's in-process builder that runs no make within LIVE_S and has no process in its tree is still not counted; the heartbeat road is not built and no task is filed for the gap.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked for Y to be the builders active and watches it to judge the scheduler. An undercount is a wrong answer from a tool, so it is a defect and not a difference. The plan's own items 1 and 12 promise that Y counts 'a session's in-process builder' and equals 'the builders at work', and (b) contradicts both. The one reason given is cost ('would need a new writer in the guard'), which is not a ground for an exception. 'Right within one make run's gap' is a window of up to LIVE_S (900 s, per the task line), not correctness. The sentence 'covered all five of 14:55Z's builders but a quiet in-process one' can be read to mean b1 (T698, in-process) at 14:55Z is still missed, which would leave the motivating case only partly fixed. 'No defect filed' also runs against the GM's 2026-12-16 words that a gap found by hand is filed and worked. Remedy: count the in-process builder in this task (the heartbeat, or any signal that sees it between make runs), or file the gap as a task the way T756 is filed. Either way, make items 1 and 12 agree with what the code counts, and say plainly whether b1 at 14:55Z is counted."
+    },
+    {
+     "id": "T745-(c)",
+     "summary": "A process left in a dead builder's held tree (a stuck cargo) keeps the tree counted as active; T417's drop-out becomes 'once no process works in it'.",
+     "class": "within",
+     "why": "The tree is still held and a process runs in it, so counting it reports what is running. T417's wording is a session task's and not the GM's. This is a reading of 'active', not a cut to what was asked."
+    },
+    {
+     "id": "T745-doc",
+     "summary": "status-builders-active.md records the two new signs, their cost, and why the old 'ps not built' reasoning no longer holds.",
+     "class": "within",
+     "why": "Documents the change that was asked for."
+    },
+    {
+     "id": "T745-T756",
+     "summary": "A flaky dispatch::builder test seen once is left to T756, which is filed to land before T438.",
+     "class": "within",
+     "why": "It is filed as a task and lies outside this task's files, so nothing is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T741 (<why: the finding or measurement that files it>)",
+    "### T741 Approach (checklist part A)",
+    "### T745 (the status line read 2 / 5 builders active while 5 worked, 2026-12-17 ~14:55Z)",
+    "### T745 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T745-signs",
+     "summary": "A held tree counts as active on any of three signs: a recent line of its task (kept), a recent event-log line naming the tree as its clone, or a live process whose cwd lies in the tree (read from /proc, no ps).",
+     "class": "within",
+     "why": "The GM asked for 'Y / X builders active' (2026-12-12); a count that read 2 for 5 working builders does not say that. The two new signs are the task line's own suggested road (process cwd by tree) and close the three named misses (repair trees, quiet compiles, headless builders)."
+    },
+    {
+     "id": "T745-(a)",
+     "summary": "The new cases are tested in the segment's unit tests, not the flow test.",
+     "class": "within",
+     "why": "'Flow test of each case' is the session's task line, not the GM's words; the GM asked for a correct count, and unit tests that fail on the old code (red-first recorded) enforce it. Where the cases are tested is not a narrowing of what was asked."
+    },
+    {
+     "id": "T745-(b)",
+     "summary": "A session's in-process builder between make runs, with no process in its tree, still reads idle for up to LIVE_S here; the heartbeat sign needs a writer in the guard's event-log hook outside this crate, so it is filed as T758, landing before T438.",
+     "class": "within",
+     "why": "Round 1 ruled this NOT LEGITIMATE because the gap was left unfiled and called no defect. This text names it a defect with its visible effect (the GM's Y one short), files it as T758 landing before T438 (taken from the block's own text; the bundle does not show T758), and the goal line hands that case to T758. The plan as a whole still owes the full 'Y / X builders active' count the GM asked for (2026-12-12), split across T745 and T758 by a landing order, so nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T745-(c)",
+     "summary": "A process still working in a dead builder's held tree (a stuck cargo) counts that tree as active.",
+     "class": "within",
+     "why": "A process at work in a held tree is work holding a slot; counting it as active is a plain reading of 'builders active' for the slot figure, and 477 T417's drop-out rule still holds once no process works there."
+    },
+    {
+     "id": "T745-constraints",
+     "summary": "LIVE_S and TAIL unchanged, refresh cadence kept, no ps; the audit doc updated to state the new signs and why the old 'ps not built' reasoning does not hold for a read by tree.",
+     "class": "within",
+     "why": "Implementation constraints and documentation of the change itself; they narrow nothing the GM asked."
+    },
+    {
+     "id": "T745-found-T756",
+     "summary": "A flaky test in dispatch::builder seen once is filed as T756, landing before T438, not fixed here.",
+     "class": "within",
+     "why": "A separate defect found while working, outside this task's files and outside the GM's status-line request; filed with a landing order. It does not narrow T745's scope."
     }
    ]
   }

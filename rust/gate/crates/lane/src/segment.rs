@@ -158,7 +158,7 @@ fn slots(active: usize, n: usize) -> String {
 
 // The builders working now under `common` (477 T417, [`active::count`]).
 fn active(common: &Path) -> usize {
-    active::count(common, std::time::SystemTime::now())
+    active::count(common, Path::new("/proc"), std::time::SystemTime::now())
 }
 
 // The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).

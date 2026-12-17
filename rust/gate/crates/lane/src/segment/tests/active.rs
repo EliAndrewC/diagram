@@ -34,8 +34,9 @@ fn events(root: &Path, name: &str, text: &str) {
     put(root, &format!(".git/l7r-events/{name}"), text);
 }
 
+// The count at now, no process under the fake `/proc` (`proc`, absent until a test makes it).
 fn now(root: &Path) -> usize {
-    count(&root.join(".git"), SystemTime::now())
+    count(&root.join(".git"), &root.join("proc"), SystemTime::now())
 }
 
 #[test]
@@ -110,5 +111,51 @@ fn only_the_end_of_a_long_file_is_read_its_first_cut_line_dropped() {
     // the recent line last: read
     text.push_str(&line("T1", 5));
     events(root, "470-x.jsonl", &text);
+    assert_eq!(now(root), 1);
+}
+
+// 477 T745: a make run's line names its tree (`clone`) - a repair's and a session's in-process builder's runs among them, whose
+// tool lines carry no task of the tree's - so a recent line naming the tree counts it, whatever its task.
+#[test]
+fn a_held_tree_is_active_by_a_recent_line_naming_it_as_its_clone() {
+    let dir = repo("lane-segment-active-clone");
+    let root = dir.path();
+    super::pool(root, "HEAD");
+    let named = |tree: &str, secs: u64| {
+        json!({"t": stamp(secs), "ev": "Phase", "make": "builder-checks", "clone": format!("{}/{tree}", root.display()),
+               "task": "r9"})
+        .to_string()
+            + "\n"
+    };
+    // a free tree's and a stale line count for nothing
+    events(
+        root,
+        "_unassigned.jsonl",
+        &(named("b3", 5) + &named("b1", LIVE_S + 60)),
+    );
+    assert_eq!(now(root), 0);
+    // b1 named 5 s ago, in a file of no feature of its own
+    events(root, "_unassigned.jsonl", &named("b1", 5));
+    assert_eq!(now(root), 1);
+}
+
+// 477 T745: a live process whose working directory lies in a held tree counts it - a headless builder's own `claude -p`, a long
+// compile writing no line; a process's in a free tree or none, and an entry not a pid's, count for nothing.
+#[test]
+fn a_held_tree_is_active_where_a_live_process_works_in_it() {
+    let dir = repo("lane-segment-active-cwd");
+    let root = dir.path();
+    super::pool(root, "HEAD");
+    let cwd = |pid: &str, to: &Path| {
+        std::fs::create_dir_all(root.join("proc").join(pid)).unwrap();
+        std::os::unix::fs::symlink(to, root.join("proc").join(pid).join("cwd")).unwrap();
+    };
+    cwd("10", &root.join("b3"));
+    cwd("self", &root.join("b1"));
+    std::fs::create_dir_all(root.join("proc/11")).unwrap();
+    assert_eq!(now(root), 0);
+    // b2's process works in a directory under it; b20 is not b2
+    cwd("12", &root.join("b2/rust/gate"));
+    cwd("13", &root.join("b20"));
     assert_eq!(now(root), 1);
 }
