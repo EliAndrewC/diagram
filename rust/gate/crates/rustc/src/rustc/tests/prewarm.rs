@@ -974,3 +974,19 @@ fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
         ["test", "--no-run", "--lib", "--quiet", "-p", "l7r_b"]
     );
 }
+
+// 477 T628: `L7R_COVER_JOBS` set asks the pre-warm's coverage build its own -j, past the slot's, as the coverage run's does.
+#[test]
+fn a_named_crate_s_coverage_build_asks_the_cover_jobs_knob_where_set() {
+    let (root, _) = moved_tree("b");
+    let world = world_with(&root, "exit 0").map(|w| World {
+        root: l7r_shared::env::Rooted::with(&root, &[(crate::rustc::cover::JOBS, "4")]),
+        ..w
+    });
+    let named = root.join("rust/b/Cargo.toml");
+    std::fs::write(&named, "[package]\nname = \"l7r_b\"\n").unwrap();
+    assert_eq!(
+        crate::rustc::cover::warm_words(&world, &named),
+        ["test", "--no-run", "--lib", "--quiet", "-j", "4", "-p", "l7r_b"]
+    );
+}
