@@ -1458,7 +1458,8 @@
       ],
       "T700": [
         "plan-done/473-T700-T700.md",
-        "plan-done/488-T678-T700.md"
+        "plan-done/488-T678-T700.md",
+        "plan-done/504-T700-T700.md"
       ],
       "T630": [
         "plan-done/477-T630-T691.md"
@@ -3639,7 +3640,8 @@
       "plan-done/500-T703-T703.md",
       "plan-done/501-T652-T652.md",
       "plan-done/502-T698-T698.md",
-      "plan-done/503-T740-T740.md"
+      "plan-done/503-T740-T740.md",
+      "plan-done/504-T700-T700.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
