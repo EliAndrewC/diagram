@@ -172,3 +172,63 @@ fn only_a_box_filed_after_the_close_is_named() {
         .collect();
     assert_eq!(staged, ["9134 T6"]);
 }
+
+// 477 T640, red first: the close's `git log` walked every commit of `staging` each `make builder-next` with no pick, some 6 s of
+// its 11 (2026-12-17). At `staged` a feature's boxes at its close are kept by its generation: a second reading over an unchanged
+// `staging` walks no log, and a feature reopened and closed again on `staging` is read at its new close.
+#[test]
+fn a_close_is_kept_until_its_feature_moves_on_staging() {
+    let (_dir, clone) = world("closed-kept", "");
+    answered(&clone);
+    put(
+        &clone.join(crate::switches::FILE),
+        r#"{"hand-in-base": {"state": "staged"}}"#,
+    );
+    let staging = || {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["update-ref", crate::builder_queue::facts::STAGING, "HEAD"]),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{ran:?}");
+    };
+    feature(
+        &clone,
+        "9137-kept",
+        "Done 2026-12-04 - every task ticked or moved",
+    );
+    commit(&clone);
+    let tasks = clone.join("specs/9137-kept/tasks.md");
+    let text = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
+    commit(&clone);
+    staging();
+    let r = ranked(&clone, "");
+    let read = || {
+        let before = crate::spawn::SPAWNED.get();
+        let names: Vec<String> = policy_closed::passed(&clone, &r)
+            .into_iter()
+            .map(|p| p.name)
+            .collect();
+        (names, crate::spawn::SPAWNED.get() - before)
+    };
+    let (first, walked) = read();
+    assert_eq!(first, ["9137 T6"]);
+    let (again, kept) = read();
+    assert_eq!(again, first);
+    // the log and the close's read of its tasks are all the second reading saves
+    assert_eq!(walked, kept + 2, "{walked} {kept}");
+    // reopened, then closed again with T6 held: its new close holds T6, so nothing is named
+    let with_t6 = std::fs::read_to_string(&tasks).unwrap();
+    feature(&clone, "9137-kept", "Open");
+    put(&tasks, &with_t6);
+    commit(&clone);
+    feature(&clone, "9137-kept", "Done 2026-12-17 - T6 left behind");
+    put(&tasks, &with_t6);
+    commit(&clone);
+    staging();
+    let (closed, _) = read();
+    assert!(closed.is_empty(), "{closed:?}");
+}

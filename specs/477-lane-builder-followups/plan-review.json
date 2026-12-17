@@ -6636,6 +6636,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T640 (make queue 37-46 s and make builder-next 76 s, measured 2026-12-16 at load ~36)": {
+   "sha256": "938809860bac61758ec8593b20d4278a526b94666c18be4d50285a957be64ce7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T640 Approach (checklist part A)": {
+   "sha256": "0f490f75a219b4edbbda56cbdb20d3c6c7722bd0869fd9184389a9eaf126575f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27856,6 +27868,118 @@
      "summary": "Constraints keep 468 T163's wait and 477 T352's carrier rule; ordered after 477 T626; one landing; done = the three red-first tests green and builder-checks clean on the two crates; found-and-left none.",
      "class": "within",
      "why": "Scope, order and exits of the task as filed; the requested test is carried by the three red-first tests. Nothing the task line asks for is dropped (make pool-hold not holding a repair is the line's observation, not its ask, and the queue's own wait now covers that repair)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T640 (make queue 37-46 s and make builder-next 76 s, measured 2026-12-16 at load ~36)",
+    "### T640 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T640 (1) run list read once",
+     "summary": "policy/run.rs confine reads each listed feature once through the ranking's reads (Listed); mark, make pool-run's, unchanged",
+     "class": "within",
+     "why": "The task line asks to profile and cut per-task git reads; the GM (2026-12-10) called the recomputation 'a ridiculous amount' and wanted it fixed. Fewer reads with no output change is the request itself."
+    },
+    {
+     "id": "T640 (2) parts preloaded, 4-round bound",
+     "summary": "Reads::preload reads rolled-over tasks/plan parts in one cat-file a round, at most 4 rounds; a part past that read as before by spec",
+     "class": "within",
+     "why": "A bound on batching work, not on what is read: a fifth-layer part is still read, so no output changes and nothing the GM asked for is cut."
+    },
+    {
+     "id": "T640 (3) close cache keyed by tree id",
+     "summary": "at_close's git log -G over staging replaced by a persisted at-close.json keyed by each feature directory's tree id at staging; only moved features walked",
+     "class": "within",
+     "why": "Exactly the GM's 2026-12-10 ask: 'a queryable index ... a JSON file ... that our tooling updates ... check only the still open features and new features since the last time'. Content-addressed, so it serves the same answer."
+    },
+    {
+     "id": "T640 (4) lands-before prefilter",
+     "summary": "contains('lands before ') test ahead of the case-sensitive fancy_regex in set_down_hooks waits",
+     "class": "within",
+     "why": "A CPU cut with no behavior change, held by the existing tests; inside the task's 'bring each under 2 s'."
+    },
+    {
+     "id": "T640 constraints: no output change, staging read, content-addressed caches",
+     "summary": "Approach item 2: same rankings and listings, queue reads staging, any cache content-addressed or read afresh",
+     "class": "within",
+     "why": "Constraints that keep the speed work from changing what the commands answer; they narrow nothing the GM asked."
+    },
+    {
+     "id": "T640 no performance-checklist answers",
+     "summary": "Tagged [perf] but declared not engine speed, so the performance checklist is not answered",
+     "class": "within",
+     "why": "A procedural classification; the GM's words ask for nothing that turns on it."
+    },
+    {
+     "id": "T640 lands at 3.0-4.0 s, the bar unmet, remainder filed as T727 (lands before none)",
+     "summary": "Done, measured: 'Not met: 3.0-4.0 s from 45-124 s'; Found-and-left files T727 for the lane log parsed ~12 times a run (1.65 of 5.3 billion instructions), left here because it is 'a change across the lane crate and the shared crate beyond this task's reads'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The 2 s figure is the session's CONVENTION, not the GM's words, so the bar alone decides nothing; the GM's own words are stricter. On the scheduling query he called the time 'unacceptable' and said to fix the recomputation 'no matter what' (2026-12-10). He wanted follow-ups filed from asked work done 'instead of only partially done' (2026-12-10), and a gap filed and 'immediately worked' (2026-12-16). He said 4.6 s for a Stop hook is 'completely unacceptable' and should be 'a fraction of a second' (2026-12-16), and the task line says these commands feed the Stop hooks. Leaving the rest to a follow-up is a legitimate SPLIT only if the follow-up carries the whole gap. Here it does not. T727 as the block states it covers the lane-log readers, which by this block's own callgrind figures are 1.65 of 5.3 billion instructions, about 31%. Removing all of them would bring 3.0-4.0 s to roughly 2.1-2.8 s, still over the plan's own bar. The other ~3.65 billion instructions ('the rest CPU') are named by no task. The reason given for not doing the lane-log part here, that it needs changes across two crates beyond this task's reads, is a cost and scope reason, which is never a legitimizing ground. The block also departs from its own exit 6: Red is 'the task set down' with any can't-be-done claim ruled through make arbiter-ask, and rulings.md shows no such ruling. To be legitimate, do one of three things. (a) Keep T640 open or set down per exit 6, not ticked. (b) Give T727, or a second filed task, the whole remaining gap for BOTH commands, with the bar stated and the rest of the profile beyond the lane log named. (c) Rule a claim that the bar cannot be reached through make arbiter-ask. Non-blocking figure notes: '15-30x' does not match the stated ends (45/4.0 is about 11x, 124/3.0 about 41x). The builder-next BEFORE (45.1-69.6 s) was measured through make with the shared build (UNBUILT), while AFTER ran this tree's binary directly, so the two are not like for like. Load differs (22-84 before, 10-16 after), so user time is the fairer comparison."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T640 (make queue 37-46 s and make builder-next 76 s, measured 2026-12-16 at load ~36)",
+    "### T640 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T640 (1) run list read once",
+     "summary": "policy/run.rs confine reads each listed feature once (Listed) through the ranking's Reads::spec/Reads::done instead of asking mark per name; mark itself (make pool-run's) unchanged; pinned by a SPAWNED-counting test (red 33 vs 13)",
+     "class": "within",
+     "why": "A git-start cut inside the task line's own target ('git calls per task'), stated no output change (Approach item 2). Unchanged since round 1."
+    },
+    {
+     "id": "T640 (2) parts preloaded, 4-round bound",
+     "summary": "facts.rs Reads::preload reads rolled-over tasks/plan parts in one cat-file a round until nothing is new, at most 4 rounds; a part a fifth layer names is still read as before by spec",
+     "class": "within",
+     "why": "The bound limits work only; a part past it is read as before, so no reading is dropped and no output changes. Unchanged since round 1."
+    },
+    {
+     "id": "T640 (3) close cache by tree id",
+     "summary": "policy/closed.rs at_close keeps each feature's boxes at its close in <common>/l7r-cache/at-close.json keyed by the feature directory's tree id at staging; only moved features re-walked",
+     "class": "within",
+     "why": "Content-addressed (Approach item 2's constraint, 477 T356's index), and the GM asked for exactly this kind of index (request, 2026-12-10: 'an index that we consult ... check only the still open features and new features'). A Status change changes the directory's tree, so a kept generation is an unchanged close; no output change."
+    },
+    {
+     "id": "T640 (4) lands-before prefilter",
+     "summary": "guards/set_down_hooks.rs waits tests contains(\"lands before \") before the case-sensitive regex",
+     "class": "within",
+     "why": "Behavior-preserving CPU cut (a line without those words cannot match the case-sensitive pattern), held by the existing lands-before tests."
+    },
+    {
+     "id": "T640 user time as the like-for-like figure",
+     "summary": "New this round: BEFORE/AFTER compared on user time because the loads differ (59-84 before, 10-16 after); make builder-next's before is the shared tools build of the old code",
+     "class": "within",
+     "why": "A statement of how the before/after is reported, labeled and dated; it narrows nothing asked."
+    },
+    {
+     "id": "T640 the 2 s bar",
+     "summary": "Goal and exit are each command under 2 s, taken from the task line (CONVENTION: its own target)",
+     "class": "within",
+     "why": "The task line's own target; the GM's words (2026-12-10 'an unacceptable amount of time'; 2026-12-16 Stop hooks 'should really be, like, a fraction of a second') ask for at least this, and the plan keeps it whole rather than relaxing it."
+    },
+    {
+     "id": "T640 no performance-checklist answers",
+     "summary": "A [perf] task on the scheduling commands, not engine speed, so the performance checklist is not answered",
+     "class": "within",
+     "why": "Scope of a checklist, not of what was asked; it removes nothing the request or task line names."
+    },
+    {
+     "id": "T640 lands short of the bar, the whole remainder carried by T727",
+     "summary": "T640 lands at make queue 3.03-3.61 s and make builder-next 3.54-3.99 s (from 119.7-123.5 s and 45.1-69.6 s), 'Not met'; T727 is filed carrying the WHOLE remaining gap for both commands to the 2 s bar, the profile beyond the lane log named, an unreachable bar ruled through make arbiter-ask, lands before none",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 ruled this NOT LEGITIMATE when the deferral rested on cost ('a change across the lane crate and the shared crate beyond this task's reads') and T727 carried only the lane-log readers. By the plan's own figures those are 1.65 of a builder-next's 5.3 billion instructions, so fixing all of them could not reach 2 s, and the rest of the gap belonged to no task: a part of the bar was dropped. The diff against round 1 changes exactly that. T727 now carries the WHOLE gap for both commands to the same 2 s bar, names the profile beyond the lane log (allocation, copying, lossy UTF-8, SipHash, serde_json), and sends an unreachable bar to make arbiter-ask instead of letting it lapse. Nothing of the bar is excepted any more; the remainder is put in order behind a landed 30x cut, and feature 477 cannot close until T727 ticks (FR-010). That sequencing is already in the GM's own words. 2026-12-10: follow-up work filed from asked tasks is to be done too, 'so that basically the things that I have already asked to be done are actually done instead of only partially done'. 2026-12-16: improvements that are 'great, but ... woefully insufficient' are landed, and the follow-up tasks filed on them are finished. 2026-12-16: a gap that is filed is 'immediately added to the queue of tasks that we are actively working'. Holding the landed cut back under Approach item 6's 'set down' exit would defeat the request's purpose: the session and the runner would keep waiting 40-120 s on every scheduling decision while T727 is worked. The new reason ('each its own profiling round') is read as sequencing, not as a ground for dropping work, and the verdict does not rest on it. A plan-wording point that changes no ruling: item 6's exits name only green or set down, and item 9's land-and-file path is a third route that item 6 should name."
     }
    ]
   }

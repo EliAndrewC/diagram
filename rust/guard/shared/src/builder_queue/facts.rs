@@ -289,6 +289,50 @@ impl Reads {
             };
             texts.insert(at, crate::speckit::archive::text(&both, done));
         }
+        drop(texts);
+        self.preload_parts(clone, dirs);
+    }
+
+    // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: a rolled-over tasks.md's and plan.md's parts preloaded with them
+    // The parts of each of `dirs`' rolled-over `tasks.md` and `plan.md` ([`crate::speckit::archive::tasks_parts`],
+    // [`crate::speckit::archive::plan_parts`]) not yet read, read at `staging` by one `git cat-file --batch` a round - a round
+    // for each layer of parts a part names, until the whole texts ask for nothing more - so a later [`Reads::spec`] of a part starts
+    // no git. WHY (477 T640): each part was read by a `git show` of its own, 187 of a `make builder-next`'s 307 git starts
+    // (2026-12-17, a git shim on PATH).
+    fn preload_parts(&self, clone: &Path, dirs: &[std::path::PathBuf]) {
+        // a bound on the rounds: a part's list names parts, never a third layer (the decisions under plan.md's head)
+        for _ in 0..4 {
+            let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
+            for d in dirs {
+                let missing = std::cell::RefCell::new(Vec::new());
+                let read = |n: &str| {
+                    let at = d.join(n);
+                    let had = self.texts.borrow().get(&at).cloned();
+                    if had.is_none() {
+                        missing.borrow_mut().push(n.to_owned());
+                    }
+                    had
+                };
+                let _ = crate::speckit::archive::tasks_parts::full_with(&read);
+                let _ = crate::speckit::archive::plan_parts::full_with(&read);
+                let feature = d.file_name().unwrap_or_default().to_string_lossy();
+                for n in missing.into_inner() {
+                    let at = d.join(&n);
+                    if !asked.iter().any(|(a, _)| *a == at) {
+                        asked.push((at, format!("{feature}/{n}")));
+                    }
+                }
+            }
+            if asked.is_empty() {
+                return;
+            }
+            let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
+            let read = crate::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+            let mut texts = self.texts.borrow_mut();
+            for (at, rel) in asked {
+                texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
+            }
+        }
     }
 
     // Whether `origin/main` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one

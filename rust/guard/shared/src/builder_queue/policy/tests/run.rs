@@ -474,3 +474,48 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     assert_eq!(names(&r.work), ["462 T533"]);
     assert_eq!(r.run.unwrap().left, ["462 T533"]);
 }
+
+// 477 T640, red first: `make queue` took 37-46 s and `make builder-next` 76 s (2026-12-16); a git shim on PATH counted 2,969 `git
+// show` and 460 `git cat-file --batch` starts in one `make queue` (2026-12-17), each listed name of the run list the ranking did
+// not read open asking `mark`, which read its feature's tasks part by part and its archive afresh - 477's 23 parts 107 times. A
+// listed name is read from the ranking's own reads: the git starts a ranking makes do not grow with the run list's ticked names.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
+    let (_dir, clone) = world("run-ticked-reads", "");
+    answered(&clone);
+    let git = |args: &[&str]| {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    // staging: twelve of 461's boxes ticked and archived
+    let ticked: Vec<String> = (40..52).map(|n| format!("461 T{n}")).collect();
+    let done: String = (40..52).map(|n| format!("- [x] T{n} ticked\n")).collect();
+    put(&clone.join("specs/461-landing-lane/tasks-done.md"), &done);
+    git(&["add", "specs"]);
+    git(&["commit", "-qm", "461's ticked boxes"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    let starts = |list: &str| {
+        run(&clone, list);
+        let before = crate::spawn::SPAWNED.get();
+        let r = ranked(&clone, "");
+        let n = crate::spawn::SPAWNED.get() - before;
+        assert_eq!(r.run.unwrap().left, ["462 T533"], "{list}");
+        n
+    };
+    let two = starts(&format!("{} 462 T533", ticked[..2].join(" ")));
+    let twelve = starts(&format!("{} 462 T533", ticked.join(" ")));
+    assert_eq!(twelve, two);
+}

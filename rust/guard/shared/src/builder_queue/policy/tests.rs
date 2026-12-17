@@ -733,6 +733,8 @@ mod detection;
 mod first;
 // 477 T649: class measurement ranks right after the showstoppers, ahead of a feature `first`
 mod measurement;
+// 477 T640: a rolled-over tasks.md's parts read by the ranking's preload, no git start a part
+mod parts;
 
 // 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 // record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,

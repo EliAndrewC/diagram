@@ -137,8 +137,8 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
 }
 
 // `staging`'s commit and its `specs/` directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
-// either fails.
-fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
+// either fails. GUARD_EDIT_OK: feature 477 T640 - read by the closes' cache (`policy::closed`) too
+pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
     let at = format!("{}^{{commit}}", super::facts::STAGING);
     let commit = super::facts::git_ok(clone, &["rev-parse", "--verify", "-q", &at])?
         .trim()
@@ -159,7 +159,8 @@ fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
 
 // `index` kept at `file` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps
 // nothing, and the next reading reads its moved features again.
-fn write(file: &Path, index: &Index) {
+// GUARD_EDIT_OK: feature 477 T640 - the closes' cache (`policy::closed`) written the same way
+pub(crate) fn write(file: &Path, index: &impl serde::Serialize) {
     let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
     let _ = serde_json::to_string(index)
         .map_err(std::io::Error::from)

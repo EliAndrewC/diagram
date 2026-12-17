@@ -102,18 +102,78 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
 // finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its open boxes is
 // named: no close dates it (a DECISION of T159 - naming a box no close dates over hiding it, the defect 470 T153 mended). ONE
 // `git log` over every feature's spec, then one `git cat-file --batch` a feature; asked only where an open box is left to name.
+//
+// KEPT BY GENERATION (477 T640): at `staged` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id
+// at `staging` (the task index's generation, [`super::super::task_index`]), and the log walks only the features whose generation
+// moved: the walk over every commit cost some 6 s of a `make builder-next` of 11 (2026-12-17, 30,581 commits on `staging`),
+// whatever the features asked. A commit that changes the Status changes the directory, so a generation kept is a close unchanged.
 fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>> {
+    if features.is_empty() {
+        return HashMap::new();
+    }
+    let staged =
+        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    if !staged {
+        return closes(clone, "HEAD", features);
+    }
+    let index = super::super::task_index::generations;
+    let Some((commit, gens)) = index(clone) else {
+        return closes(clone, super::super::facts::STAGING, features);
+    };
+    let file = super::super::common_of(clone).join(KEPT);
+    let kept: Kept = std::fs::read_to_string(&file)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let now = |f: &str| {
+        gens.get(f)
+            .filter(|g| kept.get(f).is_some_and(|(k, _)| k == *g))
+    };
+    let moved: Vec<&str> = features
+        .iter()
+        .copied()
+        .filter(|f| now(f).is_none())
+        .collect();
+    let fresh = closes(clone, &commit, &moved);
+    let mut next: Kept = kept
+        .iter()
+        .filter(|(f, (k, _))| gens.get(*f) == Some(k))
+        .map(|(f, e)| (f.clone(), e.clone()))
+        .collect();
+    // a feature `staging` holds no directory of is answered afresh and kept nowhere
+    for f in &moved {
+        if let Some(g) = gens.get(*f) {
+            next.insert((*f).to_owned(), (g.clone(), fresh.get(*f).cloned()));
+        }
+    }
+    let out = features
+        .iter()
+        .filter_map(|f| {
+            let ids = next
+                .get(*f)
+                .map_or_else(|| fresh.get(*f).cloned(), |(_, i)| i.clone());
+            ids.map(|i| ((*f).to_owned(), i))
+        })
+        .collect();
+    if next != kept {
+        super::super::task_index::write(&file, &next);
+    }
+    out
+}
+
+// Where [`at_close`] keeps each feature's boxes at its close, under the git common directory: a feature's name to its generation
+// and those boxes, none where no commit closes it. PROCESS: NONE - a cache's path, content-addressed as the task index is.
+pub const KEPT: &str = "l7r-cache/at-close.json";
+
+// The kept closes, by feature.
+type Kept = std::collections::BTreeMap<String, (String, Option<BTreeSet<String>>)>;
+
+// [`at_close`] read from git alone: ONE `git log` of `rev` over `features`' specs, then one `git cat-file --batch` a closed one.
+fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSet<String>> {
     let mut out = HashMap::new();
     if features.is_empty() {
         return out;
     }
-    let staged =
-        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
-    let rev = if staged {
-        super::super::facts::STAGING
-    } else {
-        "HEAD"
-    };
     let specs: Vec<String> = features
         .iter()
         .map(|f| format!("specs/{f}/spec.md"))

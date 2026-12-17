@@ -101,6 +101,9 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
         });
         false
     });
+    // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: each listed feature's tasks read once, from the ranking's reads (2,969 `git
+    // show` and 460 `git cat-file` starts of one `make queue`, 2026-12-17)
+    let mut features: std::collections::BTreeMap<&str, Listed> = std::collections::BTreeMap::new();
     let left = run
         .tasks
         .iter()
@@ -111,14 +114,57 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
             if g.on_main.contains(*name) || g.uncarried.contains(&format!("{key}-{id}")) {
                 return false;
             }
-            let open = dir_of(g.clone, key)
-                .is_some_and(|d| boxes(&d, g.reads).0.iter().any(|(t, _)| t == id));
+            let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
             // GUARD_EDIT_OK: feature 477 T424 - a name make pool-run keeps with no box read yet is left; only a ticked one is not
-            open || mark(g.clone, name) == Mark::Absent
+            f.open.iter().any(|t| t == id) || f.mark(g, id) == Mark::Absent
         })
         .cloned()
         .collect();
     Some(State { run, left })
+}
+
+// A feature the run lists, as one ranking reads it (477 T640): read once for all its listed names, where [`mark`] reads each
+// name's feature afresh.
+struct Listed {
+    // Its open boxes' ids, read in the clone's tree's directory as the ranking reads them; none where the tree lacks it.
+    open: Vec<String>,
+    // Its directory as [`mark`] finds it (a feature only `staging` holds too), none where there is no such feature.
+    dir: Option<std::path::PathBuf>,
+    // Its tasks, every part, as [`mark`] reads them.
+    tasks: String,
+    // Its archived tasks, read at the first name its tasks do not hold.
+    done: std::cell::OnceCell<String>,
+}
+
+impl Listed {
+    // The feature keyed `key` under the clone `g` reads, its files read through the ranking's reads.
+    fn read(g: &Ground, key: &str) -> Self {
+        let own = dir_of(g.clone, key);
+        let open = own
+            .as_deref()
+            .map(|d| boxes(d, g.reads).0.into_iter().map(|(t, _)| t).collect())
+            .unwrap_or_default();
+        let dir = own.or_else(|| staged_dir(g.clone, key));
+        let tasks = dir.as_deref().map_or_else(String::new, |d| {
+            crate::speckit::archive::tasks_parts::full_with(&|n| Some(g.reads.spec(d, n)))
+        });
+        Self {
+            open,
+            dir,
+            tasks,
+            done: std::cell::OnceCell::new(),
+        }
+    }
+
+    // [`mark`] of its task `id`.
+    fn mark(&self, g: &Ground, id: &str) -> Mark {
+        let Some(d) = &self.dir else {
+            return Mark::Absent;
+        };
+        let line = task_line(&self.tasks, id)
+            .or_else(|| task_line(self.done.get_or_init(|| g.reads.done(d)), id));
+        mark_of(line.as_deref())
+    }
 }
 
 // Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as [`mark`] reads them: `make
@@ -157,7 +203,13 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     let tasks = crate::speckit::archive::tasks_parts::full_with(&|n| Some(read(n)));
     let line = task_line(&tasks, id)
         .or_else(|| task_line(&crate::builder_queue::facts::done_text(&d), id));
-    match line.as_deref().map(str::trim_start) {
+    mark_of(line.as_deref())
+}
+
+// GUARD_EDIT_OK: feature 477 T640 - mark's reading of a box's line shared with a ranking's listed features
+// What a box's `line` reads: open, ticked, or no line at all.
+fn mark_of(line: Option<&str>) -> Mark {
+    match line.map(str::trim_start) {
         Some(l) if l.starts_with("- [ ]") => Mark::Open,
         Some(_) => Mark::Ticked,
         None => Mark::Absent,

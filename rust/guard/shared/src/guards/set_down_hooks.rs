@@ -371,8 +371,12 @@ fn waits(
         .captures_iter(title)
         .map_while(Result::ok)
         .any(|c| open(&c[1]));
+    // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: the regex run only on a line holding its words
+    // the words first (477 T640): the regex over every other open box, once a task, was 3.7 of a `make queue`'s 6.9 billion
+    // instructions (callgrind 2026-12-17, 477's ~200 open boxes); a line without them cannot match it
     let before = boxes.iter().any(|(o, t)| {
         o != id
+            && t.contains("lands before ")
             && BEFORE
                 .captures_iter(t)
                 .map_while(Result::ok)
