@@ -3271,6 +3271,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T740": {
+   "section_sha256": "e8da3b3c53d963227bb85398182e10ad3ab9afde721cb695da43b2777b222fb5",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T740-method",
+     "summary": "Measure by T664's wrap.sh method: cargo +1.87.0 test --no-run -j 1, fresh target, the tree's own profile (workspace opt 0, deps 2), each rustc's max RSS by /usr/bin/time -v, on a git archive of staging a73b19c16a carrying T703's split.",
+     "class": "within",
+     "why": "The task line asks for the peak rustc RSS of both halves 'by T664's wrap.sh run'; this is that method at the profile builders compile with, which is what the GM's RAM concern ('saving RAM is our biggest bottleneck', request.md 2026-12-16, T664) is about."
+    },
+    {
+     "id": "T740-no-source",
+     "summary": "No source changes; a measurement builder's stop point.",
+     "class": "within",
+     "why": "The task is a measurement; the GM ranks measurement tasks as how fixes are chosen (2026-12-16, T649). Nothing the request asks of this task is dropped."
+    },
+    {
+     "id": "T740-samples",
+     "summary": "Two clean passes and one incremental; green when two clean samples agree within 0.05 GB; the low incremental reading prompted cache removal and a third clean pass.",
+     "class": "within",
+     "why": "A repeatability check on the requested measurement; it narrows nothing and adds no behavior."
+    },
+    {
+     "id": "T740-times-not-compared",
+     "summary": "Harness wall times (74-101 s) recorded but not compared, the host loaded 30-56 on 22 cores.",
+     "class": "within",
+     "why": "The task asks for peak RSS, not compile time; declining to compare load-distorted timings leaves nothing asked undone."
+    },
+    {
+     "id": "T740-done",
+     "summary": "Done is results.md in the record directory, named by docs/process/audits/declined-rust-compile-levers.md; order after T703, before T737 which takes these as its before figures.",
+     "class": "within",
+     "why": "Recording the measured figures where the compile levers are priced serves the request that the levers be measured (T655/T664) and the GM's wish that such numbers reach the process reviewer's notes."
+    },
+    {
+     "id": "T740-found-and-left",
+     "summary": "Nothing found and left; the levers it prices (T739 lane split, T737 re-split) are already filed; the 4-10% excess over T664's fit is recorded, not treated as a defect.",
+     "class": "within",
+     "why": "A measured figure landing slightly above a projection is a difference from expectation, not a wrong outcome (constitution XIV v2.36.0); the follow-on levers are filed, so no known defect is carried forward."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6792,6 +6836,18 @@
   },
   "### T698 Approach (checklist part A)": {
    "sha256": "58ca800ef321fc4db92ba45a6ecb15c3d6d4d442952ff03410734f2f03fbf580",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T740 (T703 split l7r_gate_measure for compile memory and left its halves' peaks unmeasured, the host's memguard killing builds at 4-5 builders 2026-12-17)": {
+   "sha256": "769c028a1731623f8081648f495b5663720073ebb19ba3aba342ad37ce0d216a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T740 Approach (checklist part A)": {
+   "sha256": "efd3c216764122899609e3508919d7463135edad5e6cc96167f79a97ddb5b4d5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -28709,6 +28765,52 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged since round 1's LEGITIMATE. The defect is not carried silently: it is a different mechanism (the runner's launch, not the count), it is filed as its own task with an ordering, and this task's rule cannot tell a failed-launch hold from a live one without a recorded end."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T740 (T703 split l7r_gate_measure for compile memory and left its halves' peaks unmeasured, the host's memguard killing builds at 4-5 builders 2026-12-17)",
+    "### T740 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T740-method",
+     "summary": "Measure by T664's wrap.sh method: cargo +1.87.0 test --no-run -j 1, fresh target, the tree's own profile (workspace opt 0, deps 2), each rustc's max RSS by /usr/bin/time -v, on a git archive of staging a73b19c16a carrying T703's split.",
+     "class": "within",
+     "why": "The task line asks for the peak rustc RSS of both halves 'by T664's wrap.sh run'; this is that method at the profile builders compile with, which is what the GM's RAM concern ('saving RAM is our biggest bottleneck', request.md 2026-12-16, T664) is about."
+    },
+    {
+     "id": "T740-no-source",
+     "summary": "No source changes; a measurement builder's stop point.",
+     "class": "within",
+     "why": "The task is a measurement; the GM ranks measurement tasks as how fixes are chosen (2026-12-16, T649). Nothing the request asks of this task is dropped."
+    },
+    {
+     "id": "T740-samples",
+     "summary": "Two clean passes and one incremental; green when two clean samples agree within 0.05 GB; the low incremental reading prompted cache removal and a third clean pass.",
+     "class": "within",
+     "why": "A repeatability check on the requested measurement; it narrows nothing and adds no behavior."
+    },
+    {
+     "id": "T740-times-not-compared",
+     "summary": "Harness wall times (74-101 s) recorded but not compared, the host loaded 30-56 on 22 cores.",
+     "class": "within",
+     "why": "The task asks for peak RSS, not compile time; declining to compare load-distorted timings leaves nothing asked undone."
+    },
+    {
+     "id": "T740-done",
+     "summary": "Done is results.md in the record directory, named by docs/process/audits/declined-rust-compile-levers.md; order after T703, before T737 which takes these as its before figures.",
+     "class": "within",
+     "why": "Recording the measured figures where the compile levers are priced serves the request that the levers be measured (T655/T664) and the GM's wish that such numbers reach the process reviewer's notes."
+    },
+    {
+     "id": "T740-found-and-left",
+     "summary": "Nothing found and left; the levers it prices (T739 lane split, T737 re-split) are already filed; the 4-10% excess over T664's fit is recorded, not treated as a defect.",
+     "class": "within",
+     "why": "A measured figure landing slightly above a projection is a difference from expectation, not a wrong outcome (constitution XIV v2.36.0); the follow-on levers are filed, so no known defect is carried forward."
     }
    ]
   }

@@ -1,0 +1,24 @@
+pass1	___	proc-macro	?	34312	0.0	0	
+pass1	l7r_shared	lib	?	855596	127.3	0	guard/shared/src/lib.rs
+pass1	l7r_gate_core	lib	?	236388	17.6	0	gate/crates/core/src/lib.rs
+pass1	l7r_gate_research	lib	?	347744	31.2	0	gate/crates/research/src/lib.rs
+pass1	l7r_gate_pool	lib	?	204280	7.0	0	gate/crates/pool/src/lib.rs
+pass1	l7r_gate_tree	lib	?	199580	5.1	0	gate/crates/tree/src/lib.rs
+pass1	l7r_gate_reviews	lib	?	376236	18.7	0	gate/crates/reviews/src/lib.rs
+pass1	l7r_gate_registry	lib	?	211596	4.5	0	gate/crates/registry/src/lib.rs
+pass1	l7r_gate_owed	lib	?	286408	9.0	0	gate/crates/owed/src/lib.rs
+pass1	l7r_gate_trials	lib	?	297888	7.8	0	gate/crates/trials/src/lib.rs
+pass1	l7r_gate_measure_time	lib	?	447480	15.5	0	gate/crates/measure_time/src/lib.rs
+pass1	l7r_gate_plan	lib	?	348188	11.5	0	gate/crates/plan/src/lib.rs
+pass1	l7r_gate_cohort	lib	?	238280	5.5	0	gate/crates/cohort/src/lib.rs
+pass1	l7r_gate_measure	lib	?	499840	115.9	0	gate/crates/measure/src/lib.rs
+pass1	l7r_gate_measure	test	?	631584	100.7	0	gate/crates/measure/src/lib.rs
+pass1	l7r_gate_measure_time	test	?	678824	92.2	0	gate/crates/measure_time/src/lib.rs
+pass2	l7r_gate_measure_time	lib	?	278076	22.1	0	gate/crates/measure_time/src/lib.rs
+pass2	l7r_gate_measure	lib	?	307280	8.2	0	gate/crates/measure/src/lib.rs
+pass2	l7r_gate_measure	test	?	417640	66.0	0	gate/crates/measure/src/lib.rs
+pass2	l7r_gate_measure_time	test	?	431332	77.7	0	gate/crates/measure_time/src/lib.rs
+pass3-clean	l7r_gate_measure_time	lib	?	445816	21.0	0	gate/crates/measure_time/src/lib.rs
+pass3-clean	l7r_gate_measure	lib	?	505304	23.1	0	gate/crates/measure/src/lib.rs
+pass3-clean	l7r_gate_measure	test	?	664800	73.7	0	gate/crates/measure/src/lib.rs
+pass3-clean	l7r_gate_measure_time	test	?	678164	91.9	0	gate/crates/measure_time/src/lib.rs

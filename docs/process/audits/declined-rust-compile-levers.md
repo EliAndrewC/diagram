@@ -27,3 +27,7 @@ Peak memory, measured by 477 T664 (`docs/records/measurements/2026-12-16/477-t66
 test-harness rustc at `-j 1` peaks at about 0.22 GB + 11.8 MB per 1,000 lines (r² 0.975 over 35 crates). The four over 1 GB
 are l7r_shared 1.46, l7r_gate_lane 1.23, l7r_gate_measure 1.14 and l7r_guard 1.06. Opt-level 0 lowers a peak by 3-10% only, so
 it is a time lever, not a memory one. The memory lever is the crate split, which is filed open, not decided here.
+
+The first split, measured by 477 T740 (`docs/records/measurements/2026-12-17/477-t740-measure-split-rss/results.md`): 477 T703
+cut l7r_gate_measure into measure (33.3k lines) and measure_time (34.8k). At opt-level 0 their harnesses peak at 0.60-0.63 and
+0.65 GB against the whole crate's 1.05, 38% lower, 4-10% over the fit's projection; an incremental rebuild peaks at 0.40-0.41.
