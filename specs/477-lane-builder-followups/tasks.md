@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T742 [kind: local/tooling] tests' poll loops 477 T679's search missed (it read only until/deadline names and elapsed() <), now to call l7r_shared::poll::until: rustc tests/critical_wait.rs 40, tests/prewarm.rs 90, 241, 361, tests/ceiling.rs 57; task builder_tree/tests.rs 482, builder_tree/tests/prewarm_cover.rs 15, prewarm_idle.rs 21, prewarm_built.rs 17, task_add/tests.rs 572, 865 (several with no bound at all); observed 2026-12-17, method: every file holding thread::sleep and Instant::now()/elapsed(), its while/loop heads read
       research: rendering
+- [ ] T744 [bugfix] [kind: local/tooling] the heartbeat stall measures develop and promotion, not origin/main (the GM, 2026-12-17 ~15:4xZ: 'you keep referring to validation as the bottleneck, but it's not actually bottlenecking anything because we don't actually care what is on main ... Things only need to reach develop in order to unblock further work ... the bottleneck is how long builders are taking and how long promotion is taking'): rust/guard/src/guards/pool_idle_hooks/lane.rs's Lane::Stalled (shared::lane_wake::heartbeat, 464 T160) holds the Stop and wakes the session when origin/main has not moved while develop is ahead; count the stall from develop not moving with staging ahead (promotion stuck) instead, and report main unmoved as a plain report line, never a held Stop or a watchdog wake; the watchdog's hand-ins-waiting and validation-queued lines the same; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
