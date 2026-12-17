@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "b5 now works T711 (T633's work kept at refs/l7r/keep/477-T633-work), so 6 counted would mean 6 working - memguard killed a rustc at 6 (2026-12-17 ~02:50Z)",
+    "state": "6",
+    "why": "one short closing pass for 477 T711, which unblocks the red tier (owed #286); back to 5 when it hands in",
     "who": "Eli Courtwright",
-    "utc": "2026-12-17T06:46:48Z"
+    "utc": "2026-12-17T07:17:08Z"
   },
   "lane-dispatch": {
     "state": "runner",
