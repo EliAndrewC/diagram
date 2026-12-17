@@ -5,6 +5,10 @@
 // live holder (`gate_lock.rs`), and its owed line names the refusal - freeing the disk is the session's (make cache-clean), and
 // `make lane-start` resumes the batch. WHY: batch lane-569 (2026-12-17 15:07Z to 15:20Z) read four such refusals as reds placed on
 // no change (`red []`), halved its 24 changes on them down to 477 T664's 93e0d72ace and ejected it as r604, a change no gate judged.
+//
+// EVERY GATE THE RUNNER RUNS (477 T755) reads it so: the landing (`attempt.rs`), a bisection's prefix or base gated alone
+// (`snapshot/red.rs`'s `gate`), the gate alone (`snapshot/alone.rs`, which would file a red repair on it) and a reviewed batch's
+// gated attempt (`snapshot/review.rs`) stop as above; the gate beside a tier review is dropped, as a gate-lock refusal is there.
 
 use super::{stopped, Lane};
 

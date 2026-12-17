@@ -7,7 +7,7 @@
 use super::*;
 
 // `path` committed on `origin/main` alone, as the direct route lands a change: `develop` and `staging` never hold it.
-fn on_main_alone(w: &World, path: &str) -> String {
+pub(super) fn on_main_alone(w: &World, path: &str) -> String {
     let side = w.dir.path().join("direct");
     git(
         &w.clone,

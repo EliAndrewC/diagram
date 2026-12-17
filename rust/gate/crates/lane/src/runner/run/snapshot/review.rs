@@ -201,10 +201,12 @@ pub(in crate::runner::run) fn beside_if(
         .map_or(-1, |x| x.code().unwrap_or(-1));
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-    // a gate beside the tree's lock refused is read neither green nor red (464 T88, `gate_lock`): the attempt's landing gates afresh
+    // a gate beside the tree's lock or the disk floor refused (464 T88, `gate_lock`; 477 T755, `disk_floor`) is read neither green
+    // nor red: the attempt's landing gates afresh
+    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let refused = done != 0
-        && super::super::gate_lock::refusal(&std::fs::read_to_string(&attempt).unwrap_or_default())
-            .is_some();
+        && (super::super::gate_lock::refusal(&output).is_some()
+            || super::super::disk_floor::refusal(&output).is_some());
     // MAIN TOOK EVERY CHANGE while it ran (468 T166, `stream::overtaken`, which stopped it): read neither green nor red, and the
     // batch ended as superseded at once, as a batch awaiting its fix-up is (`fixup/stuck.rs`) - its review owed no more
     let over = stream::overtaken(l, todo, None);
@@ -635,18 +637,38 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         stray,
         lint: super::super::fixup::head::of(&reds),
     };
+    red_of(l, s, (n, code), &output, refused, red)
+}
+
+// The gated attempt `n`'s `red` read where its gate exited `code` with `output`: a refusal of the tree's gate lock or of the disk
+// floor is no red, else the red, or its first-pass refusal `refused` read as `make land`'s is.
+fn red_of(
+    l: &Lane,
+    s: &Snap,
+    (n, code): (usize, i32),
+    output: &str,
+    refused: attribute::Refusal,
+    red: Redden,
+) -> Result<Attempt, String> {
     // the gate lock's refusal is no red (464 T88, `gate_lock`): its holder waited out, the attempt run again
     if let Some(line) = (code != 0)
-        .then(|| super::super::gate_lock::refusal(&output))
+        .then(|| super::super::gate_lock::refusal(output))
         .flatten()
     {
         super::super::gate_lock::wait(l, s.id, n, s.tree, line, &red.attempt)?;
         return Ok(Attempt::Waited);
     }
+    // and so is the disk floor's (477 T755): the runner stopped, the batch open
+    if let Some(line) = (code != 0)
+        .then(|| super::super::disk_floor::refusal(output))
+        .flatten()
+    {
+        return super::super::disk_floor::stop(l, s.id, n, line, &red.attempt);
+    }
     if matches!(refused, attribute::Refusal::None) {
         return Ok(Attempt::Red(red));
     }
-    read_refusal(l, (s.id, s.tree), (n, false), &output, refused, red)
+    read_refusal(l, (s.id, s.tree), (n, false), output, refused, red)
 }
 
 // What snapshot `s`'s gate of attempt `n` over `todo` is told (468 T203): `fixup::across::told`.

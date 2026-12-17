@@ -495,6 +495,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/disk_floor.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/edges.rs"
     },
     {
@@ -540,6 +544,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/busy_gate.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/disk_floor.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

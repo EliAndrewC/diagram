@@ -1,0 +1,51 @@
+// A BISECTION'S GATE THE DISK FLOOR REFUSED IS NO RED PREFIX (feature 477 T755; `runner/run/disk_floor.rs`): a prefix gated alone
+// (`make done`) - here the base a red first prefix sends the search to (477 T30) - refused by the build cache's disk floor stops
+// the runner with the batch open, never read as a red base or prefix. WHY: 477 T664 r604 read the floor at the landing alone, and
+// batch lane-569 (2026-12-17) halved its 24 changes on four floor refusals; the gate alone and its prefixes kept reading it red.
+
+use super::base::on_main_alone;
+use super::*;
+use crate::runner::run::tests::disk_floor::floor_lines;
+
+// [`bad_world`] whose gate (`make done`) reads the `floor-at` counter ([`floor_lines`]) before [`BAD`].
+fn floor_world(tag: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let makefile = makefile.replace("land:\n", &format!("land:\n{BAD}{GAP}"));
+    let done = floor_lines("floor-at");
+    put(
+        &w.clone,
+        "Makefile",
+        &format!("{makefile}done:\n{done}{BAD}"),
+    );
+    git(
+        &w.clone,
+        &[
+            "commit",
+            "-qam",
+            "the bad paths' and the disk floor's stand-in",
+        ],
+    );
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    w
+}
+
+#[test]
+fn a_base_s_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
+    let w = floor_world("lane-snapshot-floor-base");
+    w.on_develop("T01", "a.txt", "a\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    on_main_alone(&w, "z.txt");
+    std::fs::write(w.common.join("bad"), "z.txt\n").unwrap();
+    // every prefix's landing red on the base's own path, then the base's gate alone refused by the floor
+    std::fs::write(w.common.join("floor-at"), "0").unwrap();
+    let l = lane_of(&w);
+    let err = step(&l).unwrap_err();
+    assert!(err.contains("disk floor"), "{err}");
+    assert!(repairs::read(&w.common).is_empty(), "{:?}", w.events());
+    assert!(of(&w, "eject").is_empty());
+    assert!(of(&w, "landed").is_empty());
+    assert_eq!(open(&w).id, "lane-1");
+}

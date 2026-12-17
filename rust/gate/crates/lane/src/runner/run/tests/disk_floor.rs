@@ -8,7 +8,7 @@ use super::*;
 
 // The disk floor's refusal as a stand-in step: with a counter file `<name>` in the common directory, each run takes one off it, and
 // the run that finds it at 0 is refused as `make land` refuses one below the floor.
-fn floor_lines(name: &str) -> String {
+pub(super) fn floor_lines(name: &str) -> String {
     format!(
         "\t{}\n",
         r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/@NAME@" ]; then n=$$(cat "$$c/@NAME@"); echo $$((n-1)) > "$$c/@NAME@"; if [ "$$n" -eq 0 ]; then echo "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158)." >&2; exit 1; fi; fi"#

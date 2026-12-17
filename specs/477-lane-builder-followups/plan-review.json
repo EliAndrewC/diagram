@@ -3409,6 +3409,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T755": {
+   "section_sha256": "f4ed6f33a350125b52db3417cd6960073ec5c110505d57ddab07080ad6626fcb",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The floor's refusal is read as no red at four sites: the bisection prefix/base gate (snapshot/red.rs), the gate alone (snapshot/alone.rs), a reviewed batch's gated attempt (snapshot/review.rs), and the gate beside a tier review; the landing is already covered by r604.",
+     "class": "within",
+     "why": "This is what the task line asks for (the prefix gate, the gate alone and the gate beside a tier review). The reviewed batch's gated attempt is one more gate where the same wrong outcome can happen, and covering it serves the task's purpose that no change is ejected, halved or filed on a full disk at any gate. It adds no behavior beyond that rule."
+    },
+    {
+     "id": "a",
+     "summary": "On a floor refusal the runner stops with the batch left open (disk_floor::stop); it does not wait and retry.",
+     "class": "within",
+     "why": "This is the same rule r604 already applies at the landing. A full disk has no holder to wait for, and leaving the batch open for cache-clean and lane-start is what the task's goal says. Nothing the task asked for is given up."
+    },
+    {
+     "id": "b",
+     "summary": "The gate beside a tier review is written 'dropped' (neither green nor red), not stopped; the attempt's own gate then meets the floor and stops by (3) or r604.",
+     "class": "within",
+     "why": "A dropped gate does not read the refusal as a red, so no change is ejected or filed on it, and the floor still stops the batch at the next gate. This is the same as how a gate-lock refusal at that spot is treated. The goal holds in full."
+    },
+    {
+     "id": "c",
+     "summary": "No flow-test (flow/tests/) case; the four end-to-end runner cases with a stand-in floor refusal carry the red-first proof.",
+     "class": "within",
+     "why": "This is a choice of which tests to write, not a cut in what is fixed. Each named gate gets a case that failed on the old code and passes on the new. The request asks for no flow test here, and the GM's 2026-12-16 words on end-to-end tests point toward fewer of them, not more."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7020,6 +7052,18 @@
   },
   "### T741 Approach (checklist part A)": {
    "sha256": "19584467fa9901d6debde0e2a47296d3a8b2d9dc66f71f19f492a72b9cd5ca94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T755 (lane-569 halved 24 changes on four disk-floor refusals and ejected 477 T664's 93e0d72ace, 2026-12-17; r604 mended the landing alone)": {
+   "sha256": "0a035fea3af58f702d09d0ee8150c3bd92d3b4aab1d2936b967c60f3ed6f83b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T755 Approach (checklist part A)": {
+   "sha256": "8a8b43e7c5b327f3818d90daa72a62c520a7b60d1ab38b3c086f1cdfd94ff9fe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -29326,6 +29370,40 @@
      "summary": "A flaky test in dispatch::builder seen once is filed as T756, landing before T438, not fixed here.",
      "class": "within",
      "why": "A separate defect found while working, outside this task's files and outside the GM's status-line request; filed with a landing order. It does not narrow T745's scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T755 (lane-569 halved 24 changes on four disk-floor refusals and ejected 477 T664's 93e0d72ace, 2026-12-17; r604 mended the landing alone)",
+    "### T755 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The floor's refusal is read as no red at four sites: the bisection prefix/base gate (snapshot/red.rs), the gate alone (snapshot/alone.rs), a reviewed batch's gated attempt (snapshot/review.rs), and the gate beside a tier review; the landing is already covered by r604.",
+     "class": "within",
+     "why": "This is what the task line asks for (the prefix gate, the gate alone and the gate beside a tier review). The reviewed batch's gated attempt is one more gate where the same wrong outcome can happen, and covering it serves the task's purpose that no change is ejected, halved or filed on a full disk at any gate. It adds no behavior beyond that rule."
+    },
+    {
+     "id": "a",
+     "summary": "On a floor refusal the runner stops with the batch left open (disk_floor::stop); it does not wait and retry.",
+     "class": "within",
+     "why": "This is the same rule r604 already applies at the landing. A full disk has no holder to wait for, and leaving the batch open for cache-clean and lane-start is what the task's goal says. Nothing the task asked for is given up."
+    },
+    {
+     "id": "b",
+     "summary": "The gate beside a tier review is written 'dropped' (neither green nor red), not stopped; the attempt's own gate then meets the floor and stops by (3) or r604.",
+     "class": "within",
+     "why": "A dropped gate does not read the refusal as a red, so no change is ejected or filed on it, and the floor still stops the batch at the next gate. This is the same as how a gate-lock refusal at that spot is treated. The goal holds in full."
+    },
+    {
+     "id": "c",
+     "summary": "No flow-test (flow/tests/) case; the four end-to-end runner cases with a stand-in floor refusal carry the red-first proof.",
+     "class": "within",
+     "why": "This is a choice of which tests to write, not a cut in what is fixed. Each named gate gets a case that failed on the old code and passes on the new. The request asks for no flow test here, and the GM's 2026-12-16 words on end-to-end tests point toward fewer of them, not more."
     }
    ]
   }

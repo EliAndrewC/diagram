@@ -37,7 +37,7 @@ use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use serde_json::{json, Value};
 
 use super::super::{
-    attempt_file, fixup, gate_lock, git, in_tree, landed_line, spec_of, stopped, Lane,
+    attempt_file, disk_floor, fixup, gate_lock, git, in_tree, landed_line, spec_of, stopped, Lane,
 };
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
 use crate::{attribute, batch, log};
@@ -268,6 +268,10 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
         if let Some(line) = (code != 0).then(|| gate_lock::refusal(&output)).flatten() {
             gate_lock::wait(l, id, n, &tree, line, &at)?;
             continue;
+        }
+        // the disk floor's refusal is no red either (477 T755): no repair filed, the runner stopped with the batch open
+        if let Some(line) = (code != 0).then(|| disk_floor::refusal(&output)).flatten() {
+            return disk_floor::stop(l, id, n, line, &at);
         }
         if code != 0 {
             let units = if units.is_empty() {

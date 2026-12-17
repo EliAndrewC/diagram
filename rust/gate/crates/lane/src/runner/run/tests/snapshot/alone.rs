@@ -560,3 +560,20 @@ fn the_lane_s_own_gate_lints_only_the_crates_the_batch_changed() {
     let got = std::fs::read_to_string(w.common.join("t212-lint-own")).unwrap();
     assert_eq!(got, "origin/main");
 }
+
+// THE GATE ALONE THE DISK FLOOR REFUSED (477 T755, `disk_floor.rs`): no red read of the refusal, no repair filed - the runner stops
+// with the batch open, main unmoved, as at the landing (477 T664 r604).
+#[test]
+fn a_gate_the_disk_floor_refused_stops_the_runner_with_the_alone_batch_open_and_files_no_repair() {
+    let floor = super::super::disk_floor::floor_lines("floor-at");
+    let w = alone_world_with("lane-alone-floor", false, &floor);
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    let main = main_at(&w);
+    std::fs::write(w.common.join("floor-at"), "0").unwrap();
+    let l = lane_of(&w);
+    let err = step(&l).unwrap_err();
+    assert!(err.contains("disk floor"), "{err}");
+    assert!(repairs::read(&w.common).is_empty());
+    assert_eq!(main_at(&w), main);
+    assert_eq!(open(&w).id, "lane-1");
+}
