@@ -212,3 +212,23 @@ fn a_turn_end_reads_only_what_the_transcript_gained() {
         "CronDelete c4d5"
     ));
 }
+
+// A last line its newline has not yet ended is read for this answer and kept for none, and a transcript replaced by another file
+// (another inode), even a longer one, is read again from its start (477 T627, lane-562 fix-up r591).
+#[test]
+fn an_unended_line_is_read_unkept_and_another_inode_read_whole() {
+    let tr = transcript("unended", &[]);
+    let crons = json!([cron("e1f0", WAKE), cron("a2b3", "Later.")]);
+    std::fs::write(&*tr, wake(WAKE).to_string()).unwrap();
+    assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
+    let bytes = || super::BYTES.with(std::cell::Cell::get);
+    let before = bytes();
+    assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
+    assert_eq!(bytes() - before, wake(WAKE).to_string().len());
+    let other = format!("{}.new", &*tr);
+    let longer = wake("Later.").to_string() + "\n" + &wake("Later.").to_string() + "\n";
+    std::fs::write(&other, longer).unwrap();
+    std::fs::rename(&other, &*tr).unwrap();
+    let got = turn_end(&tr, &crons);
+    assert!(refused(&got, "CronDelete a2b3") && !refused(&got, "e1f0"));
+}
