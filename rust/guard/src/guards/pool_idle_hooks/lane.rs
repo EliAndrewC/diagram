@@ -43,7 +43,8 @@ pub(crate) enum Lane {
     // Held: a tier review or fix-up check is owed and this session has not dispatched it - the lane's `owed` line naming it.
     Owed(String),
     // GUARD_EDIT_OK: feature 464 T160 - origin/main unmoved past the heartbeat's ceiling while the lane has work holds the Stop
-    // Held: `origin/main` has not moved for the heartbeat's ceiling while the lane has work (`shared::lane_wake::heartbeat`) and no
+    // GUARD_EDIT_OK: feature 477 T744 - the stall is the lane's work kept from develop; origin/main unmoved holds nothing
+    // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`shared::lane_wake::heartbeat`, 477 T744) and no
     // `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
     Stalled { line: String, clone: PathBuf },
     // GUARD_EDIT_OK: feature 477 T385 - adding an operation: open owed items with nothing to wake the session hold the Stop
@@ -108,7 +109,7 @@ pub(super) fn judge_lane_in(
         !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
             && !lane_wake::owed::logged(events, &o.bundle, &o.since)
     });
-    // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: main unmoved past its ceiling while the lane has work, read once a stop
+    // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: the lane's work kept from develop past its ceiling (477 T744), read once a stop
     // GUARD_EDIT_OK: feature 464 T168 - a held stall records its ceiling as shown, so the wait its block asks for stays quiet
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot

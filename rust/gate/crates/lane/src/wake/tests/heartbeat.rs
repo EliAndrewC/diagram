@@ -1,4 +1,5 @@
-// The heartbeat's wake (464 T160): `origin/main` unmoved past its ceiling while the lane has work wakes the wait once a ceiling.
+// The heartbeat's wake (464 T160; against `develop` since 477 T744): the lane's work kept from `develop` past its ceiling wakes the
+// wait once a ceiling; `origin/main` unmoved behind a `develop` ahead of it wakes nothing.
 
 use std::cell::Cell;
 
@@ -9,23 +10,23 @@ use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
 use crate::log;
 
-// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it - no
-// batch, no hand-in, no runner, so no line above would ever come (464 T159's develop of filings only; lane-43's 12 h) - wakes the
-// wait with one line naming what the lane waits on, written as an `owed` line; a re-armed wait is quiet for the rest of that
-// ceiling and says it again at the next.
+// RED FIRST (464 T160, T158's part 3; 477 T744): `staging` ahead of `develop` untaken past the heartbeat's ceiling - no batch, no
+// hand-in, no runner, so no line above would ever come (lane-43's 12 h) - wakes the wait with one line naming what the lane waits
+// on, written as an `owed` line; a re-armed wait is quiet for the rest of that ceiling and says it again at the next.
 #[test]
-fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceiling() {
+fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
     let t = TempDir::new("lane-wake-heartbeat");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+    git(t.path(), &["update-ref", "refs/heads/develop", &main]);
     git(
         t.path(),
-        &["commit", "-q", "--allow-empty", "-m", "file-staged"],
+        &["commit", "-q", "--allow-empty", "-m", "validated"],
     );
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
     let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
@@ -62,13 +63,13 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceilin
     assert_eq!(first.len(), 1, "{first:?}");
     assert!(
         first[0].starts_with(&format!(
-            "lane: origin/main ({}) has not moved for 120 minutes",
+            "lane: work has waited 120 minutes to reach develop ({})",
             &main[..10]
         )),
         "{first:?}"
     );
     assert!(
-        first[0].contains("develop 1 commit(s) ahead of origin/main; the runner is not running"),
+        first[0].contains("staging 1 commit(s) ahead of develop; the runner is not running"),
         "{first:?}"
     );
     assert_eq!(sleeps.get(), 0);
@@ -77,15 +78,12 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceilin
     assert_eq!(said, 1);
     // re-armed: quiet the rest of the second ceiling, said again at the third
     let again = wait(&w).unwrap();
-    assert!(
-        again[0].contains("has not moved for 180 minutes"),
-        "{again:?}"
-    );
+    assert!(again[0].contains("has waited 180 minutes"), "{again:?}");
     let polls = sleeps.get();
     assert!((700..=720).contains(&polls), "{polls}");
 }
 
-// RED FIRST (464 T169, lane-45's f79): a dead runner over an open batch while `origin/main` stands past its ceiling is said as the
+// RED FIRST (464 T169, lane-45's f79): a dead runner over an open batch while `staging` stands untaken past its ceiling is said as the
 // death first, after its grace - the heartbeat asked only when nothing is stranded, so the line naming the cause leads and the
 // heartbeat fills the silence after it (the next wait), never a wake ahead of it.
 #[test]
@@ -95,12 +93,13 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+    git(t.path(), &["update-ref", "refs/heads/develop", &main]);
     git(
         t.path(),
-        &["commit", "-q", "--allow-empty", "-m", "file-staged"],
+        &["commit", "-q", "--allow-empty", "-m", "validated"],
     );
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
     let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
@@ -161,13 +160,13 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     assert_eq!(heartbeats(), 0);
     // the death said, the silence after it is the heartbeat's: the re-armed wait says it at once
     let again = wait(&w).unwrap();
-    assert!(again[0].contains("has not moved for"), "{again:?}");
+    assert!(again[0].contains("has waited"), "{again:?}");
     assert_eq!(sleeps.get(), 6);
     assert_eq!(heartbeats(), 1);
 }
 
-// Main unmoved past the ceiling with no work on the lane - `develop` level with it, no batch, no hand-in - is an idle lane's quiet:
-// nothing is said, and the wait goes on to the next line that comes.
+// Main unmoved past the ceiling with no work on its way to `develop` - `staging` level with it, no batch, no hand-in - is quiet
+// though `develop` stands ahead of main (477 T744: a report line, no wake): nothing is said, and the wait goes on to the next line.
 #[test]
 fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     let t = TempDir::new("lane-wake-heartbeat-idle");
@@ -175,7 +174,13 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
-    git(t.path(), &["update-ref", "refs/heads/develop", &main]);
+    git(
+        t.path(),
+        &["commit", "-q", "--allow-empty", "-m", "promoted"],
+    );
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
     let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
@@ -215,4 +220,22 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
         .filter(|l| l["why"] == "heartbeat")
         .count();
     assert_eq!(said, 0);
+}
+
+// 477 T744: the heartbeat stands back while a freeze of the tier is said and standing - a frozen `owed` line with no snapshot of
+// the tier after it - and speaks again once a snapshot follows it, or where no frozen line was ever said.
+#[test]
+fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
+    use serde_json::json;
+    let frozen = json!({"event": "owed", "why": super::super::promotion::FROZEN});
+    let snapshot = json!({"event": "snapshot", "tier": crate::snapshot::TIER});
+    let other = json!({"event": "owed", "why": "heartbeat"});
+    assert!(!super::super::frozen_said(&[]));
+    assert!(!super::super::frozen_said(&[other.clone()]));
+    assert!(super::super::frozen_said(&[
+        snapshot.clone(),
+        frozen.clone(),
+        other
+    ]));
+    assert!(!super::super::frozen_said(&[frozen, snapshot]));
 }

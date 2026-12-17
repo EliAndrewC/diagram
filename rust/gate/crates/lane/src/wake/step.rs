@@ -56,6 +56,9 @@ pub struct Waiter {
     drain: drained::Seen,
     // When the open repairs were last asked (477 T104; never yet).
     asked: f64,
+    // When the heartbeat was last asked (477 T744; never yet): its stall read once each `promotion::ASK_S`, no longer gated by
+    // main's cheap two-spawn reading.
+    beat_asked: f64,
 }
 
 impl Waiter {
@@ -73,6 +76,7 @@ impl Waiter {
             seen: offer::Seen::start(w.offer.as_ref()),
             drain: drained::Seen::start(w.drained),
             asked: f64::MIN,
+            beat_asked: f64::MIN,
         }
     }
 
@@ -178,16 +182,20 @@ impl Waiter {
                 }
             } else {
                 self.since = None;
-                // THE HEARTBEAT (464 T160): main unmoved past its ceiling while the lane has work, said once a ceiling - asked
-                // only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first, after
-                // its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); its lane work read only past the
-                // ceiling
-                if beat(w, &all)? {
-                    continue;
-                }
-                // 477 T104: the correctness tier frozen, else a repair no builder holds, past their own bounds
+                // 477 T104: the correctness tier frozen, else a repair no builder holds, past their own bounds - asked ahead of
+                // the heartbeat since 477 T744, whose stall now holds `staging`'s lead too: the frozen line names why the tier stands
                 if let Some(p) = &w.promotion {
                     if promotion::step(w.common, p, &full, (w.now)(), &mut self.asked)? {
+                        continue;
+                    }
+                }
+                // THE HEARTBEAT (464 T160; 477 T744): the lane's work kept from `develop` past its ceiling, said once a ceiling -
+                // asked only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first,
+                // after its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); asked at most once each
+                // `promotion::ASK_S`, a minute late at worst on an hour's ceiling
+                if (w.now)() - self.beat_asked >= promotion::ASK_S {
+                    self.beat_asked = (w.now)();
+                    if beat(w, &all, &full)? {
                         continue;
                     }
                 }

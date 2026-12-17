@@ -17,7 +17,7 @@ use super::{alive, on, owes, wakes, Quiet};
 use crate::log;
 
 const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/guard lint) - appended to its one fix-up (repair r483) while the runner's builder works on it";
-const BEAT: &str = "lane: origin/main (abc) has not moved for 60 minutes while the lane has work";
+const BEAT: &str = "lane: work has waited 60 minutes to reach develop (abc)";
 const LANDED: &str =
     "lane: the run list set 2026-12-12T19:45:13Z is ticked whole on develop (3 tasks)";
 

@@ -6857,6 +6857,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T744 (the GM 2026-12-17 ~15:4xZ: the heartbeat stall measured origin/main; work need only reach develop)": {
+   "sha256": "78c0c7a88c581df7d4cf9582d630000b439e66ef6774025e73f842ff775f6a9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T744 Approach (checklist part A)": {
+   "sha256": "04a65cb6aa018baff73e20d77f4492923de54eaef882c86ec2dd3be5fd23eb49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -28857,6 +28869,76 @@
      "summary": "The T700 Approach block now describes the r603 repair (goal: correctness tier's rustc tests green; exits builder-checks on the rustc crate; order before f9f6f87844's changes land again); the earlier merge-repair text and its found-and-left entries (T720, T721) are no longer in it.",
      "class": "within",
      "why": "The goal, constraints, order and exits serve the repair only and narrow nothing the GM asked. The dropped found-and-left items were filed as T720 and T721 per the earlier text, so they live on as tasks and nothing is lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T744 (the GM 2026-12-17 ~15:4xZ: the heartbeat stall measured origin/main; work need only reach develop)",
+    "### T744 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 work kept from develop",
+     "summary": "The stall counts the lane's work not yet on develop: staging ahead of develop, an open batch, or a waiting hand-in develop does not contain (Reading::on_develop).",
+     "class": "within",
+     "why": "The GM: 'Things only need to reach develop ... the bottleneck is how long builders are taking and how long promotion is taking'. A hand-in and an open batch are promotion's queue in front of staging; counting them measures promotion as asked. The task line names staging's lead, and the plan's addition is what lets the validation-queued line the task line names read this stall at all; it widens the measure toward the GM's purpose and drops nothing he asked for."
+    },
+    {
+     "id": "D2 clock from the work's arrival",
+     "summary": "The stall's clock starts at the work's arrival (batch line, done line, oldest committer time of staging's lead), not at develop's last move; an unreadable time falls back to develop's move.",
+     "class": "within",
+     "why": "The purpose is how long work waits to reach develop. Develop moves on spec-only filings (10 moves in 25 minutes, one-shot labeled: git reflog develop), so a clock from develop's move would reset on moves that carry none of the waiting work and never reach the hour, defeating the request. The task line's 'develop not moving' is the session's wording; the arrival clock is the faithful measure of the GM's words, and the fallback keeps the task line's form where no time reads."
+    },
+    {
+     "id": "D3 said key",
+     "summary": "The stall's said key is the clock's start and period, no tip (as 477 T486's frozen tier).",
+     "class": "within",
+     "why": "Implementation of de-duplicating the hourly line; changes nothing the GM asked about."
+    },
+    {
+     "id": "D4 main a report line",
+     "summary": "origin/main unmoved behind develop is heartbeat::main_report, one line of make lane, no hold and no wake.",
+     "class": "within",
+     "why": "Exactly the request: 'we don't actually care what is on main', and the task line's 'report main unmoved as a plain report line, never a held Stop or a watchdog wake'."
+    },
+    {
+     "id": "D5 watchdog lines follow",
+     "summary": "The watchdog's hand-in-waited line reads on_develop; its validation-queued line reads heartbeat::stall_in at its own bound.",
+     "class": "within",
+     "why": "The task line: 'the watchdog's hand-ins-waiting and validation-queued lines the same'; both now measure arrival on develop rather than main."
+    },
+    {
+     "id": "D6 frozen tier first",
+     "summary": "The wait asks the frozen tier (477 T104) before the heartbeat, and the heartbeat stands back while a frozen line is said with no snapshot after it.",
+     "class": "within",
+     "why": "Both now see staging ahead of develop; one freeze is still said once by the frozen line, so no stall the GM wants said goes unsaid - it avoids a double wake on the same stuck work."
+    },
+    {
+     "id": "D7 heartbeat asked once a minute",
+     "summary": "The wait asks the heartbeat at most once a minute (promotion::ASK_S) instead of every 5-second poll.",
+     "class": "within",
+     "why": "Cost bound on an hour-scale stall; at most a minute's latency on an hourly line, nothing the request reaches."
+    },
+    {
+     "id": "D8 owed line field renamed",
+     "summary": "The owed line's field main is now develop (develop's tip, shown, not keyed).",
+     "class": "within",
+     "why": "Follows the measure moving from main to develop, as asked."
+    },
+    {
+     "id": "D9 constants unchanged",
+     "summary": "LANE_HEARTBEAT_S and LANE_WATCHDOG_QUEUED_S keep their values; what they measure moved.",
+     "class": "within",
+     "why": "The GM asked what is measured to change, not the bounds."
+    },
+    {
+     "id": "D10 found and left: shared coverage",
+     "summary": "rust/guard/shared coverage gaps in builder_queue/policy/closed.rs, policy/run.rs, repairs/set_aside.rs are not fixed here; filed as T752.",
+     "class": "within",
+     "why": "Lines outside this task's code and outside the heartbeat; filed rather than dropped. The request does not reach them, so leaving them to their own task narrows nothing asked."
     }
    ]
   }

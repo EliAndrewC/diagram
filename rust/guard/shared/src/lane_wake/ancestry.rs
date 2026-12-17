@@ -1,5 +1,5 @@
 // WHICH WAITING HAND-INS `origin/main` ALREADY HOLDS, ASKED IN TWO SPAWNS (feature 477 T249). What the lane holds ([`super::holds`])
-// and the heartbeat's stall ([`super::heartbeat::standing`]) each asked `git merge-base --is-ancestor <commit> origin/main` once a
+// and the heartbeat's stall ([`super::heartbeat::stall_in`]) each asked `git merge-base --is-ancestor <commit> origin/main` once a
 // waiting hand-in: 576 spawns, 20.9 s of a 44 s pool-idle Stop on 2026-12-09 (the GM saw the Stop pass 45 s). Here the same
 // question is asked of them all at once, kept in the Stop's one reading ([`super::Reading::on_main`]):
 //

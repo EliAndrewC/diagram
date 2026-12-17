@@ -142,3 +142,9 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 > Is the scheduler not assigning new tasks as they free up?!
 
 (the GM, 2026-12-17 ~05:0xZ, as 477 T698's task line records it, when b5 held 477 T633's work waiting on T695 and counted against the builder count)
+
+## 2026-12-17: the heartbeat measures develop and promotion, not main (477 T744)
+
+> you keep referring to validation as the bottleneck, but it's not actually bottlenecking anything because we don't actually care what is on main ... Things only need to reach develop in order to unblock further work ... the bottleneck is how long builders are taking and how long promotion is taking
+
+(the GM, 2026-12-17 ~15:4xZ, as 477 T744's task line quotes him, an ellipsis where it cuts his words)

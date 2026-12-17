@@ -65,7 +65,7 @@ fn owed_lines_alone_have_no_summary() {
     assert_eq!(sleeps, 0);
 }
 
-// A wait over a repository whose `origin/main` stands past two heartbeat ceilings, with one line of `event` on the lane's log a
+// A wait over a repository whose `staging` stands untaken by `develop` past two heartbeat ceilings (477 T744), with one line of `event` on the lane's log a
 // minute before the wait begins and no later line: the heartbeat lines written to the log and the wait's lines.
 fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<String>) {
     let scratch = TempDir::new(name);
@@ -74,12 +74,10 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
     git(repo, &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(repo, &["rev-parse", "HEAD"]);
     git(repo, &["update-ref", "refs/remotes/origin/main", &main]);
-    git(
-        repo,
-        &["commit", "-q", "--allow-empty", "-m", "file-staged"],
-    );
+    git(repo, &["update-ref", "refs/heads/develop", &main]);
+    git(repo, &["commit", "-q", "--allow-empty", "-m", "validated"]);
     let tip = git(repo, &["rev-parse", "HEAD"]);
-    git(repo, &["update-ref", "refs/heads/develop", &tip]);
+    git(repo, &["update-ref", "refs/heads/staging", &tip]);
     let at: f64 = git(repo, &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
@@ -129,7 +127,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
     (beats, got)
 }
 
-// RED FIRST: `origin/main` past the heartbeat's ceiling while the lane's batches still move (a line of the runner's own, here a take
+// RED FIRST: `staging` untaken past the heartbeat's ceiling (477 T744; `origin/main` unmoved before) while the lane's batches still move (a line of the runner's own, here a take
 // of main, within `LANE_STALL_S`) is written `info` and wakes nothing - the lane is working, not stalled; once the log falls silent
 // past that bound the next ceiling's heartbeat wakes the wait as ever, the first summed up before it.
 #[test]
@@ -140,10 +138,10 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
     assert!(beats[1].get("info").is_none(), "{beats:?}");
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(
-        got[0].starts_with("lane: meanwhile, owing nothing: origin/main"),
+        got[0].starts_with("lane: meanwhile, owing nothing: work has waited"),
         "{got:?}"
     );
-    assert!(got[1].contains("has not moved for 180 minutes"), "{got:?}");
+    assert!(got[1].contains("has waited 180 minutes"), "{got:?}");
 }
 
 // RED FIRST (review f195): a line of the lane's log that is no batch's - `backup-push`, written by land's backup.rs on every filing,
@@ -157,7 +155,7 @@ fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
         assert!(beats[0].get("info").is_none(), "{event}: {beats:?}");
         assert_eq!(got.len(), 1, "{event}: {got:?}");
         assert!(
-            got[0].contains("has not moved for 120 minutes"),
+            got[0].contains("has waited 120 minutes"),
             "{event}: {got:?}"
         );
     }

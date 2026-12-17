@@ -44,9 +44,10 @@
 //
 // THE HEARTBEAT (464 T160, T158's part 3; `l7r_shared::lane_wake::heartbeat`): every line above is a runner's or a stall the
 // wait can name from the lane's log, and lane-43 held the lane 12 h (12:26Z 2026-11-30 to 00:56Z 2026-12-01) with none of them
-// said. So, past them all, once `origin/main` has not moved for [`Wait::heartbeat_s`] while the lane has work (`develop` ahead of
-// it, a batch open, a hand-in waiting), the wait writes one `owed` line naming what the lane waits on, `"why": "heartbeat"`, keyed
-// by main's tip and the ceiling's count - said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
+// said. So, past them all, once the lane's work has waited [`Wait::heartbeat_s`] to reach `develop` (`staging` ahead of it, a
+// batch open, a hand-in `develop` lacks; 477 T744 - `origin/main` unmoved before it, now a report line of `make lane`), the wait
+// writes one `owed` line naming what the lane waits on, `"why": "heartbeat"`, keyed by the clock's start and the ceiling's count -
+// said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
 // pool-idle Stop rule holds the session's Stop over the same stall where no wait runs.
 //
 // THE PROMOTION'S HEARTBEAT (477 T104, [`promotion`]): after the heartbeat, the same way, the correctness tier that has taken no
@@ -146,8 +147,8 @@ pub struct Wait<'a> {
     pub fixup_stall_s: f64,
     // `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the wait.
     pub hold_s: f64,
-    // `l7r_shared::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long `origin/main` may stand
-    // unmoved while the lane has work before the wait says so - once a ceiling the stall lasts.
+    // `l7r_shared::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long the lane's work may wait
+    // to reach `develop` (477 T744) before the wait says so - once a ceiling the stall lasts.
     pub heartbeat_s: f64,
     // [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S` (468 T45).
     pub settle_s: f64,
@@ -667,15 +668,14 @@ fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
 }
 
 // The heartbeat's `owed` line written where one is owed ([`wait`]'s step, 464 T160): whether it was.
-fn beat(w: &Wait, all: &[serde_json::Value]) -> Result<bool, String> {
-    let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) else {
-        return Ok(false);
-    };
-    if q.said(all) {
+fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Result<bool, String> {
+    // 477 T744: a freeze of the tier said and standing already wakes the session over the same promotion, each half hour
+    if frozen_said(full) {
         return Ok(false);
     }
-    // 468 T145: its clock counted again from the oldest work's arrival, the ceiling said is the standing one's
-    let Some(s) = heartbeat::standing(w.common, &q, (w.now)()).filter(|s| !s.quiet.said(all))
+    // 468 T145, 477 T744: its clock the oldest work's arrival on its way to `develop`, the ceiling said the standing one's
+    let Some(s) =
+        heartbeat::stall(w.common, (w.now)(), w.heartbeat_s).filter(|s| !s.quiet.said(all))
     else {
         return Ok(false);
     };
@@ -687,6 +687,20 @@ fn beat(w: &Wait, all: &[serde_json::Value]) -> Result<bool, String> {
     }
     log::append(w.common, &now, "owed", &fields)?;
     Ok(true)
+}
+
+// Whether `full` (the lane's whole log, the tier's lines among it) holds the frozen tier's `owed` line ([`promotion::FROZEN`]) with
+// no `snapshot` line of the tier after it - a freeze said and still standing (477 T744): the heartbeat, whose stall holds
+// `staging`'s lead over `develop`, stands back while it stands, so one freeze wakes the session as the frozen line says it, not
+// twice. Read by the log's order, no clock.
+fn frozen_said(full: &[serde_json::Value]) -> bool {
+    full.iter()
+        .rev()
+        .find(|l| {
+            (l["event"] == "owed" && l["why"] == promotion::FROZEN)
+                || (l["event"] == "snapshot" && l["tier"] == crate::snapshot::TIER)
+        })
+        .is_some_and(|l| l["why"] == promotion::FROZEN)
 }
 
 // The tree whose queue and pool the wait's "pool idle" reads (the tier review's f225): the coordinator's

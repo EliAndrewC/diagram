@@ -43,8 +43,9 @@
 // its bundle (`shared::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
 // again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //
-// THE HEARTBEAT (464 T160, T158's part 3): while `origin/main` has not moved for `LANE_HEARTBEAT_S` (an hour, a GUESS knob) and the
-// lane has work - `develop` ahead of it, a batch open, a hand-in waiting (`shared::lane_wake::heartbeat`) - the Stop is held naming
+// THE HEARTBEAT (464 T160, T158's part 3; 477 T744): while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to
+// reach `develop` - `staging` ahead of it, a batch open, a hand-in `develop` lacks (`shared::lane_wake::heartbeat`; `origin/main`
+// unmoved behind `develop` holds nothing, a report line of `make lane`) - the Stop is held naming
 // what the lane waits on, unless a `make watchdog` (477 T548: it steps the wait) or a `make lane-wait` of the clone runs (it
 // writes the stall's line each ceiling, and so wakes the session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
 // the session - lane-43 held the lane 12 h with no runner's line said.

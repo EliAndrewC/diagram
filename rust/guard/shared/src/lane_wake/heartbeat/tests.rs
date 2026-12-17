@@ -1,33 +1,47 @@
-// The coordinator's heartbeat (464 T160): main unmoved past the ceiling while the lane has work stands as a stall naming what it
-// waits on, said once a ceiling; main moved within it, no `origin/main`, or a lane with no work, is quiet.
+// The coordinator's heartbeat (464 T160; against `develop` since 477 T744): the lane's work kept from `develop` past the ceiling
+// stands as a stall naming what it waits on, said once a ceiling; work that has not waited it, no `develop`, or a lane with no work,
+// is quiet.
 
 use std::path::Path;
 use std::process::Command;
 
 use serde_json::json;
 
-use super::{quiet, stall, standing, Quiet, WHY};
+use super::{stall, Quiet, WHY};
 use crate::tempdir::TempDir;
 
+// The time every commit and ref move of these cases is made at (epoch seconds), so a clock reads the same on every run.
+const AT: f64 = 1_800_000_000.0;
+
 fn git(repo: &Path, args: &[&str]) -> String {
+    let date = format!("@{AT:.0} +0000");
     let out = crate::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(repo)
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
+            .args(args)
+            .env("GIT_COMMITTER_DATE", &date)
+            .env("GIT_AUTHOR_DATE", &date),
     )
     .unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// A repository whose `origin/main` is its first commit, moved at the test's own time; `ahead` commits on `develop` past it.
-// Returns main's tip and when it moved (its committer time, seconds).
+// A repository whose `develop` and `origin/main` are its first commit, made and moved at [`AT`]; `ahead` commits on `staging` past
+// it. Returns develop's tip and when it moved.
 fn repo(t: &TempDir, ahead: usize) -> (String, f64) {
     git(t.path(), &["init", "-q"]);
-    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
-    let main = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+    git(
+        t.path(),
+        &["commit", "-q", "--allow-empty", "-m", "develop"],
+    );
+    let develop = git(t.path(), &["rev-parse", "HEAD"]);
+    git(
+        t.path(),
+        &["update-ref", "refs/remotes/origin/main", &develop],
+    );
+    git(t.path(), &["update-ref", "refs/heads/develop", &develop]);
     for n in 0..ahead {
         git(
             t.path(),
@@ -35,11 +49,8 @@ fn repo(t: &TempDir, ahead: usize) -> (String, f64) {
         );
     }
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
-    let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
-        .parse()
-        .unwrap();
-    (main, at)
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
+    (develop, AT)
 }
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
@@ -50,17 +61,18 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
 
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_on() {
+fn staging_untaken_past_the_ceiling_stands_naming_what_it_waits_on() {
     let t = TempDir::new("heartbeat-ahead");
-    let (main, at) = repo(&t, 2);
+    let (develop, at) = repo(&t, 2);
     // within the ceiling: quiet
-    assert_eq!(quiet(t.path(), at + 3599.0, 3600.0), None);
+    assert_eq!(stall(t.path(), at + 3599.0, 3600.0), None);
     // past it: the first ceiling, then the third
-    let q = quiet(t.path(), at + 3600.0 + 5.0, 3600.0).unwrap();
-    assert_eq!((q.main.as_str(), q.period), (main.as_str(), 1));
+    let q = stall(t.path(), at + 3600.0 + 5.0, 3600.0).unwrap().quiet;
+    assert_eq!((q.develop.as_str(), q.period), (develop.as_str(), 1));
     assert_eq!(
-        quiet(t.path(), at + 3.0 * 3600.0 + 1.0, 3600.0)
+        stall(t.path(), at + 3.0 * 3600.0 + 1.0, 3600.0)
             .unwrap()
+            .quiet
             .period,
         3
     );
@@ -68,14 +80,14 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
     assert_eq!(
         s.waits_on,
         vec![
-            "develop 2 commit(s) ahead of origin/main".to_owned(),
+            "staging 2 commit(s) ahead of develop".to_owned(),
             "the runner is not running".to_owned()
         ]
     );
     let line = s.line();
     let head = format!(
-        "lane: origin/main ({}) has not moved for 122 minutes",
-        &main[..10]
+        "lane: work has waited 122 minutes to reach develop ({})",
+        &develop[..10]
     );
     assert_eq!(line.get(..head.len()), Some(head.as_str()));
     let waits = line
@@ -83,7 +95,7 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
         .and_then(|(_, r)| r.split(" - ").next());
     assert_eq!(
         waits,
-        Some("develop 2 commit(s) ahead of origin/main; the runner is not running")
+        Some("staging 2 commit(s) ahead of develop; the runner is not running")
     );
     // its owed line's key, said once a ceiling
     let f = s.fields();
@@ -91,11 +103,14 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
         (f["why"].as_str(), f["period"].as_u64()),
         (Some(WHY), Some(2))
     );
-    let owed = json!({"event": "owed", "why": WHY, "main": main, "period": 2, "since": f["since"], "line": line});
+    let owed = json!({"event": "owed", "why": WHY, "develop": develop, "period": 2, "since": f["since"], "line": line});
     // 468 T145: a line of another clock start, or one written before the start was keyed, is not this ceiling's
-    let other = json!({"event": "owed", "why": WHY, "main": main, "period": 2, "line": line});
+    let other = json!({"event": "owed", "why": WHY, "develop": develop, "period": 2, "line": line});
     assert!(!s.quiet.said(&[other]));
     assert!(s.quiet.said(&[owed.clone()]));
+    // 477 T744: develop's tip is no part of the key - a filing moves it under one stall
+    let filed = json!({"event": "owed", "why": WHY, "develop": "f1", "period": 2, "since": f["since"], "line": line});
+    assert!(s.quiet.said(&[filed]));
     let next = Quiet {
         period: 3,
         ..s.quiet.clone()
@@ -105,16 +120,17 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
 
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn an_open_batch_awaiting_its_fix_up_stands_with_main_level_and_an_idle_lane_does_not() {
+fn an_open_batch_awaiting_its_fix_up_stands_with_staging_level_and_an_idle_lane_does_not() {
     let t = TempDir::new("heartbeat-batch");
-    let (_main, at) = repo(&t, 0);
-    // nothing ahead, no batch, no hand-in: an idle lane's main may stand for days
+    let (_develop, at) = repo(&t, 0);
+    // nothing ahead, no batch, no hand-in: an idle lane's develop may stand for days
     assert_eq!(stall(t.path(), at + 86_400.0, 3600.0), None);
+    // its lines' times unread: counted from develop's move
     let batch = json!({"event": "batch", "batch": "lane-43", "changes": ["abcdef1"]});
     let fixup = json!({"event": "fixup", "batch": "lane-43", "repair": "r80"});
     lane(t.path(), &[batch, fixup]);
-    let q = quiet(t.path(), at + 7200.0, 3600.0).unwrap();
-    let s = standing(t.path(), &q, at + 7200.0).unwrap();
+    assert_eq!(stall(t.path(), at + 3000.0, 3600.0), None);
+    let s = stall(t.path(), at + 7200.0, 3600.0).unwrap();
     assert_eq!(
         s.waits_on[0],
         "batch lane-43 awaiting its fix-up, repair r80"
@@ -123,20 +139,21 @@ fn an_open_batch_awaiting_its_fix_up_stands_with_main_level_and_an_idle_lane_doe
 
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn no_origin_main_says_nothing() {
+fn no_develop_says_nothing() {
     let t = TempDir::new("heartbeat-none");
-    assert_eq!(quiet(t.path(), 1e12, 3600.0), None);
+    assert_eq!(stall(t.path(), 1e12, 3600.0), None);
     git(t.path(), &["init", "-q"]);
-    assert_eq!(quiet(t.path(), 1e12, 3600.0), None);
+    assert_eq!(stall(t.path(), 1e12, 3600.0), None);
+    assert_eq!(super::main_report(t.path(), 1e12), None);
 }
 
-// A waiting hand-in `origin/main` does not contain stands as work, one it contains does not; a standing hold is named beside it.
+// A waiting hand-in `develop` does not contain stands as work, one it contains does not; a standing hold is named beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
+fn a_waiting_hand_in_develop_lacks_stands_and_a_hold_is_named_beside_it() {
     let t = TempDir::new("heartbeat-hand-in");
     let (main, at) = repo(&t, 1);
-    let tip = git(t.path(), &["rev-parse", "refs/heads/develop"]);
+    let tip = git(t.path(), &["rev-parse", "refs/heads/staging"]);
     let done = |commit: &str, detail: &str| {
         json!({"event": "done", "handed_in": true, "detail": detail, "commit": commit, "utc": "2026-11-28T01:00:00Z"})
             .to_string()
@@ -159,7 +176,7 @@ fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
         s.waits_on[0],
         format!("1 hand-in(s) waiting (464 T2 ({}))", &tip[..10])
     );
-    assert_eq!(s.waits_on[1], "develop 1 commit(s) ahead of origin/main");
+    assert_eq!(s.waits_on[1], "staging 1 commit(s) ahead of develop");
     let named = s.waits_on.last().unwrap();
     assert!(named.starts_with("the lane is HELD (") && named.ends_with(", by t: a test)"));
 }
@@ -188,7 +205,7 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
     let t = TempDir::new("heartbeat-shown");
     let s = super::Stall {
         quiet: Quiet {
-            main: "abcdef0123456789".to_owned(),
+            develop: "abcdef0123456789".to_owned(),
             quiet_s: 7200.0,
             period: 2,
             since: 0.0,
@@ -225,18 +242,18 @@ fn utc(s: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-// RED FIRST (468 T145): main idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
-// oldest waiting work's arrival, not main's last move, so it is quiet until that work has waited the ceiling; then it stands, its
-// minutes and its ceiling counted from the arrival, and its key carries that arrival.
+// RED FIRST (468 T145): develop idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
+// oldest waiting work's arrival, not develop's last move, so it is quiet until that work has waited the ceiling; then it stands,
+// its minutes and its ceiling counted from the arrival, and its key carries that arrival.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
+fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
     let t = TempDir::new("heartbeat-arrival");
-    let (main, at) = repo(&t, 0);
+    let (develop, at) = repo(&t, 0);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "T143"]);
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/l7r/done/468-T143", &tip]);
-    // main moved at `at`; T143 handed in 742 minutes later, five minutes before `now`
+    // develop moved at `at`; T143 handed in 737 minutes later, five minutes before `now`
     let arrived = at + 737.0 * 60.0;
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T143", "commit": tip, "utc": utc(arrived)});
     std::fs::write(
@@ -248,9 +265,12 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
     assert_eq!(stall(t.path(), at + 742.0 * 60.0, 3600.0), None);
     // the hand-in has waited 65 minutes: it stands, counted from its arrival
     let s = stall(t.path(), arrived + 65.0 * 60.0, 3600.0).unwrap();
-    assert_eq!((s.quiet.main.as_str(), s.quiet.period), (main.as_str(), 1));
+    assert_eq!(
+        (s.quiet.develop.as_str(), s.quiet.period),
+        (develop.as_str(), 1)
+    );
     let line = s.line();
-    assert!(line.contains("has not moved for 65 minutes"), "{line}");
+    assert!(line.contains("has waited 65 minutes"), "{line}");
     assert_eq!(s.fields()["since"].as_f64(), Some(arrived));
 }
 
@@ -260,7 +280,7 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
 #[test]
 fn a_batch_forming_wakes_no_one() {
     let t = TempDir::new("heartbeat-forming");
-    let (_main, at) = repo(&t, 1);
+    let (_develop, at) = repo(&t, 1);
     let opened = at + 3.0 * 3600.0;
     let batch =
         json!({"event": "batch", "batch": "lane-150", "changes": ["abcdef1"], "utc": utc(opened)});
@@ -270,9 +290,10 @@ fn a_batch_forming_wakes_no_one() {
     assert_eq!(s.waits_on[0], "batch lane-150 carrying");
 }
 
-// RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` already holds - cost the same git
-// spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns, 20.9 s of a 44 s
-// pool-idle Stop on 2026-12-09); every hand-in but the tip is on main, and the tip alone is named waiting by both readers.
+// RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` and `develop` (477 T744) already hold -
+// cost the same git spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns,
+// 20.9 s of a 44 s pool-idle Stop on 2026-12-09); every hand-in but the tip is on both, and the tip alone is named waiting by both
+// readers.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
@@ -302,15 +323,14 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
         );
         git(
             t.path(),
-            &["update-ref", "refs/heads/develop", &shas[k - 1]],
+            &["update-ref", "refs/heads/develop", &shas[k - 2]],
         );
         std::fs::write(t.path().join(crate::builder_queue::LOG), log).unwrap();
         let tip = &shas[k - 1];
-        let q = quiet(t.path(), 1e12, 3600.0).unwrap();
         let before = crate::spawn::SPAWNED.with(std::cell::Cell::get);
         let held = crate::lane_wake::holds_at(t.path(), true);
         let r = crate::lane_wake::Reading::new(t.path().to_path_buf());
-        let s = super::standing_in(&r, &q, 1e12).unwrap();
+        let s = super::stall_in(&r, 1e12, 3600.0).unwrap();
         let after = crate::spawn::SPAWNED.with(std::cell::Cell::get);
         assert_eq!(
             held,
@@ -334,7 +354,7 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
 fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     use std::os::unix::process::CommandExt as _;
     let t = TempDir::new("heartbeat-silent");
-    let (_main, at) = repo(&t, 0);
+    let (_develop, at) = repo(&t, 0);
     let mut child = Command::new("sh")
         .args(["-c", "sleep 300 & wait"])
         .env(super::super::agent::ENV, "lane-469")
@@ -356,8 +376,7 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     let fixup = json!({"event": "fixup", "batch": "lane-469", "repair": "r515"});
     let owed = json!({"utc": started, "event": "owed", "batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": pid, "agent_log": "/a/2.log", "builder": "/diagram/.worktrees/b4"});
     lane(t.path(), &[batch, fixup, owed]);
-    let q = quiet(t.path(), at + 19_200.0, 3600.0).unwrap();
-    let s = standing(t.path(), &q, at + 19_200.0).unwrap();
+    let s = stall(t.path(), at + 19_200.0, 3600.0).unwrap();
     crate::env::unset("HOME");
     // the test's own child's group, its pid above 1
     crate::signal::send(crate::signal::Target::Group(pid), crate::signal::SIGKILL);
@@ -368,3 +387,6 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     let minutes = "has written no transcript for 320 minutes";
     assert!(line.contains(minutes), "{line}");
 }
+
+// GUARD_EDIT_OK: feature 477 T744 - the heartbeat measures develop and promotion, its cases
+mod develop;

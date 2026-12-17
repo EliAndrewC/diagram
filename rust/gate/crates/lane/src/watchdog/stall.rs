@@ -6,11 +6,11 @@
 // - THE TIER RED ([`TIER_RED`]): a `run` of the correctness tier ended red and, since, no `moved` line of the tier (develop took a
 //   snapshot) and no `owed` line of the tier naming a `change` (an eject) or a `repair` (one filed), for [`TIER_RED_S`];
 // - A HAND-IN WAITED ([`HAND_IN`]): the oldest hand-in waiting on the lane (`l7r_shared::lane_wake::Reading::waiting`, not on
-//   `origin/main`) handed in [`HAND_IN_S`] ago or more;
+//   `develop` - 477 T744: work need only reach it, `origin/main` before) handed in [`HAND_IN_S`] ago or more;
 // - THE QUEUE UNMOVED ([`QUEUED`], the GM 2026-12-16 ~13:1xZ: "will that detect things like 'validation: 13 queued' with nothing
-//   happening?"): hand-ins waiting, no batch open, and `origin/main` unmoved [`QUEUED_S`] by the heartbeat's own reading
-//   (`heartbeat::standing_in`) - its line said whole, with what the lane waits on beside it: the tier red, the open repairs, a
-//   handout the memory refused within [`MEMORY_S`].
+//   happening?"): hand-ins waiting, no batch open, and the lane's work kept from `develop` [`QUEUED_S`] by the heartbeat's own
+//   reading (`heartbeat::stall_in`; 477 T744, `origin/main` unmoved before) - its line said whole, with what the lane waits on
+//   beside it: the tier red, the open repairs, a handout the memory refused within [`MEMORY_S`].
 //
 // A held tree with no process past ten minutes is `super::orphan`'s finding. Each is said ONCE, THEN HOURLY: keyed by its clock's
 // start and the count of [`AGAIN_S`] since its bound passed ([`period`]), so a wake line of the watchdog's log holding that kind and
@@ -36,7 +36,8 @@ pub const TIER_RED_KNOB: &str = "LANE_WATCHDOG_TIER_RED_S";
 pub const HAND_IN_S: f64 = 60.0 * 60.0;
 // The knob's variable.
 pub const HAND_IN_KNOB: &str = "LANE_WATCHDOG_HAND_IN_S";
-// GUESS knob (`LANE_WATCHDOG_QUEUED_S`, 477 T617): how long `origin/main` may stand unmoved with hand-ins queued and no batch open.
+// GUESS knob (`LANE_WATCHDOG_QUEUED_S`, 477 T617): how long the lane's work may wait to reach `develop` (477 T744; `origin/main`
+// unmoved before) with hand-ins queued and no batch open.
 // Thirty minutes, as the task line asks - half the heartbeat's hour.
 // PROCESS: GUESS
 pub const QUEUED_S: f64 = 30.0 * 60.0;
@@ -87,7 +88,7 @@ impl Bounds {
 pub struct Lane {
     // The correctness tier's lines of the lane's log, in order.
     pub tier: Vec<Value>,
-    // The hand-ins waiting on the lane, not on `origin/main`.
+    // The hand-ins waiting on the lane, not on `develop` (477 T744).
     pub waiting: Vec<HandIn>,
     pub batch_open: bool,
     // The heartbeat's stall at [`Bounds::queued_s`]: its line and its clock's start (seconds).
@@ -306,12 +307,10 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
     let waiting = r
         .waiting()
         .iter()
-        .filter(|h| !r.on_main(&h.commit))
+        .filter(|h| !r.on_develop(&h.commit))
         .cloned()
         .collect();
-    let unmoved = heartbeat::quiet(common, now, queued_s)
-        .and_then(|q| heartbeat::standing_in(&r, &q, now))
-        .map(|s| (s.line(), s.quiet.since));
+    let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
     let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     Lane {
         tier,

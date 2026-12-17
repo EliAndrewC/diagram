@@ -248,6 +248,7 @@
     "rust/guard/shared/src/lane_wake.rs",
     "rust/guard/shared/src/lane_wake/heartbeat.rs",
     "rust/guard/shared/src/lane_wake/heartbeat/tests.rs",
+    "rust/guard/shared/src/lane_wake/heartbeat/tests/develop.rs",
     "rust/guard/shared/src/lane_wake/owed.rs",
     "rust/guard/shared/src/lane_wake/owed/tests.rs",
     "rust/guard/shared/src/owed_due.rs",
@@ -1002,6 +1003,10 @@
     },
     {
       "file": "rust/guard/shared/src/lane_wake/heartbeat/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/heartbeat/tests/develop.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {

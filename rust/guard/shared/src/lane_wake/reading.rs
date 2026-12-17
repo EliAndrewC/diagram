@@ -50,6 +50,8 @@ pub struct Reading {
     open: OnceCell<Vec<Repair>>,
     // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
     on_main: OnceCell<HashSet<String>>,
+    // GUARD_EDIT_OK: feature 477 T744 - the waiting hand-ins develop holds, the heartbeat's work asked of develop
+    on_develop: OnceCell<HashSet<String>>,
 }
 
 impl Reading {
@@ -69,6 +71,7 @@ impl Reading {
             repairs: OnceCell::new(), // GUARD_EDIT_OK: 477 T323 - the ledger parsed once a Stop
             open: OnceCell::new(),
             on_main: OnceCell::new(),
+            on_develop: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T744
         }
     }
 
@@ -187,6 +190,19 @@ impl Reading {
             .get_or_init(|| {
                 let waiting = self.waiting().iter().map(|h| h.commit.as_str());
                 super::ancestry::contained(&self.common, waiting, super::heartbeat::MAIN)
+            })
+            .contains(commit)
+    }
+
+    // GUARD_EDIT_OK: feature 477 T744 - the heartbeat's waiting work is what develop lacks, not what origin/main lacks
+    // Whether `develop` holds the waiting hand-in commit `commit` by ancestry (477 T744: work need only reach `develop`), asked of
+    // every waiting one at the first ask as [`Self::on_main`] asks of main.
+    #[must_use]
+    pub fn on_develop(&self, commit: &str) -> bool {
+        self.on_develop
+            .get_or_init(|| {
+                let waiting = self.waiting().iter().map(|h| h.commit.as_str());
+                super::ancestry::contained(&self.common, waiting, super::heartbeat::DEVELOP)
             })
             .contains(commit)
     }

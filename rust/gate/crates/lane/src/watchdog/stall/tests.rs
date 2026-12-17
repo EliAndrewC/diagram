@@ -158,7 +158,7 @@ fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
             hand_in("477", "T1", "cccc", "late"),
         ],
         batch_open: true,
-        unmoved: Some(("lane: origin/main has not moved".to_owned(), 0.0)),
+        unmoved: Some(("lane: work has waited".to_owned(), 0.0)),
         ..Lane::default()
     };
     let b = bounds();
@@ -175,13 +175,14 @@ fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
     assert_eq!(found[0].evidence["commit"], "aaaaaaaaaaaa");
 }
 
-// The GM's question: "validation: 13 queued" with nothing happening - queued, no batch open, main unmoved past its bound - wakes
+// The GM's question: "validation: 13 queued" with nothing happening - queued, no batch open, the work kept from develop past its
+// bound (477 T744; main unmoved before) - wakes
 // with the heartbeat's line and what it waits on.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on() {
     let now = at("2026-12-16T13:10:00Z");
-    let stall = "lane: origin/main (abc) has not moved for 35 minutes while the lane has work - it waits on: 1 hand-in(s) waiting";
+    let stall = "lane: work has waited 35 minutes to reach develop (abc) - it waits on: 1 hand-in(s) waiting";
     let mut lane = Lane {
         tier: tier(),
         waiting: vec![hand_in("485", "T151", "bbbb", "2026-12-16T12:50:00Z")],
@@ -272,8 +273,8 @@ fn the_live_reading_reads_the_tier_s_lines() {
     assert!(!lane.batch_open && lane.memory.is_none());
 }
 
-// The live reading over a clone whose origin/main stood an hour with a hand-in waiting and repair r1 open: the hand-in waiting,
-// the stall's line and since read from the heartbeat, the repair named.
+// The live reading over a clone whose develop stood with a hand-in it lacks waiting and repair r1 open: the hand-in waiting, the
+// stall's line and since read from the heartbeat (477 T744: since the hand-in's arrival), the repair named.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
@@ -296,6 +297,13 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
         "update-ref",
         "--create-reflog",
         "refs/remotes/origin/main",
+        "HEAD",
+    ]);
+    // 477 T744: the stall is the work kept from develop, here at main
+    let _ = git(&[
+        "update-ref",
+        "--create-reflog",
+        "refs/heads/develop",
         "HEAD",
     ]);
     let _ = git(&["commit", "-q", "--allow-empty", "-m", "485 T136"]);
@@ -321,12 +329,12 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
         format!("{done}\n"),
     )
     .unwrap();
-    let (_, moved) = l7r_shared::lane_wake::heartbeat::main_moved(&common).unwrap();
+    let (_, moved) = l7r_shared::lane_wake::heartbeat::develop_moved(&common).unwrap();
     let lane = read(&common, moved + 3600.0, 1800.0);
     assert_eq!(lane.waiting.len(), 1, "{lane:?}");
     assert_eq!(lane.waiting[0].commit, sha);
     let (stall, since) = lane.unmoved.unwrap();
     assert!(stall.contains("485 T136"), "{stall}");
-    assert!((since - moved).abs() < f64::EPSILON);
+    assert!((since - at("2026-12-03T11:02:00Z")).abs() < f64::EPSILON);
     assert_eq!(lane.repairs, ["r1"]);
 }

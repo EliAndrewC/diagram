@@ -337,6 +337,10 @@ fn status(cwd: &Path) -> Reply {
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);
     // 477 T626: the open detection tasks with their age, after the hold
     let detection = crate::detection::status_line(&common, cwd, hold::now());
+    // 477 T744: origin/main unmoved behind develop, a plain report line - no stall, no wake
+    let main = l7r_shared::lane_wake::heartbeat::main_report(&common, hold::now())
+        .map(|l| l + "\n")
+        .unwrap_or_default();
     reply(
         // 486 T12: each runner's supervisor and its last restart or gave-up line, after the tier's
         held + &detection
@@ -345,6 +349,7 @@ fn status(cwd: &Path) -> Reply {
             + &ticked
             + &built
             + &check
+            + &main
             + &runner::supervise::status_line(&common),
         String::new(),
         0,

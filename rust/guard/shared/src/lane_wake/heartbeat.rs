@@ -1,31 +1,37 @@
-// THE COORDINATOR'S HEARTBEAT (feature 464 T160, T158's part 3): the session is woken only by events - a line the lane or a runner
-// writes - so a stall that writes none goes unseen. Lane-43 held the lane about 12 hours (12:26Z 2026-11-30 to 00:56Z 2026-12-01)
-// with nothing landing, and 464 T159 found a develop of filings only that formed no batch at all; in both the session heard
-// nothing. So: once `origin/main` has not moved for [`HEARTBEAT_S`] while the lane has work - `develop` ahead of it, a batch open
-// or a hand-in waiting - the stall STANDS ([`quiet`], then [`standing`]), and its line names what the lane waits on: the open batch
-// and its state (its owed fix-up or tier review), the hand-ins waiting, `develop`'s lead, a stopped runner, a hold.
+// THE COORDINATOR'S HEARTBEAT (feature 464 T160, T158's part 3; measured against `develop` since 477 T744): the session is woken
+// only by events - a line the lane or a runner writes - so a stall that writes none goes unseen. Lane-43 held the lane about 12
+// hours (12:26Z 2026-11-30 to 00:56Z 2026-12-01) with nothing landing, and 464 T159 found a develop of filings only that formed no
+// batch at all; in both the session heard nothing. So: once the lane's work has waited [`HEARTBEAT_S`] to reach `develop` -
+// `staging` ahead of it (a promotion not taken), a batch open or a hand-in `develop` lacks - the stall STANDS ([`stall`]), and its
+// line names what the lane waits on: the open batch and its state (its owed fix-up or tier review), the hand-ins waiting,
+// `staging`'s lead, a stopped runner, a hold.
+//
+// DEVELOP, NOT MAIN (477 T744; the GM 2026-12-17 ~15:4xZ: "we don't actually care what is on main ... Things only need to reach
+// develop in order to unblock further work ... the bottleneck is how long builders are taking and how long promotion is taking"):
+// until then the stall counted from `origin/main` unmoved while `develop` stood ahead of it, so the landing tier's pace held the
+// Stop and woke the session over work that blocked nothing. `origin/main` unmoved behind a `develop` ahead of it is now a plain
+// report line ([`main_report`], `make lane`), never a held Stop or a wake.
 //
 // Two readers, one rule: `l7r-gate lane wait` (the lane crate's `wake.rs`) writes the line to the lane's log as an `owed` line
-// ([`Stall::fields`], `why` [`WHY`]) once a ceiling the stall lasts ([`Quiet::said`]: keyed by main's tip and the ceiling's count),
-// which ends the wait and so wakes the session - and the prompt hook shows it, by the read mark; and `pool-idle-hooks` holds the
-// Stop while the stall stands and no `make lane-wait` of the clone runs, `LANE_WAIT_OK` passing it only on the GM's stop or the
-// soft cap's set-down - never on a claim that the runners will wake the session. A DECISION: the line once a ceiling and not once
-// a stall, so an hourly wake replaces the session's hourly cron (the brief's stopgap); never each poll, which would wake the
+// ([`Stall::fields`], `why` [`WHY`]) once a ceiling the stall lasts ([`Quiet::said`]: keyed by its clock's start and the ceiling's
+// count), which ends the wait and so wakes the session - and the prompt hook shows it, by the read mark; and `pool-idle-hooks`
+// holds the Stop while the stall stands and no `make lane-wait` of the clone runs, `LANE_WAIT_OK` passing it only on the GM's stop
+// or the soft cap's set-down - never on a claim that the runners will wake the session. A DECISION: the line once a ceiling and not
+// once a stall, so an hourly wake replaces the session's hourly cron (the brief's stopgap); never each poll, which would wake the
 // session 720 times an hour.
 //
-// WHEN MAIN MOVED is the later of the newest reflog entry of `refs/remotes/origin/main` (when this clone saw it move: a fetch or
-// a push) and its tip's committer time; a clone with no such ref says nothing. Two parts read the easier way, each labeled:
-// - a clone that has not fetched reads a main that moved elsewhere as unmoved: a wake too many, never one missed (the lane's own
-//   runner fetches before it lands, and `sync-in` at every prompt);
-// - THE CLOCK (468 T145): the stall counts from the later of main's move and the ARRIVAL of the oldest work the lane holds - an
-//   open batch's `batch` line, a waiting hand-in's `done` line, the oldest committer time of `develop`'s lead (the easier reading:
-//   a commit carried onto `develop` keeps the time it was made, so a lead of old builders' commits reads older - a wake early, never
-//   one missed) - so main idle overnight because nothing was handed in is no stall, and the hand-in that ends the night starts it;
-//   on 2026-12-04 the line woke the session "742 minutes" after main's last move, minutes after 468 T143's hand-in. A work line
-//   whose time does not read counts from main's move. And a batch FORMING - open, carrying, its `batch` line within the ceiling -
-//   wakes no one: the lane is moving; carrying past the ceiling it is stuck, and stands;
-// - a waiting hand-in is one the Stop rule reads waiting (`super::waiting`) whose commit `origin/main` does not contain by plain
-//   ancestry; a hand-in the direct route cherry-picked onto main while its done ref stands still reads waiting - a wake too many.
+// THE CLOCK (468 T145; 477 T744) is the ARRIVAL of the oldest work bound for `develop` - an open batch's `batch` line, a waiting
+// hand-in's `done` line, the oldest committer time of `staging`'s lead over `develop` - and never `develop`'s own last move: a
+// spec-only filing moves `develop` every few minutes (477 T486) while the promotion it does not make stands. So an idle night with
+// nothing handed in is no stall, and the hand-in that ends it starts the clock; a promotion that takes `staging` leaves only newer
+// work, so the clock starts again from it. Two parts read the easier way, each labeled:
+// - a commit carried keeps the time it was made, so a lead of old builders' commits reads older - a wake early, never one missed;
+//   and a work line whose time does not read counts from `develop`'s last move (the later of its newest reflog entry and its tip's
+//   committer time), as main's move was counted before;
+// - a batch FORMING - open, carrying, its `batch` line within the ceiling - wakes no one: the lane is moving; carrying past the
+//   ceiling it is stuck, and stands;
+// - a waiting hand-in is one the Stop rule reads waiting (`super::waiting`) whose commit `develop` does not contain by plain
+//   ancestry; a hand-in carried onto `develop` by a cherry-pick while its done ref stands still reads waiting - a wake too many.
 // GUARD_EDIT_OK: feature 464 T160 - adding an operation, the coordinator's heartbeat over a stalled origin/main
 
 use std::path::Path;
@@ -35,21 +41,23 @@ use serde_json::{json, Value};
 
 use crate::lane_log::{Batch, BatchState}; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
 
-// GUESS knob (`LANE_HEARTBEAT_S`; `docs/process/audits/lane-heartbeat.md`): how long `origin/main` may stand unmoved while the lane has work
-// before the stall is said - and the period it is said again. WHY an hour: the lane's honest attempts ran 0.3 to 28.5 minutes
+// GUESS knob (`LANE_HEARTBEAT_S`; `docs/process/audits/lane-heartbeat.md`): how long the lane's work may wait to reach `develop`
+// (477 T744; `origin/main` before it) before the stall is said - and the period it is said again. WHY an hour: the lane's honest attempts ran 0.3 to 28.5 minutes
 // (`wake::STALL_S`'s reading of 2026-11-28), and a fix-up arrives in 8 to 50 (median 15; `stuck.rs`'s reading of 2026-12-01), so a
 // healthy lane moves main well inside it; it is the session's own stopgap's period (an hourly cron), which it replaces.
 pub const HEARTBEAT_S: f64 = 60.0 * 60.0;
 // The knob's variable.
 pub const KNOB: &str = "LANE_HEARTBEAT_S";
-// The `why` of the `owed` line the wait writes for a standing stall, the key - with `main` and `period` - of "said once a ceiling".
+// The `why` of the `owed` line the wait writes for a standing stall, the key - with `since` and `period` - of "said once a ceiling".
 pub const WHY: &str = "heartbeat";
 // The field of an `owed` line a reader passes over (464 T168): written `true` where the Stop rule's block already showed the line.
 pub const SHOWN: &str = "shown";
-// The remote-tracking ref whose moves are the lane's progress.
+// The remote-tracking ref the landing tier moves: its stand is a report line ([`main_report`], 477 T744), no stall.
 pub(crate) const MAIN: &str = "refs/remotes/origin/main";
-// The branch the correctness tier moves (461 plan D16), ahead of main while the lane owes a landing.
-const DEVELOP: &str = "refs/heads/develop";
+// The branch the correctness tier moves (461 plan D16): the lane's work reaching it is the lane's progress (477 T744).
+pub(crate) const DEVELOP: &str = "refs/heads/develop";
+// The branch validation moves, ahead of `develop` while a promotion is owed.
+const STAGING: &str = "refs/heads/staging";
 
 // [`HEARTBEAT_S`], or its knob from the environment; a value that is no positive number is the default's.
 #[must_use]
@@ -76,13 +84,24 @@ fn git(common: &Path, args: &[&str]) -> Option<String> {
 // none where the clone has no such ref.
 #[must_use]
 pub fn main_moved(common: &Path) -> Option<(String, f64)> {
-    let tip = git(common, &["log", "-1", "--format=%H %ct", MAIN, "--"])?;
+    moved(common, MAIN)
+}
+
+// `develop`'s tip and when it last moved, as [`main_moved`] reads main's (477 T744).
+#[must_use]
+pub fn develop_moved(common: &Path) -> Option<(String, f64)> {
+    moved(common, DEVELOP)
+}
+
+// The ref `name`'s tip and when it last moved: the later of its newest reflog entry and its committer time; none where it is not.
+fn moved(common: &Path, name: &str) -> Option<(String, f64)> {
+    let tip = git(common, &["log", "-1", "--format=%H %ct", name, "--"])?;
     let (sha, committed) = tip.split_once(' ')?;
     let committed: f64 = committed.trim().parse().ok()?;
     // the reflog's selector with --date=unix reads `<ref>@{<seconds>}`
     let logged = git(
         common,
-        &["log", "-g", "-1", "--date=unix", "--format=%gd", MAIN, "--"],
+        &["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"],
     )
     .and_then(|s| {
         s.rsplit_once("@{")?
@@ -95,11 +114,11 @@ pub fn main_moved(common: &Path) -> Option<(String, f64)> {
     Some((sha.to_owned(), committed.max(logged)))
 }
 
-// Main unmoved past the ceiling: its tip, how long, which ceiling of the stall this is (1 from the first), and when the stall's
-// clock started (seconds): main's move, or past [`standing`] the later of it and the oldest work's arrival (468 T145).
+// The lane's work kept from `develop` past the ceiling: `develop`'s tip, how long, which ceiling of the stall this is (1 from the
+// first), and when the stall's clock started (seconds): the oldest work's arrival (468 T145, 477 T744).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Quiet {
-    pub main: String,
+    pub develop: String,
     pub quiet_s: f64,
     pub period: u64,
     pub since: f64,
@@ -108,29 +127,30 @@ pub struct Quiet {
 }
 
 impl Quiet {
-    // Whether `lane` (the lane's log) already holds this ceiling's line: an `owed` line of [`WHY`] for this tip, clock start and
-    // period. The start is in the key (468 T145) so a later stall over the same main, its clock started again by new work, is
-    // said from its own first ceiling; a line written before it carried none reads as unsaid - a wake too many, never one missed.
+    // Whether `lane` (the lane's log) already holds this ceiling's line: an `owed` line of [`WHY`] for this clock start and period.
+    // The start is in the key (468 T145) so a later stall, its clock started again by new work, is said from its own first ceiling;
+    // `develop`'s tip is not (477 T744, as the frozen tier's 477 T486): a filing moves it under one stall. A line written before the
+    // start was keyed reads as unsaid - a wake too many, never one missed.
     #[must_use]
     pub fn said(&self, lane: &[Value]) -> bool {
         lane.iter().any(|l| {
             l["event"] == "owed"
                 && l["why"] == WHY
-                && l["main"] == self.main.as_str()
                 && l["period"] == self.period
                 && l["since"].as_f64() == Some(self.since)
         })
     }
 
-    // The stall's clock started at `since` instead, at `now`: none where it has not yet lasted its ceiling.
-    fn from(&self, since: f64, now: f64) -> Option<Self> {
+    // The stall over `develop`'s tip `develop` whose clock started at `since`, at `now` against the ceiling `bound`: none where it
+    // has not yet lasted it.
+    fn from(develop: &str, since: f64, now: f64, bound: f64) -> Option<Self> {
         let quiet_s = now - since;
-        (quiet_s >= self.bound).then(|| Self {
-            main: self.main.clone(),
+        (quiet_s >= bound).then(|| Self {
+            develop: develop.to_owned(),
             quiet_s,
-            period: ceilings(quiet_s, self.bound),
+            period: ceilings(quiet_s, bound),
             since,
-            bound: self.bound,
+            bound,
         })
     }
 }
@@ -146,25 +166,7 @@ fn ceilings(quiet_s: f64, bound: f64) -> u64 {
     period
 }
 
-// Main unmoved for `bound` seconds or more at `now` (two git spawns): none where it moved within it, or there is no `origin/main`.
-#[must_use]
-pub fn quiet(common: &Path, now: f64, bound: f64) -> Option<Quiet> {
-    let (main, at) = main_moved(common)?;
-    let quiet_s = now - at;
-    if quiet_s < bound {
-        return None;
-    }
-    // the count of whole ceilings, at least one past the test above
-    Some(Quiet {
-        main,
-        quiet_s,
-        period: ceilings(quiet_s, bound),
-        since: at,
-        bound,
-    })
-}
-
-// A standing stall: main unmoved past the ceiling and what the lane waits on, each said in a few words.
+// A standing stall: the lane's work kept from `develop` past the ceiling and what it waits on, each said in a few words.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Stall {
     pub quiet: Quiet,
@@ -175,25 +177,26 @@ impl Stall {
     // The wake line.
     #[must_use]
     pub fn line(&self) -> String {
-        let short = self.quiet.main.get(..10).unwrap_or(&self.quiet.main);
+        let short = self.quiet.develop.get(..10).unwrap_or(&self.quiet.develop);
         format!(
-            "lane: origin/main ({short}) has not moved for {:.0} minutes while the lane has work - it waits on: {} - make lane shows its state; this line comes again each {:.0} minutes the stall lasts (464 T160)",
+            "lane: work has waited {:.0} minutes to reach develop ({short}) - it waits on: {} - make lane shows its state; this line comes again each {:.0} minutes the stall lasts (464 T160, 477 T744)",
             self.quiet.quiet_s / 60.0,
             self.waits_on.join("; "),
             bound() / 60.0
         )
     }
 
-    // The fields of its `owed` line: [`WHY`], main's tip and the ceiling's count (the key of "said once a ceiling"), the line.
+    // The fields of its `owed` line: [`WHY`], the clock's start and the ceiling's count (the key of "said once a ceiling"),
+    // `develop`'s tip, the line.
     #[must_use]
     pub fn fields(&self) -> Value {
-        json!({"why": WHY, "main": self.quiet.main, "period": self.quiet.period, "since": self.quiet.since, "line": self.line()})
+        json!({"why": WHY, "develop": self.quiet.develop, "period": self.quiet.period, "since": self.quiet.since, "line": self.line()})
     }
 }
 
 impl Stall {
     // RECORDED AS SHOWN (464 T168, lane-45's f78): the Stop rule's block shows this line itself, so it writes this ceiling's `owed`
-    // line marked [`SHOWN`] - keyed as the wait's, by main's tip and the ceiling's count ([`Quiet::said`]) - and the `make lane-wait`
+    // line marked [`SHOWN`] - keyed as the wait's, by the clock's start and the ceiling's count ([`Quiet::said`]) - and the `make lane-wait`
     // the block asks for finds the ceiling said and stays quiet until the next one, where it wrote the line, returned at once and
     // left the next Stop held again: two extra wakes a stall. A [`SHOWN`] line is never taken by a reader (`super::take_unread`),
     // so neither the wait nor the prompt hook shows again what the block showed. Written once a ceiling; `now` in seconds.
@@ -249,38 +252,41 @@ fn arrived(utc: Option<&str>) -> Option<f64> {
     Some(crate::checks::arbiter::epoch(utc?)).filter(|s| *s > 0.0)
 }
 
-// The stall `q` stands where the lane under `common` has work at `now`: a batch open, a hand-in waiting that `origin/main` does not
-// contain, or `develop` ahead of `origin/main`; its words name each, a stopped runner and a standing hold beside them. None where the
-// lane has no work: an idle lane's main may stand still for days. Its clock is counted again from the oldest work's arrival where
-// that is later than main's move (468 T145, the module's doc), against `q`'s ceiling: none where the work has not waited it, or a
-// batch is forming.
+// GUARD_EDIT_OK: feature 477 T744 - the stall's work is what has not reached develop, its clock that work's arrival
+// The stall standing in the lane under `common` at `now`, the ceiling `bound`: the lane's work not yet on `develop` - a batch open,
+// a hand-in waiting that `develop` does not contain, or `staging` ahead of `develop` - waited `bound` or more, its clock the oldest
+// work's arrival (468 T145, 477 T744; the module's doc); its words name each, a stopped runner and a standing hold beside them.
+// None where the lane has no such work (an idle lane's `develop` may stand still for days), where it has not waited the ceiling,
+// where a batch is forming, or where there is no `develop`.
 #[must_use]
-pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
-    standing_in(&super::Reading::new(common.to_path_buf()), q, now)
+pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
+    stall_in(&super::Reading::new(common.to_path_buf()), now, bound)
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the stall asked of the Stop's one reading of the lane
-// [`standing`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+// [`stall`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
 #[must_use]
-pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     let common = r.common();
+    let (develop, moved) = develop_moved(common)?;
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
     let open: Vec<Batch> = r.batches().iter().filter(|b| b.open()).cloned().collect(); // GUARD_EDIT_OK: 477 T257 - as before, owned
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
     // a batch forming wakes no one: the lane is moving
     if open
         .iter()
-        .any(|b| b.state == BatchState::Carrying && opened(b).is_some_and(|t| now - t < q.bound))
+        .any(|b| b.state == BatchState::Carrying && opened(b).is_some_and(|t| now - t < bound))
     {
         return None;
     }
     let mut arrivals: Vec<f64> = open.iter().filter_map(opened).collect();
     let mut work: Vec<String> = open.iter().map(batch_said).collect();
-    // 477 T249: main's ancestry asked of every waiting hand-in at once, in the reading - not one `merge-base` a hand-in
+    // 477 T249: develop's ancestry asked of every waiting hand-in at once, in the reading - not one `merge-base` a hand-in
     let waiting: Vec<String> = r
         .waiting()
         .iter()
-        .filter(|h| !r.on_main(&h.commit))
+        .filter(|h| !r.on_develop(&h.commit))
         .inspect(|h| arrivals.extend(arrived(Some(&h.at))))
         .map(|h| {
             let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -294,12 +300,10 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
             waiting.join(", ")
         ));
     }
-    let range = format!("{MAIN}..{DEVELOP}");
-    let ahead: u64 = git(common, &["rev-list", "--count", &range, "--"])
-        .and_then(|n| n.parse().ok())
-        .unwrap_or(0);
+    let range = format!("{DEVELOP}..{STAGING}");
+    let ahead = lead(common, &range);
     if ahead > 0 {
-        work.push(format!("develop {ahead} commit(s) ahead of origin/main"));
+        work.push(format!("staging {ahead} commit(s) ahead of develop"));
         arrivals.extend(
             git(common, &["log", "--format=%ct", &range, "--"]).and_then(|t| {
                 t.lines()
@@ -311,17 +315,14 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
     if work.is_empty() {
         return None;
     }
+    let since = arrivals.into_iter().reduce(f64::min).unwrap_or(moved);
+    let q = Quiet::from(&develop, since, now, bound)?;
     // GUARD_EDIT_OK: feature 477 T515 - the stall line names each runner's builder whose transcript stands silent
     work.extend(silent_said(
         (r.lane_read(), r.batches()),
         Path::new("/proc"),
         now,
     ));
-    let since = arrivals
-        .into_iter()
-        .reduce(f64::min)
-        .map_or(q.since, |a| a.max(q.since));
-    let q = q.from(since, now)?;
     if !super::runner_lives(common) {
         work.push("the runner is not running".to_owned());
     }
@@ -331,6 +332,31 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
     Some(Stall {
         quiet: q,
         waits_on: work,
+    })
+}
+
+// The count of commits in `range`; 0 where git says none or fails.
+fn lead(common: &Path, range: &str) -> u64 {
+    git(common, &["rev-list", "--count", range, "--"])
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(0)
+}
+
+// GUARD_EDIT_OK: feature 477 T744 - main unmoved behind develop said as a report line, never a stall
+// MAIN'S STAND, A REPORT (477 T744): where `develop` stands ahead of `origin/main` under `common`, one line saying how long main has
+// not moved and how far `develop` leads it, at `now` - for `make lane` to print; none where `develop` does not lead it or either
+// ref is missing. No hold and no wake reads it: work on `develop` blocks nothing.
+#[must_use]
+pub fn main_report(common: &Path, now: f64) -> Option<String> {
+    let (main, at) = main_moved(common)?;
+    develop_moved(common)?;
+    let ahead = lead(common, &format!("{MAIN}..{DEVELOP}"));
+    let short = main.get(..10).unwrap_or(&main);
+    (ahead > 0).then(|| {
+        format!(
+            "main: origin/main ({short}) has not moved for {:.0} minutes, develop {ahead} commit(s) ahead of it - a report, no stall: work need only reach develop (477 T744)",
+            ((now - at).max(0.0) / 60.0).floor()
+        )
     })
 }
 
@@ -348,19 +374,6 @@ pub fn silent_said(lane: (&[Value], &[Batch]), proc: &Path, now: f64) -> Vec<Str
         .iter()
         .map(|s| s.said(now))
         .collect()
-}
-
-// The stall standing in the lane under `common` at `now`, the ceiling `bound`: [`quiet`], then [`standing`].
-#[must_use]
-pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
-    stall_in(&super::Reading::new(common.to_path_buf()), now, bound)
-}
-
-// [`stall`] asked of the reading `r` (470 T141): the lane read only where main stood still past the ceiling.
-#[must_use]
-// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
-    standing_in(r, &quiet(r.common(), now, bound)?, now)
 }
 
 #[cfg(test)]

@@ -475,8 +475,10 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     );
 }
 
-// A clone whose `origin/main` last moved at `date` (its commit and its reflog entry; `None` now) and whose `develop` is one commit
-// ahead of it, the lane's log empty - develop holding only filings, as 464 T159 found - and a `/proc` with no process.
+// GUARD_EDIT_OK: feature 477 T744 - the stalled world's work is staging's lead over develop
+// A clone whose `origin/main` and `develop` last moved at `date` (their commits and reflog entries; `None` now), `develop` one
+// commit ahead of main, and whose `staging` is one commit ahead of `develop` made then (a promotion not taken, 477 T744), the lane's
+// log empty, and a `/proc` with no process.
 fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-stall-{tag}"));
     let clone = dir.join("c");
@@ -500,19 +502,23 @@ fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
     git(&["commit", "-q", "--allow-empty", "-m", "file-staged"]);
     let develop = git(&["rev-parse", "HEAD"]);
     git(&["update-ref", "refs/heads/develop", &develop]);
+    git(&["commit", "-q", "--allow-empty", "-m", "validated"]);
+    let staging = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/staging", &staging]);
     let proc = dir.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     (dir, clone, proc)
 }
 
-// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it holds the
-// coordinator's Stop, naming what the lane waits on, where no `make lane-wait` of the clone runs - even with no batch open and no
-// hand-in waiting, where the lane rule above is quiet (lane-43's 12 h; 464 T159's develop of filings only); `LANE_WAIT_OK` passes
-// it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake the session. A wait running
-// passes it (the wait wakes the session each ceiling the stall lasts); main moved within the ceiling, or nothing ahead, is quiet.
+// RED FIRST (464 T160, T158's part 3; against `develop` since 477 T744): the lane's work kept from `develop` past the heartbeat's
+// ceiling - here `staging` ahead of it - holds the coordinator's Stop, naming what the lane waits on, where no `make lane-wait` of
+// the clone runs - even with no batch open and no hand-in waiting, where the lane rule above is quiet (lane-43's 12 h);
+// `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake the
+// session. A wait running passes it (the wait wakes the session each ceiling the stall lasts); work within the ceiling, or nothing
+// ahead of `develop` though `origin/main` stands still behind it (477 T744), is quiet.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
-fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_wait_runs() {
+fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs() {
     let (_dir, clone, proc) = stalled_world("old", Some("2026-11-30T12:26:00Z"));
     let said = judge_lane(
         &stop("Handed out; the runners will wake me."),
@@ -520,9 +526,9 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
         &proc,
     );
     let block = lane_refusal(&said).unwrap_or_default();
-    assert!(block.contains("origin/main"), "{block}");
-    assert!(block.contains("has not moved for"), "{block}");
-    let ahead = block.contains("develop 1 commit(s) ahead of origin/main");
+    assert!(block.contains("to reach develop"), "{block}");
+    assert!(block.contains("has waited"), "{block}");
+    let ahead = block.contains("staging 1 commit(s) ahead of develop");
     assert!(ahead, "{block}");
     assert!(block.contains("the runner is not running"), "{block}");
     let wait = block.contains(&format!("make -C {} watchdog", clone.display()));
@@ -530,7 +536,7 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
     // a claim that the runners will wake it is refused while the line stands
     let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
     let said = judge_lane(&stop(claim), Some(&clone), &proc);
-    let held = lane_refusal(&said).is_some_and(|b| b.contains("has not moved for"));
+    let held = lane_refusal(&said).is_some_and(|b| b.contains("has waited"));
     assert!(held, "{said:?}");
     // the GM's stop, or the soft cap's set-down, passes it
     let gm = "LANE_WAIT_OK: the GM asked to stop for tonight";
@@ -547,13 +553,23 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
         judge_lane(&stop(claim), Some(&clone), &proc),
         Lane::Escaped("the runners will wake me when the batch lands".to_owned())
     );
-    // main moved within the ceiling: quiet
+    // work made within the ceiling: quiet
     let (_d2, fresh, proc2) = stalled_world("fresh", None);
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
+    // 477 T744: staging taken - origin/main long unmoved behind a develop ahead of it holds nothing
+    let (_d3, level, proc3) = stalled_world("level", Some("2026-11-30T12:26:00Z"));
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&level)
+        .args(["update-ref", "refs/heads/staging", "refs/heads/develop"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert_eq!(judge_lane(&stop("done"), Some(&level), &proc3), Lane::Quiet);
 }
 
 // RED FIRST (464 T168, finding f78): the Stop the stall holds SHOWS its line, so it records that ceiling's `owed` heartbeat line as
-// shown - keyed by main's tip and the ceiling's count, never taken by a reader - and the `make lane-wait` the block asks for finds
+// shown - keyed by the clock's start and the ceiling's count (477 T744; main's tip before), never taken by a reader - and the `make lane-wait` the block asks for finds
 // the ceiling said and stays quiet until the next one, where it returned at once and the next Stop was held again (two extra wakes a
 // stall). Recorded once a ceiling: a second held Stop writes no second line.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
@@ -584,7 +600,7 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
 }
 
-// The whole hook over a stall (r93: its log line was reached by no test): the Stop blocked, naming main unmoved.
+// The whole hook over a stall (r93: its log line was reached by no test): the Stop blocked, naming the work kept from develop.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_guard_blocks_a_stop_over_a_stall() {
@@ -599,7 +615,7 @@ fn the_guard_blocks_a_stop_over_a_stall() {
     let out = run(&mut event, &[GUARD]).stdout;
     crate::shared::env::unset("POOL_IDLE_PROC");
     crate::shared::env::unset("POOL_IDLE_ROOT");
-    let held = out.contains("\"decision\":\"block\"") && out.contains("has not moved for");
+    let held = out.contains("\"decision\":\"block\"") && out.contains("has waited");
     assert!(held, "{out}");
 }
 
