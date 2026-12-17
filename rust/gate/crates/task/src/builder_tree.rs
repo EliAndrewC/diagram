@@ -550,6 +550,26 @@ fn counted(
     Some(refusal)
 }
 
+// Whether the take passes over pool entry `t`: held, a tool's, gone from disk (said in `notes`), or free with the runner's launched
+// builder still working there (said, and `busy` set).
+fn passed_over(p: &Pool, t: &Tree, env: &Env, notes: &mut String, busy: &mut bool) -> bool {
+    // 476 T92: a tool's tree - a reserved holder's, or one named for a tools' role though free - is never handed out
+    if !t.free() || t.reserved() {
+        return true;
+    }
+    if !t.tree.is_dir() {
+        let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
+        return true;
+    }
+    // 477 T693: a free tree the runner's launched builder still works in is passed over
+    if let Some(w) = launched::working(&p.common, &env.proc, &t.tree) {
+        notes.push_str(&w);
+        *busy = true;
+        return true;
+    }
+    false
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -590,14 +610,10 @@ fn take(
         return refusal;
     }
     let mut blocked = false;
+    let mut busy = false;
     for i in 0..trees.len() {
         let tree = trees[i].tree.clone();
-        // 476 T92: a tool's tree - a reserved holder's, or one named for a tools' role though free - is never handed out
-        if !trees[i].free() || trees[i].reserved() {
-            continue;
-        }
-        if !tree.is_dir() {
-            let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", tree.display(), tree.display());
+        if passed_over(p, &trees[i], env, &mut notes, &mut busy) {
             continue;
         }
         let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
@@ -648,6 +664,10 @@ fn take(
     }
     if blocked {
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
+        return refused(notes);
+    }
+    if busy {
+        notes.push_str(launched::REFUSED);
         return refused(notes);
     }
     if over_cap(p, &trees, env) {
@@ -910,6 +930,7 @@ mod held;
 mod hooks_path;
 pub(crate) mod keep;
 mod large;
+mod launched;
 mod layout;
 pub mod occupied;
 mod park;

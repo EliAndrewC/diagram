@@ -1,0 +1,89 @@
+// 477 T693: a run-list builder whose task is withdrawn (`make builder-done ALREADY_BUILT=`: a `withdrawn` line of the pool's log, its
+// tree freed) while its process lives on is still the tree's at the next pick - the runner's launch record names it alive, which the
+// handout (the task crate's `builder_tree/launched.rs`) passes over - and the runner's sweep ends it at once, its report written,
+// not 900 s on; the tree is then free to hand out. On 2026-12-17 03:46-03:51Z b2 was taken four times under 477 T687's builder.
+
+use std::path::Path;
+use std::time::Duration;
+
+use l7r_gate_core::record::repo::utc_now;
+use l7r_shared::builder_pool;
+use l7r_shared::lane_wake::launched;
+use serde_json::json;
+
+use super::World;
+use crate::dispatch::run::{next, outlived, DISPATCHED, WITHDRAWN};
+use crate::dispatch::PROGRAM;
+
+#[test]
+fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_at_once() {
+    let w = World::new("flow-withdrawn");
+    let stub = w.root.join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let names = vec![("900 T01".to_owned(), None)];
+    l7r_shared::pool_hold::run::set(
+        &w.common,
+        &names,
+        ("the GM's run", "2026-12-17T03:00:00Z"),
+        (false, 2, 10),
+    )
+    .unwrap();
+    let report = w.common.join("l7r-reports/900-T01.md");
+    let cmd = format!(
+        "printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={}\\nREPORT to {}\\n'",
+        w.tree.display(),
+        report.display()
+    );
+    let made = next(
+        &w.common,
+        &env,
+        &utc_now(),
+        Some(("900 T01".to_owned(), cmd)),
+    );
+    assert_eq!(
+        made.last().map(|l| l["move"].clone()),
+        Some(DISPATCHED.into()),
+        "{made:?}"
+    );
+    let pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
+    // its builder withdraws the task: the pool's line, the tree freed, its report written
+    let pool = w.common.join(l7r_shared::builder_queue::LOG);
+    let was = std::fs::read_to_string(&pool).unwrap_or_default();
+    let line = json!({"utc": utc_now(), "event": "withdrawn", "tree": w.tree.to_string_lossy(), "detail": "900 T01", "commit": "abc"});
+    std::fs::write(&pool, format!("{was}{line}\n")).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    trees
+        .iter_mut()
+        .filter(|t| t.tree == w.tree)
+        .for_each(|t| t.tasks.clear());
+    builder_pool::write(&w.common, &trees).unwrap();
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    std::fs::write(&report, "STATE: stopped before building: already built\n").unwrap();
+    // the next pick: the tree is free, but its launched builder still works there
+    let file = launched::path(&w.common);
+    let proc = Path::new("/proc");
+    assert!(builder_pool::read(&w.common)
+        .iter()
+        .any(|t| t.tree == w.tree && t.free()));
+    assert_eq!(
+        launched::working(&file, proc, &w.tree).map(|l| l.pid),
+        Some(u64::from(pid))
+    );
+    // the runner's sweep ends it at once (the clock read in whole seconds: one past the report's write)
+    std::thread::sleep(Duration::from_millis(1100));
+    let reaped = outlived(&w.common, &utc_now(), proc, crate::dispatch::reap::REAP_S);
+    let ended = (0..250).any(|_| {
+        std::thread::sleep(Duration::from_millis(20));
+        launched::working(&file, proc, &w.tree).is_none()
+    });
+    // the test's own started builder's group (fix.md, 468 T190), whatever the asserts say
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Group(pid),
+        l7r_shared::signal::SIGKILL,
+    );
+    assert_eq!(reaped.len(), 1, "{reaped:?}");
+    assert_eq!(reaped[0]["why"], WITHDRAWN);
+    assert!(ended);
+}

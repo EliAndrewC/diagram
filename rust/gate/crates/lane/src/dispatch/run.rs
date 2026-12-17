@@ -673,6 +673,8 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
 
 // Why a run-list builder whose report is written is reaped (477 T509), its `reap` move's `why`.
 pub const REPORTED: &str = "its report is written";
+// Why a run-list builder whose task was withdrawn in its tree is reaped with no grace (477 T693), its `reap` move's `why`.
+pub const WITHDRAWN: &str = "its task is withdrawn";
 
 // The words a run-list builder's end line adds where the runner ended it ([`outlived`], 477 T509).
 pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runner ended it";
@@ -684,7 +686,9 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // ([`ENDED_BY_RUNNER`]). WHY: session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and
 // lived on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter (a 5 s loop up to 86,400 s) - its tree held, its end never
 // read, and the stall watchdog marking it on the GM's pane. The report is the builder's last step (`common.md`), so a report
-// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. The move lines written.
+// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. One whose task is withdrawn in its tree
+// since its start (a `withdrawn` line of the pool's log) and whose report is written is ended with no grace, [`WITHDRAWN`] (477
+// T693: 477 T687's builder lived 15 minutes past its withdrawal while the handout took its tree four times). The move lines written.
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_shared::iso::parse(now) else {
@@ -703,6 +707,12 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         grace,
         reaped: &reaped,
     };
+    // 477 T693: a builder whose task is withdrawn in its tree and whose report is written is ended with no grace
+    let at_once = super::reap::Sweep {
+        grace: 0.0,
+        ..sweep
+    };
+    let pool = withdrawals(common);
     let mut made = Vec::new();
     let live = open(&lines)
         .into_iter()
@@ -712,8 +722,12 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         let out = d["agent_log"].as_str().unwrap_or_default();
         let report = d["report"].as_str().unwrap_or_default();
         // 477 T543: a report older than its builder's start is another's: r526's three builders were each ended 900 s in by r525's
-        let Some(done) = super::reap::written(report)
-            .filter(|t| *t >= started_at(d))
+        let reported = super::reap::written(report).filter(|t| *t >= started_at(d));
+        if let (Some(r), Some(w)) = (reported, withdrawn_at(&pool, d)) {
+            made.extend(at_once.end(pid, (r.max(w), WITHDRAWN), out, ("agent_log", out)));
+            continue;
+        }
+        let Some(done) = reported
             .map(|t| (t, REPORTED))
             .or_else(|| super::reap::ran_out(d).map(|t| (t, super::reap::RAN_OUT)))
         else {
@@ -722,6 +736,28 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         made.extend(sweep.end(pid, done, out, ("agent_log", out)));
     }
     made
+}
+
+// The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
+// `builder_done/withdrawn.rs`).
+fn withdrawals(common: &Path) -> Vec<Value> {
+    std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|l| l["event"] == "withdrawn")
+        .collect()
+}
+
+// When the task of dispatch line `d` was withdrawn in its tree, in epoch seconds: the last of `pool`'s withdrawals there since
+// the builder started (one tree, one launched builder: 477 T556); none where none was.
+fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
+    let start = started_at(d);
+    pool.iter()
+        .filter(|l| l["tree"] == d[FIELD])
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_shared::iso::parse))
+        .filter(|t| *t >= start)
+        .reduce(f64::max)
 }
 
 // The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each builder that outlives its report

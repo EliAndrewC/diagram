@@ -7067,6 +7067,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T693 (the runner's handout took b2 four times under a live builder, 2026-12-17 03:46-03:51Z)": {
+   "sha256": "fa5450ef627a868016717be3d9c1066d24bdaab2d83d4c8b86368c5cb6d9f820",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T693 Approach (checklist part A)": {
+   "sha256": "371fd009c9974062b44edf09e2ae164ce0b1f45058c5c5dc20bd137d93191e7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29404,6 +29416,53 @@
      "summary": "No flow-test (flow/tests/) case; the four end-to-end runner cases with a stand-in floor refusal carry the red-first proof.",
      "class": "within",
      "why": "This is a choice of which tests to write, not a cut in what is fixed. Each named gate gets a case that failed on the old code and passes on the new. The request asks for no flow test here, and the GM's 2026-12-16 words on end-to-end tests point toward fewer of them, not more."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T693 (the runner's handout took b2 four times under a live builder, 2026-12-17 03:46-03:51Z)",
+    "### T693 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T693-pick",
+     "summary": "The pool's take passes over a free tree whose runner-launched builder still lives, read by the same reader the launch asks (launched::working over launched.jsonl and /proc), and says so.",
+     "class": "within",
+     "why": "The task line's first clause verbatim in effect: the handout's pick skips a tree whose launched.jsonl builder is alive. Serves the GM's 'Is the scheduler not assigning new tasks as they free up?!' (T698 section): ends the take/refuse/release loop that kept b2 idle. Placing the check in the pool's take rather than launch.rs is where the pick is; the launch already asks this reader (that is why it refused twice)."
+    },
+    {
+     "id": "T693-no-cold-tree",
+     "summary": "A take that passed over only live-builder trees is refused, no cold tree made; the next sweep asks again a minute on.",
+     "class": "within",
+     "why": "The task line asks only that the pick skip such trees and is silent on what follows; the plan keeps the pool's existing behavior (no cold tree while a warm one waits) rather than adding a new one. Purpose test: a tree with a live builder is not free in fact, and the zero-grace withdrawal reap frees the incident's case within a sweep; the old behavior idled the same slot through the refused-launch loop, so this is no worse and holds no slot the request wanted filled. Not a narrowing of anything asked."
+    },
+    {
+     "id": "T693-reap-after-report",
+     "summary": "The withdrawal's zero-grace reap applies once the builder's report is written; a builder whose report is unwritten keeps the old doors (the report's grace, its output's final message).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'a withdrawal reaps its builder at once'; this is an except-when. Legitimate because the literal rule defeats its own purpose: the withdrawal line is written by the builder itself (make builder-done ALREADY_BUILT=) before its last step, the report, so reaping at the withdrawal kills the builder that wrote it and its end is read as owing - a wrong outcome on a clean withdrawal. It also covers the incident in full: T687 withdrawn 03:45 and reaped 04:00:50 is the 900 s grace counted from a written report, so under this plan it ends at the next sweep. The unwritten-report case keeps existing doors, adding no new hold."
+    },
+    {
+     "id": "T693-withdrawn-source",
+     "summary": "The withdrawal is read from the pool's withdrawn line in the builder's tree at or after its start (one tree one launched builder, 477 T556); a hand make task-withdraw writes no such line and is refused while a pool tree holds the task.",
+     "class": "within",
+     "why": "Excludes no case PROVIDED the stated premise holds: that a hand task-withdraw is already refused while a pool tree holds the task, so the pool's line is the only withdrawal a live run-list builder can see. The plan's approach lists only two changes, so this reads as existing behavior, not a new refusal; the bundle cannot confirm it. If it is false, a hand-withdrawn builder would be missed, and that would be a defect to file. The at-or-after-its-start condition keeps an earlier withdrawal in the same tree from ending a later builder, which serves the request."
+    },
+    {
+     "id": "T693-reach-and-neighbors",
+     "summary": "The reap reaches run-list (runner-launched) builders only; 477 T613's release after two refused launches and 477 T738's hold are left untouched.",
+     "class": "within",
+     "why": "The task line names the runner's handout and launched.jsonl builders only, so the run-list reach is the request's own scope. T613 and T738 are not asked to change, and the plan does not change them."
+    },
+    {
+     "id": "T693-tests",
+     "summary": "Red-first unit tests for the pick and the reap, and a flow case: the real launch, the withdrawal, the next pick's reading, the reap at once, the tree then clear.",
+     "class": "within",
+     "why": "The task line asks for a flow test of a withdrawn builder still alive at the next pick; the unit tests only enforce the two requested behaviors."
     }
    ]
   }

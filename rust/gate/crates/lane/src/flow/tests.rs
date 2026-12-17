@@ -27,6 +27,7 @@ mod promotion;
 mod repair;
 mod replay;
 mod tick;
+mod withdrawn;
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
