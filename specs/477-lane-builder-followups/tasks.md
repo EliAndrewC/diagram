@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T686 [kind: mechanism/tooling] retire the now-unwritten SCHED_OK pass record: since 477 T633 retired the pool-idle Stop's demand nothing writes sched-pass.json (only the Stop passed a non-empty skip) - rust/guard/shared/src/sched_pass.rs, builder_queue/remember.rs, idle.rs idle_walk_in's skip parameter, policy/passed.rs's reading, BUILDER_SCHEDULING_POLICY.pass_kept
       research: rendering
+- [ ] T717 [kind: local/tooling] builder-done's archive-rename rule runs git mv on a path still conflicted, so a hand-in whose base moved across a feature's archive rollover sticks (2026-12-17 ~08:4xZ, 477 T706 in /diagram/.worktrees/b4 after the base moved four times: 'git mv -- specs/477-lane-builder-followups/archive/plan-done/482-T651-T684.md .../483-T651-T684.md failed: fatal: conflicted'; left conflicted archive/INDEX.md, archive/index.json, archive/plan-done/482-T651-T684.md, 482-T684-T706.md, plan/138-t684.md; handoff /diagram/.git/l7r-handoffs/d1747a16-72b8-4a04-a47a-9eff0b87d45f.md): the rename rule resolves the archive's conflicted paths (take staging's archive, re-lay the task's own sections) before any git mv, or the hand-in regenerates the archive from staging's after the carry; flow test of a hand-in across an archive rollover
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
