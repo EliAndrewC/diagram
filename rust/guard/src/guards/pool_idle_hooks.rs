@@ -383,40 +383,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
-    match &said {
-        Said::Quiet => {}
-        Said::Escaped(why) => log("escaped", why, TOKEN),
-        Said::NoReason => log(
-            "blocked",
-            "POOL_IDLE_OK with no reason",
-            "POOL_IDLE_OK-no-reason",
-        ),
-        Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
-        // GUARD_EDIT_OK: feature 477 T19 - a SCHED_OK citing a repair with no id recorded as held
-        Said::Unnamed { line, .. } => log("blocked", line, "SCHED_OK-repair-unnamed"),
-        Said::Unread(why) => log("passed", why, "queue-unread"),
-        // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick recorded as held
-        Said::Undecided(i, why) => log(
-            "blocked",
-            &format!("{} READY, {TOKEN}: {why}", pick(i)),
-            "POOL_IDLE_OK-undecided",
-        ),
-        // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
-        Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
-        // GUARD_EDIT_OK: feature 477 T133 - the take's refusal for the clone's own commits recorded as the pass's reason
-        Said::Unfiled(r, _) => log("passed", r.said.trim(), "clone-refused"),
-        // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
-        Said::Refused(why) => log("passed", why, "handout-refused"),
-        // GUARD_EDIT_OK: feature 477 T344 - a run list done recorded as the pass's reason
-        Said::RunDone(line, _) => log("passed", line, "run-done"),
-        // GUARD_EDIT_OK: feature 477 T253 - a running brief's pass recorded, its pid or background task
-        Said::Briefing(which) => log("passed", which, "brief-running"),
-        Said::Held(i) => log(
-            "blocked",
-            &format!("{} free, {} READY", i.tree.display(), i.tasks),
-            "tree-idle",
-        ),
-    }
+    // GUARD_EDIT_OK: 477 T627 - lane-562 fix-up r591: the queue rule's record in `queue_logged`, `decide` under clippy's line bar
+    queue_logged(&said, &log);
     // the lane rule (461 T21, D9): a suite names its `/proc`
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
@@ -507,6 +475,46 @@ fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
             "LANE_HOLD_OK-no-reason",
         ),
         Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
+    }
+}
+
+// GUARD_EDIT_OK: 477 T627 - lane-562 fix-up r591: the queue rule's record moved out of `decide`, past clippy's line bar
+// The pool rule's answer on the guard log (`log`, [`decide`]'s): an escape, a pass's reason or a held stop; a quiet one
+// records nothing.
+fn queue_logged(said: &Said, log: &dyn Fn(&str, &str, &str)) {
+    match said {
+        Said::Quiet => {}
+        Said::Escaped(why) => log("escaped", why, TOKEN),
+        Said::NoReason => log(
+            "blocked",
+            "POOL_IDLE_OK with no reason",
+            "POOL_IDLE_OK-no-reason",
+        ),
+        Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
+        // GUARD_EDIT_OK: feature 477 T19 - a SCHED_OK citing a repair with no id recorded as held
+        Said::Unnamed { line, .. } => log("blocked", line, "SCHED_OK-repair-unnamed"),
+        Said::Unread(why) => log("passed", why, "queue-unread"),
+        // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick recorded as held
+        Said::Undecided(i, why) => log(
+            "blocked",
+            &format!("{} READY, {TOKEN}: {why}", pick(i)),
+            "POOL_IDLE_OK-undecided",
+        ),
+        // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
+        Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
+        // GUARD_EDIT_OK: feature 477 T133 - the take's refusal for the clone's own commits recorded as the pass's reason
+        Said::Unfiled(r, _) => log("passed", r.said.trim(), "clone-refused"),
+        // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
+        Said::Refused(why) => log("passed", why, "handout-refused"),
+        // GUARD_EDIT_OK: feature 477 T344 - a run list done recorded as the pass's reason
+        Said::RunDone(line, _) => log("passed", line, "run-done"),
+        // GUARD_EDIT_OK: feature 477 T253 - a running brief's pass recorded, its pid or background task
+        Said::Briefing(which) => log("passed", which, "brief-running"),
+        Said::Held(i) => log(
+            "blocked",
+            &format!("{} free, {} READY", i.tree.display(), i.tasks),
+            "tree-idle",
+        ),
     }
 }
 
