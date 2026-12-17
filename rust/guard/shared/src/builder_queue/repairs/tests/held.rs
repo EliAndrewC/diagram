@@ -188,3 +188,65 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
 }
+
+// GUARD_EDIT_OK: feature 477 T643 - an arbiter's repair of another ruling waits on the open fix; the fix's own work is offered
+// 477 T643: an arbiter's repair answering ANOTHER ruling waits on its feature's open tooling fix as any repair does, while one
+// answering the fix's own ruling, and the repair of a task whose line cites the fix's trigger, are offered - they build it. WHY:
+// on 2026-12-16 r576 (a `continue` on 477 T620) was briefed 3 times while ask:lane-551-dead-attempt stood open, each hand-in
+// refused at its tick for that fix.
+#[test]
+fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_work_is_offered() {
+    let (_dir, common) = world("arbiter-fix-own");
+    let checkout = common.parent().unwrap();
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
+    put(
+        &checkout.join("specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
+    );
+    put(
+        &checkout.join("specs/461-landing-lane/tasks.md"),
+        "- [ ] T20 a\n- [ ] T21 b\n- [ ] T22 the round arbiter's fix for ask:x-stuck.\n",
+    );
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ruled"]);
+    git(
+        checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
+    let coord = super::coordinator(&common).to_string_lossy().into_owned();
+    git(checkout, &["worktree", "add", "-q", "--detach", &coord]);
+    let entry = |id: &str, task: &str, why: &str, attempt: &str| {
+        format!("{{\"utc\": \"2026-11-28T04:00:00Z\", \"repair\": \"{id}\", \"feature\": \"461-landing-lane\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"{id}x\"], \"batch\": \"lane-{id}\", \"why\": \"{why}\", \"units\": [\"continue: put it back\"], \"attempt\": \"{attempt}\"}}\n")
+    };
+    let eject = |id: &str, why: &str| {
+        format!("{{\"utc\": \"2026-11-28T04:00:01Z\", \"event\": \"eject\", \"of_batch\": \"lane-{id}\", \"change\": \"{id}x\", \"repair\": \"{id}\", \"why\": \"{why}\"}}\n")
+    };
+    let entries = [
+        entry("r5", "T20", "arbiter", "ask:lane-461-T20"),
+        entry("r6", "T21", "arbiter", "ask:x-stuck"),
+        entry("r7", "T22", "red", "/a7.log"),
+    ]
+    .concat();
+    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    let lane = [
+        eject("r5", "arbiter"),
+        eject("r6", "arbiter"),
+        eject("r7", "red"),
+    ]
+    .concat();
+    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    // r5 answers another ruling: it waits; r6 answers the fix's own ruling, r7's T22 cites it: both build it
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r6", "r7"]);
+    let why = passed(&common);
+    assert_eq!(
+        why.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(),
+        ["r5"]
+    );
+    assert!(
+        why[0].1.contains("ask:x-stuck (open, not yet made)"),
+        "{}",
+        why[0].1
+    );
+}

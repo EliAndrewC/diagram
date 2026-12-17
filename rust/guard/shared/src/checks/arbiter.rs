@@ -49,6 +49,25 @@ fn group(text_at: &str, pattern: &Regex) -> Option<String> {
         .and_then(|c| c.get(1).map(|m| m.as_str().to_owned()))
 }
 
+// GUARD_EDIT_OK: feature 477 T643 - the `ask:` triggers a line cites, read by the queue for the task that builds a fix
+// The `ask:` triggers `line` cites, each once in order: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-`
+// not its own (the task crate's `builder_brief::arbiter`'s reading, which briefs such a task its `ARBITER_FIX=`).
+#[must_use]
+pub fn cited(line: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (i, _) in line.match_indices("ask:") {
+        let rest = &line[i + 4..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')))
+            .unwrap_or(rest.len());
+        let t = format!("ask:{}", rest[..end].trim_end_matches(['.', '-']));
+        if t.len() > 4 && !out.contains(&t) {
+            out.push(t);
+        }
+    }
+    out
+}
+
 // GUARD_EDIT_OK: feature 468 T163 - the open tooling fixes' reading moved here from the gate's reviews crate, the queue's to read
 // `(trigger, tooling_fix)` of every open arbiter tooling fix in an `arbiter.jsonl`'s `rows` (`hm_arbiter.open_fixes`): a `fix` `open`
 // row with a tooling fix, until a `done` or `declined` row names it in `fix_of`. Moved from the gate's `reviews::closing` (468 T163),

@@ -7,7 +7,11 @@
 //   open_fixes_in`) - made and pending on another task's hand-in (the fix's last `pending` row, `make arbiter-fix-done LANDING=`'s,
 //   in that `arbiter.jsonl` on `staging`, else `develop`: 486 T11, T22), or not made yet - since its builder's hand-in would be
 //   refused at its tick the same way, until that fix's done row is on main. An entry of the task the fix is pending on carries it,
-//   and an arbiter's own entry, a fix-up and a `main` entry are never held so.
+//   as does one whose task's line cites the fix's `ask:` trigger (its builder builds the fix, 477 T643) and an arbiter's entry
+//   answering that ruling itself; a fix-up and a `main` entry are never held so. An arbiter's entry answering ANOTHER ruling is held
+//   like any (477 T643: on 2026-12-16 r576, a `continue` on 477 T620, was briefed 3 times while 477's fix
+//   ask:lane-551-dead-attempt stood open, each hand-in refused at its tick for it). The same wait passes over a task of the feature
+//   (`policy::fix_wait`), and the fix's own task passes the builder count as a repair does (`handout::refusal_in`).
 //   So does an entry of the task a done row on `develop` or `staging` names (its note's `(landed with <feature> <task>)`, 477 T352,
 //   or its `task`, `<number> <task>`, a hand-in's done row since 486 T11): its
 //   landing ticked it and settled the fix there, the pending entry forgotten as it pushed, and the lane then ejected it - the
@@ -45,6 +49,8 @@ pub(in crate::builder_queue) struct Reader<'a> {
     // GUARD_EDIT_OK: feature 477 T352 - each feature's fix carriers on develop and staging, read once asked
     landed: BTreeMap<String, Vec<(String, String)>>,
     pending: BTreeMap<String, Vec<(String, String)>>,
+    // GUARD_EDIT_OK: feature 477 T643 - each feature's task lines, read once asked, for the tasks that cite a fix's trigger
+    lines: BTreeMap<String, String>,
 }
 
 impl<'a> Reader<'a> {
@@ -57,6 +63,7 @@ impl<'a> Reader<'a> {
             // GUARD_EDIT_OK: feature 477 T352 - the carriers' cache
             landed: BTreeMap::new(),
             pending: BTreeMap::new(),
+            lines: BTreeMap::new(),
         }
     }
 
@@ -94,29 +101,58 @@ impl<'a> Reader<'a> {
                 return Some(p.said());
             }
         }
-        if r.why == "arbiter" || r.kind == FIXUP || r.key == staged::MAIN_KEY {
+        // GUARD_EDIT_OK: feature 477 T643 - an arbiter's entry held unless it answers the fix's own ruling (r576, a deadlock)
+        if r.kind == FIXUP || r.key == staged::MAIN_KEY {
             return None;
         }
-        let fixes = self.open_on_main(&r.key);
+        let ruled = (r.why == "arbiter").then_some(r.attempt.as_str());
+        self.waits(&r.key, &r.tasks, ruled, false)
+    }
+
+    // GUARD_EDIT_OK: feature 477 T643 - the tooling-fix wait asked of a task as of a repair
+    // Why work of `tasks` of feature `key` waits on a round-arbiter tooling fix open on `origin/main` (the module's doc): its hand-in
+    // would be refused at its tick for it. None where no fix is open, or each open one is the work's own - `ruled` (an arbiter's
+    // entry's trigger) is it, a task's line cites it, it is made and pending on one of `tasks`, or a done row names one of them.
+    // `staged` (a task's handout, applied onto `staging`'s tip, whose `arbiter.jsonl` its tick reads) asks only the fixes `staging`
+    // holds open too: one a hand-in settled there refuses no tick, while a repair waits until main holds it settled, as before.
+    pub(in crate::builder_queue) fn waits(
+        &mut self,
+        key: &str,
+        tasks: &[String],
+        ruled: Option<&str>,
+        staged: bool,
+    ) -> Option<String> {
+        let mut fixes = self.open_on_main(key);
+        if staged && !fixes.is_empty() {
+            if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
+                let there = crate::checks::arbiter::open_fixes_in(&rows);
+                fixes.retain(|(t, _)| there.iter().any(|(x, _)| x == t));
+            }
+        }
         // GUARD_EDIT_OK: feature 477 T352 - the done rows on develop and staging read only where a fix is open on main
         if fixes.is_empty() {
             return None;
         }
         // GUARD_EDIT_OK: feature 486 T22 - the task a fix is pending on, read from its tracked pending row
-        let pending = self.pending(&r.key);
-        let landed = self.landed(&r.key);
+        let pending = self.pending(key);
+        let landed = self.landed(key);
+        let cited = self.cited(key, tasks);
         fixes.iter().find_map(|(trigger, _)| {
+            // GUARD_EDIT_OK: feature 477 T643 - the fix's own work: its ruling's repair, or a task whose line cites it
+            if ruled == Some(trigger.as_str()) || cited.contains(trigger) {
+                return None;
+            }
             let made = pending
                 .iter()
                 .find(|(t, _)| t == trigger)
                 .and_then(|(_, named)| named.split_once(' '))
                 .map(|(k, t)| (k.to_owned(), t.to_owned()));
             // the repair of the task the fix is pending on carries it
-            if made.as_ref().is_some_and(|(k, t)| *k == r.key && r.tasks.contains(t)) {
+            if made.as_ref().is_some_and(|(k, t)| k == key && tasks.contains(t)) {
                 return None;
             }
             // GUARD_EDIT_OK: feature 477 T352 - the repair of the task a done row on develop or staging names carries the fix
-            if landed.iter().any(|(t, task)| t == trigger && r.tasks.contains(task)) {
+            if landed.iter().any(|(t, task)| t == trigger && tasks.contains(task)) {
                 return None;
             }
             let state = made.map_or_else(
@@ -125,6 +161,53 @@ impl<'a> Reader<'a> {
             );
             Some(format!("waits on the round arbiter's tooling fix {trigger} ({state}): its hand-in's ticks would be refused the same way until that fix lands"))
         })
+    }
+
+    // GUARD_EDIT_OK: feature 477 T643 - the fix a task builds, which passes the builder count as a repair does
+    // Whether one of `tasks` of feature `key` builds a tooling fix open on `origin/main` - its line cites the fix's trigger - so its
+    // handout passes the builder count (`handout::refusal_in`): every other task's hand-in waits on it ([`Self::waits`]).
+    pub(in crate::builder_queue) fn builds_fix(&mut self, key: &str, tasks: &[String]) -> bool {
+        let fixes = self.open_on_main(key);
+        if fixes.is_empty() {
+            return false;
+        }
+        let cited = self.cited(key, tasks);
+        fixes.iter().any(|(t, _)| cited.contains(t))
+    }
+
+    // GUARD_EDIT_OK: feature 477 T643 - the `ask:` triggers a task's line cites, read in the coordinator's tree
+    // Every `ask:` trigger the lines of `tasks` of feature `key` cite, open or archived, as the coordinator's tree holds them; none
+    // where its spec directory cannot be read.
+    fn cited(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
+        let common = self.common;
+        let text = self.lines.entry(key.to_owned()).or_insert_with(|| {
+            let specs = crate::layout::Layout::from_common(common)
+                .coordinator()
+                .join("specs");
+            std::fs::read_dir(&specs)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|d| d.path())
+                .find(|d| {
+                    d.file_name()
+                        .and_then(|n| n.to_str())
+                        .is_some_and(|n| n == key || n.starts_with(&format!("{key}-")))
+                })
+                .and_then(|d| crate::speckit::tasks::all_text(&d).ok())
+                .unwrap_or_default()
+        });
+        let ids: Vec<String> = tasks
+            .iter()
+            .map(|t| crate::speckit::tasks::id_key(t))
+            .collect();
+        text.lines()
+            .filter(|l| {
+                crate::speckit::tasks::line_id(l)
+                    .is_some_and(|id| ids.contains(&crate::speckit::tasks::id_key(id)))
+            })
+            .flat_map(crate::checks::arbiter::cited)
+            .collect()
     }
 
     // GUARD_EDIT_OK: feature 486 T22 - the pending rows on staging and develop in place of the retired git-directory entry

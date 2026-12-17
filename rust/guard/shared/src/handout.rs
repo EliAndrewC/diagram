@@ -12,7 +12,7 @@
 //   line on an instant reading bounds a handout; its compiles wait on the build slots' fixed -j (477 T628) instead
 //   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
 // - THE COUNT ([`counted`], 470 T66): the builders' trees held at or past the builder count refuse every handout but an owed
-//   repair's own.
+//   repair's own, and the task building its feature's open tooling fix ([`passes`], 477 T643).
 // - THE BASE ([`refusal`], 470 T108): at `develop`'s start (no `staging_start` reason, the handout's own rule, 468 T49) a standing
 //   refusal of `origin/main`'s merge onto `develop` refuses it; a lane repair starts at its ref, never there.
 // - THE CLONE'S OWN COMMITS ([`refusal`], 477 T134): asked first, as the take asks it first - while `make builder-tree` stands
@@ -83,6 +83,20 @@ pub fn names_id(line: &str) -> bool {
 pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'a Repair> {
     owed.iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
+}
+
+// GUARD_EDIT_OK: feature 477 T643 - the task that builds its feature's open tooling fix passes the count as an owed repair does
+// Whether a handout of `tasks` of `feature` passes the builder count: it is an owed repair's own ([`own`], over `owed`), or one of
+// its tasks builds its feature's open round-arbiter tooling fix (`repairs::builds_fix`, 477 T643), which every other hand-in of
+// the feature waits on. WHY: on 2026-12-16 477 T625, ask:lane-551-dead-attempt's fix, got no tree at the stepped count of 2, the
+// trees held by 477 builders whose hand-ins that fix refused.
+pub fn passes(
+    common: &Path,
+    owed: impl FnOnce() -> Vec<Repair>,
+    feature: &str,
+    tasks: &[String],
+) -> bool {
+    own(&owed(), feature, tasks).is_some() || repairs::builds_fix(common, feature, tasks)
 }
 
 // THE COUNT'S DECISION: refused where `held` builders' trees are at `builders` or past it and the handout is not an owed repair's
@@ -186,7 +200,7 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
     if let Some(r) = clone_refused::standing(pool.common) {
         return Some(Refusal::Clone(r));
     }
-    let mut ask = || {
+    let ask = || {
         // GUARD_EDIT_OK: feature 477 T249 - over the caller's reading where it gave one
         owed.get_or_insert_with(|| match pool.read {
             Some(r) => owed_in(r, pool.held),
@@ -195,7 +209,7 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         .clone()
     };
     if counted(pool.counted, pool.builders, || {
-        own(&ask(), &pick.key, &pick.tasks).is_some()
+        passes(pool.common, ask, &pick.key, &pick.tasks)
     }) {
         return Some(Refusal::Count {
             held: pool.counted,

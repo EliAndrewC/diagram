@@ -165,3 +165,63 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
         })
     );
 }
+
+// GUARD_EDIT_OK: feature 477 T643 - the task building its feature's open tooling fix passes the count
+// 477 T643: at the count, the task whose line cites its feature's open round-arbiter tooling fix builds it and passes, as an owed
+// repair's own does; any other task of the feature is refused. WHY: on 2026-12-16 477 T625, the fix for
+// ask:lane-551-dead-attempt, got no tree at the stepped count of 2, the trees held by 477 builders that fix refused.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
+    let dir = TempDir::new("handout-fix-task");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    let git = |args: &[&str]| {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&["init", "-q"]);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 plain work\n- [ ] T5 the round arbiter's fix (ask:x-stuck).\n",
+    );
+    put(
+        &clone.join("specs/451-x/arbiter.jsonl"),
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
+    );
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "ruled"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let pool = Pool {
+        common: &common,
+        clone: &clone,
+        held: &[],
+        counted: 2,
+        builders: 2,
+        read: None,
+    };
+    assert_eq!(refusal(&pool, &pick(&["T5"], false)), None);
+    assert!(matches!(
+        refusal(&pool, &pick(&["T3"], false)),
+        Some(Refusal::Count { .. })
+    ));
+    // settled on origin/main: the count holds T5 as any
+    put(
+        &clone.join("specs/451-x/arbiter.jsonl"),
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\"}\n",
+    );
+    git(&["commit", "-qam", "done"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(matches!(
+        refusal(&pool, &pick(&["T5"], false)),
+        Some(Refusal::Count { .. })
+    ));
+}

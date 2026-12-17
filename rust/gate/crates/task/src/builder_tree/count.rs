@@ -69,7 +69,7 @@ pub(super) fn refusal(
     // the handout's one decision, the pool-idle Stop's too (470 T157)
     let own = || {
         let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
-        handout::own(&owed(common, &holding), feature, tasks).is_some()
+        handout::passes(common, || owed(common, &holding), feature, tasks)
     };
     if !handout::counted(held.len(), env.builders, own) {
         return None;

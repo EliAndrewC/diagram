@@ -6624,6 +6624,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T643 (a repair re-briefed in a loop on a hand-in its feature's open tooling fix refuses: r576 on 2026-12-16)": {
+   "sha256": "a41fd7dcc7558e8fc3adfee8a7991ffa0545aef74619cef0101777e39e1b25ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T643 Approach (checklist part A)": {
+   "sha256": "f4e53ab4141906c49178586893f64d2ce5325329bcd8bf52596d65317646ee62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27798,6 +27810,52 @@
      "summary": "Done: a red-first unit test (a_reversal_owes_the_arbiter_only_where_a_check_has_rounds) plus a shell case for no rounds; a reversal on a checked page or pop-up still trips as before.",
      "class": "within",
      "why": "This is the 'with its test' the ruling's what requires, and it checks that the case still owed keeps tripping. It enforces the ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T643 (a repair re-briefed in a loop on a hand-in its feature's open tooling fix refuses: r576 on 2026-12-16)",
+    "### T643 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T643-1 arbiter entries held",
+     "summary": "Reader::why no longer exempts every why=arbiter repair from the open-fix wait; only one whose trigger IS the open fix's ruling is exempt.",
+     "class": "within",
+     "why": "The task line asks that a repair whose hand-in an open arbiter tooling fix would refuse is not briefed until the fix is built; r576 was exactly an arbiter repair of another ruling. The one exemption is the fix's own repair, whose hand-in that fix does not refuse (it settles it), so the literal rule never reached it."
+    },
+    {
+     "id": "T643-2 citing entry/task builds the fix",
+     "summary": "Reader::waits(key, tasks, ruled, staged): an entry or task whose task line cites the fix's ask: trigger (checks::arbiter::cited) is never held.",
+     "class": "within",
+     "why": "Holding the fix's own work would make the fix unbuildable; the task line asks that the fix's task be briefed first, past the count. Uses 461 T144's existing reading of a cited trigger."
+    },
+    {
+     "id": "T643-3 ranking passes over held tasks",
+     "summary": "policy/fix_wait.rs: the ranking passes over a task of a feature with an open fix the same way, after unpromoted::held_back.",
+     "class": "within",
+     "why": "The task line names tasks as well as repairs: 'a repair (and a task) ... is not briefed until that fix is built'."
+    },
+    {
+     "id": "T643-4 fix's task past the builder count",
+     "summary": "handout::passes lets the fix's citing task past the builder count as an owed repair passes, in handout::refusal_in and builder_tree/count.rs alike.",
+     "class": "within",
+     "why": "The task line asks verbatim: 'the fix's task is briefed past the builder count as a repair is'. Both places the count is read are covered."
+    },
+    {
+     "id": "T643-5 task wait reads main and staging; repair wait reads main",
+     "summary": "A task's wait counts a fix open only while it is open on both origin/main and staging (a task's tick reads staging's arbiter.jsonl); a repair keeps the wait until main holds the fix settled (468 T163, 477 T352).",
+     "class": "within",
+     "why": "The task line's test is whether the hand-in 'would refuse'; a task's tick reads staging, so a fix settled there refuses no tick and holding the task would hold work the rule does not reach. Keeping a repair held until main settles it is the existing pinned behavior and holds no work the rule says to brief; neither half narrows the ask."
+    },
+    {
+     "id": "T643-A checklist",
+     "summary": "Constraints keep 468 T163's wait and 477 T352's carrier rule; ordered after 477 T626; one landing; done = the three red-first tests green and builder-checks clean on the two crates; found-and-left none.",
+     "class": "within",
+     "why": "Scope, order and exits of the task as filed; the requested test is carried by the three red-first tests. Nothing the task line asks for is dropped (make pool-hold not holding a repair is the line's observation, not its ask, and the queue's own wait now covers that repair)."
     }
    ]
   }

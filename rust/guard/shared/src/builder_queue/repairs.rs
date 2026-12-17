@@ -879,6 +879,14 @@ pub mod linted;
 mod set_aside;
 // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK remembers a repair in the state the offer reads it in (tier finding f238)
 pub(super) use set_aside::Reader as Aside;
+
+// GUARD_EDIT_OK: feature 477 T643 - the fix's own task, which the count passes as it passes an owed repair
+// Whether one of `tasks` of feature `key` builds a round-arbiter tooling fix open on `origin/main`, its line citing the fix's
+// trigger ([`set_aside`]): every other hand-in of the feature waits on it, so its handout passes the builder count.
+#[must_use]
+pub fn builds_fix(common: &Path, key: &str, tasks: &[String]) -> bool {
+    set_aside::Reader::new(common).builds_fix(key, tasks)
+}
 pub mod staged;
 
 #[cfg(test)]

@@ -91,6 +91,8 @@ pub mod closed; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed featur
 pub mod held;
 // GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
+// GUARD_EDIT_OK: feature 477 T643 - a task whose hand-in its feature's open tooling fix would refuse, passed over
+mod fix_wait;
 use passed::refusal;
 pub use passed::{set_aside, Passed, Unsized};
 
@@ -947,6 +949,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
     // GUARD_EDIT_OK: feature 477 T18 - the held trees passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
     passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
     unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks
+    fix_wait::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 477 T643 - a task waiting on its feature's tooling fix
     (out, passed)
 }
 
