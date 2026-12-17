@@ -270,8 +270,15 @@ pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
 pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     let common = r.common();
     let (develop, moved) = develop_moved(common)?;
+    // GUARD_EDIT_OK: feature 489 T08 - a batch parked under validation off is no work owed (`crate::validation`)
+    let parked = crate::validation::off(common);
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
-    let open: Vec<Batch> = r.batches().iter().filter(|b| b.open()).cloned().collect(); // GUARD_EDIT_OK: 477 T257 - as before, owned
+    let open: Vec<Batch> = r
+        .batches()
+        .iter()
+        .filter(|b| b.open() && !parked)
+        .cloned()
+        .collect(); // GUARD_EDIT_OK: 477 T257 - as before, owned
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
     // a batch forming wakes no one: the lane is moving
     if open
@@ -329,6 +336,8 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     if let Some(h) = crate::lane_hold::standing_in(r, now) {
         work.push(format!("the lane is HELD ({})", h.said));
     }
+    // GUARD_EDIT_OK: feature 489 T08 - the switch said beside the promotion's work it waits on
+    work.extend(crate::validation::said(common, now));
     Some(Stall {
         quiet: q,
         waits_on: work,

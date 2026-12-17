@@ -91,6 +91,8 @@ pub mod transcript;
 pub mod tree;
 pub mod url_host;
 pub mod usage;
+// GUARD_EDIT_OK: feature 489 T08 - adding an operation, the validation switch's reader
+pub mod validation;
 pub mod wait;
 // GUARD_EDIT_OK: feature 477 T397 - adding an operation, the conditional waiter's conditions (make wait-for, make owe's WHEN=)
 pub mod wait_for;

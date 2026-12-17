@@ -25,6 +25,7 @@ pub mod snapshot;
 pub mod tiers;
 pub mod tree_lock;
 pub mod tripwire;
+pub mod validation;
 pub mod wake;
 pub mod watchdog;
 

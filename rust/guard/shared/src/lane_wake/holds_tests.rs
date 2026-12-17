@@ -274,3 +274,39 @@ fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
     let want = format!("hand-in 461 T12,T14 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds_at(&common, true), Some(want));
 }
+
+// RED FIRST (489 T08): validation switched off, an open batch is parked - no hold - and a hand-in waits only until `develop` holds
+// it, main not moving no stall; its line names the switch.
+#[test]
+fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
+    let t = TempDir::new("lane-holds-validation");
+    let shas = repo(&t, &["one", "two"]);
+    let (common, coordinator) = checkout(&t);
+    git(
+        t.path(),
+        &["update-ref", "refs/remotes/origin/main", &shas[0]],
+    );
+    git(t.path(), &["update-ref", "refs/heads/develop", &shas[0]]);
+    git(t.path(), &["update-ref", "refs/l7r/done/489-T1", &shas[1]]);
+    std::fs::write(common.join("builder-pool.log"), done(&shas[1], "489 T1")).unwrap();
+    let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
+    lane(&common, &[json!({"event": "start"}), batch]);
+    assert_eq!(
+        holds_at(&common, true).as_deref(),
+        Some("batch lane-569 is open")
+    );
+    std::fs::create_dir_all(coordinator.join("docs/settings")).unwrap();
+    let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
+    std::fs::write(coordinator.join(crate::switches::FILE), record.to_string()).unwrap();
+    // the batch parked holds nothing; the hand-in develop lacks still waits, the switch named
+    let held = holds_at(&common, true).unwrap();
+    let head = format!(
+        "hand-in 489 T1 ({}) waiting to reach develop - validation is OFF by the switch (",
+        &shas[1][..10]
+    );
+    assert!(held.starts_with(&head), "{held}");
+    assert!(held.ends_with(", by E: the GM: main can wait)"), "{held}");
+    // once develop holds it, nothing: origin/main behind it is no stall
+    git(t.path(), &["update-ref", "refs/heads/develop", &shas[1]]);
+    assert_eq!(holds_at(&common, true), None);
+}

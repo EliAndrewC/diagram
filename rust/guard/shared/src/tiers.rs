@@ -125,8 +125,14 @@ pub const RESTART_WINDOW_S: &str = "restart-window-s";
 // "the map code switched off while the process work runs"): [`crate::map_work`].
 pub const MAP_WORK: &str = "map-work";
 
+// GUARD_EDIT_OK: feature 489 T08 - adding an operation, the validation switch
+// Whether the landing tier validates - forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs (489 T08,
+// the GM 2026-12-17: "builders can be started from the run list while promotion is turned on, even if validation is turned off"):
+// [`crate::validation`].
+pub const VALIDATION: &str = "validation";
+
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 20] = [
+pub const KNOBS: [Knob; 21] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -274,6 +280,13 @@ pub const KNOBS: [Knob; 20] = [
         takes: Takes::Words(&["on", "off"]),
         default: "on",
         sets: "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, a tree's pre-warm, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
+    },
+    // 489 T08: its default the rule before the knob, the landing tier validating; the GM's words of 2026-12-17 set it `off`
+    Knob {
+        name: VALIDATION,
+        takes: Takes::Words(&["on", "off"]),
+        default: "on",
+        sets: "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
     },
 ];
 
@@ -682,6 +695,14 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         }),
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
+}
+
+// GUARD_EDIT_OK: feature 489 T08 - adding an operation, a knob's setting read whole
+// The knob `name`'s entry in the clone `clone`'s record, where one was set: its `state`, `why`, `who` and `utc` (489 T08: the
+// validation switch's lines name its reason and age). None where the record does not read or holds no entry.
+#[must_use]
+pub fn entry(clone: &Path, name: &str) -> Option<Value> {
+    record(clone).ok()?.remove(name)
 }
 
 // One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.

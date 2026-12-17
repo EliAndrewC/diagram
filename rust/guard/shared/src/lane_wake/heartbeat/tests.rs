@@ -390,3 +390,31 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
 
 // GUARD_EDIT_OK: feature 477 T744 - the heartbeat measures develop and promotion, its cases
 mod develop;
+
+// RED FIRST (489 T08): validation switched off, a batch left open is parked - no stall however long it stands - while the
+// promotion's own work (staging ahead of develop) still stands, the switch named beside it.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+#[test]
+fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_s_work() {
+    let t = TempDir::new("heartbeat-validation");
+    let (_develop, at) = repo(&t, 0);
+    // the switch's home is the common directory's parent here: the repository itself
+    let common = t.path().join(".git");
+    let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
+    lane(&common, &[batch]);
+    assert!(stall(&common, at + 7200.0, 3600.0).is_some());
+    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+    let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": utc(at)}});
+    std::fs::write(t.path().join(crate::switches::FILE), record.to_string()).unwrap();
+    assert_eq!(stall(&common, at + 7200.0, 3600.0), None);
+    // staging ahead of develop is the promotion's, which goes on: it stands, the switch said beside it
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "f"]);
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
+    let s = stall(&common, at + 7200.0, 3600.0).unwrap();
+    assert_eq!(s.waits_on[0], "staging 1 commit(s) ahead of develop");
+    assert_eq!(
+        s.waits_on.last().unwrap(),
+        "validation is OFF by the switch (120 min, by E: the GM: main can wait)"
+    );
+}
