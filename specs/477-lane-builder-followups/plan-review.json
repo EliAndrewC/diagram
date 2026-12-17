@@ -6471,6 +6471,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T637 (the correctness tier's `reverts-develop` owed line woke the session on every snapshot of one unchanged state: 10 such lines from check-2941 at 15:47:16Z to check-2950 at 16:19:40Z on 2026-12-16, observed 2026-12-17, method: the tier's `owed` lines `why` `reverts-develop` of `l7r-lane/lane.jsonl`, 46 in the whole log)": {
+   "sha256": "083ca2f5dc45d58050a51e7a9b5bba2cdf43baf067b282187c534d13a92398de",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T637 Approach (checklist part A)": {
+   "sha256": "6158f2151f00de91f754f46256fb9f976cd03a493bd2e63291502b629b14f539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27077,6 +27089,58 @@
      "summary": "The flow test (flow/tests/) is not extended; end/tests.rs gets the end-to-end test the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept.",
      "class": "within",
      "why": "The task line asks for 'a test'. The plan gives one on the verb itself, recorded as failing with the call removed and passing with it in. Which harness carries it is a design choice, not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T637 (the correctness tier's `reverts-develop` owed line woke the session on every snapshot of one unchanged state: 10 such lines from check-2941 at 15:47:16Z to check-2950 at 16:19:40Z on 2026-12-16, observed 2026-12-17, method: the tier's `owed` lines `why` `reverts-develop` of `l7r-lane/lane.jsonl`, 46 in the whole log)",
+    "### T637 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T637-once-per-state-then-hourly",
+     "summary": "The tier's reverts-develop owed line is written once per state, then skipped while the newest such line holds the same state and was said less than AGAIN_S (3600 s) ago.",
+     "class": "within",
+     "why": "This is the task line's mechanism: once, then on a state change or hourly, the way the stall lines work. It serves the GM's 2026-12-12 words: 'doesn't wake you every time... But if it wakes you when the proper conditions are met, then that's great'. The hourly repeat keeps the backstop the GM wanted against a silent stall."
+    },
+    {
+     "id": "T637-state-composition",
+     "summary": "The state is the held entries (eject, reverted hand-in, files still reverted), develop's commit, and each repair filed under a held eject's feature that shares a task with it, with a count of the pool-log lines that name the repair.",
+     "class": "within",
+     "why": "The task line lists the changes that must wake: files differ, repair briefed, repair handed in. The state carries each of them. Adding develop's commit means a change that could clear the hold also wakes. That adds wakes and suppresses nothing the task line asked to wake on. Matching a repair by feature and shared task is how the plan reads 'the same repair'. A repair the match missed would still be said again hourly."
+    },
+    {
+     "id": "T637-count-not-event-names",
+     "summary": "The repair's progress is read as a count of pool-log lines naming it, so each brief, hand-in or moot line wakes once.",
+     "class": "within",
+     "why": "This is how the plan reads 'the repair briefed, handed in'. Each event wakes, so it never wakes less than the task line requires."
+    },
+    {
+     "id": "T637-legacy-line-said-once",
+     "summary": "An owed line written before the change carries no state, so it is said once more, then quiet.",
+     "class": "within",
+     "why": "A one-time transition that costs one extra wake and suppresses nothing."
+    },
+    {
+     "id": "T637-AGAIN_S-constant",
+     "summary": "AGAIN_S is a plain constant (a GUESS knob), not an environment knob.",
+     "class": "within",
+     "why": "The hour is the task line's own figure. Not making it configurable narrows nothing that was asked."
+    },
+    {
+     "id": "T637-hold-unchanged",
+     "summary": "The snapshot is still held red (its run line's red unit and attempt), develop stays unmoved and nothing is ejected. Only the owed line is skipped.",
+     "class": "within",
+     "why": "The task line is about the wake only. The plan leaves 477 T481's hold as it is, and nothing asked to change it."
+    },
+    {
+     "id": "T637-order-and-test",
+     "summary": "T637 runs after T481 and T551 and independently of T617. Done means one named test covering each case: same state, an unrelated hand-in, the repair's filing, another repair's brief, its own brief, and 3599 s against 3600 s.",
+     "class": "within",
+     "why": "Ordering is scheduling. The test enforces exactly what the task line asks for ('with a test'), so it serves the request."
     }
    ]
   }

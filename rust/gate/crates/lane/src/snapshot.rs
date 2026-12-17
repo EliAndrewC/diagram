@@ -348,7 +348,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
             ),
         )?;
     }
-    let reverting = reading.held;
+    let reverting = reading.held.clone();
     if !reverting.is_empty() {
         append_to(
             &attempt,
@@ -383,12 +383,17 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         red.retain(|r| r != TAKEN);
     }
     if !reverting.is_empty() {
-        let said = reverts::said(&id, s, d, &reverting);
-        line(
-            t.common,
-            "owed",
-            &json!({"id": id, "snapshot": s, "why": REVERTS, "line": said}),
-        )?;
+        // 477 T637: said once a state, then hourly
+        let state = reverts::state(t.common, d, &reading);
+        let at = (t.now)();
+        if !reverts::quiet(own, &state, at) {
+            let said = reverts::said(&id, s, d, &reverting);
+            line(
+                t.common,
+                "owed",
+                &json!({"id": id, "snapshot": s, "why": REVERTS, "line": said, "state": state, "said_at": at}),
+            )?;
+        }
         red.retain(|r| r != REVERTS);
     }
     if (!taken.is_empty() || !reverting.is_empty()) && red.is_empty() {

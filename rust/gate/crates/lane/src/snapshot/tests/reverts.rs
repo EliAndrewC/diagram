@@ -225,3 +225,72 @@ fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
         REVERTS
     );
 }
+
+// 477 T637, RED FIRST: the same reverts-develop state - the same ejects still reverting the same files, `develop` where it stood,
+// their repair's lines unchanged - owes its line once, a later snapshot of it held red quietly; said again an hour on, or at once
+// when its repair is filed, briefed or handed in (477 T620's eject woke the session at check-2941 to check-2949, r576 waiting).
+#[test]
+fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
+    let w = World::new("check-reverts-quiet");
+    let m = green();
+    let mut seen = None;
+    let code = "rust/fix.rs";
+    let handed = w.on_staging(&[(code, Some("fn fixed() {}\n"))], "477 T620");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    let short = &handed[..10];
+    let msg = format!(
+        "eject: revert 477-lane-builder-followups T620 ({short}) of snapshot b32fbd18b4 - refusal"
+    );
+    w.on_staging(&[(code, None)], &msg);
+    let owed = |w: &World| {
+        lines(&w.common)
+            .iter()
+            .filter(|l| l["event"] == "owed" && l["why"] == REVERTS)
+            .count()
+    };
+    let runs = |w: &World| {
+        lines(&w.common)
+            .iter()
+            .filter(|l| l["event"] == "run")
+            .count()
+    };
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(owed(&w), 1);
+    // another hand-in moves staging: the snapshot runs, held red, and owes nothing new
+    w.on_staging(&[("rust/other.rs", Some("x\n"))], "477 T700");
+    let before = runs(&w);
+    assert!(one_step(&w, &m, 0.0, 200.0, &mut seen));
+    assert_eq!(runs(&w), before + 1, "the snapshot was not run");
+    assert_eq!(w.tip(DEVELOP), handed);
+    assert_eq!(owed(&w), 1, "the same state owed again");
+    // its repair filed: said again
+    let dir = w.common.join(l7r_shared::lane_wake::DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let filed =
+        r#"{"repair":"r576","feature":"477-lane-builder-followups","tasks":["T620"],"kind":"fix"}"#;
+    let other =
+        r#"{"repair":"r9","feature":"477-lane-builder-followups","tasks":["T1"],"kind":"fix"}"#;
+    let repairs = dir.join(l7r_shared::builder_queue::repairs::FILE);
+    std::fs::write(&repairs, format!("{other}\n{filed}\n")).unwrap();
+    w.on_staging(&[("rust/other.rs", Some("y\n"))], "477 T701");
+    assert!(one_step(&w, &m, 0.0, 300.0, &mut seen));
+    assert_eq!(owed(&w), 2, "the repair's filing was not said");
+    // briefed: said again; another repair's brief is not its
+    let pool = w.common.join(l7r_shared::builder_queue::LOG);
+    let brief = |r: &str| format!("{{\"event\":\"brief\",\"repair\":\"{r}\"}}\n");
+    std::fs::write(&pool, brief("r9")).unwrap();
+    w.on_staging(&[("rust/other.rs", Some("z\n"))], "477 T702");
+    assert!(one_step(&w, &m, 0.0, 400.0, &mut seen));
+    assert_eq!(owed(&w), 2, "another repair's brief was said");
+    std::fs::write(&pool, brief("r9") + &brief("r576")).unwrap();
+    w.on_staging(&[("rust/other.rs", Some("w\n"))], "477 T703");
+    assert!(one_step(&w, &m, 0.0, 500.0, &mut seen));
+    assert_eq!(owed(&w), 3, "the repair's brief was not said");
+    // an hour after it was last said, unchanged: said again
+    w.on_staging(&[("rust/other.rs", Some("v\n"))], "477 T704");
+    assert!(one_step(&w, &m, 0.0, 500.0 + 3599.0, &mut seen));
+    assert_eq!(owed(&w), 3);
+    w.on_staging(&[("rust/other.rs", Some("u\n"))], "477 T705");
+    assert!(one_step(&w, &m, 0.0, 500.0 + 3600.0, &mut seen));
+    assert_eq!(owed(&w), 4, "not said again after an hour");
+}

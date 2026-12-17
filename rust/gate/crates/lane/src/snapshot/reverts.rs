@@ -154,6 +154,8 @@ fn cancelled_by<'a>(
 pub(super) struct Reading {
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), still reverting (<file>, ...)` each.
     pub held: Vec<String>,
+    // The feature and tasks of each `held` eject, in its order (477 T637: the repairs its state reads).
+    pub tasks: Vec<(String, String)>,
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), cancelled by <repair>; net against develop:` and the diff, each.
     pub repaired: Vec<String>,
 }
@@ -206,6 +208,7 @@ pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Readi
                 net.trim_end()
             ));
         } else {
+            out.tasks.push((feature.to_owned(), tasks.to_owned()));
             out.held.push(format!(
                 "{feature} {tasks}, ejected by {} (reverting {sha}), still reverting ({})",
                 short(c),
@@ -224,4 +227,74 @@ pub(super) fn said(id: &str, s: &str, d: &str, standing: &[String]) -> String {
         standing.join("; "),
         short(d)
     )
+}
+
+// SAID ONCE, THEN HOURLY OR WHEN IT MOVES (477 T637): every snapshot of a `staging` still reverting what `develop` holds is held red,
+// but its owed line woke the session on each - 477 T620's eject at check-2941, 2942, 2944, 2946, 2947 and 2949 (2026-12-16
+// 15:47Z to 16:3xZ), the same files and the same repair (r576) waiting each time. So the line carries its STATE ([`state`]) and is
+// written again only where the tier's last reverts line said another state, or said this one [`AGAIN_S`] ago or more ([`quiet`]),
+// as the watchdog's stalls are said (`watchdog/stall.rs`). A quiet snapshot is still held red, its `run` line and attempt saying
+// so.
+
+// GUESS knob (477 T637): the period a standing reverts line is said again unchanged. An hour, as the task line asks, the stall
+// lines' own period (`watchdog::stall::AGAIN_S`).
+// PROCESS: GUESS
+pub const AGAIN_S: f64 = 60.0 * 60.0;
+
+// The state `reading`'s held ejects stand in over `develop` `d`, under the git common directory `common`: each held line (its
+// eject, the hand-in it reverts and the files still reverted), `develop`, and each repair filed for a held task
+// (`l7r-lane/repairs.jsonl`, its feature and a task shared) with the count of the pool log's lines naming it (`repair` or
+// `repair_of`: a brief, a hand-in, a moot answer) - so a repair filed, briefed or handed in is a new state.
+pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
+    let dir = common.join(l7r_shared::lane_wake::DIR);
+    let filed = l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::builder_queue::repairs::FILE));
+    let mut repairs: Vec<&str> = filed
+        .iter()
+        .filter(|e| {
+            reading.tasks.iter().any(|(feature, tasks)| {
+                e["feature"] == feature.as_str()
+                    && e["tasks"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .any(|t| ids(tasks).contains(&t.as_str().unwrap_or_default()))
+            })
+        })
+        .filter_map(|e| e["repair"].as_str())
+        .collect();
+    repairs.sort_unstable();
+    repairs.dedup();
+    let tokens: Vec<String> = repairs.iter().map(|r| format!("\"{r}\"")).collect();
+    let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
+    let pool = if repairs.is_empty() {
+        Vec::new()
+    } else {
+        l7r_shared::lane_log::lines_with(&common.join(l7r_shared::builder_queue::LOG), &tokens)
+    };
+    let moved: Vec<String> = repairs
+        .iter()
+        .map(|r| {
+            let n = pool
+                .iter()
+                .filter(|l| l["repair"] == *r || l["repair_of"] == *r)
+                .count();
+            format!("{r}:{n}")
+        })
+        .collect();
+    format!(
+        "{} | develop {d} | repairs {}",
+        reading.held.join("; "),
+        moved.join(" ")
+    )
+}
+
+// Whether the tier's lines `own` hold a reverts line of `state` said less than [`AGAIN_S`] before `now` - its newest reverts
+// line's `state` and `said_at` (a line written before 477 T637, with neither, said again).
+pub(super) fn quiet(own: &[serde_json::Value], state: &str, now: f64) -> bool {
+    own.iter()
+        .rev()
+        .find(|l| l["event"] == "owed" && l["why"] == REVERTS)
+        .is_some_and(|l| {
+            l["state"] == state && l["said_at"].as_f64().is_some_and(|at| now - at < AGAIN_S)
+        })
 }
