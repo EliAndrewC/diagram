@@ -61,16 +61,11 @@ fn ended(dir: &Path) {
     assert!(appears(&dir.join("gone")));
 }
 
-// Whether `mark` stands within 20 s.
+// Whether `mark` stands within 20 s (`poll::until`: every line covered whatever the timing, 477 T679).
 fn appears(mark: &Path) -> bool {
-    let until = Instant::now() + Duration::from_secs(20);
-    while Instant::now() < until {
-        if mark.exists() {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    false
+    l7r_shared::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
+        mark.exists()
+    })
 }
 
 #[test]

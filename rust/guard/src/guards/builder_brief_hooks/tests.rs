@@ -501,8 +501,8 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     };
     let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
     // up to 5 s for the child's environment to read as the marker's
-    let _ = (0..1_000).find(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(5));
+    let ms = std::time::Duration::from_millis;
+    let _ = crate::shared::poll::until(ms(5_000), ms(5), || {
         crate::shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
     });
     let got = verdict(&call("builder", &prompt), &pool);

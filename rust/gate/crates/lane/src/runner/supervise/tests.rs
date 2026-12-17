@@ -414,15 +414,14 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
 }
 
 // `f` asked every 20 ms until it answers, for 10 s at most: its last answer.
+// (`poll::until`: every line covered whatever the timing, 477 T679)
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
-    let until = Instant::now() + Duration::from_secs(10);
-    loop {
-        let got = f();
-        if got.is_some() || Instant::now() >= until {
-            return got;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    let mut got = None;
+    let _ = l7r_shared::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
+        got = f();
+        got.is_some()
+    });
+    got
 }
 
 #[test]

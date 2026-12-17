@@ -6728,6 +6728,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T679 (477 T672's measurement: 4 coverage reds of first-attempt lane batches were tests' poll loops covered by timing)": {
+   "sha256": "7a4d921055fa784bfae6b082e67185a76221a33adb5a285f7ababd67f2ccd3e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T679 Approach (checklist part A)": {
+   "sha256": "26f16f6922afeb23f9e81a4852d7eb3ad153001545cb93a6d98598d447037ade",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -28240,6 +28252,58 @@
      "summary": "make builder-checks was red on coverage in the lane crate (fixup_tree.rs line 136 and four unreachable! closures in its tests), holding the landing tier red; fixed here by map_or's eager default and one shared never function reached by a should_panic test.",
      "class": "within",
      "why": "A check holding the landing red is a known defect in the step being worked; the GM's standing rule is to fix known bugs as found ('wouldn't that kind of pause just leave a bunch of known bugs in place?', 2026-12-13; 'a gap found by hand is filed, and worked at once', 2026-12-16). Making the crate's own gate pass adds no behavior the GM did not ask for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T679 (477 T672's measurement: 4 coverage reds of first-attempt lane batches were tests' poll loops covered by timing)",
+    "### T679 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T679-helper",
+     "summary": "One shared wait, l7r_shared::poll::until(bound, every, done), look-then-sleep, with its own 3 tests (done at first look, at third, never with zero bound) reaching every line whatever the timing; red first on a stand-in.",
+     "class": "within",
+     "why": "Exactly the task line's 'one shared wait-until helper covered by its own test'; the T672 filing is a finding on 477's own work, filed here under FR-006 and the GM's 2026-12-16 'a gap found by hand is filed, and worked at once'."
+    },
+    {
+     "id": "T679-named-sites",
+     "summary": "The four named sites (heartbeat/tests.rs, lane_wake/silent/tests.rs, pool_idle_hooks/starting/tests.rs at both places) replaced by the helper as they stand now, including the two already reshaped to a sleep-first find.",
+     "class": "within",
+     "why": "The task line names these sites and says 'the loops replaced'; replacing even the two already reshaped does at least what was asked."
+    },
+    {
+     "id": "T679-wider-sweep",
+     "summary": "Also replaced: builder_brief_hooks/tests.rs's like wait and every test poll loop of the guard, rustc and lane crates whose sleep or fall-through goes unreached when the first look succeeds (pool.rs, under_load.rs, prewarm_stranded.rs, kept.rs, supervise/tests.rs, fixup.rs), found by one search.",
+     "class": "within",
+     "why": "Same defect class as the named sites (a coverage red by timing alone, a wrong outcome: a check refusing good work) and the same remedy; fixing known instances of the filed defect serves the task's purpose and the GM's fix-known-bugs rule. Not a narrowing: it reaches further than the four sites, never less."
+    },
+    {
+     "id": "T679-found-and-left",
+     "summary": "Left as they are: lane's sleep-first (0..n).any(|_| { sleep; done() }) waits in the dispatch and moves tests, dispatch/tests.rs's within (covered by its own give-up test), and lane's production runner::within (own tests).",
+     "class": "within",
+     "why": "The task's subject is poll loops that leave a line unreached when the awaited thing is done at the first look; a sleep-first any() runs every line of its closure on any path, and a body covered by its own give-up test is not timing-dependent. They do not carry the defect, so leaving them is not a carve-out from what was asked (constitution XIV: a difference that is not a wrong outcome is no defect)."
+    },
+    {
+     "id": "T679-bounds-kept",
+     "summary": "Every bound and period kept as each loop had it.",
+     "class": "within",
+     "why": "The request concerns coverage of the loop shape, not the timings; keeping them changes nothing asked."
+    },
+    {
+     "id": "T679-exits",
+     "summary": "Done when poll::until's tests are green and no line of this change is in builder-checks' coverage list; the other coverage reds seen there (rustc slot/jobs.rs, slot/pool.rs per 477 T700; lane end/fixup_tree.rs per 477 T636) are attributed to those tasks and already mended on staging past this tree's base.",
+     "class": "within",
+     "why": "Those reds are in files this task does not touch, owned by other filed tasks and already fixed; the exit measures exactly this task's lines."
+    },
+    {
+     "id": "T679-order",
+     "summary": "Worked before T678 (builders' own coverage).",
+     "class": "within",
+     "why": "Ordering within the feature's ordinary tasks (FR-009); narrows nothing."
     }
    ]
   }

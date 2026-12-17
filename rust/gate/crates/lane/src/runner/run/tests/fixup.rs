@@ -806,11 +806,10 @@ fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
     let out = lines[4]["agent_log"].as_str().unwrap().to_owned();
     let want = format!("builder lane-1 in {}", pool.display());
-    let start = std::time::Instant::now();
-    while !std::fs::read_to_string(&out).is_ok_and(|t| t.contains(&want))
-        && start.elapsed() < std::time::Duration::from_secs(5)
-    {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
+    // `poll::until`: every line covered whatever the timing (477 T679)
+    let ms = std::time::Duration::from_millis;
+    let _ = l7r_shared::poll::until(ms(5_000), ms(20), || {
+        std::fs::read_to_string(&out).is_ok_and(|t| t.contains(&want))
+    });
     assert!(std::fs::read_to_string(&out).unwrap().contains(&want));
 }

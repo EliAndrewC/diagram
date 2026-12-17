@@ -13,6 +13,10 @@ use crate::guards::pool_idle_hooks::{judge_lane, process, Lane};
 use crate::shared::lane_wake::{dir, WATCHDOG_LOCK};
 use crate::shared::tempdir::TempDir;
 
+// A test's wait (`poll::until`): its bound and the time between looks
+const FIVE_S: Duration = Duration::from_secs(5);
+const TEN_MS: Duration = Duration::from_millis(10);
+
 fn argv(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
@@ -132,11 +136,11 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         cli(&s)
     });
     let proc = Path::new("/proc");
-    let until = Instant::now() + Duration::from_secs(5);
-    // no line of the wait rides on the race (r553): a `while` body went unreached when the watchdog was already up, and a
-    // `loop`'s go-again when the first look found it
-    let _ = std::iter::repeat_with(|| std::thread::sleep(Duration::from_millis(10)))
-        .find(|()| process(proc, &coord, &starts_watchdog).is_some() || Instant::now() >= until);
+    // no line of the wait rides on the race (r553, 477 T679's `poll::until`): a `while` body went unreached when the watchdog
+    // was already up
+    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
+        process(proc, &coord, &starts_watchdog).is_some()
+    });
     let said = judge_lane(
         &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
         Some(&coord),
@@ -182,11 +186,9 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
         ])
         .spawn()
         .unwrap();
-    let until = Instant::now() + Duration::from_secs(5);
-    // a sleep before each look, no branch of its own: every line runs whether or not the lock is held at the first look
-    let _ = std::iter::repeat_with(|| std::thread::sleep(Duration::from_millis(10))).find(|()| {
-        Instant::now() >= until
-            || crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
+    // every line covered whether or not the lock is held at the first look (477 T679's `poll::until`)
+    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
+        crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
     });
     // the turn's end: the Stop's restart, the lock still held
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
@@ -198,10 +200,9 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     // the watchdog wakes and exits mid-Stop; the lane rule reads once the restart's gate is under way, or after its bound
     running.wait().unwrap();
     let proc = Path::new("/proc");
-    let until = Instant::now() + Duration::from_secs(5);
-    while process(proc, &coord, &starts_watchdog).is_none() && Instant::now() < until {
-        std::thread::sleep(Duration::from_millis(10));
-    }
+    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
+        process(proc, &coord, &starts_watchdog).is_some()
+    });
     let said = judge_lane(
         &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
         Some(&coord),

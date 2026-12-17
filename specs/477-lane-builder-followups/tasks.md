@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T741 [measurement] [kind: local/tooling] where a builder's wall time goes, now that compiles are faster (the GM, 2026-12-17 ~15:3xZ: 'how soon do you think we should be able to see massively faster compile times, and thus ... significantly faster builders'): over the builders that ran since 2026-12-17T12:30Z (the token pool, opt-level 0 and pre-warm yielding live) and a like sample from 2026-12-16, each builder's wall minutes split into compiling (build phases), waiting on tokens/slots, running tests and checks (builder-checks, guard-messages, crate-checks), plan review and other review waits (make wait-reply), the hand-in (builder-done incl. the tick), and the rest (the model's own turns); the median split before and after, and the next lever named by its share; measured, nothing changed
       research: rendering
+- [ ] T742 [kind: local/tooling] tests' poll loops 477 T679's search missed (it read only until/deadline names and elapsed() <), now to call l7r_shared::poll::until: rustc tests/critical_wait.rs 40, tests/prewarm.rs 90, 241, 361, tests/ceiling.rs 57; task builder_tree/tests.rs 482, builder_tree/tests/prewarm_cover.rs 15, prewarm_idle.rs 21, prewarm_built.rs 17, task_add/tests.rs 572, 865 (several with no bound at all); observed 2026-12-17, method: every file holding thread::sleep and Instant::now()/elapsed(), its while/loop heads read
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

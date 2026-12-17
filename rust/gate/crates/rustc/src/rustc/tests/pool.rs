@@ -8,7 +8,9 @@ use std::os::unix::fs::OpenOptionsExt as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use l7r_shared::poll::until;
 
 use super::alone::{fixture, since};
 use super::slot::{quick, quiet};
@@ -17,6 +19,9 @@ use crate::checks::scratch;
 use crate::rustc::slot::jobs::{self, CARGO as JOBS};
 use crate::rustc::slot::pool::{self, Pool, Wait, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
+
+// A test's wait's bound (`poll::until`)
+const FIVE_S: Duration = Duration::from_secs(5);
 
 fn args() -> Vec<String> {
     ["test", "--no-run"].map(str::to_owned).to_vec()
@@ -46,16 +51,12 @@ fn held(dir: &Path, count: usize) -> usize {
         .count()
 }
 
-// Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want`.
+// Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want` - by `poll::until`, every line covered whatever the
+// timing (477 T679).
 fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
-    let until = Instant::now() + Duration::from_secs(5);
-    while Instant::now() < until {
-        if held(dir, count) == want {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    false
+    until(FIVE_S, Duration::from_millis(5), || {
+        held(dir, count) == want
+    })
 }
 
 // The fifo a joined `env` names.
@@ -81,15 +82,11 @@ fn reader(path: &Path) -> File {
 
 // One byte read from `r`, waited for 5 s at the most.
 fn one_byte(r: &mut File) -> Option<u8> {
-    let until = Instant::now() + Duration::from_secs(5);
     let mut byte = [0u8; 1];
-    while Instant::now() < until {
-        if r.read(&mut byte).is_ok_and(|n| n == 1) {
-            return Some(byte[0]);
-        }
-        std::thread::sleep(Duration::from_millis(2));
-    }
-    None
+    let read = until(FIVE_S, Duration::from_millis(2), || {
+        r.read(&mut byte).is_ok_and(|n| n == 1)
+    });
+    read.then_some(byte[0])
 }
 
 #[test]
@@ -181,11 +178,7 @@ fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_wait
     std::thread::sleep(Duration::from_millis(100));
     assert!(comes_to(&dir, 3, 1));
     drop(want);
-    let until = Instant::now() + Duration::from_secs(5);
-    while p.wanted() && Instant::now() < until {
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    assert!(!p.wanted());
+    assert!(until(FIVE_S, Duration::from_millis(5), || !p.wanted()));
     drop(joined);
 }
 

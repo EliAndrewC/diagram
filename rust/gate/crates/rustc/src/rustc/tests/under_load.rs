@@ -321,10 +321,9 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let cmd = format!("sleep 30.{}", std::process::id());
     let cmdline = format!("{}\0", cmd.replacen(' ', "\0", 1)).into_bytes();
     let goes = std::thread::spawn(move || {
-        let until = Instant::now() + Duration::from_secs(20);
-        while running(&cmdline) < 2 && Instant::now() < until {
-            std::thread::sleep(Duration::from_millis(20));
-        }
+        // `poll::until`: every line covered whatever the timing (477 T679)
+        let twenty = Duration::from_millis(20);
+        let _ = l7r_shared::poll::until(twenty * 1_000, twenty, || running(&cmdline) >= 2);
         drop(w);
     });
     let reply = entry(

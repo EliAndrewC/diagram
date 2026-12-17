@@ -6,7 +6,7 @@
 
 use std::path::Path;
 use std::process::{Child, Command};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::alone::{fixture, lane_world};
 use super::phases::phases;
@@ -127,16 +127,14 @@ fn proc_of(dir: &Path, pids: &[u32]) {
     }
 }
 
-// Did `child` end by a kill, within 10 s?
+// Did `child` end by a kill, within 10 s? (`poll::until`: every line covered whatever the timing, 477 T679)
 fn killed(child: &mut Child) -> bool {
-    let began = Instant::now();
-    while began.elapsed() < Duration::from_secs(10) {
-        if let Some(status) = child.try_wait().unwrap() {
-            return status.code().is_none();
-        }
-        std::thread::sleep(Duration::from_millis(10));
-    }
-    false
+    let mut ended = None;
+    let _ = l7r_shared::poll::until(Duration::from_secs(10), Duration::from_millis(10), || {
+        ended = child.try_wait().unwrap();
+        ended.is_some()
+    });
+    ended.is_some_and(|status| status.code().is_none())
 }
 
 #[test]
