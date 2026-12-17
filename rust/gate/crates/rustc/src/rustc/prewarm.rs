@@ -369,7 +369,7 @@ fn build(
     job: Job,
     told: &Told,
     knobs: &Knobs,
-    hold: Option<slot::Hold>,
+    (hold, token): Spare,
     until: Instant,
 ) -> End {
     let (mut words, after) = job.words(world, manifest);
@@ -391,8 +391,9 @@ fn build(
     }
     // as under any holder (`slot::around`): nothing the build starts takes a second slot
     env.insert(slot::MARK.to_owned(), "1".to_owned());
-    // at the slot's -j (477 T628, `slot/jobs.rs`), as every slot-taking cargo
-    slot::jobs::bound(&mut env, &world.slots, hold.as_ref());
+    // joined to the token pool on the token `spare_slot` took (477 T700, `slot/pool.rs`), as every slot-taking cargo
+    let join = slot::jobs::joined_on(&mut env, &world.slots, token);
+    let hold = slot::with_pool(hold, join);
     // the mark a later pre-warm's sweep knows it by, should this one go first (470 T84, `stranded.rs`)
     env.insert(BY.to_owned(), std::process::id().to_string());
     let began = SystemTime::now();
@@ -662,14 +663,14 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             }
         }
         let (words, _) = job.words(world, &manifest);
-        let Ok(hold) = spare_slot(world, &manifest, &words) else {
-            // no slot free, or none spare beside it: a real compile's first
+        let Ok((hold, token)) = spare_slot(world, &manifest, &words) else {
+            // no slot free, none spare beside it, or no token free: a real compile's first
             std::thread::sleep(knobs.poll);
             continue;
         };
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
-        let end = build(world, &manifest, job, &told, knobs, hold, until);
+        let end = build(world, &manifest, job, &told, knobs, (hold, token), until);
         if job == Job::Cover {
             green_covers &= end.code == 0;
         } else {
@@ -815,9 +816,9 @@ fn stop_before(
 // The build slot a pre-warm build of cargo `words` takes, asked as this tree's pre-warm: none where the machine has no slots, one free at once with another spare beside it
 // (`Err` where there is no such slot - a real compile's first), its start mark written (470 T49, `slot/mark.rs`, closed by its
 // `prewarm` line; `room` where `free_now` took a room slot, 472 T11).
-fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option<slot::Hold>, ()> {
+fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Spare, ()> {
     if world.slots.count == 0 {
-        return Ok(None);
+        return Ok((None, None));
     }
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
     let who = format!(
@@ -828,6 +829,11 @@ fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option
     let hold = slot::free_now(&world.slots, &who)
         .filter(|_| slot::spare(&world.slots))
         .ok_or(())?;
+    // and a compiler token free at once (477 T700): with none, no build - a pre-warm never compiles past the pool's count
+    let token = match &world.slots.pool {
+        Some(p) => Some(p.take_free().ok_or(())?),
+        None => None,
+    };
     let crates = [shown(world, manifest)];
     slot::mark::held(
         world,
@@ -836,8 +842,11 @@ fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option
         "prewarm",
         &crates,
     );
-    Ok(Some(hold))
+    Ok((Some(hold), token))
 }
+
+// What `spare_slot` took: the slot, and the token its build joins the pool on (477 T700, `slot/pool.rs`).
+type Spare = (Option<slot::Hold>, Option<std::fs::File>);
 
 // THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's
 // release started can still be at work when a handout starts its own, and the handout's once gave up after a second and started

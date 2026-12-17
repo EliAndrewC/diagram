@@ -55,20 +55,20 @@ pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
     world.root.var(KNOB).trim().parse().unwrap_or(WIDTH)
 }
 
-// One pass in the place `dir`, under the slot its caller holds: no slot taken, the mark set so nothing under it takes one, at -j
-// `jobs`, its share of the slot's among the passes run beside it (477 T628, `slot/jobs.rs`).
+// One pass in the place `dir`, under the slot its caller holds: no slot taken, the mark set so nothing under it takes one, joined to
+// the jobserver the hold joined (`carried`, 477 T700, `slot/pool.rs`): the passes beside it share its tokens.
 fn pass(
     world: &World,
     words: &[&str],
     manifest: &Path,
     dir: &Path,
-    jobs: usize,
+    carried: &[(String, String)],
 ) -> (Ran, Option<usize>) {
     let counted = [words, &[phase::JSON]].concat();
     let (all, mut env) = cargo_call(world, &counted, manifest, &STRICT, None);
     env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
     env.insert(slot::MARK.to_owned(), "1".to_owned());
-    slot::jobs::set(&mut env, jobs);
+    env.extend(carried.iter().cloned());
     phase::counted(run_in(Some(&world.root), &world.cargo, &all, &env))
 }
 
@@ -135,11 +135,11 @@ pub(in crate::rustc) fn linted_side_by_side(
     );
     let answers = Mutex::new(BTreeMap::new());
     let queue = Mutex::new(jobs.into_iter());
-    // the -j the take bound the call at (a wide, room or critical slot's, 477 T676), shared among the passes
-    let each = slot::jobs::share(slot::jobs::bound_at(&env), places.len());
+    // the jobserver the take joined (477 T700), shared among the passes
+    let each = slot::jobs::carried(&env);
     std::thread::scope(|s| {
         for place in &places {
-            let (crates, answers, queue) = (&crates, &answers, &queue);
+            let (crates, answers, queue, each) = (&crates, &answers, &queue, &each);
             s.spawn(move || {
                 while let Some((c, p, words)) = next(queue) {
                     let began = SystemTime::now();

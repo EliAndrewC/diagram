@@ -118,3 +118,9 @@ The GM, ~00:47Z, as the task line quotes him: "the builder deliberately doesn't 
 
 (the GM, 2026-12-16 ~19:2xZ, as `specs/491-fast-tests/request.md` records him, the ellipsis its own; T664's task line also
 paraphrased him on breaking up crates into smaller crates, words no request.md holds)
+
+## 2026-12-17: one machine-wide limit on compilers, not a -j a builder (477 T700)
+
+> Why do we have a limit on the number of compilers per builder when the thing that we're trying to throttle is the total number of simultaneously running compilers? ... making it so that only a safe number of compilers are running at a time by doing just whatever locking we need to do seems like the obvious thing
+
+(the GM, 2026-12-17 ~05:2xZ, as 477 T700's task line quotes him, an ellipsis where it cuts his words)

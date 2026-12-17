@@ -9,8 +9,7 @@ use super::alone::{fixture, since};
 use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
-use crate::rustc::slot::critical::{self, JOBS_DEFAULT};
-use crate::rustc::slot::jobs::CARGO as JOBS;
+use crate::rustc::slot::critical;
 use crate::rustc::slot::{around, around_small, take, Hold, Slots, SMALL};
 use l7r_shared::tempdir::Held;
 
@@ -23,7 +22,6 @@ fn criticals(dir: &Path, count: usize) -> Slots {
     Slots {
         stem: "critical",
         knob: critical::COUNT,
-        jobs: JOBS_DEFAULT,
         ..quick(dir, count)
     }
 }
@@ -77,8 +75,6 @@ fn a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held() {
     assert!(held.is_some());
     assert!(since(&root, 0).is_empty(), "{:?}", since(&root, 0));
     assert!(signed(&dir, "critical-0").ends_with("cargo test --no-run\n"));
-    assert_eq!(env.get(JOBS), Some(&JOBS_DEFAULT.to_string()));
-    assert_eq!(crate::rustc::slot::jobs::bound_at(&env), JOBS_DEFAULT);
     let marks = signed(&dir, "holds.jsonl");
     assert!(marks.contains("\"slot\":\"critical\""), "{marks}");
     // a build of one crate alone takes it too, ahead of the held lane
@@ -100,8 +96,7 @@ fn a_critical_build_takes_a_free_wide_slot_where_its_own_is_held() {
     assert!(held.is_some());
     assert_eq!(signed(&dir, "critical-0"), "tier\n");
     assert!(signed(&dir, "slot-0").ends_with("cargo test --no-run\n"));
-    // the wide slot's -j and mark, as before
-    assert_eq!(env.get(JOBS), Some(&"3".to_owned()));
+    // the wide slot's mark, as before
     assert!(signed(&dir, "holds.jsonl").contains("\"slot\":\"wide\""));
 }
 
@@ -122,14 +117,12 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     let home = scratch("critical-knobs");
     let marked = |k: &str| match k {
         critical::MARK => Some("1".to_owned()),
-        critical::JOBS => Some("5".to_owned()),
         _ => None,
     };
     let slots = Slots::critical(&marked, &home);
-    assert_eq!(
-        (slots.count, slots.stem, slots.jobs),
-        (critical::DEFAULT, "critical", 5)
-    );
+    assert_eq!((slots.count, slots.stem), (critical::DEFAULT, "critical"));
+    // a run marked critical takes the reserved tokens too (477 T700)
+    assert_eq!(slots.pool.as_ref().map(|p| p.from), Some(0));
     assert!(slots.room.is_none());
     // the knob's count; a blank mark, no mark or no wide slots is none
     let two = |k: &str| match k {
@@ -138,9 +131,6 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
         _ => None,
     };
     assert_eq!(Slots::critical(&two, &home).count, 2);
-    // no -j knob: the critical -j, 8 (477 T689), well past a counted wide slot's 3
-    assert_eq!(Slots::critical(&two, &home).jobs, 8);
-    assert!(JOBS_DEFAULT > crate::rustc::slot::jobs::WIDE_DEFAULT);
     let blank = |k: &str| (k == critical::MARK).then(|| " ".to_owned());
     assert_eq!(Slots::critical(&blank, &home).count, 0);
     assert_eq!(Slots::critical(&|_| None, &home).count, 0);

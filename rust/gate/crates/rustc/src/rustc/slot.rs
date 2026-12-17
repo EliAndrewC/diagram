@@ -83,9 +83,9 @@
 // file beside the slots - the coordinating session's own tool build, the GM's message waiting on its call - no other taker takes a
 // counted wide slot, so the next one freed is that build's; the lane and the room slot are not touched.
 //
-// THE SLOT'S -j (477 T628, `slot/jobs.rs`): every cargo a slot's take starts runs at that slot's fixed -j (`CARGO_BUILD_JOBS`), so
-// the slots bound the rustc at once machine-wide, not only the cargo calls - a counted wide slot's, the room slot's and a lane
-// place's each a share of one pool sized from the shared slice's samples.
+// THE TOKEN POOL (477 T700, `slot/pool.rs`; 477 T628's fixed -j a slot retired): every cargo a slot's take starts joins the
+// machine's one pool of compiler tokens through a jobserver fifo of its own, so a lone build takes every token and the rustc at
+// once are the pool's count however many slots are held; the slots bound the cargo calls alone.
 //
 // THE CRITICAL SLOT (feature 477 T676, `slot/critical.rs`): past the counted wide slots, `L7R_BUILD_SLOTS_CRITICAL` (one) that only
 // a build the correctness tier's runner marks `L7R_BUILD_CRITICAL` takes - its checks, the promotion - waiting on it
@@ -106,6 +106,7 @@ pub(super) mod critical;
 pub(super) mod hung;
 pub(super) mod jobs;
 pub(super) mod mark;
+pub(super) mod pool;
 pub(super) mod room;
 
 // How many compiling cargo calls run at once on the machine; `0` is no slot.
@@ -170,8 +171,9 @@ pub(super) struct Slots {
     // The room slots past `count` (feature 472 T11, `room.rs`): open only while the containers' shared memory cap has a wide
     // build's room; none on the lane, a test's world or a run under a holder.
     pub(super) room: Option<room::Room>,
-    // The -j of each cargo a take of these slots starts (477 T628, `jobs.rs`); `0` is cargo's own.
-    pub(super) jobs: usize,
+    // The machine's token pool each cargo a take of these slots starts joins (477 T700, `pool.rs`); none on a test's world, a run
+    // under a holder or at `L7R_BUILD_TOKENS=0`.
+    pub(super) pool: Option<pool::Pool>,
 }
 
 impl Slots {
@@ -194,7 +196,7 @@ impl Slots {
             knob: COUNT,
             scratch: false,
             room: None,
-            jobs: jobs::WIDE_DEFAULT,
+            pool: None,
         }
     }
 
@@ -229,7 +231,6 @@ impl Slots {
             stem: "small",
             knob: SMALL,
             room: None,
-            jobs: jobs::of(env, jobs::SMALL, jobs::SMALL_DEFAULT),
             ..wide
         }
     }
@@ -253,7 +254,7 @@ impl Slots {
         Self {
             ceiling: Duration::from_secs(ceiling),
             scratch,
-            jobs: jobs::of(env, jobs::WIDE, jobs::WIDE_DEFAULT),
+            pool: pool::Pool::of(env, &dir, critical::marked(env)),
             ..Self::at(dir, count)
         }
     }
@@ -265,6 +266,8 @@ pub(super) struct Hold {
     _files: Vec<File>,
     // Whether the slot held is a room slot past the count (feature 472 T11), which its start mark names `room`.
     room: bool,
+    // The call joined to the token pool (477 T700, `pool.rs`): its tokens and fifo, freed and removed with the hold.
+    _pool: Option<pool::Joined>,
 }
 
 impl Hold {
@@ -272,6 +275,7 @@ impl Hold {
         Self {
             _files: vec![file],
             room: false,
+            _pool: None,
         }
     }
 
@@ -351,6 +355,7 @@ fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
             return Ok(Some(Hold {
                 _files: vec![file],
                 room: true,
+                _pool: None,
             }));
         }
     }
@@ -510,6 +515,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
         (!files.is_empty()).then_some(Hold {
             _files: files,
             room: false,
+            _pool: None,
         })
     };
     for i in 0..slots.count {
@@ -613,12 +619,11 @@ fn around_marked(
     });
     let own = critical && !wide;
     let set = if own { &world.critical } else { &world.slots };
-    jobs::bound(env, set, hold.as_ref());
     if let Some(h) = &hold {
         let slot = if own { "critical" } else { h.mark_as("wide") };
         mark::held(world, &set.dir, slot, step, crates);
     }
-    hold
+    joined(world, env, hold)
 }
 
 // `around` with EVERY wide slot (`take_every`, feature 470 T48): a workspace coverage build's, 4.85-5.23 GiB at cargo's -j 22
@@ -635,7 +640,6 @@ pub(super) fn around_every<P: AsRef<Path>>(
         (take_every(&world.slots, who, say), false)
     })
     .0;
-    jobs::bound(env, &world.slots, hold.as_ref());
     if hold.is_some() {
         let crates: Vec<String> = manifests
             .iter()
@@ -643,7 +647,7 @@ pub(super) fn around_every<P: AsRef<Path>>(
             .collect();
         mark::held(world, &world.slots.dir, "every", step, &crates);
     }
-    hold
+    joined(world, env, hold)
 }
 
 // The tree's target lock waited out before any slot is asked (feature 461 T253, `target_lock.rs`): a cargo that would block on its
@@ -677,12 +681,6 @@ pub(super) fn around_small(
     let (hold, overflowed) = around_of(world, args, env, &mut |who, say| {
         take_or(&world.small, wide, who, say)
     });
-    // a wide slot overflowed into runs at a wide slot's -j, its place in the pool; the lane, or no slot, at the lane's
-    if overflowed {
-        jobs::bound(env, &world.slots, hold.as_ref());
-    } else {
-        jobs::bound(env, &world.small, None);
-    }
     let code = match (&hold, overflowed) {
         (None, _) => 1,
         (Some(_), true) => OVERFLOW,
@@ -700,7 +698,7 @@ pub(super) fn around_small(
         mark::held(world, dir, slot, &mark::step_of(args), &crates);
     }
     super::phase::wrote(world, USE, &[manifest], began, code);
-    hold
+    joined(world, env, hold)
 }
 
 // The taking of `around_of`: given the holder's signature and where to say a wait, the take and whether it overflowed.
@@ -731,4 +729,33 @@ fn around_of(
         env.insert(MARK.to_owned(), "1".to_owned());
     }
     (taken.hold, overflowed)
+}
+
+// The cargo about to start in `env` joined to the machine's token pool (477 T700, `pool.rs`) under `hold`, the slot it took: its
+// first token waited for by the slots' knobs - a wait written as a `slot-wait` `Phase` line, code 1 where none came - and the
+// join kept with the hold, or alone in a hold of no slot where the call took none (past the slots' ceiling).
+fn joined(world: &World, env: &mut BTreeMap<String, String>, hold: Option<Hold>) -> Option<Hold> {
+    let began = SystemTime::now();
+    let (join, waited) = jobs::bound(env, &world.slots);
+    if waited.is_some() {
+        let none: [&Path; 0] = [];
+        super::phase::wrote(world, STEP, &none, began, i32::from(join.is_none()));
+    }
+    with_pool(hold, join)
+}
+
+// `hold` with the pool's `join` kept in it; a hold of no slot where there is a join and no slot.
+pub(super) fn with_pool(hold: Option<Hold>, join: Option<pool::Joined>) -> Option<Hold> {
+    match (hold, join) {
+        (hold, None) => hold,
+        (Some(h), Some(j)) => Some(Hold {
+            _pool: Some(j),
+            ..h
+        }),
+        (None, Some(j)) => Some(Hold {
+            _files: Vec::new(),
+            room: false,
+            _pool: Some(j),
+        }),
+    }
 }

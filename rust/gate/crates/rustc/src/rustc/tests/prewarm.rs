@@ -786,7 +786,7 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     let mut world = world_with(&root, "exit 0");
     let slots = scratch("prewarm-room");
     world.slots = Slots {
-        room: Some(crate::rustc::slot::room::Room { extra: 2, jobs: 1 }),
+        room: Some(crate::rustc::slot::room::Room { extra: 2 }),
         ..quick(&slots, 1)
     };
     let real = take(&world.slots, "a real run\n", &mut |_| {});

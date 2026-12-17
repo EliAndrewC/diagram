@@ -1,0 +1,350 @@
+// THE TOKEN POOL (477 T700, `slot/pool.rs`): a cargo call joins the machine's one pool of compiler tokens through a jobserver fifo
+// of its own, never a fixed -j, so a lone build takes every token and the rustc at once machine-wide are the pool's count.
+
+use std::collections::BTreeMap;
+use std::fs::{File, OpenOptions};
+use std::io::{Read as _, Write as _};
+use std::os::unix::fs::OpenOptionsExt as _;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use super::alone::{fixture, since};
+use super::slot::{quick, quiet};
+use super::{world_with, World};
+use crate::checks::scratch;
+use crate::rustc::slot::jobs::{self, CARGO as JOBS};
+use crate::rustc::slot::pool::{self, Pool, Wait, FLAGS, RESERVED, TOKENS};
+use crate::rustc::slot::{around, take, with_pool, Slots};
+
+fn args() -> Vec<String> {
+    ["test", "--no-run"].map(str::to_owned).to_vec()
+}
+
+// A pool of `count` tokens under `dir`, a run taking from token `from`.
+pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
+    Pool {
+        dir: dir.to_path_buf(),
+        count,
+        from,
+    }
+}
+
+// `count` quick wide slots under `dir` with a pool of eight tokens beside them.
+pub(super) fn pooled(dir: &Path, count: usize) -> Slots {
+    Slots {
+        pool: Some(pool_at(dir, 8, 2)),
+        ..quick(dir, count)
+    }
+}
+
+// How many of `count` tokens under `dir` some holder holds: each looked at by a lock taken and let go at once.
+fn held(dir: &Path, count: usize) -> usize {
+    (0..count)
+        .filter(|&i| pool_at(dir, i + 1, i).take_free().is_none())
+        .count()
+}
+
+// Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want`.
+fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
+    let until = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < until {
+        if held(dir, count) == want {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
+// The fifo a joined `env` names.
+fn fifo_of(env: &BTreeMap<String, String>) -> PathBuf {
+    let flags = env.get(FLAGS[0]).cloned().unwrap_or_default();
+    PathBuf::from(
+        flags
+            .rsplit_once("fifo:")
+            .map(|(_, p)| p)
+            .unwrap_or_default(),
+    )
+}
+
+// A reader of the fifo at `path`, as cargo opens it - but never blocking, so a test that goes wrong ends.
+fn reader(path: &Path) -> File {
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(0o4000)
+        .open(path)
+        .unwrap()
+}
+
+// One byte read from `r`, waited for 5 s at the most.
+fn one_byte(r: &mut File) -> Option<u8> {
+    let until = Instant::now() + Duration::from_secs(5);
+    let mut byte = [0u8; 1];
+    while Instant::now() < until {
+        if r.read(&mut byte).is_ok_and(|n| n == 1) {
+            return Some(byte[0]);
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    None
+}
+
+#[test]
+fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
+    let (root, _) = fixture();
+    let dir = scratch("pool-lone");
+    let at = dir.display().to_string();
+    let env_of = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
+    let world = world_with(&root, "exit 0").map(|w| World {
+        slots: Slots::of(&env_of, &dir),
+        ..w
+    });
+    let mut env = BTreeMap::new();
+    let hold = around(&world, &args(), &mut env);
+    assert!(hold.is_some());
+    assert!(!env.contains_key("CARGO_BUILD_JOBS"), "{env:?}");
+    let flags = env.get("CARGO_MAKEFLAGS").cloned().unwrap_or_default();
+    assert!(flags.contains("--jobserver-auth=fifo:"), "{env:?}");
+    // the same flags for a make between; the call holds one token, its fifo stands until the hold goes
+    assert_eq!(env.get("MAKEFLAGS"), Some(&flags));
+    // its first, and at most the one byte its broker offers
+    assert!((1..=2).contains(&held(&dir, 8)));
+    let fifo = fifo_of(&env);
+    assert!(fifo.exists());
+    drop(hold);
+    // (a lock let go can read held a moment more: a child another test starts holds a copy until its exec)
+    assert!(comes_to(&dir, 8, 0));
+    assert!(!fifo.exists());
+}
+
+#[test]
+fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
+    let dir = scratch("pool-broker");
+    let p = pool_at(&dir, 4, 0);
+    let mut env = BTreeMap::from([(JOBS.to_owned(), "3".to_owned())]);
+    let first = p.take_free().unwrap();
+    let joined = pool::join(&p, first, &mut env).unwrap();
+    // any fixed -j taken out
+    assert!(!env.contains_key(JOBS), "{env:?}");
+    let mut r = reader(&fifo_of(&env));
+    // a reader blocked on the fifo gets a byte at a time, each a token: the call's first and three more, every one of the pool
+    for _ in 0..3 {
+        assert_eq!(one_byte(&mut r), Some(b'+'));
+    }
+    assert_eq!(held(&dir, 4), 4);
+    // the bytes it returns come back to the pool
+    r.write_all(b"++").unwrap();
+    assert!(comes_to(&dir, 4, 2));
+    drop(joined);
+    assert!(comes_to(&dir, 4, 0));
+}
+
+#[test]
+fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_waits_for_its_first() {
+    let dir = scratch("pool-unread");
+    let p = pool_at(&dir, 3, 0);
+    // a fifo end as `join` makes it, its own broker stopped
+    let mut env = BTreeMap::new();
+    let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
+    let mut end = reader(&fifo_of(&env));
+    drop(joined);
+    // any byte its broker offered before it stopped, read out
+    let mut left = [0u8; 8];
+    while end.read(&mut left).is_ok_and(|n| n > 0) {}
+    // a broker on a fifo no one reads: the offer stands one look, is taken back, and the next is a long quiet away
+    let stop = AtomicBool::new(false);
+    let q = pool_at(&dir, 3, 0);
+    std::thread::scope(|s| {
+        let (q, stop) = (&q, &stop);
+        s.spawn(move || {
+            pool::broke(
+                q,
+                end,
+                stop,
+                Duration::from_millis(50),
+                Duration::from_secs(30),
+            );
+        });
+        let (offer, back) = (comes_to(&dir, 3, 1), comes_to(&dir, 3, 0));
+        // stopped before any assert, so a red never leaves the broker running
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(offer && back, "the offer {offer}, taken back {back}");
+    });
+    // a waiter's mark stands: no broker offers
+    let want = p.want().unwrap();
+    assert!(p.wanted());
+    let mut env = BTreeMap::new();
+    let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    assert!(comes_to(&dir, 3, 1));
+    drop(want);
+    let until = Instant::now() + Duration::from_secs(5);
+    while p.wanted() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(!p.wanted());
+    drop(joined);
+}
+
+#[test]
+fn a_run_not_marked_critical_never_takes_a_reserved_token() {
+    let dir = scratch("pool-reserved");
+    let any = pool_at(&dir, 3, 2);
+    let mine = any.take_free();
+    assert!(mine.is_some());
+    // tokens 0 and 1 stand free, kept back
+    assert!(any.take_free().is_none());
+    let critical = pool_at(&dir, 3, 0);
+    let (a, b) = (critical.take_free(), critical.take_free());
+    assert!(a.is_some() && b.is_some());
+    assert!(critical.take_free().is_none());
+}
+
+#[test]
+fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling() {
+    let dir = scratch("pool-wait");
+    let p = pool_at(&dir, 1, 0);
+    let other = p.take_free().unwrap();
+    // no wait asked: none, no wait
+    assert!(matches!(p.take_first(None), (None, None)));
+    let said = Mutex::new(Vec::new());
+    let say = |l: &str| said.lock().unwrap().push(l.to_owned());
+    let w = Wait {
+        ceiling: Duration::from_millis(60),
+        notice: Duration::ZERO,
+        poll: Duration::from_millis(5),
+        say: &say,
+    };
+    let (none, waited) = p.take_first(Some(&w));
+    assert!(none.is_none() && waited.is_some());
+    let lines = said.lock().unwrap().clone();
+    assert!(
+        lines[0].contains("waiting on a compiler token"),
+        "{lines:?}"
+    );
+    // a token freed while it waits is taken
+    let w = Wait {
+        ceiling: Duration::from_secs(10),
+        ..w
+    };
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            std::thread::sleep(Duration::from_millis(50));
+            drop(other);
+        });
+        let (got, waited) = p.take_first(Some(&w));
+        assert!(got.is_some() && waited.is_some());
+    });
+}
+
+#[test]
+fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_slot_wait() {
+    let (root, _) = fixture();
+    let dir = scratch("pool-none");
+    let world = world_with(&root, "exit 0").map(|w| World {
+        slots: Slots {
+            ceiling: Duration::from_millis(30),
+            pool: Some(pool_at(&dir, 1, 0)),
+            ..quick(&dir, 1)
+        },
+        ..w
+    });
+    let other = pool_at(&dir, 1, 0).take_free();
+    assert!(other.is_some());
+    // never a compile outside the count: the call waits on, well past the slots' 30 ms, for the token let go
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            std::thread::sleep(Duration::from_millis(200));
+            drop(other);
+        });
+        let mut env = BTreeMap::new();
+        let hold = around(&world, &args(), &mut env);
+        assert!(hold.is_some());
+        assert!(
+            env.contains_key(FLAGS[0]) && !env.contains_key(JOBS),
+            "{env:?}"
+        );
+    });
+    assert_eq!(since(&root, 0), ["slot-wait 0".to_owned()]);
+}
+
+#[test]
+fn a_call_past_the_slots_ceiling_still_joins_the_pool() {
+    let (root, _) = fixture();
+    let dir = scratch("pool-no-slot");
+    let slot = take(&quick(&dir, 1), "one\n", &mut quiet).hold;
+    assert!(slot.is_some());
+    let world = world_with(&root, "exit 0").map(|w| World {
+        slots: Slots {
+            ceiling: Duration::ZERO,
+            ..pooled(&dir, 1)
+        },
+        ..w
+    });
+    let mut env = BTreeMap::new();
+    let hold = around(&world, &args(), &mut env);
+    assert!(hold.is_some(), "a hold of the join alone");
+    assert!(env.contains_key(FLAGS[0]), "{env:?}");
+    assert!(!env.contains_key(JOBS));
+    // no slot and no join is no hold; no slots at all (a run under a holder) nothing set
+    assert!(with_pool(None, None).is_none());
+    let mut env = BTreeMap::new();
+    assert!(matches!(jobs::bound(&mut env, &Slots::off()), (None, None)));
+    assert!(env.is_empty());
+}
+
+#[test]
+fn the_pool_comes_from_its_knobs() {
+    let dir = scratch("pool-knobs");
+    let none = |_: &str| None;
+    assert_eq!(Pool::of(&none, &dir, false), Some(pool_at(&dir, 8, 2)));
+    assert_eq!(Pool::of(&none, &dir, true), Some(pool_at(&dir, 8, 0)));
+    let set = |k: &str| match k {
+        TOKENS => Some(" 3 ".to_owned()),
+        RESERVED => Some("5".to_owned()),
+        _ => None,
+    };
+    // a reserve past the count leaves the run one token
+    assert_eq!(Pool::of(&set, &dir, false), Some(pool_at(&dir, 3, 2)));
+    let off = |k: &str| (k == TOKENS).then(|| "0".to_owned());
+    assert_eq!(Pool::of(&off, &dir, false), None);
+    // the flags a hold joined carry to a further cargo under it; none where none were set
+    let env = BTreeMap::from([
+        (FLAGS[0].to_owned(), "f".to_owned()),
+        ("OTHER".to_owned(), "x".to_owned()),
+    ]);
+    assert_eq!(jobs::carried(&env), [(FLAGS[0].to_owned(), "f".to_owned())]);
+    assert!(jobs::carried(&BTreeMap::new()).is_empty());
+}
+
+#[test]
+fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
+    let dir = scratch("pool-broken");
+    let file = dir.join("a-file");
+    std::fs::write(&file, "").unwrap();
+    let broken = pool_at(&file.join("under"), 2, 0);
+    assert!(broken.take_free().is_none());
+    assert!(!broken.wanted());
+    assert!(broken.want().is_none());
+    let token = pool_at(&dir, 1, 0).take_free().unwrap();
+    let mut env = BTreeMap::new();
+    assert!(pool::join(&broken, token, &mut env).is_err());
+    assert!(env.is_empty());
+    // a call holding its token keeps it, at -j 1: one rustc a token still
+    let slots = Slots {
+        pool: Some(broken),
+        ..quick(&dir, 1)
+    };
+    let token = pool_at(&dir, 1, 0).take_free();
+    let kept = jobs::joined_on(&mut env, &slots, token);
+    assert!(kept.is_some());
+    assert_eq!(env.get(JOBS).map(String::as_str), Some("1"));
+    assert_eq!(held(&dir, 1), 1);
+    drop(kept);
+    assert!(comes_to(&dir, 1, 0));
+    // no token, nothing
+    assert!(jobs::joined_on(&mut env, &slots, None).is_none());
+}

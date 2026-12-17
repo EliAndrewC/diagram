@@ -16,10 +16,7 @@ use crate::rustc::slot::{around, around_small, free_now, spare, take, Slots, SMA
 // `count` quick slots under `dir` with one room slot.
 pub(super) fn roomy(dir: &Path, count: usize) -> Slots {
     Slots {
-        room: Some(Room {
-            extra: 1,
-            jobs: crate::rustc::slot::jobs::ROOM_DEFAULT,
-        }),
+        room: Some(Room { extra: 1 }),
         ..quick(dir, count)
     }
 }
@@ -72,13 +69,7 @@ fn the_room_is_read_from_the_environment() {
     let tree = scratch("room-tree");
     let none = |_: &str| None;
     let got = Room::of(&none).unwrap();
-    assert_eq!(
-        (got.extra, got.jobs, got.open()),
-        (1, crate::rustc::slot::jobs::ROOM_DEFAULT, 1)
-    );
-    // its -j its own knob's (477 T628)
-    let jobs = |k: &str| (k == crate::rustc::slot::jobs::ROOM).then(|| "4".to_owned());
-    assert_eq!(Room::of(&jobs).unwrap().jobs, 4);
+    assert_eq!((got.extra, got.open()), (1, 1));
     let set = |k: &str| (k == EXTRA).then(|| "2".to_owned());
     assert_eq!(Room::of(&set).unwrap().extra, 2);
     let zero = |k: &str| (k == EXTRA).then(|| "0".to_owned());
@@ -114,15 +105,8 @@ fn a_room_slot_s_hold_marks_itself_room() {
     let first = around(&world, &build, &mut one);
     let second = around(&world, &build, &mut two);
     assert!(first.is_some() && second.is_some());
-    // each at its own slot's -j (477 T628): the counted slot's, then the room slot's
-    let jobs = |env: &BTreeMap<String, String>| env.get("CARGO_BUILD_JOBS").cloned();
-    assert_eq!(
-        (jobs(&one), jobs(&two)),
-        (
-            Some(crate::rustc::slot::jobs::WIDE_DEFAULT.to_string()),
-            Some(crate::rustc::slot::jobs::ROOM_DEFAULT.to_string())
-        )
-    );
+    // no -j of either slot's own since the token pool (477 T700)
+    assert!(!one.contains_key("CARGO_BUILD_JOBS") && !two.contains_key("CARGO_BUILD_JOBS"));
     let marks: Vec<Value> = std::fs::read_to_string(dir.join(FILE))
         .unwrap()
         .lines()

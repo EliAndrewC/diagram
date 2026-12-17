@@ -18,17 +18,15 @@
 //
 // THE TRIAL'S FALSIFIER (the task line): over one working window, `make task-time`'s waiting-on-a-build-slot plus compile minutes not
 // lower than 2026-11-30's 289.4 + 284.4, an anon sample over 9 GiB, or a CPU pressure share median over 0.5 with three held - each
-// sends it back to two: `L7R_BUILD_SLOTS_ROOM=0`. Its cargo runs at a -j of its own, 1 (477 T628, `jobs.rs`).
+// sends it back to two: `L7R_BUILD_SLOTS_ROOM=0`. Its cargo joins the token pool as every slot's (477 T700, `pool.rs`).
 
 // The room slots past the count (GUESS, a knob: `L7R_BUILD_SLOTS_ROOM`): one, the trial's third; `0` is none.
 pub(in crate::rustc) const EXTRA: &str = "L7R_BUILD_SLOTS_ROOM";
 pub(in crate::rustc) const EXTRA_DEFAULT: usize = 1;
 
-// The room slots of a wide set: how many, and their -j.
+// The room slots of a wide set: how many.
 pub(in crate::rustc) struct Room {
     pub(in crate::rustc) extra: usize,
-    // The -j of a cargo a room slot's take starts (477 T628, `jobs.rs`).
-    pub(in crate::rustc) jobs: usize,
 }
 
 impl Room {
@@ -37,10 +35,7 @@ impl Room {
         let extra = env(EXTRA)
             .and_then(|v| v.trim().parse().ok())
             .unwrap_or(EXTRA_DEFAULT);
-        (extra > 0).then(|| Self {
-            extra,
-            jobs: super::jobs::of(env, super::jobs::ROOM, super::jobs::ROOM_DEFAULT),
-        })
+        (extra > 0).then_some(Self { extra })
     }
 
     // The room slots open: all of them, no reading asked (477 T631).

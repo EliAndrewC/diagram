@@ -3028,6 +3028,96 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T700": {
+   "section_sha256": "114df9957574e225484e4afb084a3ee5aa0316969887395b2865d877a4d94280",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: the pool",
+     "summary": "A machine-wide pool of L7R_BUILD_TOKENS flock'd token files; every cargo a slot's take starts joins it through a per-call GNU make fifo jobserver fed by a broker thread; a lone build grows to every token.",
+     "class": "within",
+     "why": "This is the GM's T700 ask: 'the total number of simultaneously running compilers ... only a safe number of compilers are running at a time by doing just whatever locking we need' (and T621's 'can't be more than a certain number of compilers running at a time'). A machine-wide count replaces the per-builder -j."
+    },
+    {
+     "id": "Approach: L7R_BUILD_JOBS* retired",
+     "summary": "L7R_BUILD_JOBS, _ROOM, _SMALL, _CRITICAL retired in the Rust.",
+     "class": "within",
+     "why": "Removing the per-build compiler limit is the thing the GM asked about ('Why do we have a limit on the number of compilers per builder')."
+    },
+    {
+     "id": "Approach: no token past the slots' ceiling -> -j 1",
+     "summary": "A call whose wait for its first token runs to the slots' ceiling (D3's wait 'ended at the slots' ceiling') runs at -j 1 holding no token, outside the pool's count; part A's goal lists it beside the pool.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A permanent way for rustc to run past N, and it applies when every token has been held long enough to reach the ceiling, which is when the machine is most loaded. At that point the GM's 'only a safe number of compilers ... at a time' matters most. The plan gives no argument for it. Nothing here is physically impossible: tokens are flocks freed when their holder dies (D1), so a wait ends unless a holder hangs, and D3's per-minute slot-wait Phase line already shows a long wait. Preserving the old slots' overflow escape is existing behavior the GM did not ask to keep. Fix: past the ceiling, keep waiting (still reported) or fail loudly; never compile uncounted. Or show by measurement that the literal rule makes work hang, which a flock pool does not obviously do."
+    },
+    {
+     "id": "Approach: pre-warm with no token free -> -j 1",
+     "summary": "A pre-warm that finds no free token runs its build at -j 1 outside the pool.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Judged apart from the ceiling case because it is a different kind of thing. A pre-warm is speculative cache warming. Nothing requires it to compile at the moment the pool is full, since it can skip or wait for a token. Running it uncounted adds rustc past N at exactly the moment the pool says no more fit, which defeats the purpose of T700 ('only a safe number ... at a time'). Fix: a pre-warm with no token free skips (or waits for a token), and never compiles outside the pool."
+    },
+    {
+     "id": "Rollback: L7R_BUILD_TOKENS=0",
+     "summary": "The last resort: setting the count to 0 turns the pool off and cargo uses its own -j.",
+     "class": "within",
+     "why": "An off switch the operator must set on purpose. The pool is the default, so it does not narrow the request."
+    },
+    {
+     "id": "D1 a fifo per call",
+     "summary": "Each call gets its own fifo, brokered from the one flock pool, not one long-lived shared fifo.",
+     "class": "within",
+     "why": "It departs from the task line's 'long-lived jobserver', but the task line is the session's build. The GM asked only for 'whatever locking we need' with a machine-wide count, and the count is still one pool. The deviation is labeled."
+    },
+    {
+     "id": "D2 the reserve and the lane gate marked critical",
+     "summary": "k = L7R_BUILD_TOKENS_RESERVED (default 2) tokens are kept for runs marked L7R_BUILD_CRITICAL; the lane gate's makes are now marked, so they also take the critical slot (477 T685's ask); an unmarked lone build so tops out at N-k; a reserve at or past N leaves unmarked runs one token.",
+     "class": "within",
+     "why": "A reserve does not raise the total, and it carries the GM's T676 'reserve a builder slot for the promotion queue' over to the pool. The tier's promotion is the lone build the GM had in mind, and it is marked, so it reaches all N. The N-k cap on unmarked builds and the guard for k >= N follow from the reserve. Marking the lane gate critical serves the same reserve and is taken in from the task line's 'supersedes T685'."
+    },
+    {
+     "id": "D3 the waiter first",
+     "summary": "A call waiting for its first token holds a shared lock on token-want, so no broker takes a further token until it is served; the wait is a slot-wait Phase line.",
+     "class": "within",
+     "why": "Fair sharing inside the one count, which is locking in service of the GM's 'whatever locking we need'. Where this wait ends at the ceiling is ruled separately above."
+    },
+    {
+     "id": "D4 the slot locks kept",
+     "summary": "The slot locks stay as a bound on concurrent compiling cargo calls, for each call's own memory beyond its rustc; only their -j is retired; retiring or widening them is T709, after T708 measures the pool.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's 'retired or set to N', not the GM's words, which ask for a machine-wide compiler count and say nothing about the slots. It does not gut the purpose: total rustc is bounded by N, and a lone build still gets every token. The slots bound a different resource (per-call memory, the 'base' in T621's fit), which serves the GM's 'safe'. The cost is throughput (a call held back while tokens are free), not a wrong outcome, and it is named in 'Found and left' with T709 filed."
+    },
+    {
+     "id": "D5 the shell's tool builds keep a fixed -j",
+     "summary": "scripts/hooks/lib/build-slot.sh and tool-source.sh build the tools that hold the broker, so they stay outside the pool at a fixed -j; filed as T707, landing before T708.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Rustc can run past N while one of these builds runs, so this is a narrowing. It is a staged gap, not a permanent carve-out: these scripts build the very tools that hold the broker, so they cannot use that broker to join. The rest of the work (a shell-side broker) is filed as T707 and ordered to land before the after-measurement T708. Their bound is no looser than today's fixed -j. Legitimate only as staged: T707 must keep that ordering."
+    },
+    {
+     "id": "D6 the knobs",
+     "summary": "N = 8 and k = 2 are the task line's starts, UNRESEARCHED GUESS knobs named in RN-205, judged by T708 against T621's fit.",
+     "class": "within",
+     "why": "The GM asked for 'a safe number'. The block claims only a start, to be judged by measurement, and does not claim 8 is safe. m:477-t621-compile-memory was not supplied in the bundle, and no ruling here depends on it."
+    },
+    {
+     "id": "D7 the measurement after landing",
+     "summary": "The before/after measurement (rustc at once, memguard kills, compile minutes, build minutes) is T708, after T700 lands.",
+     "class": "within",
+     "why": "The GM's words ask for no measurement. An after window cannot exist before the pool is live, so filing it as T708 is ordering, not narrowing."
+    },
+    {
+     "id": "D8 the process decision",
+     "summary": "The build-slot process decision and the build-slot audit gain a dated line and paragraph for the pool.",
+     "class": "within",
+     "why": "Recording the change. It neither adds behavior nor narrows the request."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {
@@ -6237,6 +6327,18 @@
   },
   "### T684 Approach (checklist part A)": {
    "sha256": "1712d699f640e5049fe5d754ca44095ea37024a67bf7582c56570dbb7f57006c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T700 (the GM, 2026-12-17 ~05:2xZ: one machine-wide count of compilers in place of a fixed -j a build slot)": {
+   "sha256": "d57775c8f9032ce0e8d235358c6cc289c1799e52a19c090342c1fb7327acada7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T700 Approach (checklist part A)": {
+   "sha256": "aa5bc96170265f1a95a6353b8ada90d6cec42671a980db2d71f2204449d6afd5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -26031,6 +26133,215 @@
      "summary": "spec_cap_refusal counts continues the same way but is left: a closing ruling ends the pass through accepted_pass, so it does not deadlock",
      "class": "within",
      "why": "Reasoned as not a wrong outcome (no deadlock); a same-shaped code path that works is a difference, not a defect."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T700 (the GM, 2026-12-17 ~05:2xZ: one machine-wide count of compilers in place of a fixed -j a build slot)",
+    "### T700 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach: the pool",
+     "summary": "A machine-wide pool of L7R_BUILD_TOKENS flock'd token files; every cargo a slot's take starts joins it through a per-call GNU make fifo jobserver fed by a broker thread; a lone build grows to every token.",
+     "class": "within",
+     "why": "This is the GM's T700 ask: 'the total number of simultaneously running compilers ... only a safe number of compilers are running at a time by doing just whatever locking we need' (and T621's 'can't be more than a certain number of compilers running at a time'). A machine-wide count replaces the per-builder -j."
+    },
+    {
+     "id": "Approach: L7R_BUILD_JOBS* retired",
+     "summary": "L7R_BUILD_JOBS, _ROOM, _SMALL, _CRITICAL retired in the Rust.",
+     "class": "within",
+     "why": "Removing the per-build compiler limit is the thing the GM asked about ('Why do we have a limit on the number of compilers per builder')."
+    },
+    {
+     "id": "Approach: no token past the slots' ceiling -> -j 1",
+     "summary": "A call whose wait for its first token runs to the slots' ceiling (D3's wait 'ended at the slots' ceiling') runs at -j 1 holding no token, outside the pool's count; part A's goal lists it beside the pool.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A permanent way for rustc to run past N, and it applies when every token has been held long enough to reach the ceiling, which is when the machine is most loaded. At that point the GM's 'only a safe number of compilers ... at a time' matters most. The plan gives no argument for it. Nothing here is physically impossible: tokens are flocks freed when their holder dies (D1), so a wait ends unless a holder hangs, and D3's per-minute slot-wait Phase line already shows a long wait. Preserving the old slots' overflow escape is existing behavior the GM did not ask to keep. Fix: past the ceiling, keep waiting (still reported) or fail loudly; never compile uncounted. Or show by measurement that the literal rule makes work hang, which a flock pool does not obviously do."
+    },
+    {
+     "id": "Approach: pre-warm with no token free -> -j 1",
+     "summary": "A pre-warm that finds no free token runs its build at -j 1 outside the pool.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Judged apart from the ceiling case because it is a different kind of thing. A pre-warm is speculative cache warming. Nothing requires it to compile at the moment the pool is full, since it can skip or wait for a token. Running it uncounted adds rustc past N at exactly the moment the pool says no more fit, which defeats the purpose of T700 ('only a safe number ... at a time'). Fix: a pre-warm with no token free skips (or waits for a token), and never compiles outside the pool."
+    },
+    {
+     "id": "Rollback: L7R_BUILD_TOKENS=0",
+     "summary": "The last resort: setting the count to 0 turns the pool off and cargo uses its own -j.",
+     "class": "within",
+     "why": "An off switch the operator must set on purpose. The pool is the default, so it does not narrow the request."
+    },
+    {
+     "id": "D1 a fifo per call",
+     "summary": "Each call gets its own fifo, brokered from the one flock pool, not one long-lived shared fifo.",
+     "class": "within",
+     "why": "It departs from the task line's 'long-lived jobserver', but the task line is the session's build. The GM asked only for 'whatever locking we need' with a machine-wide count, and the count is still one pool. The deviation is labeled."
+    },
+    {
+     "id": "D2 the reserve and the lane gate marked critical",
+     "summary": "k = L7R_BUILD_TOKENS_RESERVED (default 2) tokens are kept for runs marked L7R_BUILD_CRITICAL; the lane gate's makes are now marked, so they also take the critical slot (477 T685's ask); an unmarked lone build so tops out at N-k; a reserve at or past N leaves unmarked runs one token.",
+     "class": "within",
+     "why": "A reserve does not raise the total, and it carries the GM's T676 'reserve a builder slot for the promotion queue' over to the pool. The tier's promotion is the lone build the GM had in mind, and it is marked, so it reaches all N. The N-k cap on unmarked builds and the guard for k >= N follow from the reserve. Marking the lane gate critical serves the same reserve and is taken in from the task line's 'supersedes T685'."
+    },
+    {
+     "id": "D3 the waiter first",
+     "summary": "A call waiting for its first token holds a shared lock on token-want, so no broker takes a further token until it is served; the wait is a slot-wait Phase line.",
+     "class": "within",
+     "why": "Fair sharing inside the one count, which is locking in service of the GM's 'whatever locking we need'. Where this wait ends at the ceiling is ruled separately above."
+    },
+    {
+     "id": "D4 the slot locks kept",
+     "summary": "The slot locks stay as a bound on concurrent compiling cargo calls, for each call's own memory beyond its rustc; only their -j is retired; retiring or widening them is T709, after T708 measures the pool.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's 'retired or set to N', not the GM's words, which ask for a machine-wide compiler count and say nothing about the slots. It does not gut the purpose: total rustc is bounded by N, and a lone build still gets every token. The slots bound a different resource (per-call memory, the 'base' in T621's fit), which serves the GM's 'safe'. The cost is throughput (a call held back while tokens are free), not a wrong outcome, and it is named in 'Found and left' with T709 filed."
+    },
+    {
+     "id": "D5 the shell's tool builds keep a fixed -j",
+     "summary": "scripts/hooks/lib/build-slot.sh and tool-source.sh build the tools that hold the broker, so they stay outside the pool at a fixed -j; filed as T707, landing before T708.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Rustc can run past N while one of these builds runs, so this is a narrowing. It is a staged gap, not a permanent carve-out: these scripts build the very tools that hold the broker, so they cannot use that broker to join. The rest of the work (a shell-side broker) is filed as T707 and ordered to land before the after-measurement T708. Their bound is no looser than today's fixed -j. Legitimate only as staged: T707 must keep that ordering."
+    },
+    {
+     "id": "D6 the knobs",
+     "summary": "N = 8 and k = 2 are the task line's starts, UNRESEARCHED GUESS knobs named in RN-205, judged by T708 against T621's fit.",
+     "class": "within",
+     "why": "The GM asked for 'a safe number'. The block claims only a start, to be judged by measurement, and does not claim 8 is safe. m:477-t621-compile-memory was not supplied in the bundle, and no ruling here depends on it."
+    },
+    {
+     "id": "D7 the measurement after landing",
+     "summary": "The before/after measurement (rustc at once, memguard kills, compile minutes, build minutes) is T708, after T700 lands.",
+     "class": "within",
+     "why": "The GM's words ask for no measurement. An after window cannot exist before the pool is live, so filing it as T708 is ordering, not narrowing."
+    },
+    {
+     "id": "D8 the process decision",
+     "summary": "The build-slot process decision and the build-slot audit gain a dated line and paragraph for the pool.",
+     "class": "within",
+     "why": "Recording the change. It neither adds behavior nor narrows the request."
+    }
+   ],
+   "tasks": [
+    "T700"
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T700 (the GM, 2026-12-17 ~05:2xZ: one machine-wide count of compilers in place of a fixed -j a build slot)",
+    "### T700 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: machine-wide pool of N flock'd token files",
+     "summary": "One machine-wide count of L7R_BUILD_TOKENS compiler tokens (default 8), each a flock'd file under ~/.cache/l7r-build-slots/; every cargo a slot's take starts joins it.",
+     "class": "within",
+     "why": "This is the GM's ask: 'only a safe number of compilers are running at a time by doing just whatever locking we need'. A total count across all builds replaces the per-builder limit he questioned."
+    },
+    {
+     "id": "Approach: per-call fifo jobserver + broker thread",
+     "summary": "Each call gets its own GNU make fifo jobserver (CARGO_MAKEFLAGS/MAKEFLAGS); one token is taken before cargo starts, and a broker feeds bytes from the pool and frees returned or unread ones.",
+     "class": "within",
+     "why": "This is the mechanism by which each cargo is held to the machine-wide count. A lone build grows to all N, which is the request's purpose. Cargo keeping to the fifo was measured on 2026-12-17 (scratch build)."
+    },
+    {
+     "id": "Approach: wait for first token with no ceiling (round 1 fix)",
+     "summary": "A call waits for its first token past the slots' ceiling with no ceiling of its own, said each minute; no -j 1 fallback outside the pool.",
+     "class": "within",
+     "why": "This fixes round 1's first NOT LEGITIMATE ruling. No call now compiles outside the count, so the total stays bounded as asked. A dead holder frees its flock, so the wait is only on a live compile."
+    },
+    {
+     "id": "Approach: pre-warm only on a free token, else starts no crate (round 1 fix)",
+     "summary": "A pre-warm builds only on a token free at once, beside its spare slot. With none free it starts no crate (test tests/prewarm_pool.rs).",
+     "class": "within",
+     "why": "This fixes round 1's second NOT LEGITIMATE ruling. A pre-warm no longer compiles outside the count, and skipping an optional pre-warm takes nothing from what was asked."
+    },
+    {
+     "id": "Approach: -j 1 only when a fifo cannot be made, token kept",
+     "summary": "The one remaining -j 1 path is a call whose fifo cannot be made; it keeps its token, so it is still one rustc per token.",
+     "class": "within",
+     "why": "The call still runs inside the count (one held token, one rustc), so the total is not exceeded."
+    },
+    {
+     "id": "Approach: L7R_BUILD_JOBS* retired",
+     "summary": "L7R_BUILD_JOBS, _ROOM, _SMALL and _CRITICAL are retired in the Rust (slot/jobs.rs).",
+     "class": "within",
+     "why": "Removing the per-builder compiler limit is what the GM asked: 'Why do we have a limit on the number of compilers per builder'."
+    },
+    {
+     "id": "D1 a fifo per call, not one long-lived fifo",
+     "summary": "The fifo is per call rather than one shared long-lived fifo, because a byte held by a process the memguard kills is lost. The count is still one machine-wide pool held by flocks.",
+     "class": "within",
+     "why": "The GM's words are 'just whatever locking we need'. 'A long-lived jobserver' is the task line's construction, not his. The machine-wide count he asked for stands, and the deviation is labeled."
+    },
+    {
+     "id": "D2 the reserve k=2 for L7R_BUILD_CRITICAL runs",
+     "summary": "Tokens 0-1 can be taken only by a run marked L7R_BUILD_CRITICAL, so an unmarked lone build tops out at N-k while a marked one (the tier promotion) takes all N. If the reserve is at or past the count, an unmarked run is left one token.",
+     "class": "within",
+     "why": "The GM asked on 2026-12-17 (477 T676): 'Can we reserve a builder slot for the promotion queue?' This is that reserve carried into the token pool. It adds no compiler past N, so the total he asked to bound is untouched. Capping an unmarked lone build at N-k narrows nothing the GM said: 'a lone build uses all N' is the task line's construction, and the build it names (the tier promotion) is a marked run that does get all N."
+    },
+    {
+     "id": "D2b the lane gate's makes marked critical (477 T685 taken in)",
+     "summary": "lane's runner::run::in_tree marks the lane gate's makes L7R_BUILD_CRITICAL, so they also start on the reserve.",
+     "class": "within",
+     "why": "This widens who may use the reserve and takes nothing from the count, so it narrows nothing. Its basis is the task line's 'the tier's and lane gate's builds keep k reserved tokens' and 'supersedes T685'. The GM's verbatim words in request.md name the promotion queue, not the lane gate."
+    },
+    {
+     "id": "D3 the waiter first",
+     "summary": "A call waiting for its first token holds a shared lock on token-want, and no broker takes a further token while it stands. The wait is a slot-wait Phase line with no ceiling.",
+     "class": "within",
+     "why": "This only orders who gets tokens inside the same count, so the bound the GM asked for is unchanged."
+    },
+    {
+     "id": "D4 the slot locks kept as they are",
+     "summary": "The slot locks stay as a bound on concurrent compiling cargo calls (for each call's memory beyond its rustc). Only their -j is retired. Retiring or widening them is T709, after T708 measures the pool.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM questioned a compilers-per-builder limit, and that -j is retired. The slots bound cargo calls, not compilers, for each call's own memory, which matches his 2026-12-16 framing (compiles bounded in rustc, builder count by non-compile memory). A lone build still takes every token, so the request's purpose is not gutted. Ruled LEGITIMATE in round 1, and the substance is unchanged."
+    },
+    {
+     "id": "D5 the shell's tool builds keep their fixed -j",
+     "summary": "scripts/hooks/lib/build-slot.sh and tool-source.sh build the tools that hold the broker, so they stay outside the pool at a fixed -j. Filed as T707, landing before T708.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a bootstrap constraint: the broker lives in the tools these scripts build, so they cannot join it through those tools. The gap is named in part A's goal, filed as T707 and ordered before the after-measurement. Ruled LEGITIMATE in round 1, and it is unchanged."
+    },
+    {
+     "id": "D6 the knobs N=8, k=2 as GUESS knobs",
+     "summary": "N=8 and k=2 are the task line's starting values, unresearched, named for RN-205's reviewer and judged by T708.",
+     "class": "within",
+     "why": "The GM asked for 'a safe number', and 8 sits well under the ~22 rustc (~9.0 GiB) that the task line records as T689's worst case under slots x jobs. The values are the task line's starting points, labeled GUESS and judged against memory by T708. No number in the GM's words is departed from."
+    },
+    {
+     "id": "D7 the before/after measurement is T708's",
+     "summary": "The before/after measurement (total rustc, memguard kills, tier compile minutes, builders' build minutes) needs the pool live on develop for a working window, so it is filed as T708, landing after T700.",
+     "class": "within",
+     "why": "The before/after measurement is the task line's construction, not the GM's words, which ask only for a safe total. Deferring it to T708 takes nothing from his ask. The after window cannot exist before landing in any case. The block does not say where the before half comes from once the -j knobs are retired (T694 measured T689's before half); this is noted for T708, not ruled."
+    },
+    {
+     "id": "D8 the process decision and audit updated (RN-204)",
+     "summary": "The build-slot decision in process-decisions/part-4.md gets a dated line for the pool, and audits/build-slot.md gets a paragraph.",
+     "class": "within",
+     "why": "This is the task line's 'its process decision updated (RN-204)'."
+    },
+    {
+     "id": "Table: last resort L7R_BUILD_TOKENS=0",
+     "summary": "Setting L7R_BUILD_TOKENS=0 by hand disables the pool, and cargo runs at its own default -j.",
+     "class": "within",
+     "why": "It is a manual rollback switch, off by default, and nothing in the block reaches it without a person setting the variable. The total stays bounded in every path that runs unattended. Unlike round 1's two -j 1 paths, no ordinary call or pre-warm falls into it. With the slots kept and the old -j knobs retired, it gives more rustc than before T700, so it is an emergency off switch, not a return to the old state."
+    },
+    {
+     "id": "Part A: goal, order, exits",
+     "summary": "Goal: at most N rustc at once for checks' and lanes' builds (beside T707's shell builds); a lone build uses all N; critical builds have k to start on. Ordered after T628/T676/T689 and before T708/T709. Green exit includes T708 showing no rustc past N.",
+     "class": "within",
+     "why": "This restates the GM's total-count purpose, with D5's labeled gap the only exception it names."
     }
    ]
   }

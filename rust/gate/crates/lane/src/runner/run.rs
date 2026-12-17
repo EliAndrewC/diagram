@@ -121,7 +121,8 @@ pub const STRIPPED: [&str; 14] = [
     // an attempt's own and a fix-up's (468 T19, `fixup/across.rs`): told by the runner alone, never inherited
     fixup::across::ATTEMPT,
     fixup::across::ACROSS,
-    // the critical slot's mark (477 T676): set on the correctness tier's own `make`s alone (`snapshot::command`), never inherited by a builder or a tool build
+    // the critical slot's mark (477 T676): set on the correctness tier's `make`s (`snapshot::command`) and the lane gate's (`in_tree`,
+    // 477 T700) alone, never inherited by a builder or a tool build
     l7r_gate_rustc::rustc::BUILD_CRITICAL,
 ];
 // The attempts' directory, in the lane's directory.
@@ -479,6 +480,9 @@ pub(crate) fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Comma
     }
     // the gate's lint of the batch's own crates (the module's doc, 468 T212)
     c.env("LINT_OWN", branches::MAIN);
+    // the lane gate's builds, on the critical path, take the critical slot and the token pool's reserved tokens (477 T700, which
+    // took 477 T685 in: `l7r_gate_rustc`'s `slot/pool.rs`)
+    c.env(l7r_gate_rustc::rustc::BUILD_CRITICAL, "1");
     c.envs(env.iter().copied());
     c
 }

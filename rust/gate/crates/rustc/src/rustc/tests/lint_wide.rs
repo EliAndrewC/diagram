@@ -13,13 +13,13 @@ use crate::rustc::World;
 use l7r_shared::tempdir::Held;
 
 // A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
-// `alone` in `seen` and its target directory, slot mark and -j in `dirs`.
+// `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in `dirs`.
 const OVERLAP: &str = r#"[ "$1" = clippy ] || exit 0
 d=$(dirname "$0"); touch "$d/in-$$"
 running() { ls "$d" | grep -c '^in-'; }
 i=0; while [ "$(running)" -lt 2 ] && [ $i -lt 40 ]; do sleep 0.05; i=$((i+1)); done
 if [ "$(running)" -ge 2 ]; then echo overlap >> "$d/seen"; else echo alone >> "$d/seen"; fi
-echo "$CARGO_TARGET_DIR ${L7R_BUILD_SLOT_HELD:-none} ${CARGO_BUILD_JOBS:-none}" >> "$d/dirs"
+echo "$CARGO_TARGET_DIR ${L7R_BUILD_SLOT_HELD:-none} ${CARGO_MAKEFLAGS:+pool}" >> "$d/dirs"
 sleep 0.1; rm -f "$d/in-$$"; exit 0"#;
 
 // A fake cargo whose clippy calls over crate `a` fail, each pass with its own words on stderr.
@@ -62,7 +62,13 @@ fn steps_since(root: &Path, before: usize) -> Vec<String> {
 fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-slot");
-    let world = wide(lane_world(&root, OVERLAP, &dir), &root, "3");
+    let world = wide(lane_world(&root, OVERLAP, &dir), &root, "3").map(|w| World {
+        slots: crate::rustc::slot::Slots {
+            pool: Some(super::pool::pool_at(&dir, 8, 0)),
+            ..w.slots
+        },
+        ..w
+    });
     let before = phases(&root).len();
     let got = routed(&world, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -78,12 +84,11 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
         seen.iter().filter(|s| *s == "overlap").count() >= 2,
         "{seen:?}"
     );
-    // each in a target directory of its own under the tree's, under the one slot's mark, which nothing under it takes again, at its
-    // share of the slot's -j among the three side by side (477 T628)
-    let each = crate::rustc::slot::jobs::share(crate::rustc::slot::jobs::WIDE_DEFAULT, 3);
+    // each in a target directory of its own under the tree's, under the one slot's mark, which nothing under it takes again, on
+    // the jobserver the one slot's take joined, shared among the three side by side (477 T700)
     for line in lines(&world.target.join("dirs")) {
         let (rest, jobs) = line.rsplit_once(' ').unwrap();
-        assert_eq!(jobs, each.to_string(), "{line}");
+        assert_eq!(jobs, "pool", "{line}");
         let (target, held) = rest.split_once(' ').unwrap();
         assert!(
             target.starts_with(&format!("{}/lint-wide-", world.target.display())),

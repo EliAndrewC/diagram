@@ -309,12 +309,8 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     });
     let mut env = BTreeMap::new();
     assert!(around(&waiter, &args, &mut env).is_none());
-    // no slot, no mark: only the slots' -j (477 T628)
-    assert_eq!(
-        env.keys().collect::<Vec<_>>(),
-        ["CARGO_BUILD_JOBS"],
-        "no slot, no mark"
-    );
+    // no slot, no mark, and on a world with no token pool no -j either (477 T700)
+    assert!(env.is_empty(), "no slot, no mark: {env:?}");
     let lines = phases(&root);
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert_eq!(lines[0]["src"], "rust");
@@ -360,6 +356,8 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
             DIR => Some(shown.clone()),
             CEILING => Some("0".to_owned()),
             COUNT => Some("1".to_owned()),
+            // no token pool (477 T700), so a call past its slot's ceiling holds nothing
+            crate::rustc::slot::pool::TOKENS => Some("0".to_owned()),
             _ => None,
         };
         let world = world_with(&root, "exit 0").map(|w| World {
