@@ -542,3 +542,50 @@ fn a_fix_up_a_run_dropped_is_kept_not_carried() {
         .to_owned();
     assert!(words.contains("not carried: a run of the batch dropped it"));
 }
+
+// 477 T636: the pool tree held for the batch's fix-up (every task of its repair entry, lane-551's r573 on b1 2026-12-16) is freed
+// by the end, its uncommitted work kept at `refs/l7r/fixup-ended/<id>` first.
+#[test]
+fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
+    let s = lane13("lane-end-fixup-tree", true);
+    let p = s.dir.path();
+    let b1 = p.join(".worktrees/b1");
+    git(
+        p,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &b1.to_string_lossy(),
+            "HEAD",
+        ],
+    );
+    std::fs::write(b1.join("rust/fix.rs"), "half done\n").unwrap();
+    let mut trees = l7r_shared::builder_pool::read_all(&s.common);
+    trees.push(l7r_shared::builder_pool::Tree {
+        tree: b1.clone(),
+        feature: "464".to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        since: "2026-11-29T09:12:30Z".to_owned(),
+    });
+    l7r_shared::builder_pool::write(&s.common, &trees).unwrap();
+    let said = s.end(Some("lane-13"), Some(REASON));
+    assert_eq!(said.code, 0, "{said:?}");
+    let now = l7r_shared::builder_pool::read(&s.common);
+    assert!(now.iter().find(|x| x.tree == b1).unwrap().tasks.is_empty());
+    let kept = "refs/l7r/fixup-ended/lane-13";
+    assert_eq!(
+        git(p, &["show", &format!("{kept}:rust/fix.rs")]),
+        "half done"
+    );
+    let words = s.lane().last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let freed = format!(
+        "; its fix-up r34's tree {} freed (its uncommitted work kept at {kept}, ",
+        b1.display()
+    );
+    assert!(words.contains(&freed), "{words}");
+}

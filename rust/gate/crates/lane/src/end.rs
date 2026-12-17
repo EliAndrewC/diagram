@@ -23,6 +23,9 @@
 // `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line; one whose carry stopped and was filed as an
 // integrate repair has its own entry answered moot by that filing, its done refs parked (477 T127: lane-280's r331, left beside
 // r333 for a hand `make repair-moot`).
+//
+// ITS FIX-UP'S TREE IS FREED (477 T636, [`fixup_tree`]): the pool tree held for its fix-up's builder released, its uncommitted work
+// kept at `refs/l7r/fixup-ended/<id>` first - lane-551's r573 tree stayed held about 40 minutes until the session freed it by hand.
 
 use std::path::{Path, PathBuf};
 
@@ -160,7 +163,14 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     let utc = l7r_gate_core::record::repo::utc_now();
     log::append(common, &utc, "landed", &line)?;
     // its fix-up, read at the ref before it goes: carried onto `staging`, or kept and named (464 T69 (4), [`carry`])
-    let fix = carry::carried(common, &b.lines, &b.id, trigger);
+    let mut fix = carry::carried(common, &b.lines, &b.id, trigger);
+    // the tree held for its fix-up's builder freed, its uncommitted work kept first (477 T636, [`fixup_tree`])
+    fix.push_str(&fixup_tree::freed(
+        common,
+        &b.lines,
+        &b.id,
+        &crate::watchdog::release,
+    ));
     let _ = crate::lane::git(
         common,
         &["update-ref", "-d", &format!("{BATCH_REF}{}", b.id)],
@@ -181,6 +191,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
 
 pub(crate) mod carry;
 pub mod eject;
+pub(crate) mod fixup_tree;
 pub mod tier_carry;
 
 #[cfg(test)]

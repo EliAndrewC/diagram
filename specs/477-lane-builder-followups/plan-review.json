@@ -6465,6 +6465,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T636 Approach (checklist part A)": {
+   "sha256": "7dabbe12d15a2490c5f902622faa0526ad7beef866607a7f566b26adb712a096",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27009,6 +27015,68 @@
      "summary": "The build-slot audit's T700 entry is updated to say the shell builds join.",
      "class": "within",
      "why": "Keeps the record of T700's pool true; no behavior beyond the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T636 (make lane-end left lane-551's fix-up tree b1 held about 40 minutes, observed 2026-12-16, method: the pool and lane logs)",
+    "### T636 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T636-placement",
+     "summary": "A new end/fixup_tree.rs called from end.rs's write after the fix-up's carry and before the batch's ref is deleted; uncommitted work committed whole on HEAD through a scratch index and created at refs/l7r/fixup-ended/<id>, then the tree freed; the owed line names the tree as freed or held and why.",
+     "class": "within",
+     "why": "This is the task line's own content: lane-end releases the ended batch's fix-up tree, its uncommitted work kept at refs/l7r/fixup-ended/<id> first, answering the GM's 2026-12-16 'why are you having to, like, free trees manually' and 'a gap found by hand is filed'. Where in the verb it runs and how the commit is made are mechanism inside that."
+    },
+    {
+     "id": "T636-exact-set",
+     "summary": "A tree is the fix-up's only when its tasks are exactly the repair entry's tasks.",
+     "class": "within",
+     "why": "How the fix-up's tree is identified. The incident tree b1 was taken for r573 under the batch's 21-task name, which this test matches; it decides which tree is the one asked about, not which of the asked-about trees are freed."
+    },
+    {
+     "id": "T636-other-tree-holds-part",
+     "summary": "While another pool tree holds one of the batch's tasks alone, the fix-up's tree is left held and the owed line names both trees, because the pool's release frees every tree holding any task it names.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Freeing the fix-up tree in that case through the release that exists would free another builder's tree under it, which is a wrong outcome: two builders could end up on one tree. That defeats the request's purpose of a pool that runs without the session stepping in, so this is not a preference. The carve-out does not reach the motivating case, where b1 alone held the batch's tasks. By the plan's own statement of the release, the held state also ends without hand work when the other tree is released, since that release names a task b1 holds. One thing to watch, which is not a block: the plan should make the kept ref before it leaves b1 held, so that the later release cannot drop the uncommitted work."
+    },
+    {
+     "id": "T636-hand-release-refuses-at-work",
+     "summary": "The tree is freed by the pool's hand release (occupied::release, make builder-tree-release's path), which refuses while the tree's builder reads as at work (486 T17); the owed line carries the refusal's first line.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Freeing a tree under a builder still running in it would hand a live agent's worktree to another builder. That is a wrong outcome, and it is the standing 486 T17 rule, which the task line did not ask to override. The motivating case is still reached: the task line describes b1 as 'a tree no builder used' for about 40 minutes, under ask:lane-551-dead-attempt, so the release would not have refused it. What remains is a live fix-up builder at lane-end that stops later, which leaves its tree held, named on the owed line. That is a narrower and visible version of the incident, not the incident itself."
+    },
+    {
+     "id": "T636-ref-create-only",
+     "summary": "refs/l7r/fixup-ended/<id> is only ever created (update-ref with an empty old value); where it already exists, the tree is left held and the owed line says why.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line orders the work kept at that ref name before the tree is freed. When the name already holds an arrived but uncarried fix-up commit (the carry keeps one there), moving the ref would make that commit unreachable, and freeing without keeping would lose the tree's work. Both cannot be done at the named ref, so this is impossibility, not taste. The case is rare, and it is reported rather than silent."
+    },
+    {
+     "id": "T636-head-unreadable",
+     "summary": "A tree whose HEAD cannot be read is not freed (Approach step 9's unit test).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Without a readable HEAD the uncommitted work cannot be committed and kept first, and the task line makes keeping it a precondition of freeing. Freeing anyway would lose work, which is a wrong outcome."
+    },
+    {
+     "id": "T636-gone-from-disk",
+     "summary": "A pool tree gone from disk is freed (unit test a_tree_gone_from_disk_is_freed...).",
+     "class": "within",
+     "why": "Freeing the fix-up's tree is the request. A tree with no files has no work to keep, so the precondition holds trivially."
+    },
+    {
+     "id": "T636-flow-test-not-extended",
+     "summary": "The flow test (flow/tests/) is not extended; end/tests.rs gets the end-to-end test the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept.",
+     "class": "within",
+     "why": "The task line asks for 'a test'. The plan gives one on the verb itself, recorded as failing with the call removed and passing with it in. Which harness carries it is a design choice, not a narrowing."
     }
    ]
   }

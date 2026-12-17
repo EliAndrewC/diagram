@@ -30,7 +30,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/11-t567-to-t612.md`
 - `tasks/13-t620-to-t623.md`
 - `tasks/16-t630-to-t633.md`
-- `tasks/17-t636.md`
 - `tasks/18-t637.md`
 - `tasks/19-t640.md`
 - `tasks/20-t643.md`
