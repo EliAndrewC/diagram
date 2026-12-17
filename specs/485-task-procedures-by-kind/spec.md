@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 490
+
 **Affects**: tooling, review process
 
 **Approved**: the GM, 2026-12-12, "Yes, you should please file a new feature. Starting with the process decision conversion kind"
