@@ -31,6 +31,9 @@ use super::super::closing_report;
 use super::super::unfinished::lines;
 use super::{must, rerun, said, staged, stepped, Hand};
 
+// What times a part of the tick (477 T623): its name and when it began, the hand-in's `Found::part`.
+pub(super) type Mark<'a> = &'a dyn Fn(&'static str, SystemTime);
+
 // The note each tick writes beside its box.
 pub(super) const NOTE: &str =
     "ticked by its hand-in, in the commit holding its work (486 T05, plan D2)";
@@ -46,8 +49,10 @@ pub(super) fn in_commit(
     staged: &[String],
     began: SystemTime,
 ) -> Result<Result<(String, Vec<String>), Reply>, String> {
+    let began_index = SystemTime::now();
     // the index as the work staged it: a refused tick's own staged writes (an archive part it added) are put back to it
     let index = must(&hand.tree, &["write-tree"])?;
+    hand.f.part("index", began_index);
     let ticks = if staged::build_half(hand.f) {
         Ok(String::new())
     } else {
@@ -59,6 +64,7 @@ pub(super) fn in_commit(
             staged,
             repair.as_deref(),
             &closing_report::write,
+            &|name, at| hand.f.part(name, at),
         )
     };
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
@@ -106,14 +112,18 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
 // briefed for, whose ejected task its tick takes (477 T653, `tick::Ask::repair`); `write` the feature report's writer, run first
 // where a feature's ticks close it ([`closing_report::written`]). The tree is left as the ticks wrote it either way: the caller
 // commits it or puts it back.
+// `mark` times each part as the hand-in's `tick:<part>` line (477 T623): `root`, `report` and one `tick` a task ticked.
 pub(super) fn ticked(
     tree: &Path,
     pairs: &[(String, String)],
     changed: &[String],
     repair: Option<&str>,
     write: closing_report::Writer,
+    mark: Mark,
 ) -> Result<String, String> {
+    let began = SystemTime::now();
     let root = tick::repo_root(tree);
+    mark("root", began);
     let at = tree.to_string_lossy().into_owned();
     // the tick's tools are the tree's own; the rest of the builder's environment (a PLAN_REVIEW_OK it was given) reaches it
     let env = move |k: &str| {
@@ -167,7 +177,10 @@ pub(super) fn ticked(
             .filter(|t| !l7r_shared::speckit::tasks::archived(&text, t))
             .cloned()
             .collect();
-        if let Err(e) = closing_report::written(tree, feature, &open, write) {
+        let began = SystemTime::now();
+        let report = closing_report::written(tree, feature, &open, write);
+        mark("report", began);
+        if let Err(e) = report {
             return Err(format!(
                 "{feature}'s ticks close the feature, and its report could not be written - `make feature-report F={feature} WRITE=1` says why:\n{}",
                 e.trim_end()
@@ -183,7 +196,9 @@ pub(super) fn ticked(
             // a wording-only section judged by the tree's own changes, not every hand-in on `staging` since its start
             ask.changed = Some(changed.to_vec());
             ask.repair = repair.map(str::to_owned);
+            let began = SystemTime::now();
             let said = tick::tick(&ask, false, true);
+            mark("tick", began);
             if said.code != 0 {
                 return Err(format!(
                     "{feature} {task}'s tick refused:\n{}{}",

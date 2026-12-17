@@ -6390,6 +6390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T623 (a lost swap's carry read as costing minutes: 27 of 134 builder-done calls carried, observed 2026-12-16, method: builder transcripts' builder-done timings, the task line's count)": {
+   "sha256": "295164d32eb0da1e451a26ba04a672bea59dd63517593632a8a30cd215b3a519",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T623 Approach (checklist part A)": {
+   "sha256": "e0f8b0c53954f331b60596cb151d1e8f278e6e1519c7a5c7fd7d3fd36d3af15b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26740,6 +26752,41 @@
      "summary": "Done when make builder-checks CRATE=rust/guard and the review-round-hooks suite are green on this tree; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask",
      "class": "within",
      "why": "The exits check that T684's fix still works and that the crate is green; nothing narrows the fix's reach."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T623 (a lost swap's carry read as costing minutes: 27 of 134 builder-done calls carried, observed 2026-12-16, method: builder transcripts' builder-done timings, the task line's count)",
+    "### T623 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T623-D1",
+     "summary": "Measure first from the hand-ins' own builder-done Phase lines (2026-12-15..17) which step a lost swap repeats and where the minutes go",
+     "class": "within",
+     "why": "The task line's first ask, carried out: the measurement reports the retry itself (lost swap to held swap) at median 16 s / p90 41 s, and places the minutes in the tick step before the first swap, each figure with a one-shot date and method."
+    },
+    {
+     "id": "T623-D2",
+     "summary": "Neither of the task line's cures is built (re-carry only the new tip's delta, or serialize the carry); the carry and HAND_IN_TRIES are left as they are",
+     "class": "within",
+     "why": "The task line made its cures conditional ('measure which carry step a retry repeats and why it costs minutes, then ...'), and the measurement falsifies the premise: the retry costs seconds, not minutes. A retry of about 16 s is a speed with no wrong outcome, so it is not a defect (constitution XIV), and leaving it is within. The cures were the session's proposals, not the GM's words. Serializing would also hold every hand-in behind a tick of minutes, which works against the task's purpose."
+    },
+    {
+     "id": "T623-D3",
+     "summary": "Instrument the tick step with parts in 462 T604's Found::part form (tick:stage, tick:index, tick:root, tick:report, tick:tick), with phase.rs's doc listing them and a red-first test in land::hand_in::tests::phases",
+     "class": "within",
+     "why": "Serves the task line's 'why it costs minutes': the tick run alone in this tree took 3.4-6.4 s in every form tried but minutes inside a hand-in, so the hand-in's own Phase lines are the only route to where that time goes. The test only enforces that the parts are written. It is enforcement of the asked measurement, not new behavior."
+    },
+    {
+     "id": "T623-D4",
+     "summary": "Cutting the tick's minutes is moved to T716, which reads the new tick parts once the coordinator's tool carries them; T623 is done when the retry is measured and the parts are written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's purpose is to remove the minutes that the hand-ins which lose a swap pay. The measurement shows those minutes are the tick's span, not the carry's, and that the span cannot be reproduced outside a hand-in (3.4-6.4 s alone vs a median of 223 s inside). A cure cannot be designed until the parts this task writes exist in live hand-ins, so the purpose is sequenced, not gutted: the cut has its own filed task (T716) ordered after this one. The GM's 2026-12-16 words ('filed ... and then that task gets, like, immediately worked, or at least immediately added to the queue') are met by filing it. A long tick is also a speed, not a wrong outcome (XIV), so no defect is carried past the step."
     }
    ]
   }

@@ -135,7 +135,10 @@ impl Land {
 //   `keep:next` (the next dispatch, the scheduling policy's pick) - a fix-up's or an integrate repair's keep its `log`, `release`
 //   and `marks` alone. WHY: on 2026-11-29 `apply` ran 0.6 s at its median and 12.6 s at its most, `keep` 0.7 s and 15.6 s, over
 //   134 and 136 lines, and neither step's length followed how far the base had moved (the 12.6 s apply's base 4 files on, a 2.1 s
-//   one's work 10,087 files): its line could not say which part ran long.
+//   one's work 10,087 files): its line could not say which part ran long. And (477 T623) `tick`'s: `tick:stage` (everything staged
+//   and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root read), `tick:report` (a closing
+//   tick's feature report asked) and one `tick:tick` a task ticked. WHY: 477's hand-ins spent 200-490 s in `tick` on 2026-12-15..17
+//   (median 223 s where a swap was then lost) while the tick run alone over the same records took 3-6 s.
 //
 // A step that did not run writes none; a landing's own first pass writes none of these.
 pub(super) const HAND_IN: &str = "hand-in";

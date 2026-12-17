@@ -104,6 +104,10 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     );
     let keep = ["refs", "log", "release", "marks", "next"];
     assert_eq!(parts(&root, "keep"), keep);
+    // 477 T623: the tick says its parts too - its staging, its index and its tree's root here, where 9001 has no spec directory to
+    // tick in (the closing report's ask and each task's tick: `own_tick`'s tests) - as 477's hand-ins spent 200-490 s in `tick`
+    // that no run of the tick alone repeats (3-6 s)
+    assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);
     let all = lines(&root);
     assert!(all.iter().all(|l| l["src"] != "land"));
     let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();
