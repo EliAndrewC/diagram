@@ -80,6 +80,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T668 [kind: speed/tooling] 477 T628's slot -j measured after a day landed: the shared slice's p99 and max and the machine's rustc peaks (mem-samples.jsonl) against T621's 37.8 h (p99 7.94 GiB under 10 rustc; 19 rustc / 9.05 GiB at 2026-12-16T14:22:52Z), and the cover-build, test-build and tool-build Phase-line medians and make task-time's compile plus slot-wait minutes before and after - a cold rustc-crate build cost 2.2-2.4x at -j 3 (docs/records/measurements/2026-12-16/477-t628-jobs/results.md); moves L7R_BUILD_JOBS / _ROOM / _SMALL (rust/gate/crates/rustc/src/rustc/slot/jobs.rs)
       research: rendering
+- [ ] T672 [measurement] [kind: local/tooling] why nearly every lane batch is red at its first attempt in lint or coverage a builder's own checks should have caught (2026-12-16 evening: lane-556, 557, 559, 560, 561, 562 each red at attempt 1 in clippy lint or cover-run, each costing a fix-up builder and 15-40 minutes, often for a 1-change batch): from the lane's attempt logs since 2026-12-14, each first-attempt red's check and crate, whether the hand-in's builder ran that check (make done, make static or the narrower targets builder-done runs) on that code, and why it passed there (a narrower crate set, a toolchain or flag difference, a merge on staging that made the red, a check the builder path skips); the fix that would catch each kind before hand-in, priced; measured, nothing changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
