@@ -17,6 +17,14 @@
 // of them is held; 477 T621's fit (3.83 GiB base, 0.235 a rustc) puts 12 at 6.65 GiB, under memguard's kill at about 9.3, but its
 // samples at 10-14 rustc at once reached p99 9.09 GiB, so the margin is thin: T664's per-crate peaks, not yet measured, are what
 // judges it, and `L7R_BUILD_SLOTS_CRITICAL=0` (or `L7R_BUILD_JOBS_CRITICAL`) backs it out.
+//
+// ITS -j, 8 (477 T689, the task line's start; UNRESEARCHED, a knob for RN-205's reviewer): over check-2950..2981 (2026-12-17) a
+// code-changing promotion took 13-52 minutes, 76% of it compiling, its slot wait 0% at the median once this slot stood, and a cold
+// build at -j 3 runs about 2.3 times as long as at -j 22 (477 T628's results), so the -j, not the wait, is the tier's cost now.
+// The develop tool refresh the lane's runner waits on (`tool-source.sh`) runs at this -j too, from a counted wide slot. ITS MEMORY:
+// the pool held at once with every slot held rises from 12 rustc to 17 (2 x 3 + 1 + 2 + 8), and to 22 with the refresh in a
+// wide slot at 8 as well; 477 T621's fit puts 17 at 7.8 GiB and 22 at 9.0, against memguard's kill at about 9.3 - past every
+// count its samples bore (p99 9.09 GiB at 10-14). T664's per-crate peaks are still unmeasured; 477 T689's follow-up measures it.
 
 use super::{jobs, Slots};
 
@@ -30,7 +38,7 @@ pub(in crate::rustc) const DEFAULT: usize = 1;
 // The critical slot's -j (`jobs.rs`).
 pub(in crate::rustc) const JOBS: &str = "L7R_BUILD_JOBS_CRITICAL";
 // PROCESS: GUESS
-pub(in crate::rustc) const JOBS_DEFAULT: usize = 3;
+pub(in crate::rustc) const JOBS_DEFAULT: usize = 8;
 
 impl Slots {
     // The critical slots as the run's environment has them: none for a run not marked critical, none where there are no wide

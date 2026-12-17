@@ -88,6 +88,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/126-t674.md`
 - `plan/127-t675-to-t683.md`
 - `plan/128-t685.md`
+- `plan/129-t689-to-t694.md`
 - `plan/129-t689-to-t692.md`
 - `plan/130-t693.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->

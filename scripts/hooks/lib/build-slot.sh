@@ -36,8 +36,11 @@
 # takes a wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
 # call, finding `ahead` held, takes no wide slot until it has gone (the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
 # Where a second coordinator build holds it, this one waits behind it as any other call does.
+# THE CRITICAL PATH'S -j (477 T689): <jobs> non-empty is the build's -j whatever slot it takes, or none past the ceiling, in place of
+# the slot's (a number, `0` cargo's own; anything else reads as 8, the critical slot's default) - the develop tool refresh passes
+# `L7R_BUILD_JOBS_CRITICAL`, `rust/gate/crates/rustc/src/rustc/slot/critical.rs`'s knob, the lane's runner waiting on it under the tools lock.
 build_slot_take() {
-  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
+  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} jobs=${7:-} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
   # PROCESS: GUESS - the slots' -j, `slot/jobs.rs`'s knobs
   local jw=${L7R_BUILD_JOBS:-3} js=${L7R_BUILD_JOBS_SMALL:-2}
@@ -49,6 +52,8 @@ build_slot_take() {
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   case $jw in ''|*[!0-9]*) jw=3 ;; esac
   case $js in ''|*[!0-9]*) js=2 ;; esac
+  # PROCESS: GUESS - the critical slot's -j, `slot/critical.rs`'s `JOBS_DEFAULT`
+  [ -n "$jobs" ] && { case $jobs in *[!0-9]*) jobs=8 ;; esac; jw=$jobs js=$jobs; }
   [ "$wide" -eq 0 ] && return 0
   # the slot's -j (477 T628): the wide one's from here, the lane's once a lane place is taken; the caller's own kept for the drop
   _build_slot_jobs "$jw"

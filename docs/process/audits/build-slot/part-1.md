@@ -191,3 +191,9 @@ Adopted 2026-12-16 (477 T631): the room slot opens with no memory reading - it o
 left 2.54 + 0.5 GiB, an instant reading that bounded nothing of the next five minutes (a rise up to 6.02 GiB, 477 T621's results);
 at its fixed -j 1 it is part of the 9 rustc above, so the pool is fixed at 9 with it open. Falsifier: as the -j's above; either
 sends it back to `L7R_BUILD_SLOTS_ROOM=0`.
+
+Adopted 2026-12-17 (477 T689): the critical slot's -j (`rustc/slot/critical.rs`, 477 T676) is `L7R_BUILD_JOBS_CRITICAL` 8, and
+the develop tool refresh (`tool-source.sh`) compiles at it from a counted wide slot - both on the critical path (check-2950..2981:
+compile 76% of a code-changing promotion's 13-52 minutes; the lane's runner 6+ minutes on the tools lock at ~03:31Z). With every
+slot held the pool reaches 17 rustc, 22 with the refresh too (477 T621's fit 7.8 and 9.0 GiB). Falsifier: a memguard kill or a
+shared sample past 9.0 GiB with the critical slot or the refresh held; either sends the knob back to 3.

@@ -138,6 +138,9 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
         _ => None,
     };
     assert_eq!(Slots::critical(&two, &home).count, 2);
+    // no -j knob: the critical -j, 8 (477 T689), well past a counted wide slot's 3
+    assert_eq!(Slots::critical(&two, &home).jobs, 8);
+    assert!(JOBS_DEFAULT > crate::rustc::slot::jobs::WIDE_DEFAULT);
     let blank = |k: &str| (k == critical::MARK).then(|| " ".to_owned());
     assert_eq!(Slots::critical(&blank, &home).count, 0);
     assert_eq!(Slots::critical(&|_| None, &home).count, 0);

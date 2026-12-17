@@ -6030,6 +6030,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T689 (32 tier snapshots check-2950..2981: code-changing promotions 13-52 minutes, compile 76% of them, slot-wait 0% at the median after T676, observed 2026-12-17, method: the session's read of the check-<n> attempt logs as the task line gives it, and the lane's runner 6+ minutes on the tools lock at ~03:31Z while the develop tool refresh compiled at -j 3)": {
+   "sha256": "970087bdbcc5f64b0194c991cfc5fd07fe14fb25baa29ce8da4456c418dddcf3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T689 Approach (checklist part A)": {
+   "sha256": "c98d69e1ddc60efcb724fa863bc7dde4c293b5319c6ef5a2b03f97f57a08e506",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25292,6 +25304,59 @@
      "summary": "After 477 T655 and before T691; green = record plus audit entry, red = failure recorded and set down, impossibility ruled via make arbiter-ask; one landing.",
      "class": "within",
      "why": "Process scaffolding the task line implies; it narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T689 (32 tier snapshots check-2950..2981: code-changing promotions 13-52 minutes, compile 76% of them, slot-wait 0% at the median after T676, observed 2026-12-17, method: the session's read of the check-<n> attempt logs as the task line gives it, and the lane's runner 6+ minutes on the tools lock at ~03:31Z while the develop tool refresh compiled at -j 3)",
+    "### T689 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T689-1",
+     "summary": "The reserved slot's -j (critical.rs JOBS_DEFAULT, knob L7R_BUILD_JOBS_CRITICAL) moves from 3 to 8.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-16 promotion-time request ('40 minutes to run our correctness checks? What the heck?') on the slot he asked to reserve for the promotion queue (2026-12-17); the task line's own start value; one knob, as T628 keeps them."
+    },
+    {
+     "id": "T689-2",
+     "summary": "A critical (tier) build that takes a free counted slot instead of the reserved one keeps that slot's -j 3, while the refresh gets the knob's -j in whatever slot it takes.",
+     "class": "within",
+     "why": "The task line scopes the knob to 'the reserved slot's builds' and the GM's words name no -j at all, so this departs from neither. Noted, not ruled: the block's own goal (Approach item 1, the promotion's builds compile at more than -j 3) is not met for a tier build that lands in a counted slot, and the bundle does not show how often that happens; T694's before/after measurement is where that shows."
+    },
+    {
+     "id": "T689-3",
+     "summary": "The develop tool refresh passes L7R_BUILD_JOBS_CRITICAL (default 8) as a new seventh build_slot_take argument overriding its slot's -j; it still takes a counted slot, never the reserved one; every other caller passes none and keeps its slot's -j.",
+     "class": "within",
+     "why": "Carries the task line's second half (the refresh is on the critical path, at ~03:31Z the lane waited 6+ minutes on it) without breaking T676's taker rule, which follows the GM's 'reserve a builder slot for the promotion queue'; other callers unchanged is no narrowing of anything asked."
+    },
+    {
+     "id": "T689-4",
+     "summary": "The lane gate's builds, named in the task line's title, are not moved: they take no reserved slot, and their -j by priority is left to T683.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's operative clause is 'the reserved slot's builds', and the GM's own words reserve the slot 'for the promotion queue' (2026-12-17) and complain of the promotion's time (2026-12-16); the lane gate's builds are not in that slot, so the title's mention has nothing to act on there. The work is not dropped: T683 (jobs by priority) carries it. Applies the GM's words, not a completion of his thought. The T676-2 ruling the block cites is not in rulings.md and was not verified here; this ruling does not rest on it."
+    },
+    {
+     "id": "T689-5",
+     "summary": "Lands -j 8 with its memory UNRESEARCHED: judged against T621's fit (17 rustc ~7.8 GiB, 22 ~9.0 GiB against memguard's ~9.3) rather than T664's per-crate peaks, which the task line names as the judge and which are not yet measured; the judgment is T694's, L7R_BUILD_JOBS_CRITICAL=3 the backout.",
+     "class": "within",
+     "why": "The judge-by-T664 condition is the session's task line, not the GM's words; request.md holds no GM words requiring a memory judgment before a -j moves. His words on process changes are try it, then measure it and measure again (2026-12-09), and on raising capacity are the orchestrator raising it while watching what is safe (2026-12-16), which adopt-then-measure with a one-knob backout matches. The block says openly that the task line's judge is not yet available. Whether 9.0 GiB against a ~9.3 kill is a wise margin is a design and risk question, not fidelity."
+    },
+    {
+     "id": "T689-6",
+     "summary": "The before/after measurement (compile minutes per code-changing snapshot, refresh minutes per develop move, lane minutes on the tools lock, memory peak at -j 8) is left to T694, filed and ordered before T683.",
+     "class": "within",
+     "why": "The after half needs the change live; it is filed as its own task, so nothing the task line or the GM asked is dropped. Matches the GM's measure-after-trying words (2026-12-09)."
+    },
+    {
+     "id": "T689-7",
+     "summary": "Recorded in critical.rs's header, tool-source.sh, the crate's guide row, the build-slot audit's -j section (an Adopted 2026-12-17 paragraph with its falsifier) and RN-205's knob list.",
+     "class": "within",
+     "why": "The task line asks for RN-205's knob list to name it; RN-205 is the GM's 2026-12-16 ask for a reviewer watching for an emerging bottleneck. The other records state the moved constant where it is read."
     }
    ]
   }

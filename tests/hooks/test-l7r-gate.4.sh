@@ -198,6 +198,28 @@ is "a good build of the switch home's develop tip: served" "$T10/good/l7r-gate" 
 is "...and stamped the switch home's" "$CO" "$(cat "$T10/good/clone" 2>/dev/null)"
 # the refresh stamps the switch home it built from (case 2's build, the coordinator's tree above)
 is "the refresh stamps its build with the switch home it came from" "$C" "$(cat "$TOOLS/good/clone" 2>/dev/null)"
+
+# 11. THE REFRESH COMPILES AT THE CRITICAL -j (477 T689): develop's tool refresh is on the critical path - at ~03:31Z 2026-12-17 the
+# lane's runner waited 6+ minutes on the tools lock while it compiled at a wide slot's -j 3 - so it takes the critical slot's
+# `L7R_BUILD_JOBS_CRITICAL` (8) jobs, never the wide slot's `L7R_BUILD_JOBS`; `0` cargo's own, a knob that is no number the default
+cat > "$TMP/cargo-jobs" <<'EOF'
+#!/usr/bin/env bash
+echo "jobs=${CARGO_BUILD_JOBS:-unset}" >> "$JOBS_LOG"
+exec "$CARGO_TOOLS" "$@"
+EOF
+chmod +x "$TMP/cargo-jobs"
+develop v11; d11=$(git -C "$C" rev-parse develop)
+refresh_jobs() { # [VAR=value ...]: one refresh of develop's tip in a fresh tools directory under a scratch slot directory; its cargo's -j
+  local t="$TMP/t11"; rm -rf "$t" "$TMP/jobs.log"; mkdir -p "$t"
+  ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export "$@" L7R_BUILD_SLOT_DIR="$TMP/slots11" JOBS_LOG="$TMP/jobs.log" \
+    CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; tools_refresh "$C" "$d11" > /dev/null 2>&1 )
+  tail -n 1 "$TMP/jobs.log" 2>/dev/null
+}
+is "the refresh: the critical -j, 8, not the wide slot's" "jobs=8" "$(refresh_jobs L7R_BUILD_JOBS=3)"
+is "the refresh: the critical knob moves it" "jobs=5" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=5)"
+is "the refresh: the critical knob 0 is cargo's own" "jobs=unset" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=0)"
+is "the refresh: a critical knob that is no number reads as 8" "jobs=8" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=lots)"
+is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "$("$TMP/t11/good/l7r-gate" x 2>/dev/null)"
 record origin
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
