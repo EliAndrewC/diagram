@@ -6342,6 +6342,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T711 (check-2997's red: T648's Stop-budget test measured 4.656 s on a loaded tier, observed 2026-12-17, method: the red's output file, and froze every promotion)": {
+   "sha256": "66f4ec779961ccea4f5c86dbb62170b3b7eba4ec6ea129f3cb5b9a93fe170f0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T711 Approach (checklist part A)": {
+   "sha256": "962e1dddcc45198c0267eed2a663366363bc59f3c4f181efc8867c4c2a4aad3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26422,6 +26434,47 @@
      "summary": "Lands before T631's after-measurement; green and red exits; done when the test passes and the clone shows .1..n after a week of rotations.",
      "class": "within",
      "why": "Order and exits are about how the work is run and narrow nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T711 (check-2997's red: T648's Stop-budget test measured 4.656 s on a loaded tier, observed 2026-12-17, method: the red's output file, and froze every promotion)",
+    "### T711 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T711-D1 ignore on the tier",
+     "summary": "stop_budget::the_stop_s_guards_together_take_under_the_budget is marked #[ignore] with its reason, so the correctness tier's plain rust-changed run no longer runs it",
+     "class": "within",
+     "why": "Exactly the task line's interim instruction ('until fixed, the test is not run in the tier's rust-changed (cfg or ignore with its reason)'), and it serves the GM's 2026-12-16 test-speed words (CPU contention makes time variable, 'I don't know if that's like something that we want to hit a hard cap on') and his promotion-time complaints of 2026-12-16/17: a time bar that reds the tier on load and freezes every promotion is a check refusing good work, a defect."
+    },
+    {
+     "id": "T711-D2 by-hand run kept",
+     "summary": "the test's child spawn gains --include-ignored so `-- --include-ignored stop_budget` still measures the Stop",
+     "class": "within",
+     "why": "Keeps the Stop budget measurable, serving the GM's 2026-12-16 'Stop hooks under one second' direction; adds no behavior to any tier."
+    },
+    {
+     "id": "T711-D3 lib.rs comment",
+     "summary": "the lib.rs comment claiming the plain run holds the budget is corrected",
+     "class": "within",
+     "why": "Keeps the code's own description true after D1; no scope change."
+    },
+    {
+     "id": "T711-D4 measurement and the held budget deferred to T714",
+     "summary": "the task line's real fix (measure why the test's world costs 3.0 s CPU and hold the budget on the Stop's own guards' CPU in a representative world, or move it to a make stop-budget measurement the lane reports) is not done in T711; filed as T714, to land before 477 closes; meanwhile no automatic check holds the Stop budget",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated against request.md: the GM never asked for an automatic pass/fail Stop-budget test - his 2026-12-16 Stop words are a direction ('I suspect that we should think about ... under a second') with 'we should talk more when the time comes', and his test-speed words doubt a hard time cap under CPU contention. The task line itself (the session's build) sanctions this interim state with 'until fixed'. Purpose test: T711 is [blocking] because the red froze every promotion; folding the measurement work into it would keep the pipeline frozen, defeating the GM's 2026-12-17 promotion-time purpose. Nothing is dropped: the remainder lives in a filed task of the same feature (T714), the budget constant is unchanged and stays measurable by hand (D2), and the uncovered gap is stated openly under 'Found and left?'. The gap left (no automatic Stop-budget check) is not itself a wrong outcome while live Stops measure 0.46 s median."
+    },
+    {
+     "id": "T711-D5 exits and done",
+     "summary": "green is make builder-checks CRATE=guard with the test listed ignored and every other guard test passing; red recorded and set down, an impossibility claim ruled via make arbiter-ask; STOP_BUDGET_SECS unchanged",
+     "class": "within",
+     "why": "Done criteria for D1-D3 only; moves no constant and narrows nothing further."
     }
    ]
   }
