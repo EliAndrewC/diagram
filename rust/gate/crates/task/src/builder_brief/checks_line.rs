@@ -18,6 +18,8 @@ pub(super) fn first_tier(
     // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
     // half's block with every option given ran past the 2,000-character cap once it carried the hand-in line)
     // ...and in a repair's own brief only where a red it names is coverage (464 T86, for the cap: its REPAIR line says what it mends)
+    // 477 T678 (the GM 2026-12-17: builders run "a more limited form of coverage"): `make builder-checks` itself covers the crates
+    // CRATE= names, so coverage leaves this line's list of the landing tier's checks; the batch's whole coverage stays the landing's
     let covers = fixing.is_none_or(|r| r.units.iter().any(|u| u.contains("cover")));
     let repair = if kind == "fix" && covers {
         " (a batch gate's coverage repair: `make crate-checks`)"
@@ -48,6 +50,6 @@ pub(super) fn first_tier(
     } else {
         wait
     };
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test: the landing tier's{repair}.{first_wait}");
     (first_tier, wait)
 }

@@ -43,6 +43,25 @@ the first tier is tests, lint and format, as adopted; a builder runs no coverage
 measurement that the repairs after a gate hold builders back (trees idle waiting on the session) by more than the coverage
 step would cost them.
 
+**AMENDED 2026-12-17 (477 T678) - a builder covers the crates it changed.** The reopening measurement came: 477 T672
+(`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`) found 35 of 87 lane batches red at their first
+attempt from 2026-12-14 to 2026-12-17, 28 of them coverage, every red in a crate the batch changed and none run by any builder;
+batch to fixed a median of 36 minutes (a fix-up builder and a second gate each), against a warm `cover tests <crate>` of 2 to
+187 s (reviews 187, lane 74, land 48, the rest under 35). The session released the task on those figures and the GM took builders
+to run "a more limited form of coverage" (2026-12-17). So `make builder-checks` now ends, every check before it green, with `rust
+cover` over the crates CRATE= names - the crates, not the delta's files: lane-559's red lay in a file outside its diff
+(`snapshot.rs`, made unreached by T644's removed tests). `BUILDER_COVER=0` leaves it to the landing tier; the whole gate's
+coverage over the batch stays the landing's, and so do the reds only integration shows (the batch's other tasks, timing under
+the lane's load, 477 T679's poll loops). The brief's CHECKS line drops coverage from the landing tier's list and the
+builder-brief guard's coverage-ask refusal says a builder covers its own crates. MEMORY, judged against 477 T664: T664 has
+measured no crate's compile peak yet, so the judgment rests on 477 T621's figure, a coverage build of 1-9 crates adding 0.96 GiB
+a live span, and on 477 T628: every slot-taking cargo call, the coverage build among them (`cover.rs`), runs at its slot's own
+`-j`, so a builder's coverage build is one more slot-bounded compile, not a new kind of peak; T664's per-crate peaks, once
+measured, are what would show a crate whose instrumented build cannot fit one slot. The pre-warm builds no coverage build, so
+a builder's first cover is cold. Falsifier: first-attempt coverage reds in a changed crate whose builder ran its cover step,
+more than 2 in a week; or the step passing a median of 3 minutes a builder (the 2026-11-26 amendment's bar); or a memguard kill
+whose holder is a builder's coverage build.
+
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the
 session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`docs/gm-rulings.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
 his to overturn). Under the first tier as first built, 4 of the first 9 batch gates failed on lines no test reached (an

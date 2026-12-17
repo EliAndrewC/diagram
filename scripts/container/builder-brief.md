@@ -72,7 +72,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - An assertion's failure MESSAGE on a line of its own is refused by the batch gate's coverage: the rule is in
   `builder/common.md`, which every builder reads, so a brief need not repeat it (451 T343).
 - TWO TIERS (a trial from 2026-11-26; `docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
-  tier only, and no coverage but a batch gate's coverage repair, its checks in the foreground (the rules and their why:
+  tier only, its coverage that of its own crates in `make builder-checks` (477 T678) and none other but a batch gate's coverage repair, its checks in the foreground (the rules and their why:
   `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/diagram/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).

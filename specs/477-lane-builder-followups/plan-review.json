@@ -6489,6 +6489,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T678 (477 T672: 28 of 35 first-attempt lane reds 2026-12-14..17 were coverage in a crate the batch changed; released by the session 2026-12-17)": {
+   "sha256": "d875804f2a1beba1ecad2a08237cd4160b265f8285dde8677a753cd3b6281165",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T678 Approach (checklist part A)": {
+   "sha256": "3bd13e378e2d1db8c3a783843223a383defa20deabffe56e22a272f48872720c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -27189,6 +27201,76 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Adjudicated separately from T720: a different file and check, but the same grounds. It is staging's own content from 477 T633, outside the repair's files and untouched by the conflict; the GM's own words ask a found gap to be filed and at least queued at once, and T721 is filed and ordered ahead of T717. Nothing is left unfiled."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T678 (477 T672: 28 of 35 first-attempt lane reds 2026-12-14..17 were coverage in a crate the batch changed; released by the session 2026-12-17)",
+    "### T678 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T678-D1 builder-side cover step",
+     "summary": "make builder-checks ends its code-delta branch, every earlier check green, with l7r-gate rust cover; an earlier red skips it with a line saying so; a red names the fix in one line",
+     "class": "within",
+     "why": "This is the 'more limited form of coverage' the GM raised for builders on 2026-12-17 (request.md, 477 T672 section), answered by T672's measurement. Running it last and skipping it after an earlier red only orders the builder's checks."
+    },
+    {
+     "id": "T678-D2 crates, not delta files",
+     "summary": "cover runs over the crates CRATE= names, not over the delta's files",
+     "class": "within",
+     "why": "It is limited compared with the landing tier's whole-gate coverage, which is the GM's word 'limited'. The crate scope is the one T672 measured as reaching the reds (lane-559's red was in snapshot.rs, outside its diff, measured 2026-12-16/17). A file scope would have missed that red."
+    },
+    {
+     "id": "T678-D3 BUILDER_COVER=0",
+     "summary": "an opt-out that leaves coverage to the landing tier",
+     "class": "within",
+     "why": "The default runs the step. The GM's words raise a question; they do not order that every builder run must cover, so an off switch takes nothing from what he asked. Aside: the block does not say who may set it. If builder briefs routinely set it, the purpose (builders catch their own coverage reds first) would be lost, and T678's own exit runs with it unset."
+    },
+    {
+     "id": "T678-D4 CHECKS line",
+     "summary": "the brief's CHECKS line drops coverage from the list of checks left to the landing tier",
+     "class": "within",
+     "why": "The builder now runs coverage over its own crates, so the brief stops telling it coverage is only the landing's. The landing tier's whole-gate coverage stays (Approach item 2), so nothing the gate checks is removed."
+    },
+    {
+     "id": "T678-D5 guard refusal kept, text changed",
+     "summary": "the builder-brief guard still refuses a brief that asks for coverage; its message now says the builder covers its own crates in builder-checks",
+     "class": "within",
+     "why": "The run the ask would request is already in builder-checks, so keeping the refusal avoids a duplicate run. The GM asked for nothing beyond the limited builder coverage."
+    },
+    {
+     "id": "T678-D6 amend 451 T381 where recorded",
+     "summary": "a dated AMENDED paragraph in process-decisions part-2 'Two tiers of checking' (why, figures, memory judgment, falsifier; RN-204), plus common.md TWO TIERS and builder-brief.md",
+     "class": "within",
+     "why": "Reversing the builders' no-coverage rule is the subject of the GM's question. Recording the change in the decision's own card matches his repeated ask that process changes live in their process decision (request.md 2026-12-08, 2026-12-12)."
+    },
+    {
+     "id": "T678-D7 memory judged on T621/T628, not T664",
+     "summary": "T664 is unbuilt, so memory is judged on T621's 0.96 GiB per span and T628's slot-bounded -j; T664's peaks named as what would reopen it",
+     "class": "within",
+     "why": "The GM's words say nothing of memory. 'Judged against T664' is the session's task line, not request.md or an FR, so this departure from it does not narrow what was asked. Note: the premise that T664 is unbuilt carries no date or method in the block, and the bundle forbids checking it. The reopen condition names T664's peaks."
+    },
+    {
+     "id": "T678-D8 no coverage pre-warm; T719 filed",
+     "summary": "the cold first instrumented build is left as a speed cost, measured over a week, with T719 after T664",
+     "class": "within",
+     "why": "It is a speed cost with no wrong outcome, so not a defect (constitution XIV). Filing it as T719 leaves nothing out of the request."
+    },
+    {
+     "id": "T678-D9 perf classification",
+     "summary": "the block calls the change [perf]-kind work on the builders' loop (451 FR-013)",
+     "class": "within",
+     "why": "It moves coverage reds out of the lane's fix-up round, which falls under FR-013's 'the builders' loop faster'. Note: the task line is tagged [kind: local/tooling] and carries no [perf] tag, and FR-013 orders work by the tag, so the record and the line disagree. This is bookkeeping, not a narrowing."
+    },
+    {
+     "id": "T678-D10 order, exits, done, budget",
+     "summary": "after T672 and T628, before T719; green over rust/gate/crates/task and rust/guard with the cover step run; red recorded and set down, any cannot-do claim ruled via arbiter-ask; one landing",
+     "class": "within",
+     "why": "These only sequence and verify the requested change."
     }
    ]
   }

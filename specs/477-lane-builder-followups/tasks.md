@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T721 [kind: local/tooling] docs/process/POOL_TREES_KEPT_BUSY/history/01.md (477 T633's roll-over) is refused by check-process-idents: history/ is not one of an ident's files (plan D10) - move it where the ident layout allows or teach the check the rolled history; found red in make builder-checks by integrate repair r597
       research: rendering
+- [ ] T719 [kind: speed/tooling] a builder's first make builder-checks cover is cold since 477 T678: the tree's pre-warm builds no coverage build (rust/gate/crates/rustc/src/rustc/prewarm.rs, 'builders run no coverage'), so the instrumented build of the changed crates is compiled inside the builder's run; measure that build's seconds and memory over a week of builder-checks cover steps (rust-checks cover Phase lines from pool trees) and, if it passes a minute a builder, warm the coverage build of the handout's likely crates beside the test build, its memory judged against 477 T664's per-crate peaks
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -146,7 +146,7 @@ fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
     assert_eq!(rule, "coverage-ask");
     for words in [
         "BLOCKED (builder-brief): a note under 451 T334's block asks its builder for a coverage run:\n  prove 100% coverage\n",
-        "(the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=<r<n>>",
+        "A builder covers only its own crates, in make builder-checks;\nthe landing tier covers the batch and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=<r<n>>",
         "COVERAGE_ASK_OK: <reason, two words or more>",
     ] {
         assert!(text.contains(words), "{text}");
