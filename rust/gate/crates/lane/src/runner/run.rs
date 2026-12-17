@@ -408,6 +408,15 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     } else {
         b
     };
+    // an attempt a killed runner left, its end written first, under the tree's lock (477 T646, `orphan`): the step's poll after
+    // reads the batch as it then stands
+    let me = std::process::id();
+    if orphan::orphan(&log::read(l.common), b, me).is_some() {
+        let _held = tree_lock::wait(l.common, &who)?;
+        if orphan::adopt(l, b, me)? {
+            return Ok(());
+        }
+    }
     if fixup::waits(l, b) || snapshot::review::waits(l.common, b) {
         return Ok(());
     }
@@ -869,6 +878,7 @@ mod gm_later;
 mod held;
 mod landed;
 mod names;
+mod orphan;
 pub(crate) mod snapshot;
 mod spec_taken;
 mod stream;

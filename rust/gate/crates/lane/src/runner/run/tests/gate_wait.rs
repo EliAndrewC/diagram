@@ -10,7 +10,7 @@ use super::*;
 // live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
 // a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
 // 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
-struct Gate(std::process::Child);
+pub(super) struct Gate(pub(super) std::process::Child);
 
 impl Drop for Gate {
     fn drop(&mut self) {
@@ -19,7 +19,7 @@ impl Drop for Gate {
     }
 }
 
-fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
+pub(super) fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
     let make = w.dir.path().join("bin").join("make");
     std::fs::create_dir_all(make.parent().unwrap()).unwrap();
     std::os::unix::fs::symlink("/bin/sh", &make).unwrap();

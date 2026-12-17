@@ -35,7 +35,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/18-t637.md`
 - `tasks/19-t640.md`
 - `tasks/20-t643.md`
-- `tasks/23-t646.md`
 - `tasks/24-t641-to-t658.md`
 - `tasks/25-t659-to-t662.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->

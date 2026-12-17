@@ -180,6 +180,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
     "specs/477-lane-builder-followups/archive/plan-done/449-T644-T655.md",
     "specs/477-lane-builder-followups/archive/plan-done/457-T676-T676.md",
+    "specs/477-lane-builder-followups/archive/plan-done/459-T646-T646.md",
     "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
     "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
     "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
@@ -565,6 +566,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane/src/runner/run/tests/stream/head.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane/src/runner/run/tests/stream/orphan.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

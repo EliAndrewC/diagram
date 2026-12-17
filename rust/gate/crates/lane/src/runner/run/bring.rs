@@ -21,20 +21,11 @@ const GATE_POLL_S: u64 = 1;
 // gate's lint of a tree moved under it was read as the prefixes' reds. Waited, not killed: the gate ends by itself and no output of
 // it is read; the wait is minutes, the cost of a restart mid-attempt.
 pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
-    let Some(t) = l7r_shared::builder_pool::read_all(l.common)
-        .into_iter()
-        .find(l7r_shared::builder_pool::Tree::lane)
-    else {
+    let Some((t, dir)) = lane_tree(l, id, wait_s)? else {
         return Ok(());
     };
-    let dir = super::gate_lock::git_dir(&t.tree, wait_s, &|| {
-        super::git(&t.tree, &["rev-parse", "--absolute-git-dir"])
-    })
-    .map_err(|e| {
-        format!("lane: batch {id}: {e} - the tree is not brought while a gate may hold it")
-    })?;
     if let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) {
-        let tree = t.tree.to_string_lossy();
+        let tree = t.to_string_lossy();
         l.append("gate-wait", &json!({"batch": id, "pid": pid, "tree": tree}))?;
         // said once, then waited out: a poll every GATE_POLL_S until no gate holds the tree
         let _ = std::iter::repeat_with(|| {
@@ -44,6 +35,31 @@ pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
         .find(Option::is_none);
     }
     Ok(())
+}
+
+// The lane's tree of the pool and its git directory (asked within `wait_s`), for batch `id`; none where the pool holds no lane tree.
+//
+// # Errors
+//
+// The tree's git directory that git could not name.
+pub(super) fn lane_tree(
+    l: &Lane,
+    id: &str,
+    wait_s: f64,
+) -> Result<Option<(PathBuf, PathBuf)>, String> {
+    let Some(t) = l7r_shared::builder_pool::read_all(l.common)
+        .into_iter()
+        .find(l7r_shared::builder_pool::Tree::lane)
+    else {
+        return Ok(None);
+    };
+    let dir = super::gate_lock::git_dir(&t.tree, wait_s, &|| {
+        super::git(&t.tree, &["rev-parse", "--absolute-git-dir"])
+    })
+    .map_err(|e| {
+        format!("lane: batch {id}: {e} - the tree is not brought while a gate may hold it")
+    })?;
+    Ok(Some((t.tree, dir)))
 }
 
 // The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`), nothing built - once no killed runner's gate holds

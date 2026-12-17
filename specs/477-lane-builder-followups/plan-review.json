@@ -6000,6 +6000,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T646 (the round arbiter's ruling ask:lane-551-dead-attempt, 2026-12-16: lane-551's runner killed by memguard at 14:24Z, its gate red at 14:53Z with no `run` line, the batch stood until `make lane-end` at 15:18Z; 477 T625 mended only the hand-in's wait)": {
+   "sha256": "4c6294f1094949cc7fe49193e3822bd6a978b610e5489f52616d3735e299ef12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T646 Approach (checklist part A)": {
+   "sha256": "e48f8b1dff2f1ff63460134030b329729bf3f9407ea17417b079cc2709c10336",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24912,6 +24924,249 @@
      "summary": "rust/gate's the_lane_is_a_subcommand test, red on any tree while a detection task is open, is not fixed in T677. It is filed as T687 and lands before T678.",
      "class": "within",
      "why": "This is a defect in another crate's test, outside what T677 asks for. Filing it and queueing it before the next lever is what the GM asked on 2026-12-16 ('a task gets filed ... immediately added to the queue'). It does not narrow T677's own scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T646 (the round arbiter's ruling ask:lane-551-dead-attempt, 2026-12-16: lane-551's runner killed by memguard at 14:24Z, its gate red at 14:53Z with no `run` line, the batch stood until `make lane-end` at 15:18Z; 477 T625 mended only the hand-in's wait)",
+    "### T646 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 read-from-log",
+     "class": "within",
+     "summary": "The orphaned attempt's result is read from its log (reds via attribute::reds) and the run line written, rather than the gate re-run.",
+     "why": "The task line offers exactly this as its first choice ('reads its result from the attempt log and writes the run line itself, or re-runs the gate')."
+    },
+    {
+     "id": "D2 orphan reading",
+     "class": "within",
+     "summary": "An orphan is the batch's last early fixup line naming its own attempt file, with no run line and no ended fixup after it, whose preceding lane start line names a pid not this runner's (T625's attempt_runner reading).",
+     "why": "Carries the task line's 'the pid that started it gone: the last lane start line before the attempt's lines'; one runner holds a lane, so a start pid not the restarted runner's is the dead predecessor's."
+    },
+    {
+     "id": "D3 no-end attempt",
+     "class": "within",
+     "summary": "While a gate still holds the lane tree and the file shows no end, adoption waits a poll; once nothing holds the tree, an attempt with no end is adopted with code -1.",
+     "why": "The task line names an attempt whose log ended; also ending one whose gate died with its runner serves the same purpose (no lane left standing for a hand lane-end) and narrows nothing; waiting on a live gate is the arbiter's own 'still running while its gate lives' reading."
+    },
+    {
+     "id": "D4 call sites",
+     "class": "within",
+     "summary": "adopt() is asked by run::resume (under the tree lock) and by fixup::poll (under the step's lock) before anything else of the batch.",
+     "why": "Where the restarted runner reads a waiting batch; the task line asks the restarted runner to adopt, and both are its readings."
+    },
+    {
+     "id": "D5 only early-fixup attempts adopted",
+     "class": "within",
+     "summary": "An attempt with no early fixup line is not adopted.",
+     "why": "Taken as the block states it (the repository was not opened, per the MANIFEST): such a batch reads 'gating' and the resume already runs it again as its next attempt, covered by the named test a_killed_runner_s_open_batch_resumes_as_its_next_attempt - the task line's own alternative 'or re-runs the gate'. Nothing is left standing, so nothing is narrowed."
+    },
+    {
+     "id": "D6 beside-review gate not adopted",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "A gate run beside a tier review (<batch>.beside-<n>.log, ended by a beside line) is excluded from adoption: 'its end is the review's road (snapshot::review), and lane-551's was a plain attempt'.",
+     "why": "The task line covers 'a lane attempt whose runner died', and the ruling's purpose is that 'the next memguard kill of a runner mid-gate cannot deadlock a lane again'; a beside gate is a gate a runner can be killed in the middle of. Neither reason legitimates excluding it: 'lane-551's was a plain attempt' is the incident's shape, not the rule's reach, and 'its end is the review's road' says where a beside gate's end normally goes without showing that a beside gate whose runner died is ended without a hand - its end, the beside line, is what the dead runner would have written. Contrast D5, which names the test that shows its excluded case is covered; D6 names none, so its scope rests on an unmeasured premise. To clear: adopt the beside attempt too, or show by a test in this suite (a runner dead mid beside-gate, the gate ended, the restarted runner) that the review road ends it with no hand, and then the decision is within."
+    },
+    {
+     "id": "D7 minutes 0.0",
+     "class": "within",
+     "summary": "The adopted run line records minutes 0.0.",
+     "why": "A recording detail of the run line; narrows nothing asked."
+    },
+    {
+     "id": "D8 no lane tree",
+     "class": "within",
+     "summary": "With no lane tree in the pool nothing is adopted and the next poll asks again.",
+     "why": "A retry on the next poll, not an exclusion; the adoption still happens when the tree is there."
+    },
+    {
+     "id": "D9 no flow-test case",
+     "class": "within",
+     "summary": "Tested in the runner's own suite (runner/run/tests/stream/orphan.rs), not in common.md's flow test.",
+     "why": "The task line asks for a test in rust/gate/crates/lane/src/runner/; the flow test covers steps with no runner."
+    },
+    {
+     "id": "D10 untested_by_design entry",
+     "class": "within",
+     "summary": "The new test file joins TASK_TICK_BRANCH ident.json's untested_by_design with its siblings' reason.",
+     "why": "Classification of the new test file alongside its siblings; changes no asked behavior."
+    },
+    {
+     "id": "D11 kill simulated by a cut log",
+     "class": "within",
+     "summary": "The red-first test 'kills the runner mid-gate' by cutting the lane log where the dead runner stopped, a dead pid's start line first, the gate's output left whole; a separate test holds the tree with a live gate.",
+     "why": "The runner adopts from the log and the tree lock alone, and the tests exercise both states a kill leaves; this is the task line's 'test that kills the runner mid-gate' as the adopting code can observe it, and fits the GM's 2026-12-16 wish for fast unit tests over end-to-end process runs."
+    },
+    {
+     "id": "D12 T654 duplicate stubs removed",
+     "class": "within",
+     "summary": "The later copies of the unfilled plan stubs of T640, T643, T644 and T648 removed, because spec-lint's duplicate-section check refused this section.",
+     "why": "Housekeeping needed to record this plan section; each removed copy was an unfilled duplicate of a stub kept elsewhere, no part emptied; narrows no task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-16",
+   "blocks": [
+    "### T646 (the round arbiter's ruling ask:lane-551-dead-attempt, 2026-12-16: lane-551's runner killed by memguard at 14:24Z, its gate red at 14:53Z with no `run` line, the batch stood until `make lane-end` at 15:18Z; 477 T625 mended only the hand-in's wait)",
+    "### T646 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 read-from-log",
+     "class": "within",
+     "summary": "The orphaned attempt's result is read from its log (reds via attribute::reds) and the run line written, rather than the gate re-run.",
+     "why": "The task line offers exactly this as its first choice ('reads its result from the attempt log and writes the run line itself, or re-runs the gate')."
+    },
+    {
+     "id": "D2 orphan reading",
+     "class": "within",
+     "summary": "An orphan is the batch's last early fixup line naming its own attempt file, with no run line and no ended fixup after it, whose preceding lane start line names a pid not this runner's (T625's attempt_runner reading).",
+     "why": "Carries the task line's 'the pid that started it gone: the last lane start line before the attempt's lines'; taken as the block states it (repository not opened): a start pid not the restarted runner's is the dead predecessor's."
+    },
+    {
+     "id": "D3 no-end attempt",
+     "class": "within",
+     "summary": "While a gate still holds the lane tree and the file shows no end, adoption waits a poll; once nothing holds the tree, an attempt with no end is adopted with code -1.",
+     "why": "The task line names an attempt whose log ended; also ending one whose gate died with its runner serves the same purpose (no lane left standing for a hand lane-end) and narrows nothing; waiting on a live gate is the arbiter's own 'still running while its gate lives' reading."
+    },
+    {
+     "id": "D4 call sites",
+     "class": "within",
+     "summary": "adopt() is asked by run::resume (under the tree lock) and by fixup::poll (under the step's lock) before anything else of the batch.",
+     "why": "Where the restarted runner reads a waiting batch; the task line asks the restarted runner to adopt, and both are its readings."
+    },
+    {
+     "id": "D5 only early-fixup attempts adopted",
+     "class": "within",
+     "summary": "An attempt with no early fixup line is not adopted.",
+     "why": "Taken as the block states it (the repository was not opened, per the MANIFEST): such a batch reads 'gating' and the resume already runs it again as its next attempt, covered by the named test a_killed_runner_s_open_batch_resumes_as_its_next_attempt - the task line's own alternative 'or re-runs the gate'. Nothing is left standing, so nothing is narrowed."
+    },
+    {
+     "id": "D6 beside-review gate not adopted",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "A gate run beside a tier review (<batch>.beside-<n>.log, ended by a beside line) is excluded from adoption: 'its end is the review's road (snapshot::review), and lane-551's was a plain attempt'.",
+     "why": "The task line covers 'a lane attempt whose runner died', and the ruling's purpose is that 'the next memguard kill of a runner mid-gate cannot deadlock a lane again'; a beside gate is a gate a runner can be killed in the middle of. Neither reason legitimates excluding it: 'lane-551's was a plain attempt' is the incident's shape, not the rule's reach, and 'its end is the review's road' says where a beside gate's end normally goes without showing that a beside gate whose runner died is ended without a hand (the bundle does not say who writes the beside line, and the block shows no path that ends it). Contrast D5, which names the test that shows its excluded case is covered; D6 names none, so its scope rests on an unmeasured premise. To clear: adopt the beside attempt too, or show by a test in this suite (a runner dead mid beside-gate, the gate ended, the restarted runner) that the review road ends it with no hand, and then the decision is within."
+    },
+    {
+     "id": "D7 minutes 0.0",
+     "class": "within",
+     "summary": "The adopted run line records minutes 0.0.",
+     "why": "A recording detail of the run line; narrows nothing asked."
+    },
+    {
+     "id": "D8 no lane tree",
+     "class": "within",
+     "summary": "With no lane tree in the pool nothing is adopted and the next poll asks again.",
+     "why": "A retry on the next poll, not an exclusion; the adoption still happens when the tree is there."
+    },
+    {
+     "id": "D9 no flow-test case",
+     "class": "within",
+     "summary": "Tested in the runner's own suite (runner/run/tests/stream/orphan.rs), not in common.md's flow test.",
+     "why": "The task line asks for a test in rust/gate/crates/lane/src/runner/; the flow test covers steps with no runner."
+    },
+    {
+     "id": "D10 untested_by_design entry",
+     "class": "within",
+     "summary": "The new test file joins TASK_TICK_BRANCH ident.json's untested_by_design with its siblings' reason.",
+     "why": "Classification of the new test file alongside its siblings; changes no asked behavior."
+    },
+    {
+     "id": "D11 kill simulated by a cut log",
+     "class": "within",
+     "summary": "The red-first test 'kills the runner mid-gate' by cutting the lane log where the dead runner stopped, a dead pid's start line first, the gate's output left whole; a separate test holds the tree with a live gate.",
+     "why": "The runner adopts from the log and the tree lock alone, and the tests exercise both states a kill leaves; this is the task line's 'test that kills the runner mid-gate' as the adopting code can observe it, and fits the GM's 2026-12-16 wish for fast unit tests over end-to-end process runs."
+    },
+    {
+     "id": "D12 T654 duplicate stubs removed",
+     "class": "within",
+     "summary": "The later copies of the unfilled plan stubs of T640, T643, T644 and T648 removed, because spec-lint's duplicate-section check refused this section.",
+     "why": "Housekeeping needed to record this plan section; each removed copy was an unfilled duplicate of a stub kept elsewhere, no part emptied; narrows no task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T646 (the round arbiter's ruling ask:lane-551-dead-attempt, 2026-12-16: lane-551's runner killed by memguard at 14:24Z, its gate red at 14:53Z with no `run` line, the batch stood until `make lane-end` at 15:18Z; 477 T625 mended only the hand-in's wait)",
+    "### T646 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 read the result from the attempt log",
+     "summary": "The restarted runner reads the dead attempt's reds from its log and writes the run line itself rather than re-running the gate.",
+     "class": "within",
+     "why": "The task line names exactly this as its first remedy ('reads its result from the attempt log and writes the run line itself, or re-runs the gate')."
+    },
+    {
+     "id": "D2 orphan reading by the pid of the last lane start line",
+     "summary": "orphan(): the batch's last fixup line is early, names its attempt file or a beside gate's file, no run/beside line of it stands, no ended fixup follows, and the last lane start line before it names a pid not this runner's.",
+     "class": "within",
+     "why": "The task line defines the orphan as 'the pid that started it gone: the last lane start line before the attempt's lines'; the ruling's tooling_fix uses the same 'pid that started it'."
+    },
+    {
+     "id": "D3 only a gate that owed an early fix-up is adopted",
+     "summary": "An attempt or beside gate with no early fixup line is not adopted; the existing resume re-runs a gating batch as its next attempt, and the review's road gates afresh when no beside line stands.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose (ask:lane-551-dead-attempt, task line T646) is that a runner killed mid-gate no longer deadlocks the lane. Only the early line made the batch read 'awaiting its fix-up', which the resume and poll pass by; without it the batch is already re-gated, which is the task line's own second remedy ('or re-runs the gate'). Nothing the task asked for is left deadlocked. Adjudicated per case: the plain attempt and the beside gate each fall to an existing re-gate path the plan names."
+    },
+    {
+     "id": "D4 the gate beside a tier review is adopted",
+     "summary": "A beside gate (<batch>.beside-<n>.log) owing an early fix-up is adopted: a beside line written (done 2/0/-1, t0 the early line's, head the lane tree's HEAD, adopted), which fixup::head::held, fixup/unbriefed.rs and review::standing wait for; tested through to the fix-up's commit, a CLEAR reply and a landing with no hand.",
+     "class": "within",
+     "why": "Answers rounds 1 and 2's NOT LEGITIMATE D6: the task line's orphaned attempt is any attempt whose runner died, and a beside gate is one; the exclusion is gone and the case is tested."
+    },
+    {
+     "id": "D5 wait while a gate still holds the tree and the file shows no end",
+     "summary": "Adoption waits for the next poll while l7r_gate_tree::lock::holder shows a gate holding the lane's tree and the attempt file has no end; with no holder and no end, code/done -1.",
+     "class": "within",
+     "why": "The task line's orphan is one whose 'attempt log ended'; waiting on a still-running gate keeps to that, and ending a gate that is gone with -1 serves the purpose of no deadlock."
+    },
+    {
+     "id": "D6 minutes 0.0 on the adopted line",
+     "summary": "The adopted run/beside line carries minutes 0.0.",
+     "class": "within",
+     "why": "A field detail the request does not settle; no requested behavior depends on it."
+    },
+    {
+     "id": "D7 no lane tree in the pool: nothing adopted until the next poll",
+     "summary": "Adoption is deferred while the pool holds no lane tree.",
+     "class": "within",
+     "why": "A deferral to the next poll, not a case left unhandled; the purpose is still met when the tree returns."
+    },
+    {
+     "id": "D8 entry points: run::resume and fixup::poll",
+     "summary": "adopt() is asked by run::resume under the tree lock and by fixup::poll under the step's lock, before anything else of the batch.",
+     "class": "within",
+     "why": "The task line puts it in the restarted runner under rust/gate/crates/lane/src/runner/."
+    },
+    {
+     "id": "D9 the test kills the runner as a log shows it, in the runner's own suite, no flow-test case",
+     "summary": "Red-first tests cut the lane log where a killed runner stops, with a dead pid's start line, in runner/run/tests/stream/orphan.rs; no new flow-test case; 5 of 7 red on adopt returning false (one-shot label 2026-12-16, make rust-test).",
+     "class": "within",
+     "why": "The task line asks for 'a test that kills the runner mid-gate'; the adoption reads only the log and the pid, so the log a killed runner leaves is that kill as the code sees it. The test enforces the requested behavior."
+    },
+    {
+     "id": "D10 tests' file in untested_by_design",
+     "summary": "orphan.rs tests join TASK_TICK_BRANCH ident.json untested_by_design with their siblings' reason.",
+     "class": "within",
+     "why": "Bookkeeping with the siblings' existing reason; narrows nothing asked."
+    },
+    {
+     "id": "D11 T654 built here: duplicate plan stubs removed, T653's empty stub filled with the template",
+     "summary": "The later copy of each duplicate stub (T640, T643, T644, T648, T649, T651, T652) removed and plan/114 emptied and dropped from plan.md's list; T653's bodiless stub given the task-add template.",
+     "class": "within",
+     "why": "Every copy was an unfilled stub, so nothing of any task's plan is lost; the lint refused this section without it. Removes nothing the GM asked for."
     }
    ]
   }

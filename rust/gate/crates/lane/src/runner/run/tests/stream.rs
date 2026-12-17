@@ -747,6 +747,7 @@ fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
 }
 
 mod head;
+mod orphan;
 mod reply;
 mod unbriefed;
 
