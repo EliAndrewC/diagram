@@ -6228,6 +6228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T684 (a plan review's round 3 deadlocked under an arbiter accept, 477 T648, 2026-12-17)": {
+   "sha256": "504984585287095cf3cfeaeadc18ec7275fc8b449222552663fe8efb762b8d67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T684 Approach (checklist part A)": {
+   "sha256": "1712d699f640e5049fe5d754ca44095ea37024a67bf7582c56570dbb7f57006c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25967,6 +25979,58 @@
      "summary": "Green on the two new tests and builder-checks over rustc and measure; done shown by the first holder-peaks after landing showing dependents check rows and the unclosed count falling by the check marks.",
      "class": "within",
      "why": "Verification of exactly what the task line asks (the compile visible to holder-peaks); enforcement of the request, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T684 (a plan review's round 3 deadlocked under an arbiter accept, 477 T648, 2026-12-17)",
+    "### T684 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T684-fix",
+     "summary": "plan_cap_held no longer holds a capped plan round whose own trigger checks::arbiter::ruled finds ruled (any ruling: continue, accept, process-fault), searched in the trigger's feature's rulings in this tree and the home tree and in the common record (477 T321)",
+     "class": "within",
+     "why": "Fixes a deadlock found by hand (dispatch refused 'owed', arbiter refused 'already ruled', tick refused), which the GM's 2026-12-16 'a gap found by hand is filed, and worked at once' asks be fixed; one ruling per trigger means a ruled trigger owes nothing, so no cap is waived."
+    },
+    {
+     "id": "T684-next-round-held",
+     "summary": "the round past the ruled one trips its own trigger as before",
+     "class": "within",
+     "why": "Keeps the round cap intact beyond the one ruled trigger; nothing the GM asked is relaxed."
+    },
+    {
+     "id": "T684-accept-not-verdict",
+     "summary": "an arbiter accept lets the round run; it does not stand as the builder's verdict, so the tick needs a current review",
+     "class": "within",
+     "why": "The accept's CLEAR sat only in the home tree and judged a section revised after round 2; requiring a review of the current text adds checking, contradicts nothing in request.md, and resolves the deadlock the task names."
+    },
+    {
+     "id": "T684-test-file",
+     "summary": "the red-first test lives in its own ruled_tests.rs because tests.rs passed the 1,000-line bar (1,014 lines, measured 2026-12-17)",
+     "class": "within",
+     "why": "Layout only; the test enforces the fix the task asks for."
+    },
+    {
+     "id": "T684-left-T710",
+     "summary": "the arbiter's bundle showing one CLEAR round where rounds 1 and 2 were BLOCKED is filed as T710, not fixed here",
+     "class": "within",
+     "why": "A defect outside this guard, filed as its own task as the GM's 2026-12-16 'filed, and worked at once / added to the queue' asks; nothing in request.md requires it to be bundled into T684."
+    },
+    {
+     "id": "T684-left-T712",
+     "summary": "an accept's CLEAR written only to the home tree's plan-review.json is filed as T712, not fixed here",
+     "class": "within",
+     "why": "A defect in the arbiter crate's verdict writer, filed and queued; this task's fix removes the deadlock independently."
+    },
+    {
+     "id": "T684-spec-cap-left",
+     "summary": "spec_cap_refusal counts continues the same way but is left: a closing ruling ends the pass through accepted_pass, so it does not deadlock",
+     "class": "within",
+     "why": "Reasoned as not a wrong outcome (no deadlock); a same-shaped code path that works is a difference, not a defect."
     }
    ]
   }
