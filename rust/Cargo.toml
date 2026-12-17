@@ -101,11 +101,16 @@ missing_panics_doc = "allow"
 similar_names = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 
-# THE TESTS AND THE COVERAGE RUN BUILT OPTIMIZED (the GM 2026-11-07: "There's no way anything should be running for that
-# long"): unoptimized, the crate's own tests took about 17.6 minutes (measured 2026-11-07, `make rust-test`), most of it the
-# row seating's geometry; `cargo test` and `cargo llvm-cov` both build this profile, and llvm-cov instruments before optimizing
+# THE WORKSPACE'S OWN CRATES BUILT UNOPTIMIZED, EVERY DEPENDENCY AND THE MAP CRATES OPTIMIZED (477 T691). `cargo test` and
+# `cargo llvm-cov` both build this profile, and llvm-cov instruments before optimizing. At opt-level 2 everywhere (set 2026-11-07
+# for the map crates, the GM: "There's no way anything should be running for that long": unoptimized, the hamlet stages' own tests
+# took about 17.6 minutes, most of it the row seating's geometry), the lane, land and task crates' clean test build took 792 s;
+# at 0, every dependency kept at 2, 159 s (their unit time -85%), their suites no slower (serial 1.02, 1.02, 1.09) and a warm
+# signature edit of `l7r_shared` no faster (477 T661, `docs/records/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
+# cost: the tests that are their own code's compute, `l7r_shared`'s and `l7r_guard`'s, about 2-3x (477 T655,
+# `docs/records/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
 [profile.dev]
-opt-level = 2
+opt-level = 0
 # LINE TABLES ONLY (feature 449 T96, measured 2026-11-11, scratchpad/t96/bench.py, each edit and its revert): full debug info made a
 # gate crate's test binary 136 MB and its link 1.2-15 s under GNU ld; line tables keep a panic's file and line and the coverage
 # report (llvm-cov reads its own mapping, not DWARF: claims' and core's reports the same line for line), and halved the target.
@@ -118,6 +123,15 @@ opt-level = 2
 # file and line in a RUST_BACKTRACE frame (nothing here sets it) and a debugger's source view. Do not add line tables back for a panic's
 # location or the coverage report; neither needs them.
 debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.l7r_phases]
+opt-level = 2
+
+[profile.dev.package.l7r_mode_a]
+opt-level = 2
 
 # THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`
 # and `l7r-guard` build this profile (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`), into `<target>/tool/`. Cargo's release

@@ -21,4 +21,4 @@ Workspace opt-level 0, left to its trial above, was measured by 477 T661 over th
 fell from 792 s to 159 s, and the crates' unit time from 1,975 s to 304 s. Their suites ran no slower: serial sums at 0 against 2
 were 1.02 (lane), 1.02 (land) and 1.09 (task), and the parallel medians were within the load's noise. A warm rebuild after a
 signature edit of `l7r_shared` was no faster (75 and 46 s against 54 and 58 s). It is not declined: the move, with the map crates
-kept at 2, is filed as 477 T691.
+kept at 2, is made by 477 T691 (`rust/Cargo.toml`'s `[profile.dev]`).
