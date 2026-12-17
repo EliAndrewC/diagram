@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T723 [kind: local/tooling] a stopped carry or hand-in drops an archive-rule error from its stop list: resolve_parts turns merge::resolve's Err (e.g. 'git mv ... failed: fatal: conflicted') into a stop naming no path, and carry/apply.rs's left() keeps only stops that open with an unmerged path, so every path reads 'its rule would resolve it' and the error itself is never printed (seen 2026-12-17 in 477 T717's red flow case, rust/gate/crates/land/src/land/carry/{resolve.rs,apply.rs}); say an unplaced stop whole beside the paths
       research: rendering
+- [ ] T726 [blocking] [kind: local/tooling] the round arbiter's tooling fix (ask:b4-facts-reversal, 2026-12-17 ~11:5xZ): narrow the reversal tripwire so it owes no arbiter ruling for a reversal on a file with no check rounds - the very case make arbiter-bundle refuses as empty ('a reversal with no check rounds on ... and no history of ...') - leaving such in-tree builder iteration to the builder's own brief tripwire; a guard owing a ruling its bundle tool cannot build held the coordinator at least 17 minutes (reversal:/diagram/.worktrees/b4/rust/guard/shared/src/builder_queue/facts.rs, owed ~11:2xZ to 11:46Z); tested; built with ARBITER_FIX=ask:b4-facts-reversal
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
