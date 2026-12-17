@@ -89,6 +89,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T695 [detection] [kind: local/tooling] a process ident's history.md cannot pass the 20,000-byte md-size bar: check-md-size refuses it (no baseline row) while check process-idents (ident.rs REQUIRED, format.rs file set, history_gaps.rs, measurement.rs, review.rs) and decision_quiz.rs read history.md alone, so no split is accepted - POOL_TREES_KEPT_BUSY/history.md 21,606 bytes after 477 T633's required entry (19,939 at base), COORDINATOR_ONLY_ORCHESTRATES 19,995; 477 T633's hand-in refused on it (filed from T633's tree, where its builder's task-add left it uncommitted as T688, 2026-12-17; T633's hand-in waits on it)
       research: rendering
+- [ ] T696 [kind: local/tooling] a task a builder files while its hand-in is refused never reaches staging (2026-12-17: T633's builder filed T688 with make task-add in /diagram/.worktrees/b5, reported 'filed: T688', but the task rode its uncommitted hand-in, which md-size refused; the session prioritized a task that existed nowhere, and T633 waited 2.5 h on it - refiled as T695): a builder's make task-add files onto staging at once, as the session's does (477 T542), or builder-done files its owed tasks before any refusal; its report says where each filed task stands; flow test of a refused hand-in whose builder filed a task
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
