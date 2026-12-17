@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "the GM 2026-12-17 ('if it looks safe to bump it up to five'): MemAvailable 7.3-7.9 GB at 19:2x-19:5xZ and 6.1 GB at 20:14Z with 4 builders and a tier snapshot building, memguard killing nothing",
+    "state": "6",
+    "why": "the GM 2026-12-17 asked whether to try more builders: at 5 held the 95th-percentile anon was 6.81 GiB of the 10 GiB cgroup, no OOM kill in 67 h; at 6 held over 5.8 h the 95th was 7.26 GiB, peak 8.91; 489 T05's closing half waits for a tree and is on the move's critical path",
     "who": "Eli Courtwright",
-    "utc": "2026-12-17T20:14:29Z"
+    "utc": "2026-12-17T23:17:03Z"
   },
   "lane-dispatch": {
     "state": "runner",
