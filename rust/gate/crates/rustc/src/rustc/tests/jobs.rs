@@ -15,8 +15,8 @@ use crate::rustc::slot::{
     around, around_small, take, Slots, DEFAULT, SMALL, SMALL_DEFAULT as LANE,
 };
 
-fn wide_jobs() -> Option<String> {
-    Some(WIDE_DEFAULT.to_string())
+fn wide_jobs() -> String {
+    WIDE_DEFAULT.to_string()
 }
 
 fn args() -> Vec<String> {
@@ -41,7 +41,10 @@ fn a_wide_slot_and_the_lane_each_bound_the_cargo_they_start_at_their_own_jobs() 
     let mut env = BTreeMap::new();
     let wide = around(&world, &args(), &mut env);
     assert!(wide.is_some());
-    assert_eq!(env.get(JOBS).map(String::as_str), wide_jobs().as_deref());
+    assert_eq!(
+        env.get(JOBS).map(String::as_str),
+        Some(wide_jobs().as_str())
+    );
     drop(wide);
     // a build told alone in the lane: the lane's
     let mut env = BTreeMap::new();
@@ -55,7 +58,10 @@ fn a_wide_slot_and_the_lane_each_bound_the_cargo_they_start_at_their_own_jobs() 
     let mut env = BTreeMap::new();
     let over = around_small(&world, &a, &args(), &mut env);
     assert!(over.is_some());
-    assert_eq!(env.get(JOBS).map(String::as_str), wide_jobs().as_deref());
+    assert_eq!(
+        env.get(JOBS).map(String::as_str),
+        Some(wide_jobs().as_str())
+    );
 }
 
 #[test]
@@ -74,12 +80,15 @@ fn a_call_past_the_ceiling_runs_without_a_slot_but_still_at_the_slots_jobs_and_n
     });
     let mut env = BTreeMap::new();
     assert!(around(&waiter, &args(), &mut env).is_none());
-    assert_eq!(env.get(JOBS).map(String::as_str), wide_jobs().as_deref());
+    assert_eq!(
+        env.get(JOBS).map(String::as_str),
+        Some(wide_jobs().as_str())
+    );
     // no slots at all (`L7R_BUILD_SLOTS=0`, a run under a holder): nothing set, the holder's own -j inherited
     let off = world_with(&root, "exit 0");
     let mut env = BTreeMap::new();
     assert!(around(&off, &args(), &mut env).is_none());
-    assert!(env.get(JOBS).is_none());
+    assert!(!env.contains_key(JOBS));
 }
 
 #[test]
