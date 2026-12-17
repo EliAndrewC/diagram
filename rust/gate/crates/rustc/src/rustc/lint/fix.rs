@@ -157,33 +157,89 @@ fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i3
     (0, String::new(), false)
 }
 
-// One crate's fix: its passes with `--fix`, then its format, then its strict lint; the exit and the words of the first that failed,
-// 0 where none did - a failure that broke the crate's build leaving its files as the call found them ([`failed`]).
-fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
+// Each file of `pre` put back as it held it (a rewrite undone).
+fn restored(pre: &[(PathBuf, Vec<u8>)]) {
+    for (path, bytes) in pre {
+        if std::fs::read(path).ok().as_ref() != Some(bytes) {
+            let _ = std::fs::write(path, bytes);
+        }
+    }
+}
+
+// THE CALL'S OWN REWRITES (477 T680, [`super::rewrite`]): where the strict lint `ran` red names a site of `format_push_string` or
+// `format_collect` and broke no build, each is rewritten to `write!`, the crate formatted and linted strictly again - the lint to
+// judge the crate by and the count rewritten. A rewrite whose format or lint fails to build is put back, and `ran` stands, so a
+// rewrite never hands on a red worse than the one it found.
+fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
+    let at = manifest.parent().unwrap_or(&world.root);
+    let found = super::rewrite::sites(&ran.stderr);
+    if found.is_empty() || ran.stderr.contains("error[E") {
+        return (ran, 0);
+    }
+    let pre = sources(at);
+    let count = super::rewrite::rewrite(at, &found);
+    if count == 0 {
+        return (ran, 0);
+    }
+    if formatted(world, manifest).0 != 0 {
+        restored(&pre);
+        return (ran, 0);
+    }
+    let (again, _) = super::linted(world, manifest, None);
+    if format!("{}{}", again.stdout, again.stderr).contains("error[E") {
+        restored(&pre);
+        return (ran, 0);
+    }
+    (again, count)
+}
+
+// One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
+// that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
+// failure that broke the crate's build leaving its files as the call found them ([`failed`]).
+fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, usize) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
         let all = [words, &FIX].concat();
         let ran = cargo_small(world, &all, manifest, &after);
         if ran.code != 0 {
-            return failed(&ran, "", true, found);
+            let (code, why) = failed(&ran, "", true, found);
+            return (code, why, 0);
         }
     }
     let (code, why) = formatted(world, manifest);
     if code != 0 {
-        return (code, why);
+        return (code, why, 0);
     }
     // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
     let (ran, _) = super::linted(world, manifest, None);
+    let (ran, count) = if ran.code == 0 {
+        (ran, 0)
+    } else {
+        rewrites(world, manifest, ran)
+    };
     if ran.code != 0 {
-        return failed(
+        let (code, why) = failed(
             &ran,
             "still red under -D warnings after the fixes: ",
             false,
             found,
         );
+        return (code, why, count);
     }
-    (0, String::new())
+    (0, String::new(), count)
+}
+
+// What a crate's fix says it did where it lints clean: `stands` its lint's green kept before its format, `count` the sites the call
+// rewrote itself (477 T680).
+fn done(stands: bool, count: usize) -> String {
+    if stands {
+        "lint unchanged before its format, which moved its files; formatted, and the crate lints clean".to_owned()
+    } else if count > 0 {
+        format!("clippy's machine fixes applied, {count} site(s) of format_push_string or format_collect rewritten to write!, then formatted, and the crate lints clean")
+    } else {
+        "clippy's machine fixes applied, then formatted, and the crate lints clean".to_owned()
+    }
 }
 
 // `lint --fix` over the crates `named`, one after another, a crate whose lint stands green passed over and a crate left clean
@@ -201,21 +257,18 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
         let stands = Verdict::ask(world, "lint", manifest, Some(&inputs)).1;
         // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate (468 T262 over T269),
         // a moved one linted strictly again (468 T274)
-        let (code, why, kept) = if stands {
-            standing(world, manifest, &before)
+        let (code, why, kept, count) = if stands {
+            let (code, why, kept) = standing(world, manifest, &before);
+            (code, why, kept, 0)
         } else {
-            let (code, why) = fixed(world, manifest, &before);
-            (code, why, false)
+            let (code, why, count) = fixed(world, manifest, &before);
+            (code, why, false, count)
         };
         said(world, manifest, began, code, kept);
         if sources(at) != before {
             inputs = Kept::read(world, "lint", Reads::Source, &found);
         }
-        let done = if stands {
-            "lint unchanged before its format, which moved its files; formatted, and the crate lints clean"
-        } else {
-            "clippy's machine fixes applied, then formatted, and the crate lints clean"
-        };
+        let done = done(stands, count);
         if kept {
             let _ = writeln!(
                 stdout,

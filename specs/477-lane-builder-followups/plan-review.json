@@ -2920,6 +2920,64 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T680": {
+   "section_sha256": "c9a01519bb24ccf734b519c05bd5e1617d1cc0de9316cee4f05473326ba927fe",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "allow-similar_names",
+     "summary": "similar_names allowed in rust/Cargo.toml's workspace lints and in the three manifests with their own lint table (rust/guard, rust/guard/shared, rust/phases), rather than kept; chosen by the builder, labeled a deliberate deviation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Classed as a narrowing because the GM's words are 'I agree we should keep linting' and he approved keeping clippy (2026-12-15), and the block itself calls the allow a deviation. It is legitimate because his own words give the test for keeping a check: 'If those are providing real benefit then that's one thing ... there are big costs over time ... Sometimes there are even bigger benefits - sometimes not', and the linter 'applies the fixes automatically'. similar_names has no machine fix, and T672's record shows its 4 sites were names a letter apart, renamed by hand for no reader's gain. So it fails his test, and clippy and linting stay. The three extra manifests are the same decision: they keep their own lint tables, so the workspace allow alone would not reach them. The task line (the session's build, not his words) names only rust/Cargo.toml."
+    },
+    {
+     "id": "allow-case_sensitive_file_extension_comparisons",
+     "summary": "case_sensitive_file_extension_comparisons allowed in the same four manifests, rather than kept; the 9 existing expect attributes stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from similar_names, because this lint guards a behavior and not a naming style. Legitimate on the same words of the GM (keep the checks that give real benefit; linting is kept): T672's 3 sites compare extensions of the tree's own files, all named in lower case (observed 2026-12-16), so no wrong outcome is left behind (constitution XIV: a defect is a wrong outcome). The allow reaches every future comparison and not just those 3 sites. A future comparison on a name the tree does not control, if it read wrong, would be a defect to fix when found, not something this plan leaves in place. The 9 sites already marked with expect keep their per-site marking."
+    },
+    {
+     "id": "rewrite-forms",
+     "summary": "The rewrite runs only where the strict lint is red after clippy's fixes; push_str(&format!) becomes let _ = write!(s, ..); map(format!).collect() becomes a fold with write!; a format string ending in one newline takes writeln!; use std::fmt::Write as _ is added where no fmt::Write is named",
+     "class": "within",
+     "why": "Not labeled by the author. These are the mechanics of the task line's 'write! into the String' and the forms the fix-up builders wrote by hand. They narrow nothing, and they follow the GM's 'the linter could usually apply fixes itself'."
+    },
+    {
+     "id": "sites-from-rendered-text",
+     "summary": "The rewrite takes its sites from the strict lint's rendered diagnostics, not clippy's JSON, as lint.rs's named does",
+     "class": "within",
+     "why": "A way of carrying out the rewrite. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "text-rule-not-parse",
+     "summary": "A narrow text rule for the two forms; a site it cannot read is left as clippy named it, for the builder",
+     "class": "within",
+     "why": "Nothing the GM said asks that every site of these lints be rewritten by machine; his words are that the linter 'could usually apply fixes itself'. An unread site falls back to today's path (a fix-up builder), so nothing he asked for is taken away."
+    },
+    {
+     "id": "put-back-on-worse-build",
+     "summary": "A rewrite whose format fails, or whose second strict lint names a compiler error, is put back and the first red stands; a first red holding a compiler error is not rewritten",
+     "class": "within",
+     "why": "Applies the lane's standing rule (468 T238: a fix that breaks the build is never handed on) to the new rewrite alone and leaves clippy's own fixes as they are. It narrows no part of the request."
+    },
+    {
+     "id": "count-in-crate-line",
+     "summary": "The number of sites rewritten is named in the crate's lint-fix line",
+     "class": "within",
+     "why": "Reports what the new step did. It adds no behavior and narrows nothing."
+    },
+    {
+     "id": "builder-checks-rustc-only",
+     "summary": "make builder-checks over rust/gate/crates/rustc alone; the four manifests' lint-level edits are judged by the lane's lint",
+     "class": "within",
+     "why": "Verification scope that follows the standing rule that builders do not lint (464 T153). The manifests' edits change lint levels only, and the lane's lint still judges them, so no check is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6063,6 +6121,18 @@
   },
   "### T694 Approach (checklist part A)": {
    "sha256": "b1648989c06fd1db5b8532477b592e2cc826cec6bdd1098678ec5cddf70b1c99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T680 (477 T672's measurement: format_push_string 5, format_collect 3, similar_names 4 and case_sensitive_file_extension_comparisons 3 of the 46 lint sites the lane's lint-fix left, 2026-12-14..17)": {
+   "sha256": "14994ddb900f3486b8f6cb74a1b2d7aa4af54fd5be71e22b282a7b4f313a989e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T680 Approach (checklist part A)": {
+   "sha256": "6f9c0061c1435143d9b84fec8405cf254c0d17262be8d6148b2981716e2b8575",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -25476,6 +25546,66 @@
      "summary": "The knob is judged against T689's falsifier: a memguard kill, or a shared sample past 9.0 GiB with the critical slot or refresh held, against T621's fit.",
      "class": "within",
      "why": "Restates the standing falsifier from the build-slot audit; adds no scope and relaxes none."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T680 (477 T672's measurement: format_push_string 5, format_collect 3, similar_names 4 and case_sensitive_file_extension_comparisons 3 of the 46 lint sites the lane's lint-fix left, 2026-12-14..17)",
+    "### T680 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "allow-similar_names",
+     "summary": "similar_names allowed in rust/Cargo.toml's workspace lints and in the three manifests with their own lint table (rust/guard, rust/guard/shared, rust/phases), rather than kept; chosen by the builder, labeled a deliberate deviation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Classed as a narrowing because the GM's words are 'I agree we should keep linting' and he approved keeping clippy (2026-12-15), and the block itself calls the allow a deviation. It is legitimate because his own words give the test for keeping a check: 'If those are providing real benefit then that's one thing ... there are big costs over time ... Sometimes there are even bigger benefits - sometimes not', and the linter 'applies the fixes automatically'. similar_names has no machine fix, and T672's record shows its 4 sites were names a letter apart, renamed by hand for no reader's gain. So it fails his test, and clippy and linting stay. The three extra manifests are the same decision: they keep their own lint tables, so the workspace allow alone would not reach them. The task line (the session's build, not his words) names only rust/Cargo.toml."
+    },
+    {
+     "id": "allow-case_sensitive_file_extension_comparisons",
+     "summary": "case_sensitive_file_extension_comparisons allowed in the same four manifests, rather than kept; the 9 existing expect attributes stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from similar_names, because this lint guards a behavior and not a naming style. Legitimate on the same words of the GM (keep the checks that give real benefit; linting is kept): T672's 3 sites compare extensions of the tree's own files, all named in lower case (observed 2026-12-16), so no wrong outcome is left behind (constitution XIV: a defect is a wrong outcome). The allow reaches every future comparison and not just those 3 sites. A future comparison on a name the tree does not control, if it read wrong, would be a defect to fix when found, not something this plan leaves in place. The 9 sites already marked with expect keep their per-site marking."
+    },
+    {
+     "id": "rewrite-forms",
+     "summary": "The rewrite runs only where the strict lint is red after clippy's fixes; push_str(&format!) becomes let _ = write!(s, ..); map(format!).collect() becomes a fold with write!; a format string ending in one newline takes writeln!; use std::fmt::Write as _ is added where no fmt::Write is named",
+     "class": "within",
+     "why": "Not labeled by the author. These are the mechanics of the task line's 'write! into the String' and the forms the fix-up builders wrote by hand. They narrow nothing, and they follow the GM's 'the linter could usually apply fixes itself'."
+    },
+    {
+     "id": "sites-from-rendered-text",
+     "summary": "The rewrite takes its sites from the strict lint's rendered diagnostics, not clippy's JSON, as lint.rs's named does",
+     "class": "within",
+     "why": "A way of carrying out the rewrite. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "text-rule-not-parse",
+     "summary": "A narrow text rule for the two forms; a site it cannot read is left as clippy named it, for the builder",
+     "class": "within",
+     "why": "Nothing the GM said asks that every site of these lints be rewritten by machine; his words are that the linter 'could usually apply fixes itself'. An unread site falls back to today's path (a fix-up builder), so nothing he asked for is taken away."
+    },
+    {
+     "id": "put-back-on-worse-build",
+     "summary": "A rewrite whose format fails, or whose second strict lint names a compiler error, is put back and the first red stands; a first red holding a compiler error is not rewritten",
+     "class": "within",
+     "why": "Applies the lane's standing rule (468 T238: a fix that breaks the build is never handed on) to the new rewrite alone and leaves clippy's own fixes as they are. It narrows no part of the request."
+    },
+    {
+     "id": "count-in-crate-line",
+     "summary": "The number of sites rewritten is named in the crate's lint-fix line",
+     "class": "within",
+     "why": "Reports what the new step did. It adds no behavior and narrows nothing."
+    },
+    {
+     "id": "builder-checks-rustc-only",
+     "summary": "make builder-checks over rust/gate/crates/rustc alone; the four manifests' lint-level edits are judged by the lane's lint",
+     "class": "within",
+     "why": "Verification scope that follows the standing rule that builders do not lint (464 T153). The manifests' edits change lint levels only, and the lane's lint still judges them, so no check is dropped."
     }
    ]
   }

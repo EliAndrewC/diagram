@@ -51,6 +51,7 @@ use std::path::Path;
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
 pub(super) mod fix;
+pub(super) mod rewrite;
 pub(super) mod wide;
 
 // What every pass is told after `--`: warnings denied, and clippy's lints run over the crate alone (`--no-deps`, 468 T109).
