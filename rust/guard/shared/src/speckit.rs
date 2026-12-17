@@ -538,6 +538,28 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
     Ok(closes(&status_of(&read_text(&spec)?)))
 }
 
+// The most tasks a feature holds (489 D2, FR-001, FR-003): `make task-add` refuses a filing that would be a feature's TASK_CAP-th,
+// counting every id it holds, open, done or withdrawn - the GM's "no feature growing beyond 100 tasks or something" (489
+// request.md), held until the process reviewer rules on the number (RN-199). The one place it is set; the move (489 step 2) reads it.
+// PROCESS: GUESS - the GM's round number, no ident stands until RN-199's ruling.
+pub const TASK_CAP: usize = 100;
+
+// The features the spec text `text`'s `**Successors**:` line names, in order (489 D3): each run of digits on it, none without the
+// line. A closing feature's successors are recorded there by a spec amendment, and `make task-add`'s refusal names them.
+#[must_use]
+pub fn successors(text: &str) -> Vec<String> {
+    let Some(line) = text
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("**Successors**:"))
+    else {
+        return Vec::new();
+    };
+    line.split(|c: char| !c.is_ascii_digit())
+        .filter(|n| !n.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 // GUARD_EDIT_OK: feature 470 T153 - the status line's closing word asked of spec text already read
 // Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? [`closed_by_status`] over text already read (470 T153).
 #[must_use]

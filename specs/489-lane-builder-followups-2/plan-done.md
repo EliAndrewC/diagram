@@ -65,3 +65,86 @@
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-17 -->
+### T02 (489 plan step 1, the cap: D2, D3; US1, FR-001 to FR-003, FR-010, FR-013; SC-001)
+
+- **Approach**: `make task-add` refuses, under the filing lock and before anything is written, a feature's `TASK_CAP`-th task and
+  any task in a Closed feature, naming where it goes. `l7r_shared::speckit` gains `TASK_CAP = 100` (the one setting, FR-003;
+  `PROCESS: GUESS` until RN-199 rules) and `successors(text)`, the spec's `**Successors**:` line read in order (D3). The task
+  crate's `task_add/id.rs` splits `next_id`'s read into `held` (the ids as written and the reserved ones) and adds `count` - the
+  distinct ids of every file and ref `next_id` reads plus the shared reservation's (D2: a box in two files is one id, open, done
+  and withdrawn alike; observed 2026-12-17, method: the code read). `task_add/cap.rs` asks it: a count of `cap - 1` or more refuses (98 files its 99th, 99 is refused its
+  100th; measured 2026-12-17 (`task_add/tests/cap.rs`)). `task_add/closed.rs`'s 470 T153 note ("said, not refused") becomes the Closed refusal, whatever the count (FR-010),
+  and `elsewhere` names the successors and the command filing into the last one whose spec is not Closed (D1); with none named,
+  one claimed first (`make claim`) and recorded by a spec amendment, and at the cap the GM's two routes, the close-and-move
+  preferred, the leave-open one with its condition (FR-013). Red-first 2026-12-17 on the old code (`make rust-test
+  CRATE=rust/gate/crates/task ONLY="task_add::tests::cap task_add::tests::closed"`): 5 failed, 1 passed (the 98-task filing,
+  filed as before); green on the new: 75 of `task_add::tests` pass.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** No feature files a 100th task or any task once Closed; the filer is told where the task goes.
+2. **The constraints.** FR-001 to FR-003, FR-010, FR-013; D1 (the last open successor), D2 (the count, the lock), D3 (the line).
+3. **Where each comes from.** G: the GM's "no feature growing beyond 100 tasks or something" and the two routes (request.md);
+   the rest the spec's and plan's (FAITHFUL 2026-12-16).
+4. **Do they describe the world here?** The count reads what `next_id` already reads (Technical Context, observed 2026-12-16); the
+   tests build features of 98, 99 and 120 ids and a reserved id, measured 2026-12-17 (`make rust-test` of `task_add::tests`).
+5. **The order.** Step 1 of D1, after D11 (a)'s Successors lines (8daf326e76, on staging), before the move tool (T03 to T06).
+6. **The exits.** Green: SC-001's cases in `task_add/tests/cap.rs` and `closed.rs`. Red: what failed recorded and the task set
+   down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared rust/gate/crates/task"`, measured 2026-12-17 (its log): format,
+   tests (shared 1311, task 639 passed), the 33 dependent crates checked, the line bar and the task crate's coverage green; the shared
+   crate's coverage red on 5 lines this change did not write (`builder_queue/policy/closed.rs` 121, 154, `policy/run.rs` 147, 162,
+   `repairs/set_aside.rs` 129, from 477 T640 and T643, both open, their batch's to mend).
+10. **Before moving a constant.** n/a: `TASK_CAP` is new.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A filer at 477 or 485 (past the cap) or a Closed feature is refused with the successor named, where
+   today the box is kept (and, in a Closed one, offered by no walk).
+
+**Found and left?**
+- The count does not yet subtract the ids the task map records as moved out (D2's last clause): no map exists until T04 writes
+  its reader and T05 the move; until a move runs no id is moved out, so the count is exact. Not fixed here: the map is T04's and the move
+  T05's. Filed as T05 (a note folded under its box); lands before T07.
+- The lane's carry on a refusal that names successors keeps its finding deferred (D1 says it files into the last open one); with
+  477 past the cap every lane finding for it stays deferred. Not fixed here: the carry is the lane crate's, a mechanism of its
+  own beyond step 1's unit. Filed as T10; lands before T07.
+- `LANE_FEATURE` is still 477 (`rust/guard/shared/src/checks/arbiter.rs`): `make task-add F=main`'s message names a feature the
+  cap refuses. Not fixed here: which feature the lane's asks go to moves with 477's close (D11 (f)). Filed as T11; lands before T07.
+
+**Performance work?** no - the count re-reads what `next_id` reads (the same git shows), once more a filing.
+
+**Decided by a measurement?** no.
+
+### T09 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+

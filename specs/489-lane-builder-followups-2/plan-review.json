@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T02 (489 plan step 1, the cap: D2, D3; US1, FR-001 to FR-003, FR-010, FR-013; SC-001)": {
+   "sha256": "6e846e3a302841f15065337d6b5ddfbfc8426a1e0004147b2b246459f9dd8817",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "8662584794c91632a270e92d251d82493c1c4fe3d32490e326cf8110f76b2ab9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -399,6 +411,82 @@
      "summary": "If the step is switched off, `make repair-moot R=r<n>` by hand remains the fallback, as before.",
      "class": "within",
      "why": "Unchanged existing behavior named as a fallback; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T02 (489 plan step 1, the cap: D2, D3; US1, FR-001 to FR-003, FR-010, FR-013; SC-001)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-1 threshold",
+     "summary": "A count of TASK_CAP-1 or more refuses: 98 files its 99th, 99 is refused its 100th, under the filing lock, nothing written.",
+     "class": "within",
+     "why": "The GM: 'once it hits its 99th task, then by the time it files the 100th task, it does so in a new feature'; D2 and SC-001 state the same threshold and 'nothing written'."
+    },
+    {
+     "id": "T02-2 count",
+     "summary": "count = distinct ids of every file and ref next_id reads plus the shared reservation's; a box in two files is one id; open, done and withdrawn alike.",
+     "class": "within",
+     "why": "FR-001 and D2 verbatim (moved-out subtraction handled in T02-8)."
+    },
+    {
+     "id": "T02-3 one setting",
+     "summary": "TASK_CAP = 100 in l7r_shared::speckit, tagged PROCESS: GUESS until RN-199 rules.",
+     "class": "within",
+     "why": "FR-003 and D2 (one constant in the shared crate); the GM's 'until the process reviewer is able to take a systematic look'."
+    },
+    {
+     "id": "T02-4 successors line",
+     "summary": "speckit::successors(text) reads the spec's **Successors**: line in order.",
+     "class": "within",
+     "why": "D3: the successors are recorded on that line in the closing feature's spec."
+    },
+    {
+     "id": "T02-5 Closed refusal",
+     "summary": "closed.rs's 470 T153 'said, not refused' becomes a refusal whatever the count.",
+     "class": "within",
+     "why": "FR-010 and D2's last clause, reversing 470 T153 as the spec states."
+    },
+    {
+     "id": "T02-6 refusal text",
+     "summary": "The refusal names the successors and the command filing into the last one whose spec is not Closed; with none, a successor claimed first (make claim) and recorded by a spec amendment, and at the cap the two routes, close-and-move preferred, leave-open with its condition.",
+     "class": "within",
+     "why": "FR-002, FR-013, D3 (claim first, US1 scenario 2) and D1 (last non-Closed successor). Naming a command is information to the filer, not an exception route (D3); the route stays the session's call. A Closed feature with no successor is told to claim one, which is what FR-002/FR-010 owe it; the close-and-move route does not apply to an already-closed feature."
+    },
+    {
+     "id": "T02-7 tests",
+     "summary": "task_add/tests/cap.rs and closed.rs: features of 98, 99 and 120 ids and a reserved id, red-first on the old code.",
+     "class": "within",
+     "why": "Enforcement of SC-001 and FR-001's count (reserved ids, past-cap features); it checks only the requested behavior."
+    },
+    {
+     "id": "T02-8 moved-out subtraction deferred to T05",
+     "summary": "The count does not yet subtract ids the task map records as moved out; the map and the move are T04/T05, filed as a note under T05, landing before T07.",
+     "class": "within",
+     "why": "No reachable state before T04/T05 has a map or a moved-out id, so the count equals FR-001's count at every point until the move exists; the subtraction arrives with the thing it subtracts. Sequencing, not a cut. Rests on the block's own statement that the note is filed under T05 (task-lines.md carries only T02)."
+    },
+    {
+     "id": "T02-9 lane carry deferred to T10",
+     "summary": "Until T10, the lane's carry on a refusal naming successors keeps its finding deferred (as on any refusal today) rather than filing into the last open successor as D1 says; with 477 past the cap, lane findings for it stay deferred.",
+     "class": "within",
+     "why": "Purpose test: the cap holds throughout - no finding is filed into 477, so no feature grows past 100. Defect test: nothing is lost or answered wrongly; the finding is kept deferred and said, the behavior D1 itself accepts when no successor is named. D1's carry routing is the plan's own choice (the request says nothing about the carry), and it is delivered within this feature before the moves (T07). Rests on the block's statement that T10 is filed and lands before T07."
+    },
+    {
+     "id": "T02-10 LANE_FEATURE still 477 until T11",
+     "summary": "make task-add F=main resolves to 477, which the cap now refuses; the refusal names 477's successors. Fixed in T11 with 477's close (D11 (f)), before T07.",
+     "class": "within",
+     "why": "The cap holds and the filer is told where the task goes (FR-002), which is the request's purpose; the remaining step is a redirect, not a wrong outcome. Which feature the lane's asks go to moves with the close (D11 (f)). Rests on the block's statement that T11 is filed and lands before T07."
+    },
+    {
+     "id": "T02-11 order",
+     "summary": "Step 1 lands after D11 (a)'s Successors amendments (8daf326e76, on staging), before the move tool (T03-T06).",
+     "class": "within",
+     "why": "D1 (step 1 first) and D3/D11 (a): the Successors amendments before step 1 lands."
     }
    ]
   }

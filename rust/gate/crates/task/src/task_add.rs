@@ -522,6 +522,10 @@ fn cli_into(
             env,
         ));
     }
+    // 489 T02: a feature's TASK_CAP-th task, or any in a Closed feature, refused under the lock, nothing written
+    if let Some(refused) = cap::refusal(&d) {
+        return after(refused);
+    }
     after(
         match file(
             &root,
@@ -539,7 +543,7 @@ fn cli_into(
 }
 
 // A box [`file`] wrote, taken to its end: each file it wrote put into `wrote`, `make quick`'s lines asked of it ([`checked`]), then
-// [`ended`], the fold told, a paused feature and a closed one said. `at` and `quick` as [`fold::into::file`] takes them.
+// [`ended`], the fold told, a paused feature said. `at` and `quick` as [`fold::into::file`] takes them.
 fn kept(
     at: (&Path, &Path, &str),
     (lines, quick_ok): (&[String], &str),
@@ -563,7 +567,7 @@ fn kept(
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
-    let ended = closed(d, &filing.tid, paused(root, d, &filing.tid, ended, env));
+    let ended = paused(root, d, &filing.tid, ended, env);
     let waits = env("TASK_WAITS").unwrap_or_default(); // 477 T604: `make task-add WAITS=`
     procedure::queued(at, (&filing.tid, &waits), title, ended) // 485 T18: a conversion queued
 }
@@ -911,11 +915,11 @@ fn file<'a>(
     Ok((out, err, filing, placed))
 }
 
+mod cap;
 pub mod carried;
 mod closed;
-mod fold;
-use closed::closed;
 pub mod coordinator;
+mod fold;
 mod held;
 mod id;
 pub mod in_flight;

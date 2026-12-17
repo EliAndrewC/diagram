@@ -1,0 +1,132 @@
+// 489 T02 (D2, D3; FR-001 to FR-003, FR-010, FR-013; SC-001): `make task-add` refuses a feature's 100th task, counting every id it
+// holds, and any task in a Closed feature, nothing written, naming the feature's successors or, with none, the GM's two routes.
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::{landed, quick_repo, words};
+use crate::tests::env_of;
+
+// A feature 9001 whose tasks.md holds `n` boxes T01.. (every other one ticked) and whose spec reads `spec`, committed.
+fn feature_of(
+    tag: &str,
+    n: usize,
+    spec: &str,
+) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+    let (dir, root) = quick_repo(tag);
+    let boxes: String = (1..=n)
+        .map(|i| {
+            format!(
+                "- [{}] T{i:02} task {i}\n",
+                if i % 2 == 0 { "x" } else { " " }
+            )
+        })
+        .collect();
+    put(&root, "specs/9001-x/tasks.md", &boxes);
+    put(&root, "specs/9001-x/plan.md", "");
+    put(&root, "specs/9001-x/spec.md", spec);
+    landed(&root);
+    (dir, root)
+}
+
+fn add(root: &std::path::Path, title: &str) -> crate::Reply {
+    super::super::cli_with(&words(&["9001"]), root, title, &env_of(&[]))
+}
+
+fn tasks(root: &std::path::Path) -> String {
+    std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap()
+}
+
+#[test]
+fn a_feature_of_99_tasks_is_refused_its_100th_its_successors_named() {
+    let (_dir, root) = feature_of(
+        "task-add-cap-99",
+        99,
+        "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n",
+    );
+    let before = tasks(&root);
+    let said = add(&root, "one too many");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 99 tasks (every id it has filed, open, done or withdrawn), so this would be its 100th: TASK_CAP is 100 (489 D2, FR-001). File it in a successor its spec's **Successors**: line names - 9002, 9003 - `make task-add F=9003` (the last one whose spec is not Closed, 489 D1)\n");
+    assert_eq!(tasks(&root), before);
+}
+
+#[test]
+fn a_feature_of_98_tasks_files_its_99th() {
+    let (_dir, root) = feature_of("task-add-cap-98", 98, "# X\n\n**Status**: Open\n");
+    let said = add(&root, "the last one");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(tasks(&root).contains("- [ ] T99 the last one\n"));
+}
+
+#[test]
+fn at_the_cap_with_no_successor_the_two_routes_are_named() {
+    let (_dir, root) = feature_of("task-add-cap-none", 120, "# X\n\n**Status**: Open\n");
+    let said = add(&root, "one too many");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 120 tasks (every id it has filed, open, done or withdrawn), so this would be its 121st: TASK_CAP is 100 (489 D2, FR-001). Its spec names no **Successors**:, so claim one first (`make claim SLUG=<slug>`), record it on that line by a spec amendment and file there, by one of the GM's two routes (489 FR-013): close 9001-x and move its open tasks into the successor (489 US2) - the preferred one; or leave 9001-x to close on its own - only when every open task of it is being worked or is on the lane's run list\n");
+}
+
+#[test]
+fn a_reserved_id_counts_toward_the_cap() {
+    let (_dir, root) = feature_of(
+        "task-add-cap-reserved",
+        98,
+        "# X\n\n**Status**: Open\n**Successors**: 9002\n",
+    );
+    let common = super::common_of(&root);
+    std::fs::write(common.join(super::super::id::RESERVED), "9001-x T99\n").unwrap();
+    let said = add(&root, "one too many");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains(" holds 99 tasks "), "{}", said.stderr);
+}
+
+#[test]
+fn a_closed_successor_is_passed_over_for_the_last_open_one() {
+    let (_dir, root) = feature_of(
+        "task-add-cap-closed-succ",
+        99,
+        "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n",
+    );
+    put(&root, "specs/9002-y/spec.md", "# Y\n\n**Status**: Open\n");
+    put(
+        &root,
+        "specs/9003-z/spec.md",
+        "# Z\n\n**Status**: Done 2026-12-17\n",
+    );
+    let said = add(&root, "one too many");
+    assert!(said.stderr.ends_with(" - 9002, 9003 - `make task-add F=9002` (the last one whose spec is not Closed, 489 D1)\n"), "{}", said.stderr);
+    // every successor closed: the line named, no command
+    put(
+        &root,
+        "specs/9002-y/spec.md",
+        "# Y\n\n**Status**: Withdrawn\n",
+    );
+    let said = add(&root, "one too many");
+    assert!(said.stderr.ends_with(" - 9002, 9003 - every one of them Closed: claim a further successor (`make claim SLUG=<slug>`) and record it on that line by a spec amendment (489 D3)\n"), "{}", said.stderr);
+}
+
+// FR-003, US1 scenario 4: the cap moved, nothing else - a feature of 98 is refused its 99th at 99, filed at 100.
+#[test]
+fn a_changed_cap_is_the_cap() {
+    let (_dir, root) = feature_of("task-add-cap-moved", 98, "# X\n\n**Status**: Open\n");
+    let d = root.join("specs/9001-x");
+    let said = super::super::cap::refusal_at(&d, 99).unwrap();
+    assert!(said.stderr.contains("holds 98 tasks (every id it has filed, open, done or withdrawn), so this would be its 99th: TASK_CAP is 99 "), "{}", said.stderr);
+    assert!(super::super::cap::refusal_at(&d, 100).is_none());
+}
+
+#[test]
+fn ordinals_read_as_english_writes_them() {
+    let ordinal = super::super::cap::ordinal;
+    let got: Vec<String> = [100, 101, 102, 103, 111, 112, 113, 121, 122, 123]
+        .into_iter()
+        .map(ordinal)
+        .collect();
+    assert_eq!(
+        got,
+        [
+            "100th", "101st", "102nd", "103rd", "111th", "112th", "113th", "121st", "122nd",
+            "123rd"
+        ]
+    );
+}

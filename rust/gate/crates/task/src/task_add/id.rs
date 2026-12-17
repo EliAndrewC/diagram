@@ -34,6 +34,37 @@ static ID: LazyLock<Regex> = LazyLock::new(|| {
 // builder filed and handed in onto `staging` - or one `develop` took - is in the tree only once its sync-in merges `develop`; a
 // filing there took such an id and the next `make file-staged` stopped on it as taken. The id is past every id of [`REFS`].
 pub(super) fn next_id(d: &Path) -> Result<String, String> {
+    let (digits, reserved) = held(d)?;
+    let top = digits
+        .iter()
+        .filter_map(|n| n.parse::<u128>().ok())
+        .chain(reserved)
+        .max()
+        .unwrap_or(0);
+    // the feature's own width (474 T23): its widest zero-padded id, two digits where it has none
+    let width = digits
+        .iter()
+        .filter(|n| n.len() > 1 && n.starts_with('0'))
+        .map(String::len)
+        .max()
+        .unwrap_or(2);
+    Ok(format!("T{:0width$}", top + 1))
+}
+
+// How many tasks the feature of `d` holds (489 D2, FR-001): the distinct ids [`next_id`] reads - its boxes open, done or withdrawn,
+// its plan's sections, here and on [`REFS`] - with the ids [`RESERVED`] holds for it; a box in two files is one id.
+pub(super) fn count(d: &Path) -> Result<usize, String> {
+    let (digits, reserved) = held(d)?;
+    let ids: std::collections::BTreeSet<u128> = digits
+        .iter()
+        .filter_map(|n| n.parse().ok())
+        .chain(reserved)
+        .collect();
+    Ok(ids.len())
+}
+
+// The ids the feature of `d` holds, as written (their digits), and those [`RESERVED`] records for it.
+fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
     let mut text = String::new();
     for name in FILES {
         if d.join(name).is_file() {
@@ -83,20 +114,7 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
         .collect();
-    let top = digits
-        .iter()
-        .filter_map(|n| n.parse::<u128>().ok())
-        .chain(reserved(d).into_iter().map(|(n, _)| n))
-        .max()
-        .unwrap_or(0);
-    // the feature's own width (474 T23): its widest zero-padded id, two digits where it has none
-    let width = digits
-        .iter()
-        .filter(|n| n.len() > 1 && n.starts_with('0'))
-        .map(String::len)
-        .max()
-        .unwrap_or(2);
-    Ok(format!("T{:0width$}", top + 1))
+    Ok((digits, reserved(d).into_iter().map(|(n, _)| n).collect()))
 }
 
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's
