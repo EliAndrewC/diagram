@@ -8,8 +8,10 @@ pub mod guards;
 pub use l7r_shared as shared;
 pub use l7r_shared::protocol;
 pub mod suite_tools;
-// the Stop's guards together held to the one-second budget, as a process of their own (477 T648)
-#[cfg(test)]
+// the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the
+// coverage build, whose instrumentation and parallel load measured it 1.737 s (1.120 CPU, lane-565's r593): the plain test run, owed
+// to a crate that reads `cfg(coverage)` after every coverage pass (`l7r_gate_rustc`'s `unit_tests_only`), holds it
+#[cfg(all(test, not(coverage)))]
 mod stop_budget; // GUARD_EDIT_OK: 477 T648 - adding an operation, the stop budget's test
 
 use protocol::{run, Answer, Event, Guard, Reply};

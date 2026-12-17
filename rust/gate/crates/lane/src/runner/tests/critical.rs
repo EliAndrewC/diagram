@@ -11,22 +11,26 @@ use l7r_gate_rustc::rustc::BUILD_CRITICAL;
 
 use super::super::run::{in_tree, STRIPPED};
 
-// The value a command sets `k` to: `None` not named, `Some(None)` removed.
-fn named<'a>(c: &'a Command, k: &str) -> Option<Option<&'a OsStr>> {
-    c.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v)
+// The command's own entry for `k`, its name and value: `None` not named, a `None` value removed.
+fn named<'a>(c: &'a Command, k: &str) -> Option<(&'a OsStr, Option<&'a OsStr>)> {
+    c.get_envs().find(|(n, _)| *n == k)
 }
 
 #[test]
 fn the_tiers_makes_alone_are_marked_critical_and_nothing_else_inherits_it() {
+    let key = OsStr::new(BUILD_CRITICAL);
     let tier = crate::snapshot::command(Path::new("/nowhere"), "rust-changed");
-    assert_eq!(named(&tier, BUILD_CRITICAL), Some(Some(OsStr::new("1"))));
+    assert_eq!(
+        named(&tier, BUILD_CRITICAL),
+        Some((key, Some(OsStr::new("1"))))
+    );
     // the landing gate's make takes the counted slots as before: the mark removed, never inherited
     let gate = in_tree(
         Path::new("/nowhere"),
         &["--no-print-directory", "land"],
         &[],
     );
-    assert_eq!(named(&gate, BUILD_CRITICAL), Some(None));
+    assert_eq!(named(&gate, BUILD_CRITICAL), Some((key, None)));
     // a builder the runner dispatches, its tool build's query and its own spawn strip it
     assert!(STRIPPED.contains(&BUILD_CRITICAL));
 }

@@ -2,7 +2,7 @@
 // rewritten by the call to `write!` into the String at the sites the strict lint names, then formatted and linted again.
 
 use super::{calls, dispatch, two_crates, world_with};
-use crate::rustc::lint::rewrite::{file, rewritten, sites, Site};
+use crate::rustc::lint::rewrite::{file, rewrite, rewritten, sites, Site};
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
@@ -260,4 +260,28 @@ fn the_import_goes_after_the_files_opening_comments_and_inner_attributes() {
     // the same site named twice is rewritten once
     let s = site("format_collect", 8, 10);
     assert_eq!(rewritten(t, &[&s, &s]).1, 1);
+}
+
+#[test]
+fn a_nested_call_in_the_formats_arguments_is_read_past_to_its_own_close() {
+    let t = "use std::fmt::Write;\nfn f() { s.push_str(&format!(\"{}\", g(h(1)))); }\n";
+    assert_eq!(
+        one(t, "format_push_string", 2, 10),
+        (
+            "use std::fmt::Write;\nfn f() { let _ = write!(s, \"{}\", g(h(1))); }\n".to_owned(),
+            1
+        )
+    );
+}
+
+#[test]
+fn a_sites_file_that_is_no_text_is_left_and_counted_none() {
+    let (root, ..) = two_crates();
+    let dir = root.join("rust/a");
+    let bytes = b"fn f() { s.push_str(&format!(\"a\")); }\n\xff\n";
+    std::fs::write(dir.join("src/lib.rs"), bytes).unwrap();
+    let mut at = site("format_push_string", 1, 10);
+    at.path = "src/lib.rs".into();
+    assert_eq!(rewrite(&dir, &[at]), 0);
+    assert_eq!(std::fs::read(dir.join("src/lib.rs")).unwrap(), bytes);
 }
