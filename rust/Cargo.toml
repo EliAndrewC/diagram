@@ -133,6 +133,12 @@ opt-level = 2
 [profile.dev.package.l7r_mode_a]
 opt-level = 2
 
+# THE GUARD KEPT OPTIMIZED (477 T691 repair r595): `stop_budget.rs` holds the Stop's guards, run in its test binary, under the
+# hook's one-second budget, a claim of the shipped `tool` build; at 0 they took 1.6-4.0 s (the correctness tier's check-2998, a
+# rerun 1.588 s), at 2 under the budget as before T691.
+[profile.dev.package.l7r_guard]
+opt-level = 2
+
 # THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`
 # and `l7r-guard` build this profile (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`), into `<target>/tool/`. Cargo's release
 # default has incremental off, so a one-line edit of a gate crate rebuilt the whole binary: 38-45 s after core, 8-9 s after claims; with
