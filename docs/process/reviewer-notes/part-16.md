@@ -35,6 +35,8 @@ The GM's words: `specs/477-lane-builder-followups/request.md`, "2026-12-16: the 
 
 Context: the coordinator's Stop hook went from 0.13 s median (2026-11-17) to 10.2 s (2026-12-16, p90 52 s, maxima at its 60 s timeout), the project's l7r-hook Stop 14.1 s median of it, with no per-check timing; the host ran at load ~41 on 22 cores. It has regressed before each time it went unwatched. The reviewer watches each hook event's time per turn against its earlier weeks, names the checks behind a rise (477 T627 adds the per-check timing and a budget the guard's tests enforce), and the host load the hooks run under.
 
+Findings (477 T627, 2026-12-16, its report /diagram/.git/l7r-reports/477-T627.md): wakeup-hooks on the 915 MB coordinator transcript at load ~51 went from 51.3 s to 19.7 s at its first Stop (one whole read) and 0.04-0.08 s after; the user-level wakeup-guard.py took 3.3-7.4 s against its 10 s timeout and now stands aside in diagram before Python starts (0.045 s; 0.17 s in other projects); issue_watch.py unchanged at 0.10-0.13 s; the Stop path's remaining sleep (pool_idle_hooks/starting.rs, a 50 ms poll up to 10 s) is timed as pool-idle-hooks/watchdog-wait and is the main suspect for the rest (477 T648). The 4.6 s median T648 cites was taken with only the user-level part live.
+
 The builder count, raised by measurement (the GM, 2026-12-16):
 
 <!-- item: RN-197 -->
