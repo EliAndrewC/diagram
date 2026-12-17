@@ -87,6 +87,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T693 [kind: local/tooling] the runner's handout picks a tree a live launched builder still works in, releases it after two refused launches, and repeats (2026-12-17 03:46-03:51Z on b2, four times: 477 T687 withdrawn at 03:45 but its pid 2920611 lived until the 04:00:50 reap; T689 slipped 03:46 -> 04:08; the investigation of the GM's 'why are only three active when there are five'): the handout's pick skips a tree whose launched.jsonl builder is alive (rust/gate/crates/lane launch.rs and the pool pick), and a withdrawal reaps its builder at once; flow test of a withdrawn builder still alive at the next pick
       research: rendering
+- [ ] T695 [detection] [kind: local/tooling] a process ident's history.md cannot pass the 20,000-byte md-size bar: check-md-size refuses it (no baseline row) while check process-idents (ident.rs REQUIRED, format.rs file set, history_gaps.rs, measurement.rs, review.rs) and decision_quiz.rs read history.md alone, so no split is accepted - POOL_TREES_KEPT_BUSY/history.md 21,606 bytes after 477 T633's required entry (19,939 at base), COORDINATOR_ONLY_ORCHESTRATES 19,995; 477 T633's hand-in refused on it (filed from T633's tree, where its builder's task-add left it uncommitted as T688, 2026-12-17; T633's hand-in waits on it)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
