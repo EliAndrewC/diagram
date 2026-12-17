@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T755 [kind: local/tooling] the disk floor's refusal read as no red at the lane's other gates too - the snapshot prefix gate (runner/run/snapshot/red.rs gate), the gate alone (snapshot/alone.rs, which files a red repair on it) and the gate beside a tier review (snapshot/review.rs), as 477 T664 r604 reads it at runner/run/attempt.rs's land; lane-569 halved 24 changes on four floor refusals 2026-12-17 and ejected T664's 93e0d72ace
       research: rendering
+- [ ] T757 [kind: local/tooling] the take-main merge runs git's rename detection over specs/*/archive/, where main and staging number their own parts: in repair r606 (origin/main f01d6c6a9a into staging 9d666a2ce7) about 40 of staging's 477 archive parts were renumbered (plan-done/469-T691-T691.md to 468, 506-T735 to 540, 477-T630-T691 to 511, tasks-done 548 to 579), and carry/sections/archived.rs then found no part holding '### T691 repair r595' under its own name; the archive side should be taken by part name (no renames) or settled before the merge
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

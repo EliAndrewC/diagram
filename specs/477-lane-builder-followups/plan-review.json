@@ -6987,6 +6987,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T691 repair r606 (the correctness tier could not take origin/main f01d6c6a9a into staging 9d666a2ce7: T691's archiving on main beside staging's own)": {
+   "sha256": "b933c9b90decde092571ab9d43e9899329536246d180dc513dbe7fb863c86850",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T691 Approach (repair r606, checklist part A)": {
+   "sha256": "933e548970c7572ffe584d39a903b1a0e2903426de535005727aef1c405a9a7a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29155,6 +29167,40 @@
      "summary": "The red-first test runner/run/tests/disk_floor.rs fails on the old attempt.rs (measured 2026-12-17: 0 passed, 1 failed) and passes on the new code. Green means the lane crate's first tier is clean. Red means what failed is recorded, and a claim that the fix cannot be done goes to make arbiter-ask. The budget is one landing.",
      "class": "within",
      "why": "The test fails only when the requested behavior (no ejection on a floor refusal) is missing. That makes it enforcement of the fix, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T691 Approach (repair r606, checklist part A)",
+    "### T691 repair r606 (the correctness tier could not take origin/main f01d6c6a9a into staging 9d666a2ce7: T691's archiving on main beside staging's own)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r606-resolve-to-staging",
+     "summary": "Every unmerged path of the take of origin/main f01d6c6a9a into staging 9d666a2ce7 is resolved to staging's side, after each of main's changes since the base (T691/T620/T649/T651/T652 ticks, T715/T741 filings and stubs, the r595 section, arbiter records, ledger rows, audit line, builders setting, plan/141) was checked to be on staging already.",
+     "class": "within",
+     "why": "A repair merge whose only job is to let develop move again; nothing of either side is dropped (each of main's changes is named and found on staging), which is what a take of main owes. No GM words are narrowed."
+    },
+    {
+     "id": "r606-restore-477-dir",
+     "summary": "The whole specs/477 directory is restored to staging's tip, undoing git's rename-detection renumbering of about 40 archive parts; the merge's tree is staging's tip exactly, second parent f01d6c6a9a.",
+     "class": "within",
+     "why": "Keeps staging's archive parts at their own numbers and loses nothing, given the per-change check above; a mechanical resolution inside the repair's scope."
+    },
+    {
+     "id": "r606-no-red",
+     "summary": "Red first not run: the red is the merge's stop, a conflict with no behavior change and no failing test of old code.",
+     "class": "within",
+     "why": "No source or behavior changes, so there is no behavior a test could fail on; the done measure is git ls-files -u and git diff --cached HEAD both empty."
+    },
+    {
+     "id": "r606-rename-detection-filed-T757",
+     "summary": "The root cause (the take-main merge runs rename detection over specs/*/archive/, where each side numbers its own parts) is not fixed in this repair; it is filed as T757, landing before T456.",
+     "class": "within",
+     "why": "The GM's 2026-12-16 words ask that a gap found by hand be filed as a task and worked at once or at least queued; filing T757 and ordering it ahead of the archive-conflict measurement does exactly that, and it serves the 2026-12-15 merge-conflict request rather than narrowing it. The defect this repair met (the stopped merge) is fixed by the repair itself; changing the lane's merge rules is a separate task, not a carve-out from anything this task was asked to do."
     }
    ]
   }
