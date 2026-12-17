@@ -85,6 +85,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T692 [detection] [kind: local/tooling] lane flow tests stall together under parallel cargo test: in 477 T661's opt-level 2 round a (2026-12-16 ~22:00Z, --test-threads=4, load 25) flow::tests::eject's three cases and flow::tests::fix's hand-in case ran past 60 s at once and l7r_gate_lane's binary took 774 s against 124-235 s in 7 other rounds; each takes 1.3 s serially (rust/gate/crates/lane/src/flow/tests/, docs/records/measurements/2026-12-16/rust-opt-level-0/parallel-binaries.txt) - find what they wait on
       research: rendering
+- [ ] T693 [kind: local/tooling] the runner's handout picks a tree a live launched builder still works in, releases it after two refused launches, and repeats (2026-12-17 03:46-03:51Z on b2, four times: 477 T687 withdrawn at 03:45 but its pid 2920611 lived until the 04:00:50 reap; T689 slipped 03:46 -> 04:08; the investigation of the GM's 'why are only three active when there are five'): the handout's pick skips a tree whose launched.jsonl builder is alive (rust/gate/crates/lane launch.rs and the pool pick), and a withdrawal reaps its builder at once; flow test of a withdrawn builder still alive at the next pick
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
