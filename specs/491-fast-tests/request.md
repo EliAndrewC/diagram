@@ -78,3 +78,7 @@ The GM's words this feature comes from.
 > Not only the compiler upgrade but those other options which might potentially save RAM as welll, since it sounds like saving RAM is our biggest bottleneck and therefore any Rust changes which make compiling take less RAM would be huge.  That alone might make "break up crates into smaller crates" a bigger intervention than it initially seems, now that I think about it.
 
 (the GM, 2026-12-16 ~19:2xZ; 477 T655, T664, and the crate splits T703 and T704)
+
+> Okay, so you'll be doing a smart version of the split then?  And not the one that makes our version the anti-pattern?  And also not the quadratic one?
+
+(the GM, 2026-12-17 ~15:1xZ, after the sourced crate-size guidance - matklad's dependency-shape advice, the perf book's --timings test, cross-crate generics; 477 T703, T704, T737)
