@@ -6526,7 +6526,7 @@
    "declared": "spec-fidelity"
   },
   "### T697 Approach (checklist part A)": {
-   "sha256": "49cc625034108e2819cd89dcbe48013bb4bd222c4d5a4185a5ce5d00b03d48d6",
+   "sha256": "67b935f07c7c0ff8d197f523c82179dfea47d479bc731d47ca3e643127b98658",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -6737,6 +6737,12 @@
   },
   "### T679 Approach (checklist part A)": {
    "sha256": "26f16f6922afeb23f9e81a4852d7eb3ad153001545cb93a6d98598d447037ade",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T697 repair r601 (lane-568's batch gate red on hooks-test: engine-freeze-hooks.sh 22 of 41 failing)": {
+   "sha256": "1a88d452068a4105d46903bf11350a633f63fb46bef073a02f7ef0bc69021fe6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -28304,6 +28310,40 @@
      "summary": "Worked before T678 (builders' own coverage).",
      "class": "within",
      "why": "Ordering within the feature's ordinary tasks (FR-009); narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T697 Approach (checklist part A)",
+    "### T697 repair r601 (lane-568's batch gate red on hooks-test: engine-freeze-hooks.sh 22 of 41 failing)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T697-r601-D1 fixture moved, guard kept",
+     "summary": "The red is mended by moving engine-freeze-hooks' fixture from l7r/diagram/settlement/lanes.py to rust/phases/src/lanes.rs (Rust bodies, a .rs draft path), not by putting .py back on delta.rs ENGINE_DIRS; no guard or gate code changes.",
+     "class": "within",
+     "why": "T697's dropping of the Python paths (no .py tracked under l7r/, measured 2026-12-17 by git ls-files, 0 lines) was already judged CLEAR; the suite still proves the freeze, now on a path that is engine today. Restoring .py would re-list paths matching nothing. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T697-r601-D2 docstring case made a // comment case",
+     "summary": "The suite's docstring case becomes a // comment case on the Rust fixture.",
+     "class": "within",
+     "why": "The same case on the fixture's language; it matches the GM's 2026-12-15 one comment form, plain // everywhere (477 T576)."
+    },
+    {
+     "id": "T697-r601-D3 interactive class docstring case deleted",
+     "summary": "The suite's interactive class docstring case is deleted (41 cases become 40), because no .py is engine and l7r/diagram/interactive/classes/ tracks no .py.",
+     "class": "within",
+     "why": "The case tests a path that no longer exists in the tree, so deleting it removes no check of anything the GM asked for. The other 40 cases and the 5 wordings are kept, and they go green."
+    },
+    {
+     "id": "T697-r601-D4 base-blame misattribution filed as T743",
+     "summary": "The lane's base check wrongly blamed origin/main c084d42354 and never ejected T697. That is not fixed in this repair; it is filed as T743, to land before T732.",
+     "class": "within",
+     "why": "The defect is not left unfixed: it is filed as its own task and queued ahead of T732, as the GM asked on 2026-12-16 ('a task gets filed ... immediately worked, or at least immediately added to the queue'). It lies outside the file this repair changes, and the repair narrows nothing the GM asked for."
     }
    ]
   }

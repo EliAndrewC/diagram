@@ -191,3 +191,75 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T697 repair r601 (lane-568's batch gate red on hooks-test: engine-freeze-hooks.sh 22 of 41 failing)
+
+- **What the gate named** (`/diagram/.git/l7r-lane/attempts/lane-568-2.log`, 2026-12-17): `test-engine-freeze-hooks.sh` 19 passed,
+  22 failed - every case that expects a refusal while a review or roll is live on `$C/l7r/diagram/settlement/lanes.py` got rc 0.
+- **Why**: T697 (721d4c3c16) dropped `.py` from `delta.rs`'s `ENGINE_DIRS` (0 tracked under `l7r/` since 444 T39), so
+  `l7r-gate plan engine-edit` answers "not engine" for the suite's `.py` fixture and the guard passes it. The guard is right and
+  the suite's fixture is stale. The lane blamed the base (origin/main c084d42354), but T697 is not an ancestor of c084d42354,
+  whose `delta.rs` still lists `.py`. The red is T697's, reached at staging's tip.
+- **Mended here**: the suite's engine fixture is `rust/phases/src/lanes.rs` (Rust bodies in place of the `def f()` ones), in the
+  coordinator's tree and in the review tree; the draft-outside-any-tree path is `.rs`; the docstring case is a `//` comment
+  case; the interactive class docstring case is deleted, since no `.py` is engine and `l7r/diagram/interactive/classes/`
+  tracks no `.py`. No guard or gate code changed.
+- **Red-first**: the old suite at this tree's base, 19 passed and 22 failed (`make guard-messages SUITE=engine-freeze-hooks`,
+  observed 2026-12-17); the new suite 40 of 40 green, its 5 wordings unchanged.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the suite's fixture | the suite green | none | none | none |
+
+### T697 Approach (checklist part A)
+
+1. **The goal, in the world.** `engine-freeze-hooks`' suite proves the freeze on a path that is engine today.
+2. **The constraints.** `delta::is_engine` is the one list of engine paths (T697 took `.py` off it); the guard is unchanged.
+3. **Where each comes from.** O: the gate's log above; R: `rust/gate/crates/tree/src/delta.rs` `ENGINE_DIRS`.
+4. **Do they describe the world here?** No `.py` is tracked under `l7r/`, measured 2026-12-17 (`git ls-files 'l7r/*.py'`, 0 lines).
+5. **The order.** Before lane-568's next attempt.
+6. **The exits.** Green: the suite green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `make guard-messages SUITE=engine-freeze-hooks` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The landing gate's hooks-test red holds every batch: the lane lands nothing while it stands.
+
+**Found and left?**
+- The lane's base check said origin/main c084d42354 alone is red in this suite, but its `delta.rs` still lists `.py`, which
+  would keep the suite green there, so the blame went to the base and T697 was never ejected. Not fixed here: the lane's
+  attribution is outside this repair's file. Filed as T743; lands before T732.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T743 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T743 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+

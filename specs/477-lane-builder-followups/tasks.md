@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T744 [bugfix] [kind: local/tooling] the heartbeat stall measures develop and promotion, not origin/main (the GM, 2026-12-17 ~15:4xZ: 'you keep referring to validation as the bottleneck, but it's not actually bottlenecking anything because we don't actually care what is on main ... Things only need to reach develop in order to unblock further work ... the bottleneck is how long builders are taking and how long promotion is taking'): rust/guard/src/guards/pool_idle_hooks/lane.rs's Lane::Stalled (shared::lane_wake::heartbeat, 464 T160) holds the Stop and wakes the session when origin/main has not moved while develop is ahead; count the stall from develop not moving with staging ahead (promotion stuck) instead, and report main unmoved as a plain report line, never a held Stop or a watchdog wake; the watchdog's hand-ins-waiting and validation-queued lines the same; tested
       research: rendering
+- [ ] T743 [kind: mechanism/tooling] lane-568's base check blamed origin/main c084d42354 for engine-freeze-hooks.sh's red (22 of 41), yet T697 (721d4c3c16, .py dropped from delta.rs ENGINE_DIRS) is not its ancestor and its delta.rs still lists .py - find why the lane's base-alone run saw the batch's red (a binary built from the batch's tree, L7R_GUARD_TARGET keyed on the tree's name?), so a red that is the batch's is ejected and not filed as an integrate repair (r601)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
