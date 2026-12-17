@@ -170,6 +170,7 @@
     "rust/guard/shared/src/builder_queue/policy/run.rs",
     "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/src/builder_queue/tests.rs",
+    "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
     "rust/guard/shared/src/builder_queue/tests/gm.rs",
     "rust/guard/shared/src/builder_queue/tests/halves.rs",
     "rust/guard/shared/src/builder_queue/tests/lane.rs",
@@ -1397,6 +1398,14 @@
     {
       "file": "rust/guard/shared/src/builder_queue/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
       "file": "rust/guard/shared/src/builder_queue/tests/gm.rs",

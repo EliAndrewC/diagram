@@ -1,0 +1,75 @@
+// The task map's reader (489 T04, plan D5): a line read or refused, a reference followed through one move or two, a loop stopped,
+// the map read once a process and an absent one moving nothing.
+
+use super::*;
+use crate::tempdir::TempDir;
+
+fn r(feature: &str, task: &str) -> Reference {
+    (feature.to_owned(), task.to_owned())
+}
+
+const MAP_TEXT: &str =
+    "477 T241\t489 T07\t2026-12-16\n\n489 T07\t491 T2\t2027-01-04\n485 T9a\t490 T1\t2026-12-16\n";
+
+#[test]
+fn a_line_is_read_and_a_malformed_one_is_named_by_its_number() {
+    let moves = parse(MAP_TEXT).unwrap();
+    assert_eq!(moves.len(), 3);
+    assert_eq!(
+        moves[0],
+        Move {
+            from: r("477", "T241"),
+            to: r("489", "T07"),
+            date: "2026-12-16".to_owned()
+        }
+    );
+    assert_eq!(moves[2].from, r("485", "T9a"));
+    let bad =
+        parse("477 T1\t489 T2\n477 T1 489 T2 x\nF T1\t489 T2\tx\n477 X1\t489 T2\tx\n").unwrap_err();
+    assert_eq!(bad.lines().count(), 4, "{bad}");
+    assert!(bad.starts_with("specs/task-map.tsv line 1: not `<feature> T<n><tab><feature> T<n><tab><date>`: 477 T1\t489 T2"), "{bad}");
+}
+
+// The spec's edge case: a task moved twice resolves through both moves; an unmoved one to itself.
+#[test]
+fn a_reference_is_followed_through_every_move_that_names_it() {
+    let moves = parse(MAP_TEXT).unwrap();
+    assert_eq!(follow(&moves, &r("477", "T241")), Some(r("491", "T2")));
+    assert_eq!(follow(&moves, &r("489", "T07")), Some(r("491", "T2")));
+    assert_eq!(follow(&moves, &r("485", "T9a")), Some(r("490", "T1")));
+    assert_eq!(follow(&moves, &r("477", "T242")), None);
+    // another feature's task of the moved number is not moved
+    assert_eq!(follow(&moves, &r("489", "T241")), None);
+}
+
+#[test]
+fn a_loop_stops_the_walk_and_a_move_that_would_close_one_is_named() {
+    let moves = parse(MAP_TEXT).unwrap();
+    assert!(would_loop(&moves, &r("491", "T2"), &r("477", "T241")));
+    assert!(would_loop(&moves, &r("491", "T2"), &r("491", "T2")));
+    assert!(!would_loop(&moves, &r("491", "T2"), &r("492", "T1")));
+    let looped = parse("1 T1\t2 T1\td\n2 T1\t1 T1\td\n").unwrap();
+    assert_eq!(follow(&looped, &r("1", "T1")), Some(r("2", "T1")));
+}
+
+#[test]
+fn the_map_is_read_once_a_process_and_an_absent_one_moves_nothing() {
+    let dir = TempDir::new("moved-once");
+    assert_eq!(read(&dir).unwrap(), Vec::new());
+    std::fs::create_dir_all(dir.join("specs")).unwrap();
+    std::fs::write(dir.join(MAP), MAP_TEXT).unwrap();
+    assert_eq!(resolve(&dir, "477", "T241"), r("491", "T2"));
+    assert_eq!(resolve(&dir, "477", "T5"), r("477", "T5"));
+    // read once: a later change is not seen by this process
+    std::fs::write(dir.join(MAP), "").unwrap();
+    assert_eq!(resolve(&dir, "477", "T241"), r("491", "T2"));
+    // a malformed map is read's error and moves nothing for a reader
+    let bad = TempDir::new("moved-bad");
+    std::fs::create_dir_all(bad.join(MAP)).unwrap();
+    assert!(read(&bad).unwrap_err().starts_with("specs/task-map.tsv: "));
+    let worse = TempDir::new("moved-malformed");
+    std::fs::create_dir_all(worse.join("specs")).unwrap();
+    std::fs::write(worse.join(MAP), "nonsense\n").unwrap();
+    assert!(read(&worse).is_err());
+    assert_eq!(resolve(&worse, "477", "T241"), r("477", "T241"));
+}

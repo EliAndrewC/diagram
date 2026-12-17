@@ -90,6 +90,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T03 (<why: the finding or measurement that files it>)": {
+   "sha256": "a8b4490bd82beecbc8e53d0af5960259bfeacec0e0515530d50a90de8ef07cca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (489 plan step 2b, the map's reader: D5, D6; FR-004, FR-005)": {
+   "sha256": "0fc051916717b0b186ac096e19b754a1d602024e51ace83c053cb505e9499ccc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "c5da0f69949da518f279da68694b689715c540cf40d87b25149af612394af88b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -622,6 +640,121 @@
      "summary": "Checklist part A: goal, constraints (451 T452, 467 T27, 477 T180), exits, done-measured by the launcher test (75 with no binary, one cargo call across two queries, the built binary run after)",
      "class": "within",
      "why": "Restates the GM's quoted words as the goal and measures exactly that behavior; the test enforces the request and adds no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T01 (<why: the finding or measurement that files it>)",
+    "### T01 Approach (checklist part A)",
+    "### T02 (<why: the finding or measurement that files it>)",
+    "### T02 Approach (checklist part A)",
+    "### T03 (<why: the finding or measurement that files it>)",
+    "### T03 Approach (checklist part A)",
+    "### T04 (489 plan step 2b, the map's reader: D5, D6; FR-004, FR-005)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-map-reader",
+     "summary": "speckit/moved.rs reads specs/task-map.tsv (old, new, date; tab-separated) once a process a root and resolve() follows it through every move to a fixed point; an unmoved task resolves to itself; a walk stops at a loop's first repeat and would_loop is the move's refusal",
+     "class": "within",
+     "why": "D5 verbatim: the file outside every feature directory (FR-008), one reader resolve(root, feature, task), read once a process, multi-move resolution, the move refusing a loop; carries FR-004's map and FR-005's resolution for the GM's close-and-move route"
+    },
+    {
+     "id": "T04-qualified-wait",
+     "summary": "waits= takes <feature>:T<n> beside the bare form in the parser, SHAPE, module doc and task crate HEADER; a qualified wait naming the line's own feature after resolution is read as the bare id under every bare-wait rule",
+     "class": "within",
+     "why": "D6: 'waits= takes a qualified <feature>:T<n> beside the bare form (the queue's format line and its parser)'; resolving it through the map is FR-005 for queue entries"
+    },
+    {
+     "id": "T04-D1-cross-feature-wait-met-by-box",
+     "summary": "a wait on another feature's task is met when that task's box is ticked on develop at hand-in-base staged, not additionally by its done commit's landing (470 T19's bare-wait rule)",
+     "class": "within",
+     "why": "Cross-feature waits did not exist before (refused); the spec and request leave how one is met to the plan. Nothing the GM asked is narrowed: the box is read on develop, where the tick lands with the work, and every own-feature wait (which a resolved one becomes) keeps the full rule. The GM's purpose - moving tasks while being worked without things lagging or breaking - is served"
+    },
+    {
+     "id": "T04-D2-bare-wait-unresolved",
+     "summary": "a bare T<n> is not resolved through the map, a bare wait always being its own feature's",
+     "class": "within",
+     "why": "Follows D6, which qualifies every bare reference in moved material at the move, so no bare reference is an old reference FR-005 must resolve"
+    },
+    {
+     "id": "T04-D3-malformed-map",
+     "summary": "a malformed map moves nothing for resolve (references read as written, no reader stops); read() names each malformed line for the move tool's own check (T05)",
+     "class": "within",
+     "why": "Error handling for a state neither the request nor the spec contemplates; the map is written only by the move tool, whose check (T05) reads read()'s error, so FR-005 is carried for every map the move writes. Not a carve-out of any case the GM named"
+    },
+    {
+     "id": "T04-D4-queue-add-deferred",
+     "summary": "make queue-add WAITS= still refuses a qualified wait in this unit; filed as T14, landing before T07",
+     "class": "within",
+     "why": "A sequencing of FR-005 inside the feature, not a narrowing: this unit is plan step 2b (the reader and the queue's wait), step 2d moves the remaining readers, and the deferral is filed as an open task landing before T07 in the form the checklist requires, so the reader is fixed before the move it serves"
+    },
+    {
+     "id": "T04-D5-walk-tests",
+     "summary": "the gm-review listing's spec_dirs, the ranking's dir_of and the spec-commit hook are tested on specs/task-map.tsv; none failed, so the file stays under specs/",
+     "class": "within",
+     "why": "D5 assigns exactly these tests to unit 2b with the file moved out only where one fails"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-scope",
+     "summary": "This unit carries FR-005's reader (speckit::moved::resolve) and the queue's waits=; the other readers are moved onto resolve in step 2d (T06)",
+     "class": "within",
+     "why": "FR-005 is still carried whole across the plan's steps; D5 names the one reader and D6 the qualified waits= form, and T06 takes the rest. A split across tasks of one feature drops no reader."
+    },
+    {
+     "id": "T04-order",
+     "summary": "After T03 (the walk), before T05 (the move that writes the map and qualified waits) and T06 (readers onto resolve)",
+     "class": "within",
+     "why": "Sequencing only; the reader exists before the writer and the readers that use it, so nothing the spec asks is cut."
+    },
+    {
+     "id": "T04-format-copies",
+     "summary": "The waits= format line updated in its parsed copies (the guard's two, the task crate's HEADER); the old queue files' header comments and builder-brief.md left as written",
+     "class": "within",
+     "why": "D6 asks for the queue's format line and its parser to take the qualified form; a header comment no parser reads is not a reader of a task reference under FR-005 and its old wording breaks nothing."
+    },
+    {
+     "id": "T04-placement",
+     "summary": "New logic in builder_queue/elsewhere.rs, builder_queue.rs at 994 lines (wc -l, 2026-12-17) under the 1,000-line bar",
+     "class": "within",
+     "why": "Where the code sits is design, not scope; the request and spec are silent on it."
+    },
+    {
+     "id": "T04-exits",
+     "summary": "Green on the first tier's checks for shared, guard, task and reviews; red recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "The project's ordinary exit; narrows nothing asked."
+    },
+    {
+     "id": "T04-done-cover",
+     "summary": "Done measured 2026-12-17 by make builder-checks: tests green on all four crates and 31 dependants; shared's coverage red only on 5 lines this change never touched (policy/closed.rs, policy/run.rs, repairs/set_aside.rs), the base's known red already filed as T13 (and 477 T752); every line this change wrote reached",
+     "class": "within",
+     "why": "The changed passage. It replaces a planned exit with a measured one (figures labeled by date and method). The 5 uncovered lines predate this change, sit outside its code, and are not part of anything the GM's request or the spec asks this feature to carry; they are filed rather than dropped. Nothing of FR-004/FR-005/FR-008 or D5/D6 is narrowed: every line T04 wrote is covered, and its tests are green."
+    },
+    {
+     "id": "T04-queue-add-left",
+     "summary": "make queue-add WAITS=\"477:T5\" refuses a qualified wait (checks the line's own feature only); left here, filed as T14, landing before T07",
+     "class": "within",
+     "why": "Unchanged from round 1. The move writes its own queue entries (D6), so FR-004/FR-005 are met by the move; the hand-added cross-feature wait is a further path filed inside this feature and ordered before the moved tasks are worked, so no requirement goes unmet."
+    },
+    {
+     "id": "T04-budget",
+     "summary": "One landing",
+     "class": "within",
+     "why": "Cost, not scope."
     }
    ]
   }

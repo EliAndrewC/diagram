@@ -13,8 +13,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 - [ ] T03 [kind: docs/tooling] 489 plan step 2a, the reader walk recorded (D10; FR-005, FR-008): from speckit.rs feature_dirs/feature/features and builder_queue/policy/spec_reads.rs walked outward through their callers, every reader of a task reference named with what would fail if the closed directory were gone; read-only, its record the list 2d moves onto the resolver
       research: rendering
-- [ ] T04 [kind: mechanism/tooling] 489 plan step 2b, the map's reader (D5, D6; FR-004, FR-005): speckit/moved.rs reads specs/task-map.tsv (old to new, outside every feature directory) and resolves an old reference through one or more moves; waits='s qualified form for a bare T<n> in moved material
-      research: rendering
 - [ ] T05 [kind: mechanism/tooling] (waits: T04 lands) 489 plan step 2c, make task-move (D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors in run-list order, each renumbered by next_id, its line, plan section, plan-review record, queue entry, run-list place and holds moved, every part file read (a duplicate box once), the fill at most 50 (one setting) and never to the cap, further successors claimed, the old box ticked 'Withdrawn <date>: moved to <new>'; red-green on SC-002 and SC-005
       research: rendering
       folded in: [kind: mechanism/tooling] T02's count (rust/gate/crates/task/src/task_add/id.rs count) subtracts the ids specs/task-map.tsv records as moved out of a feature (489 D2's last clause), once the map's reader (T04) and the move exist
@@ -31,4 +29,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T11 [kind: local/tooling] l7r_shared::checks::arbiter::LANE_FEATURE is still 477 (rust/guard/shared/src/checks/arbiter.rs:120): make task-add F=main's message names F=477, which T02's cap refuses (477 holds 600+ tasks), and the arbiter's lane asks are recorded in 477's directory, which 489 FR-008 says no live work reads after the move - moved to 489 with 477's close (D11 (f))
       research: rendering
 - [ ] T13 [kind: local/tooling] rust/guard/shared's cover is red on lines no change of 489 T01 touched: builder_queue/policy/closed.rs 121 and 154, policy/run.rs 147 and 162, repairs/set_aside.rs 129 (from 477 T640 and T643; the branches read the repository's hand-in-base, staging and task index, so the crate's tests reach them or not by the machine's state) - observed 2026-12-17, method: make builder-checks CRATE='rust/guard/shared rust/guard' in pool tree b3; drive each from a fixture of its own
+      research: rendering
+- [ ] T14 [kind: local/tooling] make queue-add WAITS= refuses a qualified <feature>:T<n> wait (rust/gate/crates/task/src/builder_queue.rs unmet_waits reads the line's own feature's boxes alone: WAITS="477:T5" says 'has no box in tasks.md'), though the queue's parser and board take it since 489 T04 (builder_queue/elsewhere.rs); check it by the task map and its feature's box as elsewhere.rs does
       research: rendering

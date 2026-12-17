@@ -43,6 +43,7 @@ use crate::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
 pub mod marks;
+pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
 pub mod tasks;
 pub mod touch;
 
