@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T752 [kind: local/tooling] rust/guard/shared's cover red on lines no change of 477 T744 touched: builder_queue/policy/closed.rs 121, 154, policy/run.rs 147, 162, repairs/set_aside.rs 129 (measured 2026-12-17, make builder-checks and rust cover --crate rust/guard/shared in pool tree b4, twice, the same lines); closed.rs came with 477 T640 (05395d9301) - drive each with a test or delete it unreached
       research: rendering
+- [ ] T753 [kind: local/tooling] leaked processes nobody reaps (found 2026-12-17 ~16:5xZ before the cutover): (1) a session shell's pipeline 'awk ... index($2,p)==1{s+=$3} | head -40' orphaned for 20 h reading a socket (pids 158319/158313, parent bash 157862 under the session's claude), which kept the spec-amend subagent (491 plan: label three figures, completed) showing 'waiting on one shell' in the GM's panel; (2) a test's lane runner '/tmp/l7r-tmp/l7r-check-runner-heeds-p2577624-41/clone/l7r-gate-heeds.sh lane --work --tier check' alive 3 d 18 h (pid 2578358), its test long finished: the test harness kills its runners on exit (a guard or a drop handler), and the watchdog (or 477 T747's stuck check) names any process older than a bound under a session or /tmp/l7r-tmp with its age; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
