@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T745 [kind: local/tooling] the status line's 'N / M builders active' undercounts (2026-12-17 ~14:55Z: it read 2 / 5 while 5 builders worked - b1 477 T698 a session's in-process builder, b3 T735, b4 T703, b6 repair r601 and b7 repair r602, both 'main r60x'; the GM watches this figure to judge whether the scheduler works): rust/gate/crates/lane/src/segment/active.rs counts a held tree only when its task wrote an event-log line within 900 s, so it misses (a) a repair tree whose holder is 'main r<n>' (its lines filed under another feature's log or none), (b) a session's in-process builder agent, (c) a long quiet compile or test; count live builders by the tree's process cwd (as the session's check does) or by the pool's launched.jsonl plus an in-process agent's heartbeat; flow test of each case
       research: rendering
+- [ ] T746 [kind: local/tooling] make task-time books the lane runner's headless run-list builders to no task (2026-12-17: SINCE=24h named builder minutes for 2 of 52 landed tasks, while ten sampled runner builders alone carried ~716 min in their per-worktree session transcripts ~/.claude/projects/-diagram--worktrees-bN/<session>.jsonl): attribute each headless builder session to its task from its brief's first line (BUILDER-BRIEF <feature> <task>) or the pool's launched.jsonl, and book its phases (checks, slot waits, review, hand-in, thinking) as the session's are; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
