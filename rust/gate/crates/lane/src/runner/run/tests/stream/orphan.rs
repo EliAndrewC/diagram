@@ -34,7 +34,7 @@ fn killed_mid_gate(tag: &str, runner: u32) -> (World, String) {
     let start = json!({"utc": "2026-12-16T14:16:00Z", "event": "start", "pid": runner, "why": "make lane-start"});
     let kept: String = std::iter::once(&start)
         .chain(&lines[..4])
-        .map(|x| format!("{x}\n"))
+        .map(|x| x.to_string() + "\n")
         .collect();
     std::fs::write(log::path(&w.common), kept).unwrap();
     (w, attempt)
@@ -104,6 +104,22 @@ fn an_attempt_whose_gate_still_runs_is_adopted_only_once_that_gate_ends() {
     assert_eq!(w.lane().len(), 5);
     drop(gate);
     assert_eq!(step(&l), Ok(true));
+    adopted(&w, &attempt, by, -1);
+}
+
+#[test]
+fn a_resume_leaves_an_attempt_whose_gate_still_runs_until_that_gate_ends() {
+    let by = dead_pid();
+    let (w, attempt) = killed_mid_gate("lane-orphan-resume-running", by);
+    std::fs::write(&attempt, "the gate's first lines\n").unwrap();
+    let dir = git(&w.land(), &["rev-parse", "--absolute-git-dir"]);
+    let gate = fake_gate(&w, &std::path::Path::new(&dir).join("gate.lock"));
+    let l = lane_of(&w);
+    let b = open(&w);
+    assert_eq!(resume(&l, &b, &b.changes), Ok(()));
+    assert_eq!(w.lane().len(), 5);
+    drop(gate);
+    assert_eq!(resume(&l, &b, &b.changes), Ok(()));
     adopted(&w, &attempt, by, -1);
 }
 
@@ -199,7 +215,7 @@ fn a_runner_killed_mid_gate_beside_the_review_leaves_a_gate_the_next_poll_ends_a
     let start = json!({"utc": "2026-12-16T14:16:00Z", "event": "start", "pid": by, "why": "make lane-start"});
     let kept: String = std::iter::once(&start)
         .chain(&lines[..4])
-        .map(|x| format!("{x}\n"))
+        .map(|x| x.to_string() + "\n")
         .collect();
     std::fs::write(log::path(&w.common), kept).unwrap();
     assert_eq!(step(&l), Ok(true));
