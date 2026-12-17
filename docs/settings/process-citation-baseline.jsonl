@@ -166,13 +166,8 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_RATE_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_DOWN_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_UP_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"COMPILE_PEAK_GIB","kind":"rust","init":"2.54"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_MARGIN_GIB","kind":"rust","init":"0.5"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_UP_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_LINE_DOWN_S","kind":"rust","init":"180"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"PIDS_UP_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SEED_BYTES","kind":"rust","init":"1 << 20"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"TIMEOUT_MS","kind":"rust","init":"5000"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"OWN_WITHIN","kind":"rust","init":"0.02"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GAP_S","kind":"rust","init":"120.0"}
@@ -296,7 +291,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"OVERFLOW","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot/mark.rs","name":"ROTATE_BYTES","kind":"rust","init":"4 << 20"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot/room.rs","name":"EXTRA_DEFAULT","kind":"rust","init":"1"}
-{"file":"rust/gate/crates/rustc/src/rustc/slot/room.rs","name":"NEED_GIB","kind":"rust","init":"2.54 + 0.5"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"BAR","kind":"rust","init":"0.1"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"RUNS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"CALIBRATE","kind":"rust","init":"15"}
@@ -403,7 +397,6 @@
 {"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"FRAGMENT","kind":"rust","init":"12"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"STALL_SECS","kind":"rust","init":"600"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"LAST","kind":"rust","init":"160"}
-{"file":"rust/guard/shared/src/handout.rs","name":"COMPILE_GIB","kind":"rust","init":"2.54"}
 {"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t })"}
 {"file":"rust/guard/shared/src/iso.rs","name":"MICROS","kind":"rust","init":"1_000_000"}
 {"file":"rust/guard/shared/src/lane_hold.rs","name":"STALE_S","kind":"rust","init":"30.0 * 60.0"}
@@ -422,7 +415,6 @@
 {"file":"rust/guard/shared/src/memuse.rs","name":"TAIL","kind":"rust","init":"64 << 10"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"RESERVE_BYTES","kind":"rust","init":"970_000_000"}
-{"file":"rust/guard/shared/src/memuse.rs","name":"MEASURE_SHARE_GIB","kind":"rust","init":"1.0"}
 {"file":"rust/guard/shared/src/once.rs","name":"WORDS","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/owed_due.rs","name":"UTC_OFFSET_HOURS","kind":"rust","init":"-5"}
 {"file":"rust/guard/shared/src/pids.rs","name":"DOWN_FRAC","kind":"rust","init":"0.5"}

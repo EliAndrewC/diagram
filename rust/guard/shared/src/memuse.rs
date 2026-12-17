@@ -1,4 +1,8 @@
-// THE CONTAINERS' MEMORY IN USE (feature 470 T25): what a new pool tree's handout reads before it hands one out. At 2026-12-02
+// THE CONTAINERS' MEMORY IN USE (feature 470 T25): what a new pool tree's handout read before it handed one out, until 477 T631
+// retired that gate (a builder held adds 0.10 GiB on the mean, and a reading's next five minutes rose up to 6.02 GiB, so no line
+// on it bounds a handout: `docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`); the sampler still records
+// the reading as `mem_use` and the correctness tier's revive (the lane crate's `runner/check/revive.rs`) still waits under its
+// line. At 2026-12-02
 // about 01:40Z, six builders and the correctness tier's runner (1.6 GB) took the containers to 9.3 GB in use against their 10 GB
 // cap and the laptop's memguard killed the tier runner, halting promotion; the session set the builders to three by hand. The
 // handout had read the process slots (`pids.rs`, 463 T108) and nothing of memory.
@@ -12,8 +16,8 @@
 // else this container's own cgroup, a floor of the shared figure (the other containers left out). The sampler records the
 // reading it would give each sample as `mem_use` (`used`, `max`, `from`, `line`), so a refusal's figure can be read back.
 //
-// The sampler's softer line - the builder count stepped down once the shared cap leaves less room than a compile's peak plus a
-// margin (`sampler/adjust.rs`, 461 T257) - comes first in effect only where the sampler runs; this is the floor under it.
+// The sampler's steps of the builder count on memory (`sampler/adjust.rs`, 461 T257, 470 T38) retired with the handout's line
+// (477 T631): the compiles, not the builders, fill the cap, and the build slots' fixed -j bounds them (477 T628).
 //
 // THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the correctness
 // tier's runner again (`l7r-gate lane --tier check`, 1.6 GB, at 9.0 GB in use) with five builders, the lane's gate and the tier
@@ -31,7 +35,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-// The share of the cap past which a new tree is not handed out. GUESS, recalibrated on samples (470 T69): 0.7 - at the 10 GiB
+// The share of the cap of the line the tier's revive waits under (a new tree's handout's until 477 T631). GUESS, recalibrated on samples (470 T69): 0.7 - at the 10 GiB
 // cap 7.0 GiB less [`reserve`]'s, 5.19 GiB with both runners idle. On the 3,544 samples after 470 T48 held the workspace coverage
 // build to the wide slots (2026-12-02 10:45-21:14Z; `docs/records/measurements/2026-12-02/470-t69-refuse-frac/`), no reading passed 7.82 GiB
 // at any count of trees held (1 to 6), and from every reading band up to 7.0 GiB the next 15 minutes' peak plus one more tree's
@@ -55,14 +59,8 @@ pub const GIB: f64 = 1_073_741_824.0;
 // builders' build slots, so reserving their whole peaks (the tier's 3.29, the gate's 4.28 GiB over the idle floor) on top of the
 // builders' counted them twice.
 pub const RESERVE_BYTES: u64 = 970_000_000;
-// GUARD_EDIT_OK: feature 470 T140 - the samples file and a measurement's share, moved here so the pool-idle Stop reads the line as the handout does
 // The clone's sampler's file under its git common directory, whose newest row is the reading where fresh.
 pub const SAMPLES: &str = "l7r-events/samples/mem-samples.jsonl";
-// The share past the line a measurement's warm handout takes (470 T47), GiB. GUESS: a measurement session's own shell, its scripts
-// and the gate binary reading logs, well under one; at a 10 GiB cap with nothing reserved, line and share are 7.00 GiB, 1.38 under
-// memguard's 9.0 GB kill. A knob, never a target. Read by `make builder-tree` and the pool-idle Stop (470 T140).
-pub const MEASURE_SHARE_GIB: f64 = 1.0;
-
 // Memory in use against a cap, in bytes, and whose it is: `shared` (the containers' slice, sampled) or `own` (this container).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Use {

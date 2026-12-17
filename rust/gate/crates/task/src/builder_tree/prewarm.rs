@@ -7,9 +7,8 @@
 // a release starts one too, from the commit the tree's cache was last warm for (`prewarm-built`) at the commit it was parked at,
 // its log `prewarm-idle.log` (a handout's `File::create` of `prewarm.log` cannot cut it, 468 T241), its pool-log line
 // `prewarm-idle`. It passes what any build passes, and more:
-// - THE MEMORY LINE: it starts only where the memory in use leaves a compile's room under the handout's line (`memuse.rs`'s
-//   `idle_room`) - the room an ordinary handout yields to a lane repair - so an idle tree's build never takes the room a
-//   builder's handout would be refused for. Read once, at the release; unread or uncapped is no reading, as at a handout.
+// - NO MEMORY LINE (477 T631): it started only where the memory in use left a compile's room under the handout's line, retired
+//   with that line - its compiles, as every build's, are bounded by the slots' fixed -j (477 T628).
 // - THE BUILD SLOTS: the pre-warm's own rule (`rustc/prewarm.rs`) - a crate started only while a slot is free and a second spare
 //   beside it, never a wait in the slots' queue - so it never makes a builder's compile wait but for the one crate in flight.
 // - IT YIELDS TO THE NEXT BUILDER: the handout brings the tree to its start, and a pre-warm whose tree's HEAD moved ends before its
@@ -29,7 +28,7 @@ use l7r_shared::builder_queue::repairs;
 
 use super::start::BATCH;
 use super::{
-    git, memuse, note, text, tree_git_dir, Env, Pool, BASE, BUILT, BUILT_FROM, PREWARM_COVER,
+    git, note, text, tree_git_dir, Env, Pool, BASE, BUILT, BUILT_FROM, PREWARM_COVER,
     PREWARM_REPAIR,
 };
 
@@ -114,9 +113,6 @@ pub(super) fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
     let (true, Some(base), (Some(0), head)) = (on, warm, git(tree, &["rev-parse", "HEAD"])) else {
         return String::new();
     };
-    if let Some(full) = memuse::idle_room(env, &p.common) {
-        return full;
-    }
     start(p, tree, (&base, &text(&head)), &By::Release, env)
 }
 

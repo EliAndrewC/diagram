@@ -1,6 +1,6 @@
 // RED FIRST (470 T160): the pool-idle Stop asked the handout's refusal (470 T157) of the ranking's first pick alone, so where that
-// pick was refused - the memory line, the yield to an owed repair, the refused base at `develop`'s start - a lower-ranked pick the
-// handout would serve (a measurement on its share, one starting at `staging`'s tip by `staging_start`) was never named and the Stop
+// pick was refused - the memory line and the yield to an owed repair (both retired by 477 T631), the refused base at `develop`'s
+// start - a lower-ranked pick the handout would serve (one starting at `staging`'s tip by `staging_start`) was never named and the Stop
 // passed. It now walks the ranked work to the first pick `handout::refusal` clears and holds the Stop over it, naming what it passed.
 // GUARD_EDIT_OK: feature 470 T160 - the pool-idle Stop walks the ranked work to the first pick the handout serves: its tests
 
@@ -11,11 +11,11 @@ use super::{put, stop, world};
 use crate::guards::pool_idle_hooks::{judge, refusal, Said};
 use crate::shared::base_refused::{record, DEVELOP, MAIN};
 
-// RED FIRST, the memory line: past it the fix ranked first is refused, and the measurement ranked after it takes a warm tree on
-// its share (470 T47) - the old code passed the Stop on the fix's refusal.
+// Past the old memory line (477 T631; 470 T160 walked past the fix it refused to the measurement on its share): nothing is refused
+// on memory, so the fix ranked first is held.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
-fn past_the_line_a_measurement_ranked_below_a_refused_fix_is_held() {
+fn past_the_old_line_the_fix_ranked_first_is_held() {
     let (_dir, clone) = world(
         "walk-share",
         "T3 fix crates=rust/guard files=-\nT4 measurement measures=1 files=-\n",
@@ -24,25 +24,11 @@ fn past_the_line_a_measurement_ranked_below_a_refused_fix_is_held() {
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T4 open\n",
     );
-    memory(&clone, 6.0);
+    memory(&clone, 6.5);
     let said = judge(&stop("done"), Some(&clone), 3);
     assert!(
-        matches!(&said, Said::Held(i) if i.tasks == "451 T4" && i.pick.measurement),
+        matches!(&said, Said::Held(i) if i.tasks == "451 T3"),
         "{said:?}"
-    );
-    let block = refusal(&said).unwrap();
-    assert!(
-        block.contains("451 T3, ranked above it, the handout refuses (builder-tree refuses every tree: memory in use is 6.00 of 10.00 GiB, past the line of 5.19 GiB).\n"),
-        "{block}"
-    );
-    assert!(
-        block.contains("SCHED_OK=\"451 T3 refused by the handout\""),
-        "{block}"
-    );
-    // past the share as well: every pick refused, the first one's refusal said
-    memory(&clone, 6.5);
-    assert!(
-        matches!(judge(&stop("done"), Some(&clone), 3), Said::Refused(why) if why.contains("6.50 of 10.00 GiB")),
     );
 }
 

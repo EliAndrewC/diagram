@@ -1,15 +1,17 @@
 // A MEMORY STEP IS GIVEN BACK (470 T61): on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00
 // GiB in use) and held 2 for nine hours while memory had room - the all-calm up never held (build-slot waits under their line in 31
 // of 2,977 samples), and its 20-minute host window never filled (the sampler re-ran itself 111 times, a median 7.6 min apart).
+// Since 477 T631 no memory reading steps the count, so a memory step a record still owes is given back at once.
 
 use serde_json::json;
 
-use super::super::{
-    decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
-};
+use super::super::{decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, SLOT_LINE};
 use l7r_shared::builder_auto;
 
-// A sample with room in the shared cap (2.6 of 10 GiB) and build-slot waits over their line but for one sample in ten (the
+// The window the memory's up held for until 477 T631 (`MEM_UP_S`), the span these records' rows cover.
+const WINDOW_S: u64 = 600;
+
+// A sample with build-slot waits over their line but for one sample in ten (the
 // 2026-12-02 shape: never held over for the down's window, never under for the up's).
 fn roomy(at: u64) -> Seen {
     Seen {
@@ -18,9 +20,7 @@ fn roomy(at: u64) -> Seen {
         busy: Vec::new(),
         held: 2,
         slot: Some(if at % 100 == 0 { 0.0 } else { SLOT_LINE + 9.0 }),
-        mem: Some((2.6, 10.0)),
         pids: None,
-        line: None,
     }
 }
 
@@ -29,14 +29,14 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
 }
 
 #[test]
-fn a_memory_step_is_given_back_once_its_room_has_held_whatever_the_all_calm_up_says() {
-    let h = hist(10_000, MEM_UP_S, roomy);
+fn a_memory_step_is_given_back_at_once_whatever_the_all_calm_up_says() {
+    let h = hist(10_000, 30, roomy);
     // RED FIRST (the old rule): the all-calm up never holds here, so the count stays at the floor
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     // one memory step owed: given back, and owed no more
     let up = decide_owed(&h, 2, 4, None, 10, Owed::of(Reason::Mem, 1)).unwrap();
     assert_eq!((up.to, up.owed), (3, Owed::default()));
-    assert!(up.why.starts_with("a memory step given back (470 T61): shared memory room over 3.04 GiB and the handout's reading under its line for 10 min (7.40 GiB now), no step-down reading held"), "{}", up.why);
+    assert_eq!(up.why, "a memory step given back (477 T631: no memory reading steps the count), no step-down reading held (1 owed)");
     // never past the ceiling, never within the gap
     assert_eq!(
         decide_owed(&h, 4, 4, None, 10, Owed::of(Reason::Mem, 1)),
@@ -46,13 +46,7 @@ fn a_memory_step_is_given_back_once_its_room_has_held_whatever_the_all_calm_up_s
         decide_owed(&h, 2, 4, Some(10_000 - 10), 10, Owed::of(Reason::Mem, 1)),
         None
     );
-    // room short inside the window, or a down reading now (another container busy): none
-    let mut tight = h.clone();
-    tight[3].mem = Some((9.0, 10.0));
-    assert_eq!(
-        decide_owed(&tight, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
-        None
-    );
+    // a down reading now (another container busy): none
     let mut busy = h.clone();
     let n = busy.len();
     busy[n - 1].busy = vec![("442119b53894".to_owned(), 11.0, 0.1)];
@@ -69,25 +63,10 @@ fn a_memory_step_is_given_back_once_its_room_has_held_whatever_the_all_calm_up_s
         decide_owed(&hot, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
         None
     );
-    // a history short of the memory window: none
-    assert_eq!(
-        decide_owed(&h[3..], 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
-        None
-    );
 }
 
 #[test]
-fn a_step_down_on_memory_owes_one_back_and_another_reading_s_owes_its_own() {
-    let full = hist(10_000, 30, |at| Seen {
-        mem: Some((9.8, 10.0)),
-        ..roomy(at)
-    });
-    assert_eq!(
-        decide_owed(&full, 4, 4, None, 10, Owed::of(Reason::Mem, 1))
-            .unwrap()
-            .owed,
-        Owed::of(Reason::Mem, 2)
-    );
+fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
     let busy = hist(10_000, 30, |at| Seen {
         busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
         ..roomy(at)
@@ -114,7 +93,7 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     let mut a = Adjuster::new();
     let mut said = None;
     let end = at0 + 3600;
-    for at in (end - MEM_UP_S..=end).step_by(10) {
+    for at in (end - WINDOW_S..=end).step_by(10) {
         let mut row = json!({"host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
         said = a.after(&common, &mut row, at, 4, 10).or(said);
     }
@@ -145,7 +124,7 @@ fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
     .unwrap();
     let mut a = Adjuster::new();
     let end = at0 + 3600;
-    for at in (end - MEM_UP_S..=end).step_by(10) {
+    for at in (end - WINDOW_S..=end).step_by(10) {
         let mut row = json!({"host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
         let _ = a.after(&common, &mut row, at, 4, 10);
     }

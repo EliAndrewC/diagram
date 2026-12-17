@@ -476,7 +476,6 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
         pick: crate::handout::Pick {
             key: "461".to_owned(),
             tasks: vec!["T13".to_owned()],
-            measurement: false,
             repair: true,
         },
     };

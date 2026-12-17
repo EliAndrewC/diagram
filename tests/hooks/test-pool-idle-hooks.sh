@@ -170,14 +170,14 @@ printf -- '- [ ] T3 a new guard over the queue\n' > "$C/specs/451-x/tasks.md"
 queue 'T3 fix files=docs/a.md\n'
 expect_block 'a refused fix command is flagged' "FLAG: T3 is typed fix but names a new mechanism"
 expect_block 'with the build-half command' 'make builder-brief T=T3 F=451 KIND=build-half ENTRY=1'
-# --- 470 T160: past the memory line the fix ranked first is refused and the measurement under it takes its share: the Stop walks
-# to the measurement, naming the work it passed and briefing it with that SCHED_OK
+# --- 477 T631 (was 470 T160's memory refusal): the handout reads no memory, so at 6.00 of 10.00 GiB in use the fix ranked first is
+# still the pick, handed out ahead of the measurement under it, no work passed over
 printf -- '- [ ] T3 open\n- [ ] T4 open\n' > "$C/specs/451-x/tasks.md"
 queue 'T3 fix files=docs/a.md\nT4 measurement measures=1 files=-\n'
 mkdir -p "$CM/l7r-events/samples" "$W/proc-empty"
 printf '{"shared": {"used": 6442450944, "max": 10737418240}}\n' > "$CM/l7r-events/samples/mem-samples.jsonl"
-POOL_IDLE_PROC="$W/proc-empty" expect_block 'the work passed over named' '451 T3, ranked above it, the handout refuses (builder-tree refuses every tree: memory in use is 6.00 of 10.00 GiB'
-POOL_IDLE_PROC="$W/proc-empty" expect_block 'the lower pick briefed past it' 'SCHED_OK=\"451 T3 refused by the handout\"'
+POOL_IDLE_PROC="$W/proc-empty" expect_block 'the fix ranked first is the pick at any memory reading' '451 T3 is READY'
+POOL_IDLE_PROC="$W/proc-empty" expect_block 'and it is briefed, nothing passed over' 'make builder-brief T=T3 F=451 KIND=fix'
 rm "$CM/l7r-events/samples/mem-samples.jsonl"
 # --- 477 T19: the lane's runner owes repair r266 of 451 T9, holding no tree: the held Stop offers the SCHED_OK line naming its id,
 # and a SCHED_OK citing a repair with no id is held, the line said again with the id

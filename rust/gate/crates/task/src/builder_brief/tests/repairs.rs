@@ -355,7 +355,8 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("T01"), "9001", Some(&fix), false),
         words(&["take", "T01", "9001"])
     );
-    // 470 T85: a brief that is no repair keeps its task's own done commit's conflict for its builder, a measurement's beside its share
+    // 470 T85: a brief that is no repair keeps its task's own done commit's conflict for its builder, a measurement's too (its share
+    // word gone with the memory line, 477 T631)
     assert_eq!(
         super::super::take(&ask_of("T01"), "9001", None, true),
         words(&["take", "T01", "9001", "conflict-kept"])
@@ -366,7 +367,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     };
     assert_eq!(
         super::super::take(&measured, "9001", None, false),
-        words(&["take", "T01", "9001", "measurement", "conflict-kept"])
+        words(&["take", "T01", "9001", "conflict-kept"])
     );
 }
 

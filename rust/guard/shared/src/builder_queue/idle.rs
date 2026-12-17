@@ -269,7 +269,6 @@ fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::ha
         .unwrap_or(pick)
         .work;
     let asked = crate::handout::Pick {
-        measurement: named.command.contains("KIND=measurement"),
         repair: matches!(named.source, policy::Source::Repair(_)),
         key: named.key.clone(),
         tasks: named.tasks.clone(),

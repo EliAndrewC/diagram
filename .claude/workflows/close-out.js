@@ -135,8 +135,8 @@ const fixes = []
 // A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task,
 // briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
-// A BRIEF REFUSED FOR A TREE WAITS FOR ONE (485 T156): the handout's memory line refuses a brief while memory in use is past it
-// ("no tree handed out", builder_tree/memuse.rs), and its own words say to wait for a running compile to end and ask again - so the
+// A BRIEF REFUSED FOR A TREE WAITS FOR ONE (485 T156): the handout's memory line refused a brief while memory in use was past it
+// ("no tree handed out", builder_tree/memuse.rs, retired by 477 T631; the count's and the process slots' refusals say it too), and its own words say to wait for a running compile to end and ask again - so the
 // task is filed once and its brief asked again, each ask after a wait on one running compile (none running, no wait), at most BRIEF_ASKS times;
 // T136's round 2 (T152) was refused so and the close-out stopped, the session briefing it by hand. Any other refusal stops.
 // PROCESS: GUESS

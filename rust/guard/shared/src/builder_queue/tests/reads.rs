@@ -27,7 +27,6 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         pick: crate::handout::Pick {
             key: "452".to_owned(),
             tasks: vec!["T4".to_owned()],
-            measurement: false,
             repair: false,
         },
     };
@@ -147,7 +146,6 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         pick: crate::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T6".to_owned()],
-            measurement: true,
             repair: false,
         },
     };

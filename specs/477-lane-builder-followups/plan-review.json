@@ -5940,6 +5940,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T631 (the instant memory gate refused 105 handouts in 7 days, 60 on 2026-12-16, while memguard still killed 7 times that day)": {
+   "sha256": "ca028049c412813c4b2bb9105cd2ba94bbf6720b28af7dbfdcd7efda4abcb53f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T631 Approach (checklist part A)": {
+   "sha256": "8cad7755ee9a67bfc91130ca2717c1dbfd7e5f5728e65f28cf9a7b6ad963976d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24342,6 +24354,77 @@
      "summary": "Exits, constraints and done-measure: no guard decision changes; green on wakeup-hooks' red-first case and the part rows' test; done when wakeup-hooks' rows stay short past the first Stop",
      "class": "within",
      "why": "Checklist form of the task line's measured before/after; the quiet-machine half moves with T627-9 to T648."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T631 (the instant memory gate refused 105 handouts in 7 days, 60 on 2026-12-16, while memguard still killed 7 times that day)",
+    "### T631 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T631-retire-gate",
+     "summary": "Retire the instant memory gate: a handout (builder-tree, builder-next, the lane's offer, the pool-idle Stop) waits on a build slot (T628's fixed -j, 9 rustc), never on a memory reading; handout's memory decision and memuse.rs deleted, pre-warm reads no room.",
+     "class": "within",
+     "why": "The GM 2026-12-16 (T621): 'there can't be more than a certain number of compilers running at a time' rather than an instant memory reading; and on T628/T631 'compiles bounded in rustc'. This is that change on every handout path."
+    },
+    {
+     "id": "T631-sampler-no-memory-step",
+     "summary": "The sampler (adjust.rs) takes no memory step down or up on the builder count.",
+     "class": "within",
+     "why": "The task line names the sampler's shared-room step as retired with the gate; the GM said the builder cap is raised one at a time by the orchestrator as it monitors the numbers, not by an instant reading."
+    },
+    {
+     "id": "T631-room-slot-fixed-open",
+     "summary": "The room slot (slot/room.rs) is kept, fixed-open at -j 1, reading no memory, rather than removed.",
+     "class": "within",
+     "why": "The task line retires slot/room.rs's room READING; keeping the slot holds T628's 9-rustc count the GM's 'certain number of compilers' rests on."
+    },
+    {
+     "id": "T631-keep-REFUSE_FRAC-etc",
+     "summary": "memuse::REFUSE_FRAC, handout_line and reserve kept because the correctness tier's revive and the sampler's mem_use row field still read them; the revive's wait on the memory line is left to T669, landing before T671.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Nothing the GM asked is excepted: no handout reads the line after T631, and the one remaining memory wait (a tier runner's revive, a lane supervisor change) is filed in the same feature as T669 and ordered before T671's after measurement, so the request is carried whole by the feature and the retirement is complete before it is measured. A sequencing split, not a carve-out."
+    },
+    {
+     "id": "T631-Reason-Mem-kept",
+     "summary": "Reason::Mem kept so a record's owed memory step is given back at once.",
+     "class": "within",
+     "why": "Transitional: it releases a step taken under the old gate immediately; it gates nothing."
+    },
+    {
+     "id": "T631-measurement-prewarm",
+     "summary": "A measurement's handout is pre-warmed like any other; its memory share and How.measurement removed.",
+     "class": "within",
+     "why": "Follows from retiring the memory share; no behavior the GM asked for is dropped."
+    },
+    {
+     "id": "T631-arbiter-fix-removed",
+     "summary": "arbiter_fix/fix_open (477 T230) and Pick.measurement removed, their only use being exemption from the yield or the share.",
+     "class": "within",
+     "why": "Dead once the yield and share are gone; the plan states they served nothing else."
+    },
+    {
+     "id": "T631-knobs-retired",
+     "summary": "Retire COMPILE_GIB, MEASURE_SHARE_GIB, COMPILE_PEAK_GIB, MEM_MARGIN_GIB, MEM_UP_S, MEM_LINE_DOWN_S; audits and citation baseline drop them.",
+     "class": "within",
+     "why": "The constants of the retired gate and sampler step; retiring them is part of retiring the gate."
+    },
+    {
+     "id": "T631-watchdog-left-T670",
+     "summary": "The stall watchdog's memory-refused reading (stall.rs memory, MEMORY_S) left as dead code, filed as T670 before T671.",
+     "class": "within",
+     "why": "Not a defect (it watches for lines no handout writes; no wrong outcome), and it is filed in the feature anyway; nothing the GM asked is left undone in T631."
+    },
+    {
+     "id": "T631-after-measurement-T671",
+     "summary": "The after measurement (throughput, memguard kills, the cap's stalls) is T671's, once the change runs for days.",
+     "class": "within",
+     "why": "The before/after measurement is the session's own addition in the task line, not the GM's words; it is kept in the feature and cannot be taken until the change has run, so deferring it narrows nothing asked."
     }
    ]
   }

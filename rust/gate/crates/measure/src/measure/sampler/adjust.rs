@@ -21,29 +21,18 @@
 //   With the tiers' knob `slot-wait-report-only` on (470 T106; the GM's 5-builder trial, judged on task throughput alone, "slot
 //   waits and step-downs are reported, not deciding") the reading is only reported - on the row and in `make sampler-report` -
 //   stepping nothing down and holding no up, so a slot step owed is given back at once ([`decide_rule`]).
-// - DOWN ONE, too, at once, while the containers' shared memory cap (461 T257; `others.rs`'s `shared`: the slice's `memory.max`
-//   less its anon + kernel) leaves less room than a compile's measured peak, [`COMPILE_PEAK_GIB`], plus [`MEM_MARGIN_GIB`]: at
-//   2026-11-30 12:45Z character-sheet's 8.3 GB took the 10.0 GB cap to 9.8 and memguard killed this container's l7r-guard - a
-//   limit the disk-pressure and slot-wait readings never see. Unread (no `shared` on the row) is no reading, never short.
-// - DOWN ONE, too, while the handout's memory reading (470 T38; the sample's `mem_use`, `l7r_shared::memuse`) has stayed past its
-//   line - `REFUSE_FRAC` of the cap less the lane gate's and the tier's unheld peaks - for [`MEM_LINE_DOWN_S`]: the line gates only a new
-//   tree, and at 2026-12-02 about 09:43 laptop time running builders' compiles grew past it until memguard killed the tier runner
-//   at 9.0 GB in use. Unread (no `mem_use`) is no reading, never past.
+// - NO STEP ON MEMORY (477 T631): the count stepped down while the shared cap left less room than a compile's peak plus a margin
+//   (461 T257) and while the handout's memory reading stayed past its line (470 T38), and back up on their mirror (470 T61). Both
+//   retired with the handout's line: a builder held adds 0.10 GiB on the mean, the rustc-0 floor does not rise from 0 to 5 trees,
+//   and the compiles that fill the cap are bounded by the build slots' fixed -j (477 T628), never by the count
+//   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). A memory step a record still owes is given back
+//   at once, as a reading reported only gives its own back.
 // - DOWN ONE, too, at once, while the container's process slots (463 T108; the sample's `pids`) are past
 //   `l7r_shared::pids::DOWN_FRAC` of `pids.max`: at 2026-12-01 17:24Z they reached the 2,048 limit, five hook suites failed to
 //   fork and the correctness tier deadlocked for 77 minutes. Unread or unlimited is no reading, never short.
 // - UP ONE once no other container has been busy for [`QUIET_S`], the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
-//   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the shared
-//   cap's room over the compile's peak and margin for [`MEM_UP_S`], the handout's reading at or under its line for [`MEM_UP_S`]
-//   too (470 T38), and the process slots under their line for [`PIDS_UP_S`].
-// - UP ONE, too, where a step down on memory is owed back (470 T61): a step down whose reasons hold the shared cap's room or the
-//   handout's reading adds one to the record's `mem_owed`, and while one is owed the count steps back up once the room over a
-//   compile's peak plus margin and the handout's reading under its line have held for [`MEM_UP_S`] - the down's own reading,
-//   mirrored - and no step-down reading holds now (each down rule's own test, at its own window). Every up gives one back. WHY:
-//   on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00 GiB) and held 2 for nine hours while
-//   memory had room in 1,193 of 2,977 samples: the all-calm up above never held (the build-slot waits under their line for ten
-//   minutes in 31 of them), so a step taken for memory waited on readings that had not stepped it. A step another reading took
-//   was given back only by the all-calm up until 470 T62, below.
+//   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the process
+//   slots under their line for [`PIDS_UP_S`].
 // - UP ONE, too, where a step down on any other reading is owed back (470 T62): each step down owes one to the first of its
 //   reasons in [`Reason::ALL`]'s order - memory, the process slots, the host's io, another container busy, the build-slot waits:
 //   the readings whose excess kills a process first, so a step memory took with another is never given back on the other's
@@ -62,7 +51,7 @@
 //   T32 a sampler re-runs itself on every rebuild - 111 times in five hours on 2026-12-02, a median 7.6 min apart - so a history
 //   held only in memory never filled the all-calm up's 20-minute window, while the at-once downs need none.
 //
-// Every threshold is a GUESS knob but [`COMPILE_PEAK_GIB`], measured (`docs/process/audits/builder-count-auto.md`).
+// Every threshold is a GUESS knob (`docs/process/audits/builder-count-auto.md`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -102,29 +91,12 @@ pub const SLOT_DOWN_S: u64 = 600;
 // The seconds the reading must stay under [`SLOT_LINE`] before a step up. GUESS (461 T244's line, as the down's).
 pub const SLOT_UP_S: u64 = 600;
 
-// A compile's peak anonymous memory, GiB, the room the shared cap must leave for one more builder. MEASURED (461 T249,
-// `docs/records/measurements/2026-11-30/build-slots/results.md`): a wide build's peak was 2.54 GiB at the most (the tool build, T207's
-// census); a crate's build 0.69 and its cover-build 0.94 - the largest taken, as a builder's next compile may be the wide one.
-pub const COMPILE_PEAK_GIB: f64 = 2.54;
-// The room, GiB, kept past [`COMPILE_PEAK_GIB`] before the cap is called short. GUESS (461 T257): about the gap between
-// memwatch's warning (9.8 of 10.0 in use) and the kill, twice over, and under one session's resting `claude` process (0.5 to
-// 0.7 GB in the 2026-11-30 samples' `top_rss`).
-pub const MEM_MARGIN_GIB: f64 = 0.5;
-// The seconds the shared cap's room must stay over its line before a step up. GUESS (as [`SLOT_UP_S`]): long enough that a
-// burst's fall (character-sheet 9.24 to 0.60 GB in ten seconds, 2026-11-30 12:45:41Z) is not read as room before it holds.
-pub const MEM_UP_S: u64 = 600;
-// The seconds the handout's memory reading must stay past its line before the count steps down (470 T38). GUESS: eighteen
-// samples, longer than one crate's compile peak (a crate's build 0.69 GiB, 461 T249, over a minute or two), so a passing peak
-// steps nothing while builders compiling side by side for minutes do.
-pub const MEM_LINE_DOWN_S: u64 = 180;
 // The seconds the process slots must stay at or under `l7r_shared::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
-// T108, as [`MEM_UP_S`]): a check run's fan-out lasts minutes, so a lull between two is not read as room.
+// T108, as the shared cap's room's was, 461 T257): a check run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
 // The bytes of the samples file's end a re-run reads its history from (470 T61): a row is about 1.6 KB, so the longest window's
 // 121 rows at ten seconds are about 200 KB.
 const SEED_BYTES: u64 = 1 << 20;
-// Bytes in a GiB.
-const GIB: f64 = 1_073_741_824.0;
 
 // One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
 #[derive(Debug, Clone, PartialEq)]
@@ -137,31 +109,11 @@ pub struct Seen {
     pub held: usize,
     // The build-slot wait minutes a tree-hour of the last [`SLOT_RATE_S`]; none where no tree was held.
     pub slot: Option<f64>,
-    // The containers' shared memory cap: `(used, max)` GiB, used its anon + kernel; none where unread (461 T257).
-    pub mem: Option<(f64, f64)>,
     // The container's process slots: `(pids.current, pids.max)`; none where unread or unlimited (463 T108).
     pub pids: Option<(u64, u64)>,
-    // The handout's memory reading: `(used, line)` bytes, from the row's `mem_use`; none where unread (470 T38).
-    pub line: Option<(u64, u64)>,
 }
 
 impl Seen {
-    // The shared cap's room, GiB; none where unread.
-    fn room(&self) -> Option<f64> {
-        self.mem.map(|(used, max)| max - used)
-    }
-
-    // Whether the shared cap leaves less room than a compile's peak plus the margin (unread: never).
-    fn mem_short(&self) -> bool {
-        self.room()
-            .is_some_and(|r| r < COMPILE_PEAK_GIB + MEM_MARGIN_GIB)
-    }
-
-    // Whether the handout's reading is past its line (unread: never).
-    fn past_line(&self) -> bool {
-        self.line.is_some_and(|(used, line)| used > line)
-    }
-
     // The process slots as read, where they are.
     fn slots(&self) -> Option<Slots> {
         self.pids.map(|(current, max)| Slots {
@@ -193,29 +145,16 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         .collect();
     let held = row["held"].as_array().map_or(0, Vec::len);
     let slot = row["slot_wait"]["per_tree_hour"].as_f64();
-    #[expect(clippy::cast_precision_loss, reason = "bytes as GiB")]
-    let mem = match (
-        row["shared"]["used"].as_u64(),
-        row["shared"]["max"].as_u64(),
-    ) {
-        (Some(used), Some(max)) => Some((used as f64 / GIB, max as f64 / GIB)),
-        _ => None,
-    };
     let pids = row["pids"]["current"]
         .as_u64()
         .zip(row["pids"]["max"].as_u64());
-    let line = row["mem_use"]["used"]
-        .as_u64()
-        .zip(row["mem_use"]["line"].as_u64());
     Seen {
         at,
         host300,
         busy,
         held,
         slot,
-        mem,
         pids,
-        line,
     }
 }
 
@@ -228,7 +167,8 @@ pub enum Reason {
     Host,
     // The pool trees' build-slot waits.
     Slot,
-    // The shared cap's room or the handout's memory reading (470 T61).
+    // The shared cap's room or the handout's memory reading (470 T61): no reading steps on it since 477 T631, a step a record owes
+    // it given back at once.
     Mem,
     // The container's process slots.
     Pids,
@@ -433,11 +373,8 @@ pub fn decide_rule(
         && held(hist, now.at, SLOT_DOWN_S, every, |s| {
             s.slot.is_some_and(|r| r > SLOT_LINE)
         });
-    let mem_short = now.mem_short();
     let pids_short = now.pids_short();
-    let past_line = held(hist, now.at, MEM_LINE_DOWN_S, every, Seen::past_line);
-    let down_now =
-        !now.busy.is_empty() || host_hot || slot_hot || mem_short || past_line || pids_short;
+    let down_now = !now.busy.is_empty() || host_hot || slot_hot || pids_short;
     if count > floor && down_now {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
@@ -461,25 +398,6 @@ pub fn decide_rule(
                 now.slot.unwrap_or(0.0)
             );
         }
-        if let (true, Some((used, max))) = (mem_short, now.mem) {
-            let _ = write!(
-                why,
-                "{}the containers' shared memory cap: {used:.2} of {max:.2} GiB in use (anon + kernel), {:.2} GiB of room, under a compile's peak {COMPILE_PEAK_GIB} + margin {MEM_MARGIN_GIB} GiB",
-                if why.is_empty() { "" } else { "; " },
-                max - used
-            );
-        }
-        if let (true, Some((used, line))) = (past_line, now.line) {
-            let _ = write!(
-                why,
-                "{}the handout's memory reading past its line for {} min: {} of a {} GiB line ({} of the cap less the lane gate's and tier's unheld peaks, 470 T38)",
-                if why.is_empty() { "" } else { "; " },
-                MEM_LINE_DOWN_S / 60,
-                l7r_shared::memuse::gib(used),
-                l7r_shared::memuse::gib(line),
-                l7r_shared::memuse::REFUSE_FRAC
-            );
-        }
         if let (true, Some(s)) = (pids_short, now.slots()) {
             let _ = write!(
                 why,
@@ -491,16 +409,11 @@ pub fn decide_rule(
                 s.line(pids::DOWN_FRAC).unwrap_or(0)
             );
         }
-        let first = [
-            mem_short || past_line,
-            pids_short,
-            host_hot,
-            !now.busy.is_empty(),
-            slot_hot,
-        ]
-        .iter()
-        .position(|held| *held)
-        .map_or(Reason::Mem, |i| Reason::ALL[i]);
+        // memory first in Reason::ALL, never a down's since 477 T631
+        let first = [false, pids_short, host_hot, !now.busy.is_empty(), slot_hot]
+            .iter()
+            .position(|held| *held)
+            .map_or(Reason::Mem, |i| Reason::ALL[i]);
         let owed = owed.plus(first);
         return Some(Step {
             to: count - 1,
@@ -517,17 +430,11 @@ pub fn decide_rule(
         || held(hist, now.at, SLOT_UP_S, every, |s| {
             !s.slot.is_some_and(|r| r > SLOT_LINE)
         });
-    let mem_roomy = held(hist, now.at, MEM_UP_S, every, |s| {
-        !s.mem_short() && !s.past_line()
-    });
     let pids_roomy = held(hist, now.at, PIDS_UP_S, every, |s| !s.pids_short());
     let pids_now = now.slots().map_or_else(
         || "unread".to_owned(),
         |s| format!("{} of {}", s.current, s.max.unwrap_or(0)),
     );
-    let room_now = now
-        .room()
-        .map_or_else(|| "unread".to_owned(), |r| format!("{r:.2} GiB"));
     let slot_now = now
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
@@ -553,13 +460,14 @@ pub fn decide_rule(
     if count >= ceiling {
         return None;
     }
-    if !(quiet && host_calm && slot_calm && mem_roomy && pids_roomy) {
+    if !(quiet && host_calm && slot_calm && pids_roomy) {
         if down_now {
             return None;
         }
         // 470 T62: each reason's own up reading, the mirror of its down, in Reason::ALL's order (memory's 470 T61's)
         let own = [
-            (Reason::Mem, mem_roomy, format!("a memory step given back (470 T61): shared memory room over {:.2} GiB and the handout's reading under its line for {} min ({room_now} now)", COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60)),
+            // 477 T631: no memory reading decides, so a memory step owed is given back at once
+            (Reason::Mem, true, "a memory step given back (477 T631: no memory reading steps the count)".to_owned()),
             (Reason::Pids, pids_roomy, format!("a process-slot step given back (470 T62): process slots under {} of pids.max for {} min ({pids_now} now)", pids::DOWN_FRAC, PIDS_UP_S / 60)),
             (Reason::Host, host_calm, format!("a host-io step given back (470 T62): {host_said}")),
             (Reason::Busy, quiet, format!("a busy-container step given back (470 T62): no other container busy for {} min", QUIET_S / 60)),
@@ -580,7 +488,7 @@ pub fn decide_rule(
         .unwrap_or(Reason::Mem);
     Some(Step {
         to: count + 1,
-        why: format!("no other container busy for {} min, {host_said}, {slot_said} and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
+        why: format!("no other container busy for {} min, {host_said}, {slot_said} and process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
         owed: owed.less(first),
     })
 }

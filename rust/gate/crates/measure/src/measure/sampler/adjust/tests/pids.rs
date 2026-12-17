@@ -55,7 +55,7 @@ fn the_count_steps_back_up_only_once_the_process_slots_have_stayed_under_their_l
     assert_eq!(up.to, 4);
     assert!(
         up.why
-            .ends_with(", process slots under 0.5 of pids.max for 10 min (300 of 2048 now)"),
+            .ends_with(" and process slots under 0.5 of pids.max for 10 min (300 of 2048 now)"),
         "{}",
         up.why
     );

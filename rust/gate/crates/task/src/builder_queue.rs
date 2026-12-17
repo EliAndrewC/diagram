@@ -359,8 +359,7 @@ fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -
 }
 
 // 470 T164: the ranking WALKED as the pool-idle Stop walks it (470 T160, `l7r_shared::builder_queue::served`) - each pick asked of
-// the handout's own refusal (`l7r_shared::handout::refusal`: the memory line and the yield, the count, the refused base at
-// `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
+// the handout's own refusal (`l7r_shared::handout::refusal`: the count, the refused base at `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
 // first. WHY: `make builder-next` named the ranking's first unasked, so where the handout refused it a lower pick it would serve
 // went unnamed.
 fn walked<'a>(
@@ -370,21 +369,12 @@ fn walked<'a>(
 ) -> Option<queue::Served<'a, handout::Refusal>> {
     let trees = builder_pool::read(&p.common);
     let held: Vec<builder_pool::Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
     let pool = handout::Pool {
         common: &p.common,
         clone: &p.clone,
         counted: builder_tree::count::held(&p.common, &trees).len(),
         held: &held,
         builders,
-        memory: handout::reading(
-            &p.common,
-            &handout::cgroup(cfg!(test)),
-            Path::new("/proc"),
-            now,
-        ),
         // 477 T249: no reading of the lane here, the repairs owed read afresh as before
         read: None,
     };

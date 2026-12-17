@@ -1,8 +1,8 @@
 // THE HOST'S IO REPORTED, NOT DECIDING (470 T119): at 2026-12-05 02:26Z the sampler held the count at 2 on "host io full avg300
 // over 5% for 10 min (13.6% now)", and 470 T118 measured that the line predicts no slower builder and that a step-down does not
 // lower it - the io is this container's own lane gate and tier (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`). With the
-// tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; memory, the process slots and a
-// busy container still step the count down.
+// tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; the process slots and a
+// busy container still step the count down (memory none since 477 T631).
 
 use serde_json::json;
 
@@ -72,9 +72,7 @@ fn hot(at: u64) -> Seen {
         busy: Vec::new(),
         held: 2,
         slot: None,
-        mem: Some((2.6, 10.0)),
         pids: Some((100, 2048)),
-        line: None,
     }
 }
 
@@ -111,7 +109,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!((up.to, up.owed), (3, Owed::of(Reason::Host, 2)));
-    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 only reported, host-io-report-only on (13.6% now), build-slot waits under 6 min a tree-hour for 10 min (none now) and shared memory room"), "{}", up.why);
+    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 only reported, host-io-report-only on (13.6% now), build-slot waits under 6 min a tree-hour for 10 min (none now) and process slots under"), "{}", up.why);
     // the own reading's give-back: another reason held calm short of its time, so the all-calm up does not hold
     let late = hist(10_000, HOST_UP_S, |at| Seen {
         busy: if at < 10_000 - 300 {
@@ -132,11 +130,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!(up.why, "a host-io step given back (470 T62): host io full avg300 only reported, host-io-report-only on (13.6% now), no step-down reading held (1 owed)");
-    // memory, the process slots and a busy container still step it down
-    let short = hist(10_000, 30, |at| Seen {
-        mem: Some((9.8, 10.0)),
-        ..hot(at)
-    });
+    // the process slots and a busy container still step it down (memory none since 477 T631)
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1100, 2048)),
         ..hot(at)
@@ -145,11 +139,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         busy: vec![("other".to_owned(), 9.0, 0.1)],
         ..hot(at)
     });
-    for (h, reason) in [
-        (short, Reason::Mem),
-        (pids, Reason::Pids),
-        (busy, Reason::Busy),
-    ] {
+    for (h, reason) in [(pids, Reason::Pids), (busy, Reason::Busy)] {
         let down = decide_rule(&h, 5, 5, None, 10, Owed::default(), HOST_ONLY_REPORTED).unwrap();
         assert_eq!((down.to, down.owed), (4, Owed::of(reason, 1)));
         assert!(!down.why.contains("host io"), "{}", down.why);

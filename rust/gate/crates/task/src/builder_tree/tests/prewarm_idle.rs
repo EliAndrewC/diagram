@@ -83,8 +83,8 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
         std::fs::read_to_string(own.join("prewarm-built")).unwrap(),
         format!("{now}\n")
     );
-    // memory in use under the line but within a compile's room of it: none, the room left to a builder's handout (no runner of
-    // the clone found, so both runners' peaks are reserved: the line is 0.7 of the cap less 1.81 GiB, 5.19 GiB)
+    // memory in use within a compile's room of the old line (0.7 of the cap less 1.81 GiB, 5.19 GiB): pre-warmed all the same, no
+    // memory line read since 477 T631
     run(&words(&["take", "T03", "9001"]), &root, &e);
     commit(&root, "rust/a/src/lib.rs", "// y\n");
     std::fs::create_dir_all(&e.cgroup).unwrap();
@@ -95,8 +95,12 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     .unwrap();
     std::fs::write(e.cgroup.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
     let full = run(&words(&["release", "T03", "9001"]), &root, &e);
-    assert!(full.stdout.contains("builder-tree: no pre-warm while it is idle - memory in use is 4.00 of 10.00 GiB, within a compile's 2.54 GiB of the line of 5.19 GiB ("), "{}", full.stdout);
-    assert_eq!(events(&root, "prewarm-idle"), 1);
+    assert!(
+        !full.stdout.contains("no pre-warm while it is idle"),
+        "{}",
+        full.stdout
+    );
+    assert_eq!(events(&root, "prewarm-idle"), 2);
     std::fs::remove_file(e.cgroup.join("memory.stat")).unwrap();
     // a tree left holding work that is not in the clone's HEAD is not built under it
     run(&words(&["take", "T04", "9001"]), &root, &e);
@@ -105,7 +109,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     let held = run(&words(&["release", "T04", "9001"]), &root, &e);
     assert!(held.stdout.contains("left as it is"), "{}", held.stdout);
     assert!(!held.stdout.contains("pre-warm"), "{}", held.stdout);
-    assert_eq!(events(&root, "prewarm-idle"), 1);
+    assert_eq!(events(&root, "prewarm-idle"), 2);
     // off at either knob: none, and nothing said
     std::fs::write(b1.join("rust/a/src/lib.rs"), "// z\n").unwrap();
     for off in [(false, true), (true, false)] {
@@ -115,7 +119,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
         let quiet = run(&words(&["release", "T05", "9001"]), &root, &e);
         assert!(!quiet.stdout.contains("pre-warm"), "{}", quiet.stdout);
     }
-    assert_eq!(events(&root, "prewarm-idle"), 1);
+    assert_eq!(events(&root, "prewarm-idle"), 2);
     // no commit kept that its cache was warm for, nor a last handout's: nothing to count from, none started
     (e.prewarm, e.prewarm_idle) = (true, true);
     run(&words(&["take", "T06", "9001"]), &root, &e);
@@ -124,7 +128,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     std::fs::remove_file(own.join("prewarm-base")).unwrap();
     let unknown = run(&words(&["release", "T06", "9001"]), &root, &e);
     assert!(!unknown.stdout.contains("pre-warm"), "{}", unknown.stdout);
-    assert_eq!(events(&root, "prewarm-idle"), 1);
+    assert_eq!(events(&root, "prewarm-idle"), 2);
     settled(&root, &b1);
 }
 

@@ -785,13 +785,8 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, "exit 0");
     let slots = scratch("prewarm-room");
-    let data = scratch("prewarm-room-samples");
     world.slots = Slots {
-        room: Some(crate::rustc::slot::room::Room {
-            extra: 2,
-            samples: super::room::samples(&data, super::room::GIB),
-            jobs: 1,
-        }),
+        room: Some(crate::rustc::slot::room::Room { extra: 2, jobs: 1 }),
         ..quick(&slots, 1)
     };
     let real = take(&world.slots, "a real run\n", &mut |_| {});

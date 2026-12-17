@@ -57,9 +57,7 @@ fn between(at: u64) -> Seen {
         busy: Vec::new(),
         held: 2,
         slot: Some(0.5),
-        mem: Some((2.6, 10.0)),
         pids: Some((100, 2048)),
-        line: None,
     }
 }
 
@@ -117,15 +115,16 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
 }
 
 #[test]
-fn a_step_down_is_owed_to_the_first_of_its_reasons_memory_first() {
+fn a_step_down_is_owed_to_the_first_of_its_reasons() {
+    // memory first in Reason::ALL, but no memory reading steps the count since 477 T631: the busy container's
     let both = hist(10_000, 30, |at| Seen {
         busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
-        mem: Some((9.8, 10.0)),
+        pids: Some((1100, 2048)),
         ..between(at)
     });
     assert_eq!(
         decide(&both, 4, 4, None, 10).unwrap().owed,
-        Owed::of(Reason::Mem, 1)
+        Owed::of(Reason::Pids, 1)
     );
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1100, 2048)),

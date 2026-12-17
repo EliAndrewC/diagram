@@ -80,6 +80,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T668 [kind: speed/tooling] 477 T628's slot -j measured after a day landed: the shared slice's p99 and max and the machine's rustc peaks (mem-samples.jsonl) against T621's 37.8 h (p99 7.94 GiB under 10 rustc; 19 rustc / 9.05 GiB at 2026-12-16T14:22:52Z), and the cover-build, test-build and tool-build Phase-line medians and make task-time's compile plus slot-wait minutes before and after - a cold rustc-crate build cost 2.2-2.4x at -j 3 (docs/records/measurements/2026-12-16/477-t628-jobs/results.md); moves L7R_BUILD_JOBS / _ROOM / _SMALL (rust/gate/crates/rustc/src/rustc/slot/jobs.rs)
       research: rendering
+- [ ] T669 [kind: mechanism/tooling] the correctness tier's revive waits on the retired memory line: rust/gate/crates/lane/src/runner/check/revive.rs restarts a killed tier runner only under memuse handout_line less memuse::reserve, the instant reading 477 T631 retired from the handout (a reading's next 5 min rose up to 6.02 GiB, 477 T621); restart it on its supervisor's own rules and retire REFUSE_FRAC, handout_line and reserve with it
+      research: rendering
+- [ ] T670 [kind: local/tooling] the stall watchdog still reads memory-refused lines no handout writes since 477 T631: rust/gate/crates/lane/src/watchdog/stall.rs memory() and MEMORY_S, Lane.memory and its tests in stall/tests.rs - remove them
+      research: rendering
+- [ ] T671 [kind: docs/tooling] 477 T631's after: throughput (hand-ins a day), memguard kills and the cap's stalls (count-refused) over a window of days once the memory gate's retirement is on every tree, by docs/records/measurements/2026-12-16/477-t631-memory-gate/before.py against its before.txt (memory refusals 105 in 7 days, 60 on 12-16; memguard kills 7 on 12-16)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -188,8 +188,8 @@ pub(crate) enum Said {
     // too - would be refused - the refusal with its route, and the git common directory whose said-once record names it once.
     Unfiled(clone_refused::Refused, PathBuf),
     // GUARD_EDIT_OK: feature 470 T140 - the handout would refuse every pick (the count, the memory line, or a SCHED_OK naming a refusal that stands)
-    // Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
-    // a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
+    // Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached (the memory line, until
+    // 477 T631), or a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
     Refused(String),
     // GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief of the clone is the pick's handout
     // Not held, recorded: the policy names a pick, but a `make builder-brief` of the clone still runs (`briefing`) - the handout
@@ -591,16 +591,12 @@ pub(crate) fn judge_in(
     if let Some(r) = clone_refused::standing(&common) {
         return passed(Said::Unfiled(r, common));
     }
-    let env = |n: &str| crate::shared::env::opt(n);
-    let proc = PathBuf::from(env("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned()));
-    let memory = full::Memory::read(
-        &common,
-        &full::cgroup(env("POOL_IDLE_ROOT").is_some()),
-        &proc,
-    );
-    if let Some(why) = full::before(read, builders, &skip, memory.as_ref()) {
+    if let Some(why) = full::before(read, builders, &skip) {
         return Said::Refused(why);
     }
+    let proc = PathBuf::from(
+        crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned()),
+    );
     // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)
     // GUARD_EDIT_OK: feature 470 T157 - the handout's own decision asked of the pick (shared::handout::refusal): the line, the
     // yield to an owed repair, the count, and the refused base where the pick's handout starts at develop
@@ -610,7 +606,7 @@ pub(crate) fn judge_in(
         passed: over,
         refused,
         run_done,
-    } = full::walk(read, clone, builders, &skip, memory.as_ref());
+    } = full::walk(read, clone, builders, &skip);
     match (verdict, refused) {
         // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
         (_, Some(handout::Refusal::Base(r))) => passed(Said::Waits(r, common)),

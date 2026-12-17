@@ -186,3 +186,8 @@ bound the calls, and the -j only shares the pool among them. Past the ceiling a 
 of a full pool of live compiles. Falsifier: a memguard kill or a shared sample past 9.0 GiB with no
 more than 9 rustc live, or the compile minutes of `make task-time` past 2026-12-16's by more than the slot waits they save; either
 moves the knobs.
+
+Adopted 2026-12-16 (477 T631): the room slot opens with no memory reading - it opened only while the sampler's fresh shared row
+left 2.54 + 0.5 GiB, an instant reading that bounded nothing of the next five minutes (a rise up to 6.02 GiB, 477 T621's results);
+at its fixed -j 1 it is part of the 9 rustc above, so the pool is fixed at 9 with it open. Falsifier: as the -j's above; either
+sends it back to `L7R_BUILD_SLOTS_ROOM=0`.

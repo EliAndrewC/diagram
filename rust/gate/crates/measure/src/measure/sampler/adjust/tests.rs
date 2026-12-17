@@ -3,9 +3,8 @@
 use serde_json::{json, Value};
 
 use super::{
-    decide, seen, Adjuster, Owed, Reason, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S,
-    MEM_LINE_DOWN_S, MEM_MARGIN_GIB, MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S,
-    SLOT_UP_S, STEP_GAP_S,
+    decide, seen, Adjuster, Owed, Reason, Seen, Step, HOST_DOWN_S, HOST_UP_S, QUIET_S, SLOT_DOWN_S,
+    SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
 };
 use l7r_shared::builder_auto;
 
@@ -21,9 +20,7 @@ fn calm(at: u64) -> Seen {
         busy: Vec::new(),
         held: 3,
         slot: Some(0.5),
-        mem: Some((2.6, 10.0)),
         pids: None,
-        line: None,
     }
 }
 
@@ -135,9 +132,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             busy: vec![("c".to_owned(), 0.0, 2.5)],
             held: 0,
             slot: None,
-            mem: None,
             pids: None,
-            line: None,
         }
     );
     assert_eq!(
@@ -148,9 +143,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             busy: Vec::new(),
             held: 0,
             slot: None,
-            mem: None,
             pids: None,
-            line: None,
         }
     );
 }
@@ -493,77 +486,25 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
     assert!(w.waits.is_empty());
 }
 
-// A calm sample whose shared cap holds `used` of 10 GiB.
-fn filled(at: u64, used: f64) -> Seen {
-    Seen {
-        mem: Some((used, 10.0)),
-        ..calm(at)
-    }
-}
-
+// RED FIRST (477 T631): the shared cap short of a compile's peak and margin (461 T257: 9.80 of 10.00 GiB in use) and the handout's
+// reading past its line (470 T38) each stepped the count down at once or within 3 min; no memory reading steps it now - the
+// compiles that fill the cap wait on the build slots' fixed -j (477 T628), and a builder held adds 0.10 GiB on the mean.
 #[test]
-fn the_shared_memory_cap_short_of_a_compile_s_peak_and_margin_steps_down_at_once_and_back_up_once_it_has_room(
-) {
-    // 461 T257: 2026-11-30 12:45:28Z, character-sheet 8.3 GB of the containers' 10.0 GB cap (memwatch: 9.8 in use)
-    let line = COMPILE_PEAK_GIB + MEM_MARGIN_GIB;
-    let full = hist(10_000, 30, |at| filled(at, 9.8));
-    let step = decide(&full, 4, 4, None, 10).unwrap();
-    assert_eq!(step.to, 3);
-    assert_eq!(
-        step.why,
-        format!("the containers' shared memory cap: 9.80 of 10.00 GiB in use (anon + kernel), 0.20 GiB of room, under a compile's peak {COMPILE_PEAK_GIB} + margin {MEM_MARGIN_GIB} GiB")
-    );
-    // never under the floor, never within the gap
-    assert_eq!(decide(&full, 2, 4, None, 10), None);
-    assert_eq!(
-        decide(&full, 3, 4, Some(10_000 - STEP_GAP_S + 10), 10),
-        None
-    );
-    // just over the line: no step down; just under: one
-    let room_at = |r: f64| hist(10_000, 30, move |at| filled(at, 10.0 - r));
-    assert_eq!(decide(&room_at(line + 0.01), 4, 4, None, 10), None);
-    assert_eq!(decide(&room_at(line - 0.01), 4, 4, None, 10).unwrap().to, 3);
-    // back up only once the room has held for its window: one tight sample inside it holds the count
-    let h = hist(10_000, HOST_UP_S, calm);
-    const { assert!(MEM_UP_S <= HOST_UP_S) };
-    assert_eq!(decide(&h, 3, 4, None, 10).unwrap().to, 4);
-    let mut was = h.clone();
-    let n = was.len();
-    was[n - 3] = filled(was[n - 3].at, 9.8);
-    assert_eq!(decide(&was, 3, 4, None, 10), None);
-    let why = decide(&h, 3, 4, None, 10).unwrap().why;
-    let want = "shared memory room over 3.04 GiB for 10 min (7.40 GiB now)";
-    assert!(why.contains(want), "{why}");
-    // an unread cap (host-diag down, an older sample) holds nothing low
-    let unread = hist(10_000, HOST_UP_S, |at| Seen {
-        mem: None,
-        ..calm(at)
-    });
-    assert_eq!(decide(&unread, 3, 4, None, 10).unwrap().to, 4);
-    assert!(decide(&unread, 3, 4, None, 10)
-        .unwrap()
-        .why
-        .contains("(unread now)"));
-}
-
-#[test]
-fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
-    let row = json!({"shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64}});
-    let s = seen(&row, 5);
-    let (used, max) = s.mem.unwrap();
-    let near = (max - 10.0).abs() < 1e-9 && (used - 9.8).abs() < 1e-6;
-    assert!(near, "{used} {max}");
-    assert_eq!(seen(&json!({"shared": {"used": 1}}), 5).mem, None);
+fn no_memory_reading_steps_the_count_down() {
     let dir = l7r_shared::tempdir::TempDir::new("adjust-mem");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();
-    let mut tight = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64}});
-    let said = a.after(&common, &mut tight, 1_795_694_400, 4, 10).unwrap();
-    let want = "builders 4 -> 3 (ceiling 4): the containers' shared memory cap: 9.80 of 10.00 GiB";
-    assert!(said.contains(want), "{said}");
-    let rec = builder_auto::record(&common).unwrap();
-    assert_eq!(rec["figures"]["shared"]["used"], 10_522_669_875_u64);
+    for i in 0..30 {
+        let mut tight = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [],
+            "shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64},
+            "mem_use": {"used": 10_522_669_875_u64, "max": 10_737_418_240_u64, "from": "shared", "line": 5_572_423_680_u64, "reserve": 0}});
+        assert_eq!(
+            a.after(&common, &mut tight, 1_795_694_400 + i * 10, 4, 10),
+            None
+        );
+    }
+    assert!(builder_auto::record(&common).is_none());
 }
 
 mod host_report_only;
@@ -572,57 +513,3 @@ mod mirror;
 mod pids;
 mod reasons;
 mod report_only;
-
-// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line, a fixture value: the line 470 T41 set at 0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, kept
-// though 470 T69's 0.7 puts the live line at 5.19 - the step judges a reading against whatever line the sample carries.
-fn lined(at: u64, used: f64) -> Seen {
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a test's GiB figure"
-    )]
-    let used = (used * 1_073_741_824.0) as u64;
-    Seen {
-        line: Some((used, 4_502_450_944)),
-        ..calm(at)
-    }
-}
-
-// THE HANDOUT'S LINE HELD AGAINST RUNNING BUILDERS (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier
-// runner at 9.0 GB in use with five builders running, the handout line held only for new trees.
-#[test]
-fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_count_up() {
-    // RED FIRST: past the line for its window, no step - the shared cap's room (2.6 of 10 GiB) is wide
-    let past = hist(10_000, MEM_LINE_DOWN_S, |at| lined(at, 5.0));
-    let step = decide(&past, 4, 4, None, 10).unwrap();
-    assert_eq!(step.to, 3);
-    assert_eq!(
-        step.why,
-        "the handout's memory reading past its line for 3 min: 5.00 of a 4.19 GiB line (0.7 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
-    );
-    // a passing peak: one sample under it inside the window steps nothing
-    let mut brief = past.clone();
-    brief[2] = lined(brief[2].at, 2.0);
-    assert_eq!(decide(&brief, 4, 4, None, 10), None);
-    // a history short of the window steps nothing
-    assert_eq!(
-        decide(
-            &hist(10_000, MEM_LINE_DOWN_S - 30, |at| lined(at, 5.0)),
-            4,
-            4,
-            None,
-            10
-        ),
-        None
-    );
-    // up only once the reading has stayed under its line too
-    let calm_h = hist(10_000, HOST_UP_S, |at| lined(at, 2.0));
-    assert_eq!(decide(&calm_h, 3, 4, None, 10).unwrap().to, 4);
-    let mut once = calm_h.clone();
-    let n = once.len();
-    once[n - 3] = lined(once[n - 3].at, 5.0);
-    assert_eq!(decide(&once, 3, 4, None, 10), None);
-    // the row's mem_use read as the reading and its line
-    let row = json!({"mem_use": {"used": 5, "max": 10, "from": "own", "line": 4, "reserve": 2}});
-    assert_eq!(seen(&row, 1).line, Some((5, 4)));
-}

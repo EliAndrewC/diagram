@@ -26,8 +26,8 @@
 //   (a fix-up's `prewarm-<repair id>.log`, its pool-log line saying `--cover`, 468 T255; its command naming the gate's red crates after
 //   `--cover`, their coverage builds asked first, 468 T254); a pre-warm that cannot start is said
 //   and the handout stands; `L7R_PREWARM=0` starts none.
-//   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`): under the memory line less a compile's room,
-//   its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build
+//   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`; the memory line it kept under retired by
+//   477 T631), its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build
 //   in flight is done; `L7R_PREWARM_IDLE=0` starts none at a release.
 // - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for this repository's memory and load sampler, which
 //   starts one where none is running, so the samples the builder count is certified from never wait on a session remembering
@@ -97,9 +97,6 @@ pub(crate) const AT: &str = "at=";
 // `take`'s word after `at=` for a staged integrate repair's handout (464 T03): `keep=merge:<main>` or `keep=revert:<change>`, done
 // in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
 pub(crate) const KEEP: &str = "keep=";
-// `take`'s last word for a measurement's handout (470 T47, `make builder-brief KIND=measurement`): a warm tree a small share past
-// the memory line, unwarmed (`memuse.rs`).
-pub(crate) const MEASUREMENT: &str = "measurement";
 
 // The clone a command runs in: its git common directory, its layout (`l7r_shared::layout`, 463 T063: where each tree of a role is
 // made), the coordinator's tree - `.worktrees/coordinator`, the registry's - and that tree's HEAD.
@@ -503,16 +500,16 @@ fn pinned_over(
     }
 }
 
-// What `take`'s words past the feature ask of a handout besides its base: an integrate repair's conflict kept (461 T95), a
-// measurement's share by the memory line (470 T47).
+// What `take`'s words past the feature ask of a handout besides its base: an integrate repair's conflict kept (461 T95).
 #[derive(Clone, Copy, Default)]
 struct How {
     kept: bool,
-    measurement: bool,
 }
 
-// What holds a new handout back before the memory line: the cutover's handout pause (463 T117, D7), then a full process table
-// (463 T108).
+// What holds a new handout back: the cutover's handout pause (463 T117, D7), then a full process table (463 T108). No memory line
+// since 477 T631 (470 T25's, with its yield to a lane repair, 470 T28, and a measurement's share, 470 T47): a builder held adds
+// 0.10 GiB on the mean and its compiles wait on the build slots' fixed -j (477 T628), while an instant reading bounded nothing
+// (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
 fn held_back(p: &Pool, env: &Env) -> Option<Reply> {
     pause::refusal(&p.common).or_else(|| pids::refusal(env))
 }
@@ -549,29 +546,6 @@ fn counted(
     Some(refusal)
 }
 
-// A new tree's room, or the refusal that holds it back: the cutover's pause and a full process table (`held_back`), then the
-// containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each refusal on the
-// pool's log (470 T32); a measurement's warm handout takes its small share past it, unwarmed (470 T47).
-fn room(
-    p: &Pool,
-    env: &Env,
-    trees: &[Tree],
-    (tasks, feature): (&[String], &str),
-    measurement: bool,
-) -> Result<Option<memuse::Share>, Reply> {
-    if let Some(refusal) = held_back(p, env) {
-        return Err(refusal);
-    }
-    memuse::refusal(
-        env,
-        (&p.common, &p.clone),
-        trees,
-        tasks,
-        feature,
-        measurement,
-    )
-}
-
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -601,11 +575,10 @@ fn take(
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
-    // a tree the tasks already hold is handed back above; a new one waits as `room` says
-    let share = match room(p, env, &trees, (tasks, feature), how.measurement) {
-        Ok(share) => share,
-        Err(refusal) => return refusal,
-    };
+    // a tree the tasks already hold is handed back above; a new one waits as `held_back` says
+    if let Some(refusal) = held_back(p, env) {
+        return refusal;
+    }
     let mut notes = landed_held(p, &trees);
     // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
     if let Some(refusal) = counted(p, env, &trees, tasks, feature, &notes) {
@@ -665,7 +638,7 @@ fn take(
             return refused(format!("{notes}{why}"));
         }
         let base = last_handout(&tree, &was, &based);
-        notes.push_str(&warmed(p, &tree, (&base, &based), at, share.as_ref(), env));
+        notes.push_str(&warmed(p, &tree, (&base, &based), at, env));
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
     if blocked {
@@ -675,9 +648,6 @@ fn take(
     if over_cap(p, &trees, env) {
         return at_cap(&trees, env.cap, notes);
     }
-    if let Some(refusal) = share.and_then(|s| s.cold(&p.common)) {
-        return refusal;
-    }
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
     if start.builds {
@@ -686,20 +656,15 @@ fn take(
     keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
 }
 
-// What a warm handout says of its pre-warm: a measurement's share note in place of one (470 T47), else the pre-warm started
-// from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229), its log kept by
+// What a warm handout says of its pre-warm: the pre-warm started from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229), its log kept by
 // its repair id (468 T255, `prewarm::kept_by`).
 fn warmed(
     p: &Pool,
     tree: &Path,
     (base, based): (&str, &str),
     at: Option<&str>,
-    share: Option<&memuse::Share>,
     env: &Env,
 ) -> String {
-    if let Some(share) = share {
-        return share.said.clone();
-    }
     let fixup = at
         .filter(|r| r.starts_with(start::BATCH))
         .map(|r| prewarm::kept_by(p, r));
@@ -874,9 +839,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let at = arg(3).strip_prefix(AT);
             let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
             let how = How {
-                // read past a measurement's share word (470 T85)
+                // read past any word before it (470 T85: a measurement's share word, until 477 T631)
                 kept: args.iter().skip(3).any(|w| w == CONFLICT_KEPT),
-                measurement: args.iter().skip(3).any(|w| w == MEASUREMENT),
             };
             // 477 T491: a repair's take of a tree a plain brief holds hands it out again, or refuses where it carries work
             let again = match rehand::stale(&p, &tasks, &feature, at, env) {
@@ -941,7 +905,6 @@ mod held;
 pub(crate) mod keep;
 mod large;
 mod layout;
-mod memuse;
 pub mod occupied;
 mod park;
 pub(crate) mod pause;

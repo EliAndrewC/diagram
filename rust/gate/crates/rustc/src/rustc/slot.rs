@@ -193,18 +193,18 @@ impl Slots {
         }
     }
 
-    // These slots with the room slots the environment gives for the tree `tree` (feature 472 T11); a set with no slots stays off.
-    pub(super) fn with_room(self, env: &dyn Fn(&str) -> Option<String>, tree: &Path) -> Self {
+    // These slots with the room slots the environment gives (feature 472 T11); a set with no slots stays off.
+    pub(super) fn with_room(self, env: &dyn Fn(&str) -> Option<String>) -> Self {
         if self.count == 0 {
             return self;
         }
         Self {
-            room: room::Room::of(env, tree),
+            room: room::Room::of(env),
             ..self
         }
     }
 
-    // The slots open at this instant: the count, and the room slots where the shared cap has room (`room.rs`).
+    // The slots open: the count and the room slots (`room.rs`; no memory reading since 477 T631).
     fn open(&self) -> usize {
         self.count + self.room.as_ref().map_or(0, room::Room::open)
     }

@@ -19,10 +19,10 @@ fn none_free(dir: &std::path::Path, clone: &std::path::Path) {
 
 // Asserts POOL_TREES_KEPT_BUSY.idle_stop.
 #[test]
-fn with_no_tree_free_the_stop_is_quiet_before_the_memory_line_and_the_take_refusal() {
+fn with_no_tree_free_the_stop_is_quiet_before_the_take_refusal() {
     let (dir, clone) = world("none-free", "T3 fix crates=rust/guard files=-\n");
     none_free(&dir, &clone);
-    // past the memory line and a measurement's share: the old Stop said the handout's refusal (`Refused`) over no tree it could hand out
+    // past the old memory line and a measurement's share (read no more since 477 T631): quiet
     memory(&clone, 6.5);
     assert_eq!(judge(&stop("done"), Some(&clone), 3), Said::Quiet);
     // the take refused for the clone's own commits: the old Stop said it (`Unfiled`), its wait line printed once
@@ -33,7 +33,7 @@ fn with_no_tree_free_the_stop_is_quiet_before_the_memory_line_and_the_take_refus
         judge(&stop("POOL_IDLE_OK: every tree is held"), Some(&clone), 3),
         Said::Escaped("every tree is held".to_owned())
     );
-    // a tree freed: the memory line is read again
+    // a tree freed: the pick is held, whatever the memory reading (477 T631)
     crate::shared::clone_refused::clear(&clone.join(".git")).unwrap();
     put(
         &clone.join(".git/builder-pool.json"),
@@ -42,6 +42,6 @@ fn with_no_tree_free_the_stop_is_quiet_before_the_memory_line_and_the_take_refus
     );
     assert!(matches!(
         judge(&stop("done"), Some(&clone), 3),
-        Said::Refused(_)
+        Said::Held(_)
     ));
 }

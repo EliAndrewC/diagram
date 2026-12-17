@@ -1,8 +1,8 @@
 // THE BUILD-SLOT WAITS REPORTED, NOT DECIDING (470 T106): the GM set 5 builders at 12:45:22Z on 2026-12-04 for a trial judged on
 // task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process/process-decisions.md`, "The 5-builder
 // trial"), and at 12:55:47Z the sampler stepped the count to 4 on "build-slot waits over 6 min a tree-hour for 10 min (26.0 now)".
-// With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; memory, the process
-// slots and the host's io still step the count down.
+// With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; the process
+// slots and the host's io still step the count down (memory none since 477 T631).
 
 use serde_json::json;
 
@@ -86,9 +86,7 @@ fn slow(at: u64) -> Seen {
         busy: Vec::new(),
         held: 5,
         slot: Some(26.0),
-        mem: Some((2.6, 10.0)),
         pids: Some((100, 2048)),
-        line: None,
     }
 }
 
@@ -125,7 +123,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!((up.to, up.owed), (5, Owed::default()));
-    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 under 3% for 20 min (1.0% now), build-slot waits only reported, slot-wait-report-only on (26.0 now) and shared memory room"), "{}", up.why);
+    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 under 3% for 20 min (1.0% now), build-slot waits only reported, slot-wait-report-only on (26.0 now) and process slots under"), "{}", up.why);
     // the own reading's give-back, the host's io between its lines so the all-calm up does not hold
     let between = hist(10_000, HOST_UP_S, |at| Seen {
         host300: Some(4.0),
@@ -142,11 +140,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!(up.why, "a build-slot step given back (470 T62): build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
-    // memory, the process slots and the host's io still step it down
-    let short = hist(10_000, 30, |at| Seen {
-        mem: Some((9.8, 10.0)),
-        ..slow(at)
-    });
+    // the process slots and the host's io still step it down (memory none since 477 T631)
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1100, 2048)),
         ..slow(at)
@@ -155,11 +149,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         host300: Some(6.0),
         ..slow(at)
     });
-    for (h, reason) in [
-        (short, Reason::Mem),
-        (pids, Reason::Pids),
-        (host, Reason::Host),
-    ] {
+    for (h, reason) in [(pids, Reason::Pids), (host, Reason::Host)] {
         let down = decide_rule(&h, 5, 5, None, 10, Owed::default(), SLOT_ONLY_REPORTED).unwrap();
         assert_eq!((down.to, down.owed), (4, Owed::of(reason, 1)));
         assert!(!down.why.contains("build-slot"), "{}", down.why);

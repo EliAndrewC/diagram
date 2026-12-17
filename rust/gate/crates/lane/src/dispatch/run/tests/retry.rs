@@ -153,7 +153,6 @@ fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
     let pick = |tasks: &[&str], repair: bool| Pick {
         key: "477".to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
-        measurement: false,
         repair,
     };
     let back = [

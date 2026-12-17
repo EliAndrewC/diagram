@@ -32,37 +32,27 @@ pub(super) fn owe(clone: &Path, runner: bool) {
     put(&lane.join("lane.jsonl"), &log);
 }
 
-// RED FIRST, the yield: within a compile's 2.54 GiB of the line (5.19 GiB, both runners reserved whole) an ordinary handout yields
-// to the runner's owed repair, so every pick the Stop could name is refused - the old code held it over 451 T3 (1 of 1).
+// RED FIRST (477 T631): the yield was the memory line's (470 T28) - within a compile's 2.54 GiB of the line an ordinary handout
+// yielded to the runner's owed repair, and the old code passed the Stop `Refused`, quoting it. With no line, nothing yields: the
+// ordinary pick is held whatever the reading.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
-fn an_owed_repair_holding_no_tree_refuses_every_ordinary_pick_and_the_stop_passes_quoting_it() {
+fn an_owed_repair_holding_no_tree_refuses_no_ordinary_pick() {
     let (_dir, clone) = world("yield", "T3 fix crates=rust/guard files=-\n");
     memory(&clone, 3.91);
-    // no repair owed: the pick is held as ever
-    assert!(matches!(
-        judge(&stop("done"), Some(&clone), 3),
-        Said::Held(_)
-    ));
     owe(&clone, true);
     let said = judge(&stop("done"), Some(&clone), 3);
-    assert_eq!(refusal(&said), None, "{said:?}");
     assert!(
-        matches!(&said, Said::Refused(why) if why.contains("the lane's owed repair 451 T9 (repair r266) holds no tree yet") && why.contains("3.91 of 10.00 GiB")),
+        matches!(&said, Said::Held(i) if i.tasks == "451 T3"),
         "{said:?}"
     );
-    // more than a compile under the line: no yield, the pick held
-    memory(&clone, 2.5);
-    assert!(matches!(
-        judge(&stop("done"), Some(&clone), 3),
-        Said::Held(_)
-    ));
+    assert!(refusal(&said).is_some(), "{said:?}");
 }
 
 // The repair's own handout never yields to itself: where the session briefs it, the policy ranks it the pick, and the Stop holds it.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
-fn the_owed_repair_ranked_the_pick_is_held_within_a_compile_of_the_line() {
+fn the_owed_repair_ranked_the_pick_is_held() {
     let (_dir, clone) = world("yield-own", "T3 fix crates=rust/guard files=-\n");
     memory(&clone, 3.91);
     owe(&clone, false);

@@ -19,8 +19,8 @@
 // THE LANE'S RUNNERS' OWN BUILDERS STAND OUTSIDE THE COUNT (468 T219; the GM 2026-12-05: the builder's start and non-compile work
 // are light, its CPU and RAM go to compiles and tests that are already rationed): a fix-up or repair builder the lane's runner or
 // the correctness tier's runner starts (its brief run under `L7R_LANE_AGENT`, `env.lane_agent`) is never refused for the count,
-// and the tree it then holds ([`held`] passes over `repairs::runner_held`'s) is no builder's place of the count's. It still meets
-// the memory line like any handout (`memuse.rs`), and its compiles and tests take the build slots, so a busy machine holds it at
+// and the tree it then holds ([`held`] passes over `repairs::runner_held`'s) is no builder's place of the count's. It meets no
+// memory line (retired by 477 T631), and its compiles and tests take the build slots, so a busy machine holds it at
 // its first compile, not at its start. WHY: a fix-up the runner briefs on a full pool waited for an ordinary builder's hand-in,
 // and the lane with it.
 //

@@ -808,7 +808,7 @@ fn world_here(make: String) -> World {
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_shared::env::Rooted::process(tree.clone());
     World {
-        slots: slot::Slots::of(root.reader(), &home).with_room(root.reader(), &tree),
+        slots: slot::Slots::of(root.reader(), &home).with_room(root.reader()),
         small: slot::Slots::small(root.reader(), &home),
         target: target_of(
             &home,

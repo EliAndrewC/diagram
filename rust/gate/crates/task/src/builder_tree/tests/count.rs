@@ -5,7 +5,7 @@
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
-// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
+// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 fn owe(root: &std::path::Path, id: &str, task: &str) {
     let lane = common_of(root).join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
