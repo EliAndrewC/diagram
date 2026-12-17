@@ -15,6 +15,7 @@ use l7r_shared::tempdir::TempDir;
 
 use crate::snapshot::{self, Tier};
 
+mod archive_rollover;
 mod eject;
 mod filing;
 mod fix;

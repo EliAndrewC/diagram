@@ -697,3 +697,43 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     assert_eq!(resolve(&root, &unmerged), Ok(Vec::new()));
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
 }
+
+// 477 T717: a part the stopped side added that is itself unmerged - the incoming side carrying a stray copy at its name, not in
+// its index (2026-12-17, 477 T706's hand-in after its base moved four times: the scratch commit carried an earlier base's
+// `plan-done/482-T651-T684.md` beside staging's rolled-over one). Its rename to the next number ran `git mv` on the conflicted
+// path, which git refuses (`fatal: conflicted`), and the hand-in stuck. The stopped side's copy is taken first, then moved.
+#[test]
+fn a_part_the_stopped_side_added_that_is_itself_unmerged_is_taken_and_renumbered() {
+    let t = TempDir::new("archive-merge-unmerged-part");
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1"]);
+    tick(&root, "ours", Some("main"), &["T92"]);
+    let ours =
+        std::fs::read_to_string(root.join(D).join("archive/tasks-done/002-T92-T92.md")).unwrap();
+    tick(&root, "main", None, &["T240"]);
+    let stray = format!("{D}/archive/tasks-done/002-T92-T92.md");
+    std::fs::write(root.join(&stray), "# a stray copy an earlier base left\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a stray copy"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
+    let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
+    assert!(unmerged.contains(&stray), "{unmerged:?}");
+    let done = resolve(&root, &unmerged).unwrap();
+    assert!(done[0]
+        .1
+        .ends_with("renumbered tasks-done/002-T92-T92.md -> tasks-done/003-T92-T92.md"));
+    // the moved part's old path is named resolved too, so the carry's other rules stop on nothing the rule settled
+    assert!(done.iter().any(|(p, _)| *p == stray), "{done:?}");
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let moved =
+        std::fs::read_to_string(root.join(D).join("archive/tasks-done/003-T92-T92.md")).unwrap();
+    assert_eq!(moved, ours.replacen("part 2 (", "part 3 (", 1));
+    assert!(!root.join(&stray).exists());
+}

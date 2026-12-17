@@ -3152,6 +3152,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T717": {
+   "section_sha256": "ba3c3836f826dd980e5dd305880da0d028074f58e1e6b614cc50d8cb74a7e092",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T717-route",
+     "summary": "Fix inside the archive merge rule (resolve the conflicted part before git mv / partial fold) rather than the task line's alternative of regenerating the archive from staging's after the carry",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives ('... before any git mv, or the hand-in regenerates the archive ...'); choosing the first is inside what was filed, and the flow case shows the hand-in now commits, which is the goal of the line and of the GM's T706 complaint that the promotion is stuck."
+    },
+    {
+     "id": "T717-take-stage2",
+     "summary": "An unmerged part is resolved to the stopped side's copy (stage 2, the base the work is applied onto: git checkout --ours, git add) before it is renamed or folded",
+     "class": "within",
+     "why": "This is the task line's 'take staging's archive'; the incoming side's parts keep their names and the stopped side's are renumbered after them, the rule's existing constraint (flow tip: work's 002-T92-T92.md kept, staging's part renumbered to 003 with header part 3, no 002-T91-T91.md left)."
+    },
+    {
+     "id": "T717-report-moved-resolved",
+     "summary": "resolve also reports each part it moved or folded away, where the stop held it unmerged, as resolved",
+     "class": "within",
+     "why": "Measured necessary: with the take alone the flow case still stopped on the moved part's old path; without it the hand-in the task line asks to un-stick stays stuck."
+    },
+    {
+     "id": "T717-relay-own-sections",
+     "summary": "The task line's 're-lay the task's own sections' is met by the rule's existing rebuild of the index and note from the three stages, not new code",
+     "class": "within",
+     "why": "Nothing of what was asked is dropped: the work's own part keeps its name in the flow case's tip; the plan states the rebuild already exists and the green flow case is the measurement that the result is right."
+    },
+    {
+     "id": "T717-flow-test",
+     "summary": "A flow case (lane flow/tests/archive_rollover.rs) of a hand-in whose base rolled the archive over, red on the old code with the field report's words, green on the new",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'flow test of a hand-in across an archive rollover'; the merge-rule unit test enforces the same requested behavior."
+    },
+    {
+     "id": "T717-left-unplaced-stops (T723)",
+     "summary": "carry/apply.rs's left now prints, after the paths, a stop that names no unmerged path (the rule's own error, which was dropped), pinned by no_commit.rs; filed as T723 and built here",
+     "class": "within",
+     "why": "A defect (a tool answering wrongly: every path read 'its rule would resolve it' while the git mv failure was never printed), found in this task's own red case on the same failure path. The GM: a required fix needs no approval (2026-12-13) and a gap found is filed and worked at once (2026-12-16); it narrows nothing asked."
+    },
+    {
+     "id": "T717-exits",
+     "summary": "Green exit: the new merge test, flow case and left's test, make builder-checks on rust/guard/shared, rust/gate/crates/land and rust/gate/crates/lane; red exit recorded and a can't-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Verification of the requested behavior only; no extra scope."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6541,6 +6591,18 @@
   },
   "### T716 Approach (checklist part A)": {
    "sha256": "e61b9865ddbe433dea71c271731f13373262f1eaa3b95e36d5fe39483a397148",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T717 (477 T706's hand-in stuck on the archive rule's `git mv` of a conflicted part, 2026-12-17)": {
+   "sha256": "06bf137079584da0a475416d849c73d2dfd331e49f6d8dc427ff34f3068d44a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T717 Approach (checklist part A)": {
+   "sha256": "e3ac7b795422631a3bafa8899d75e43e9a3b2cea8b6d7681727c02bc594daf3a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -27577,6 +27639,58 @@
      "summary": "The part holding the minutes was found from T707, T636 and T637's tick lines and a /proc sample of T637, not from a full day of lines.",
      "class": "within",
      "why": "The day-long wording is the session's task line, not the GM's words. Its purpose, finding which part holds the minutes, is met: all three hand-ins put 315-359 s in tick:tick, every other part took under 1.3 s, and the red test reproduces the walk. The day-long before figure is still 477 T623's."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T717 (477 T706's hand-in stuck on the archive rule's `git mv` of a conflicted part, 2026-12-17)",
+    "### T717 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T717-route",
+     "summary": "Fix inside the archive merge rule (resolve the conflicted part before git mv / partial fold) rather than the task line's alternative of regenerating the archive from staging's after the carry",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives ('... before any git mv, or the hand-in regenerates the archive ...'); choosing the first is inside what was filed, and the flow case shows the hand-in now commits, which is the goal of the line and of the GM's T706 complaint that the promotion is stuck."
+    },
+    {
+     "id": "T717-take-stage2",
+     "summary": "An unmerged part is resolved to the stopped side's copy (stage 2, the base the work is applied onto: git checkout --ours, git add) before it is renamed or folded",
+     "class": "within",
+     "why": "This is the task line's 'take staging's archive'; the incoming side's parts keep their names and the stopped side's are renumbered after them, the rule's existing constraint (flow tip: work's 002-T92-T92.md kept, staging's part renumbered to 003 with header part 3, no 002-T91-T91.md left)."
+    },
+    {
+     "id": "T717-report-moved-resolved",
+     "summary": "resolve also reports each part it moved or folded away, where the stop held it unmerged, as resolved",
+     "class": "within",
+     "why": "Measured necessary: with the take alone the flow case still stopped on the moved part's old path; without it the hand-in the task line asks to un-stick stays stuck."
+    },
+    {
+     "id": "T717-relay-own-sections",
+     "summary": "The task line's 're-lay the task's own sections' is met by the rule's existing rebuild of the index and note from the three stages, not new code",
+     "class": "within",
+     "why": "Nothing of what was asked is dropped: the work's own part keeps its name in the flow case's tip; the plan states the rebuild already exists and the green flow case is the measurement that the result is right."
+    },
+    {
+     "id": "T717-flow-test",
+     "summary": "A flow case (lane flow/tests/archive_rollover.rs) of a hand-in whose base rolled the archive over, red on the old code with the field report's words, green on the new",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'flow test of a hand-in across an archive rollover'; the merge-rule unit test enforces the same requested behavior."
+    },
+    {
+     "id": "T717-left-unplaced-stops (T723)",
+     "summary": "carry/apply.rs's left now prints, after the paths, a stop that names no unmerged path (the rule's own error, which was dropped), pinned by no_commit.rs; filed as T723 and built here",
+     "class": "within",
+     "why": "A defect (a tool answering wrongly: every path read 'its rule would resolve it' while the git mv failure was never printed), found in this task's own red case on the same failure path. The GM: a required fix needs no approval (2026-12-13) and a gap found is filed and worked at once (2026-12-16); it narrows nothing asked."
+    },
+    {
+     "id": "T717-exits",
+     "summary": "Green exit: the new merge test, flow case and left's test, make builder-checks on rust/guard/shared, rust/gate/crates/land and rust/gate/crates/lane; red exit recorded and a can't-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Verification of the requested behavior only; no extra scope."
     }
    ]
   }

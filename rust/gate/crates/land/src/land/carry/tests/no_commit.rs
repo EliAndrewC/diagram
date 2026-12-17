@@ -7,7 +7,7 @@ use std::path::Path;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::asked;
-use super::super::apply::{apply, verified, Applied};
+use super::super::apply::{apply, left, verified, Applied};
 use super::super::Form;
 use super::{cli, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
 
@@ -777,4 +777,22 @@ fn a_withdrawn_box_is_never_revived_by_the_other_side_s_open_copy() {
             assert!(plan.contains("### T68 ("), "{why}");
         }
     }
+}
+
+// 477 T717: a stop that names no unmerged path - the archive rule's own error - is said whole after the paths, never dropped.
+#[test]
+fn a_stop_naming_no_unmerged_path_is_said_after_the_paths() {
+    let unmerged = ["a.md".to_owned(), "b.md".to_owned()];
+    let stops = [
+        "b.md (no rule merges it)".to_owned(),
+        "git mv -- x y failed: fatal: conflicted".to_owned(),
+    ];
+    assert_eq!(
+        left(&unmerged, &stops),
+        [
+            "a.md (its rule would resolve it; left with the rest)",
+            "b.md (no rule merges it)",
+            "git mv -- x y failed: fatal: conflicted",
+        ]
+    );
 }

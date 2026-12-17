@@ -161,14 +161,21 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
 }
 
 // Every path a stopped apply leaves unmerged, each with why: the rules resolve all of a pick's conflicts or none, so a path its rule
-// would resolve is left with the rest, and said so.
-fn left(unmerged: &[String], stops: &[String]) -> Vec<String> {
+// would resolve is left with the rest, and said so. A stop that names no unmerged path (a rule's own error, the archive rule's
+// failed git call) is said after them whole - WHY (477 T717): it was dropped, so a hand-in stuck on the archive rule's `git mv ...
+// failed: fatal: conflicted` printed every path "its rule would resolve it" and never the error.
+pub(super) fn left(unmerged: &[String], stops: &[String]) -> Vec<String> {
+    let opens = |s: &String, path: &String| s.starts_with(&format!("{path} ("));
     let why = |path: &String| {
-        let own = stops.iter().find(|s| s.starts_with(&format!("{path} (")));
+        let own = stops.iter().find(|s| opens(s, path));
         own.cloned()
             .unwrap_or_else(|| format!("{path} (its rule would resolve it; left with the rest)"))
     };
-    unmerged.iter().map(why).collect()
+    let unplaced = stops
+        .iter()
+        .filter(|s| !unmerged.iter().any(|p| opens(s, p)))
+        .cloned();
+    unmerged.iter().map(why).chain(unplaced).collect()
 }
 
 // An apply's verified end as what it came to.

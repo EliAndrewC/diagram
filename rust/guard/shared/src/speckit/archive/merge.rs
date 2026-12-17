@@ -282,6 +282,8 @@ fn fold_part(
     if whole {
         run(root, &["rm", "-q", "--", &at], false)?;
     } else {
+        // GUARD_EDIT_OK: 477 T717 a conflicted part is cut from the stopped side's copy, never a text with markers
+        taken(root, &at)?;
         let path = root.join(&at);
         let text = io(Path::new(&at), std::fs::read_to_string(&path))?;
         io(
@@ -304,9 +306,24 @@ pub fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
     })
 }
 
+// A stopped side's part `at` that is itself unmerged (the incoming side holding another copy at its name, outside its index)
+// resolved to the stopped side's copy and staged, so a `git mv` or a cut can run on it; a merged path left as it is. WHY (477
+// T717): on 2026-12-17 477 T706's hand-in, its base moved four times, stopped on `git mv -- .../plan-done/482-T651-T684.md
+// .../483-T651-T684.md failed: fatal: conflicted`, its scratch commit carrying an earlier base's copy of staging's rolled-over part.
+// GUARD_EDIT_OK: 477 T717 fixing the archive rule's rename on a conflicted part; no guard weakened
+fn taken(root: &Path, at: &str) -> Result<(), String> {
+    if run(root, &["ls-files", "-u", "--", at], false)?.is_some_and(|u| !u.is_empty()) {
+        run(root, &["checkout", "--ours", "--", at], false)?;
+        run(root, &["add", "--", at], false)?;
+    }
+    Ok(())
+}
+
 // A part renamed in feature directory `d`'s archive (`git mv`), its header line's `part <old>` made `part <new>`, and staged.
 fn rename(root: &Path, d: &str, from: &str, to: &str) -> Result<(), String> {
     let (a, b) = (format!("{d}/{DIR}/{from}"), format!("{d}/{DIR}/{to}"));
+    // GUARD_EDIT_OK: 477 T717 fixing the archive rule's rename, which ran git mv on a conflicted part; no guard weakened
+    taken(root, &a)?;
     run(root, &["mv", "--", &a, &b], false)?;
     let path = root.join(&b);
     let text = io(Path::new(&b), std::fs::read_to_string(&path))?;
@@ -367,12 +384,17 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
             (index.clone(), index, BTreeMap::new(), Vec::new())
         };
         let mut gone = Vec::new();
+        let inside = format!("{d}/{DIR}/");
+        // GUARD_EDIT_OK: 477 T717 a part moved or folded away is reported resolved, so the carry stops on nothing the rule settled
+        // a stopped side's part the rule moved or folded away is resolved with the rest where it was unmerged (477 T717)
+        let mut kept = Vec::new();
         for (part, ids, whole) in &folded {
             if listed(&theirs, part) {
                 // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
                 gone.push(format!("{part} ({}, ticked on both sides)", ids.join(", ")));
             } else {
                 gone.push(fold_part(root, d, part, ids, *whole)?);
+                kept.push(format!("{inside}{part}"));
             }
         }
         for (from, to) in &renamed {
@@ -384,14 +406,13 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
                 split(root, d, from, to, cut)?;
             } else {
                 rename(root, d, from, to)?;
+                kept.push(format!("{inside}{from}"));
             }
         }
         // each part still unmerged that the merged index names is a same-name part: the incoming side's copy kept (465 T06); one
         // the incoming side deleted keeps the stopped side's (477 T610: main's eject revert of 485 T141 deleted its part, which
         // develop held through repair r565, and the failed `checkout --theirs` aborted every develop-based handout); one with
         // neither side is left unmerged, its caller naming it as a stop
-        let inside = format!("{d}/{DIR}/");
-        let mut kept = Vec::new();
         for p in unmerged {
             let part = p.strip_prefix(&inside).filter(|_| *p != at);
             if let Some(part) = part.filter(|part| listed(&index, part)) {
