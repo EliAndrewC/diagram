@@ -6771,6 +6771,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "round-arbiter"
+  },
+  "### T652 repair r602 (lane-568's ended fix-up r600, 53d0a01171, stops in conflict on fixup_tree/tests.rs when carried onto staging)": {
+   "sha256": "b2b654704be2a2e0ec351840d7da20b59d8f0fb940cf88ea563cb24beaf19697",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T652 Approach (checklist part A)#2": {
+   "sha256": "155450eae8058ec3baa396681da1c37c92b09e83258ae0097936cd276942a99a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -28545,6 +28557,40 @@
    ],
    "tasks": [
     "T703"
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T652 Approach (checklist part A)#2",
+    "### T652 repair r602 (lane-568's ended fix-up r600, 53d0a01171, stops in conflict on fixup_tree/tests.rs when carried onto staging)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r602-never-form",
+     "summary": "In the 4 conflicted hunks of fixup_tree/tests.rs take staging's side (T652's named `never` helper), and put r600's fifth inline closure back to `&never`, so the file has one form",
+     "class": "within",
+     "why": "A conflict resolution between two forms of the same test coverage; both cover the never-called closures, the landed form is kept and nothing r600 covered is lost. No requirement or GM clause is narrowed; it serves landing the review fix-up whole (FR-006)."
+    },
+    {
+     "id": "r602-spawn-failure-case",
+     "summary": "Keep r600's new case a_git_that_cannot_start_is_said_by_its_verb, its assert moved to T652's message `git status could not be started`",
+     "class": "within",
+     "why": "Keeps more coverage, not less; the assert change follows T652's landed wording and does not alter behavior. Differing message text is not an exactness concern."
+    },
+    {
+     "id": "r602-rustc-half",
+     "summary": "The 6 rustc files (map_work &str, slot.rs merged arms, pool::join give-back and NUL-path case, jobs::bound wait case, critical::wait_mark second taker) carried as r600 wrote them",
+     "class": "within",
+     "why": "They apply clean; carrying the fix-up unchanged lands what was reviewed, dropping nothing."
+    },
+    {
+     "id": "approach-order-exits-done",
+     "summary": "Order: before the lane's next batch takes staging; exits: builder-checks clean on lane and rustc with cover clean, else recorded and ruled through make arbiter-ask; budget one landing",
+     "class": "within",
+     "why": "Scheduling and done-condition of the repair; consistent with T678 (a builder covers the crates it changed) and narrows nothing the GM asked."
+    }
    ]
   }
  ]
