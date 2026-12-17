@@ -17,3 +17,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T03 [kind: docs/tooling] 489 plan step 2a, the reader walk recorded (D10; FR-005, FR-008): from speckit.rs feature_dirs/feature/features and builder_queue/policy/spec_reads.rs walked outward through their callers, every reader of a task reference named with what would fail if the closed directory were gone; read-only, its record the list 2d moves onto the resolver
       research: rendering
+- [ ] T04 [kind: mechanism/tooling] 489 plan step 2b, the map's reader (D5, D6; FR-004, FR-005): speckit/moved.rs reads specs/task-map.tsv (old to new, outside every feature directory) and resolves an old reference through one or more moves; waits='s qualified form for a bare T<n> in moved material
+      research: rendering
