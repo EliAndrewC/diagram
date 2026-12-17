@@ -6024,6 +6024,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T661 Approach (checklist part A)": {
+   "sha256": "8ab242e466057ceecf9e6739ccdbc773943dc3a3e8a44b8eee9b4b2b68bcf5c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -25239,6 +25245,53 @@
      "summary": "rust/gate's tests::the_lane_is_a_subcommand, which reads red while a detection task is open, is not fixed here and is filed as T690 to land before T338",
      "class": "within",
      "why": "It is a defect in a different crate's test, unrelated to the formatting request. Filing it as its own task leaves nothing out of what the GM asked for on this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T661 (477 T655's filed follow-up: workspace opt-level 0 measured over the lane, land and task suites before the profile moves)",
+    "### T661 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T661-D1 method",
+     "summary": "A git-archive copy of HEAD a448bb5641 built at opt-level 0 and 2, dependencies held at 2 by [profile.dev.package.\"*\"], a fresh target each, toolchain 1.87.0, -j 3, over l7r_gate_lane/land/task with the map crates off; no source changed.",
+     "class": "within",
+     "why": "Exactly the trial the task line files (dependencies at 2, map crates off, the lane, land and task suites at 0 against 2); a measurement changing no source narrows nothing the GM asked about test and build speed (request 2026-12-16 'test speed is going to be one of the biggest limiting factors')."
+    },
+    {
+     "id": "T661-D2 what was measured",
+     "summary": "Clean test build and unit time, each suite serially per test side by side, each suite in parallel over four rounds, and a warm rebuild after an exported fn added to l7r_shared and then its signature changed.",
+     "class": "within",
+     "why": "The task line asks for the three suites at 0 against 2 and a warm signature edit of l7r_shared; the parallel rounds and the added-fn step are more measurement of the same question, not new behavior or an unrequested subject. The GM wants such session-filed follow-up measurements done, not left partial (2026-12-10: 'if there are follow-up bugs or measurements ... please do those as well')."
+    },
+    {
+     "id": "T661-D3 outcome and the move",
+     "summary": "Opt-level 0 is not declined in declined-rust-compile-levers.md; the [profile.dev] move is filed as T691, with the map crates kept at 2, on '5x faster clean build, no slower suite, no incremental change'.",
+     "class": "within",
+     "why": "The task line orders the measurement before the profile moves, so a separate task for the move follows the filing; keeping the unmeasured map crates at 2 matches the trial's own scope (map crates off). Note for the author, not a narrowing: 'no slower suite' overstates the record - the task suite ran serially at 155.1 s against 142.6 s (1.09), so the sentence should say the task suite is 9% slower serially and faster in parallel, the build saving dwarfing it."
+    },
+    {
+     "id": "T661-D4 lane flow stall left",
+     "summary": "Three flow::tests::eject cases and flow::tests::fix stalled together in one parallel round at opt-level 2 (lane binary 774 s against 124-235 s, 1.3 s each serially); not fixed here, filed as T692 to land before T691.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A found defect left unfixed by this task, so ruled. On the block's word (the bundle carries only T661's task line) it is not left in place: it is filed as T692 and ordered to land before T691's move, which is what the GM asked of a gap found by hand (2026-12-16 ~15:3xZ: 'a task gets filed for ... immediately worked, or at least immediately added to the queue of tasks that we are actively working now'), and it does not 'leave a bunch of known bugs in place' (2026-12-13, answering 477#4) because it is queued ahead of the step it bears on; it needs no GM approval (2026-12-13, answering 477#3). It appeared at the baseline opt-level 2, so a measurement task that changes no source is the wrong place for its fix, and nothing of T661's purpose - pricing opt-level 0 before the move - is gutted by carrying it in T692."
+    },
+    {
+     "id": "T661-D5 performance class",
+     "summary": "The task is [perf] work under 451 FR-013 as a measurement of where build and test time goes.",
+     "class": "within",
+     "why": "451 FR-013 quotes the GM counting measurement tasks as performance work for scheduling."
+    },
+    {
+     "id": "T661-D6 order, exits, budget",
+     "summary": "After 477 T655 and before T691; green = record plus audit entry, red = failure recorded and set down, impossibility ruled via make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Process scaffolding the task line implies; it narrows nothing asked."
     }
    ]
   }

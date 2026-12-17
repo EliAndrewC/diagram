@@ -1,0 +1,18 @@
+lane: tests 1206/1206 failed 0/0; sum o0 586.3s o2 575.8s ratio 1.02; tests >=1s 189: o0 365.0s o2 361.1s; under 1s: o0 221.3s o2 214.6s
+       7.42     1.09  runner::run::tests::tripwire::the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_asks_anew
+       7.38     2.89  wake::tests::heartbeat::main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceiling
+       0.48     4.70  runner::run::tests::snapshot::red::recheck::a_cover_build_red_green_on_staging_s_tip_drops_its_repair
+       6.26     2.05  runner::run::tests::snapshot::red::own::a_fix_up_s_own_red_after_a_hold_out_keeps_the_held_change_off_the_candidate
+       4.61     0.48  snapshot::tests::promoted::a_bisections_green_prefix_writes_its_line_and_ticks_nothing
+land: tests 858/858 failed 0/0; sum o0 219.2s o2 215.1s ratio 1.02; tests >=1s 39: o0 57.4s o2 58.9s; under 1s: o0 161.8s o2 156.2s
+       9.23     0.30  land::hand_in::tests::already_built::moot::a_moot_whose_swap_is_lost_every_time_says_the_tick_owed
+       0.30     6.69  land::hand_in::tests::integrate::a_tree_on_its_recorded_base_whose_carry_stops_is_left_for_the_builder
+       0.62     5.65  land::eject_revert::tests::carry_back::a_carry_back_whose_swap_is_lost_every_time_is_given_up
+       0.52     4.34  land::eject_revert::tests::carry_back::a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands
+       0.54     3.44  land::hand_in::tests::moved::a_re_applied_hand_in_stops_on_what_is_new_alone_and_resumes_from_there
+task: tests 629/629 failed 0/0; sum o0 155.1s o2 142.6s ratio 1.09; tests >=1s 25: o0 37.4s o2 32.8s; under 1s: o0 117.6s o2 109.8s
+       6.39     0.24  builder_tree::tests::repair::a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest
+       5.97     0.34  builder_tree::tests::repair::a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_uncommitted
+       5.24     0.42  builder_tree::tests::repair::a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses
+       3.06     0.10  set_down::tests::an_owed_part_b_holds_the_set_down_until_the_arbiter_rules
+       0.45     3.34  task_add::tests::procedure::a_conversion_names_its_one_ident_in_backticks_at_filing

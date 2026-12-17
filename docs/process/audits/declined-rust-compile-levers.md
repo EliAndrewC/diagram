@@ -15,3 +15,10 @@ cadence-days: 30
 Measured by 477 T655 on a shared machine, at load 11 to 79, under a 10 GB memory cap. Memguard killed rustc twice, so the
 trials ran at `-j 2` and `-j 1` over three crates, not the whole workspace. The whole-workspace baseline (a 506 s clean build at
 `-j 12`, 711 s more for its test build) and the critical path are in the record.
+
+Workspace opt-level 0, left to its trial above, was measured by 477 T661 over the lane, land and task crates
+(`docs/records/measurements/2026-12-16/rust-opt-level-0/results.md`, 2026-12-16, `-j 3`, dependencies at 2). Their clean test build
+fell from 792 s to 159 s, and the crates' unit time from 1,975 s to 304 s. Their suites ran no slower: serial sums at 0 against 2
+were 1.02 (lane), 1.02 (land) and 1.09 (task), and the parallel medians were within the load's noise. A warm rebuild after a
+signature edit of `l7r_shared` was no faster (75 and 46 s against 54 and 58 s). It is not declined: the move, with the map crates
+kept at 2, is filed as 477 T691.

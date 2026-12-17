@@ -1,0 +1,9 @@
+# each binary's libtest "finished in", in its run order: land, lane, task (--test-threads=4, cargo test, -j 3)
+o0 run4-a finished in 45.79s finished in 187.02s finished in 65.52s 
+o0 run4-b finished in 40.03s finished in 138.75s finished in 54.61s 
+o0 run4-c finished in 45.66s finished in 206.45s finished in 37.80s 
+o0 run4-d finished in 63.50s finished in 235.33s finished in 28.09s 
+o2 run4-a finished in 42.00s finished in 773.76s finished in 27.74s 
+o2 run4-b finished in 41.42s finished in 124.37s finished in 31.64s 
+o2 run4-c finished in 160.25s finished in 209.92s finished in 75.95s 
+o2 run4-d finished in 74.74s finished in 197.15s finished in 76.38s 
