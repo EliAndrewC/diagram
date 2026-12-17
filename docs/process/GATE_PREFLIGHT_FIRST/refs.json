@@ -616,6 +616,10 @@
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
+      "file": "rust/guard/src/guards/gate_write_hooks/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
       "file": "rust/guard/src/guards/gate_write_hooks/tests/shell.rs",
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },

@@ -16,6 +16,9 @@ if [ "${1:-}" = layout ]; then
 fi
 HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reaches it through its own `../gates`
+# a hook's query (489 T01, `L7R_GATE_HOOK`, set by the guards' `tool.rs`): read here and passed no further, so a command the binary
+# runs in turn builds as it would
+HOOK=${L7R_GATE_HOOK:-}; unset L7R_GATE_HOOK
 TREE=${HERE%/scripts/gates}
 # the account's own home, read in this shell (a fixture may set HOME): `getent passwd "$(id -u)" | cut` cost three processes,
 # about 4.4 ms of every call (feature 449, observed 2026-11-12); getent stays the fallback for an account /etc/passwd does not hold
@@ -160,7 +163,7 @@ if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$RUN" ] && [ -x "$RUN"
   fi
 elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
   :
-elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ]; then
+elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ] && [ -z "$HOOK" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
 elif stale; then
   # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
@@ -185,6 +188,29 @@ elif stale; then
         exec "$TOOLS_BIN" "$@"
       fi
     fi
+  fi
+  # A HOOK'S QUERY NEVER COMPILES (489 T01; the GM 2026-12-17: "skip the hook if it's not compiled while then checking to see if a
+  # compile is in process, and then if it's not, then we can kick one off"): a fresh container's PreToolUse hook on an Agent call
+  # built /diagram's l7r-gate in the foreground from 18:27:57Z until it was cancelled at 18:33:50Z. With no binary of its own and no
+  # kept good build matching its sources (above), a hook's query starts one detached build where no compile holds the tool profile
+  # (cargo's `.cargo-lock`) and no detached build of this one runs, and exits 75 at once: the guard asking skips its check (`tool.rs`'
+  # `UNBUILT`), and a call after the build ends runs what it built - the guard binary's own rule (451 T452, 467 T27)
+  if [ -n "$HOOK" ]; then
+    mkdir -p "$TARGET/tool" 2>/dev/null
+    kick="$TARGET/tool/.gate-detached.lock" log="$TARGET/tool/gate-detached.log" said="none started: a compile holds the tool profile"
+    if flock -n "$TARGET/tool/.cargo-lock" true 2>/dev/null; then
+      said="none started: a detached build of it runs"
+      exec 8> "$kick"
+      if flock -n 8; then
+        # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
+        env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
+          setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null > /dev/null 2>> "$log" &
+        said="a build of it started detached (pid $!, log $log)"
+      fi
+      exec 8>&-
+    fi
+    echo "l7r-gate: ${BIN##*/} is not built in ${TREE##*/}, so this hook's query is skipped; $said (489 T01)" >&2
+    exit 75
   fi
   # THE LINKER (T96): the build runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld) whatever directory called it,
   # and refuses with the fix when that file's lld is not this toolchain's

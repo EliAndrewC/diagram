@@ -495,6 +495,24 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     assert!(w.run("Edit", &edit).is_empty());
 }
 
+// 489 T01 (its plan review): a gate not built answers a hook's tree check `tool::UNBUILT`, and the check is skipped - the write
+// goes through while a gate runs, where any other non-zero exit holds it. Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
+#[test]
+fn a_gate_not_built_skips_the_tree_check() {
+    let w = world("unbuilt");
+    let launcher = w.top.join("scripts/gates/l7r-gate.sh");
+    std::fs::write(&launcher, "exit 75\n").unwrap();
+    w.make(60, "gmake", "--no-print-directory done", &w.top);
+    std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
+    let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
+    assert!(w.run("Edit", &edit).is_empty());
+    std::fs::write(&launcher, "exit 1\n").unwrap();
+    assert!(refused(
+        &w.run("Edit", &edit),
+        "while this tree's `make done` runs"
+    ));
+}
+
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_escape_needs_a_reason() {

@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T01 (a fresh container's PreToolUse hook compiled /diagram's l7r-gate in the foreground, 18:27:57Z to its cancel at 18:33:50Z, 2026-12-17)": {
+   "sha256": "7a4eaaa573fb7891425fa2cf9534636080b523381c9a6edf09b9c040fe660288",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "9965f8db8e93be4fd59e921357941d9f27f71c5a713b0f5f09fa54bd918f2ec1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -487,6 +499,129 @@
      "summary": "Step 1 lands after D11 (a)'s Successors amendments (8daf326e76, on staging), before the move tool (T03-T06).",
      "class": "within",
      "why": "D1 (step 1 first) and D3/D11 (a): the Successors amendments before step 1 lands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T01 (a fresh container's PreToolUse hook compiled /diagram's l7r-gate in the foreground, 18:27:57Z to its cancel at 18:33:50Z, 2026-12-17)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T01-approach-never-build",
+     "summary": "Every hook-time gate query (ask_gate, ask_gate_within, ask_gate_built) carries hook_query env (STALE_OK, NO_BUILD, new L7R_GATE_HOOK) and never compiles",
+     "class": "within",
+     "why": "Directly the GM's 'skip the hook if it's not compiled': a hook never waits on a compile. Non-blocking note: the claim that these three functions are every hook-time query and have no caller outside rust/guard gives a grep date but not the command, so its search space cannot be checked from the bundle."
+    },
+    {
+     "id": "T01-decision-1-stale",
+     "summary": "A STALE binary answers as is and starts no build",
+     "class": "within",
+     "why": "The GM's condition for skipping and kicking off a build is 'if it's not compiled'; a stale binary is compiled, so answering from it is the literal reading and kicking no build for it narrows nothing he asked. (The 477 T180 citation is not in the bundle; the ruling rests on the GM's words alone.)"
+    },
+    {
+     "id": "T01-good-build-first",
+     "summary": "With no binary of its own the launcher first tries the kept good build matching the tree's sources (461 T213's arm, unchanged)",
+     "class": "within",
+     "why": "A matching good build is a compiled gate; answering from it rather than skipping is the GM's 'if it's not compiled' read literally, and skips fewer hooks."
+    },
+    {
+     "id": "T01-compile-in-process",
+     "summary": "'A compile in process' is detected as cargo's .cargo-lock on the tool profile or tool/.gate-detached.lock held by a detached build; otherwise ONE detached build starts and the query exits 75 at once",
+     "class": "within",
+     "why": "Implements 'checking to see if a compile is in process, and then if it's not, then we can kick one off' directly."
+    },
+    {
+     "id": "T01-guards-skip-on-75",
+     "summary": "Guards skip their check on exit 75: pair_hooks' four fail-closed reads flip from refuse to skip on 75; the rest already skip on any non-zero exit (check_bundle_hooks refuses only on exit 1)",
+     "class": "within",
+     "why": "The GM's 'skip the hook' and 'it's okay if we skip a few hooks at the very beginning of a session'. The flip is stated in the context of exit 75 ('The guards skip their check on it'), so it does not widen past the not-compiled case."
+    },
+    {
+     "id": "T01-decision-2-gate-write-fail-closed",
+     "summary": "gate_write_hooks' unseen tree check stays fail-closed (refuses) on exit 75, because it fires only while a gate runs and a held write is the safe side",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's rule is 'skip the hook if it's not compiled', and he accepted the cost in advance: 'it's okay if we skip a few hooks'. Exit 75 IS the not-compiled case, and this hook refuses there instead of skipping - a carve-out from the rule. None of the three grounds holds: skipping is not impossible (every other guard does it); nothing in the GM's words implies a guard that refuses; and skipping would not defeat the request's purpose (no hook holding the session behind a compile) - it is the refusal that holds the session's writes. The stated grounds, 'the safe side', are caution, which the GM traded away explicitly. The premise 'it fires only while a gate runs' is not measured in the bundle and cuts both ways: if a running gate implies a built gate, exit 75 cannot happen there and the carve-out does nothing (drop it); if 75 can happen, the guard refuses in exactly the case the GM said to skip. To pass, it skips on 75 like the others, or the plan shows by measurement that skipping it lets a gate pass bad work, and takes that to the arbiter as a claim that the GM's rule cannot be followed here."
+    },
+    {
+     "id": "T01-decision-3a-shared-good-build",
+     "summary": "Hooks reach the shared good build through the launcher's existing tools arms where the sources match, so a per-tree build is only ever the detached one",
+     "class": "within",
+     "why": "Answers the task line's own open question (the session's, not the GM's) without narrowing anything he asked; no hook waits on any build."
+    },
+    {
+     "id": "T01-decision-3b-disk-left",
+     "summary": "The three tool-profile copies' disk (about 1.6-1.8 GB each) is left as it is",
+     "class": "within",
+     "why": "The GM's request says nothing about disk; the measured cost and its question come from the task line, so leaving the disk alone narrows nothing he asked."
+    },
+    {
+     "id": "T01-gitignore-fold",
+     "summary": "Built here too: the folded .tools-cache/ line of .gitignore",
+     "class": "within",
+     "why": "Nothing in the GM's T01 words asks for it and it narrows nothing; it is a ride-along tidy, not a fidelity question. Noted only."
+    },
+    {
+     "id": "T01-approach-done-measure",
+     "summary": "Done when the launcher test shows the first query answers 75 with no binary, a second starts no second build (one cargo call), and the call after the build ends runs it; red-first in tool::tests and pair_hooks::tests",
+     "class": "within",
+     "why": "A test whose only effect is to make the requested behavior (skip, check for a running compile, kick one off) happen and keep happening; it enforces the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T01 (a fresh container's PreToolUse hook compiled /diagram's l7r-gate in the foreground, 18:27:57Z to its cancel at 18:33:50Z, 2026-12-17)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-approach-hook-query-env",
+     "summary": "Every hook-time gate query (ask_gate, ask_gate_within, ask_gate_built; all callers are guards) carries one hook_query environment (STALE_OK, NO_BUILD, new L7R_GATE_HOOK) so it runs the binary there is and never compiles",
+     "class": "within",
+     "why": "The GM's 2026-12-17 words are that a hook never waits on a compile ('skip the hook if it's not compiled'); routing every hook query to the never-build path is that rule applied to every hook, not a subset."
+    },
+    {
+     "id": "T01-approach-good-build-then-detached",
+     "summary": "With no binary, the launcher first tries the kept good build matching the tree's sources (461 T213 arm, unchanged), else starts ONE detached build unless cargo's .cargo-lock or tool/.gate-detached.lock shows a compile in progress, and exits 75 at once",
+     "class": "within",
+     "why": "Carries 'checking to see if a compile is in process, and then if it's not, then we can kick one off' literally; answering from an existing matching build instead of skipping compiles nothing and skips fewer hooks, inside the request's purpose."
+    },
+    {
+     "id": "T01-approach-guards-skip-on-75",
+     "summary": "pair_hooks' four fail-closed reads and gate_write_hooks' tree check skip on exit 75; the other guards already skip on any non-zero exit (check_bundle_hooks refuses only on exit 1)",
+     "class": "within",
+     "why": "'skip the hook if it's not compiled', with the cost accepted in advance: 'it's okay if we skip a few hooks at the very beginning of a session in a new container'. No guard is left refusing on an unbuilt gate."
+    },
+    {
+     "id": "T01-decision-1-stale-answers",
+     "summary": "A STALE binary answers as is and starts no build",
+     "class": "within",
+     "why": "The GM's condition for skipping and kicking off a build is 'if it's not compiled'; a stale binary is compiled, so the request's build trigger does not reach it, and 477 T180 already settled that a stale binary answers a hook's query. No hook compiles either way, which is the request's purpose."
+    },
+    {
+     "id": "T01-decision-2-gate-write-skips",
+     "summary": "gate_write_hooks' unseen tree check skips on exit 75 like every other guard, pinned by a_gate_not_built_skips_the_tree_check",
+     "class": "within",
+     "why": "Replaces round 1's NOT LEGITIMATE fail-closed carve-out with the GM's own rule (skip when not compiled); the carve-out is gone, so nothing narrows the request here."
+    },
+    {
+     "id": "T01-decision-3-shared-good-build-disk",
+     "summary": "Hooks reach the shared good build where the tree's sources match it; a per-tree build is now only the detached one; the three tool-profile copies' disk is left as is",
+     "class": "within",
+     "why": "The task line leaves 'whether hooks can answer from the one shared good build' to the plan to weigh; the plan answers it (they do, via the launcher's arm). Disk use was a measured cost noted in the task line, not something the GM asked to reduce, so leaving it is no narrowing of his request."
+    },
+    {
+     "id": "T01-approach-checklist",
+     "summary": "Checklist part A: goal, constraints (451 T452, 467 T27, 477 T180), exits, done-measured by the launcher test (75 with no binary, one cargo call across two queries, the built binary run after)",
+     "class": "within",
+     "why": "Restates the GM's quoted words as the goal and measures exactly that behavior; the test enforces the request and adds no scope."
     }
    ]
   }

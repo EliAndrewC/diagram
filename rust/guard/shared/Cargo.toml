@@ -24,6 +24,7 @@ readers = [
   "checks::reply::tests::every_check_agent_names_the_no_edit_line_the_parser_reads",
   "guards::set_down_hooks::tests::stalls::the_hook_timeout_holds_both_waits",
   "tool::tests::a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing",
+  "tool::tests::a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build",
   "tool::tests::the_gate_binary_named_is_the_one_the_launcher_runs",
   "tree::program::tests::a_program_builds_only_the_patterns_it_reaches",
   "tree::py_c::tests::window_307_runs_as_typed",

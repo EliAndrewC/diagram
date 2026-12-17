@@ -282,7 +282,8 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
                 m,
             ],
         );
-        if !early.ok() {
+        // a gate not built (489 T01, `tool::UNBUILT`): the hour's check is skipped, as every check of this dispatch is
+        if !early.ok() && !early.unbuilt() {
             cx.log("blocked", &format!("{atype}:{m}"), "glyph-not-due");
             return Err(Answer::Refuse(format!(
                 "\n\x1b[1mBLOCKED: {}\x1b[0m\nOwed glyph units wait for the hour and go out together; `make verify` names them and when they come due.\n\
@@ -294,14 +295,19 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     Ok(false)
 }
 
-// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164).
+// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164);
+// `green` where the gate is not built (489 T01, `tool::UNBUILT`), so neither the green check nor the red one holds the dispatch.
 fn snap_gate(cx: &Ctx, unit: &str) -> String {
     let clone = cx.clone.to_string_lossy();
     let mut args = vec!["prereq", "gate-state", "--clone", &clone];
     if !unit.is_empty() {
         args.extend(["--unit", unit]);
     }
-    reviews(cx, &args).out.trim().to_owned()
+    let said = reviews(cx, &args);
+    if said.unbuilt() {
+        return "green".to_owned();
+    }
+    said.out.trim().to_owned()
 }
 
 // The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
@@ -362,7 +368,8 @@ fn prerequisites(
             green,
         ],
     );
-    if said.ok() {
+    // a gate not built (489 T01, `tool::UNBUILT`) skips the check, never refusing on the launcher's own words
+    if said.ok() || said.unbuilt() {
         return None;
     }
     let problems = [said.out.as_str(), said.err.as_str()]

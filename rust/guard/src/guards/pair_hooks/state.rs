@@ -288,11 +288,12 @@ pub fn wall() -> i64 {
 }
 
 // The clone's gate stamp says the gate is fresh (`l7r-gate stamp --fresh diagram`, run whether or not the wrapper is there), asked
-// through the shared gate asker (451 T504).
+// through the shared gate asker (451 T504). A gate not built (489 T01, `tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
 pub fn stamp_fresh(clone: &Path) -> bool {
     let gate = clone.join("scripts/gates/l7r-gate.sh");
-    ask_gate(clone, &gate, &["stamp", "--fresh", "diagram"], "").ok()
+    let said = ask_gate(clone, &gate, &["stamp", "--fresh", "diagram"], "");
+    said.ok() || said.unbuilt()
 }
 
 // A green gate has seen exactly this content (`gate_green`): the clone's gate stamp, else its recorded verification key.

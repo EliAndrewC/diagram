@@ -23,6 +23,29 @@ impl Said {
     pub fn ok(&self) -> bool {
         self.code == 0
     }
+
+    // The gate launcher had no binary to run for a hook's query and built none ([`UNBUILT`]): the guard asking skips its check.
+    #[must_use]
+    pub fn unbuilt(&self) -> bool {
+        self.code == UNBUILT
+    }
+}
+
+// The exit of `scripts/gates/l7r-gate.sh` for a hook's query (`L7R_GATE_HOOK`) with no binary of its own and no kept good build
+// matching its sources: it compiled nothing, started one detached build where no compile ran, and answered at once (489 T01).
+// PROCESS: NONE (a code the launcher and its askers agree on, EX_TEMPFAIL's number, no rule's setting)
+pub const UNBUILT: i32 = 75;
+
+// A HOOK'S GATE QUERY NEVER COMPILES (489 T01; the GM 2026-12-17: "skip the hook if it's not compiled while then checking to see if
+// a compile is in process, and then if it's not, then we can kick one off"): every gate asker here is a guard's, run inside a hook,
+// so each runs the binary there is, stale or not (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`, 477 T180's), and with none answers
+// [`UNBUILT`] (`L7R_GATE_HOOK`), the launcher starting one detached build. WHY: in a fresh container a PreToolUse hook on an Agent
+// dispatch ran from 18:27:57Z to its cancel at 18:33:50Z (2026-12-17), compiling /diagram's `l7r-gate` in the foreground for
+// `review_round_hooks`' and `check_bundle_hooks`' queries through [`ask_gate`], which built a missing or stale gate.
+fn hook_query(bash: &mut Command) {
+    bash.env("L7R_GATE_STALE_OK", "1")
+        .env("L7R_GATE_NO_BUILD", "1")
+        .env("L7R_GATE_HOOK", "1");
 }
 
 // `program`, as every asker here starts it: with `GIT_OPTIONAL_LOCKS=0`, so that a `git status` a guard asks - and one the script
@@ -128,6 +151,8 @@ thread_local! {
 // kept stamp (`l7r-guard.sh`'s 451 T439 note says why none can stand for a walk): the proof lasts one hook process, tens of ms, so
 // a source edited inside that window is missed by the later call as it would be by a call started that much earlier. A variant
 // (`rust`, `browser`, `embed`, `mode-a`, `hamlet`) runs another binary from other sources and is neither proof nor proved.
+// A HOOK'S QUERY (489 T01, [`hook_query`]): it builds nothing, so the binary a 0 proved ran may be stale, and the later call that
+// skips the walk runs the same binary the walk would have let it run.
 #[must_use]
 pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     gate_asked(script, args, |bash, all| {
@@ -139,7 +164,8 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
 }
 
 // [`ask_gate`] for a hook's state query (`own-make`, `lock held`), which runs the binary there is, stale or not, and never builds
-// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers 1 at once. WHY (477 T180): the prompt's `lock held` query of the
+// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers [`UNBUILT`] at once (489 T01, [`hook_query`]: 1 before, and
+// no build started). WHY (477 T180): the prompt's `lock held` query of the
 // coordinator's launcher, its `l7r-gate` stale after develop moved, rebuilt it in the foreground behind a build slot every builder
 // held, and the `UserPromptSubmit` hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
 // coordinator's gate rebuilt only at 12:47:09Z). A stale binary answers these queries as well as a fresh one. Its call proves no
@@ -148,8 +174,7 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
 #[must_use]
 pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
     let mut bash = command("bash");
-    bash.env("L7R_GATE_STALE_OK", "1")
-        .env("L7R_GATE_NO_BUILD", "1");
+    hook_query(&mut bash);
     let s = script.to_string_lossy();
     let all: Vec<&str> = std::iter::once(s.as_ref())
         .chain(args.iter().copied())
@@ -175,6 +200,7 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
         Some("rust" | "browser" | "embed" | "mode-a" | "hamlet")
     );
     let mut bash = command("bash");
+    hook_query(&mut bash);
     let exported = !crate::env::opt("L7R_GATE_FRESH")
         .unwrap_or_default()
         .is_empty();
@@ -451,7 +477,7 @@ mod tests {
 
     use super::{
         ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
-        gate_binary, stale, within, within_by,
+        gate_binary, stale, within, within_by, UNBUILT,
     };
 
     #[test]
@@ -801,7 +827,71 @@ mod tests {
         assert_eq!((said.code, said.out.as_str()), (0, "ran lock held /g"));
         assert!(!built.exists());
         std::fs::remove_file(&bin).unwrap();
+        // with none, while a compile holds the tool profile (cargo's lock): skipped, and no build started beside it (489 T01)
+        let held = within_by("flock", &d.path().join("tool/.cargo-lock"), 0.0)
+            .unwrap()
+            .unwrap();
         let none = ask_gate_built(d.path(), &wrap, &["own-make", ""]);
-        assert_eq!((none.code, built.exists()), (1, false));
+        assert_eq!((none.code, built.exists()), (UNBUILT, false));
+        assert!(none.unbuilt() && none.err.contains("a compile holds the tool profile"));
+        drop(held);
+    }
+
+    // RED FIRST (489 T01): a hook's query through the real launcher with no binary compiles nothing in its own call - it answers
+    // `UNBUILT` at once and starts one detached build; a second query while that build runs starts none; the call after it ends
+    // runs what it built. The old asker built in the foreground (the cargo seam's 5 s wait, then `ran plan x`).
+    #[test]
+    fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
+        let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");
+        let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../scripts/gates/l7r-gate.sh")
+            .canonicalize()
+            .unwrap();
+        let (bin, cargo, built, go) = (
+            d.path().join("tool/l7r-gate"),
+            d.path().join("cargo"),
+            d.path().join("built"),
+            d.path().join("go"),
+        );
+        std::fs::write(
+            &cargo,
+            format!(
+                "#!/bin/sh\necho x >> {b}\nn=0; while [ ! -e {g} ] && [ $n -lt 100 ]; do sleep 0.05; n=$((n+1)); done\n\
+                 mkdir -p {t}\nprintf '#!/bin/sh\\necho \"ran $*\"\\n' > {bin}\nchmod +x {bin}\n",
+                b = built.display(),
+                g = go.display(),
+                t = d.path().join("tool").display(),
+                bin = bin.display()
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&cargo, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+            .unwrap();
+        let wrap = d.path().join("l7r-gate.sh");
+        std::fs::write(
+            &wrap,
+            format!(
+                "unset L7R_GATE_FRESH L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                d.path().display(),
+                cargo.display(),
+                launcher.display()
+            ),
+        )
+        .unwrap();
+        let first = ask_gate(d.path(), &wrap, &["plan", "x"], "");
+        assert_eq!((first.code, bin.exists()), (UNBUILT, false), "{first:?}");
+        assert!(first.err.contains("started detached"), "{first:?}");
+        let second = ask_gate_within(d.path(), &wrap, &["plan", "x"], Duration::from_secs(20));
+        assert!(second.unbuilt() && second.err.contains("a detached build of it runs"));
+        std::fs::write(&go, "").unwrap();
+        let kick = d.path().join("tool/.gate-detached.lock");
+        let start = std::time::Instant::now();
+        while !(bin.exists() && within_by("flock", &kick, 0.0).unwrap().is_some()) {
+            assert!(start.elapsed() < Duration::from_secs(60));
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert_eq!(std::fs::read_to_string(&built).unwrap(), "x\n");
+        let ran = ask_gate(d.path(), &wrap, &["plan", "x"], "");
+        assert_eq!((ran.code, ran.out.as_str()), (0, "ran plan x"));
     }
 }

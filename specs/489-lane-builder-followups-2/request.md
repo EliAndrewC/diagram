@@ -22,3 +22,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
   - 2026-12-17: validation off, promotion and builders on
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-17: a hook never compiles the gate (489 T01)
+
+> skip the hook if it's not compiled while then checking to see if a compile is in process, and then if it's not, then we can kick one off ... it's okay if we skip a few hooks at the very beginning of a session in a new container
+
+(the GM, 2026-12-17, as 489 T01's task line quotes him - a hook-time gate query skips where no gate is built and starts one detached build where none runs)

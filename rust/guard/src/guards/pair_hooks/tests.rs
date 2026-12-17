@@ -564,3 +564,31 @@ fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
         .contains("  - map m12 is stale\n  - on stderr\n"));
     assert!(why.contains("REVIEW_PREREQ_OK"));
 }
+
+// RED FIRST (489 T01): a gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review
+// checks - the glyph hour, the prerequisites, the clone's green stamp, a snapshot's gate - each of which refused before. The units
+// named still come from the lookup, so each check is reached.
+#[test]
+fn a_gate_not_built_skips_the_review_checks() {
+    let unbuilt = |f: &Fixture| {
+        let named = "[ \"$1 $2 $3\" = 'reviews prereq named' ] && { cat \"$5/.git/named\"; exit 0; }\nexit 75\n";
+        std::fs::write(f.clone.join("scripts/gates/l7r-gate.sh"), named).unwrap();
+    };
+    let early = glyph("unbuilt-glyph", "check g1");
+    early.set("early", "").set("problems", "stale");
+    unbuilt(&early);
+    assert!(early.judge().is_empty(), "{:?}", early.judge());
+    let plain = Fixture::new("unbuilt-review", "Agent", &review("m1"));
+    plain.set("named", "m1\n").set("problems", "stale");
+    unbuilt(&plain);
+    assert!(plain.judge().is_empty(), "{:?}", plain.judge());
+    let snapped = Fixture::new("unbuilt-snap", "Agent", &review("m1"));
+    snapped.set("named", "m1\n");
+    std::fs::create_dir_all(snapped.clone.join(".git/review-snapshot/m1")).unwrap();
+    snapped.set(
+        "review-snapshot/m1/tree.json",
+        r#"{"commit": "c1", "key": "SNAPKEY"}"#,
+    );
+    unbuilt(&snapped);
+    assert!(snapped.judge().is_empty(), "{:?}", snapped.judge());
+}

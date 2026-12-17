@@ -148,3 +148,51 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: archived 2026-12-17 -->
+### T01 (a fresh container's PreToolUse hook compiled /diagram's l7r-gate in the foreground, 18:27:57Z to its cancel at 18:33:50Z, 2026-12-17)
+
+- **Approach**: every hook-time gate query - `tool.rs`' `ask_gate`, `ask_gate_within` and `ask_gate_built`, whose every caller is a
+  guard (no caller outside `rust/guard`, grepped 2026-12-17) - carries one environment (`hook_query`: `L7R_GATE_STALE_OK`,
+  `L7R_GATE_NO_BUILD`, and the new `L7R_GATE_HOOK`), so it runs the binary there is, stale or not, and never compiles. With no binary
+  of its own the launcher (`scripts/gates/l7r-gate.sh`) first tries its kept good build matching the tree's sources (461 T213's arm,
+  unchanged), and else starts ONE detached build - none where a compile holds the tool profile (cargo's `.cargo-lock`) or a detached
+  build of it runs (`tool/.gate-detached.lock`, held by the build to its end) - and exits 75 (`tool::UNBUILT`) at once. The guards
+  skip their check on it: `pair_hooks`' four fail-closed reads (the glyph hour, the prerequisites, the clone's green stamp, a
+  snapshot's gate) and `gate_write_hooks`' tree check now skip where they refused; the rest already skip on any non-zero exit (`review_round_hooks`, `check_bundle_hooks`
+  refuses only on exit 1, `record_edit_hooks`, `engine_freeze_hooks`, `measure_hooks`, `builder_stop_hooks`' "gate-unanswered",
+  `clone_sync_hooks`, `ledger_hooks`). Red first, measured 2026-12-17 (`make rust-test ONLY=` on the old launcher, asker and
+  `pair_hooks` with the new tests): `tool::tests` failed 2 of 12, the new launcher test answering `(0, true)` after the cargo seam's
+  foreground wait and the T180 test `(1, false)`, and `pair_hooks::tests` failed 1 of 21. Built here too: the
+  folded `.tools-cache/` line of `.gitignore`.
+- **Decisions**: (1) a STALE binary answers as is and starts no build - the GM's words are "if it's not compiled", and 477 T180 already
+  ruled a stale binary answers a hook's query as well as a fresh one; (2) the gate-write guard's tree check (`gate_write_hooks`'
+  `unseen`) skips on exit 75 like every other guard (the plan review of round 1: the GM's rule is to skip, his cost accepted in
+  advance), pinned by `a_gate_not_built_skips_the_tree_check`; (3) the shared good
+  build: a hook's query already reaches it where the tree's sources match it (the launcher's tools arms), so a per-tree build is now
+  only ever the detached one, never a hook's wait - the three tool-profile copies' disk is left as it is (they are the trees' own
+  builds, not the hooks').
+
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** No hook waits on a compile: a query with no gate built skips its check and one detached build starts.
+2. **The constraints.** 451 T452 and 467 T27 (the guard binary's own detached build and no-wait), 477 T180 (`ask_gate_built`).
+3. **Where each comes from.** G: the GM 2026-12-17, "skip the hook if it's not compiled while then checking to see if a compile is in
+   process, and then if it's not, then we can kick one off". O: the hook's run 18:27:57Z to 18:33:50Z.
+4. **Do they describe the world here?** Yes: the launcher's no-binary path was the `stale` arm's foreground build (read 2026-12-17).
+5. **The order.** None.
+6. **The exits.** Green: `tool::tests` and `pair_hooks::tests` green with the red-first cases. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The launcher test: the first query answers 75 with no binary built, a second starts no second build (one
+   cargo call), and the call after the detached build ends runs it.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A session's hook in a fresh container answers at once instead of minutes behind a compile.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-17 (feature 375 FR-044) -->

@@ -277,7 +277,8 @@ fn file_of(event: &Event) -> &str {
 }
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
-// The question the gate itself asks: exit 0 when the change is one it does not see.
+// The question the gate itself asks: exit 0 when the change is one it does not see. A gate not built (489 T01, `tool::UNBUILT`)
+// skips the check, as every hook's gate query does where nothing is compiled (the GM 2026-12-17: "skip the hook if it's not compiled").
 fn unseen(c: &Gate, extra: &[&str]) -> bool {
     let top = c.top.to_string_lossy();
     let gate_dir = ask(&c.top, "git", &["rev-parse", "--absolute-git-dir"], "").out;
@@ -291,7 +292,8 @@ fn unseen(c: &Gate, extra: &[&str]) -> bool {
         snap.as_str(),
     ];
     args.extend_from_slice(extra);
-    ask_gate_within(&c.top, &tool, &args, Duration::from_secs(20)).ok()
+    let said = ask_gate_within(&c.top, &tool, &args, Duration::from_secs(20));
+    said.ok() || said.unbuilt()
 }
 
 // The file's text as this edit would leave it, or None.
