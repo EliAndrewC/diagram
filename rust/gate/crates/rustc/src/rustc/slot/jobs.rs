@@ -86,6 +86,11 @@ pub(in crate::rustc) fn bound(
     set(env, of_hold(slots, hold));
 }
 
+// The -j a take bound the cargo about to start at (`bound`): `0`, cargo's own, where it set none.
+pub(in crate::rustc) fn bound_at(env: &BTreeMap<String, String>) -> usize {
+    env.get(CARGO).and_then(|v| v.parse().ok()).unwrap_or(0)
+}
+
 // One of `width` passes run side by side under one slot of -j `jobs` (`lint/wide.rs`): its share, one at the least; `0` stays `0`.
 pub(in crate::rustc) fn share(jobs: usize, width: usize) -> usize {
     if jobs == 0 {

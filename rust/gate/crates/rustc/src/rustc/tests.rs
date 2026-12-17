@@ -24,6 +24,7 @@ mod changed;
 mod comments;
 mod compiled;
 mod cover;
+mod critical;
 mod dependents;
 mod drain;
 mod failed;
@@ -96,6 +97,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         make: "static".to_owned(),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
+        critical: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
         own: None,
@@ -637,6 +639,7 @@ fn the_real_cargo_tests_a_real_crate() {
         make: "static".to_owned(),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
+        critical: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
         own: None,

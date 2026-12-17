@@ -50,6 +50,7 @@ mod words;
 use cover::{covered_each, uncovered_each};
 // Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
 pub use kept::unit_tests_only;
+// The mark a lane runner puts on the runs whose builds take the critical slot (477 T676, `slot/critical.rs`).
 #[cfg(test)]
 use kept::{content_ids, declared_reads, relative, verdict_key};
 use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
@@ -57,6 +58,7 @@ use run::{
     cargo, cargo_call, cargo_in, cargo_small, leak_checked, run, run_in, run_seen, tested,
     tests_tmp, Ran,
 };
+pub use slot::critical::MARK as BUILD_CRITICAL;
 use words::{parse, COMMANDS};
 
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
@@ -91,6 +93,9 @@ pub struct World {
     slots: slot::Slots,
     // The small lane beside them, for a test build of one crate alone (feature 451 T347, `slot.rs`, `kept/alone.rs`).
     small: slot::Slots,
+    // The critical slots beside them, for a build on the critical path alone (feature 477 T676, `slot/critical.rs`): none for a run
+    // not marked `L7R_BUILD_CRITICAL`.
+    critical: slot::Slots,
     // A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
     // run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
@@ -810,6 +815,7 @@ fn world_here(make: String) -> World {
     World {
         slots: slot::Slots::of(root.reader(), &home).with_room(root.reader()),
         small: slot::Slots::small(root.reader(), &home),
+        critical: slot::Slots::critical(root.reader(), &home),
         target: target_of(
             &home,
             &name,

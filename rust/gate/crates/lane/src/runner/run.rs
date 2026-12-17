@@ -106,7 +106,7 @@ use crate::{batch, tree_lock};
 use bring::{bring, outrun};
 
 // What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
-pub const STRIPPED: [&str; 13] = [
+pub const STRIPPED: [&str; 14] = [
     "MSG",
     "GUARD",
     "T",
@@ -121,6 +121,8 @@ pub const STRIPPED: [&str; 13] = [
     // an attempt's own and a fix-up's (468 T19, `fixup/across.rs`): told by the runner alone, never inherited
     fixup::across::ATTEMPT,
     fixup::across::ACROSS,
+    // the critical slot's mark (477 T676): set on the correctness tier's own `make`s alone (`snapshot::command`), never inherited by a builder or a tool build
+    l7r_gate_rustc::rustc::BUILD_CRITICAL,
 ];
 // The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";
@@ -460,7 +462,7 @@ fn short(sha: &str) -> String {
 }
 
 // A command in the lane's tree, its environment as the module's doc says.
-fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
+pub(crate) fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     let mut c = Command::new("make");
     c.args(args).current_dir(tree).stdin(Stdio::null());
     for k in STRIPPED {

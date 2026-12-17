@@ -126,7 +126,8 @@ pub(in crate::rustc) fn linted_side_by_side(
         env.insert("CARGO_TARGET_DIR".to_owned(), first.display().to_string());
     }
     let words = vec!["clippy".to_owned(), "--quiet".to_owned()];
-    let slot_held = slot::around_as(world, "lint", owed, &words, &mut env);
+    // held to the scope's end, the passes under it
+    let _held = slot::around_as(world, "lint", owed, &words, &mut env);
     let crates: Mutex<Vec<Crate>> = Mutex::new(
         owed.iter()
             .map(|m| (None, (0..passes(m).len()).map(|_| None).collect()))
@@ -134,10 +135,8 @@ pub(in crate::rustc) fn linted_side_by_side(
     );
     let answers = Mutex::new(BTreeMap::new());
     let queue = Mutex::new(jobs.into_iter());
-    let each = slot::jobs::share(
-        slot::jobs::of_hold(&world.slots, slot_held.as_ref()),
-        places.len(),
-    );
+    // the -j the take bound the call at (a wide, room or critical slot's, 477 T676), shared among the passes
+    let each = slot::jobs::share(slot::jobs::bound_at(&env), places.len());
     std::thread::scope(|s| {
         for place in &places {
             let (crates, answers, queue) = (&crates, &answers, &queue);

@@ -5976,6 +5976,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T676 (check-2974's rust test build waited 8+ minutes for a build slot while the lane's land build and a builder's pre-warm and tool rebuilds held both; the GM 2026-12-17 ~01:4xZ: \"Can we reserve a builder slot for the promotion queue?\")": {
+   "sha256": "e97f33abc044f40134af278e31135a52727667dd62ae3a792085f6603ecb93ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T676 Approach (checklist part A)": {
+   "sha256": "efd6f5c9dfcc940fb1ebcd9d4c41180782b81538e7740a9221a2bbe31650369c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -24701,6 +24713,135 @@
      "summary": "Approach checklist: the goal is under one second of non-LLM work every turn with each total on record; the order is after T627 and before T673, T674 and T675; done means the (all) rows stay under 1 s and no pool-idle row reaches 10 s",
      "class": "within",
      "why": "Restates the GM's figure as the goal and the done-measure. The ordering and exits decide nothing the request left open in a narrower direction."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T676 (check-2974's rust test build waited 8+ minutes for a build slot while the lane's land build and a builder's pre-warm and tool rebuilds held both; the GM 2026-12-17 ~01:4xZ: \"Can we reserve a builder slot for the promotion queue?\")",
+    "### T676 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T676-1",
+     "summary": "A third reserved wide slot (L7R_BUILD_SLOTS_CRITICAL, default 1) is added beside L7R_BUILD_SLOTS's two rather than one of the two being set aside.",
+     "class": "within",
+     "why": "The GM asked 'Can we reserve a builder slot for the promotion queue?'; an added reserved slot is a reserved slot. Adding rather than carving one out of the two keeps builders' capacity, which the GM did not ask to cut."
+    },
+    {
+     "id": "T676-2",
+     "summary": "The reserved slot is taken by the correctness tier's builds AND the lane's landing gate's builds (runner/run.rs in_tree and snapshot::command both set L7R_BUILD_CRITICAL); Part A item 1 states the goal for both.",
+     "class": "narrowing",
+     "why": "The GM's words reserve the slot for 'the promotion queue'. His own usage puts promotion at staging to develop, the correctness tier (request.md line 144: 'waiting for the correctness tier to promote it to develop ... the promotion queue'; line 215: 'from staging to develop ... the promotion'), and lists landings apart from promotion (line 148: 'the lanes and the promotion and validation and landings'). The landing gate is not in his words; it comes from the task line, the session's build of them. Sharing the one slot with the landing gate narrows the reservation he asked for. Walk the incident by the plan's own mechanism: builders' pre-warm and tool rebuilds hold both counted wide slots, the lane's land build (named in the block's heading as one of the holders check-2974 waited behind) arrives and takes critical-0, and the tier's build then waits on all three, as check-2974 did. Part A item 12 ('A promotion's build that waited minutes now takes the reserved slot at once') does not hold in that case, and the red-first test covers only a free critical slot. The tier-only rule is not physically impossible, his words do not imply the landing gate, and applying it as written does not defeat its purpose. Fix: the reserved slot is taken by the correctness tier's (promotion's) builds only. The landing gate keeps the counted slots, as it did before. A slot of the gate's own, or a share of this one, is put to the GM as a question first.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T676-3",
+     "summary": "A critical build waits on its own slot and a free counted wide slot at once and takes whichever frees first.",
+     "class": "within",
+     "why": "This only adds to what a promotion build could take before, so it never waits longer. It keeps the reservation and takes nothing from builders that the reservation did not already take."
+    },
+    {
+     "id": "T676-4",
+     "summary": "The builds are told apart by a new mark, L7R_BUILD_CRITICAL, set by the runners on their own makes and stripped (runner::run::STRIPPED) from builders they dispatch, their tool-build query and their respawn, rather than by L7R_GATE_TOOLS.",
+     "class": "within",
+     "why": "This is how the reservation stays the promotion queue's and never a builder's. The GM did not say how to tell them apart. The plan records the reason (L7R_GATE_TOOLS is removed before checks run and marks every session's tool queries)."
+    },
+    {
+     "id": "T676-5",
+     "summary": "Tool rebuilds (build-slot.sh, untouched) and pre-warms (free_now over world.slots) never take the reserved slot, including the runner's own tool-build query.",
+     "class": "within",
+     "why": "Keeping builders' pre-warms and tool rebuilds off the reserved slot is what reserving it means. One point the bundle cannot show: whether the runner's own tool-build query sits on the promotion's path and could still wait behind builders. This is recorded as a point for T682's measurement, not ruled on as a guess."
+    },
+    {
+     "id": "T676-6",
+     "summary": "The critical slot's cargo -j is L7R_BUILD_JOBS_CRITICAL=3 (a GUESS knob, a counted slot's -j). Ordering of waiters, pre-warm yield and jobs by priority are deferred to T683, which runs only if T682 still shows waits.",
+     "class": "within",
+     "why": "The GM's later sentence asks for exactly the reserved slot. The ordering and jobs-by-priority are the session's elaboration in the task line, not his words, so deferring them leaves nothing he asked for undone."
+    },
+    {
+     "id": "T676-7",
+     "summary": "Memory: the slot ships on by default, UNRESEARCHED and recorded as a knob for RN-205 (12 rustc against T621's fit and samples; L7R_BUILD_SLOTS_CRITICAL=0 backs it out). The critical slot is left out of the_default_pool_stays_under_the_samples_rustc, and this is named.",
+     "class": "within",
+     "why": "The GM's T621 words ask for compiles bounded by a count ('there can't be more than a certain number of compilers running at a time'). With the slot the count is still fixed and bounded (12 by the plan's arithmetic), so his rule holds. How much memory headroom is safe is the session's own judgment, not his words. It is named, measured by T682 before T683, and has a one-knob back-out. Aside, not a ruling: by the plan's own figures 12 falls in the 10-14 band whose samples reached p99 9.09 GiB against a ~9.3 GiB kill. A check that now exempts the slot it would count deserves T682's prompt attention."
+    },
+    {
+     "id": "T676-8",
+     "summary": "The before/after slot-wait measurement (and the memory judgment with the slot live) is filed as T682, landing before T683.",
+     "class": "within",
+     "why": "The GM did not ask for a measurement. It needs the change live, and filing it does not narrow the reservation."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T676 (check-2974's rust test build waited 8+ minutes for a build slot while the lane's land build and a builder's pre-warm and tool rebuilds held both; the GM 2026-12-17 ~01:4xZ: \"Can we reserve a builder slot for the promotion queue?\")",
+    "### T676 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T676-1",
+     "summary": "One reserved wide slot beside L7R_BUILD_SLOTS's two (slot/critical.rs): L7R_BUILD_SLOTS_CRITICAL default 1, its cargo at L7R_BUILD_JOBS_CRITICAL default 3, both GUESS knobs.",
+     "class": "within",
+     "why": "This is the GM's 'reserve a builder slot for the promotion queue', taken literally: one slot, reserved. The -j of 3 matches a counted wide slot's -j, so nothing about jobs per build changes beyond what was asked."
+    },
+    {
+     "id": "T676-2",
+     "summary": "Only the correctness tier's makes take it: snapshot::command sets L7R_BUILD_CRITICAL, and the mark joins runner::run::STRIPPED, so dispatched builders, tool-build queries, respawns and the landing gate's makes (in_tree strips it) never carry it. The landing gate keeps the counted slots, and whether it gets a slot of its own is left as a question for the GM.",
+     "class": "within",
+     "why": "This revises round 1's NOT LEGITIMATE T676-2. The GM's words name the promotion queue alone, and the promotion is the correctness tier. Taking the landing gate out narrows the session's task line, not the GM's request, and the accepted spec carries no T676 requirement. It also serves his purpose: check-2974 waited because a land build held a slot, and a reserved slot the land build could take would bring that wait back."
+    },
+    {
+     "id": "T676-3",
+     "summary": "The tier is identified by a mark of its own (L7R_BUILD_CRITICAL), not by L7R_GATE_TOOLS, because both runners remove L7R_GATE_TOOLS before any check runs and every session's tool queries carry it.",
+     "class": "within",
+     "why": "This is a mechanism choice the task line leaves open ('L7R_GATE_TOOLS or their own'). It decides nothing about who the slot serves."
+    },
+    {
+     "id": "T676-4",
+     "summary": "A critical build waits on its own slot and on a free counted wide slot at the same time, through take_or's existing two-set loop, and takes whichever frees first. A single-crate critical build (around_small) takes the same route ahead of the lane. The start mark says critical.",
+     "class": "within",
+     "why": "The promotion keeps everything it had before and gains the reserved slot, so it never waits longer than it did. This is an addition to what the GM asked for a slot to do, not a narrowing of it."
+    },
+    {
+     "id": "T676-5",
+     "summary": "lint/wide.rs takes its -j from the bound the take returned (jobs::bound_at) instead of re-deriving it from the wide set, so a wide lint under the critical slot uses the critical -j.",
+     "class": "within",
+     "why": "This is the implementation needed so that work under the reserved slot runs at that slot's own -j. It adds no behavior anyone asked to keep out."
+    },
+    {
+     "id": "T676-6",
+     "summary": "Builders, pre-warms (free_now over world.slots) and tool rebuilds (build-slot.sh, left untouched) never take the reserved slot.",
+     "class": "within",
+     "why": "A slot that any of these could take would not be reserved for the promotion queue. This is what 'reserve' means."
+    },
+    {
+     "id": "T676-7",
+     "summary": "The task line's priority ordering, pre-warm yield and jobs by priority are deferred to T683, which runs only if T682's before/after slot-wait measurement still shows waits.",
+     "class": "within",
+     "why": "The GM's words ask for a reserved slot and nothing more. The session's own task line already made these steps conditional on the measurement. Both follow-ups are filed (T682 before T683), so nothing is dropped."
+    },
+    {
+     "id": "T676-8",
+     "summary": "Memory is left UNRESEARCHED and recorded as a knob for RN-205. The pool rises from 9 to 12 rustc. T621's fit puts that at 6.65 GiB, but its 10-14 rustc samples reached p99 9.09 GiB against memguard's ~9.3 GiB kill line. The judgment against T664's per-crate peaks is left to T682, L7R_BUILD_SLOTS_CRITICAL=0 backs the slot out, and the_default_pool_stays_under_the_samples_rustc keeps counting only the slots every build can take, with the critical slot named as left out.",
+     "class": "within",
+     "why": "The GM's words say nothing about memory. The judgment the task line asks for is scheduled (T682, which needs the slot live to measure) rather than dropped. The thin margin is stated plainly with its figures and a backout knob, and the existing test's reach is unchanged and named. This text is the same as in round 1, where it drew no NOT LEGITIMATE ruling."
+    },
+    {
+     "id": "T676-9",
+     "summary": "Fixed in passing: rust/gate/src/lib.rs the_lane_is_a_subcommand now looks for a 'lane: ' line anywhere in lane status, instead of requiring the first line to open with it (it failed when a detection line came first).",
+     "class": "within",
+     "why": "The test refused correct output, which is a known defect found during the work, and it is fixed as we go. No requested behavior changes."
+    },
+    {
+     "id": "T676-10",
+     "summary": "Part A item 12: the tier runs one at a time under its lock, so the reserved slot is free whenever a promotion build asks for it, unless that same run's own build is already in flight.",
+     "class": "within",
+     "why": "This is the plan's argument that the slot achieves the GM's purpose (the promotion's builds stop queueing for a slot). It is a statement of reasoning, not a carve-out."
     }
    ]
   }

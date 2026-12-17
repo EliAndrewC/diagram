@@ -483,7 +483,8 @@ mod tests {
     fn the_lane_is_a_subcommand() {
         let status = cli(&["lane".to_owned(), "status".to_owned()]);
         assert_eq!(status.code, 0, "{}", status.stderr);
-        assert!(status.stdout.starts_with("lane: "));
+        // its `lane: ` line, after any line put ahead of it (477 T626: an open detection task's `detection:` line comes first)
+        assert!(status.stdout.lines().any(|l| l.starts_with("lane: ")));
         assert_eq!(cli(&["lane".to_owned()]).code, 2);
         // a hand-in refused for its usage starts no runner (feature 461 T12): it passes through `land`'s own reply
         let hand_in = cli(&["land".to_owned(), "--hand-in".to_owned()]);

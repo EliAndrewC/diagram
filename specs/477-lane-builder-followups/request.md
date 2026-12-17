@@ -85,3 +85,13 @@ The GM, 2026-12-16 ~19:1xZ, on cargo fmt, as T658's filing quoted him:
 ## 2026-12-17: builders and lint, a limited coverage, lint-fix (477 T672)
 
 The GM, ~00:47Z, as the task line quotes him: "the builder deliberately doesn't run linting ... a more limited form of coverage so that one is a good question ... the linter could usually apply fixes itself"
+
+## 2026-12-17: the promotion's build waiting on a slot, and a slot reserved for it (477 T676)
+
+> Why have we been promoting since 7:45 ?!?! That's nearly 45 minutes!!!
+
+(the GM, 2026-12-17 ~01:2xZ, as T676's task line quotes him)
+
+> Can we reserve a builder slot for the promotion queue?
+
+(the GM, 2026-12-17 ~01:4xZ, as T676's task line quotes him)

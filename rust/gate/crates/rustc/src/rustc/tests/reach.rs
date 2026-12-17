@@ -356,6 +356,7 @@ fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         make: "builder-checks".to_owned(),
         slots: super::super::slot::Slots::off(),
         small: super::super::slot::Slots::off(),
+        critical: super::super::slot::Slots::off(),
         target: PathBuf::new(),
         only,
         own: None,

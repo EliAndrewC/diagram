@@ -471,18 +471,25 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
         return -1;
     };
     let _ = writeln!(out, "== make {GOAL} {target} ==");
+    let mut c = command(tree, target);
+    c.stdout(out).stderr(err);
+    c.status().map_or(-1, |s| s.code().unwrap_or(-1))
+}
+
+// The check run's `make` in `tree`, its streams the caller's to set.
+pub(crate) fn command(tree: &Path, target: &str) -> std::process::Command {
     let mut c = std::process::Command::new("make");
     // a target's words each an argument (464 T103: the probe of `develop` alone is `rust-test CRATE=<dir>`)
     c.args(["--no-print-directory", GOAL])
         .args(target.split_whitespace())
         .current_dir(tree)
-        .stdin(std::process::Stdio::null())
-        .stdout(out)
-        .stderr(err);
+        .stdin(std::process::Stdio::null());
     for k in crate::runner::run::STRIPPED {
         c.env_remove(k);
     }
-    c.status().map_or(-1, |s| s.code().unwrap_or(-1))
+    // the tier's builds, on the critical path, take the critical slot (477 T676, `l7r_gate_rustc`'s `slot/critical.rs`)
+    c.env(l7r_gate_rustc::rustc::BUILD_CRITICAL, "1");
+    c
 }
 
 // THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): `bash <clone>/scripts/hooks/lib/tool-source.sh check

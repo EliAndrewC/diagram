@@ -900,3 +900,5 @@ fn a_group_kill_never_targets_init_or_every_process() {
         Some(-4242)
     );
 }
+
+mod critical;

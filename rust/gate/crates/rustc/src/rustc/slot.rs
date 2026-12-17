@@ -86,6 +86,10 @@
 // THE SLOT'S -j (477 T628, `slot/jobs.rs`): every cargo a slot's take starts runs at that slot's fixed -j (`CARGO_BUILD_JOBS`), so
 // the slots bound the rustc at once machine-wide, not only the cargo calls - a counted wide slot's, the room slot's and a lane
 // place's each a share of one pool sized from the shared slice's samples.
+//
+// THE CRITICAL SLOT (feature 477 T676, `slot/critical.rs`): past the counted wide slots, `L7R_BUILD_SLOTS_CRITICAL` (one) that only
+// a build the correctness tier's runner marks `L7R_BUILD_CRITICAL` takes - its checks, the promotion - waiting on it
+// and a free counted slot at once (`take_or`), ahead of the small lane; its start mark `critical`.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -98,6 +102,7 @@ use super::runlock::{Clock, Wall};
 use super::World;
 
 pub(super) mod ahead;
+pub(super) mod critical;
 pub(super) mod hung;
 pub(super) mod jobs;
 pub(super) mod mark;
@@ -597,13 +602,21 @@ fn around_marked(
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
     target_first(world, args, env);
-    let hold = around_of(world, args, env, &mut |who, say| {
-        take_or(&world.slots, None, who, say)
-    })
-    .0;
-    jobs::bound(env, &world.slots, hold.as_ref());
+    // a build on the critical path (477 T676, `critical.rs`): its own slot or a free counted one, whichever frees first
+    let critical = world.critical.count > 0;
+    let (hold, wide) = around_of(world, args, env, &mut |who, say| {
+        if critical {
+            take_or(&world.critical, Some(&world.slots), who, say)
+        } else {
+            take_or(&world.slots, None, who, say)
+        }
+    });
+    let own = critical && !wide;
+    let set = if own { &world.critical } else { &world.slots };
+    jobs::bound(env, set, hold.as_ref());
     if let Some(h) = &hold {
-        mark::held(world, &world.slots.dir, h.mark_as("wide"), step, crates);
+        let slot = if own { "critical" } else { h.mark_as("wide") };
+        mark::held(world, &set.dir, slot, step, crates);
     }
     hold
 }
@@ -654,7 +667,8 @@ pub(super) fn around_small(
     args: &[String],
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
-    if world.small.count == 0 {
+    // no lane, or a build on the critical path (477 T676), which takes its own slot ahead of the lane
+    if world.small.count == 0 || world.critical.count > 0 {
         return around(world, args, env);
     }
     target_first(world, args, env);
