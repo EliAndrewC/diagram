@@ -1,2 +1,15 @@
+# Tasks - feature 489, lane and builder follow-ups, second feature: the 100-task cap, the move tool, and 477 and 485 closed by it
+
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
+**Input**: `request.md`; `spec.md` (FAITHFUL, 2026-12-16 round 3); `plan.md` (FAITHFUL, 2026-12-16 round 3), its decisions D1 to D13 and its parts `plan/decisions-01-d1-to-d10.md`, `plan/decisions-02-d11.md`.
+
+**What is filed now**: the plan's steps ("The steps, as units for `make task-add`") are filed with `make task-add`, each its own task; a tooling defect found while 477 is closing is filed here too, since 489 is 477's successor and 477 takes no new task.
+
+## Occasions
+
+- none: no map, sheet, glyph or placement changes
+
+## Tasks
 - [ ] T01 [detection] [bugfix] [kind: local/tooling] a hook never compiles (the GM, 2026-12-17: 'skip the hook if it's not compiled while then checking to see if a compile is in process, and then if it's not, then we can kick one off ... it's okay if we skip a few hooks at the very beginning of a session in a new container'): in a fresh container the PreToolUse hook on an Agent dispatch ran 18:27:57-18:33:50Z (cancelled), compiling /diagram's l7r-gate in the foreground because review_round_hooks (active_task) and check_bundle_hooks call shared tool.rs ask_gate, which builds a missing or stale gate; every hook-time gate query moves to the never-build path (ask_gate_built, 477 T180's) that answers from the binary there is or skips, plus one detached build when none runs, as the guard binary already does (451 T452); measured cost: three tool-profile copies of the guard and gate crates on 2026-12-17 (l7r-tools 1.7 GB, l7r-cargo-target/diagram 1.8 GB, coordinator 1.6 GB) - whether hooks can answer from the one shared good build (~/.cache/l7r-tools/good) instead of a per-tree build is the plan's to weigh
       research: rendering
