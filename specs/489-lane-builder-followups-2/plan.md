@@ -120,7 +120,6 @@ amendment first.
 - 2026-12-16, round 1: FAITHFUL.
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t01-to-t04.md`
 - `plan/02-t05-to-t07.md`
 - `plan/03-t08-to-t10.md`
 - `plan/04-t12-to-t13.md`
