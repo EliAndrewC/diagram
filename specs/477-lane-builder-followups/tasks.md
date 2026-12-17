@@ -78,6 +78,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T712 [kind: local/tooling] a round arbiter's accept on a builder task's capped plan review records its CLEAR in the home (coordinator's) tree's plan-review.json alone (arbiter/commands.rs plan_accept, the d ruling_at returns), so the builder's tree, which holds the section, never sees the verdict and its tick refuses for no current CLEAR review (477 T648, 2026-12-17); since 477 T684 the builder can run the round instead, so the accept is the verdict nowhere the hand-in reads
       research: rendering
+- [ ] T714 [kind: speed/tooling] The Stop budget measured where it means something: rust/guard/src/stop_budget.rs's test, ignored by T711 after a loaded correctness tier measured its debug build 4.656 s (3.000 CPU, 1.656 waiting) against the 1 s STOP_BUDGET_SECS while live coordinator Stops took 0.46 s median - measure why its world costs 3.0 s CPU (debug build, a cold first Stop, the 20 MB transcript's readers) and either hold the Stop's own guards' CPU on an optimized build with stated headroom or make it a make stop-budget measurement the lane reports; then remove the ignore
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
