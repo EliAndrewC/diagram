@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T746 [kind: local/tooling] make task-time books the lane runner's headless run-list builders to no task (2026-12-17: SINCE=24h named builder minutes for 2 of 52 landed tasks, while ten sampled runner builders alone carried ~716 min in their per-worktree session transcripts ~/.claude/projects/-diagram--worktrees-bN/<session>.jsonl): attribute each headless builder session to its task from its brief's first line (BUILDER-BRIEF <feature> <task>) or the pool's launched.jsonl, and book its phases (checks, slot waits, review, hand-in, thinking) as the session's are; tested
       research: rendering
+- [ ] T747 [kind: local/tooling] a session's own subagents have no stuck check, and the status line showed one as running 18 h after it completed (the GM, 2026-12-17 ~15:0xZ: 'I see that you have a spec amend subagent running ... running since yesterday afternoon, according to the status line ... Do we have anything that, like, checks for stuck subagents?' - ListAgents had it completed 18 h ago, only the T698 builder running): (1) find what draws that agent entry (the project's status segment, usage_cap.py's statusline, or Claude Code's own panel) and, if ours, drop an agent once its transcript records its end; (2) a stuck check for a session's in-process agents, as the runner has for its headless builders (transcript silent past a bound -> a line naming it, its last tool and minutes silent), surfaced by the watchdog; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
