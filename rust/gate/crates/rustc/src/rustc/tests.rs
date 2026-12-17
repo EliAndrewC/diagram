@@ -25,6 +25,7 @@ mod comments;
 mod compiled;
 mod cover;
 mod critical;
+mod critical_wait;
 mod dependents;
 mod drain;
 mod failed;

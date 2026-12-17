@@ -344,4 +344,32 @@ is "ceiling, the holder's compile gone: built without the mark" "mark= small-0:h
 has "ceiling, the holder's compile gone: said on stderr" "runs without one" "$(cat "$TMP/err")"
 release
 
+# 19. THE CRITICAL PATH'S TOOL BUILDS TAKE THE CRITICAL SLOT (477 T706; check-2996 waited 300+ s on 2026-12-17 for slot-0 and slot-1,
+#     held by a builder's pre-warm and tool build): a tool build under `L7R_BUILD_CRITICAL` (the correctness tier's makes) takes
+#     `critical-0` where the counted wide slots are held, at the critical -j; where that is held too it waits holding `critical-wait`,
+#     which a pre-warm yields to; a build not marked never takes it; and a waiter's line names each holder and its class
+crit_free() { flock -s -n "$SLOTS/critical-wait" true 2>/dev/null && echo free || echo held; }
+fresh; rm -f "$JOBSLOG"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
+L7R_BUILD_CRITICAL=1 gate x > /dev/null
+has "critical: built in critical-0 with every wide slot held" "\"slot\":\"critical\"" "$(last "$SLOTS/holds.jsonl")"
+has "critical: critical-0 signed by the build" "tree (pid " "$(cat "$SLOTS/critical-0")"
+is "critical: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
+is "critical: at the critical -j" "cargo-jobs=8" "$(jobs_of cargo-jobs)"
+release
+fresh; hold slot-0 slot-1 critical-0
+( L7R_BUILD_CRITICAL=1 gate x > /dev/null; echo done > "$TMP/crit-ended" ) & critw=$!
+for _ in $(seq 200); do [ "$(crit_free)" = held ] && break; sleep 0.05; done
+is "critical, every slot held: it waits holding critical-wait" held "$(crit_free)"
+kill "$HELD_slot_1"; wait "$critw"
+is "critical: built once a slot freed" done "$(cat "$TMP/crit-ended" 2>/dev/null)"
+is "critical: critical-wait let go once it held a slot" free "$(crit_free)"
+release
+fresh; : > "$SLOTS/critical-0"; hold slot-0 slot-1
+echo "b3 (pid 999991, pre-warm): cargo test --no-run" > "$SLOTS/slot-0"
+echo "b3 (pid 999992): cargo build --profile tool -p l7r_gate" > "$SLOTS/slot-1"
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is "not marked: critical-0 never taken" "" "$(cat "$SLOTS/critical-0")"
+has "a waiter's line names each holder's class" "held by: [pre-warm] b3 (pid 999991, pre-warm): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate" "$(cat "$TMP/err")"
+release
+
 exit $FAILED

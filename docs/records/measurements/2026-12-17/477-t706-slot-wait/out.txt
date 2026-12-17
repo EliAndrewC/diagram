@@ -1,0 +1,11 @@
+('after', 'tool build') n=20 total=32.9 min max=362 s
+('before', 'cargo') n=14 total=8.5 min max=135 s
+('before', 'tool build') n=49 total=97.7 min max=658 s
+2026-12-16T22:14:06.973Z 658 tool
+2026-12-17T00:45:17.876Z 498 tool
+2026-12-16T23:17:04.912Z 394 tool
+2026-12-17T03:45:22.400Z 362 tool
+2026-12-17T03:09:08.764Z 359 tool
+2026-12-17T03:09:08.763Z 359 tool
+2026-12-17T03:09:08.763Z 358 tool
+2026-12-17T03:09:08.766Z 358 tool

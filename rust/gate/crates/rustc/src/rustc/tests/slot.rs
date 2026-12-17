@@ -226,14 +226,14 @@ fn a_wait_is_said_each_minute_and_past_the_ceiling_the_call_runs_without_a_slot(
     assert!(taken.hold.is_none());
     assert_eq!(taken.waited, Some(Duration::from_secs(150)));
     let waiting = |s: u64| {
-        format!("rust-checks: waiting on a build slot, {s} s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS, feature 451 T284); held by: {who}\n")
+        format!("rust-checks: waiting on a build slot, {s} s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS, feature 451 T284); held by: [check] {who}\n")
     };
     assert_eq!(
         said,
         [
             waiting(60),
             waiting(120),
-            format!("rust-checks: waited 150 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: {who}\n"),
+            format!("rust-checks: waited 150 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] {who}\n"),
         ]
     );
 }
@@ -522,7 +522,7 @@ fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cann
     let part = take_every(&slots, "wide\n", &mut |l| said.push(l.to_owned()));
     assert!(part.hold.is_some() && part.waited == Some(Duration::from_secs(90)));
     assert_eq!(said.len(), 2, "{said:?}");
-    assert_eq!(said[0], "rust-checks: waiting for every build slot, 60 s so far, 1 of the 2 held - a workspace coverage build holds them all (feature 470 T48); held by: wide; other\n");
+    assert_eq!(said[0], "rust-checks: waiting for every build slot, 60 s so far, 1 of the 2 held - a workspace coverage build holds them all (feature 470 T48); held by: [check] wide; [check] other\n");
     assert!(
         said[1].starts_with("rust-checks: waited 90 s for every build slot"),
         "{said:?}"

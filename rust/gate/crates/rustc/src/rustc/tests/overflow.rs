@@ -172,8 +172,8 @@ fn a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob() {
     });
     assert!(taken.hold.is_none() && taken.waited.is_some() && !wide);
     assert_eq!(said, [
-        "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: lane; wide; wide\n",
-        "rust-checks: waited 90 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: lane; wide; wide\n",
+        "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] lane; [check] wide; [check] wide\n",
+        "rust-checks: waited 90 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] lane; [check] wide; [check] wide\n",
     ]);
     // a wide set that cannot be asked is no slot of its own, never a run without: the wait goes on to the lane's ceiling
     let broken = Slots {

@@ -772,6 +772,7 @@ fn a_hung_build_with_no_record_says_none_written() {
         past: None,
         hung: true,
         record: None,
+        yielded: None,
     };
     let hung = Duration::from_secs(8);
     let said = said_of("rust/a", Job::Test, &[], &end, hung, hung);

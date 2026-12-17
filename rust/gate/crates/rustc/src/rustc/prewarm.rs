@@ -23,7 +23,8 @@
 //   only where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), and never waits in
 //   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::cmds`; the pre-warm
 //   joins none) ends it, that run having the build from there, and so does its ceiling; with no slot spare it starts nothing more
-//   until two are free. With one slot on the machine it never builds.
+//   until two are free. With one slot on the machine it never builds. While a build on the critical path waits for a slot
+//   (`critical-wait` held, 477 T706) it starts none, and the one in flight it kills (the "never cuts" rule's one exception, below).
 // - A FIX-UP'S COVERAGE BUILDS GO ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254). A coverage build has its
 //   own cover directory, which a test or lint run never builds: such a run takes the test builds and lint passes (`stop_before`),
 //   and the coverage builds go on until a coverage run (`rust cover`, `rust uncovered`) starts in the tree. The red crates named
@@ -54,7 +55,10 @@
 //   of another tree can wait in the slots' queue as long (of 160 crates pre-warmed on 2026-11-26 the median took 2.0 s, nine in
 //   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
 //   `docs/process/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
-//   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
+//   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate. THE ONE EXCEPTION (477 T706,
+//   `slot/critical.rs`): while a build on the critical path - the correctness tier's promotion - waits for a slot, the pre-warm
+//   starts nothing and KILLS the build in flight, asking it again once none waits: that wait is the one a session waits on
+//   (check-2996, 2026-12-17, 300+ s behind a pre-warm and a tool build), and the heal's rebuild falls on a builder, not on it.
 // - A HUNG BUILD IS KILLED (470 T18), AND ITS SLOT IS KEPT TO ITS END (470 T42). One crate's build is not always bounded: on
 //   2026-12-01 a pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two
 //   build slots, so every other tree's checks queued for the one left, until the session killed it. T18 then let the slot go the
@@ -201,6 +205,8 @@ pub(super) struct End {
     pub(super) hung: bool,
     // What it was doing, read from `/proc` before the kill (470 T20, `hung.rs`): the record's path, none where it was not written.
     pub(super) record: Option<PathBuf>,
+    // How long it ran before it was killed, yielded to a build on the critical path waiting for a slot (477 T706).
+    pub(super) yielded: Option<Duration>,
 }
 
 // The code a killed build's `Phase` line carries: a shell's for SIGKILL.
@@ -401,8 +407,7 @@ fn build(
     env.insert(BY.to_owned(), std::process::id().to_string());
     let began = SystemTime::now();
     let mut asked: Option<Instant> = None;
-    let mut hung = false;
-    let mut record = None;
+    let mut cut = Cut::default();
     let start = Instant::now();
     let (code, count) = told.keeping(STEP, || {
         let started = Command::new(&world.cargo)
@@ -428,12 +433,7 @@ fn build(
                 {
                     asked = Some(Instant::now());
                 }
-                if start.elapsed() >= knobs.hung {
-                    // read before the kill, which ends what it shows (470 T20)
-                    record = hung::read(world, &knobs.proc_root, manifest, job, child.id());
-                    kill_group(child.id());
-                    let _ = child.wait();
-                    hung = true;
+                if cut.now(world, knobs, (manifest, job), &mut child, start) {
                     break KILLED;
                 }
                 std::thread::sleep(knobs.poll);
@@ -449,8 +449,43 @@ fn build(
     End {
         code,
         past: asked.map(|at| at.elapsed()),
-        hung,
-        record,
+        hung: cut.hung,
+        record: cut.record,
+        yielded: cut.yielded,
+    }
+}
+
+// Why a build in flight was killed, where it was (`build`'s poll): yielded to a build on the critical path, or hung.
+#[derive(Default)]
+struct Cut {
+    yielded: Option<Duration>,
+    hung: bool,
+    record: Option<PathBuf>,
+}
+
+impl Cut {
+    // Kill `child`, `start`ed for `job` of `manifest`, where a build on the critical path waits for a slot (the one cut, 477 T706,
+    // `slot/critical.rs`) or it ran past the hung bound (470 T18) - true where it did, the child reaped.
+    fn now(
+        &mut self,
+        world: &World,
+        knobs: &Knobs,
+        (manifest, job): (&Path, Job),
+        child: &mut std::process::Child,
+        start: Instant,
+    ) -> bool {
+        if slot::critical::waiting(&world.slots) {
+            self.yielded = Some(start.elapsed());
+        } else if start.elapsed() >= knobs.hung {
+            // read before the kill, which ends what it shows (470 T20)
+            self.record = hung::read(world, &knobs.proc_root, manifest, job, child.id());
+            self.hung = true;
+        } else {
+            return false;
+        }
+        kill_group(child.id());
+        let _ = child.wait();
+        true
     }
 }
 
@@ -674,6 +709,17 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, (hold, token), until);
+        if let Some(ran) = end.yielded {
+            // kept at the queue's head, asked again once no critical build waits (`spare_slot`)
+            let _ = writeln!(
+                out,
+                "prewarm: {} - {} yielded to a build on the critical path waiting for a slot (477 T706): killed after {:.1} s, asked again once none waits",
+                shown(world, &manifest),
+                job.what(&words),
+                ran.as_secs_f64()
+            );
+            continue;
+        }
         if job == Job::Cover {
             green_covers &= end.code == 0;
         } else {
@@ -692,18 +738,8 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             knobs.hung,
         );
         out.push_str(&line);
-        if end.hung {
-            // a build that hangs says the tree's build is wrong: nothing more is started on it
-            let _ = writeln!(
-                out,
-                "prewarm: a build hung - {}",
-                left(&todo, "not built", "not run")
-            );
+        if after(&mut out, &mut todo, &end, (&manifest, job)) {
             break;
-        }
-        if matches!(job, Job::Lint(_)) && end.code != 0 {
-            // a red pass is the lint's last, as in the lint itself (`lint::linted`)
-            todo.retain(|(m, j)| *m != manifest || *j == Job::Test);
         }
     }
     // what a run took is still not built here: neither base advances past it
@@ -716,6 +752,29 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         &warm,
     );
     said(out, 0)
+}
+
+// What follows a crate's build in `run`, true where the pre-warm ends: a hung build ends it, a red lint pass is its crate's last.
+fn after(
+    out: &mut String,
+    todo: &mut VecDeque<(PathBuf, Job)>,
+    end: &End,
+    (manifest, job): (&Path, Job),
+) -> bool {
+    if end.hung {
+        // a build that hangs says the tree's build is wrong: nothing more is started on it
+        let _ = writeln!(
+            out,
+            "prewarm: a build hung - {}",
+            left(todo, "not built", "not run")
+        );
+        return true;
+    }
+    if matches!(job, Job::Lint(_)) && end.code != 0 {
+        // a red pass is the lint's last, as in the lint itself (`lint::linted`)
+        todo.retain(|(m, j)| m.as_path() != manifest || *j == Job::Test);
+    }
+    false
 }
 
 // Each base the pre-warm earned, advanced to `head`: the test builds' where none is left in `todo` and all it ran ended green,
@@ -822,6 +881,10 @@ fn stop_before(
 fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Spare, ()> {
     if world.slots.count == 0 {
         return Ok((None, None));
+    }
+    // none while a build on the critical path waits for a slot (477 T706, `slot/critical.rs`)
+    if slot::critical::waiting(&world.slots) {
+        return Err(());
     }
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
     let who = format!(

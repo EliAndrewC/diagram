@@ -3094,6 +3094,51 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T706": {
+   "section_sha256": "4aa12a1889cbc92c06845760d360d27f980b5c596638f70775dedda6abc69e5b",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T706-1 shell critical take",
+     "summary": "build-slot.sh's build_slot_take under L7R_BUILD_CRITICAL takes critical-<i> (the one T676 slot) first, then a counted wide slot, whichever frees first; unmarked builds never take it",
+     "class": "within",
+     "why": "Task line part (2): build-slot.sh reserves one slot for the tier's and the gate's tool builds, as T676 does for rustc. Sharing T676's reserved slot is that reservation; the GM's purpose (a promotion not waiting behind builders) is served."
+    },
+    {
+     "id": "T706-2 wait mark and pre-warm yield",
+     "summary": "A critical build that finds every slot held holds critical-wait; the pre-warm starts nothing while it is held and kills its build in flight at the next poll, the crate requeued at the head; amends 451 T336's never-cuts-a-build",
+     "class": "within",
+     "why": "Task line part (1) asks exactly this: a pre-warm never holds a slot while a tier or gate build waits, yields at once (killed), pre-warms run only when none is queued. The T336 amendment is what the request requires, not a carve-out from it."
+    },
+    {
+     "id": "T706-3 waiter lines name held slots and class",
+     "summary": "Every waiter's line (shell and slot.rs) names only slots held at the look, each with its class [pre-warm]/[tool build]/[check]",
+     "class": "within",
+     "why": "Task line part (3): the tier's and gate's wait line names its holders and their class. Applying it to every waiter's line is the same shared code path, no new behavior beyond naming."
+    },
+    {
+     "id": "T706-4 gate covered via T700's mark",
+     "summary": "The gate's makes carry L7R_BUILD_CRITICAL since 477 T700 (runner::run::in_tree), so its tool builds take the critical slot and the pre-warm yields to them with no further change here; the earlier deferral to T685 is dropped",
+     "class": "within",
+     "why": "The task line names the tier AND the gate; the earlier text deferred the gate to T685, this text covers it now that T700 landed the mark. That removes the earlier narrowing rather than adding one."
+    },
+    {
+     "id": "T706-5 shell -j stays 8; pool move is T707",
+     "summary": "The shell's -j under the mark stays L7R_BUILD_JOBS_CRITICAL (8); moving build-slot.sh into T700's token pool is 477 T707's",
+     "class": "within",
+     "why": "The task line's three asks are slot reservation, pre-warm yield and wait-line naming; it leaves the rest to the jobserver later ('T700 folds the rest in later'). Not moving -j here narrows nothing T706 asked for."
+    },
+    {
+     "id": "T706-6 after half filed",
+     "summary": "Done is the suites green and the before figures recorded; the after measurement (tool-build slot-wait minutes per snapshot over 10+ snapshots with this landed) is filed as T713, landing before T709",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for before/after slot-wait minutes per snapshot. The after half is physically impossible before the code lands and runs snapshots; it is filed as its own task with an order, not dropped. Only its successor changed (T709 for T700, which has since landed)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6399,6 +6444,12 @@
   },
   "### T623 Approach (checklist part A)": {
    "sha256": "e0f8b0c53954f331b60596cb151d1e8f278e6e1519c7a5c7fd7d3fd36d3af15b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T706 Approach (checklist part A)": {
+   "sha256": "b6db9b23f11962955bd9db3b69d3fb060fba0e2a4ee01fc065f77b042dda23d3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -26787,6 +26838,100 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task's purpose is to remove the minutes that the hand-ins which lose a swap pay. The measurement shows those minutes are the tick's span, not the carry's, and that the span cannot be reproduced outside a hand-in (3.4-6.4 s alone vs a median of 223 s inside). A cure cannot be designed until the parts this task writes exist in live hand-ins, so the purpose is sequenced, not gutted: the cut has its own filed task (T716) ordered after this one. The GM's 2026-12-16 words ('filed ... and then that task gets, like, immediately worked, or at least immediately added to the queue') are met by filing it. A long tick is also a speed, not a wrong outcome (XIV), so no defect is carried past the step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T706 (check-2996 waited 300+ s for build-slot.sh's counted slots behind a builder's pre-warm and tool build; the GM 2026-12-17 ~06:0xZ: \"more than half an hour to promote one single commit\")",
+    "### T706 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T706-1 shell critical take",
+     "summary": "build-slot.sh's build_slot_take, under L7R_BUILD_CRITICAL only, takes critical-<i> (the same one slot T676 reserved for the tier's cargo calls, L7R_BUILD_SLOTS_CRITICAL=1) or a counted wide slot, whichever frees first, at -j 8; an unmarked build never takes it",
+     "class": "within",
+     "why": "The GM's T676 words ask to 'reserve a builder slot for the promotion queue' (singular) and his T706 words complain that promotion is grinding to a halt; extending the one reserved slot to the tier's shell tool builds is that reservation reaching the lock the measured waits sat in (20 tool-build waits, 32.9 min after T676, 0 cargo waits). Sharing rather than adding a slot adds no memory and narrows nothing he asked."
+    },
+    {
+     "id": "T706-2 pre-warm yields, killed",
+     "summary": "A critical build that finds every slot it may take held holds critical-wait; the pre-warm starts nothing while it is held and kills its in-flight build at the next poll, the crate kept at the queue head; amends 451 T336's 'never cuts a build'",
+     "class": "within",
+     "why": "Serves the T706 complaint directly: the measured holders of the tier's waits were a builder's pre-warm and tool build. 451 T336's rule is not the GM's (request.md holds no word on pre-warms or cutting builds), so amending it for his newer, explicit complaint is a design change inside the request, not a carve-out from it. The cost lands on speculative work no session waits on (a stale link healed once at the builder's next build); his 2026-12-16 'builders are meant to be fast' is about the pipeline's tiers and is not contradicted by cutting a pre-warm."
+    },
+    {
+     "id": "T706-3 yield trigger",
+     "summary": "The pre-warm yields while critical-wait is held (a critical build actually waiting), not whenever any tier build is merely running",
+     "class": "within",
+     "why": "A critical build that holds a slot is not waiting on anything; the trigger is exactly the condition the GM complained of (promotion waiting). It matches the task line's 'while a tier or gate build waits' and its 'queued'."
+    },
+    {
+     "id": "T706-4 holder classes",
+     "summary": "Every waiter's line (shell and slot.rs) names only slots held at the look, each with its class [pre-warm], [tool build] or [check], read from the signature; a free slot's stale signature no longer named",
+     "class": "within",
+     "why": "The diagnostic that let the stall be read; the stale-free-slot naming is a wrong outcome (a line naming a holder that is not there) fixed in scope."
+    },
+    {
+     "id": "T706-5 gate on T685",
+     "summary": "The lane gate's makes carry no critical mark today (runner::run::STRIPPED strips it); putting the gate on the critical slot is left to open 477 T685, after which this task's code serves it unchanged",
+     "class": "within",
+     "why": "The GM's T706 and T676 words name promotion only; the gate is in the session's task line, not his request, so leaving it to T685 narrows nothing he asked. It rests on the block's own statement that T685 holds that work and its ruling (rulings.md carries no ask: ruling for it), filed and ordered before T700, not dropped."
+    },
+    {
+     "id": "T706-6 after half filed",
+     "summary": "Done is the suites green and the before figures recorded; the after measurement (tool-build slot-wait minutes per snapshot over 10+ snapshots with this landed) is filed as T713, landing before T700",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for a before/after measurement; the after half cannot physically be measured until the landed code has run its snapshots, so it cannot be inside this landing. It is filed (T713) with its baseline (32.9 min over 15 snapshots) already recorded, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T706 (check-2996 waited 300+ s for build-slot.sh's counted slots behind a builder's pre-warm and tool build; the GM 2026-12-17 ~06:0xZ: \"more than half an hour to promote one single commit\")",
+    "### T706 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T706-1 shell critical take",
+     "summary": "build-slot.sh's build_slot_take under L7R_BUILD_CRITICAL takes critical-<i> (the one T676 slot) first, then a counted wide slot, whichever frees first; unmarked builds never take it",
+     "class": "within",
+     "why": "Task line part (2): build-slot.sh reserves one slot for the tier's and the gate's tool builds, as T676 does for rustc. Sharing T676's reserved slot is that reservation; the GM's purpose (a promotion not waiting behind builders) is served."
+    },
+    {
+     "id": "T706-2 wait mark and pre-warm yield",
+     "summary": "A critical build that finds every slot held holds critical-wait; the pre-warm starts nothing while it is held and kills its build in flight at the next poll, the crate requeued at the head; amends 451 T336's never-cuts-a-build",
+     "class": "within",
+     "why": "Task line part (1) asks exactly this: a pre-warm never holds a slot while a tier or gate build waits, yields at once (killed), pre-warms run only when none is queued. The T336 amendment is what the request requires, not a carve-out from it."
+    },
+    {
+     "id": "T706-3 waiter lines name held slots and class",
+     "summary": "Every waiter's line (shell and slot.rs) names only slots held at the look, each with its class [pre-warm]/[tool build]/[check]",
+     "class": "within",
+     "why": "Task line part (3): the tier's and gate's wait line names its holders and their class. Applying it to every waiter's line is the same shared code path, no new behavior beyond naming."
+    },
+    {
+     "id": "T706-4 gate covered via T700's mark",
+     "summary": "The gate's makes carry L7R_BUILD_CRITICAL since 477 T700 (runner::run::in_tree), so its tool builds take the critical slot and the pre-warm yields to them with no further change here; the earlier deferral to T685 is dropped",
+     "class": "within",
+     "why": "The task line names the tier AND the gate; the earlier text deferred the gate to T685, this text covers it now that T700 landed the mark. That removes the earlier narrowing rather than adding one."
+    },
+    {
+     "id": "T706-5 shell -j stays 8; pool move is T707",
+     "summary": "The shell's -j under the mark stays L7R_BUILD_JOBS_CRITICAL (8); moving build-slot.sh into T700's token pool is 477 T707's",
+     "class": "within",
+     "why": "The task line's three asks are slot reservation, pre-warm yield and wait-line naming; it leaves the rest to the jobserver later ('T700 folds the rest in later'). Not moving -j here narrows nothing T706 asked for."
+    },
+    {
+     "id": "T706-6 after half filed",
+     "summary": "Done is the suites green and the before figures recorded; the after measurement (tool-build slot-wait minutes per snapshot over 10+ snapshots with this landed) is filed as T713, landing before T709",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for before/after slot-wait minutes per snapshot. The after half is physically impossible before the code lands and runs snapshots; it is filed as its own task with an order, not dropped. Only its successor changed (T709 for T700, which has since landed)."
     }
    ]
   }

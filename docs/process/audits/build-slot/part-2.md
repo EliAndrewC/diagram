@@ -34,3 +34,20 @@ shell's tool builds (`build-slot.sh`) keep their fixed -j for now. Falsifier: a 
 with no more than 8 rustc live, or the tier's compile minutes a code-changing snapshot no lower than 477 T694's before
 (check-2951..2985, 192.1 compile minutes over 19 snapshots); either sends `L7R_BUILD_TOKENS` down or the pool back
 (`L7R_BUILD_TOKENS=0`, cargo's own -j).
+
+
+## The tier's tool builds on the critical slot, and the pre-warm's yield (477 T706)
+
+Adopted 2026-12-17 (the GM, 2026-12-17 ~06:0xZ: "more than half an hour to promote one single commit"): under
+`L7R_BUILD_CRITICAL` - the correctness tier's makes and the lane gate's - `build-slot.sh`'s tool builds take `critical-<i>` first,
+then a counted wide slot, at `L7R_BUILD_JOBS_CRITICAL`; a critical build that finds every slot it may take held holds
+`critical-wait` until its take (the shell's and `slot.rs`'s `take_or` alike, `rustc/slot/critical.rs`); a pre-warm starts
+nothing while it is held and kills its build in flight, asking it again after (the one exception to 451 T336's never-cut rule,
+`rustc/prewarm.rs`); a waiter's `held by:` names only held slots, each with its class. The measurement: the check tree's
+`slot-wait` Phase lines, measured 2026-12-17 (`python3 -I docs/records/measurements/2026-12-17/477-t706-slot-wait/slotwait.py
+2026-12-16T12:00 2026-12-17T03:38 2026-12-17T06:45`, `docs/records/measurements/2026-12-17/477-t706-slot-wait/results.md`):
+after T676's slot every minute of the tier's slot wait was its tool builds' - 20 waits, 32.9 min over 15 snapshots, 0 cargo
+waits. The alternative weighed: a second reserved slot for the tool builds (refused by T685's ruling: no added compiles at
+once). Falsifier: 477 T713's after half - the tier's tool-build slot-wait minutes per snapshot not lower than the before above,
+or a `link-heal` Phase line after a yielded pre-warm build costing a builder more than the wait it freed; either sends the yield
+back to never-cut, the critical take staying.

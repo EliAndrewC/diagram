@@ -386,13 +386,31 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
 }
 
 // Who signed each slot, for a waiter's line.
+// Each slot HELD at this look, its signature after its class (477 T706: check-2996's line named a pre-warm and a tool build by their
+// signatures alone, and a free slot's old signer beside them).
 fn holders(slots: &Slots) -> String {
     (0..slots.open())
-        .filter_map(|i| std::fs::read_to_string(slot_file(slots, i)).ok())
+        .map(|i| slot_file(slots, i))
+        .filter(|path| File::open(path).is_ok_and(|f| ahead::look(&slots.flock, &f)))
+        .filter_map(|path| std::fs::read_to_string(path).ok())
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
+        .map(|s| format!("[{}] {s}", class(&s)))
         .collect::<Vec<_>>()
         .join("; ")
+}
+
+// A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it (477 T706): `pre-warm` (`prewarm.rs` signs
+// `, pre-warm)`), `tool build` (the launchers' `cargo build --profile tool`), else `check` - a run of the checks, a builder's, the
+// tier's or the gate's, its tree the signature's first word.
+fn class(signature: &str) -> &'static str {
+    if signature.contains(", pre-warm)") {
+        "pre-warm"
+    } else if signature.contains("cargo build --profile tool") {
+        "tool build"
+    } else {
+        "check"
+    }
 }
 
 // Is a slot free at this instant (feature 451 T316)? Looked at, never held and never signed: what the pre-warm asks before it
@@ -443,6 +461,8 @@ pub(super) fn take_or(
     say: &mut dyn FnMut(&str),
 ) -> (Taken, bool) {
     let mut waited = None;
+    // a critical build's wait mark, held while it waits (477 T706, `critical.rs`): a pre-warm yields to it
+    let mut waiter: Option<File> = None;
     if first.count == 0 {
         return (Taken { hold: None, waited }, false);
     }
@@ -478,6 +498,9 @@ pub(super) fn take_or(
             return (taken, wide);
         }
         waited = Some(so_far);
+        if waiter.is_none() && first.stem == "critical" {
+            waiter = critical::wait_mark(first, who);
+        }
         // past the ceiling only where no holder is a live compile of another process (`hung.rs`, 477 T628)
         if so_far >= first.ceiling && !hung::live(&sets, Path::new(PROC)) {
             say(&format!(

@@ -60,7 +60,19 @@ build_slot_take() {
   if ! mkdir -p "$dir" 2>/dev/null; then
     echo "l7r-tools: no build slot to take (cannot make $dir) - this tool build runs without one (feature 461 T207)" >&2; return 0
   fi
-  local files=()
+  local files=() crit=0 jc wfd=
+  # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
+  # mark - takes `critical-<i>` first, then a counted wide slot, whichever frees first, as its cargo builds do; its -j the critical one
+  local mark=${L7R_BUILD_CRITICAL:-}
+  if [ -n "${mark//[[:space:]]/}" ]; then
+    # PROCESS: GUESS - the critical slots' count, `slot/critical.rs`'s `DEFAULT`
+    crit=${L7R_BUILD_SLOTS_CRITICAL:-1}
+    case $crit in ''|*[!0-9]*) crit=1 ;; esac
+    # PROCESS: GUESS - the critical slot's -j, `slot/critical.rs`'s `JOBS_DEFAULT`
+    jc=${jobs:-${L7R_BUILD_JOBS_CRITICAL:-8}}
+    case $jc in ''|*[!0-9]*) jc=8 ;; esac
+    for ((i = 0; i < crit; i++)); do files+=("critical-$i"); done
+  fi
   [ "${L7R_TOOL_BUILD_SLOT:-wide}" = small ] && for ((i = 0; i < small; i++)); do files+=("small-$i"); done
   for ((i = 0; i < wide; i++)); do files+=("slot-$i"); done
   began=${EPOCHREALTIME/[.,]/}
@@ -76,12 +88,15 @@ build_slot_take() {
       # (the group's redirection, not exec's: `exec {fd}<> f 2>/dev/null` would send the shell's stderr to /dev/null for good)
       if ! { exec {fd}<> "$dir/$f"; } 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
+        [ -n "$wfd" ] && exec {wfd}>&-
         echo "l7r-tools: no build slot to take (cannot open $dir/$f) - this tool build runs without one (feature 461 T207)" >&2; return 0
       fi
       if flock -n "$fd" 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
+        [ -n "$wfd" ] && exec {wfd}>&-
         printf '%s\n' "$who" > "$dir/$f"
         BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && { BUILD_SLOT_KIND=small; _build_slot_jobs "$js"; }
+        [ "${f%%-*}" = critical ] && { BUILD_SLOT_KIND=critical; _build_slot_jobs "$jc"; }
         export L7R_BUILD_SLOT_HELD=1
         _build_slot_mark "$dir" "${f%%-*}" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
@@ -91,9 +106,15 @@ build_slot_take() {
     done
     now=${EPOCHREALTIME/[.,]/}
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
+    # A CRITICAL BUILD WAITS IN THE OPEN (477 T706): while it waits it holds `critical-wait` beside the slots, which a pre-warm
+    # reads - it starts no build, and yields the one in flight (`slot/critical.rs`'s `WAIT`); let go at its take or its end
+    if [ "$crit" -gt 0 ] && [ -z "$wfd" ] && { exec {wfd}<> "$dir/critical-wait"; } 2>/dev/null; then
+      if flock -n "$wfd" 2>/dev/null; then printf '%s\n' "$who" > "$dir/critical-wait"; else exec {wfd}>&-; wfd=; fi
+    fi
     # past the ceiling only where no holder is a live compile of another process (477 T628, `_build_slot_live`)
     if [ $((now - began)) -ge $((ceiling * 1000000)) ] && ! _build_slot_live "$dir" "${files[@]}"; then
       [ -n "$afd" ] && exec {afd}>&-
+      [ -n "$wfd" ] && exec {wfd}>&-
       BUILD_SLOT_T1=$(_build_slot_s "$now")
       echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
       return 0
@@ -203,6 +224,7 @@ build_slot_phase() {
 _build_slot_mark() {
   local dir=$1 slot=wide file=$1/holds.jsonl size t0 us=${EPOCHREALTIME/[.,]/} make
   [ "$2" = small ] && slot=small
+  [ "$2" = critical ] && slot=critical
   size=$(stat -c %s "$file" 2>/dev/null || echo 0)
   [ "$size" -ge 4194304 ] && mv -f "$file" "$dir/holds.1.jsonl" 2>/dev/null
   TZ=UTC printf -v t0 '%(%Y-%m-%dT%H:%M:%S)T.%03dZ' "$((us / 1000000))" "$(((us % 1000000) / 1000))"
@@ -237,9 +259,24 @@ _build_slot_make() {
 # _build_slot_s <microseconds>: the same instant in seconds, as the phase writer reads it
 _build_slot_s() { printf '%s.%06d' "$(($1 / 1000000))" "$(($1 % 1000000))"; }
 
-# _build_slot_holders <dir> <file>...: who signed each slot, for a waiter's line
+# _build_slot_holders <dir> <file>...: who signed each slot HELD at this look, each with its class (477 T706: check-2996's line named a
+# pre-warm and a tool build by their signatures alone, and the free slots' old signers beside them), for a waiter's line
 _build_slot_holders() {
   local dir=$1 f line out=; shift
-  for f in "$@"; do [ -r "$dir/$f" ] && read -r line < "$dir/$f" && [ -n "$line" ] && out+="${out:+; }$line"; done
+  for f in "$@"; do
+    [ -r "$dir/$f" ] && read -r line < "$dir/$f" && [ -n "$line" ] || continue
+    flock -s -n "$dir/$f" true 2>/dev/null && continue
+    out+="${out:+; }[$(_build_slot_class "$line")] $line"
+  done
   printf '%s' "${out:-nobody signed}"
+}
+
+# _build_slot_class <signature>: the holder's class, as `slot.rs`'s `class` reads it - `pre-warm` (its signature's `, pre-warm)`), `tool
+# build` (`cargo build --profile tool`), else `check` (a run of the checks: a builder's, the tier's, the gate's)
+_build_slot_class() {
+  case $1 in
+    *", pre-warm)"*) printf 'pre-warm' ;;
+    *"cargo build --profile tool"*) printf 'tool build' ;;
+    *) printf 'check' ;;
+  esac
 }

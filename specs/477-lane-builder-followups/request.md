@@ -124,3 +124,9 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 > Why do we have a limit on the number of compilers per builder when the thing that we're trying to throttle is the total number of simultaneously running compilers? ... making it so that only a safe number of compilers are running at a time by doing just whatever locking we need to do seems like the obvious thing
 
 (the GM, 2026-12-17 ~05:2xZ, as 477 T700's task line quotes him, an ellipsis where it cuts his words)
+
+## 2026-12-17: the promotion grinding nearly to a halt (477 T706)
+
+> one commit promoting since 12:11 ... more than half an hour to promote one single commit ... something has become extremely broken about our promotion process in a way that is grinding things nearly to a halt
+
+(the GM, 2026-12-17 ~06:0xZ, as 477 T706's task line holds his words; an ellipsis where the line cuts them)

@@ -360,7 +360,7 @@ fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     assert!(take(&slow, "me\n", &mut |l| said.push(l.to_owned()))
         .hold
         .is_none());
-    assert_eq!(said[0], "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: first\n");
+    assert_eq!(said[0], "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] first\n");
 }
 
 #[test]

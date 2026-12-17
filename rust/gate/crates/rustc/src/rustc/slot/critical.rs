@@ -20,8 +20,22 @@
 //
 // ITS -j, 8 (477 T689), RETIRED BY 477 T700: no slot has a -j of its own since the token pool (`pool.rs`); a run marked critical takes
 // the pool's reserved tokens (`L7R_BUILD_TOKENS_RESERVED`) beside the rest, whichever slot it holds.
+//
+// A CRITICAL BUILD WAITS IN THE OPEN (477 T706; the GM 2026-12-17 ~06:0xZ: "more than half an hour to promote one single commit"):
+// check-2996's tool build waited 300+ s in `build-slot.sh`'s counted slots, held by a builder's pre-warm (`cargo test --no-run`) and
+// its tool build - `build-slot.sh` took no critical slot, which it now does under the same mark. Where the critical slot and every
+// counted one are held, the critical build holds `critical-wait` ([`WAIT`]) beside them from its first wait until its take; a
+// pre-warm reads it ([`waiting`]) and starts no build while it is held, and the build it has in flight it KILLS and asks again
+// once none waits (`prewarm.rs`, its "never cuts" rule's one exception: a pre-warm is the one compile nobody waits on, and a
+// build cut mid-write leaves a link `stale.rs` heals once at the builder's next build - a cost paid by a builder, never the
+// promotion). The lane gate's makes carry the mark too since 477 T700, so its tool builds and its waits are served the same.
 
-use super::Slots;
+use std::fs::File;
+
+use super::{ahead, try_lock, Slots, Try};
+
+// The file a critical build holds while it waits, beside the slot files (`build-slot.sh` names the same).
+pub(in crate::rustc) const WAIT: &str = "critical-wait";
 
 // Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and, since 477 T700,
 // the lane gate's makes (`lane`'s `runner::run::in_tree`); nothing else sets it.
@@ -59,4 +73,33 @@ impl Slots {
             ..wide
         }
     }
+}
+
+// Is a build on the critical path waiting for a slot at this instant (477 T706)? Asked of the counted wide slots, whose directory
+// the critical ones share: a shared look, as `ahead.rs` looks; no slots, no file or one that cannot be opened is none waiting.
+pub(in crate::rustc) fn waiting(slots: &Slots) -> bool {
+    slots.count > 0
+        && std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(slots.dir.join(WAIT))
+            .is_ok_and(|f| ahead::look(&slots.flock, &f))
+}
+
+// The wait mark taken and signed by `who`, a critical set's waiter, held until the file returned drops; none where another
+// critical build holds it (it waits in the open already) or it cannot be opened - a throughput rule, never a refusal.
+pub(in crate::rustc) fn wait_mark(slots: &Slots, who: &str) -> Option<File> {
+    let path = slots.dir.join(WAIT);
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)
+        .ok()?;
+    if !matches!(try_lock(&slots.flock, &file), Try::Got) {
+        return None;
+    }
+    let _ = std::fs::write(&path, who);
+    Some(file)
 }

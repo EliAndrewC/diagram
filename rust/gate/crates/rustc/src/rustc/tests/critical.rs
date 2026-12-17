@@ -18,7 +18,7 @@ fn args() -> Vec<String> {
 }
 
 // The critical slots under `dir`, `count` of them, looked at every 10 ms.
-fn criticals(dir: &Path, count: usize) -> Slots {
+pub(super) fn criticals(dir: &Path, count: usize) -> Slots {
     Slots {
         stem: "critical",
         knob: critical::COUNT,
@@ -27,7 +27,7 @@ fn criticals(dir: &Path, count: usize) -> Slots {
 }
 
 // A world of two wide slots that wait 2 s at most, a lane one wide and `critical` critical slots under `dir`.
-fn world(root: &Path, dir: &Path, critical: usize) -> Held<World> {
+pub(super) fn world(root: &Path, dir: &Path, critical: usize) -> Held<World> {
     world_with(root, "exit 0").map(|w| World {
         slots: Slots {
             ceiling: Duration::from_secs(2),
@@ -44,7 +44,7 @@ fn world(root: &Path, dir: &Path, critical: usize) -> Held<World> {
 }
 
 // Both counted wide slots and the lane, held by others.
-fn all_held(dir: &Path) -> Vec<Option<Hold>> {
+pub(super) fn all_held(dir: &Path) -> Vec<Option<Hold>> {
     let wide = quick(dir, 2);
     let lane = Slots {
         stem: "small",
