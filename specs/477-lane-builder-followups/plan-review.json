@@ -6535,7 +6535,7 @@
    "declared": "spec-fidelity"
   },
   "### T700 Approach (checklist part A)": {
-   "sha256": "c181f3d7950cc4edf35d304e334ec299af98d628b027f4ec9fdb07f716609a05",
+   "sha256": "3235575df6baa86ea46e9a7260d072bcac122ad3e51b4f612e491603a29d791b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -6848,6 +6848,12 @@
   },
   "### T740 Approach (checklist part A)": {
    "sha256": "efd3c216764122899609e3508919d7463135edad5e6cc96167f79a97ddb5b4d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T700 repair r603 (check-3035 red: a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join raced a forked child's copy of a token)": {
+   "sha256": "20ebd91ca4969c51b169615dabff3186eb3862124cbbede63523f92ebe11f3d6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -28811,6 +28817,46 @@
      "summary": "Nothing found and left; the levers it prices (T739 lane split, T737 re-split) are already filed; the 4-10% excess over T664's fit is recorded, not treated as a defect.",
      "class": "within",
      "why": "A measured figure landing slightly above a projection is a difference from expectation, not a wrong outcome (constitution XIV v2.36.0); the follow-on levers are filed, so no known defect is carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T700 Approach (checklist part A)",
+    "### T700 repair r603 (check-3035 red: a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join raced a forked child's copy of a token)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r603: the fix in the test, the pool code untouched",
+     "summary": "The red is attributed to the test (a token given back then retaken at once, its flock still held by a forked child's descriptor copy); pool.rs/join are not changed.",
+     "class": "within",
+     "why": "A repair of a ticked task's red test (fix.md, 477 T342). A token briefly held by a forked child only delays a real take, which waits for tokens anyway; no wrong outcome in the code is left. Red-first shown 1 of 1 with the race forced, observed 2026-12-17 by the named make rust-test method. Nothing in the GM's words (incl. 'required fixes' and 'root-cause pause', 2026-12-13) asks more of a repair than this."
+    },
+    {
+     "id": "r603: the second take waits by poll::until",
+     "summary": "The retake waits up to 5 s, looking each 5 ms (both GUESS, the file's FIVE_S), via the one shared wait l7r_shared::poll::until.",
+     "class": "within",
+     "why": "Uses the shared wait T679 established; the 5 s bound is reached only on failure. The GUESS constants are chosen bounds declared unmeasured, not observed figures."
+    },
+    {
+     "id": "r603 D: the race forced on every run (held clone, dropped 50 ms on)",
+     "summary": "The test try_clones the first token's descriptor and drops it from a thread 50 ms later, so the case the lane hit is exercised every run, not by chance.",
+     "class": "within",
+     "why": "Enforcement of the repair: a test made to meet the failure it guards against (GM 2026-09-20, checks that make the asked thing happen are not unrequested). It adds about 50 ms to a unit test, which sits against the GM's 2026-12-16 wish for fast tests; but he set no hard cap there ('I don't know if that's like something that we want to hit a hard cap on') and it is no wrong outcome, so not a narrowing. Aside, not a finding: dropping the clone inside the poll closure after its first miss would force the race with no fixed delay."
+    },
+    {
+     "id": "r603: the other take_free sites in tests left as they are",
+     "summary": "pool.rs's pool-reserved and pool-bound tests and prewarm_pool.rs are not changed, as they take from a fresh directory where no token was ever let go.",
+     "class": "within",
+     "why": "A site where no token was released cannot meet the race, so on the block's own premise nothing defective is left (the premise is the block's; the bundle carries no code to check it against). If the premise is false those sites are a defect to fix, not a ruling."
+    },
+    {
+     "id": "Approach part A replaced whole for the r603 repair",
+     "summary": "The T700 Approach block now describes the r603 repair (goal: correctness tier's rustc tests green; exits builder-checks on the rustc crate; order before f9f6f87844's changes land again); the earlier merge-repair text and its found-and-left entries (T720, T721) are no longer in it.",
+     "class": "within",
+     "why": "The goal, constraints, order and exits serve the repair only and narrow nothing the GM asked. The dropped found-and-left items were filed as T720 and T721 per the earlier text, so they live on as tasks and nothing is lost."
     }
    ]
   }

@@ -252,3 +252,46 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T700 repair r603 (check-3035 red: a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join raced a forked child's copy of a token)
+
+- **Approach**: the correctness tier's snapshot check-3035 (57c046f5b3) went red in `rust/gate/crates/rustc` on one test, T700's
+  `rustc::tests::pool::a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join`, `assertion failed: kept.is_some()`
+  at `tests/pool.rs:336` (observed 2026-12-17, method: `/diagram/.git/l7r-lane/attempts/check-3035.log`), and ejected
+  f9f6f87844 (main r602, whose own changes - the fifo's `join` folded into one chain, two pool tests, the lint fixes - stand
+  unchanged here). The cause is the test, not the code: it gives a token back (the `File` dropped when `pool::join` returns it
+  on the broken pool), then at once takes the same `token-0` again with `take_free`. A child another test's thread forks holds a
+  copy of every descriptor open at its fork until its exec (the same race `critical_wait.rs`'s `came` and `target_lock.rs`
+  name), so the flock stays held a moment, `take_free` gives `None` and `joined_on` has no token to keep. The fix in
+  `rust/gate/crates/rustc/src/rustc/tests/pool.rs`: the second take waits for the token by `l7r_shared::poll::until` (5 s, a GUESS bound, a
+  look each 5 ms, GUESS, the file's `FIVE_S`) and keeps the token it got; and the test now holds such a copy itself - the first
+  token's descriptor `try_clone`d and dropped by a thread 50 ms on (GUESS: past a fork's exec, well inside the wait) - so the race it met by chance is met each run.
+  - RED FIRST: with the copy held and the old immediate take, the test failed 1 of 1, `assertion failed: kept.is_some()`, the
+    lane's assertion (observed 2026-12-17, method: `make rust-test CRATE=rust/gate/crates/rustc ONLY="rustc::tests::pool::a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join"`).
+    With the wait: `rustc::tests::pool` 11 of 11 passed (same method, `ONLY="rustc::tests::pool"`).
+  - The other `take_free` sites in the tests (`pool.rs`'s `pool-reserved` and `pool-bound` tests, `prewarm_pool.rs`) take from
+    a fresh directory no token was ever let go in, so no copy can hold one; left as they are.
+
+**Decisions** (not dictated by the task line):
+- The race made certain in the test (the held copy) rather than only waited out. Why: without it the wait's polling lines
+  would be reached by chance alone, and the case the lane hit would go untested on every quiet run.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T700 Approach (checklist part A)
+
+1. **The goal, in the world.** The correctness tier's rustc tests green on every run, the pool test no longer racing another test's fork.
+2. **The constraints.** fix.md's repair of a ticked task (477 T342); common.md's red-first; T679's one shared wait (`poll::until`).
+3. **Where each comes from.** O: the lane's log check-3035; R: `critical_wait.rs`'s note on a forked child's copy of a descriptor.
+4. **Do they describe the world here?** Yes: the red reproduced 1 of 1 with the copy held, measured 2026-12-17 (`make rust-test CRATE=rust/gate/crates/rustc ONLY="rustc::tests::pool::a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join"`).
+5. **The order.** Before f9f6f87844's changes land again on staging; nothing waits on it.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/rustc"` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One landing.
+9. **Done, measured.** The test red with the old take and green with the wait; the crate's checks clean.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The check it breaks: the correctness tier's snapshot red at random on a test of a ticked task, ejecting good work (f9f6f87844).

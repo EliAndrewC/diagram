@@ -323,6 +323,13 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
     assert!(!broken.wanted());
     assert!(broken.want().is_none());
     let token = pool_at(&dir, 1, 0).take_free().unwrap();
+    // a copy of its descriptor, as a child another test's thread forks holds it until its exec, let go 50 ms on: the token
+    // given back is free only then (the lane's check-3035 red, repair r603)
+    let copy = token.try_clone().unwrap();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(50));
+        drop(copy);
+    });
     let mut env = BTreeMap::new();
     assert!(pool::join(&broken, token, &mut env).is_err());
     assert!(env.is_empty());
@@ -331,7 +338,11 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
         pool: Some(broken),
         ..quick(&dir, 1)
     };
-    let token = pool_at(&dir, 1, 0).take_free();
+    let mut token = None;
+    assert!(until(FIVE_S, Duration::from_millis(5), || {
+        token = pool_at(&dir, 1, 0).take_free();
+        token.is_some()
+    }));
     let kept = jobs::joined_on(&mut env, &slots, token);
     assert!(kept.is_some());
     assert_eq!(env.get(JOBS).map(String::as_str), Some("1"));
@@ -340,4 +351,35 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
     assert!(comes_to(&dir, 1, 0));
     // no token, nothing
     assert!(jobs::joined_on(&mut env, &slots, None).is_none());
+}
+
+#[test]
+fn a_fifo_path_holding_a_nul_gives_its_token_back() {
+    let dir = scratch("pool-nul");
+    let token = pool_at(&dir, 1, 0).take_free().unwrap();
+    let mut env = BTreeMap::new();
+    assert!(pool::join(&pool_at(&dir.join("a\0b"), 1, 0), token, &mut env).is_err());
+    assert!(env.is_empty());
+}
+
+#[test]
+fn a_call_whose_every_token_is_held_waits_says_so_and_joins_on_the_one_freed() {
+    let dir = scratch("pool-bound-wait");
+    let slots = Slots {
+        pool: Some(pool_at(&dir, 1, 0)),
+        notice: Duration::ZERO,
+        ..quick(&dir, 1)
+    };
+    let other = pool_at(&dir, 1, 0).take_free().unwrap();
+    let mut env = BTreeMap::new();
+    let (joined, waited) = std::thread::scope(|s| {
+        s.spawn(move || {
+            std::thread::sleep(Duration::from_millis(50));
+            drop(other);
+        });
+        jobs::bound(&mut env, &slots)
+    });
+    assert!(waited.is_some());
+    assert!(joined.is_some());
+    assert!(env.contains_key(FLAGS[0]), "{env:?}");
 }
