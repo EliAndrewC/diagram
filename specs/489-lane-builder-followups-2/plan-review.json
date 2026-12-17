@@ -758,5 +758,57 @@
     }
    ]
   }
- ]
+ ],
+ "tasks": {
+  "T08": {
+   "section_sha256": "f112c121406d698394d1d6e65318cac458d02546e429c88c2bfad8e49e05e494",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T08-knob",
+     "summary": "A tiers knob `validation` (on|off, default on), set with its reason by `make tiers SET=validation=off REASON=`, read by l7r_shared::validation beside map-work.",
+     "class": "within",
+     "why": "The GM: 'work a task that allows you to start and stop them separately' and 'turning off validation is something that we will want to do in the future at other times as well'. A standing, reasoned on/off switch whose default keeps today's behavior is that ask; nothing is carved out."
+    },
+    {
+     "id": "T08-off-step",
+     "summary": "Off: the runner's batch step returns at once - no batch formed, run or taken up, no fix-up commit or tier-review reply taken, no `declines`/`owed` line; moves::sweep starts no fix-up builder.",
+     "class": "within",
+     "why": "This is 'not the validation queue' / 'keep the validation turned off' / 'save the resources': main's validation work and everything it spawns stops. Leaving fix-ups or the owed line running would keep spending what the GM asked to save and wake the session over main."
+    },
+    {
+     "id": "T08-park-resume",
+     "summary": "A batch open when the switch goes off is parked with its lines untouched and resumed at the first poll after the switch is back on.",
+     "class": "within",
+     "why": "'start and stop them separately' - stopping and restarting validation without losing the batch in flight is what a stop/start switch means; nothing is discarded or excepted."
+    },
+    {
+     "id": "T08-builders-promotion-untouched",
+     "summary": "The run list's thread (dispatch::run::beside) and the correctness tier's runner are untouched, so builders keep starting and staging keeps promoting to develop.",
+     "class": "within",
+     "why": "The core of the ask: 'builders can be started from the run list while promotion is turned on, even if validation is turned off' and 'landing things on the develop branch, but then not on the main branch'."
+    },
+    {
+     "id": "T08-readers",
+     "summary": "Heartbeat counts no parked batch and names the switch; the Stop rule holds nothing for a parked batch and a hand-in only until develop holds it, naming the switch; the watchdog reads a parked batch as none open; `make lane` opens with the switch's line; the status segment reads `validation off[, <j> queued]`.",
+     "class": "within",
+     "why": "Without these the switch would not work: main standing still by design would read as a stall and hold the session's Stop forever (a hand-in can never reach main while off). The GM: 'we really kind of don't care about main at this exact moment'. Each reader only reports or stops alarming on the state the switch creates; none narrows what was asked, and the hand-in hold still covers promotion to develop, which the GM wants kept."
+    },
+    {
+     "id": "T08-consistency",
+     "summary": "Kept consistent with 477 T750's deliberate-stop form (one line, reason and age, no Stop held) and 477 T744 (stalls on develop); hold.rs untouched.",
+     "class": "within",
+     "why": "Reuses an existing form for a deliberate stop; narrows nothing the GM asked."
+    },
+    {
+     "id": "T08-order-done",
+     "summary": "Lands before the session switches validation off; done when builder-checks on rust/guard/shared and rust/gate/crates/lane are green with the 7 new tests (red-first on the old code, 2026-12-17).",
+     "class": "within",
+     "why": "The GM: 'immediately implement something ... then ... make use of that in order to do this in an officially supported way' - build the switch first, then use it. The tests only fail when the requested behavior is absent: enforcement of the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

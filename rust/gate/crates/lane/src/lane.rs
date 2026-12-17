@@ -323,6 +323,8 @@ fn status(cwd: &Path) -> Reply {
     let repairs = l7r_shared::builder_queue::repairs::open_with(&common, &mut r.texts);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
+    // 489 T08: the validation switch off, said beside the hold - a deliberate stop, main not moving no stall
+    let held = held + &crate::validation::status_line(&common, hold::now());
     let built = runner::built_line(&common, &r.lane, r.name, r.tips.at(&r.tools));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
     let check = runner::check::status(&common, &|b| {

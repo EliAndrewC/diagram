@@ -29,7 +29,8 @@
 //   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
 //   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> queued`, or
-//   `validation held[, <j> queued]` under `make lane-hold`;
+//   `validation held[, <j> queued]` under `make lane-hold`, and `validation off[, <j> queued]` with the switch `validation` off
+//   (489 T08, [`switched_off`]: an open batch is parked, never read as validating);
 // - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
 //   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
 //   queue's words and before a conflict's `stuck - ...` (`promotion: 5 queued (rebuilding tools since 3:24)`) - from the runner's
@@ -100,18 +101,33 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    [
-        slots(active(common), builder_queue::builders(Some(cwd))),
-        promotion(&lines, common, cwd),
+    let queued = crate::lane::waiting_now(cwd, common);
+    // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
+    let validation = if l7r_shared::validation::off(common) {
+        switched_off(queued)
+    } else {
         validation(
             &lines,
             &replies,
-            crate::lane::waiting_now(cwd, common),
+            queued,
             hold::standing(common).is_some(),
             tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now()).as_deref(),
-        ),
+        )
+    };
+    [
+        slots(active(common), builder_queue::builders(Some(cwd))),
+        promotion(&lines, common, cwd),
+        validation,
     ]
     .join(SEP)
+}
+
+// VALIDATION SWITCHED OFF (489 T08, `l7r_shared::validation`): `validation off`, with `, <j> queued` where hand-ins wait.
+fn switched_off(queued: usize) -> String {
+    match queued {
+        0 => "validation off".to_owned(),
+        j => format!("validation off, {j} queued"),
+    }
 }
 
 // Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.

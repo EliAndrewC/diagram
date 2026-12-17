@@ -232,8 +232,10 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
 // [`holds_at`] asked of the reading `r`.
 fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
+    // GUARD_EDIT_OK: feature 489 T08 - under validation off a batch is parked and a hand-in's work is done once on develop
+    let off = crate::validation::off(common);
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
-    if let Some(b) = r.batches().iter().find(|b| b.open()) {
+    if let Some(b) = r.batches().iter().find(|b| b.open()).filter(|_| !off) {
         return Some(format!("batch {} is open", b.id));
     }
     // GUARD_EDIT_OK: feature 477 T356 - a slow guard: whether the log holds a line asked of the rules' lines first
@@ -243,10 +245,17 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     // 468 T129: a hand-in `origin/main` already holds by ancestry waits on nothing (461 T169's c464a1de97, landed 2026-11-29, held
     // the Stop on 2026-12-03) - asked of the waiting ones alone, all at once in the reading (477 T249: it was one git a hand-in,
     // 288 a Stop), as the heartbeat's `standing` asks it
-    r.waiting().iter().find(|h| !r.on_main(&h.commit)).map(|h| {
+    // 489 T08: validation off, main not moving is no stall - a hand-in waits only until develop holds it, the promotion's work
+    let waits = |c: &str| if off { !r.on_develop(c) } else { !r.on_main(c) };
+    let switch = off
+        .then(|| crate::validation::said(common, crate::checks::now()))
+        .flatten()
+        .map(|s| format!(" to reach develop - {s}"))
+        .unwrap_or_default();
+    r.waiting().iter().find(|h| waits(&h.commit)).map(|h| {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
         format!(
-            "hand-in {} {} ({short}) waiting",
+            "hand-in {} {} ({short}) waiting{switch}",
             h.feature,
             h.tasks.join(",")
         )

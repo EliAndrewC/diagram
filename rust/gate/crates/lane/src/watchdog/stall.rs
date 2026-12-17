@@ -315,7 +315,9 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
     Lane {
         tier,
         waiting,
-        batch_open: r.batches().iter().any(l7r_shared::lane_log::Batch::open),
+        // 489 T08: a batch parked under validation off hides no queue - the heartbeat's stall names the switch
+        batch_open: !l7r_shared::validation::off(common)
+            && r.batches().iter().any(l7r_shared::lane_log::Batch::open),
         unmoved,
         repairs: l7r_shared::builder_queue::repairs::open(common)
             .into_iter()

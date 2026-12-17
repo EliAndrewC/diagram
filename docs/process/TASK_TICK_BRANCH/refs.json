@@ -148,6 +148,7 @@
     "rust/gate/crates/lane/src/runner/run/tests/repaired.rs",
     "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs",
     "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
+    "rust/gate/crates/lane/src/runner/run/tests/validation.rs",
     "rust/gate/crates/lane/src/runner/run/tests/world.rs",
     "rust/gate/crates/lane/src/snapshot.rs",
     "rust/gate/crates/lane/src/snapshot/direct.rs",
@@ -1239,6 +1240,10 @@
     {
       "file": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run/tests/validation.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/lane/src/runner/run/tests/world.rs",

@@ -61,11 +61,14 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         &home,
         bound,
     ));
-    made.extend(crate::dispatch::silent::restart_fixups(
-        common,
-        &env,
-        Path::new("/proc"),
-    ));
+    // 489 T08: validation switched off, no fix-up builder is started again - the landing tier dispatches nothing
+    if !l7r_shared::validation::off(common) {
+        made.extend(crate::dispatch::silent::restart_fixups(
+            common,
+            &env,
+            Path::new("/proc"),
+        ));
+    }
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
     // 468 T87: a fix-up builder the runner started that ended with nothing handed in - the same

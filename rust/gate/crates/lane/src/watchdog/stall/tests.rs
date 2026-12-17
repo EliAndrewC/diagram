@@ -338,3 +338,50 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     assert!((since - at("2026-12-03T11:02:00Z")).abs() < f64::EPSILON);
     assert_eq!(lane.repairs, ["r1"]);
 }
+
+// RED FIRST (489 T08): validation switched off, a batch left open is parked, so the queue it would hide is read as having none open;
+// the stall's line names the switch.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
+    let t = TempDir::new("lane-watchdog-validation");
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    let _ = git(&["init", "-q"]);
+    let _ = git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    let _ = git(&[
+        "update-ref",
+        "--create-reflog",
+        "refs/heads/develop",
+        "HEAD",
+    ]);
+    let _ = git(&["commit", "-q", "--allow-empty", "-m", "f"]);
+    let _ = git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let common = t.path().join(".git");
+    let batch = json!({"batch": "lane-569", "changes": ["abcdef1"]});
+    crate::log::append(&common, "2026-12-17T10:00:00Z", "batch", &batch).unwrap();
+    let (_, moved) = l7r_shared::lane_wake::heartbeat::develop_moved(&common).unwrap();
+    assert!(read(&common, moved + 7200.0, 1800.0).batch_open);
+    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+    let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
+    std::fs::write(
+        t.path().join(l7r_shared::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
+    let lane = read(&common, moved + 7200.0, 1800.0);
+    assert!(!lane.batch_open);
+    let (stall, _) = lane.unmoved.unwrap();
+    let named = "validation is OFF by the switch (";
+    assert!(stall.contains(named), "{stall}");
+    assert!(!stall.contains("lane-569"), "{stall}");
+}

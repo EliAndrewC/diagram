@@ -199,6 +199,12 @@ fn all_hand_ins(common: &Path) -> Vec<HandIn> {
 //
 // The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
 pub fn step(l: &Lane) -> Result<bool, String> {
+    // 489 T08: validation switched off (`l7r_shared::validation`) - no batch formed, run or resumed, no fix-up's commit or tier
+    // review's reply taken, and no `declines` line, whose `owed` line would wake the session over a deliberate stop; an open batch
+    // is parked as it stands, the next step after the switch is `on` again taking it up
+    if l7r_shared::validation::off(l.common) {
+        return Ok(false);
+    }
     // 477 T314: the runner's build asked against the tools' ref as the step begins ([`bring::current`]), and the state that
     // declined the batch said ([`declines`])
     let mut asked = Asked {
