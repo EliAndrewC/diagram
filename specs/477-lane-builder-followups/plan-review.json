@@ -6330,6 +6330,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T630 (477 T621: the sampler kept under two days of samples, not the week asked)": {
+   "sha256": "93498d9cd8a8bb19f92e525e55d4ea8721f9bfc70d84437cb344facdc80bcd49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T630 Approach (checklist part A)": {
+   "sha256": "7b6ecc8e055d908ee4229caae605b5734085c1d7d600f1cb036b9c2dc529ed90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -26358,6 +26370,58 @@
      "summary": "The repair lands as one commit on staging's tip because 93e0d72ace's revert reached past 0b24e114c0's own files.",
      "class": "within",
      "why": "How the repair is delivered, not what it does; the end state (T691's faster builds kept, the budget test green on optimized guard code) is the same as the request requires either way."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T630 (477 T621: the sampler kept under two days of samples, not the week asked)",
+    "### T630 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T630-rotate",
+     "summary": "A start past the size bound shifts each mem-samples.<n>.jsonl to <n+1> (highest first) and mem-samples.jsonl to .1, instead of overwriting the one rotated file; the start's line reports how many were dropped.",
+     "class": "within",
+     "why": "This is the task line's fix itself: the sampler keeps a week, where the two-file rotation held 37.8 h. Nothing the task asked for is left out."
+    },
+    {
+     "id": "T630-keep-by-age",
+     "summary": "Rotated files are dropped by age (last written more than KEEP_S = 7 days before the start), not by a file count.",
+     "class": "within",
+     "why": "The week is the task line's number (T621's ask). An age bound holds at least a week whatever the line size, which has moved from 280 to 2,200 bytes (measured, dated), so it delivers the asked week where a count could not. It is a new constant, not a moved one."
+    },
+    {
+     "id": "T630-bound-unchanged",
+     "summary": "MAX_BYTES (16 MiB) and the sampler's run hours are left unchanged; the task line's '4 MiB' is read as the bound before 461 T230.",
+     "class": "within",
+     "why": "The task asks for a week of samples, not a different file size or cadence. Leaving them as they are narrows nothing, and the 4 MiB in the task line is a stale figure the block corrects in the open, not a dropped requirement."
+    },
+    {
+     "id": "T630-readers",
+     "summary": "A new files() helper lists every rotated file oldest first, then the live file; sampler-report and tier-counts read through it instead of only .1 and the live file; holders.rs and cover_builds.rs are left as they are because they already glob every mem-samples*.",
+     "class": "within",
+     "why": "The task's purpose (per the Approach goal) is that the report and the memory measurements see a week. Kept files that no reader opens would not serve it, so changing the readers is part of the asked fix, and the two readers left alone already read them all."
+    },
+    {
+     "id": "T630-disk",
+     "summary": "Accepts about 135 MB a clone for a week at the current rate (measured 2026-12-17, scaled).",
+     "class": "within",
+     "why": "This is the cost of keeping what was asked, stated, not a limit on it."
+    },
+    {
+     "id": "T630-test-docs",
+     "summary": "A red-first test (the old rotation fails it) and the doc updates to sampler.rs's header and memory-sampler.md's size bound.",
+     "class": "within",
+     "why": "The test only fails when the week is not kept, so it enforces the task and is not scope. The docs only restate the new bound."
+    },
+    {
+     "id": "T630-order-exits",
+     "summary": "Lands before T631's after-measurement; green and red exits; done when the test passes and the clone shows .1..n after a week of rotations.",
+     "class": "within",
+     "why": "Order and exits are about how the work is run and narrow nothing that was asked."
     }
    ]
   }

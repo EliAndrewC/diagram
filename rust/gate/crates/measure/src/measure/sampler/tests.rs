@@ -662,3 +662,57 @@ fn a_sampler_s_term_targets_no_pid_but_its_own() {
     assert_eq!(super::term_target(4242), Target::Process(4242));
     assert_eq!(arg(super::term_target(4242)), Some(4242));
 }
+
+// A WEEK OF SAMPLES KEPT (477 T630): one rotation held 37.8 h where 477 T621 asked a week's compile peaks. Each start past the
+// bound shifts the rotated files on (`.1` to `.2` ...), drops only those last written over a week ago, and the report reads them all.
+#[test]
+fn a_rotation_keeps_the_files_before_it_for_a_week_and_the_report_reads_them_all() {
+    let (_dir, mut env) = real("week");
+    env.max_bytes = 10;
+    let dir = env.common.join(DIR);
+    put(&dir.join(KEPT), &format!("{}\n", row(0, 1.0, 0.0, 1.0, 1)));
+    put(
+        &dir.join("mem-samples.2.jsonl"),
+        &format!("{}\n", row(0, 1.0, 0.0, 1.0, 1).replace("T12:", "T08:")),
+    );
+    // last written eight days ago: past the week, dropped
+    put(&dir.join("mem-samples.3.jsonl"), "{\"stale\": true}\n");
+    let eight_days = std::time::SystemTime::now() - std::time::Duration::from_secs(8 * 86_400);
+    std::fs::File::options()
+        .write(true)
+        .open(dir.join("mem-samples.3.jsonl"))
+        .unwrap()
+        .set_modified(eight_days)
+        .unwrap();
+    put(&env.samples(), &format!("{}\n", row(10, 2.0, 0.0, 1.0, 1)));
+    let r = verb(&words(&["start"]), &env);
+    assert_eq!(verb(&words(&["stop"]), &env).code, 0);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("rotated files last written over a week ago, dropped: 1\n"),
+        "{}",
+        r.stderr
+    );
+    assert!(super::read(&dir.join(KEPT)).contains("T12:00:10Z"));
+    assert!(super::read(&dir.join("mem-samples.2.jsonl")).contains("T12:00:00Z"));
+    assert!(super::read(&dir.join("mem-samples.3.jsonl")).contains("T08:00:00Z"));
+    assert!(!dir.join("mem-samples.4.jsonl").exists());
+    let names: Vec<String> = super::files(&dir)
+        .iter()
+        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "mem-samples.3.jsonl",
+            "mem-samples.2.jsonl",
+            "mem-samples.1.jsonl",
+            "mem-samples.jsonl"
+        ]
+    );
+    // the report's samples are the three kept files', oldest first
+    let text = report(&env, &[]);
+    let span = " - 3 samples, 2026-11-26T08:00:00Z to 2026-11-26T12:00:10Z";
+    assert!(text.contains(span), "{text}");
+}

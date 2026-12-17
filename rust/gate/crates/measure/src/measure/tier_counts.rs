@@ -174,11 +174,12 @@ pub fn read(common: &Path) -> Logs {
     let text = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     let pool_text = text(&common.join("builder-pool.log"));
     let samples = common.join(sampler::DIR);
-    let load = lines(&format!(
-        "{}{}",
-        text(&samples.join(sampler::KEPT)),
-        text(&samples.join(sampler::FILE))
-    ))
+    let load = lines(
+        &sampler::files(&samples)
+            .iter()
+            .map(|p| text(p))
+            .collect::<String>(),
+    )
     .into_iter()
     .filter_map(|(t, v)| Some((t, v.get("load1")?.as_f64()?)))
     .collect();

@@ -35,9 +35,12 @@
 // THE SIZE BOUND, [`MAX_BYTES`], is 16 MiB: a line was about 280 bytes with four trees held (11,097 bytes for 40 samples,
 // measured 2026-11-26) and is about 1,000 with the host's pressure and four other containers (461 T230), so a twelve-hour run at
 // ten seconds is 4,320 lines, about 4.3 MB, and 16 MiB holds about 46 sampled hours. A start
-// that finds the file past the bound moves it to `mem-samples.1.jsonl` (the one before it dropped) and begins a new one, so
-// sampling never ends for good at the bound and the two files together are at most 32 MiB, about 92 sampled hours; the report
-// reads both.
+// that finds the file past the bound moves it to `mem-samples.1.jsonl` and begins a new one, so sampling never ends for good at
+// the bound. A WEEK KEPT (477 T630): that move once dropped the file before it, and with lines of about 2.2 KB (30.4 MB over
+// 37.8 h, 2026-12-15/16) the two files held 37.8 h where 477 T621 asked a week's compile peaks. Now each rotated file moves one
+// number on (`.1` to `.2` ...) and is dropped only once last written more than [`KEEP_S`] (a week) before the start: a week at
+// that rate is about 135 MB on disk. The report and `make tier-counts` read every file ([`files`]); `make holder-peaks` and
+// `make cover-builds` read every `mem-samples*` already.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -61,8 +64,11 @@ pub const PID: &str = builder_auto::SAMPLER_PID;
 pub const DIR: &str = "l7r-events/samples";
 // The samples being written.
 pub const FILE: &str = "mem-samples.jsonl";
-// The file before it, moved there when a start found it past the bound.
+// The file before it, moved there when a start found it past the bound; the ones before that `mem-samples.2.jsonl` and on.
 pub const KEPT: &str = "mem-samples.1.jsonl";
+// The seconds a rotated file is kept after it was last written (477 T630): a week, the window 477 T621 asked of the compile peaks.
+// PROCESS: NONE (a task's measurement window, no process decision)
+pub const KEEP_S: u64 = 7 * 86_400;
 // Each start and end of a sampler, a line.
 const LOG: &str = "sampler.log";
 // The seconds between samples unless `L7R_SAMPLE_S` says otherwise: the hand loop's interval of 2026-11-26, kept so the kept logs
@@ -430,6 +436,57 @@ fn append(path: &Path, line: &str) {
     }
 }
 
+// The samples files under `dir`, oldest first: the rotated `mem-samples.<n>.jsonl` from the highest `n` down, then [`FILE`].
+#[must_use]
+pub fn files(dir: &Path) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = rotated(dir).into_iter().rev().map(|(_, p)| p).collect();
+    out.push(dir.join(FILE));
+    out
+}
+
+// The rotated files under `dir` with their numbers, lowest first ([`KEPT`] the `1`).
+fn rotated(dir: &Path) -> Vec<(u32, PathBuf)> {
+    let mut out: Vec<(u32, PathBuf)> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name();
+            let n = name
+                .to_str()?
+                .strip_prefix("mem-samples.")?
+                .strip_suffix(".jsonl")?
+                .parse()
+                .ok()?;
+            Some((n, e.path()))
+        })
+        .collect();
+    out.sort_by_key(|(n, _)| *n);
+    out
+}
+
+// [`FILE`] under `dir` moved to [`KEPT`], each rotated file before it one number on (the highest first, so none is written over),
+// and those last written more than [`KEEP_S`] before `now` removed: how many were removed.
+fn rotate(dir: &Path, now: std::time::SystemTime) -> usize {
+    let mut dropped = 0;
+    for (n, path) in rotated(dir).into_iter().rev() {
+        let age = path
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| now.duration_since(t).ok())
+            .map_or(0, |d| d.as_secs());
+        if age > KEEP_S {
+            let _ = std::fs::remove_file(&path);
+            dropped += 1;
+        } else {
+            let _ = std::fs::rename(&path, dir.join(format!("mem-samples.{}.jsonl", n + 1)));
+        }
+    }
+    let _ = std::fs::rename(dir.join(FILE), dir.join(KEPT));
+    dropped
+}
+
 fn size(path: &Path) -> u64 {
     path.metadata().map_or(0, |m| m.len())
 }
@@ -626,10 +683,10 @@ fn start(env: &Env) -> Reply {
     }
     if size(&file) >= env.max_bytes {
         let kept = file.with_file_name(KEPT);
-        let _ = std::fs::rename(&file, &kept);
+        let dropped = rotate(&env.common.join(DIR), std::time::SystemTime::now());
         let _ = writeln!(
             said,
-            "sampler: the samples file was past its bound ({} bytes): moved to {}, a new one begun",
+            "sampler: the samples file was past its bound ({} bytes): moved to {}, a new one begun; rotated files last written over a week ago, dropped: {dropped}",
             env.max_bytes,
             kept.display()
         );

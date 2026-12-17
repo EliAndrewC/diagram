@@ -3,9 +3,10 @@
 // peak against `memory.max`, the samples over the margin, the memory and CPU stall, the load against the cores, the most
 // `rustc` processes and the OOM kills.
 //
-// - THE SOURCE is the clone's samples (`mem-samples.1.jsonl` then `mem-samples.jsonl`), or each `--log <file>`: a file of the
-//   sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=.. mem_some_us=.. load=.. [peak=..]
-//   [oom_kill=..] [rustc=..] [builders=..]`, `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
+// - THE SOURCE is the clone's samples (every rotated file, oldest first, then `mem-samples.jsonl`: [`super::files`], 477 T630),
+//   or each `--log <file>`: a file of the sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=..
+//   mem_some_us=.. load=.. [peak=..] [oom_kill=..] [rustc=..] [builders=..]`,
+//   `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
 // - THE WINDOW is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
 // - THE FIGURES: the median is the middle sample (the mean of the middle two), the 95th percentile the nearest rank (the
 //   sample at `ceil(0.95 n)`), which reproduce the figures recorded for the kept logs. A stall and the OOM kills are counters
@@ -36,7 +37,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use super::{reply, Env, DIR, FILE, KEPT};
+use super::{reply, Env, DIR, FILE};
 use crate::Reply;
 
 pub mod beside;
@@ -461,11 +462,7 @@ pub(super) fn cli(args: &[String], env: &Env) -> Reply {
     let mut out = String::new();
     if logs.is_empty() {
         let dir = env.common.join(DIR);
-        let text = format!(
-            "{}{}",
-            super::read(&dir.join(KEPT)),
-            super::read(&dir.join(FILE))
-        );
+        let text: String = super::files(&dir).iter().map(|p| super::read(p)).collect();
         let (list, skipped) = samples(&text, &since, &until);
         out.push_str(&table(
             &dir.join(FILE).to_string_lossy(),
