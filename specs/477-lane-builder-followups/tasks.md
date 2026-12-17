@@ -82,6 +82,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T683 [kind: mechanism/tooling] 477 T676's remaining steps, should T682 still show tier or lane-gate slot waits past the critical slot: waiters served by priority (tier and lane gate, then a builder's own build, then a tool rebuild, a pre-warm last; a pre-warm yielding at once while a critical build waits), the wait line naming the order, and jobs by priority (L7R_BUILD_JOBS per priority against T664's per-crate memory) - rust/gate/crates/rustc/src/rustc/slot.rs, prewarm.rs, scripts/hooks/lib/build-slot.sh
       research: rendering
+- [ ] T685 [kind: local/tooling] the lane gate's builds share T676's reserved build slot with the correctness tier (T676's builder asked whether the landing gate gets one too; the session's ruling 2026-12-17 ~03:0xZ: a second reserved slot would allow 4 compiles at once, and memguard killed a 1.1 GB rustc at 3 compiles and 6 builders, ~02:50Z - so the gate shares the one reserved slot, no added memory): the lane runner's gate builds take the reserved slot when it is free, else a shared slot, tier and gate served in arrival order; the wait line names it; measured as the gate's slot-wait minutes per batch before and after; RN-205's knob list names it; tested
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
