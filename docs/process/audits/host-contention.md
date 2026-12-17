@@ -10,8 +10,8 @@ threshold: any of the falsifier's; TIMEOUT_MS (5000, a GUESS, about ten times th
 cost: one ssh through host-diag a sample, about 0.2 to 0.6 s wall and 0.2 s of CPU, so about 2% of one core while a sampler runs, and the interval stretched by the call (five samples in 28 s at L7R_SAMPLE_S=5, a live run of 2026-11-30 06:09Z); a sample line grows from about 280 to about 1,000 bytes with four other containers, so the size bound moved from 4 to 16 MiB a file (MAX_BYTES, docs/process/audits/memory-sampler.md)
 last-audited: 2026-11-30
 cadence-days: 14
-covers: rust/gate/crates/measure/src/measure/sampler/others.rs
-covers: rust/gate/crates/measure/src/measure/sampler/report/contention.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler/others.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler/report/contention.rs
 covers: TIMEOUT_MS
 covers: OWN_WITHIN
 ---

@@ -9,7 +9,7 @@
 // targets are rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets
 // [`NAMED`]'s entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry
 // stale, and refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason,
-// naming a measurement target or naming no target. The modules are the `.rs` files directly under [`MODULES`], their submodules not
+// naming a measurement target or naming no target. The modules are the `.rs` files directly under each of [`MODULES`], their submodules not
 // asked. "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` (484 T33) - holding
 // `make <target>`, or the module's repository path, as a whole word.
 //
@@ -40,8 +40,12 @@ const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/proc
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
-// The measure crate's modules, each `.rs` file directly here.
-const MODULES: &str = "rust/gate/crates/measure/src/measure";
+// The measure crates' modules, each `.rs` file directly in one of these: `measure` and its time half, a crate of its own since
+// 477 T703 (its modules kept under `src/measure/`).
+const MODULES: [&str; 2] = [
+    "rust/gate/crates/measure/src/measure",
+    "rust/gate/crates/measure_time/src/measure",
+];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // Rule 1's two recipe patterns.
 const RULE_ONE: [&str; 2] = ["l7r-gate.sh\" measure ", "scripts/measure/"];
@@ -266,19 +270,24 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
             ));
         }
     }
-    let mut modules: Vec<String> = std::fs::read_dir(root.join(MODULES))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.path().is_file())
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| Path::new(n).extension().is_some_and(|x| x == "rs"))
-        .map(|n| format!("{MODULES}/{n}"))
+    let mut modules: Vec<String> = MODULES
+        .iter()
+        .flat_map(|dir| {
+            std::fs::read_dir(root.join(dir))
+                .into_iter()
+                .flatten()
+                .flatten()
+                .filter(|e| e.path().is_file())
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| Path::new(n).extension().is_some_and(|x| x == "rs"))
+                .map(move |n| format!("{dir}/{n}"))
+        })
         .collect();
     modules.sort();
     if modules.is_empty() {
         problems.push(format!(
-            "{MODULES} holds no module - re-point MODULES in {HERE}"
+            "{} hold no module - re-point MODULES in {HERE}",
+            MODULES.join(" and ")
         ));
     }
     for m in modules.iter().filter(|m| !whole(&doc, m)) {

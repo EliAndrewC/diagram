@@ -135,7 +135,7 @@ any less a wait on it alone, and where a batch's own landing run is in flight th
 whatever else in flight ends later (another task's leftover background loop took 12.1 min of one batch's gate waits as `wait
 loops` on 2026-11-26, the window from 17:00Z, before that rule). These are defaults like the others, a GUESS at about the same accuracy; a carry
 held behind a running gate and a build slot the gate holds are not yet told apart (451 T319). The rule is
-`rust/gate/crates/measure/src/measure/task_time/book/tier.rs`.
+`rust/gate/crates/measure_time/src/measure/task_time/book/tier.rs`.
 
 **How it is measured.** The tooling cannot know the dependency from a make target, so the data carries a clue where the
 session knows it: a `Blocks: <feature> T<n>` or `Blocks: none` line in a dispatch (builder, page-session brief, research pass,

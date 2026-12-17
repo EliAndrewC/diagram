@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 30
 covers: CAP_S
 ---
-A lint red whose crate's next lint run comes more than `CAP_S` seconds later (3600; `rust/gate/crates/measure/src/measure/task_time/lints.rs`)
+A lint red whose crate's next lint run comes more than `CAP_S` seconds later (3600; `rust/gate/crates/measure_time/src/measure/task_time/lints.rs`)
 books nothing. T585's measurement: 92 gaps, median 234 s, and the 9 over an hour held 104,857 of the 126,843 seconds, so the long
 tail is idle trees (a session stopped, then resumed), not fixing time, and counting it would swamp the real fixing minutes. Weighed:
 no cap (the idle tail dominates the total); a cap near the median (cuts real fixes that took a few rounds). The hour sits in the

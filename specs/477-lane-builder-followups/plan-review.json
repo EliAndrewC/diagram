@@ -3258,6 +3258,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T703": {
+   "section_sha256": "1a177b9260436a625359203f0a353cdf8f425277daa2331518d18ccd264f0046",
+   "reviewed": "2026-12-17",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T703@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T703's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6746,6 +6759,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T703 (477 T664's peak-RSS table: the lane and measure crates' test harnesses past a gigabyte)": {
+   "sha256": "0dd26676216e7616392a7146fe08d2661c6d960f2183edfd3aa55b603d749a0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "round-arbiter"
+  },
+  "### T703 Approach (checklist part A)": {
+   "sha256": "c3710ca4c50d392c681a211be1f4c471a2b1069a7e910d36dc6e025c7f82a95a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -28345,6 +28370,181 @@
      "class": "within",
      "why": "The defect is not left unfixed: it is filed as its own task and queued ahead of T732, as the GM asked on 2026-12-16 ('a task gets filed ... immediately worked, or at least immediately added to the queue'). It lies outside the file this repair changes, and the repair narrows nothing the GM asked for."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T703 (477 T664's peak-RSS table: the lane and measure crates' test harnesses past a gigabyte)",
+    "### T703 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 measure split by a dependency-closed cut",
+     "summary": "l7r_gate_measure split into measure and a new measure_time crate (task_time's closure plus sampler), halves 33,256 and 34,845 lines, projected 0.61 and 0.63 GB by T664's fit",
+     "class": "within",
+     "why": "The GM: 'saving RAM is our biggest bottleneck ... any Rust changes which make compiling take less RAM would be huge. That alone might make \"break up crates into smaller crates\" a bigger intervention' (request.md 2026-12-16; request-491.md). Splitting the crate is that. 'By lines' is the task line's (the session's) wording, not the GM's; a dependency-closed cut into roughly equal halves serves the same purpose. Projections reproduce from the stated fit (0.217 + 0.0118 x 33.256 = 0.61; x 34.845 = 0.63)."
+    },
+    {
+     "id": "D2 moved modules re-exported, file paths kept",
+     "summary": "each file keeps src/measure/<m>; measure.rs re-exports each moved module so every caller's path stands",
+     "class": "within",
+     "why": "Follows the gate's crate rules the block names (module paths kept); a mechanism of the split, narrows nothing asked."
+    },
+    {
+     "id": "D3 land depends on measure_time alone",
+     "summary": "land, which read only measure::feature_report, drops its dependency on measure",
+     "class": "within",
+     "why": "Reduces what land's build compiles - the RAM purpose the GM stated; narrows nothing."
+    },
+    {
+     "id": "D4 check measurement-doc reads both crates",
+     "summary": "MODULES widened to both crates' directories, red-first test a_module_of_the_time_half_missing_from_the_document_fails",
+     "class": "within",
+     "why": "Keeps an existing check doing its job after the move (without it the check would pass a time-half module missing from the document); enforcement of the move, not new scope."
+    },
+    {
+     "id": "D5 path sweep scope",
+     "summary": "25 live files naming a moved module's path updated; history files, measurements/ and docs/records/ left as recorded; process-citation-baseline.jsonl keeps old paths (carried by name and initializer)",
+     "class": "within",
+     "why": "Records left as recorded is a difference, not a wrong outcome; the baseline left is justified by its check keying by name, so no check passes bad work or refuses good work. Not a defect (constitution XIV v2.36.0), so no ruling owed."
+    },
+    {
+     "id": "D6 layout_world.rs copied into measure_time; retain-step test added to measure",
+     "summary": "58-line test-only helper duplicated; measure's copy given a test the moved tests had covered",
+     "class": "within",
+     "why": "Test-only duplication is a difference, not a defect; the added test keeps per-crate full coverage, a stated constraint."
+    },
+    {
+     "id": "D7 CLAUDE.md index rows",
+     "summary": "measure_time row in rust/gate/CLAUDE.md and its own CLAUDE.md with rows moved from measure's",
+     "class": "within",
+     "why": "Housekeeping the gate's index requires for a new crate."
+    },
+    {
+     "id": "D8 lane split not done here, filed as T739 before T740",
+     "summary": "the lane crate's half of the task line deferred: its non-test modules are one dependency cycle through runner/lane::git/cli, so a by-lines cut needs a cycle-breaking redesign first",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated on its own. 'Split lane at all' is not refused - it is kept, filed (T739) and ordered, nothing dropped; the GM's 'break up crates into smaller crates' is still carried for lane. What is refused is a by-lines split of lane in this landing, which on a cyclic module graph is not possible without first moving shared items below runner - physically impossible as specified, not merely harder. The ruling rests on the block's labeled observation (2026-12-17, each module's non-test files grepped for crate::<module>)."
+    },
+    {
+     "id": "D9 measurement after the split moved to T740, ordered after T739",
+     "summary": "the task line's 'measured after by the same wrap.sh run' becomes T740, which waits until T739 has split lane so one build measures both; T740 lands before T704",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM 2026-12-16 (477 T649, request.md): 'I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements, because the measurement tasks are often how we determine which fixes it is that will actually do a lot of good.' This plan makes the measurement wait on T739, a tooling task the block itself calls a cycle-breaking redesign 'of its own' - exactly the kind of fix whose worth the measurement would decide (does a split realise T664's projected saving at all?). The plan already applies that logic to T704 (T740 before it, to measure l7r_shared first) but not to T739. The stated reason - one hours-long whole-workspace -j 1 build instead of two on a loaded host - is cost, which never legitimates an exception. Deferring the measurement out of T703 is acceptable in itself (it is filed, not dropped); the NOT LEGITIMATE part is the ordering. To clear: T740 must not wait on T739 - it measures measure's split (and l7r_shared's baseline) once T703 lands, ahead of T739, and lane's split is measured by its own later run (or T704's)."
+    },
+    {
+     "id": "D10 land backup test flake left unfiled",
+     "summary": "land::backup::tests::a_cleanup_lock_held_a_moment_past... failed once under load, passed on rerun; reads no measure code; no task id given",
+     "class": "within",
+     "why": "Outside what T703 was asked (no measure code involved), so leaving it is not a narrowing of T703. But a test that fails good work under load is a defect by constitution XIV's definition, and the GM (2026-12-16) wants a gap found by hand filed; it should be filed as its own task with an id rather than recorded only here. Not blocking this block's verdict."
+    },
+    {
+     "id": "D11 exits, budget, done",
+     "summary": "green: first tier clean on the changed crates; red: recorded and set down, impossibility claim via make arbiter-ask; one landing; memory figure is T740's",
+     "class": "within",
+     "why": "Procedural; narrows nothing asked beyond what D9 already rules on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T703 (477 T664's peak-RSS table: the lane and measure crates' test harnesses past a gigabyte)",
+    "### T703 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 measure split by a dependency-closed cut",
+     "summary": "l7r_gate_measure split into measure and a new measure_time crate (task_time's closure plus sampler), halves 33,256 and 34,845 lines, projected 0.61 and 0.63 GB by T664's fit",
+     "class": "within",
+     "why": "The GM: 'saving RAM is our biggest bottleneck ... any Rust changes which make compiling take less RAM would be huge. That alone might make \"break up crates into smaller crates\" a bigger intervention' (request.md 2026-12-16; request-491.md). Splitting the crate is that. 'By lines' is the task line's (the session's) wording, not the GM's; a dependency-closed cut into roughly equal halves serves the same purpose. Projections reproduce from the stated fit (0.217 + 0.0118 x 33.256 = 0.61; x 34.845 = 0.63)."
+    },
+    {
+     "id": "D2 moved modules re-exported, file paths kept",
+     "summary": "each file keeps src/measure/<m>; measure.rs re-exports each moved module so every caller's path stands",
+     "class": "within",
+     "why": "Follows the gate's crate rules the block names (module paths kept); a mechanism of the split, narrows nothing asked."
+    },
+    {
+     "id": "D3 land depends on measure_time alone",
+     "summary": "land, which read only measure::feature_report, drops its dependency on measure",
+     "class": "within",
+     "why": "Reduces what land's build compiles - the RAM purpose the GM stated; narrows nothing."
+    },
+    {
+     "id": "D4 check measurement-doc reads both crates",
+     "summary": "MODULES widened to both crates' directories, red-first test a_module_of_the_time_half_missing_from_the_document_fails",
+     "class": "within",
+     "why": "Keeps an existing check doing its job after the move (without it the check would pass a time-half module missing from the document); enforcement of the move, not new scope."
+    },
+    {
+     "id": "D5 path sweep scope",
+     "summary": "25 live files naming a moved module's path updated; history files, measurements/ and docs/records/ left as recorded; process-citation-baseline.jsonl keeps old paths (carried by name and initializer)",
+     "class": "within",
+     "why": "Records left as recorded is a difference, not a wrong outcome; the baseline left is justified by its check keying by name, so no check passes bad work or refuses good work. Not a defect (constitution XIV v2.36.0), so no ruling owed."
+    },
+    {
+     "id": "D6 layout_world.rs copied into measure_time; retain-step test added to measure",
+     "summary": "58-line test-only helper duplicated; measure's copy given a test the moved tests had covered",
+     "class": "within",
+     "why": "Test-only duplication is a difference, not a defect; the added test keeps per-crate full coverage, a stated constraint."
+    },
+    {
+     "id": "D7 CLAUDE.md index rows",
+     "summary": "measure_time row in rust/gate/CLAUDE.md and its own CLAUDE.md with rows moved from measure's",
+     "class": "within",
+     "why": "Housekeeping the gate's index requires for a new crate."
+    },
+    {
+     "id": "D8 lane split not done here, filed as T739 before T740",
+     "summary": "the lane crate's half of the task line deferred: its non-test modules are one dependency cycle through runner/lane::git/cli, so a by-lines cut needs a cycle-breaking redesign first",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated on its own. Splitting lane is not dropped: it is filed (T739) and ordered, so the GM's 'break up crates into smaller crates' is still carried for lane. What is deferred is doing it in this landing, and the ground is not the task line's 'by lines' (the session's wording) but that no two-crate cut through lane compiles at all while its non-test modules form one dependency cycle through runner/lane::git/cli - the shared items must first move below runner, a redesign. A split of lane in this landing as filed is not possible, not merely harder. Rests on the block's labeled observation (2026-12-17, each module's non-test files grepped for crate::<module>)."
+    },
+    {
+     "id": "D9 measurement after the split moved to T740, ordered after T739",
+     "summary": "the task line's 'measured after by the same wrap.sh run' becomes T740, which waits until T739 has split lane so one build measures both; T740 lands before T704",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM 2026-12-16 (477 T649, request.md): 'I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements, because the measurement tasks are often how we determine which fixes it is that will actually do a lot of good.' The plan makes T740 wait on T739, a tooling redesign the block itself calls 'a design of its own' - exactly the kind of fix whose worth the measurement decides (does a split realise T664's projected saving at all?). The plan already applies this to T704 (T740 first) but not to T739. The task line's 'measured after by the same wrap.sh run' after both splits is the session's build, not the GM's words; the plan is held to T649's words over it, as D1 holds it to the request over 'by lines'. The block's reasons are that the run is a whole-workspace -j 1 build, hours long, beside builders on a host whose memguard is cutting back: that is duration and one compile slot of contention. It does not claim a second run is impossible, nor that measuring sooner defeats the RAM purpose - a -j 1 run holds one compiler's memory, and the measurement is what tells whether splitting saves RAM. Cost and contention never legitimate an exception. Moving the measurement out of T703 is fine (filed, not dropped); the ordering is what is NOT LEGITIMATE. To clear: T740 does not wait on T739 - it measures the measure split once T703 lands (and l7r_shared's baseline before T704), and lane's split is measured by a later run after T739."
+    },
+    {
+     "id": "D10 land backup test flake left unfiled",
+     "summary": "land::backup::tests::a_cleanup_lock_held_a_moment_past... failed once under load and passed on rerun and in the whole run; reads no measure code",
+     "class": "within",
+     "why": "Unrelated to T703's change and outside what T703 was asked, so leaving it is not a narrowing. A single failure under load on unrelated code is recorded as observed. Aside, not a finding: if it recurs it is worth filing as its own task."
+    },
+    {
+     "id": "D11 exits, budget, done",
+     "summary": "green: first tier clean on the changed crates; red: recorded and set down, impossibility claim via make arbiter-ask; one landing; memory figure is T740's",
+     "class": "within",
+     "why": "Procedural; narrows nothing asked beyond what D9 already rules on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T703 (477 T664's peak-RSS table: the lane and measure crates' test harnesses past a gigabyte)",
+    "### T703 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T703@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T703's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T703"
    ]
   }
  ]

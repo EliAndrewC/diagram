@@ -13,7 +13,7 @@ cadence-days: 30
 covers: SLACK_S
 ---
 
-462 T544 (`rust/gate/crates/measure/src/measure/where_time/columns.rs`, `read_subagents`): every row of a transcript is written at or
+462 T544 (`rust/gate/crates/measure_time/src/measure/where_time/columns.rs`, `read_subagents`): every row of a transcript is written at or
 after its own time, so a file last modified before the window's start less SLACK_S holds no usage row of the window, and a run of the
 window has its `Bash` call, its notice and any `TaskStop` of it written at or after its start. SLACK_S, an hour, is a GUESS knob far past
 the seconds between a call's transcript row and its hook line. A skipped file's agent or session is still entered with no calls, so

@@ -32,8 +32,8 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `docs/process/process-decisions.md:656` | RN-110 |
 | `docs/process/process-decisions.md:674` | RN-110 |
 | `rust/gate/crates/ci/src/ci/gated.rs:57` | RN-117 |
-| `rust/gate/crates/measure/src/measure/task_time/models.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
-| `rust/gate/crates/measure/src/measure/task_time/turns.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
+| `rust/gate/crates/measure_time/src/measure/task_time/models.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
+| `rust/gate/crates/measure_time/src/measure/task_time/turns.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
 | `rust/gate/crates/measure/src/measure/tier_counts.rs:2` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/measure/src/measure/tier_findings.rs:3` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/reviews/src/reviews/tier_review.rs:881` | (d) a module doc: figures for the GM and the reviewer |

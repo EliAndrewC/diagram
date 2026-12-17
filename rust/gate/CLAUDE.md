@@ -38,7 +38,8 @@ a new crate gets its row below and its own file.
 | [`claims`](crates/claims/CLAUDE.md) | `l7r-gate claims <command>`: what is owed, a check's reply, the triage | core, tree, plan, owed, reviews |
 | [`reviews`](crates/reviews/CLAUDE.md) | `reviews owed` | core, pool |
 | [`trials`](crates/trials/CLAUDE.md) | `measure model-trial`, `subagent-cache`, `depiction-replay`, `popup-rounds`, `work-budget` | core, owed, pool, tree |
-| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure figures`, `gatecost`, `runstats`, `guard-log` ... | core, tree, cohort, trials, reviews, pool |
+| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure figures`, `gatecost`, `runstats`, `guard-log` ... | core, tree, cohort, trials, reviews, pool, measure_time |
+| [`measure_time`](crates/measure_time/CLAUDE.md) | the time half of `measure` (477 T703): `task-time`, `where-time`, `feature-report`, `sampler` and the event lines they read, re-exported by `measure` | core, tree, trials, reviews |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires | core, plan, cohort, owed, bundle, claims, reviews, pool |
 | [`ci`](crates/ci/CLAUDE.md) | the route and a gated push's conditions, the switches, the push's credential | core, tree, arbiter |
 | [`task`](crates/task/CLAUDE.md) | the task gate (`l7r-gate tick`, `task-add`), the builder trees, the hand-in (`builder_done.rs`) | core, plan, reviews, trials, claims |
