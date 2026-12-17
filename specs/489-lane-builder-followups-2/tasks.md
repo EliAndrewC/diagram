@@ -21,3 +21,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T05 [kind: mechanism/tooling] 489 plan step 2c, make task-move (D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors in run-list order, each renumbered by next_id, its line, plan section, plan-review record, queue entry, run-list place and holds moved, every part file read (a duplicate box once), the fill at most 50 (one setting) and never to the cap, further successors claimed, the old box ticked 'Withdrawn <date>: moved to <new>'; red-green on SC-002 and SC-005
       research: rendering
+- [ ] T06 [kind: mechanism/tooling] 489 plan step 2d, the readers moved onto the resolver (D10; FR-005, FR-008): every reader step 2a recorded resolves an old reference through speckit/moved.rs; SC-002 in a test feature, and SC-003's scratch clone with the closed directories removed
+      research: rendering
