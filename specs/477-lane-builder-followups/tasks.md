@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T731 [kind: docs/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE's card (docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md) reversal_tripped still reads 'an Edit putting back text an earlier Edit of the file replaced ... holds' - since 477 T726 the Edit wire trips only on a file some check has rounds on (a page's or pop-up's subject with a dispatch in checks-open.json, reversal::has_rounds); reword the rule and its history.md, through process-format
       research: rendering
+- [ ] T735 [measurement] [kind: local/tooling] did T691's workspace opt-level 0 slow the CPU-bound crates' test runs (2026-12-17 ~13:4xZ: tier test seconds then/now - guard/shared 12.7 -> 47-50 s, guard 18.6 -> 47 s, checks 9.9 -> 39-41 s, while code-changing promotions fell to a 6.4 min median; T661 measured opt 0 only on the lane, land and task suites): run guard, guard/shared and checks tests warm at opt-level 0 and 2 (and 1) on one quiet machine, each crate's test-run and its incremental build; if a crate's test run is the larger cost, set [profile.dev.package.<crate>] opt-level per crate (as T691 kept the map crates at 2) and measure the tier snapshot minutes before/after; the then-figures' own caveat (per-run means that may cover a subset) checked first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
