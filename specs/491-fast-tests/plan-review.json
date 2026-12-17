@@ -54,6 +54,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-16",
    "declared": "spec-fidelity"
+  },
+  "### T02 (plan D2 and D3: the first census is taken, not read from the record, and the baseline split is taken once beside it)": {
+   "sha256": "ceb0734cdc58fbb094ac5723788f22da757e74ffb5d9ccc5720d361313dc8548",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "20ad876edb2daabde637154d8ac1a807308457ab64ea6ab841468ef80cd88eb9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "a86a66a3e63e925f38012404f782f6c314e4c1d4f57ed2bb179772f720fbacbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -357,6 +375,59 @@
      "summary": "T01 is filed [perf] (451 FR-013), as ordering the builders' loop toward the test-speed work.",
      "class": "within",
      "why": "D12 files every task of this feature [perf]; the classification only governs its scheduling, which the GM asked be first."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T02 (plan D2 and D3: the first census is taken, not read from the record, and the baseline split is taken once beside it)",
+    "### T02 Approach (checklist part A)",
+    "### T02 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-census",
+     "summary": "The first census is taken today by the record's method (run-binaries.sh, tests-tsv.sh, --test-threads=1) over all 42 Rust binaries and 83 hook suites, with the host's load (8 to 38), summed by module.",
+     "class": "within",
+     "why": "D2 and FR-005 require exactly this: a whole-workspace census over every Rust binary and every hooks suite, load beside it, the first taken rather than read from the record. Serves the GM's 'measuring and refactoring the slowest modules first'."
+    },
+    {
+     "id": "T02-pick",
+     "summary": "Lane runner::run (488.5 s) is the slowest module, so T03 (D6) is begun next.",
+     "class": "within",
+     "why": "FR-005/D2: the slowest not yet refactored by serial seconds in the census taken before it is begun. The census confirms D6's provisional pick."
+    },
+    {
+     "id": "T02-order-moved",
+     "summary": "The module order after runner::run moved (sync-with-main second, not land hand_in); it is recorded, not acted on now, and the census before each module decides each next pick.",
+     "class": "within",
+     "why": "D2 calls the record's order provisional until each census and FR-005 takes a census before every module; recording the move and filing nothing now is what D2 says. The task line asks that the session be told the order moved."
+    },
+    {
+     "id": "T02-groups-inside-runner-run",
+     "summary": "Inside runner::run, T05's group (52.2 s) is now below T06's (64.8) and T07's (62.0); T02 records it and leaves the re-ordering of the (waits:) chain and benefit figures to the session, told in the report.",
+     "class": "within",
+     "why": "D2: within a module the slowest group goes first. The block keeps D2's rule (says T05 should follow T07) and hands the re-order to the session, which is T02's job per its task line ('the session told it moved'). It does not decide to keep the stale order. Not a defect in the constitution XIV sense, since the task order is not a wrong outcome."
+    },
+    {
+     "id": "T02-baseline-split",
+     "summary": "The tier's baseline split is taken once, beside the first census: tier-split.sh over the check-tier Phase lines for WINDOW_D = 2 days, test-side (test, suite, guard-cases) beside build-side (build, slot-wait, tool-build), each step with the sampler's mean load, plus the runs holding the lane crate as runner::run's 'before'; recorded in the first module's directory 491-runner-run.",
+     "class": "within",
+     "why": "FR-006 and D3: a baseline split measured before the first module, test-side beside build-side with load, over WINDOW_D days, over every run and over runs holding the module's crate, in the first module's record directory with the event-log scripts beside it."
+    },
+    {
+     "id": "T02-warm-reruns",
+     "summary": "Two suites whose first run was a tool build rather than tests (house-style-hooks cut at 600 s waiting for a build slot; l7r-gate.1 spending 163 s building l7r-mode-a) and the next four were re-run warm, and the census takes the warm figure.",
+     "class": "within",
+     "why": "The census measures tests' serial seconds (FR-005, FR-006). A tool build or a build-slot wait is build time, not test time, and the tier's split already counts it build-side. Taking the warm figure measures what the census is for; it narrows no module out of the census."
+    },
+    {
+     "id": "T02-reporting-and-decision-entry",
+     "summary": "results.md names the pick, the order, the groups and the split; the GM sees both at his next check-in (US3); a process-decisions part-10 entry names the record; the task is [perf] measurement under 451 FR-013; a red exit goes through make arbiter-ask.",
+     "class": "within",
+     "why": "US3 scenario 1 and FR-007 have each record reported at the GM's check-in; FR-013 ranks measurement as performance work; the GM's 2026-12-16 words have procedure changes and measured decisions land in process decisions. Nothing here narrows the request."
     }
    ]
   }

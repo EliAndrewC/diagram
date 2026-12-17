@@ -48,3 +48,73 @@ engine-speed checklist.
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-17 -->
+### T02 (plan D2 and D3: the first census is taken, not read from the record, and the baseline split is taken once beside it)
+
+- **Approach**: a measurement, no code changed. The record is `docs/records/measurements/2026-12-17/491-runner-run/results.md`,
+  measured 2026-12-17 in pool tree b3 on develop `5dcfa00553`.
+  - **The census.** Every Rust test ran alone: 42 binaries, 9,566 tests, 1,734 s serial, at load 8 to 38, measured 2026-12-17 (the census, run-binaries.sh). The method is 477
+    T624's `run-binaries.sh` and `tests-tsv.sh`, `--test-threads=1`. 83 hook suites ran serially through `suite-cases.sh`.
+    `modules.sh` sums the tests by module.
+  - **The pick.** Lane `runner::run` is the slowest module, 412 tests and 488.5 s measured 2026-12-17 (the census, run-binaries.sh), so T03 is next (D6).
+  - **The order moved.** After it come `sync-with-main` 163.4 s, lane `snapshot` 100.4, `entry-gate` 99.8, rustc `rustc` 88.8,
+    `review-gate` 86.5, land `hand_in` 61.1 (D2's 268) and land `file_staged` 55.5, measured 2026-12-17 (the census, run-binaries.sh).
+  - **Inside `runner::run`.** T03's group is 129.9 s and T04's 76.1, T05's (the rest of `tests::snapshot`) 52.2 s,
+    below T06's `tests::fixup` 64.8 and T07's `tests::stream` 62.0, and T08's rest 103.5 s over 167 tests, measured 2026-12-17 (the census, run-binaries.sh).
+  - **The tier's baseline split.** `tier-split.sh` read the `check-tier` Phase lines, 2026-12-15T12Z to 12-17T12Z
+    (`WINDOW_D` = 2), with the sampler's mean load beside each step. Test-side: `test` 618.5 min over 760 runs (load 26.2),
+    `suite` 535.5 summed or 113.4 merged wall (22.4), `guard-cases` 51.0 (19.3), and build-side 1,087 min, of it `build` 534.1,
+    `slot-wait` 283.1 and `tool-build` 266.4, and the runs holding the lane crate 229.3 min (load 28.2), the "before" of
+    `runner::run`'s windows, measured 2026-12-17 (tier-split.sh).
+  - **Reruns.** Two suites' first runs were tool builds, not tests: `house-style-hooks` waited for a build slot and was cut at
+    600 s, and `l7r-gate.1` spent 163 s building `l7r-mode-a`, measured 2026-12-17 (suite-cases.sh); both, and the next four,
+    ran again warm, and the census takes the warm figure.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| census and split | n/a: a measurement, no code | n/a | none | n/a |
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** The session knows which module to begin from a census taken today, and the tier's split before
+   any module lands. The GM sees both at his next check-in (US3).
+2. **The constraints.** Spec US1 scenario 5, US2 scenarios 1, 3 and 5, and US3 scenario 1; FR-005 and FR-006; plan D2, D3
+   and D6.
+3. **Where each comes from.** G: the GM's "based on our measurements" (US2). O: this census and the event log.
+4. **Do they describe the world here?** They were measured today, on this tree, by the record's method, each figure with its
+   load.
+5. **The order.** After T01 (landed). Before T03, which this census picks.
+6. **The exits.** Green: the record written and named by its decision entry. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `results.md` names the pick, the order, the groups and the split.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing changes for a reader of the map: tooling only.
+
+**Found and left?**
+- The order inside `runner::run` moved: T05's group (52.2 s) is now below T06's (64.8 s) and T07's (62.0 s), D2 putting the
+  slowest group first, so T05 should follow T07, measured 2026-12-17 (the census, run-binaries.sh). Not a defect: the tasks exist,
+  and their `(waits:)` chain and benefit figures are the session's to re-order from the record, told in the report.
+- The second module after `runner::run` is now `sync-with-main`, not land `hand_in`. D2's census before each module decides
+  that pick. Not a defect: nothing is filed now.
+
+**Performance work?** Yes: a `[perf]` measurement task (451 FR-013). It changes no engine stage, so the engine checklist's
+stage questions are n/a.
+
+**Decided by a measurement?** Yes. The pick is lane `runner::run`, and the order after it moved. The entry is "The first census
+picks lane `runner::run`; the order after it moved (491 T02 ...)" in `docs/process/process-decisions/part-10.md`, naming
+`docs/records/measurements/2026-12-17/491-runner-run/results.md`.
+
+### T02 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** In the tier's tests: lane `runner::run` is 488.5 s of the 1,734 s serial sum, measured 2026-12-17 (the census, run-binaries.sh), and in the tier
+   itself the test step is 618.5 min over two days, measured 2026-12-17 (tier-split.sh).
+2. **Removes work, or only moves it?** n/a: a measurement.
+3. **What do you expect it to save, and why?** n/a. It prices T03 to T08 by group: 129.9, 76.1, 52.2, 64.8, 62.0 and 103.5 s, measured 2026-12-17 (the census, run-binaries.sh).
+4. **How does the work grow with the settlement?** n/a: tooling.
+5. **What did the before and after show, and under what conditions?** The census, at load 8 to 38. The baseline split at a
+   mean load of 14 to 28 by step.
+6. **Did any map move, and does it still keep the research?** No map moved.
+7. **What was decided, and where is it recorded?** The pick and the moved order, in `process-decisions/part-10.md`, naming
+   the record's `results.md`.
