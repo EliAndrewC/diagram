@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T743 [kind: mechanism/tooling] lane-568's base check blamed origin/main c084d42354 for engine-freeze-hooks.sh's red (22 of 41), yet T697 (721d4c3c16, .py dropped from delta.rs ENGINE_DIRS) is not its ancestor and its delta.rs still lists .py - find why the lane's base-alone run saw the batch's red (a binary built from the batch's tree, L7R_GUARD_TARGET keyed on the tree's name?), so a red that is the batch's is ejected and not filed as an integrate repair (r601)
       research: rendering
+- [ ] T745 [kind: local/tooling] the status line's 'N / M builders active' undercounts (2026-12-17 ~14:55Z: it read 2 / 5 while 5 builders worked - b1 477 T698 a session's in-process builder, b3 T735, b4 T703, b6 repair r601 and b7 repair r602, both 'main r60x'; the GM watches this figure to judge whether the scheduler works): rust/gate/crates/lane/src/segment/active.rs counts a held tree only when its task wrote an event-log line within 900 s, so it misses (a) a repair tree whose holder is 'main r<n>' (its lines filed under another feature's log or none), (b) a session's in-process builder agent, (c) a long quiet compile or test; count live builders by the tree's process cwd (as the session's check does) or by the pool's launched.jsonl plus an in-process agent's heartbeat; flow test of each case
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
