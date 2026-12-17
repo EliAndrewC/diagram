@@ -7079,6 +7079,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T732 (T730 measured the lane runner at 847 MB resident, 721 MB of it eleven glibc per-thread arena heaps, measured 2026-12-17 (/proc/<pid>/smaps))": {
+   "sha256": "b8e2f11767ddeb2ef9f315d6ee8ec07a7ae959b7155a320bff2cd0e6435cf068",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T732 Approach (checklist part A)": {
+   "sha256": "0d48f8d6ca8d711dd92c28638de51e4814ad5e5cce56e640af4a2641bb2a8f07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29463,6 +29475,65 @@
      "summary": "Red-first unit tests for the pick and the reap, and a flow case: the real launch, the withdrawal, the next pick's reading, the reap at once, the tree then clear.",
      "class": "within",
      "why": "The task line asks for a flow test of a withdrawn builder still alive at the next pick; the unit tests only enforce the two requested behaviors."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T732 (T730 measured the lane runner at 847 MB resident, 721 MB of it eleven glibc per-thread arena heaps, measured 2026-12-17 (/proc/<pid>/smaps))",
+    "### T732 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T732-D1",
+     "summary": "Cap the runner's malloc arenas with mallopt(M_ARENA_MAX, 2) in a new runner/arena.rs, ARENA_MAX 2 recorded as a GUESS knob",
+     "class": "within",
+     "why": "The task line asks for exactly this (mallopt M_ARENA_MAX 1-2); 2 is inside the range it gives. It serves the GM's 'saving RAM is our biggest bottleneck' (2026-12-16) and the filing of a gap found by hand (2026-12-16)."
+    },
+    {
+     "id": "T732-D2",
+     "summary": "The cap is called in dispatch/run.rs with_beside before the sweep thread is spawned, not at work_cli's start or through MALLOC_ARENA_MAX in the spawn's env",
+     "class": "within",
+     "why": "The task line offers two places as options ('at work_cli's start, or ... in the spawn's env'). Placing the call before the runner's second thread gives the same process-wide cap, since a cap only governs arenas made after it. Where the call goes is a design choice, not a narrowing of what was asked."
+    },
+    {
+     "id": "T732-D3",
+     "summary": "malloc_trim(0) at the end of each poll's step in runner/run.rs and after each sweep in beside",
+     "class": "within",
+     "why": "This is what the task line says: 'malloc_trim(0) after each poll and each sweep'."
+    },
+    {
+     "id": "T732-D4",
+     "summary": "The calls go in dispatch/run.rs and runner/run.rs, and runner.rs gains only the module line, because runner.rs is at the 1,000-line bar. The split of runner.rs is filed as 489 T20, which lands before 477 T733",
+     "class": "within",
+     "why": "This places code to respect a file-size bar and does not narrow the fix. The split is a structural change outside this task. It is filed and ordered, and it is not a defect that this task leaves in place."
+    },
+    {
+     "id": "T732-D5",
+     "summary": "Red-first: a child-process test counts arenas by malloc_info with 8 threads. Stubbed it counts 10, capped at most 2, with the uncapped run as its control. A second test covers trim",
+     "class": "within",
+     "why": "The test only enforces the requested cap and trim. Remove them and it has nothing left to check, so it is enforcement of the request, not added scope."
+    },
+    {
+     "id": "T732-D6",
+     "summary": "The task line's done-measure (a live A/B over a batch holding the runner under 400 MB VmHWM) is not run in this task. Inside the tree, done is the test's capped count of at most 2, and the live A/B is filed as 489 T19, which lands before 477 T733",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This moves the task line's done condition out of the task, so it narrows it. Running it here is physically impossible: the A/B measures the landed, live lane runner over a batch, and a builder's tree has no such runner before this change lands. The measurement is not dropped. It is filed with an id and placed before the next runner-memory task (T733), so the 400 MB bar is still checked before more work rests on this fix. The 400 MB bar is the session's GUESS on its own task line, not the GM's words."
+    },
+    {
+     "id": "T732-D7",
+     "summary": "Order: after T730, before T733 and T734, which cut the reads themselves",
+     "class": "within",
+     "why": "The order follows from what each task depends on. Nothing in the request is narrowed."
+    },
+    {
+     "id": "T732-D8",
+     "summary": "The checklist answers 'Performance work? Yes ([perf], 451 FR-013)', and the performance checklist is not applied because this is not engine speed",
+     "class": "within",
+     "why": "Bounding the runner's memory so memguard does not kill it and stall the lane speeds the builders' loop, which is inside FR-013's definition and the GM's RAM-is-the-bottleneck words. It narrows nothing. (Aside: the task line as shown carries no [perf] tag, so this answer changes no scheduling by itself.)"
     }
    ]
   }

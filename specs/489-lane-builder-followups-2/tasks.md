@@ -29,3 +29,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [kind: local/tooling] l7r_shared's coverage red on develop and staging, from 477 T640 (05395d9301) and T643: lines no test reaches - rust/guard/shared/src/builder_queue/policy/closed.rs 121 (the generations index read as none) and 154, policy/run.rs 147 and 162, repairs/set_aside.rs 129 (fixes kept against staging's rows) - found by 489 T08's make builder-checks 2026-12-17; every builder changing l7r_shared meets it until a test drives each
       research: rendering
+- [ ] T19 [kind: local/tooling] 477 T732's A/B over a batch: the lane runner's VmHWM with its arenas capped (rust/gate/crates/lane/src/runner/arena.rs) against T730's 1,145,612 kB, sampled by docs/records/measurements/2026-12-17/477-t730-runner-memory/rss-sample.sh over one batch after T732 lands; done when it holds under 400 MB, below every rustc the census sees - T732's done-measure, which a builder's tree cannot run on the live runner
+      research: rendering
+- [x] T20 [kind: structural/tooling] rust/gate/crates/lane/src/runner.rs stands at 1,000 lines, the bar (477 T732 added its arena module's line and placed the cap and trims in dispatch/run.rs and runner/run.rs to stay under it): split it into a directory-module of about 666-line files before its next edit Withdrawn 2026-12-17: moot: 489 T08 already split runner.rs (926 lines on staging), so the split T20 asks is done
+      research: rendering
