@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "6",
-    "why": "the GM 2026-12-16 (RN-197): raise one step at a time once T628's slots and T631's gate retirement land - both on develop 2026-12-17 ~02:3xZ, T676's reserved tier slot too; memory watched before the next step",
+    "state": "5",
+    "why": "memguard killed rustc (l7r_gate_lane, 1.1 GB) at 6 builders, 2026-12-17 ~02:50Z, the containers 20% stalled - back to 5 (RN-197: one step at a time, measured)",
     "who": "Eli Courtwright",
-    "utc": "2026-12-17T02:32:21Z"
+    "utc": "2026-12-17T02:56:58Z"
   },
   "lane-dispatch": {
     "state": "runner",
