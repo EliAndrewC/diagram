@@ -667,6 +667,7 @@ fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
     assert_eq!((b.next.pick, b.next.skipped.len()), (Some(0), 0));
 }
 
+mod elsewhere;
 mod gm;
 mod halves;
 mod kept;
@@ -675,4 +676,4 @@ mod lapse;
 mod lined;
 mod reads;
 mod scale;
-mod unlanded;
+mod unlanded; // 489 T04

@@ -12,7 +12,7 @@
 // THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //
 // ```text
-// <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+// <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 // ```
 //
 // WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
@@ -82,8 +82,9 @@ pub mod gm;
 // GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks
 pub mod lane;
 // GUARD_EDIT_OK: feature 468 T94 - the entry flags moved out under the file-scale bar
-mod flags;
-// GUARD_EDIT_OK: feature 477 T526 - a queue line's waits add to its task line's own
+mod elsewhere;
+mod flags; // a qualified wait, read through the task map (489 T04, plan D6)
+           // GUARD_EDIT_OK: feature 477 T526 - a queue line's waits add to its task line's own
 mod lined;
 // GUARD_EDIT_OK: feature 463 T148 - the hand-in refs (done refs and task branches) read in one place (step 9, unit B2a)
 pub mod task_refs;
@@ -115,7 +116,7 @@ pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"
 pub const SESSION: &str =
     "the coordinating session (waits=session: it runs this itself, never a builder)";
 
-const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
+const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
 // One entry: a dispatch of `tasks` as `kind`.
@@ -309,6 +310,7 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
             "waits"
                 if waits.iter().all(|t| {
                     is_task(t)
+                        || elsewhere::qualified(t).is_some()
                         || gm::is_word(t)
                         || lane::is_word(t)
                         || matches!(t.as_str(), "alone" | "session")
@@ -318,7 +320,10 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
                 e.lane = lane::of(&waits);
                 e.alone = waits.iter().any(|t| t == "alone");
                 e.session = waits.iter().any(|t| t == "session");
-                e.waits = waits.into_iter().filter(|t| is_task(t)).collect();
+                e.waits = waits
+                    .into_iter()
+                    .filter(|t| is_task(t) || elsewhere::qualified(t).is_some())
+                    .collect();
             }
             _ => return Err(format!("`{word}` is no field of an entry ({SHAPE})")),
         }
@@ -443,6 +448,11 @@ pub struct Facts {
     // EACH ENTRY HELD BY A TASK LINE'S DAY-AFTER CLAUSE STILL WITHIN ITS DAY, by its line ([`lined::days`], 477 T526).
     #[serde(default)]
     pub days: BTreeMap<usize, Vec<String>>,
+    // GUARD_EDIT_OK: feature 489 T04 - a qualified wait on another feature's task (plan D6)
+    // EACH QUALIFIED WAIT ON ANOTHER FEATURE'S TASK NOT MET, with why ([`elsewhere::all`], 489 T04): one resolving to this feature is
+    // read as its bare id.
+    #[serde(default)]
+    pub elsewhere: BTreeMap<String, String>,
 }
 
 // HOW FAR EACH TASK'S ENTRIES ARE ENDED (451 T313's review, round 1, the T416 case): a done line naming its entry ends that
@@ -523,6 +533,9 @@ fn state(
     }
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
     let waits = |t: &&String| {
+        if elsewhere::qualified(t).is_some() {
+            return f.elsewhere.contains_key(*t); // another feature's task (489 T04)
+        }
         !f.promoted.contains(*t) // GUARD_EDIT_OK: feature 486 T04 - read on develop (plan D6)
             && (done(t) == 0
                 || f.uncarried.contains(*t)
@@ -534,6 +547,7 @@ fn state(
     // handed in but not on origin/main (470 T19): named with its done commit
     let named = |t: &String| {
         match f.unlanded.get(t) {
+        _ if f.elsewhere.contains_key(t) => f.elsewhere[t].clone(),
         // no box of its feature's (470 T37): never met, never read as another feature's task of that number
         _ if f.unboxed.contains(t) => format!(
             "{t} (no box of {k}'s: a waits= task is its own feature's - file it with make task-add F={k}, or name the task meant)",
@@ -759,13 +773,16 @@ pub fn board_in(
     let mut facts = facts::facts_in(clone, dir, trees, reads);
     // GUARD_EDIT_OK: feature 477 T526 - each entry waits on its tasks' own lines too, its `waits=` added to them
     let waiting = lined::joined(&entries, &facts);
+    // a qualified wait resolved through the task map (489 T04): its own feature's read as its bare id, another's by that box
+    let waiting = elsewhere::resolved(clone, &facts.key, waiting);
+    facts.elsewhere = elsewhere::all(clone, &waiting);
     // GUARD_EDIT_OK: feature 486 T04 - a wait reads its task's box on develop (plan D6); "no box" where staging holds none either
     let any = waiting.iter().any(|e| !e.waits.is_empty());
     facts.promoted = facts::promoted(clone, dir, &facts.ticked, any);
     let waited: BTreeSet<String> = waiting
         .iter()
         .flat_map(|e| &e.waits)
-        .filter(|t| !facts.promoted.contains(*t))
+        .filter(|t| !facts.promoted.contains(*t) && elsewhere::qualified(t).is_none())
         .cloned()
         .collect();
     facts.develop = facts::develop_start(clone);

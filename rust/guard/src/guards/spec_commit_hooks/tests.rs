@@ -361,3 +361,18 @@ fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
         &format!("{neighbors} -> neighbor\n")
     ));
 }
+
+// 489 T04 (plan D5): the task map `specs/task-map.tsv` lies under no feature's directory - it names no commit's feature and is a
+// spec agent's stray, never its own feature's path (the move tool, not a spec agent, writes it).
+// Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
+#[test]
+fn the_task_map_file_is_no_feature_s_path() {
+    let paths = vec!["specs/task-map.tsv".to_owned()];
+    let c = Commit {
+        repo: "/w".to_owned(),
+        message: None,
+        args: Vec::new(),
+    };
+    assert_eq!(super::feature_for(&c, &paths), None);
+    assert_eq!(strays(&paths, Some("489"), &[]), paths);
+}

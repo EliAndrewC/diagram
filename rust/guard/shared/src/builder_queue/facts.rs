@@ -489,11 +489,13 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         gm_asked: BTreeMap::new(), // GUARD_EDIT_OK: feature 468 T90 - the board fills it
         lane: BTreeMap::new(),     // GUARD_EDIT_OK: feature 468 T94 - the board fills it
         days: BTreeMap::new(),     // GUARD_EDIT_OK: feature 477 T526 - the board fills it
+        elsewhere: BTreeMap::new(), // GUARD_EDIT_OK: feature 489 T04 - the board fills it
     }
 }
 
 // The task ids of `text`'s ticked boxes (`- [x] T<n>` or `- [X] T<n>`, indented or not).
-fn ticked_in(text: &str) -> BTreeSet<String> {
+pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
+    // GUARD_EDIT_OK: feature 489 T04 - read by elsewhere.rs too
     text.lines()
         .map(str::trim_start)
         .filter_map(|l| {
