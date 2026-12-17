@@ -56,3 +56,17 @@ The GM's words this feature comes from.
 > Yeah, that sounds good, and that also seems like something to pass along to the process reviewer because that is the kind of thing that the process reviewer should have as, like, a general rule or something. I mean, I think it might still be the case that when you make new rules like this, they don't get incorporated into process decisions because our process decisions are still in, like, a weird in-between state. So that's fine, but, like, in the long run, anytime we make a procedural change like this, then the relevant process decision would need to be updated or a new process decision created, et cetera.
 
 (the GM, 2026-12-16 ~19:0xZ - RN-204: big saving for little effort first, as a general rule; and every procedure change lands with its process decision updated or created, the reviewer checking for ones that did not)
+
+## 2026-12-16/17: the total of simultaneous compilers, and why the build work misfired
+
+> Okay, so it sounds like we could potentially have a lot more builders running in parallel as long as we have a real way of managing the number of simultaneous Rust compiler invocations that are happening then. Like, instead of having to constantly bounce around with the number of builders that we allow, we could probably have a relatively constant high number that might even be higher than what we have now, but then be more aggressive about making sure that we're doing whatever kind of locking happens around the invocation of Rust compilers. Does that sound right to you?
+
+(the GM, 2026-12-16 15:37Z)
+
+> Okay, so like, I guess I'm still confused then. Why do we have a limit on the number of compilers per builder when the thing that we're trying to throttle is the total number of simultaneously running compilers? Like, if, if the issue with running out of memory is simultaneous compilers, then making it so that only a safe number of compilers are running at a time by doing just whatever locking we need to do seems like the obvious thing, which is what I thought we had implemented. But now it sounds like you're telling me we didn't implement that. We implemented something completely different. What am I missing here?
+
+(the GM, 2026-12-17 ~05:2xZ)
+
+> Okay, sounds good. Let's do that, I guess. But like, holy moly, this was quite a runaround, and I'm, like, not sure what I could have said or done differently in order to get you to build the obviously correct thing. So, we should pass this exchange to the process reviewer notes to make sure that whatever checklist we use in the future and whatever, like, review process we use, like, catches this kind of thing, because this was just such a misfire in terms of build improvements that, like... I guess I'm just trying to think through what could have been done differently to prevent us from wasting such a huge amount of time on such a catastrophically bad set of design choices when there was an obvious thing that I thought was the thing that I was explaining and directing you to do, which also then turns out to be the idiomatic way to do this in Rust. And so, I think that if we can eventually develop a better checklist for this kind of thing, then we'll just be in much better shape. So, I want this added to the process reviewer notes just so we can try to figure out how to avoid these kinds of mistakes in the future, you know?
+
+(the GM, 2026-12-17 ~05:3xZ; RN-206; 477 T700 builds the token pool)
