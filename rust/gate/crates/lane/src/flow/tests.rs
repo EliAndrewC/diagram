@@ -20,6 +20,7 @@ mod eject;
 mod filing;
 mod fix;
 mod hand_in;
+mod held_idle;
 mod landing;
 mod merge_back;
 mod promotion;

@@ -432,9 +432,13 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 }
 
 // Whether a new tree would pass the builders' cap. 468 T219: the lane's runners' own builders stand outside the cap as outside the
-// count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool.
+// count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool. 477 T698: a
+// tree held idle stands outside the cap too, its build cache kept.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
-    let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, trees).len();
+    let theirs = l7r_shared::builder_queue::repairs::runner_held(&p.common, trees);
+    let idle = l7r_shared::handout::idle::held_idle_in(&p.common, &env.proc, trees);
+    let idle = idle.iter().filter(|(t, _)| !theirs.contains(t));
+    let outside = theirs.len() + idle.count();
     !env.lane_agent && !env.close_out && builders(trees).saturating_sub(outside) >= env.cap
 }
 

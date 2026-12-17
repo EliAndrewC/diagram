@@ -134,6 +134,31 @@ fn boards(
     }
 }
 
+// `make builder-next`'s count of the builders in flight among `trees` under `common` and its line: the lane's runners' own
+// builders said apart, outside the count (468 T219), and the trees held idle (477 T698: a recorded wait, no live builder) too,
+// each named.
+fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (usize, String) {
+    let free = trees.iter().filter(|t| t.free()).count();
+    let outside = l7r_shared::builder_queue::repairs::runner_held(common, trees).len();
+    let mut beside = if outside == 0 {
+        String::new()
+    } else {
+        format!(" (+{outside} the lane's runners started, outside the count)")
+    };
+    let proc = Path::new("/proc");
+    let idle = l7r_shared::handout::idle::held_idle_in(common, proc, trees);
+    if !idle.is_empty() {
+        let said = l7r_shared::handout::idle::said(&idle);
+        let _ = write!(
+            beside,
+            " (+{} held idle, outside the count: {said})",
+            idle.len()
+        );
+    }
+    let flying = builder_tree::count::held(common, proc, trees).len();
+    (flying, format!("builder-next: {flying} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free\n"))
+}
+
 // The make targets of the clone's Makefile, which the mechanism test reads a `make <target>` against.
 fn known(p: &Pool) -> BTreeSet<String> {
     targets(&std::fs::read_to_string(p.clone.join("Makefile")).unwrap_or_default())
@@ -372,7 +397,7 @@ fn walked<'a>(
     let pool = handout::Pool {
         common: &p.common,
         clone: &p.clone,
-        counted: builder_tree::count::held(&p.common, &trees).len(),
+        counted: builder_tree::count::held(&p.common, Path::new("/proc"), &trees).len(),
         held: &held,
         builders,
         // 477 T249: no reading of the lane here, the repairs owed read afresh as before
@@ -902,15 +927,8 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     if verb == "builder-next" {
         out += &crate::pool_hold::run::next_line(&r); // 477 T344: the run list's left or done line
         let trees = builder_pool::read(&p.common);
-        let free = trees.iter().filter(|t| t.free()).count();
-        // 468 T219: the lane's runners' own builders are outside the count, said apart
-        let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, &trees).len();
-        let beside = if outside == 0 {
-            String::new()
-        } else {
-            format!(" (+{outside} the lane's runners started, outside the count)")
-        };
-        let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free", trees.len() - free - outside);
+        let (flying, line) = in_flight(&p.common, &trees, builders);
+        out += &line;
         // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
         // 477 T240: each SCHED_OK set-aside kept over an hour, whatever the pick - 477 T193, T197 and T206 sat unnamed ~12 hours
         let sched = l7r_shared::sched_pass::read(&p.common);
@@ -933,7 +951,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         }
         // 470 T67: at the count the handout refuses a tree to tasks holding none (470 T66's count-refused) - said here, so a session
         // sees it before it briefs
-        let held = builder_tree::count::held(&p.common, &trees).len();
+        let held = flying;
         if held >= builders {
             let _ = writeln!(out, "builder-next: at the count - {held} builders' tree(s) held, the count {builders}: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)");
         }

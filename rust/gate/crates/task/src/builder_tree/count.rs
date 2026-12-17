@@ -39,12 +39,16 @@ use super::{log_in, refused, Env};
 use crate::Reply;
 
 // The builders' trees held in `trees` under `common`: not free, not reserved, not a tree the lane's runners' own builders hold
-// (`repairs::runner_held`, 468 T219) - the trees the handout's bound counts (and `make builder-next`'s at-the-count line, 470 T67).
-pub(crate) fn held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
+// (`repairs::runner_held`, 468 T219), not held idle (`handout::idle`, 477 T698: its run-list builder ended, no brief since, no
+// launched builder alive under `proc`) - the trees the handout's bound counts (and `make builder-next`'s at-the-count line, 470
+// T67).
+pub(crate) fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let theirs = repairs::runner_held(common, trees);
+    let idle = handout::idle::held_idle_in(common, proc, trees);
     trees
         .iter()
         .filter(|t| !t.free() && !t.reserved() && !theirs.iter().any(|r| r.tree == t.tree))
+        .filter(|t| !idle.iter().any(|(i, _)| i.tree == t.tree))
         .collect()
 }
 
@@ -65,7 +69,7 @@ pub(super) fn refusal(
     if env.lane_agent || env.close_out {
         return None;
     }
-    let held = held(common, trees);
+    let held = held(common, &env.proc, trees);
     // the handout's one decision, the pool-idle Stop's too (470 T157)
     let own = || {
         let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();

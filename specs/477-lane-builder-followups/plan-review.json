@@ -6783,6 +6783,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T698 (a held tree with no live builder counted against the builder count: b5 for 477 T633 on 2026-12-17 ~05:0xZ, b2 for T656 at 13:36Z)": {
+   "sha256": "04d2b4fc4f5523dba6bbab997ba1023f4c60bdc180dc63c937ae5447a2b9e3d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T698 Approach (checklist part A)": {
+   "sha256": "58ca800ef321fc4db92ba45a6ecb15c3d6d4d442952ff03410734f2f03fbf580",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -28590,6 +28602,113 @@
      "summary": "Order: before the lane's next batch takes staging; exits: builder-checks clean on lane and rustc with cover clean, else recorded and ruled through make arbiter-ask; budget one landing",
      "class": "within",
      "why": "Scheduling and done-condition of the repair; consistent with T678 (a builder covers the crates it changed) and narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T698 (a held tree with no live builder counted against the builder count: b5 for 477 T633 on 2026-12-17 ~05:0xZ, b2 for T656 at 13:36Z)",
+    "### T698 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T698-held-idle-scope",
+     "summary": "A held-idle tree is left out of all three counts that refuse or hold back work: the handout's count (count refusal and builder-next), the pool's cap (a new tree may be made past it while the idle tree keeps its cache), and the pool-idle Stop's count that the lane's offer also reads.",
+     "class": "within",
+     "why": "The GM asked why the scheduler does not assign new tasks as slots free up. Leaving the idle tree out of the handout count alone would still leave the cap or the Stop/offer count blocking the next brief. All three are needed so that a slot nobody works in is used, and keeping the tree and its cache follows the task line."
+    },
+    {
+     "id": "T698-counts-again-at-brief",
+     "summary": "A held-idle tree counts again from its task's next brief line.",
+     "class": "within",
+     "why": "This is the task line's own clause. It brings the tree back into the count when a builder works there again, so the count still bounds the builders that run."
+    },
+    {
+     "id": "T698-said-in-builder-next",
+     "summary": "builder-next names each held-idle tree outside the count, with its task and the time its builder ended. The status line's 'Y / X builders active' is unchanged because it already counts only trees with a live holder.",
+     "class": "within",
+     "why": "It reports what the scheduler is doing, which answers the question the GM asked. Leaving the status line as it is keeps the 2026-12-12 wording he asked for, and that line already leaves out trees with no live builder."
+    },
+    {
+     "id": "T698-DECISION-recorded-end-only",
+     "summary": "A tree is held idle only when the runner recorded run-ended for the hold's own builder. A hold whose builder the session dispatched by hand leaves no such line and is counted as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally, the request reaches any held slot nobody works in. But for a hand-dispatched builder there is neither a run-ended line nor a runner launch record, so nothing can tell that builder ended from one still working. Counting such a tree out could over-subscribe the builder count, which the GM bounds by memory (2026-12-16). That makes the rule physically impossible to apply to this case without a record. The GM's question is about the scheduler, which is the runner, and every hold the runner made is covered. The case is also narrow: the session's own hand dispatch, not the runner's assignment."
+    },
+    {
+     "id": "T698-flow-test-split",
+     "summary": "The flow test in the lane crate holds a held-idle tree beside a full count for the Stop's and the offer's count. The handout's own refusal, which the lane crate cannot reach, is tested in the task crate's count test.",
+     "class": "within",
+     "why": "Both tests only enforce the requested behavior (a held-idle tree beside a full count, on every count that gates a brief). Splitting them by which crate can reach each count leaves nothing out."
+    },
+    {
+     "id": "T698-stop-reads-only-at-count",
+     "summary": "The logs are read over the run moves and briefs alone, and the Stop computes held-idle only when the count is reached.",
+     "class": "within",
+     "why": "It only changes the cost of the computation. Below the count no tree needs to be counted out, so the outcome is the same."
+    },
+    {
+     "id": "T698-found-and-left-failed-launch",
+     "summary": "A hold left by the runner's failed brief has no builder and no run-ended line, so it stays counted. It is not fixed here: it is filed as T738, which changes the runner's launch to release or re-brief the hold, and T738 lands before T693.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a different class of thing, so it is judged on its own. T698's rule keeps a tree that holds finished work waiting on another task, together with its cache, and counts it again at its brief. A failed launch has no work waiting and no brief coming, so excluding it under this rule would leave a dead hold out of the count for good and hide the defect. The fix that serves the GM's purpose is to release or re-brief that hold in the runner's launch. That fix is a different mechanism and is filed with a stated order, not dropped. T698 itself takes nothing away from the case the GM raised: the b5 and b2 holds were waiting work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T698 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T698-goal-held-idle-counts-zero",
+     "summary": "A tree whose builder ended and whose work waits there takes no slot of the builder count; tree, work and cache stay; it counts again once its task is briefed.",
+     "class": "within",
+     "why": "The task line's own clauses (counts 0, cache kept, counts again at the brief), serving the GM's 2026-12-17 'Is the scheduler not assigning new tasks as they free up?!'."
+    },
+    {
+     "id": "T698-DECISION-recorded-end-only",
+     "summary": "A tree is held idle only when the runner recorded run-ended for the hold's own builder; a hold whose builder the session dispatched by hand leaves no such line and is counted as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1's LEGITIMATE. The task line requires 'a recorded wait'; a hand-dispatched builder's end is not recorded anywhere, so treating its hold as idle would mean guessing a builder is dead, which could hand its slot over a live builder. The purpose (the pool's slot not deadlocked by a held tree whose work waits) is met for every hold the runner made, which is the case the GM's complaint arose from (b5, b2)."
+    },
+    {
+     "id": "T698-flow-test",
+     "summary": "lane's flow/tests/held_idle.rs holds a held-idle tree beside a full count on the flow's world; the handout's own refusal is tested in the task crate's builder_tree/tests/count.rs.",
+     "class": "within",
+     "why": "The task line asks for a flow test of a held-idle tree beside a full count; splitting the handout's refusal into the crate that owns it enforces the same requested behavior."
+    },
+    {
+     "id": "T698-said-outside-count",
+     "summary": "The pool line and builder-next name held-idle trees (builder_queue said test, handout idle tests incl. the Stop's count).",
+     "class": "within",
+     "why": "The task line: 'the pool line and builder-next say which trees are held-idle'."
+    },
+    {
+     "id": "T698-exits-and-red-first",
+     "summary": "Exits: named tests and first tier green; red-first count test failed 1 of 1 on old code.",
+     "class": "within",
+     "why": "Verification that only fails when the requested behavior is absent; enforcement of the request."
+    },
+    {
+     "id": "T698-file-room",
+     "summary": "builder_queue.rs at 982 lines and builder_tree.rs at 946, under the 1,000-line bar (re-observed 2026-12-17, wc -l); no split needed.",
+     "class": "within",
+     "why": "The only change since round 1's CLEAR: a re-measured line count with its one-shot label. It decides nothing about what is built; both stay under the bar."
+    },
+    {
+     "id": "T698-found-and-left-failed-launch",
+     "summary": "A hold left by the runner's failed brief has no builder and no run-ended line, so it stays counted; not fixed here, filed as T738 (the runner's launch to release or re-brief the hold), landing before T693.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1's LEGITIMATE. The defect is not carried silently: it is a different mechanism (the runner's launch, not the count), it is filed as its own task with an ordering, and this task's rule cannot tell a failed-launch hold from a live one without a recorded end."
     }
    ]
   }

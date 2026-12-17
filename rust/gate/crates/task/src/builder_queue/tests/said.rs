@@ -188,3 +188,16 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
         "{said}"
     );
 }
+
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_tree_held_idle_is_said_outside_the_count() {
+    // 477 T698: a tree whose run-list builder ended, briefed no more since, is no place of the count's, named with its end
+    let (_dir, root, _e, tree) = queued("queue-next-idle");
+    let b = tree.display();
+    put(&common_of(&root), "l7r-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));
+    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let name = tree.file_name().unwrap().to_string_lossy();
+    assert!(said.contains(&format!("builder-next: 0 of 1 builders in flight (L7R_BUILDERS) (+1 held idle, outside the count: {name} (9001 T01, its builder ended 2026-11-26T12:30:00Z)), 0 pool tree(s) free\n")), "{said}");
+    assert!(!said.contains("at the count"), "{said}");
+}

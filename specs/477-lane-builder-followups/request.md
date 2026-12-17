@@ -136,3 +136,9 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 > But I think that I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements, because the measurement tasks are often how we determine which fixes it is that will actually do a lot of good.
 
 (the GM, 2026-12-16 ~17:5xZ, recorded whole in 489's request.md under the same heading, which 477 T649's task line names)
+
+## 2026-12-17: the pool held a slot no builder worked (477 T698)
+
+> Is the scheduler not assigning new tasks as they free up?!
+
+(the GM, 2026-12-17 ~05:0xZ, as 477 T698's task line records it, when b5 held 477 T633's work waiting on T695 and counted against the builder count)

@@ -22,6 +22,9 @@
 // GUARD_EDIT_OK: feature 470 T157 - adding an operation, the handout's refusal decided once for make builder-tree and the pool-idle Stop
 // GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits asked first of every pick
 
+// GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees, outside the count
+pub mod idle;
+
 use std::path::Path;
 
 use crate::base_refused::{self, Refused};

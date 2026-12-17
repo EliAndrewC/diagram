@@ -214,3 +214,48 @@ fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_c
     assert_eq!(more.code, 0, "{}", more.stderr);
     assert_eq!(pool_of(&root).len(), 5);
 }
+
+// One JSON line appended to `path`, its directory made.
+fn append(path: &std::path::Path, line: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let was = std::fs::read_to_string(path).unwrap_or_default();
+    std::fs::write(path, format!("{was}{line}\n")).unwrap();
+}
+
+#[test]
+fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_again() {
+    // RED FIRST (477 T698; 2026-12-17 ~05:0xZ): b5 held 477 T633's work with its run-list builder ended, waiting on T695, and
+    // counted 5 of 5 while 4 built - T695, first on the run list, was refused "5 builders' trees are held"
+    let (dir, root) = layout_world("pool-count-idle");
+    let mut e = env(&dir);
+    (e.cap, e.builders) = (2, 2);
+    for t in ["T01", "T02"] {
+        let r = run(&words(&["take", t, "9001-x"]), &root, &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+    }
+    let pool = pool_of(&root);
+    let b = pool
+        .iter()
+        .find(|t| t.tasks == ["T01"])
+        .unwrap()
+        .tree
+        .display()
+        .to_string();
+    let common = common_of(&root);
+    let lane = common.join("l7r-lane/lane.jsonl");
+    append(&lane, &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run-T01.log\",\"builder\":\"{b}\"}}"));
+    append(&lane, "{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run-T01.log\",\"owes\":true}");
+    // T01's tree held idle: T03 takes a tree past it, the cap's place too (a new tree made)
+    let past = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(past.code, 0, "{}", past.stderr);
+    assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 3);
+    // T01 briefed again: its tree counts once more, and T04 is refused at 3 held
+    append(&common.join("builder-pool.log"), &format!("{{\"utc\":\"2026-11-26T12:40:00Z\",\"event\":\"brief\",\"tree\":\"{b}\",\"detail\":\"9001 T01\",\"kind\":\"fix\"}}"));
+    let refused = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(
+        refused.stderr.contains("3 builders' trees are held"),
+        "{}",
+        refused.stderr
+    );
+}

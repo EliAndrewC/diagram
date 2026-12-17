@@ -191,6 +191,8 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 // The builders' trees of `trees` held - the lane's runners' own left out (468 T219, [`repairs::runner_held_in`] over the reading
 // `read`) - where they reach `builders`; none under it. The runners' trees are counted only where every held tree reaches it
 // (477 T323): under it no leaving-out reaches it, and their repairs, the Stop's slowest read, are never asked.
+// GUARD_EDIT_OK: feature 477 T698 - the held-idle trees left out too, as the handout's count leaves them (`handout::idle`)
+// The held-idle trees (477 T698: a recorded wait, no live builder) are left out likewise, read only where the count is reached.
 #[must_use]
 pub fn held_at(
     read: &crate::lane_wake::Reading,
@@ -201,7 +203,17 @@ pub fn held_at(
     if held < builders {
         return None;
     }
-    Some(held - repairs::runner_held_in(read, trees).len()).filter(|h| *h >= builders)
+    let theirs = repairs::runner_held_in(read, trees);
+    let held = held - theirs.len();
+    if held < builders {
+        return None;
+    }
+    let proc = std::path::Path::new("/proc");
+    let idle = crate::handout::idle::held_idle_in(read.common(), proc, trees)
+        .into_iter()
+        .filter(|(t, _)| !theirs.contains(t))
+        .count();
+    Some(held - idle).filter(|h| *h >= builders)
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk to the first pick the handout serves, shared by the pool-idle Stop and make builder-next
