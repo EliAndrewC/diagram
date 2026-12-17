@@ -73,6 +73,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T715 [kind: local/tooling] make builders-set (and make tiers SET=) leaves its switches.json commit unfiled in the coordinator's tree, and every builder handout is refused until the session runs make file-staged (2026-12-17 ~08:2xZ: the runner's brief of 477 T636 refused - 'the clone's HEAD holds 1 commit(s) refs/heads/staging lacks ... b95f349e95 docs/settings/switches.json'): a tiers knob change files itself onto staging in the same command (as make task-add does since 477 T542), or the handout reads the knob from the coordinator's tree without requiring the commit on staging; tested
       research: rendering
+- [ ] T717 [kind: local/tooling] builder-done's archive-rename rule runs git mv on a path still conflicted, so a hand-in whose base moved across a feature's archive rollover sticks (2026-12-17 ~08:4xZ, 477 T706 in /diagram/.worktrees/b4 after the base moved four times: 'git mv -- specs/477-lane-builder-followups/archive/plan-done/482-T651-T684.md .../483-T651-T684.md failed: fatal: conflicted'; left conflicted archive/INDEX.md, archive/index.json, archive/plan-done/482-T651-T684.md, 482-T684-T706.md, plan/138-t684.md; handoff /diagram/.git/l7r-handoffs/d1747a16-72b8-4a04-a47a-9eff0b87d45f.md): the rename rule resolves the archive's conflicted paths (take staging's archive, re-lay the task's own sections) before any git mv, or the hand-in regenerates the archive from staging's after the carry; flow test of a hand-in across an archive rollover
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
