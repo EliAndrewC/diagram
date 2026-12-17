@@ -194,49 +194,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T652 repair r602 (lane-568's ended fix-up r600, 53d0a01171, stops in conflict on fixup_tree/tests.rs when carried onto staging)
-
-- **Approach**: batch lane-568 ended with its fix-up r600 (53d0a01171, kept at refs/l7r/fixup-carry/lane-568: rustc lint, rustc
-  and lane coverage) not landed. Its carry onto staging (b570becd3d) stops in conflict on one file,
-  `rust/gate/crates/lane/src/end/fixup_tree/tests.rs`, in 4 hunks (observed 2026-12-17, method: the tree's `git status` and conflict
-  markers); its 6 rustc files apply clean. The cause: T652 (28a07641ab, landed in lane-569) mended the same coverage of the same
-  file another way - one named `never` release with its own `should_panic` case, where r600 wrote each never-called closure
-  inline - and made `scratch`'s spawn failure read `git <verb> could not be started`.
-  - The resolution: staging's side in all 4 hunks, and the fifth inline closure r600 changed outside them put back to `&never`, so
-    the file has one form. r600's new case `a_git_that_cannot_start_is_said_by_its_verb` is kept, its assert moved to T652's
-    wording (`Err("git status could not be started")`): it drives the spawn failure T652's comment calls unreachable by a test.
-  - The rustc half (map_work's `&str`, slot.rs's merged arms, pool::join's folded give-back and its NUL-path case, jobs::bound's
-    wait case, critical::wait_mark's second taker) carried as r600 wrote it.
-  - Red: the carry itself (1 file unmerged); green: `make builder-checks CRATE="rust/gate/crates/lane rust/gate/crates/rustc"`,
-    lane 1225 passed, rustc 379 passed, cover clean on both (measured 2026-12-17, its log).
-
-**Decisions** (not dictated by the task line):
-- Staging's `never` kept over r600's inline closures. Why: T652's form is landed and its `should_panic` case covers the helper;
-  two forms in one file would be noise.
-- r600's spawn-failure case kept, with its assert on T652's message. Why: it pins a path no other test reaches; its old
-  `starts_with("git status: ")` no longer matches T652's `git status could not be started`.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T652 Approach (checklist part A)
-
-1. **The goal, in the world.** lane-568's ended fix-up lands on staging whole, with the lane and rustc crates green and covered.
-2. **The constraints.** T652's landed form of the fixup_tree tests; 477 T678 (a builder covers the crates it changed).
-3. **Where each comes from.** O: the carry's conflict in this tree, 2026-12-17; 28a07641ab and 53d0a01171 read by `git show`.
-4. **Do they describe the world here?** Yes: the 4 hunks are exactly r600's closure rewrites against T652's `never`, measured 2026-12-17 (the conflict markers read against `git show 53d0a01171`).
-5. **The order.** Before the lane's next batch takes staging.
-6. **The exits.** Green: builder-checks clean on lane and rustc. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks` on both crates exit 0, cover clean.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Without the carry, r600's rustc lint and coverage mends are lost and the next gate's lint and coverage stay red.
-
+<!-- plan-archive: T652 to T652 moved to plan-done.md, 2026-12-17 (feature 375 FR-044) -->
 ### T749 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
