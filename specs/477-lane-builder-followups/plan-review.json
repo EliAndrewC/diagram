@@ -2980,51 +2980,27 @@
    "verdict": "CLEAR"
   },
   "T691": {
-   "section_sha256": "b26039e479d92ce66b7c9580c33dc57ba0069233c3d38beaf506c525be85aae0",
+   "section_sha256": "c32842319b78355c5795fd8fe63432ae712f92f9a1a21da7531ff2ed92fa5bf3",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "a-dev-opt-level-0",
-     "summary": "[profile.dev] opt-level moves from 2 to 0 for the workspace's own crates; [profile.test] inherits it",
+     "id": "D1 move the profile, not the test or its budget",
+     "summary": "Repair check-2998's red by building l7r_guard at opt-level 2 in the dev profile; STOP_BUDGET_SECS (one second) and the stop_budget test are not touched.",
      "class": "within",
-     "why": "Serves the GM's 2026-12-16 sections on promotion time and test speed ('test speed is going to be one of the biggest limiting factors on how quickly we can iterate'): a build-time lever for the process crates' test builds, measured by 477 T661 (dated, method given). Narrows nothing asked. The 2026-11-25 pre-approval the block also cites is not in the bundle's request.md and is not relied on here."
+     "why": "The one-second budget is the GM's own (request.md 2026-12-16 'the Stop hooks under one second': 'all of our non-LLM stop hook work restricted to, in total, being under a second'). Loosening the budget or the test would weaken what he asked for; keeping the hook's code optimized in the test build, as the shipped tool/release build is, keeps the test measuring the thing the budget is about. Nothing the GM asked is narrowed."
     },
     {
-     "id": "b-deps-kept-at-2",
-     "summary": "[profile.dev.package.\"*\"] opt-level = 2: outside dependencies stay optimized, as both trials built them",
+     "id": "D2 l7r_guard alone at 2, not l7r_shared",
+     "summary": "Only the guard crate returns to opt-level 2; l7r_shared and every other crate keep T691's setting, with l7r_shared at 2 named as the last resort.",
      "class": "within",
-     "why": "A configuration detail that adopts exactly what T661 and T655 measured; no request clause concerns dependency opt-levels."
+     "why": "A design choice between two settings that both keep the budget test green (the plan's green run: guard suite 1131 passed, stop_budget among them, observed 2026-12-17). Leaving l7r_shared unoptimized makes the budget test, if anything, stricter than the shipped build, so the GM's one-second claim is not weakened; it keeps more of T691's test-build saving, which serves his 2026-12-16 asks on test speed and RAM. No requested behavior is excluded."
     },
     {
-     "id": "c-map-crates-kept-at-2",
-     "summary": "l7r_phases and l7r_mode_a kept at opt-level 2 by their own package entries",
+     "id": "D3 the fix on top of staging, not a revert of T691",
+     "summary": "The repair lands as one commit on staging's tip because 93e0d72ace's revert reached past 0b24e114c0's own files.",
      "class": "within",
-     "why": "Judged separately from (b). The block's stated ground, the GM's 2026-11-07 complaint, is not in the bundle (request.md has no 11-07 text, spec-cited.md is empty), so it is not relied on. It stands without it: no request clause asks for the map crates' opt-level to change, and the request's 2026-12-16 T651 sections switch the map code's compilation and tests off for the process work, so these entries leave unchanged the crates the request takes out of the pipeline and do not narrow the speed the request asks for in the process crates. Keeping their geometry tests optimized also serves the request's purpose of fast tests when map work resumes."
-    },
-    {
-     "id": "d-shared-guard-test-cost",
-     "summary": "Accepts l7r_shared's and l7r_guard's own tests running about 2-3x slower (477 T655) for the clean-build saving; a warm signature edit is recorded as no faster (T661)",
-     "class": "within",
-     "why": "The author did not label this as a decision. It is a trade inside one speed lever, adopted on a recorded measurement, not a part of the request carved out, so it is not a narrowing. Its merit (whether the clean-build saving outweighs the slower shared/guard runs and the unchanged warm rebuilds in the builders' and the gate's real loop) is a design and cost question, not fidelity. Note for the session: the block's goal line ('a builder's and the gate's test builds ... take about a fifth of the time') claims more than its own records show, since T661 records a warm signature edit no faster and T655 shows the process crates' own tests 2-3x slower. The saving is in clean builds only."
-    },
-    {
-     "id": "e-tool-release-untouched",
-     "summary": "The tool and release profiles (gate, guard, hamlet binaries) are left as they are",
-     "class": "within",
-     "why": "Scope held to the test builds the request is concerned with; it narrows nothing asked."
-    },
-    {
-     "id": "f-no-red-first-no-remeasure",
-     "summary": "No red-first test; proof is make builder-checks green on l7r_shared under the new profile; the saving is T661's figure, not re-measured",
-     "class": "within",
-     "why": "A build setting with no behavior to test red-first; the figure carries its date and method (T661). No request clause asks for a re-measurement."
-    },
-    {
-     "id": "g-audit-and-comment",
-     "summary": "The profile's comment is rewritten to cite T661 and T655; declined-rust-compile-levers.md says the move is made here",
-     "class": "within",
-     "why": "A record of the change itself."
+     "why": "How the repair is delivered, not what it does; the end state (T691's faster builds kept, the budget test green on optimized guard code) is the same as the request requires either way."
     }
    ],
    "verdict": "CLEAR"
@@ -6207,6 +6183,18 @@
   },
   "### T691 Approach (checklist part A)": {
    "sha256": "d27541d9dcf0e0a34d8634f8bf8dca23d6bd2f116fbd0244946d3f47ef9a9abc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T691 repair r595 (the correctness tier's check-2998 red on rust/guard's `stop_budget` test under T691's opt-level 0)": {
+   "sha256": "f2d2b68f992c18f80ceb15e50d8360c8986eca02777869e13b5fec3f5b91dea7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T691 Approach (checklist part A, repair r595)": {
+   "sha256": "787aa92d2552a753f8291863f939ffeb57d50d65c5d74c2f14ee77c8c772730f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
@@ -25784,6 +25772,34 @@
      "summary": "The profile's comment is rewritten to cite T661 and T655; declined-rust-compile-levers.md says the move is made here",
      "class": "within",
      "why": "A record of the change itself."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T691 Approach (checklist part A, repair r595)",
+    "### T691 repair r595 (the correctness tier's check-2998 red on rust/guard's `stop_budget` test under T691's opt-level 0)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 move the profile, not the test or its budget",
+     "summary": "Repair check-2998's red by building l7r_guard at opt-level 2 in the dev profile; STOP_BUDGET_SECS (one second) and the stop_budget test are not touched.",
+     "class": "within",
+     "why": "The one-second budget is the GM's own (request.md 2026-12-16 'the Stop hooks under one second': 'all of our non-LLM stop hook work restricted to, in total, being under a second'). Loosening the budget or the test would weaken what he asked for; keeping the hook's code optimized in the test build, as the shipped tool/release build is, keeps the test measuring the thing the budget is about. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D2 l7r_guard alone at 2, not l7r_shared",
+     "summary": "Only the guard crate returns to opt-level 2; l7r_shared and every other crate keep T691's setting, with l7r_shared at 2 named as the last resort.",
+     "class": "within",
+     "why": "A design choice between two settings that both keep the budget test green (the plan's green run: guard suite 1131 passed, stop_budget among them, observed 2026-12-17). Leaving l7r_shared unoptimized makes the budget test, if anything, stricter than the shipped build, so the GM's one-second claim is not weakened; it keeps more of T691's test-build saving, which serves his 2026-12-16 asks on test speed and RAM. No requested behavior is excluded."
+    },
+    {
+     "id": "D3 the fix on top of staging, not a revert of T691",
+     "summary": "The repair lands as one commit on staging's tip because 93e0d72ace's revert reached past 0b24e114c0's own files.",
+     "class": "within",
+     "why": "How the repair is delivered, not what it does; the end state (T691's faster builds kept, the budget test green on optimized guard code) is the same as the request requires either way."
     }
    ]
   }
