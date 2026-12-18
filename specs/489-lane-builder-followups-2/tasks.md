@@ -60,6 +60,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T67 [kind: speed/tooling] [benefit: 33 min/day, 489 T62: 1,526 s of compile in 18.3 h, little of it wall time] a pool tree is handed out at a develop commit whose shared tools build (~/.cache/l7r-tools, scripts/hooks/lib/tool-source.sh) is still compiling, so its first command builds the same program again: 11 builds with no tool edit, the shared build ready 1 to 585 s later (2,074 s summed, so waiting on it saves compile and little wall time) - hand out at the newest kept build's commit, or have the stale arm join the refresh (489 T62: docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md)
       research: rendering
+- [ ] T69 [kind: local/tooling] builder coverage off by default (the GM 2026-12-18, 489#4: 477 T678 misread his 'a more limited form of coverage' - builders write tests aiming at 100% coverage but never run coverage, and promotion runs none either): make builder-checks' BUILDER_COVER defaults to 0 (coverage at the landing tier alone, BUILDER_COVER=1 the opt-in), its help text and the builder rules under scripts/container/builder/ say so, and 477 T678's record and the decision it amended (451 T381) note the reversal with his words (request.md, 2026-12-18)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
