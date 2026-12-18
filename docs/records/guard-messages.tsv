@@ -103,6 +103,7 @@ key	verdict	chars	guard	kind	by	over	head
 36b624977e72b8cb	BASELINE	329	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a make driven by a named makefile. This project's targets are
 3798a4ec22a3cf50	BASELINE	144	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (make idle-tests; suspends N, deferrals
 386f9fb8c2dc7f36	BASELINE	412	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
+3886bbb009e4054d	PASS	527	escalation-hooks	refuse	a9227faf8730bb8ab		WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says
 3923ba7adde86189	PASS	788	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 3a133e4e5aab6458	BASELINE	839	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (once): this tree's last full gate was GREEN N min ago.
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
@@ -198,6 +199,7 @@ key	verdict	chars	guard	kind	by	over	head
 66fc69c2fda8878b	PASS	588	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `modal-form` dispatch's, from
 672098b8f7215184	PASS	502	static-runs-hooks	notice	a46136c7d5f8b8713		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 67371de9470425aa	BASELINE	795	shell-check-hooks	refuse	unreviewed - shell-check's co-author refusal, a family of 2 keys: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a co-author trailer addressed to 'other@example.com'. The co-author address is <noreply@anthropic.com>.
+6912e21f55d05a02	PASS	100	escalation-hooks	refuse	a9227faf8730bb8ab		UNDERWAY_OK WITH NO REASON: say why in two words or more, on
 69bc4a02c5753daa	BASELINE	752	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 69c3eedc870891cc	PASS	625	coordinator-hooks	refuse	ac613938fd1a2cc2d		BLOCKED: <path> - a spec or plan is drafted by an agent,
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
