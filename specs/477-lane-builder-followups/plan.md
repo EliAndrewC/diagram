@@ -108,7 +108,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/149-t746-to-t739.md`
 - `plan/150-t747-to-t749.md`
 - `plan/151-t738-to-t750.md`
-- `plan/152-t751-to-t755.md`
 - `plan/154-t757.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
