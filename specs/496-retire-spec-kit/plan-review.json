@@ -1,0 +1,200 @@
+{
+ "feature": "496-retire-spec-kit",
+ "blocks": {
+  "preamble": {
+   "sha256": "ed61a62b9fa9c2a3a09d3973ba96f6968d886fca26212e9baf3f27a3ce0d5d3b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "a25aeba5edce0c1a4fb0a7a84eb4bbdb01464da50a990f92372b2094f1f94e48",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "3fd72cf1202de3ae4490f15e8aef5120f4e74501cd11ed47b5315d8e886eddb4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "abd44819aecbec00fa5ead0ec7eac34d9e3b510785abfc3d94bd8028ffa180b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "f42ec8778a9b4ce7d8441e40f5e440e9ad57bc1d19c45705d99b68af0d98875d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "8c704f7342cd387befd0058c5c7b8e014cf3c0c0dfcb845a5f8037055e295050",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble",
+     "summary": "Out of scope: the extraction into another project, and what features, tasks and backlogs become.",
+     "class": "within",
+     "why": "The GM's yes answers a proposal that left both to 489 T92 and T93; he only says he plans the extraction."
+    },
+    {
+     "id": "D1",
+     "summary": "The first task becomes six inventory units and a second reader.",
+     "class": "within",
+     "why": "The proposal: 'Its first task rules on every constitution rule'. The five constitution units' sizes sum to 123,622, the whole file less its change log, and the split leaves no section out. T07 is SC-001's second reader."
+    },
+    {
+     "id": "D1-change-log",
+     "summary": "No unit reads the constitution's change log; the list names it as not carried.",
+     "class": "within",
+     "why": "FR-004 settles it and FR-002 has the GM told of it before anything goes. It is history and git keeps it."
+    },
+    {
+     "id": "D2-42-files",
+     "summary": "T06 reads the 42 files US3 scenario 3's search gives (13 of the 14 skills, 29 under .specify/); T16 deletes all 14 skills.",
+     "class": "within",
+     "why": "FR-007 sets the inventory's reach by that search. Scenario 3's own text is not in the bundle; ruled on FR-007's and SC-001's words, which name the search."
+    },
+    {
+     "id": "D2-templates",
+     "summary": "Five templates are ours and move; three unused ones are deleted.",
+     "class": "within",
+     "why": "FR-007 and FR-009; T06 rules it again by a recorded search."
+    },
+    {
+     "id": "D3",
+     "summary": "One list of dropped and already-enforced rules; T08 ticked only on a GM message answering it; every deleting task waits on it.",
+     "class": "within",
+     "why": "FR-002 and SC-002 in full, and 'nothing is deleted until you've seen what would be dropped'."
+    },
+    {
+     "id": "D4",
+     "summary": "T09-T11 write the wanted rows to their homes after T08, deleting nothing; further tasks filed if the count needs it.",
+     "class": "within",
+     "why": "FR-003. Waiting on T08 is stricter than asked."
+    },
+    {
+     "id": "D5-citations",
+     "summary": "T12 code, T13 text, every form; the legacy pool's notes only, never a map; docs/process/spec-kit-and-reviews.md renamed.",
+     "class": "within",
+     "why": "FR-005, and the rename serves FR-008. T14 and T24 search the whole tree, so a file outside the listed directories is still caught."
+    },
+    {
+     "id": "D5-exception-quotes",
+     "summary": "T14 and T24 leave citations of the constitution and of Spec Kit inside the GM's quoted words and his source blocks (FR-005, FR-011).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "To reword them would falsify what he said; it keeps no use of Spec Kit alive."
+    },
+    {
+     "id": "D5-exception-records",
+     "summary": "T14 and T24 leave citations in records of past work: specs/, docs/records/, decision histories and measurements, hook fixtures, captured output (FR-005).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the quotes. They say what was so when written and direct nobody now; the request is to stop using Spec Kit and its constitution, not to rewrite history, and the GM wants features still recorded in source control."
+    },
+    {
+     "id": "D5-T14",
+     "summary": "T14's search may still find the files T16 deletes, each named; a rule added since the inventory goes back to the GM before anything is deleted.",
+     "class": "within",
+     "why": "The allowance ends at T24, which searches with FR-005's exceptions alone. The hand-back carries out FR-002 for late rules."
+    },
+    {
+     "id": "D6-T15",
+     "summary": "The live documents' route is rewritten without waiting on the GM's answer.",
+     "class": "within",
+     "why": "FR-008 requires it and it removes no rule: sentences stating a rule are left. FR-002's list is of rules and files that would go, and none goes here."
+    },
+    {
+     "id": "D6-T16",
+     "summary": "All 14 skills, scripts, extensions, integrations, workflows, settings, unused templates and l7r-gate speckit are deleted, with their readers in the same landing.",
+     "class": "within",
+     "why": "FR-006, whole."
+    },
+    {
+     "id": "D7-home",
+     "summary": ".tooling/ as the home, one resolver with a fallback, links from the old paths until T20.",
+     "class": "within",
+     "why": "FR-009 leaves place and name to the plan; the fallback and links are temporary and T20 removes them, proving SC-005."
+    },
+    {
+     "id": "D7-exchange",
+     "summary": "Shared state moves by an atomic exchange; tested with an old-path and a new-path taker at once.",
+     "class": "within",
+     "why": "FR-010 leaves the how to the plan; the test is SC-006's."
+    },
+    {
+     "id": "D7-T17-T19",
+     "summary": "T17 to T19 do not wait on the GM's answer.",
+     "class": "within",
+     "why": "They move and link and remove no rule or Spec Kit file; FR-002 holds deletions. US1 scenario 5, cited, is not in the bundle; ruled on FR-002's text. T20, which removes links, waits on T16 and so on T08."
+    },
+    {
+     "id": "D8-names",
+     "summary": "speckit becomes features, speckit-todo becomes open-features, with no old name kept; the log category becomes 'feature step'.",
+     "class": "within",
+     "why": "FR-011 leaves the names to the plan."
+    },
+    {
+     "id": "D8-env",
+     "summary": "SPECIFY_FEATURE and SPECIFY_FEATURE_DIRECTORY keep their names.",
+     "class": "within",
+     "why": "The GM's yes answers 'rename \"speckit\" in our code', and FR-011 and SC-007 name the same word and its spellings; neither variable holds it. Said openly in the plan; outside the approved rename, not cut from it."
+    },
+    {
+     "id": "D8-old-rows",
+     "summary": "The where-time readers go on recognizing the old category words in rows written before the rename (FR-011's exception).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rows already hold the old words. Dropping them from the reader would lose past time from its column and change behavior, which FR-011 forbids; nothing new is written with the old name."
+    },
+    {
+     "id": "D9-withdrawn",
+     "summary": "T21 waits on 494 T39 and T40; were one withdrawn, its wait is dropped.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The order exists so the rename follows the split. With no such split to follow, the literal wait would never end and would defeat the rename the GM approved. It reaches only a withdrawn task, not a late one."
+    },
+    {
+     "id": "D9-session",
+     "summary": "T08 and T19 are held from every builder by WAITS=session.",
+     "class": "within",
+     "why": "It enforces FR-002: no builder can tick T08 and release the deletions."
+    },
+    {
+     "id": "D10",
+     "summary": "T01 filed; the rest filed by the session in the list's order.",
+     "class": "within",
+     "why": "Filing mechanics; nothing asked is left out by it."
+    }
+   ]
+  }
+ ]
+}
