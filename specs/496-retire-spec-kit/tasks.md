@@ -13,3 +13,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T04 [kind: docs/tooling] the inventory, unit d: the constitution's opening before Principle I, its Principles XIII, XIV, XV and XVI and the Governance section, in inventory/d-defects-and-fidelity.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
+- [ ] T05 [kind: docs/tooling] the inventory, unit e: constitution Principles I to V, VII to IX, XI and XVII, in inventory/e-writing-and-pool.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
+      research: rendering
