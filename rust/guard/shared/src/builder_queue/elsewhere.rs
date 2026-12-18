@@ -12,6 +12,9 @@ use std::path::Path;
 
 use super::{facts, is_task, Entry};
 
+// A feature's boxes as a wait reads them: its ticked task ids, then every task id it holds, open or ticked.
+type Boxes = (BTreeSet<String>, BTreeSet<String>);
+
 // `477:T5` read as a qualified wait: its feature's number and its task.
 pub(super) fn qualified(word: &str) -> Option<(&str, &str)> {
     let (feature, task) = word.split_once(':')?;
@@ -48,7 +51,7 @@ pub(super) fn resolved(clone: &Path, key: &str, entries: Vec<Entry>) -> Vec<Entr
 // has no directory under `specs/`, no box of that task, or the box is not ticked.
 pub(super) fn all(clone: &Path, entries: &[Entry]) -> BTreeMap<String, String> {
     let waits: BTreeSet<&String> = entries.iter().flat_map(|e| &e.waits).collect();
-    let mut boxes: BTreeMap<&str, Option<(BTreeSet<String>, BTreeSet<String>)>> = BTreeMap::new();
+    let mut boxes: BTreeMap<&str, Option<Boxes>> = BTreeMap::new();
     let mut out = BTreeMap::new();
     for w in waits {
         let Some((f, t)) = qualified(w) else {
@@ -68,7 +71,7 @@ pub(super) fn all(clone: &Path, entries: &[Entry]) -> BTreeMap<String, String> {
 
 // The feature keyed `key`'s ticked boxes (as a wait reads them, [`facts::promoted`]) and every box it holds, open or ticked;
 // `None` where no directory of `specs/` is that feature's.
-fn read(clone: &Path, key: &str) -> Option<(BTreeSet<String>, BTreeSet<String>)> {
+fn read(clone: &Path, key: &str) -> Option<Boxes> {
     let dir = crate::speckit::feature_dirs(&clone.join("specs"))
         .into_iter()
         .find(|d| facts::key_of(d) == key)?;

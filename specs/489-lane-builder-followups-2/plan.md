@@ -186,3 +186,30 @@ amendment first.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T04 repair r612 (the batch gate lane-571's lint red: clippy type_complexity in builder_queue/elsewhere.rs)
+
+The batch gate lane-571 (r612) ran red on T04's code: one clippy lint, fixed on top of staging.
+
+### T04 Approach (checklist part A)
+
+1. **The change.** `rust/guard/shared/src/builder_queue/elsewhere.rs` names the pair a feature's boxes are read as (ticked ids,
+   every id) `type Boxes`, used by `all`'s cache and `read`'s return - no behavior change.
+2. **The constraints.** The landing tier's `rust lint --own origin/main` (clippy `-D clippy::all`); T04's D6 behavior unchanged.
+3. **Where each comes from.** G: the gate's output `/diagram/.git/l7r-lane/attempts/lane-571-2.log` (static: 1 of 18 steps red,
+   `clippy::type_complexity` at `elsewhere.rs:51`).
+4. **Do they describe the world here?** Yes: staging's tip holds T04 (`1e46c76b9a`); the red reproduced as the gate's one lint error.
+5. **The order.** On top of staging; nothing waits on it but the batch's landing.
+6. **The exits.** Green: `BUILDER_LINT=1 make builder-checks CRATE="rust/guard/shared"`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Red first (old code): the gate's lint, 1 error (`could not compile l7r_shared ... due to 1 previous
+   error`). After (2026-12-18, `BUILDER_LINT=1 make builder-checks CRATE="rust/guard/shared"`): test, lint and cover clean, exit 0.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map drawn changes; no reader sees a difference.
+
+**Found and left?** None.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.

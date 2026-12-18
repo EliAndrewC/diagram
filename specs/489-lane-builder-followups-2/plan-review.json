@@ -98,9 +98,9 @@
    "declared": "spec-fidelity"
   },
   "### T04 Approach (checklist part A)": {
-   "sha256": "c5da0f69949da518f279da68694b689715c540cf40d87b25149af612394af88b",
+   "sha256": "85e38de58c774f16c7c4c78906ddd65886584e76e3f3e5840296eaee9b453639",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-17",
+   "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
   },
   "### T03 (D10's first unit: the readers 2d moves onto the resolver, walked from FR-008's starting points)": {
@@ -195,6 +195,12 @@
   },
   "### T24 Approach (checklist part A)": {
    "sha256": "52bc69d0f44c9b8141eb44d6dc2e9f3ae7fbb97a060ef6cff483033fac54bdb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T04 repair r612 (the batch gate lane-571's lint red: clippy type_complexity in builder_queue/elsewhere.rs)": {
+   "sha256": "f0777102997fa73dd8e1180df957a11052853210ed2cbea0aedb47297522ed02",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -1516,6 +1522,46 @@
      "summary": "Declared [perf] but not engine speed, so the performance checklist's answers are not given.",
      "class": "within",
      "why": "A process classification the request does not address; it narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T04 Approach (checklist part A)",
+    "### T04 repair r612 (the batch gate lane-571's lint red: clippy type_complexity in builder_queue/elsewhere.rs)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-r612-1",
+     "summary": "Repair the batch gate lane-571's (r612) one red step, clippy::type_complexity at elsewhere.rs:51, by naming the (ticked ids, every id) pair `type Boxes` and using it in `all`'s cache and `read`'s return, with no behavior change.",
+     "class": "within",
+     "why": "A type alias that changes no behavior keeps T04's already-reviewed map reader (FR-004/FR-005, D6) exactly as it was and only satisfies the landing tier's lint, so the work can land. It narrows nothing the request or the spec asks for."
+    },
+    {
+     "id": "T04-r612-2",
+     "summary": "Constraints: the landing tier's `rust lint --own origin/main` (clippy -D clippy::all) and T04's D6 behavior unchanged.",
+     "class": "within",
+     "why": "It holds the existing behavior fixed and adds only the gate's own lint bar. No requirement is relaxed."
+    },
+    {
+     "id": "T04-r612-3",
+     "summary": "Order: the fix goes on top of staging, where T04 already sits (1e46c76b9a), and nothing waits on it except the batch's landing.",
+     "class": "within",
+     "why": "This is sequencing of a repair to work already reviewed. It does not change the scope or the order of any requested task."
+    },
+    {
+     "id": "T04-r612-4",
+     "summary": "Exits: green is `BUILDER_LINT=1 make builder-checks CRATE=rust/guard/shared`. Red means recording what failed, setting the task down, and taking any claim that it cannot be done through `make arbiter-ask`.",
+     "class": "within",
+     "why": "The check enforces only that the repaired code passes the gate's lint, tests and cover. It is verification of the requested work, not new behavior."
+    },
+    {
+     "id": "T04-r612-5",
+     "summary": "Item 12 (before any fix): no map drawn changes and no reader sees a difference. Found and left: none. Not performance work, and not decided by a measurement.",
+     "class": "within",
+     "why": "A lint-only change leaves no defect behind and changes no outcome."
     }
    ]
   }
