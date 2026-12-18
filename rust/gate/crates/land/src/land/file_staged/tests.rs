@@ -936,7 +936,6 @@ mod held;
 mod locked;
 mod one_writer;
 mod pages;
-mod paperwork;
 mod plan;
 mod refs;
 mod replay;

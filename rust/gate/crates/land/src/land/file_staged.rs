@@ -6,9 +6,8 @@
 //
 // The steps, in the clone:
 // 1. refused, nothing done, unless `hand-in-base` is `staged` (at `origin` and `clone` a filing goes to main by
-//    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`; a paperwork
-//    dispatch's tree, `make paperwork-tree`, files as the clone does, 477 T656), on unfinished work (`unfinished::refusals_sparing`,
-//    the tick's staged archive writes spared) or where `staging` does not exist;
+//    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
+//    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
 // 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
 //    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
 //    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
@@ -198,17 +197,8 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
         return Ok(Some(format!("{} is the pages tree: its page-session queue's end files its commits onto staging (477 T88), never a hand filing that would move its checkout under a running session; once its queue has ended (ALL DONE in its run log), make file-pages runs that door again", tree.display())));
     }
     let own = must(tree, &["rev-parse", "--path-format=absolute", "--git-dir"])?;
-    // 477 T656: a paperwork dispatch's own tree (`make paperwork-tree`, its mark the task crate's word) files as the coordinator's does
-    if door == Door::Clone
-        && Path::new(&own) != common
-        && !registry_coordinator(tree, &common)?
-        && l7r_gate_task::paperwork_tree::of(Path::new(&must(
-            tree,
-            &["rev-parse", "--show-toplevel"],
-        )?))
-        .is_none()
-    {
-        return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone, or from a paperwork dispatch's tree (make paperwork-tree FOR=<dispatch>)", tree.display())));
+    if door == Door::Clone && Path::new(&own) != common && !registry_coordinator(tree, &common)? {
+        return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone", tree.display())));
     }
     // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began (477 T328)
     let open = refusals_sparing(tree, &|p| the_tick_s(p) || rolled::only(tree, p))?;

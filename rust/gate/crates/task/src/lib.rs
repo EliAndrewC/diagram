@@ -20,7 +20,6 @@ pub mod closing_split;
 pub mod lacked;
 pub mod open_tasks;
 pub mod own_split;
-pub mod paperwork_tree;
 pub mod phase_sources;
 mod plan_hold;
 pub mod pool_hold;
@@ -48,8 +47,6 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "builder-tree" => builder_tree::cli(args, cwd),
         "closing-split" => closing_split::cli(args),
         "own-split" => own_split::cli(args),
-        // 477 T656: a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
-        "paperwork-tree" => paperwork_tree::cli(args, cwd),
         "queue" | "queue-add" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),
@@ -204,7 +201,7 @@ fn now_secs() -> u64 {
 
 // `%Y-%m-%dT%H:%M:%SZ` of a UTC time.
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
-pub(crate) fn utc_text(secs: u64) -> String {
+fn utc_text(secs: u64) -> String {
     let (y, m, d, h, mi, s) = l7r_shared::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
