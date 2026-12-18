@@ -331,8 +331,7 @@ impl Ask<'_> {
     // The task's done ref after [`REFS`]: `<feature>-<task>`, another feature's task (`464:T82`, a repair spanning features) under
     // its own feature (464 T129: `462-464:T82` is no valid ref name, so git kept none).
     fn ref_of(&self, task: &str) -> String {
-        let (f, t) = l7r_shared::lane_log::own(self.feature, task);
-        format!("{f}-{t}")
+        l7r_shared::lane_log::ref_name(self.feature, task)
     }
 }
 

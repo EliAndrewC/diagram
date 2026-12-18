@@ -15,9 +15,14 @@ use crate::builder_tree::Env;
 
 // T01's repair r1, ejecting the clone's HEAD, open: its entry and its `eject` line.
 fn ejected(root: &Path) {
+    ejected_of(root, "T01");
+}
+
+// [`ejected`] with the repair's one task `task`.
+fn ejected_of(root: &Path, task: &str) {
     let sha = git(root, &["rev-parse", "HEAD"]);
     let lane = common_of(root).join("l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/check-1.log\"}}\n"));
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/check-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
 
@@ -69,4 +74,15 @@ fn where_no_tree_holds_the_task_the_handout_is_named_and_other_asks_add_nothing(
             "{bare}"
         );
     }
+}
+
+// 490 T69: a repair whose first task is another feature's names the scratch ref the hand-in keeps, under that task's own feature.
+#[test]
+fn a_repair_of_another_feature_s_task_names_the_scratch_ref_under_that_feature() {
+    let (_dir, root, e, b2) = held("done-repair-spanning", "T02");
+    ejected_of(&root, "9002:T07");
+    let said = by_id(&b2, &e, "r1");
+    let kept =
+        "kept at refs/l7r/hand-in/9002-T07, then make builder-done T=9002:T07 F=9001 from it";
+    assert!(said.contains(kept), "{said}");
 }

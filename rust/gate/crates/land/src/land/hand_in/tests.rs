@@ -35,6 +35,7 @@ mod record;
 mod regenerated;
 mod relocated;
 mod since_base;
+mod spanning;
 mod staged;
 mod stray;
 mod ticks;

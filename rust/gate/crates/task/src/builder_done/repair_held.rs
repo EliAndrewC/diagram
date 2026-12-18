@@ -30,7 +30,7 @@ pub(super) fn said(p: &Pool, trees: &[Tree], tasks: &[String]) -> String {
         .iter()
         .find(|t| builder_tree::holds(t, &r.tasks, &key))
     else {
-        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{key}-{}, then {done} from it", r.tasks.first().map_or("", String::as_str));
+        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{}, then {done} from it", r.tasks.first().map_or_else(String::new, |t| l7r_shared::lane_log::ref_name(&key, t)));
     };
     let briefed = briefs(p, &held.tree, &held.holder())
         .iter()

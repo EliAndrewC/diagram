@@ -50,10 +50,7 @@ fn others(f: &Found, tree: &Path) -> Result<Vec<String>, String> {
     let own: Vec<String> = f
         .tasks()
         .iter()
-        .map(|t| {
-            let (feature, task) = l7r_shared::lane_log::own(f.feature(), t);
-            format!("{feature}-{task}")
-        })
+        .map(|t| l7r_shared::lane_log::ref_name(f.feature(), t))
         .collect();
     let mut kept: Vec<String> = l7r_shared::task_refs::read(tree)?
         .into_iter()

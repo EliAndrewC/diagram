@@ -24,7 +24,7 @@ use l7r_shared::builder_pool::Base;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::Applied;
-use super::{io, must, outcome, placed, said, FirstPass, Hand, REFS};
+use super::{io, must, outcome, placed, said, scratch_ref, FirstPass, Hand, REFS};
 
 // A lost swap of `staging` is carried onto the tip that stands and tried again at most this many times before the hand-in stops (a
 // GUESS knob, `docs/process/audits/hand-in-tries.md`: a swap is lost only to another hand-in or a tier's move during one commit's span,
@@ -93,7 +93,7 @@ pub(super) fn carried(
     sha.clone_into(&mut hand.sha);
     if hand.tries == HAND_IN_TRIES {
         for task in hand.f.tasks() {
-            let name = format!("{REFS}{}-{task}", hand.f.feature());
+            let name = scratch_ref(hand.f.feature(), task);
             must(&hand.tree, &["update-ref", &name, sha])?;
         }
         io(std::fs::write(hand.file("base"), &hand.base))?;

@@ -198,6 +198,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T69 (repair r628's hand-in, 2026-12-18: its scratch ref asked as `refs/l7r/hand-in/490-489:T80`, a name git refuses)": {
+   "sha256": "37b95794d6ae7363aeff71cd49b8285059f0271c793ab56fecd3b84c91ca7c18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "945e4441955a49a61aa8274882ceac25a3dc7f414829fbb6bc582ce73b4123e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1150,6 +1162,58 @@
      "summary": "written.rs leaving out a directory (the coordinator guard passes rm -r docs) is not fixed here; filed as T76, before T18",
      "class": "within",
      "why": "Another ident's rule, outside this ident's drift round; filed with its landing order rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T69 (repair r628's hand-in, 2026-12-18: its scratch ref asked as `refs/l7r/hand-in/490-489:T80`, a name git refuses)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-a",
+     "summary": "Every ref named for one task takes its name from one helper, lane_log::ref_name, the task read under its own feature",
+     "class": "within",
+     "why": "The task line asks for the name under the task's own feature (464 T129); one helper carries that rule to every site."
+    },
+    {
+     "id": "T69-b",
+     "summary": "The hand-in's sites: placed, spent, handed's key, the lost-swap carry in staged.rs and the integrate repair's scratch",
+     "class": "within",
+     "why": "Every site the task line lists is covered, none left out."
+    },
+    {
+     "id": "T69-c",
+     "summary": "repair_held.rs's refusal takes the same name; ref_of, since_base.rs and build_on.rs call the helper",
+     "class": "within",
+     "why": "The refusal must name the ref where the work really stands; the other three already spelled the same rule, so nothing is narrowed."
+    },
+    {
+     "id": "T69-d",
+     "summary": "builder_pool::base_ref's spanning name is fixed too, in the task branch's form",
+     "class": "within",
+     "why": "The same defect, a silently unkept base ref, found in the same search and fixed rather than left; fix-as-we-go covers it."
+    },
+    {
+     "id": "T69-e",
+     "summary": "Names within one feature stay as they are; no migration of old spanning names",
+     "class": "within",
+     "why": "The defect is only in spanning names, and git refused every old one, so no ref can be stranded."
+    },
+    {
+     "id": "T69-f",
+     "summary": "Red-first on 7 cases, including both features resumed, the other feature's task alone, and a flow case ticking both boxes",
+     "class": "within",
+     "why": "Holds both T= forms the task line names, and only verifies the asked behavior."
+    },
+    {
+     "id": "T69-g",
+     "summary": "spanning.rs listed in PLAN_REVIEWED_BEFORE_TICK's untested_by_design with its sibling test files' reason",
+     "class": "within",
+     "why": "A listing of a test file that does not test the plan review; as stated it changes no gate's behavior and drops no requested check."
     }
    ]
   }

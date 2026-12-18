@@ -202,3 +202,46 @@ fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
     let changed = w.changed(&w.tip(STAGING));
     assert!(changed.contains(&tests.to_owned()), "{changed:?}");
 }
+
+// 490 T69: a repair spanning features (`T=T01,901:T03 F=900`, as r628's was) hands in: both features' boxes ticked on `staging` in
+// its one commit. Red on the old code: the scratch ref was asked as `refs/l7r/hand-in/900-901:T03`, no valid ref name, and the
+// hand-in stopped with its work put back.
+#[test]
+fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
+    let w = World::new("flow-hand-in-spanning");
+    let other = "specs/901-flow";
+    put(&w.root, &format!("{other}/tasks.md"), "# Tasks - feature 901\n\n## Tasks\n\n- [ ] T03 [kind: mechanism/tooling] the other feature's task\n      research: rendering\n- [ ] T04 [kind: mechanism/tooling] left open\n      research: rendering\n");
+    put(
+        &w.root,
+        &format!("{other}/plan.md"),
+        "# Plan - feature 901\n",
+    );
+    put(&w.root, &format!("{other}/spec.md"), super::SPEC_MD);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "901 opened"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let mut trees = l7r_shared::builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        t.tasks = vec!["T01".to_owned(), "901:T03".to_owned()];
+    }
+    l7r_shared::builder_pool::write(&w.common, &trees).unwrap();
+    let was = w.tip(STAGING);
+    put(&w.tree, WORK, "the flow's work\n");
+    let args = ["T01,901:T03".to_owned(), super::FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "MSG" => "900 T01, 901 T03: the repair\n\nDecisions: none".to_owned(),
+        _ => String::new(),
+    };
+    handed(&l7r_gate_land::land::hand_in_with(&args, &w.tree, &var));
+    let tip = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{tip}^")), was);
+    assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
+    let theirs = l7r_shared::speckit::tasks::all_text_at(&w.root, &tip, "901");
+    assert!(
+        l7r_shared::speckit::tasks::archived(&theirs, "T03"),
+        "{theirs}"
+    );
+    let kept = git(&w.root, &["for-each-ref", "refs/l7r/hand-in/"]);
+    assert_eq!(kept, "");
+}

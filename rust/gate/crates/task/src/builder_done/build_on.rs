@@ -22,10 +22,7 @@ pub(super) fn waits(
 ) -> Option<String> {
     let names: Vec<String> = tasks
         .iter()
-        .map(|t| {
-            let (f, t) = l7r_shared::lane_log::own(feature, t);
-            format!("{f}-{t}")
-        })
+        .map(|t| l7r_shared::lane_log::ref_name(feature, t))
         .collect();
     let waiting = uncarried(&p.clone, dones);
     let bases = held_bases(p, tasks, feature);

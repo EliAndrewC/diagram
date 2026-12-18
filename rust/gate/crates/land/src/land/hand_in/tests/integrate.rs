@@ -449,6 +449,36 @@ fn past_the_bound_on_lost_swaps_the_work_is_left_uncommitted_on_its_head() {
     has(&git(&tree, &["status", "--porcelain"]), "rust/fix.rs");
 }
 
+// 490 T69: an integrate repair whose one task is another feature's (`T=9002:T02 F=9001`) keeps its lost swap's commit under that
+// task's own feature. Red before: `git update-ref refs/l7r/hand-in/9001-9002:T02` failed, a name git refuses.
+#[test]
+fn a_lost_swap_of_another_feature_s_task_is_kept_under_its_own_feature() {
+    let (_dir, root, tree, staging, _main) = main_world("integrate-spanning", false);
+    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-18T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"9002:T02\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [], \"attempt\": \"a\"}\n");
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-18T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{staging}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    hold(&root, &tree, "9001", "9002:T02", "r2");
+    put(&tree, "rust/lib.rs", "fn fixed() {}\n");
+    let once = Rc::new(Cell::new(false));
+    let (root_, once_) = (root.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let t = tip(&root_);
+            let other = on(&root_, &t, "another", &[("rust/lib.rs", "fn other() {}\n")]);
+            git(&root_, &["update-ref", STAGING, &other]);
+        }
+    });
+    let said = handed(&tree, "9002:T02", "9001");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "stops in conflict: rust/lib.rs");
+    assert!(holds(&root, "refs/l7r/hand-in/9002-T02") && held(&root));
+    put(&tree, "rust/lib.rs", "fn other() {}\nfn fixed() {}\n");
+    git(&tree, &["add", "-A"]);
+    let said = handed(&tree, "9002:T02", "9001");
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(!holds(&root, "refs/l7r/hand-in/9002-T02"));
+    answered(&root, "r2");
+}
+
 #[test]
 fn an_integrate_hand_in_refuses_with_nothing_done() {
     let (_dir, root, tree, staging, main) = main_world("integrate-refused", true);

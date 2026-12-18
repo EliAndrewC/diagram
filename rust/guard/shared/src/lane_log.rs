@@ -226,6 +226,15 @@ pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
         .unwrap_or((feature, task))
 }
 
+// The name a ref keeps `task` of `feature`'s hand-in under, `<feature>-<task>` after the ref's prefix, its own feature's ([`own`]):
+// `490-489:T80` is no name git takes. Every ref named for one task is named here - the done refs (464 T129), the hand-in's scratch
+// refs (490 T69: repair r628's stopped on it, 2026-12-18) and each refusal naming one.
+#[must_use]
+pub fn ref_name(feature: &str, task: &str) -> String {
+    let (f, t) = own(feature, task);
+    format!("{f}-{t}")
+}
+
 impl HandIn {
     // Each of its tasks with its own feature ([`own`]), in the done line's order.
     #[must_use]

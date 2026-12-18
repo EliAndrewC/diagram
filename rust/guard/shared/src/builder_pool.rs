@@ -209,10 +209,15 @@ pub struct Started {
     pub base: String,
 }
 
-// The ref a tree's own base is kept at until its release (plan D18): `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`.
+// The ref a tree's own base is kept at until its release (plan D18): `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`,
+// another feature's under its own as the task branch names it ([`crate::task_refs::branch_of`]). WHY (490 T69): `490-T65-489:T80`
+// is no name git takes, so a repair spanning features had no base ref, though its handout said one was kept.
 #[must_use]
 pub fn base_ref(feature: &str, tasks: &[String]) -> String {
-    format!("refs/l7r/base/{feature}-{}", tasks.join("-"))
+    let tasks: Vec<&str> = tasks.iter().map(String::as_str).collect();
+    let branch = crate::task_refs::branch_of(feature, &tasks);
+    let name = branch.trim_start_matches("task/").replace('+', "-");
+    format!("refs/l7r/base/{name}")
 }
 
 // The registry's entries as written.
@@ -461,6 +466,11 @@ mod tests {
             base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
             "refs/l7r/base/461-T1-T2"
         );
+        // 490 T69: another feature's task under its own feature, a name git takes
+        let spanning = base_ref("490", &["T65".to_owned(), "489:T80".to_owned()]);
+        assert_eq!(spanning, "refs/l7r/base/490-T65-489-T80");
+        let alone = base_ref("490", &["489:T80".to_owned()]);
+        assert_eq!(alone, "refs/l7r/base/489-T80");
         // a registry that cannot be written says where
         let err = write(&dir.join("gone"), &[]).unwrap_err();
         assert!(err.contains("builder-pool.json"), "{err}");

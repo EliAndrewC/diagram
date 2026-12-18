@@ -50,7 +50,7 @@ use super::super::carry::apply::{apply, Applied};
 use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
-use super::{decisions, io, lined, must, said, stepped, Asked, REFS};
+use super::{decisions, io, lined, must, said, scratch_ref, stepped, Asked};
 
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-integrate-message";
@@ -88,7 +88,7 @@ fn entry(f: &Found) -> Option<Repair> {
 
 // The scratch ref a carried commit is kept at while its carry stands stopped.
 fn scratch(f: &Found) -> String {
-    format!("{REFS}{}-{}", f.feature(), f.tasks()[0])
+    scratch_ref(f.feature(), &f.tasks()[0])
 }
 
 // The integrate repair handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, then a `commit` and

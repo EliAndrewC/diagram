@@ -16,8 +16,8 @@
 //    whatever the knob says ([`followed`], plan D18 and D24's way-back row) - so a fetch that fails refuses with nothing done (the
 //    plan's step 3 fetches after the scratch commit; fetching first changes nothing else and leaves no scratch commit to undo). The
 //    fetch is asked only for `origin`: in phase 1 nothing reads `origin/main`, and the clone's HEAD is in the shared object store;
-// 3. the work is committed as a SCRATCH commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>` (one ref a task, as
-//    the done refs), the base's sha written to `<the tree's git dir>/l7r-hand-in/<feature>-<first task>.base`;
+// 3. the work is committed as a SCRATCH commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>` (one ref a task,
+//    under its own feature, as the done refs), the base's sha written to `<the tree's git dir>/l7r-hand-in/<feature>-<first task>.base`;
 // 4. the tree is detached at the base and the scratch commit applied with T05's no-commit carry (`carry::apply`, the carry's rules
 //    whole). Each outcome:
 //    - verified: the rules' resolved list written beside the base file (`.resolved`, one `path (rule)` line each) and on to step 5;
@@ -92,6 +92,7 @@ use l7r_gate_task::tick::Section;
 use l7r_shared::builder_pool::{self, Base};
 use l7r_shared::builder_queue::repairs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
+use l7r_shared::lane_log::ref_name;
 use l7r_shared::tiers;
 
 use super::carry::apply::{apply, ended, verified, Applied};
@@ -101,6 +102,12 @@ use super::{Land, Pass};
 
 // Where a hand-in's scratch commit is kept while it stands (data-model.md, "Refs").
 pub(super) const REFS: &str = "refs/l7r/hand-in/";
+
+// The scratch ref of one `task` of `feature`'s hand-in, under the task's own feature ([`ref_name`]).
+fn scratch_ref(feature: &str, task: &str) -> String {
+    format!("{REFS}{}", ref_name(feature, task))
+}
+
 // The directory of the tree's own git directory holding a standing hand-in's base and its rules' resolved list.
 const FILES: &str = "l7r-hand-in";
 
@@ -512,11 +519,7 @@ impl Hand<'_> {
         for task in self.f.tasks() {
             git(
                 &self.tree,
-                &[
-                    "update-ref",
-                    "-d",
-                    &format!("{REFS}{}-{task}", self.f.feature()),
-                ],
+                &["update-ref", "-d", &scratch_ref(self.f.feature(), task)],
             )?;
         }
         let _ = std::fs::remove_dir_all(&self.files);
@@ -681,7 +684,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
-    let key = format!("{}-{}", f.feature(), f.tasks()[0]);
+    let key = ref_name(f.feature(), &f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
     let scratch = format!("{REFS}{key}");
     let (rc, standing) = git(&tree, &["rev-parse", "-q", "--verify", &scratch])?;
@@ -773,7 +776,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
 fn placed(hand: &Hand) -> Result<Applied, String> {
     let began = SystemTime::now();
     for task in hand.f.tasks() {
-        let name = format!("{REFS}{}-{task}", hand.f.feature());
+        let name = scratch_ref(hand.f.feature(), task);
         must(&hand.tree, &["update-ref", &name, &hand.sha])?;
     }
     io(std::fs::write(hand.file("held"), &hand.held))?;
