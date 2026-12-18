@@ -50,6 +50,9 @@ pub struct Ask<'a> {
     pub shared: Option<&'a l7r_gate_plan::plan::Shared>,
     // Whether the task's plan section is owed at this ask ([`Section`], 461 T44): always at a tick and a landing.
     pub section: Section,
+    // The tasks.md text the task's line is read from in place of `dir`'s (477 T200): the lane batch's snapshot's, for a task the first
+    // pass lets through on its box there (the land's `snapshot_box.rs`); None reads `dir`'s own.
+    pub tasks_text: Option<String>,
     // The tree's changed paths against its base, at a hand-in's own tick (486 T05): the wording-only check reads them in place of
     // the commits since the task's `make task-start`, a window that at the hand-in holds every hand-in on `staging` since (the
     // task's own commit not yet made, its `done` line not yet written); None reads the commits, as a tick and a landing do.
@@ -107,6 +110,7 @@ impl<'a> Ask<'a> {
             env,
             shared: None,
             section: Section::Owed,
+            tasks_text: None,
             changed: None,
             repair: None,
         }
@@ -543,11 +547,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         .into_iter()
         .collect();
     let tasks = dir.join("tasks.md");
-    // the whole open tasks, a rolled-over part's too (477 T330)
-    let text = if tasks.is_file() {
-        crate::open_tasks::read(dir)?
-    } else {
-        String::new()
+    let text = match &ask.tasks_text {
+        Some(text) => text.clone(),
+        // the whole open tasks, a rolled-over part's too (477 T330)
+        None if tasks.is_file() => crate::open_tasks::read(dir)?,
+        None => String::new(),
     };
     let asked = [
         boxes_refusal(

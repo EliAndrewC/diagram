@@ -42,6 +42,8 @@ WHY="<reason>"` for each before the first edit. Every task writes prose or code:
 
 ## Tasks
 
+- [ ] T20 [kind: local/tooling] dead readers of the landing's tick checks after T07: lane attribute.rs's ORDERING (468 T164) parses a first-pass 'tick: refused - the round arbiter's tooling fix is open' row a lane batch's landing no longer writes (cheap.rs task_rows asks no tick check under L7R_LANE_BATCH), and task tick.rs's pass_ask doc and refusal.rs's Ask::tasks_text are set by no caller but their tests since T07 took out 477 T200's snapshot-line refusal - each removed or its reader re-pointed, a test through attribute.rs
+      research: rendering
 - [ ] T27 [kind: local/tooling] lane attribute.rs filing()'s CLOSING arm (462 T636: 'tick: refused - this tick would close the feature, and: ... has no report.md') reads a closing-tick row a lane batch's landing no longer writes - cheap.rs task_rows skips tick::checks_of and so close_owed under L7R_LANE_BATCH (486 T07); remove the CLOSING/REPORT arm and re-point attribute/tests.rs's LANE_65 case to the claims row alone, a test through attribute.rs (found by 486 T20)
       research: rendering
 - [ ] T28 [kind: mechanism/tooling] lane runner/run/snapshot/pending.rs (477 T196) holds a change out before the gate for a round-arbiter fix pending on a task outside the batch, a hold for the tick refusal (reviews closing::landing::fix_hold_landing) a lane batch's first pass no longer asks since 486 T07 (cheap.rs task_rows) - decide whether the pre-gate hold still guards anything (a hand-in's own tick asks it) and remove it or re-point it, its five held_out.rs pending cases with it (found by 486 T20)
