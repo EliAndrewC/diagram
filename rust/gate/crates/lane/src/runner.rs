@@ -715,7 +715,7 @@ pub(crate) fn knob(
 // The commits of every hand-in on the lane of `common`, read as `make lane` reads them: kept by a done ref or a task branch
 // (`task_refs`, 463 T155), a read that failed none.
 fn on_lane(common: &Path) -> BTreeSet<String> {
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let refs = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
     log::on_lane(log::hand_ins(&pool), &refs, &log::read(common))
         .into_iter()
@@ -733,8 +733,23 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
     // 464 T89: a plain `kill <pid>` of the runner ends its whole group, its `make land` gate with it
     term::catch();
+    // 477 T733: the step and the run list's sweep read the logs each poll - kept parsed, only their appended bytes read again
+    keep_logs();
     work_cli_with(common, env, exec_live)
 }
+
+// THE LOGS KEPT PARSED (477 T733, `l7r_shared::lane_log::tail`): a runner reads the lane's and the pool's logs many times a poll,
+// from its step and its run-list sweep, so it keeps them parsed and reads only their appended bytes again. The switch is the
+// process's, so a test build (one process for every test, some rewriting a log in place) keeps it off, as [`supervise`]'s
+// test build has no supervisor.
+#[cfg(not(test))]
+fn keep_logs() {
+    l7r_shared::lane_log::tail::enable();
+}
+
+// The test build's [`keep_logs`]: every reading the whole file.
+#[cfg(test)]
+fn keep_logs() {}
 
 // [`work_cli`] with its `exec` ([`Exec`]).
 fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec) -> Reply {

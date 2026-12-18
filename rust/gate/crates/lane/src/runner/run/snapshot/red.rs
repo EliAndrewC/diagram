@@ -327,7 +327,7 @@ fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
 //
 // The pool's log unwritable.
 pub(in crate::runner::run) fn hand_ins_built_on(common: &Path) -> Result<(), String> {
-    let lines = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let lines = crate::log::pool(common);
     let mut owed = Vec::new();
     for (i, x) in lines.iter().enumerate() {
         if x["event"] != BUILT_ON_REFUSED || x["at"] != "eject" {

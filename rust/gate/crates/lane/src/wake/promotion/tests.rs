@@ -130,6 +130,7 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
     assert_eq!(sleeps.get(), 0);
     let said = || {
         log::read(&common)
+            .to_vec()
             .iter()
             .filter(|l| l["why"] == FROZEN)
             .count()
@@ -214,6 +215,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     assert_eq!(wait(&w).unwrap(), ["another line"]);
     assert_eq!(asks.get(), 2);
     let said = log::read(&common)
+        .to_vec()
         .iter()
         .filter(|l| l["why"] == UNHELD)
         .count();

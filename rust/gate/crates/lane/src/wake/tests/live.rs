@@ -261,7 +261,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
         }
     });
     assert_eq!(got.unwrap(), ["lane: still held"]);
-    assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
+    assert!(!log::read(c).to_vec().iter().any(|l| l["why"] == DEAD));
     // released at the tenth sleep with no runner started: the death said one grace later, six polls on
     let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
         if n == 10 {
@@ -316,7 +316,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         ["lane: the lane is still HELD (17 min, by the coordinator: a landing by hand) and 1 hand-in(s) wait under it, which no runner serves until it is released - make lane-release lifts the hold and starts the runner"]
     );
     assert_eq!(sleeps, 10);
-    let last = log::read(c).pop().unwrap();
+    let last = log::read(c).to_vec().pop().unwrap();
     assert_eq!(
         (last["why"].as_str(), last["held_since"].as_str()),
         (Some(super::super::HOLD), Some("1970-01-01T00:00:00Z"))
@@ -342,7 +342,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     );
     assert_eq!(sleeps, 0);
     // both at once, as the function says them; a hold a second short of the bound says nothing
-    let lane = log::read(c);
+    let lane = log::read(c).to_vec();
     let young = l7r_shared::lane_hold::Hold {
         utc: "1970-01-01T00:10:00Z".to_owned(),
         ..old

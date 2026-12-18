@@ -24,7 +24,7 @@ fn held_until_landed(common: &Path, held: &[(&str, Value)], state: &BatchState) 
     for (event, fields) in held {
         log::append(common, "t", event, fields).unwrap();
     }
-    let open = log::batches(&log::read(common)).pop().unwrap();
+    let open = log::batches(&log::read(common).to_vec()).pop().unwrap();
     assert_eq!(&open.state, state);
     let clock = Cell::new(1000.0);
     let (now, sleep) = (|| clock.get(), |s: f64| clock.set(clock.get() + s));

@@ -154,11 +154,11 @@ pub fn owe(
 fn started(common: &Path) -> Vec<Value> {
     let mut last: BTreeMap<String, Value> = BTreeMap::new();
     for l in log::read(common)
-        .into_iter()
+        .iter()
         .filter(|l| l["event"] == "owed" && l["tier"] == TIER)
     {
         if let Some(r) = l["repair"].as_str() {
-            last.insert(r.to_owned(), l);
+            last.insert(r.to_owned(), l.clone());
         }
     }
     last.into_values()
@@ -381,7 +381,7 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         let written = log::append(common, now, "owed", &Value::Object(m))
             .and_then(|()| log::append(common, now, moves::MOVE, &mv));
         if written.is_ok() {
-            made.extend(log::read(common).pop());
+            made.extend(log::read(common).last().cloned());
         }
     }
     made

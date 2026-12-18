@@ -311,7 +311,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .cloned()
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     Lane {
         tier,
         waiting,

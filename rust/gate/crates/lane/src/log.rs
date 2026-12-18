@@ -28,10 +28,17 @@ pub const DIR: &str = l7r_shared::lane_wake::DIR;
 pub const FILE: &str = l7r_shared::lane_wake::FILE;
 pub use l7r_shared::lane_log::write::{append, path, EVENTS};
 
-// The lane's log under `common`, read.
+// The lane's log under `common`, read: in the runner, its kept rows shared, never copied (477 T733, `l7r_shared::lane_log::tail`);
+// a slice of its lines by `Deref`.
 #[must_use]
-pub fn read(common: &Path) -> Vec<Value> {
-    lines_of(&path(common))
+pub fn read(common: &Path) -> std::sync::Arc<l7r_shared::lane_log::tail::Rows> {
+    l7r_shared::lane_log::tail::rows(&path(common))
+}
+
+// The pool's log under `common` (`l7r_shared::builder_queue::LOG`), read as [`read`] reads the lane's (477 T733).
+#[must_use]
+pub fn pool(common: &Path) -> std::sync::Arc<l7r_shared::lane_log::tail::Rows> {
+    l7r_shared::lane_log::tail::rows(&common.join(l7r_shared::builder_queue::LOG))
 }
 
 // THE COMMITS OF `hand_ins` READ AS LANDED ON `rev` (461 T79), the `on_main` every caller hands [`state`] through [`World`]: those

@@ -57,7 +57,7 @@ pub(super) fn past(
     if stuck::standing(&lane, &chain[..=p]).is_none() {
         return to.to_owned();
     }
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let all = log::hand_ins(&pool);
     while let Some(j) = chain[..=p]
         .iter()

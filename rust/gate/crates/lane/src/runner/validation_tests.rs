@@ -62,6 +62,7 @@ fn validation_off_parks_the_open_batch_at_the_start_and_on_again_resumes_it() {
     };
     assert_eq!(work(&mut run).unwrap(), "idle");
     let start = log::read(&common)
+        .to_vec()
         .into_iter()
         .find(|l| l["event"] == "start")
         .unwrap();

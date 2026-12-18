@@ -76,7 +76,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
 
 impl Shape {
     fn lane(&self) -> Vec<Value> {
-        log::read(&self.common)
+        log::read(&self.common).to_vec()
     }
 
     fn eject(&self, batch: &str, change: &str, reason: &str) -> Reply {

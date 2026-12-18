@@ -107,7 +107,7 @@ pub(super) fn staged(common: &Path) -> Result<bool, String> {
 
 // Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
 fn bases(common: &Path) -> BTreeMap<String, String> {
-    log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+    crate::log::pool(common)
         .iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] == true)
         .filter_map(|l| {
@@ -182,7 +182,7 @@ pub const REVIEW_ONLY: &str = "review_only";
 // bundle, never ticked. WHY: such a hand-in asks no first pass (`hand_in::integrate` step 4) on the ground that this review reads its
 // Decisions list, and with no `handed_in` it is no change of the batch.
 fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
-    let integrated: Vec<String> = log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+    let integrated: Vec<String> = crate::log::pool(common)
         .iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] != true && l["base"] == "staged")
         .filter(|l| l["repair_of"].is_string())

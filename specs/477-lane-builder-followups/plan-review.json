@@ -7127,6 +7127,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T733 (477 T730's measurement: the lane runner reads its logs whole many times a poll)": {
+   "sha256": "d66370b04d4d95a75dd1b3cf0b8df30cecfc16bb01394dd7940a401497084591",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T733 Approach (checklist part A)": {
+   "sha256": "8c8fc39c96e326bcb3cb37409fbd891bb26b7ba872627b9da17df91c709c41f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -30010,6 +30022,150 @@
      "summary": "Done measured as 56 of 57 landed tasks with builder minutes; the one left, T720, built inside T718 with no builder of its own, left without builder minutes",
      "class": "within",
      "why": "A task that had no builder session of its own has no builder minutes to attribute; that is a correct outcome, not a defect left or a case excluded from the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T733 (477 T730's measurement: the lane runner reads its logs whole many times a poll)",
+    "### T733 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 tail reader",
+     "summary": "l7r_shared::lane_log::tail keeps each file's device, inode, offset, a hash of the bytes before the offset and of its first HEAD bytes, and the parsed complete-line rows; a later reading parses only the appended lines; lines_of, lines_with and kept::lines_kept serve from it while the switch is on",
+     "class": "within",
+     "why": "The task line's own mechanism: a tail reader keeping the parsed rows and taking only the bytes appended since, keyed by file id and offset. Keeping each reader's lines identical to a whole read is cache correctness, not an exactness standard."
+    },
+    {
+     "id": "D2 one process switch, runner and correctness tier only",
+     "summary": "runner::keep_logs turns keeping on at the start of the runner's work_cli and the correctness tier's; short-lived processes (guards, make lane) keep no copy",
+     "class": "within",
+     "why": "The task line asks for one copy shared by the step and the sweep in the runner. Leaving short-lived processes as they are keeps their peak memory, in line with the GM's 2026-12-16 'saving RAM is our biggest bottleneck'."
+    },
+    {
+     "id": "D3 shared rows",
+     "summary": "log::read and the new log::pool return Arc<Rows> with no copy, and every pool-log read in the lane crate's library goes through log::pool",
+     "class": "within",
+     "why": "This is how the step and the sweep share the parsed rows, as the task line asks. The 0.11 ms and 0.07 ms against 102.9 ms and 157.6 ms carry their date and method."
+    },
+    {
+     "id": "D4 HEAD GUESS knob",
+     "summary": "a new HEAD GUESS constant beside kept's TAIL",
+     "class": "within",
+     "why": "A new constant of the rewrite check, labeled as a guess. Nothing is moved."
+    },
+    {
+     "id": "D5 order",
+     "summary": "after T730, beside T732, with T734 building on this reader",
+     "class": "within",
+     "why": "Sequencing that the task line's source (T730) settles. The plan has no scope effect."
+    },
+    {
+     "id": "D6 done bar moved to 489 T24",
+     "summary": "The Green exit is the crates' tests and the red-first rchar test. The task line's done bar (per-thread /proc counters under 20 MB read and 1 s CPU a poll) is read after landing by 489 T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The bar is the session's task line, not the GM's words, and it is carried rather than dropped: the block states that 489 T24 reads it. That task's line is not in the bundle, so this ruling rests on the block's statement. The live per-thread counters belong to the one live runner, which is built from landed code; a second runner on the live logs would hand out work in parallel. Boxes tick when the work reaches develop (the GM, 2026-12-08). The test measures the same counter (rchar) on the mechanism before landing."
+    },
+    {
+     "id": "D7 shared-crate readers still copy",
+     "summary": "builder_queue::policy::on_main, wait_for and handout::idle take a copy out of the kept rows when the runner calls them (61.8 ms and 31.4 ms a copy, against a 102.9 ms and 157.6 ms parse)",
+     "class": "within",
+     "why": "The task line asks that the runner stop reading and re-parsing its logs on every call. These callers no longer do either; what they keep is an in-memory copy, measured as cheaper. No wrong outcome is shown, and whether the copies matter against the 1 s CPU bar is the carried measurement (D6). This ruling stands on its own facts, not on D6's reasoning."
+    },
+    {
+     "id": "D8 lane crate test build switch off",
+     "summary": "runner::keep_logs is a #[cfg(test)] no-op, because one test process runs every lane test and some rewrite a log in place at its length",
+     "class": "within",
+     "why": "A test-build arrangement. The reader itself is tested in the shared crate (lane_log/tail/tests.rs). Whether the rewrite risk it exposes is acceptable in production is D9."
+    },
+    {
+     "id": "D9 same-length in-place rewrite left undetected",
+     "summary": "An exception to Approach constraint 2 ('A rewritten ... file is read afresh'): a rewrite in place that keeps both hashed runs alike is served stale. It is left on the premise 'no writer rewrites either log in place', while the Approach keeps every JSON-lines file read through lines_of, lines_with or lines_kept while the switch is on",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Judged case by case. (a) lane.jsonl and builder-pool.log: an append-only log's sampled rewrite check is legitimate, because hashing the whole file each poll is the whole read the task removes. That would pass if the premise carried its search. (b) Every other JSON-lines file the switch keeps: the premise is stated only for 'either log', and the block gives no search space at all (no command, no list of writers). Yet the only evidence the block cites cuts the other way: a lane test (runner::run::tests::stream's squash test) rewrites a log in place and fails with the switch on. A same-length in-place rewrite of any kept file would make the runner act on stale rows, which is a wrong outcome, and the plan's own constraint 2 says it cannot happen. Fix one of two ways. Either limit keeping to the runner's two logs (which is all the task line's 'its logs' asks for). Or state the search: the command that lists every writer of every file read through lines_of, lines_with or lines_kept in the runner process, showing none rewrites in place (and saying what the squash test's rewrite stands for). Then restate constraint 2 to match."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T733 (477 T730's measurement: the lane runner reads its logs whole many times a poll)",
+    "### T733 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A tail reader, l7r_shared::lane_log::tail, keeps each kept log's device, inode, offset read to and parsed complete lines, and reads only from that offset on",
+     "class": "within",
+     "why": "The task line's mechanism verbatim: 'a tail reader keeping the parsed rows and taking only the bytes appended since (file id and offset)'."
+    },
+    {
+     "id": "D2",
+     "summary": "Only lane.jsonl and builder-pool.log are kept (KEPT_LOGS); every other file is read whole, as before",
+     "class": "within",
+     "why": "The task line names exactly these two logs as the runner's whole reads (lane.jsonl 11.66 MB, builder-pool.log 4.49 MB); other files stay as they were, so nothing outside the task changes."
+    },
+    {
+     "id": "D3",
+     "summary": "Rewrite detection beyond file id and offset: hashes of the first bytes (HEAD, a new GUESS knob) and of the bytes before the kept offset (kept's tail_of, reused); a truncated, replaced or missing log, or one whose hashed runs changed, is read afresh",
+     "class": "within",
+     "why": "Strengthens the task line's file-id-and-offset check toward its constraint that every reader sees what a whole read gives; adds no behavior the task did not ask for."
+    },
+    {
+     "id": "D4",
+     "summary": "lines_of, lines_with and kept::lines_kept serve kept rows while the process switch is on and read as before with it off; edge behaviors (torn last line, non-JSON line, non-UTF-8 file) match a whole read",
+     "class": "within",
+     "why": "Keeps the readers' output unchanged while removing the re-reads the task line counts (162 whole-log read sites)."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane crate's log::read and new log::pool return the kept rows shared (Arc<Rows>) with no copy; every pool-log read in the crate goes through log::pool",
+     "class": "within",
+     "why": "The task line's 'shared by the step and the sweep'; the timings (whole parse 102.9/157.6 ms vs shared 0.11/0.07 ms, 2026-12-17, Instant) show the copy would keep part of the CPU cost the task removes."
+    },
+    {
+     "id": "D6",
+     "summary": "The switch is turned on only by the runner's work_cli and the correctness tier's; short-lived processes (guards, make lane) keep no copy",
+     "class": "within",
+     "why": "The task is the lane runner's reads; leaving other processes as they were keeps their peak memory from rising."
+    },
+    {
+     "id": "D7",
+     "summary": "The switch is a #[cfg(test)] no-op in the lane crate's test build, because one test process runs every lane test and some rewrite a log by hand at its length",
+     "class": "within",
+     "why": "The production runner behaves as the task asks; where the tail reader is tested (lane_log/tail/tests.rs, the red-first rchar test) is test layout, not a change to what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "A log rewritten in place at the same or greater length that keeps both hashed runs alike is served as appended (left; was round 1's NOT LEGITIMATE D9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's three grounds are met: the exception is now stated in constraint 2 itself rather than hidden under 'a rewritten file is read afresh'; its scope is the two logs alone (KEPT_LOGS, any other file read whole, test another_file_is_read_whole), not every JSON-lines file; and the premise is now observed 2026-12-17 with a method (both writers open append(true), no other non-test code writes, truncates or renames either log). On purpose and wording: the task line itself specifies 'file id and offset', a mechanism that assumes append-only and does not detect any in-place rewrite; detecting every mid-file overwrite would need the whole read (949,013 bytes in the red-first test) the task exists to remove. The residual is narrower than what the task line asked for. Note, not blocking: the grep covers *.rs only and searches by constant name, so a non-Rust writer or a string-literal path would be missed; but truncation, replacement and a changed hashed run are caught whoever writes, and nothing in the bundle evidences a writer that overwrites mid-file at equal or greater length except the hand-written test. Constraint 2 says 'grown'; the same premise covers the same-length case."
+    },
+    {
+     "id": "D9",
+     "summary": "The task line's done bar (per-thread /proc counters under 20 MB read and 1 s CPU a poll) is read after landing by 489 T24; Green here is the crates' tests and the red-first rchar test",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which ruled it LEGITIMATE: the live counters can only be read on a runner built from this commit, so the measurement is filed rather than dropped (489 T24, 477 at its task cap)."
+    },
+    {
+     "id": "D10",
+     "summary": "Shared-crate readers outside the lane crate (builder_queue::policy::on_main, wait_for, handout::idle) take a copy of the kept rows when the runner calls them, left to 489 T24's counters",
+     "class": "within",
+     "why": "They no longer re-read or re-parse the file, which is what the task line asks ('reads its logs once a poll, not each callee'); the copy's CPU is measured against the task's bar by 489 T24 (D9). Not a narrowing of the mechanism asked."
+    },
+    {
+     "id": "D11",
+     "summary": "Order: after T730, beside T732; T734 builds on this reader. Exits: Green the shared and lane crates' tests; Red recorded and ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Scheduling and exits decide nothing the task line left open about scope."
     }
    ]
   }

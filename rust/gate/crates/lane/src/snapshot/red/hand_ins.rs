@@ -126,7 +126,7 @@ pub(super) fn merge_red(
 // after the merge.
 fn answered(common: &Path, merge: &str, after: &[String]) -> Option<String> {
     let batch = format!("main-{merge}");
-    let dones = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let dones = crate::log::pool(common);
     let held = |l: &Value| {
         l["commit"]
             .as_str()

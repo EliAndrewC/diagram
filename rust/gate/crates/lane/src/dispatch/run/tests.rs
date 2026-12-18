@@ -66,6 +66,7 @@ fn within(done: impl Fn() -> bool) -> bool {
 // The moves of `common`'s lane log named `m`.
 fn moves_named(common: &Path, m: &str) -> Vec<Value> {
     log::read(common)
+        .to_vec()
         .into_iter()
         .filter(|l| l["event"] == moves::MOVE && l["move"] == m)
         .collect()
@@ -212,7 +213,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     run_list(&common, &["477 T416", "485 T01"], "2026-12-12T19:45:13Z");
     assert!(next(&common, &env, now, None).is_empty());
     assert!(next(&common, &|_: &str| None, now, pick()).is_empty());
-    assert!(log::read(&common).is_empty());
+    assert!(log::read(&common).to_vec().is_empty());
     let made = next(&common, &env, now, pick());
     assert_eq!(made.len(), 1);
     let d = &made[0];
@@ -358,6 +359,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     assert_eq!(moves_named(&common, ENDED).len(), 4);
     // the quiet one owes nothing: written info, no wake
     let owed: Vec<Value> = log::read(&common)
+        .to_vec()
         .into_iter()
         .filter(|l| l["event"] == "owed")
         .collect();

@@ -14,7 +14,7 @@ const NOW: &str = "2026-11-28T20:00:00Z";
 fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
     let record = "docs/settings/switches.json";
     let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
-    none && log::read(&checkout.join(".git")).is_empty()
+    none && log::read(&checkout.join(".git")).to_vec().is_empty()
 }
 
 #[test]
@@ -44,7 +44,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         l7r_shared::tiers::hand_in_base(&common),
         Ok(l7r_shared::builder_pool::Base::Clone)
     );
-    let line = log::read(&common).pop().unwrap();
+    let line = log::read(&common).to_vec().pop().unwrap();
     let want = json!({"utc": NOW, "event": "knob", "knob": "hand-in-base", "from": "origin", "to": "clone", "why": "phase 1 again", "who": "Tester"});
     assert_eq!(line, want);
     // the command line's own form, its time the clock's
@@ -76,9 +76,9 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         "{}",
         develop.stdout
     );
-    assert_eq!(log::read(&common).len(), 3);
+    assert_eq!(log::read(&common).to_vec().len(), 3);
     // a knob line is no batch's and no hand-in's: the lane reads as it did
-    assert!(log::batches(&log::read(&common)).is_empty());
+    assert!(log::batches(&log::read(&common).to_vec()).is_empty());
     // the record is the coordinator's tree's, never the main checkout's
     assert!(coordinator.join("docs/settings/switches.json").is_file());
     assert!(!dir.path().join("docs/settings/switches.json").exists());
@@ -247,7 +247,7 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
     );
     assert_eq!(git(&coordinator, &["status", "--porcelain"]), "");
     assert!(!root.join("docs/settings/switches.json").exists());
-    let line = log::read(&common).pop().unwrap();
+    let line = log::read(&common).to_vec().pop().unwrap();
     assert_eq!(
         (
             line["event"].clone(),

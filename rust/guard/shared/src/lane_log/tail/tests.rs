@@ -1,0 +1,210 @@
+use std::path::Path;
+
+use super::enable;
+use crate::tempdir::TempDir;
+
+// The bytes this thread has read by `read`-family calls (`/proc/thread-self/io`'s `rchar`): the figure 477 T730 measured the
+// runner's threads by.
+fn rchar() -> u64 {
+    std::fs::read_to_string("/proc/thread-self/io")
+        .unwrap()
+        .lines()
+        .find_map(|l| l.strip_prefix("rchar: "))
+        .unwrap()
+        .parse()
+        .unwrap()
+}
+
+fn append(file: &Path, text: &str) {
+    use std::io::Write as _;
+    let mut f = std::fs::OpenOptions::new().append(true).open(file).unwrap();
+    f.write_all(text.as_bytes()).unwrap();
+}
+
+// A log of `rows` lines of about 100 bytes each.
+fn big(file: &Path, rows: usize) {
+    let line = |i: usize| {
+        format!(
+            "{{\"event\":\"owed\",\"n\":{i},\"why\":\"{}\"}}\n",
+            "x".repeat(60)
+        )
+    };
+    std::fs::write(file, (0..rows).map(line).collect::<String>()).unwrap();
+}
+
+// 477 T733: with the tail reader on, a second reading of a grown log reads only what was appended (and a little to tell an
+// append from a rewrite), not the whole log again - and returns every line, the new ones last.
+#[test]
+fn a_second_reading_reads_only_the_appended_bytes() {
+    let t = TempDir::new("tail-append");
+    let file = t.path().join("lane.jsonl");
+    big(&file, 10_000);
+    enable();
+    assert_eq!(crate::lane_log::lines_of(&file).len(), 10_000);
+    append(&file, "{\"event\":\"run\",\"n\":-1}\n");
+    let before = rchar();
+    let lines = crate::lane_log::lines_of(&file);
+    let read = rchar() - before;
+    assert_eq!(
+        (lines.len(), lines[10_000]["event"].as_str()),
+        (10_001, Some("run"))
+    );
+    assert!(read < 4_096, "read {read} bytes");
+}
+
+// The `event` of each object, in order.
+fn events(lines: &[serde_json::Value]) -> Vec<&str> {
+    lines
+        .iter()
+        .map(|l| l["event"].as_str().unwrap_or_default())
+        .collect()
+}
+
+// A file rewritten - shorter, or its bytes before the kept offset changed - is read afresh from its start, not appended to.
+#[test]
+fn a_rewritten_file_is_read_afresh() {
+    let t = TempDir::new("tail-rewrite");
+    let file = t.path().join("lane.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n{\"event\":\"b\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a", "b"]);
+    std::fs::write(&file, "{\"event\":\"c\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["c"]);
+    std::fs::write(&file, "{\"event\":\"d\"}\n{\"event\":\"e\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["d", "e"]);
+}
+
+// A last line with no `\n` yet is read in that reading alone, and read whole once its writer ends it; a line that is no object
+// is skipped, as the whole-file parse skips it.
+#[test]
+fn an_unended_last_line_is_never_kept() {
+    let t = TempDir::new("tail-unended");
+    let file = t.path().join("lane.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n[1]\nnot json\n{\"event\":\"b\"}").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a", "b"]);
+    assert_eq!(events(&super::rows(&file)), ["a", "b"]);
+    append(&file, ",\"more\":1}\n");
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a"]);
+    std::fs::write(&file, "{\"event\":\"a\"}\n{\"event\":\"b\"").unwrap();
+    append(&file, ",\"more\":1}\n");
+    let lines = crate::lane_log::lines_of(&file);
+    assert_eq!(
+        (events(&lines), lines[1]["more"].as_i64()),
+        (vec!["a", "b"], Some(1))
+    );
+}
+
+// While on, `lines_with` and `lines_kept` keep the lines holding a token from the kept rows, the unended one too, and
+// `lines_kept` writes no index.
+#[test]
+fn the_token_readers_keep_the_same_lines() {
+    let t = TempDir::new("tail-tokens");
+    let file = t.path().join("lane.jsonl");
+    let text = "{\"event\":\"run\",\"n\":1}\n{\"event\":\"owed\"}\n{\"event\":\"run\",\"n\":2}";
+    std::fs::write(&file, text).unwrap();
+    let off = crate::lane_log::lines_with(&file, &["\"run\""]);
+    enable();
+    let on = crate::lane_log::lines_with(&file, &["\"run\""]);
+    assert_eq!((events(&on), &on), (vec!["run", "run"], &off));
+    let kept = crate::lane_log::kept::lines_kept(&file, t.path(), &["\"run\""]);
+    assert_eq!(kept, off);
+    assert!(!t.path().join(crate::lane_log::kept::CACHE).exists());
+}
+
+// A missing file reads as empty, and what was kept of it goes: the file made again is read from its start.
+#[test]
+fn a_missing_file_reads_empty() {
+    let t = TempDir::new("tail-missing");
+    let file = t.path().join("lane.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a"]);
+    std::fs::remove_file(&file).unwrap();
+    assert!(crate::lane_log::lines_of(&file).is_empty());
+    assert!(super::rows(&file).is_empty());
+    std::fs::write(&file, "{\"event\":\"b\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["b"]);
+}
+
+// Off (a short-lived process), every reading parses the whole file and nothing is kept; `rows` too.
+#[test]
+fn off_every_reading_is_the_whole_file() {
+    let t = TempDir::new("tail-off");
+    let file = t.path().join("lane.jsonl");
+    big(&file, 1_000);
+    assert!(!super::on());
+    assert_eq!(super::rows(&file).len(), 1_000);
+    let before = rchar();
+    assert_eq!(crate::lane_log::lines_of(&file).len(), 1_000);
+    assert!(rchar() - before > 90_000);
+}
+
+// The kept rows are shared, not copied: two readings with nothing appended hand out the same rows, and a reader still holding
+// them when the file grows keeps what it read while the next reading sees the new line.
+#[test]
+fn the_rows_are_shared_and_a_holder_keeps_its_reading() {
+    let t = TempDir::new("tail-shared");
+    let file = t.path().join("lane.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n").unwrap();
+    let held = super::rows(&file);
+    assert!(std::sync::Arc::ptr_eq(&held, &super::rows(&file)));
+    append(&file, "{\"event\":\"b\"}\n");
+    assert_eq!(
+        (events(&held), events(&super::rows(&file))),
+        (vec!["a"], vec!["a", "b"])
+    );
+}
+
+// A rewrite that grows the file and keeps the bytes just before the kept offset, its start changed, is read afresh too.
+#[test]
+fn a_changed_start_is_a_rewrite() {
+    let t = TempDir::new("tail-head");
+    let file = t.path().join("lane.jsonl");
+    let tail = format!("{{\"event\":\"b\",\"pad\":\"{}\"}}\n", "y".repeat(80));
+    enable();
+    std::fs::write(&file, format!("{{\"event\":\"a\"}}\n{tail}")).unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a", "b"]);
+    std::fs::write(
+        &file,
+        format!("{{\"event\":\"z\"}}\n{tail}{{\"event\":\"c\"}}\n"),
+    )
+    .unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["z", "b", "c"]);
+}
+
+// A byte no UTF-8 holds reads as the whole-file read reads it (`read_to_string` fails): no line, and nothing kept, so the log
+// mended is read whole again.
+#[test]
+fn a_byte_no_utf8_holds_reads_as_no_line() {
+    let t = TempDir::new("tail-utf8");
+    let file = t.path().join("lane.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a"]);
+    std::fs::write(&file, b"{\"event\":\"a\"}\n\xff\n").unwrap();
+    assert!(crate::lane_log::lines_of(&file).is_empty());
+    std::fs::write(&file, "{\"event\":\"a\"}\n{\"event\":\"b\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a", "b"]);
+}
+
+// Only the lane's and the pool's logs are kept: any other file, rewritten in place at its length, is read whole and so never
+// stale, the switch on or not.
+#[test]
+fn another_file_is_read_whole() {
+    let t = TempDir::new("tail-other");
+    let file = t.path().join("repairs.jsonl");
+    enable();
+    std::fs::write(&file, "{\"event\":\"a\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["a"]);
+    std::fs::write(&file, "{\"event\":\"b\"}\n").unwrap();
+    assert_eq!(events(&crate::lane_log::lines_of(&file)), ["b"]);
+    assert_eq!(events(&super::rows(&file)), ["b"]);
+    let pool = t.path().join(crate::builder_queue::LOG);
+    std::fs::write(&pool, "{\"event\":\"done\"}\n").unwrap();
+    assert_eq!(
+        events(&crate::lane_log::lines_with(&pool, &["\"done\""])),
+        ["done"]
+    );
+}

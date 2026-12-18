@@ -155,6 +155,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     assert_eq!(ends.len(), 1);
     assert!(woke(&h.common).is_empty());
     let said = log::read(&h.common)
+        .to_vec()
         .into_iter()
         .find(|l| l["event"] == "owed")
         .unwrap();

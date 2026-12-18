@@ -94,7 +94,7 @@ impl World {
     }
 
     fn lane(&self) -> Vec<Value> {
-        log::read(&self.common)
+        log::read(&self.common).to_vec()
     }
 
     fn events(&self) -> Vec<String> {
