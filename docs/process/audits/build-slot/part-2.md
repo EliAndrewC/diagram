@@ -52,3 +52,11 @@ waits. The alternative weighed: a second reserved slot for the tool builds (refu
 once). Falsifier: 477 T713's after half - the tier's tool-build slot-wait minutes per snapshot not lower than the before above,
 or a `link-heal` Phase line after a yielded pre-warm build costing a builder more than the wait it freed; either sends the yield
 back to never-cut, the critical take staying.
+
+## The builders' tool builds (489 T62, measured 2026-12-18)
+
+`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`: 251 tool builds in builders' trees over 18.3 h took
+15,117 s and waited 9,904 s for a slot first. 222 followed the builder's own tool edit, so the launcher, which compares all of
+`rust/gate` and `rust/guard`, could not use develop's shared build. 70 had nothing to compile and waited 3,181 s. Nothing is
+changed here; the five levers, 68% of those seconds at the most, are filed as 489 T63 to T67. T65 and T66 each need 451 T41's rule
+(a verdict comes from the code it judges) decided first.

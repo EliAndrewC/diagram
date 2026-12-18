@@ -1,0 +1,324 @@
+shared builds logged 126 first 2026-12-17 18:21:56.707000 in window 97
+re-attributed [('b3', '', '477 T732', '477 T750', -3), ('b1', '', '477 T732', '489 T06', 6), ('b4', '', None, None, None), ('b3', '', '477 T732', '489 T36', 4), ('b1', 'builder-brief', '477 T732', 'main r615', 5), ('b2', '', '477 T732', '477 T656', -21), ('b1', 'procedure-apply', None, '490 T51', -280), ('b3', '', None, '489 T54', -157), ('b2', '', None, None, None)]
+base, edited
+   ('kept', True) 177 8978 30.5
+   ('later', False) 15 1527 68.4
+   ('evicted', True) 34 1406 9.4
+   ('later', True) 8 948 11.9
+   ('kept', False) 9 913 83.9
+   ('variant', False) 4 486 95.1
+   ('never', True) 3 459 145.4
+   ('never', False) 1 401 401.3
+name, base, edited
+   ('l7r-gate', 'kept', True) 64 5255 59.2
+   ('l7r-rust', 'kept', True) 98 3232 8.3
+   ('l7r-gate', 'later', False) 6 1098 119.3
+   ('l7r-gate', 'evicted', True) 15 973 13.3
+   ('l7r-gate', 'later', True) 7 947 18.5
+   ('l7r-guard', 'kept', True) 15 490 40.2
+   ('l7r-gate', 'never', True) 3 459 145.4
+   ('l7r-gate', 'kept', False) 2 458 228.8
+   ('l7r-rust', 'kept', False) 7 455 83.9
+   ('l7r-mode-a', 'variant', False) 2 434 217.0
+   ('l7r-rust', 'later', False) 9 428 55.7
+   ('l7r-gate', 'never', False) 1 401 401.3
+   ('l7r-rust', 'evicted', True) 17 249 1.6
+   ('l7r-guard', 'evicted', True) 2 184 92.2
+   ('hamlet', 'variant', False) 2 52 25.9
+   ('l7r-rust', 'later', True) 1 0 0.4
+{'decide': 12, 'plan-delta': 12, 'plan-verdict': 12, 'procedure-apply': 12, 'procedure-take': 12, 'tiers': 22, 'process-refs': 12, 'comment-form-fix': 12, 'help': 13, 'task-time': 13, 'task-withdraw': 12, 'builder-brief': 12, 'claims-triage': 10, 'wait-reply': 4} l7r-rust ['rust/gate/crates/core', 'rust/gate/crates/rustc', 'rust/gate/crates/tree', 'rust/guard/shared']
+WHY
+   ('3 edited, inside the command closure', 'l7r-gate') 55 4796 58.3
+   ('3 edited, inside the command closure', 'l7r-rust') 96 3082 8.6
+   ('2 edited, outside the command closure (or tests/docs only)', 'l7r-gate') 20 1556 51.5
+   ('4 edited, command not mapped / guard', 'l7r-gate') 14 1282 57.3
+   ('1 no tool edit, base later', 'l7r-gate') 6 1098 119.3
+   ('4 edited, command not mapped / guard', 'l7r-guard') 17 675 43.0
+   ('1 no tool edit, base kept', 'l7r-gate') 2 458 228.8
+   ('1 no tool edit, base kept', 'l7r-rust') 7 455 83.9
+   ('5 engine variant', 'l7r-mode-a') 2 434 217.0
+   ('1 no tool edit, base later', 'l7r-rust') 9 428 55.7
+   ('1 no tool edit, base never', 'l7r-gate') 1 401 401.3
+   ('2 edited, outside the command closure (or tests/docs only)', 'l7r-rust') 20 400 0.3
+   ('5 engine variant', 'hamlet') 2 52 25.9
+WHY x base
+   ('3 edited, inside the command closure', 'kept') 124 6444 28.5
+   ('1 no tool edit, base later', 'later') 15 1527 68.4
+   ('2 edited, outside the command closure (or tests/docs only)', 'kept') 29 1400 15.7
+   ('4 edited, command not mapped / guard', 'kept') 24 1134 43.4
+   ('1 no tool edit, base kept', 'kept') 9 913 83.9
+   ('3 edited, inside the command closure', 'evicted') 24 815 9.4
+   ('4 edited, command not mapped / guard', 'evicted') 6 589 73.5
+   ('3 edited, inside the command closure', 'later') 2 539 269.5
+   ('5 engine variant', 'variant') 4 486 95.1
+   ('2 edited, outside the command closure (or tests/docs only)', 'later') 6 409 2.9
+   ('1 no tool edit, base never', 'never') 1 401 401.3
+   ('4 edited, command not mapped / guard', 'never') 1 234 233.6
+   ('2 edited, outside the command closure (or tests/docs only)', 'never') 1 145 145.4
+   ('3 edited, inside the command closure', 'never') 1 80 79.8
+   ('2 edited, outside the command closure (or tests/docs only)', 'evicted') 4 2 0.2
+make x why
+   ('rust-test', 'l7r-rust', '3 edited, inside the command closure') 41 1967 37.7
+   ('tiers', 'l7r-gate', '3 edited, inside the command closure') 9 1581 99.0
+   ('decide', 'l7r-gate', '3 edited, inside the command closure') 19 1377 52.7
+   ('process-refs', 'l7r-gate', '3 edited, inside the command closure') 10 1069 97.0
+   ('decide', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 11 914 54.6
+   ('builder-checks', 'l7r-rust', '3 edited, inside the command closure') 52 698 5.9
+   ('tiers', 'l7r-gate', '1 no tool edit, base later') 5 697 91.0
+   ('builder-done', 'l7r-gate', '4 edited, command not mapped / guard') 4 614 156.7
+   ('guard-edit', 'l7r-gate', '1 no tool edit, base kept') 1 456 456.4
+   ('(none)', 'l7r-guard', '4 edited, command not mapped / guard') 7 455 63.2
+   ('builder-done', 'l7r-mode-a', '5 engine variant') 2 434 217.0
+   ('plan-delta', 'l7r-gate', '1 no tool edit, base later') 1 402 401.8
+   ('builder-done', 'l7r-gate', '1 no tool edit, base never') 1 401 401.3
+   ('guard-messages', 'l7r-gate', '4 edited, command not mapped / guard') 2 354 177.0
+   ('(none)', 'l7r-rust', '3 edited, inside the command closure') 2 334 166.8
+   ('(none)', 'l7r-rust', '1 no tool edit, base later') 7 318 55.7
+   ('help', 'l7r-gate', '3 edited, inside the command closure') 2 280 140.0
+   ('rust-test', 'l7r-rust', '2 edited, outside the command closure (or tests/docs only)') 12 274 0.4
+   ('task-withdraw', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 1 268 268.1
+   ('(none)', 'l7r-gate', '4 edited, command not mapped / guard') 7 243 44.4
+   ('help', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 2 229 114.3
+   ('guard-messages', 'l7r-guard', '4 edited, command not mapped / guard') 10 220 23.3
+   ('plan-delta', 'l7r-gate', '3 edited, inside the command closure') 2 192 95.9
+   ('(none)', 'l7r-rust', '1 no tool edit, base kept') 2 187 93.5
+   ('builder-checks', 'l7r-rust', '1 no tool edit, base kept') 2 135 67.7
+   ('tiers', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 2 134 67.2
+   ('rust-test', 'l7r-rust', '1 no tool edit, base kept') 2 132 66.1
+   ('lint-fix', 'l7r-rust', '2 edited, outside the command closure (or tests/docs only)') 1 123 122.7
+   ('builder-checks', 'l7r-rust', '1 no tool edit, base later') 1 110 109.6
+   ('plan-verdict', 'l7r-gate', '3 edited, inside the command closure') 5 110 13.5
+   ('task-time', 'l7r-gate', '3 edited, inside the command closure') 1 106 105.6
+   ('lint-fix', 'l7r-rust', '3 edited, inside the command closure') 1 83 83.2
+   ('rust-test', 'l7r-gate', '4 edited, command not mapped / guard') 1 71 71.2
+   ('builder-done', 'hamlet', '5 engine variant') 2 52 25.9
+   ('claims-triage', 'l7r-gate', '3 edited, inside the command closure') 4 35 7.6
+   ('task-withdraw', 'l7r-gate', '3 edited, inside the command closure') 1 26 26.4
+   ('procedure-apply', 'l7r-gate', '3 edited, inside the command closure') 1 20 20.3
+   ('process-refs', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 1 5 5.4
+   ('procedure-take', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 1 5 5.3
+   ('builder-checks', 'l7r-rust', '2 edited, outside the command closure (or tests/docs only)') 7 3 0.3
+   ('tiers', 'l7r-gate', '1 no tool edit, base kept') 1 1 1.1
+   ('builder-brief', 'l7r-rust', '1 no tool edit, base kept') 1 1 0.9
+   ('comment-form-fix', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 1 0 0.3
+   ('plan-verdict', 'l7r-gate', '2 edited, outside the command closure (or tests/docs only)') 1 0 0.2
+   ('wait-reply', 'l7r-gate', '3 edited, inside the command closure') 1 0 0.2
+   ('rust-test', 'l7r-rust', '1 no tool edit, base later') 1 0 0.2
+INSIDE THE CLOSURE: own crate or a dependency
+   ('l7r-rust', 'only a crate it builds on: guard/shared') 96 3082 8.6
+   ('l7r-gate', 'only a crate it builds on: guard/shared') 32 2404 45.8
+   ('l7r-gate', 'own crate') 12 1212 70.7
+   ('l7r-gate', 'only a crate it builds on: task') 1 520 520.5
+   ('l7r-gate', 'only a crate it builds on: guard/shared,task') 3 277 85.7
+   ('l7r-gate', 'only a crate it builds on: reviews') 1 217 216.9
+   ('l7r-gate', 'only a crate it builds on: measure_time') 1 106 105.6
+   ('l7r-gate', 'unmapped') 1 20 20.3
+   ('l7r-gate', 'only a crate it builds on: guard/shared,plan') 1 19 19.0
+   ('l7r-gate', 'only a crate it builds on: guard/shared,plan,task') 1 19 18.5
+   ('l7r-gate', 'only a crate it builds on: claims,reviews') 1 0 0.3
+   ('l7r-gate', 'only a crate it builds on: claims,guard/shared,plan,reviews') 1 0 0.3
+  by make
+   ('rust-test', 'l7r-rust', 'only a crate it builds on') 41 1967 37.7
+   ('process-refs', 'l7r-gate', 'only a crate it builds on') 10 1069 97.0
+   ('decide', 'l7r-gate', 'only a crate it builds on') 13 991 62.1
+   ('tiers', 'l7r-gate', 'only a crate it builds on') 5 816 85.7
+   ('tiers', 'l7r-gate', 'own crate') 4 765 181.1
+   ('builder-checks', 'l7r-rust', 'only a crate it builds on') 52 698 5.9
+   ('decide', 'l7r-gate', 'own crate') 6 386 45.1
+   ('(none)', 'l7r-rust', 'only a crate it builds on') 2 334 166.8
+   ('help', 'l7r-gate', 'only a crate it builds on') 2 280 140.0
+   ('plan-delta', 'l7r-gate', 'only a crate it builds on') 2 192 95.9
+   ('task-time', 'l7r-gate', 'only a crate it builds on') 1 106 105.6
+   ('lint-fix', 'l7r-rust', 'only a crate it builds on') 1 83 83.2
+   ('plan-verdict', 'l7r-gate', 'own crate') 1 62 61.6
+   ('plan-verdict', 'l7r-gate', 'only a crate it builds on') 4 48 13.4
+   ('claims-triage', 'l7r-gate', 'only a crate it builds on') 4 35 7.6
+   ('task-withdraw', 'l7r-gate', 'only a crate it builds on') 1 26 26.4
+   ('procedure-apply', 'l7r-gate', 'unmapped') 1 20 20.3
+   ('wait-reply', 'l7r-gate', 'own crate') 1 0 0.2
+GUARD/UNMAPPED
+   ('(none)', 'l7r-guard', 'rust/guard,rust/guard/shared') 5 339 63.2
+   ('guard-messages', 'l7r-gate', 'lane,rust/guard') 1 299 299.5
+   ('builder-done', 'l7r-gate', 'task') 1 278 277.5
+   ('builder-done', 'l7r-gate', 'rust/guard/shared') 1 234 233.6
+   ('guard-messages', 'l7r-guard', 'rust/guard,rust/guard/shared') 9 176 16.3
+   ('builder-done', 'l7r-gate', 'lane,rust/guard,rust/guard/shared') 1 80 79.8
+   ('(none)', 'l7r-gate', 'lane,task,rust/guard/shared') 1 74 73.5
+   ('rust-test', 'l7r-gate', 'rust/guard/shared') 1 71 71.2
+   ('(none)', 'l7r-guard', 'rust/guard/shared') 1 67 67.0
+   ('(none)', 'l7r-gate', 'land,lane,plan,reviews,task,rust/guard/shared') 1 60 60.2
+   ('guard-messages', 'l7r-gate', 'rust/guard/shared') 1 54 54.5
+   ('(none)', 'l7r-guard', 'rust/guard') 1 48 48.5
+   ('(none)', 'l7r-gate', 'lane,rust/guard,rust/guard/shared') 2 47 23.6
+   ('(none)', 'l7r-gate', 'lane') 2 45 22.3
+   ('guard-messages', 'l7r-guard', 'rust/guard/shared') 1 44 43.8
+   ('builder-done', 'l7r-gate', 'measure_time,task,rust/guard') 1 23 23.2
+   ('(none)', 'l7r-gate', 'land,lane,plan,reviews,rust/guard/shared') 1 17 17.4
+size of build
+   30 s+ 127 14425 78.8
+   1-30 s 54 674 12.8
+   <1 s 70 18 0.2
+NO EDIT
+17 21:03:56 b9 477 T751 guard-edit l7r-gate 456 head e5ee9c62 on develop now match [('77cf2fc6fa', -619), ('e5ee9c62fb', -609), ('77cf2fc6fa', -609)] files off newest good: 0 []
+17 22:02:44 b5 489 T03 plan-delta l7r-gate 402 head c582c1c9 on develop now match [('029890cc3f', 585)] files off newest good: 13 ['rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs', 'rust/gate/crates/task/src/builder_queue.rs']
+17 22:25:25 b4 477 T732 builder-checks l7r-rust 129 head 02a6154f on develop now match [('cc5ed7383e', -91), ('02a6154fe5', 1)] files off newest good: 0 []
+18 00:44:53 b4 477 T732 (none) l7r-rust 84 head 39c0ae84 on develop now match [('50d5ce4753', -2083), ('65266de0d4', -1668), ('e408249cbe', -1440)] files off newest good: 0 []
+18 01:15:35 b4 477 T732 (none) l7r-rust 37 head b13be170 on develop now match [('b13be170ce', 237), ('ae9eb07e10', 1085), ('6b73d87e25', 1188)] files off newest good: 5 ['rust/guard/guide/05-shared-more.md', 'rust/guard/shared/src/lane_log.rs']
+18 01:29:55 b1 486 T21 rust-test l7r-rust 132 head b13be170 on develop now match [('b13be170ce', -623), ('ae9eb07e10', 225), ('6b73d87e25', 329)] files off newest good: 0 []
+18 02:09:23 b1 486 T21 builder-checks l7r-rust 6 head 6b73d87e on develop now match [('b13be170ce', -2991), ('ae9eb07e10', -2143), ('6b73d87e25', -2040)] files off newest good: 0 []
+18 02:44:34 b1 489 T06 (none) l7r-rust 68 head 856b4447 on develop now match [('856b4447b3', 71), ('c1d234e2ae', 594), ('2e4429daa1', 672)] files off newest good: 5 ['rust/guard/shared/src/builder_queue/policy.rs', 'rust/guard/shared/src/builder_queue/policy/tests/bugfix_rank.rs']
+18 02:45:42 b1 489 T06 tiers l7r-gate 91 head 856b4447 on develop now match [('856b4447b3', 3), ('c1d234e2ae', 526), ('2e4429daa1', 604)] files off newest good: 17 ['rust/gate/crates/task/CLAUDE.md', 'rust/gate/crates/task/src/lib.rs']
+18 04:15:41 b4 unattributed (none) l7r-rust 89 head f2e647a3 on develop now match [('f2e647a3b2', 151), ('2b0f0c7310', 152), ('d1d47e3160', 504)] files off newest good: 4 ['rust/guard/shared/src/builder_queue/repairs.rs', 'rust/guard/shared/src/builder_queue/repairs/tests.rs']
+18 04:18:00 b4 489 T27 tiers l7r-gate 148 head f2e647a3 on develop now match [('f2e647a3b2', 12), ('2b0f0c7310', 13), ('d1d47e3160', 365)] files off newest good: 4 ['rust/guard/shared/src/builder_queue/repairs.rs', 'rust/guard/shared/src/builder_queue/repairs/tests.rs']
+18 05:58:42 b3 489 T36 (none) l7r-rust 56 head dbba5d42 on develop now match [('dbba5d422d', 490), ('a291848b10', 1672)] files off newest good: 10 ['rust/guard/shared/src/builder_queue/gm.rs', 'rust/guard/shared/src/builder_queue/tests/gm.rs']
+18 05:58:59 b3 489 T36 tiers l7r-gate 385 head dbba5d42 on develop now match [('dbba5d422d', 473)] files off newest good: 36 ['rust/gate/crates/arbiter/src/arbiter/bundle.rs', 'rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs']
+18 06:07:04 b3 489 T36 rust-test l7r-rust 0 head dbba5d42 on develop now match [('dbba5d422d', -12), ('a291848b10', 1170)] files off newest good: 0 []
+18 06:10:50 b1 main r615 builder-brief l7r-rust 1 head dbba5d42 on develop now match [('dbba5d422d', -238), ('a291848b10', 944)] files off newest good: 0 []
+18 06:13:40 b1 main r615 tiers l7r-gate 1 head dbba5d42 on develop now match [('dbba5d422d', -408)] files off newest good: 0 []
+18 06:50:16 b2 477 T656 builder-done l7r-gate 401 head c1bfd116 on develop now match [] files off newest good: 470 ['rust/Cargo.lock', 'rust/gate/CLAUDE.md']
+18 06:57:46 b2 477 T656 builder-checks l7r-rust 110 head 293f9d09 on develop now match [('293f9d094c', 39)] files off newest good: 1 ['rust/Cargo.lock']
+18 07:19:54 b1 477 T549 (none) l7r-rust 0 head 6aaefb04 NOT on develop match [('c848cda055', 1290), ('5637cad10c', 2057), ('019fa0c061', 2212)] files off newest good: 1 ['rust/guard/src/guards/stall_watchdog_hooks/pass/leaked/tests.rs']
+18 07:30:51 b2 477 T656 (none) l7r-rust 0 head c848cda0 on develop now match [('c848cda055', 633), ('5637cad10c', 1399), ('019fa0c061', 1555)] files off newest good: 1 ['rust/guard/src/guards/stall_watchdog_hooks/pass/leaked/tests.rs']
+18 07:30:51 b2 477 T656 rust-test l7r-rust 0 head c848cda0 on develop now match [('c848cda055', 632), ('5637cad10c', 1399), ('019fa0c061', 1555)] files off newest good: 1 ['rust/guard/src/guards/stall_watchdog_hooks/pass/leaked/tests.rs']
+18 13:21:41 b1 490 T51 tiers l7r-gate 0 head 25df1389 on develop now match [('25df1389b2', 13), ('94acd11bb1', 442), ('5bf763a9c9', 451)] files off newest good: 1 ['rust/gate/crates/arbiter/src/arbiter.rs']
+18 14:36:37 b3 489 T54 tiers l7r-gate 73 head 458923ea on develop now match [('458923ea8b', 12), ('cb3d057455', 776)] files off newest good: 8 ['rust/gate/crates/author/src/claim.rs', 'rust/gate/crates/author/src/claim/tests.rs']
+18 14:36:48 b3 489 T54 (none) l7r-rust 68 head 458923ea on develop now match [('458923ea8b', 1), ('cb3d057455', 765), ('30f031c93c', 969)] files off newest good: 5 ['rust/guard/guide/03-guards.md', 'rust/guard/shared/src/guards/feature_approval_hooks.rs']
+18 15:13:22 b2 unattributed (none) l7r-rust 103 head 4657c9e3 on develop now match [('4657c9e369', -483), ('4a255fe81c', 105), ('16eefb8c36', 105)] files off newest good: 0 []
+CHECK AGAINST COMMITS: task, tool source crates of its commits, crates my reading of the transcript gave
+   477 T549 1 | commit: guard,guard/shared | extra:  | missing: 
+   477 T656 2 | commit: gate,land,task | extra:  | missing: land
+   477 T693 1 | commit: lane,task | extra:  | missing: 
+   477 T732 2 | commit: lane | extra:  | missing: 
+   477 T733 0 | commit:  | extra: guard,guard/shared,lane | missing: 
+   477 T746 1 | commit: measure_time | extra:  | missing: 
+   477 T750 2 | commit: guard,guard/shared,lane | extra:  | missing: 
+   477 T751 1 | commit: guard/shared,lane,task | extra:  | missing: 
+   477 T753 2 | commit: guard,lane | extra:  | missing: 
+   486 T20 2 | commit: lane,task | extra:  | missing: 
+   486 T21 1 | commit: guard/shared,land,lane,task | extra:  | missing: guard/shared,land
+   486 T23 1 | commit: guard,guard/shared,lane,task | extra: tree | missing: 
+   486 T24 0 | commit:  | extra: lane | missing: 
+   489 T03 2 | commit:  | extra:  | missing: 
+   489 T04 3 | commit: guard,guard/shared,reviews,task | extra:  | missing: 
+   489 T05 4 | commit: gate,guard/shared,task | extra:  | missing: 
+   489 T06 2 | commit: gate,guard/shared | extra:  | missing: 
+   489 T08 2 | commit: guard,guard/shared,lane | extra:  | missing: lane
+   489 T22 1 | commit: plan | extra:  | missing: 
+   489 T23 1 | commit: lane | extra:  | missing: 
+   489 T26 1 | commit: guard/shared | extra:  | missing: 
+   489 T27 1 | commit: arbiter,claims,gate,guard,guard/shared,land,plan,reviews,task | extra:  | missing: 
+   489 T31 1 | commit: guard/shared | extra:  | missing: 
+   489 T36 1 | commit: lane,reviews,rust,task | extra: guard/shared,land,plan | missing: rust
+   489 T51 1 | commit: task | extra:  | missing: 
+   489 T53 1 | commit: author,guard,guard/shared,task | extra:  | missing: 
+   489 T54 2 | commit:  | extra: guard,guard/shared,lane | missing: 
+   489 T55 1 | commit: guard | extra: guard/shared | missing: 
+   490 T01 8 | commit: arbiter | extra:  | missing: 
+   490 T02 8 | commit: guard/shared,task | extra:  | missing: 
+   490 T51 3 | commit: plan,task | extra: guard/shared | missing: 
+   490 T54 1 | commit: reviews | extra: claims | missing: 
+   490 T56 2 | commit: land,plan | extra:  | missing: land
+   491 T03 1 | commit: lane | extra:  | missing: 
+Counter({'same': 22, 'mine extra': 5, 'mine short': 4, 'no commit': 2, 'mixed': 1})
+LEVERS
+slot-wait sample {'ev': 'Phase', 'src': 'rust', 'step': 'slot-wait', 't0': '2026-12-17T20:31:24.003Z', 't1': '2026-12-17T20:31:26.504Z', 't': '2026-12-17T20:31:26.504Z', 'code': 0, 'make': 'builder-checks', 'clone': '/diagram/.worktrees/b1', 'crates': [], 'sid': '37580105-537c-4a10-8048-a21b8db39c6a', 'task': 'T08', 'a': 1797539484.003, 'b': 1797539486.504}
+  all: 251 builds, 15117 s building, 9904 s slot wait before (155 waited)
+  under 1 s: 70 builds, 18 s building, 3181 s slot wait before (48 waited)
+  1-30 s: 54 builds, 674 s building, 1309 s slot wait before (24 waited)
+  30 s+: 127 builds, 14425 s building, 5413 s slot wait before (83 waited)
+  make rust-test: 57 builds, 2445 s building, 3013 s slot wait before (42 waited)
+  make tiers: 17 builds, 2413 s building, 1138 s slot wait before (14 waited)
+  make decide: 30 builds, 2291 s building, 1164 s slot wait before (21 waited)
+  make builder-checks: 62 builds, 946 s building, 2025 s slot wait before (37 waited)
+  make (none): 25 builds, 1537 s building, 1266 s slot wait before (13 waited)
+  make builder-done: 9 builds, 1501 s building, 100 s slot wait before (4 waited)
+  make process-refs: 11 builds, 1075 s building, 178 s slot wait before (6 waited)
+  make plan-delta: 3 builds, 594 s building, 217 s slot wait before (1 waited)
+  make help: 4 builds, 508 s building, 264 s slot wait before (4 waited)
+  make guard-messages: 12 builds, 574 s building, 0 s slot wait before (0 waited)
+  make guard-edit: 1 builds, 456 s building, 48 s slot wait before (1 waited)
+  make task-withdraw: 2 builds, 295 s building, 141 s slot wait before (2 waited)
+  make lint-fix: 2 builds, 206 s building, 30 s slot wait before (1 waited)
+  make comment-form-fix: 1 builds, 0 s building, 161 s slot wait before (1 waited)
+  make plan-verdict: 6 builds, 110 s building, 51 s slot wait before (5 waited)
+  make task-time: 1 builds, 106 s building, 21 s slot wait before (1 waited)
+  make claims-triage: 4 builds, 35 s building, 87 s slot wait before (2 waited)
+  make procedure-apply: 1 builds, 20 s building, 0 s slot wait before (0 waited)
+  make procedure-take: 1 builds, 5 s building, 0 s slot wait before (0 waited)
+  make builder-brief: 1 builds, 1 s building, 0 s slot wait before (0 waited)
+  make wait-reply: 1 builds, 0 s building, 0 s slot wait before (0 waited)
+  cause 1: 25 builds, 2841 s building, 1207 s slot wait before (19 waited)
+  cause 2: 40 builds, 1956 s building, 2093 s slot wait before (29 waited)
+  cause 3: 151 builds, 7877 s building, 5711 s slot wait before (98 waited)
+  cause 4: 31 builds, 1957 s building, 798 s slot wait before (7 waited)
+  cause 5: 4 builds, 486 s building, 95 s slot wait before (2 waited)
+  first build of that binary in the task: 82 builds, 9165 s building, 4003 s slot wait before (56 waited)
+  a later one, sources edited since: 119 builds, 4914 s building, 3758 s slot wait before (68 waited)
+  a later one, no edit seen since: 50 builds, 1038 s building, 2143 s slot wait before (31 waited)
+  started inside another build of the same binary in the same tree: 2 builds, 163 s building, 275 s slot wait before (2 waited)
+  L1a whole closure untouched, a kept build matches it: 43 builds, 1863 s building, 2118 s slot wait before (31 waited)
+       (none): 4 builds, 187 s building, 244 s slot wait before (3 waited)
+       builder-brief: 1 builds, 1 s building, 0 s slot wait before (0 waited)
+       builder-checks: 8 builds, 137 s building, 514 s slot wait before (6 waited)
+       comment-form-fix: 1 builds, 0 s building, 161 s slot wait before (1 waited)
+       decide: 10 builds, 914 s building, 595 s slot wait before (7 waited)
+       help: 1 builds, 83 s building, 4 s slot wait before (1 waited)
+       lint-fix: 1 builds, 123 s building, 0 s slot wait before (0 waited)
+       procedure-take: 1 builds, 5 s building, 0 s slot wait before (0 waited)
+       process-refs: 1 builds, 5 s building, 0 s slot wait before (0 waited)
+       rust-test: 14 builds, 406 s building, 459 s slot wait before (12 waited)
+       tiers: 1 builds, 1 s building, 141 s slot wait before (1 waited)
+  L1b only a dependency edited, the own crate untouched, the base matches: 35 builds, 2880 s building, 692 s slot wait before (20 waited)
+       claims-triage: 3 builds, 34 s building, 2 s slot wait before (1 waited)
+       decide: 12 builds, 991 s building, 279 s slot wait before (7 waited)
+       help: 2 builds, 280 s building, 15 s slot wait before (2 waited)
+       plan-delta: 2 builds, 192 s building, 0 s slot wait before (0 waited)
+       plan-verdict: 3 builds, 48 s building, 25 s slot wait before (2 waited)
+       procedure-apply: 1 builds, 20 s building, 0 s slot wait before (0 waited)
+       process-refs: 7 builds, 906 s building, 170 s slot wait before (4 waited)
+       task-time: 1 builds, 106 s building, 21 s slot wait before (1 waited)
+       task-withdraw: 1 builds, 26 s building, 38 s slot wait before (1 waited)
+       tiers: 3 builds, 277 s building, 142 s slot wait before (2 waited)
+  L1b l7r-rust, the same: 85 builds, 2879 s building, 3687 s slot wait before (52 waited)
+       (none): 2 builds, 334 s building, 157 s slot wait before (2 waited)
+       builder-checks: 43 builds, 628 s building, 1316 s slot wait before (22 waited)
+       rust-test: 40 builds, 1917 s building, 2214 s slot wait before (28 waited)
+  own crate edited (stays): 12 builds, 1212 s building, 733 s slot wait before (9 waited)
+       decide: 6 builds, 386 s building, 282 s slot wait before (5 waited)
+       plan-verdict: 1 builds, 62 s building, 5 s slot wait before (1 waited)
+       tiers: 4 builds, 765 s building, 446 s slot wait before (3 waited)
+       wait-reply: 1 builds, 0 s building, 0 s slot wait before (0 waited)
+  closure base in no kept build: 39 builds, 2983 s building, 1732 s slot wait before (33 waited)
+       (none): 5 builds, 318 s building, 170 s slot wait before (4 waited)
+       builder-checks: 11 builds, 181 s building, 196 s slot wait before (9 waited)
+       claims-triage: 1 builds, 0 s building, 85 s slot wait before (1 waited)
+       decide: 2 builds, 0 s building, 8 s slot wait before (2 waited)
+       help: 1 builds, 145 s building, 245 s slot wait before (1 waited)
+       lint-fix: 1 builds, 83 s building, 30 s slot wait before (1 waited)
+       plan-delta: 1 builds, 402 s building, 217 s slot wait before (1 waited)
+       plan-verdict: 2 builds, 0 s building, 21 s slot wait before (2 waited)
+       process-refs: 3 builds, 164 s building, 8 s slot wait before (2 waited)
+       rust-test: 2 builds, 51 s building, 242 s slot wait before (1 waited)
+       task-withdraw: 1 builds, 268 s building, 103 s slot wait before (1 waited)
+       tiers: 9 builds, 1370 s building, 409 s slot wait before (8 waited)
+  not mapped: 37 builds, 3300 s building, 942 s slot wait before (10 waited)
+       (none): 14 builds, 698 s building, 695 s slot wait before (4 waited)
+       builder-done: 9 builds, 1501 s building, 100 s slot wait before (4 waited)
+       guard-edit: 1 builds, 456 s building, 48 s slot wait before (1 waited)
+       guard-messages: 12 builds, 574 s building, 0 s slot wait before (0 waited)
+       rust-test: 1 builds, 71 s building, 99 s slot wait before (1 waited)
+  base a develop commit whose shared build was not finished: 23 builds, 2474 s building, 1326 s slot wait before (20 waited)
+     of it, not taken by L1a: 17 builds, 2468 s building, 908 s slot wait before (15 waited)
+  cargo found nothing to build: 70 builds, 18 s building, 3181 s slot wait before (48 waited)
+DISJOINT
+  A nothing to compile: 70 builds, 18 s building, 3181 s slot wait before (48 waited)
+  B closure rule in a builder tree: 23 builds, 1857 s building, 1024 s slot wait before (15 waited)
+  C base still building in the refresh, no own edit: 11 builds, 1526 s building, 596 s slot wait before (9 waited)
+  D paperwork command, only a dependency edited: 33 builds, 2879 s building, 678 s slot wait before (19 waited)
+  E l7r-rust, only guard/shared edited: 56 builds, 2871 s building, 2496 s slot wait before (34 waited)
+  F l7r-guard built for its own messages/suites: 15 builds, 674 s building, 0 s slot wait before (0 waited)
+  G hand-in (make builder-done): 9 builds, 1501 s building, 100 s slot wait before (4 waited)
+  H own crate of the command edited: 11 builds, 1212 s building, 733 s slot wait before (9 waited)
+  I the rest: 23 builds, 2578 s building, 1096 s slot wait before (17 waited)
+[('guard-edit', 'l7r-gate', 'kept', 456, 48), ('rust-test', 'l7r-gate', 'kept', 71, 99), ('(none)', 'l7r-gate', 'kept', 74, 8), ('(none)', 'l7r-gate', 'kept', 44, 90), ('task-withdraw', 'l7r-gate', 'later', 268, 103), ('builder-checks', 'l7r-rust', 'evicted', 23, 10), ('builder-checks', 'l7r-rust', 'evicted', 24, 24), ('process-refs', 'l7r-gate', 'evicted', 26, 4), ('guard-messages', 'l7r-gate', 'kept', 299, 0), ('(none)', 'l7r-gate', 'evicted', 47, 2), ('builder-checks', 'l7r-rust', 'evicted', 6, 0), ('builder-checks', 'l7r-rust', 'evicted', 2, 0), ('rust-test', 'l7r-rust', 'evicted', 51, 242), ('process-refs', 'l7r-gate', 'evicted', 137, 5), ('builder-checks', 'l7r-rust', 'evicted', 16, 0), ('help', 'l7r-gate', 'never', 145, 245), ('lint-fix', 'l7r-rust', 'evicted', 83, 30), ('(none)', 'l7r-gate', 'kept', 17, 0), ('(none)', 'l7r-gate', 'kept', 60, 0), ('tiers', 'l7r-gate', 'later', 134, 150), ('tiers', 'l7r-gate', 'later', 520, 12), ('guard-messages', 'l7r-gate', 'kept', 54, 0), ('tiers', 'l7r-gate', 'later', 19, 26)]
+Counter({('l7r-rust', 'test'): 21, ('l7r-rust', 'no edit seen'): 19, ('l7r-gate', 'no edit seen'): 5, ('l7r-rust', 'guard outside shared+test'): 5, ('l7r-gate', 'test'): 4, ('l7r-gate', 'source'): 3, ('l7r-rust', 'guard outside shared+md'): 2, ('l7r-gate', 'source+test'): 2, ('l7r-rust', 'md+source+test'): 1, ('l7r-rust', 'source+test'): 1, ('l7r-gate', 'md'): 1, ('l7r-rust', 'md'): 1, ('l7r-gate', 'md+source'): 1, ('l7r-guard', 'test'): 1, ('l7r-guard', 'no edit seen'): 1, ('l7r-rust', 'guard outside shared'): 1, ('l7r-rust', 'md+test'): 1})

@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T62 (the builders' compile and test reading of 2026-12-18 found 251 tool builds, most outside the checks)": {
+   "sha256": "849063e5cfea0cee5798dff67fb91a7d238aeb1ed12215b8ca7592d851248881",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "6895beba688e29f969c5f7b440b01fd05e70fb7003984961ddac9a404b8e0b99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2138,6 +2150,117 @@
      "summary": "The replay was not run again after the one misreading it found was closed and pinned by a test",
      "class": "within",
      "why": "Stated openly and it removes nothing asked for: the fix only lets a misread sentence pass, and a test pins it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T62 (the builders' compile and test reading of 2026-12-18 found 251 tool builds, most outside the checks)",
+    "### T62 Approach (checklist part A)",
+    "### T62 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-measure-only",
+     "summary": "T62 is a measurement that changes no source; its result is a record and filed levers.",
+     "class": "within",
+     "why": "The task is filed as a measurement, and the GM (2026-12-16) wants measurements done first because they determine which fixes do the most good."
+    },
+    {
+     "id": "T62-method",
+     "summary": "Builds are joined from the event log, HEAD reflogs, build.log and 61 transcripts over the task line's window, each counted once, with the 22-of-34 check of the edit reading stated.",
+     "class": "within",
+     "why": "Mechanical sources before reading, as the GM asked on 2026-12-16; the window is the task line's own and the method's limit is disclosed rather than hidden."
+    },
+    {
+     "id": "T62-levers-deferred",
+     "summary": "Five causes (193 builds) are not fixed here but filed as T63-T67.",
+     "class": "within",
+     "why": "Each lever is filed as an open task with a landing position, so nothing asked for is dropped; the GM's words ask that big, cheap savings be prioritized from measurements, which filing does."
+    },
+    {
+     "id": "T62-order",
+     "summary": "Landing order T67, T63, T64, T65, T66, then T12; T64 before T65 because T65 widens its rule, the rest cheapest first.",
+     "class": "within",
+     "why": "Consistent with the GM's big savings for little effort first and with compilation being brought under control before other work."
+    },
+    {
+     "id": "T62-rule-first",
+     "summary": "T65 and T66 wait on deciding 451 T41's rule, inside those tasks.",
+     "class": "within",
+     "why": "It leaves the rule question open and filed; it neither declines the levers nor excludes a case."
+    },
+    {
+     "id": "T62-unexplained",
+     "summary": "7 builds (912 s) stay unexplained and the record says so; the levers' 68% is stated as a ceiling.",
+     "class": "within",
+     "why": "A disclosed limit of a measurement, not a carve-out from anything the GM asked for."
+    },
+    {
+     "id": "T62-scaffold",
+     "summary": "The second part A block is the unfilled checklist template.",
+     "class": "within",
+     "why": "It holds placeholders only and decides nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T62 Approach (checklist part A)",
+    "(removed) ### T62 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-measure-only",
+     "summary": "T62 changes no source; it records the builds by target and cause and names a fix for each",
+     "class": "within",
+     "why": "The task line is a measurement asking for each target, how often, why, and the fix named. The GM ranks measurement tasks ahead of fixes because they determine which fixes do good (2026-12-16)."
+    },
+    {
+     "id": "T62-levers-filed",
+     "summary": "The five levers are filed as T63-T67 instead of being fixed in T62",
+     "class": "within",
+     "why": "Each cause found has an open task and a place in the order, so no found cause is dropped; the GM asked that a measurement's levers be prioritized, not built inside the measurement."
+    },
+    {
+     "id": "T62-order",
+     "summary": "Lands T67, T63, T64, T65, T66, then T12; cheapest first, T64 before T65 which widens it",
+     "class": "within",
+     "why": "Consistent with the GM's big savings for little effort first (2026-12-16); it sequences the levers and drops none."
+    },
+    {
+     "id": "T62-451-T41",
+     "summary": "T65 and T66 wait on deciding 451 T41's rule",
+     "class": "within",
+     "why": "The levers stay filed and ordered; an existing rule is settled before it is changed. Nothing is declined."
+    },
+    {
+     "id": "T62-unexplained",
+     "summary": "7 builds (912 s) are left unexplained and the record says so",
+     "class": "within",
+     "why": "Reported openly as a residue of the measurement, not hidden or excluded from the count."
+    },
+    {
+     "id": "T62-perf-answers",
+     "summary": "Counted as performance work but with no performance-checklist answers; the empty answer table is removed",
+     "class": "within",
+     "why": "The template asks those answers of engine-speed tasks only, and this measures the builders' loop. The removed table held a header and no rows."
+    },
+    {
+     "id": "T62-no-lever-decided",
+     "summary": "No lever adopted or declined here; left for more data, entry in build-slot/part-2.md naming the results file",
+     "class": "within",
+     "why": "Leaves each lever to its own task and records where the measurement stands."
+    },
+    {
+     "id": "T62-stub-removed",
+     "summary": "The second T62 Approach block is deleted",
+     "class": "within",
+     "why": "Its earlier text is the unfilled template, placeholders only; it carried no decision, and the filled block of the same heading stands."
     }
    ]
   }
