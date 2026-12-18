@@ -362,6 +362,36 @@ fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
     assert!(prompt_of(&calls, "runner record").is_empty());
 }
 
+// RED FIRST (490 T54): the runner may return a command's whole none-owed line in `line`, not the word `NONE` - 490 T01's did at
+// the triage, and claims-triage was dispatched with no bundle; the drift step's none line (claims-bundle's) is read the same
+#[test]
+fn a_none_owed_is_read_from_the_command_s_whole_line() {
+    let reply = "/tmp/l7r-check/process-triage/reply.md";
+    let printed = format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the 3 claim(s) read and the 3 owed nothing, are recorded: TRIAGE={reply}");
+    let no_drift = "claims-bundle KIND=process: no claim citing X owes process-drift";
+    for over in [
+        json!({"line": printed, "text": "", "path": ""}),
+        json!({"line": "", "text": printed, "path": reply}),
+    ] {
+        let scene =
+            json!({"runner": {"triage1 bundle": [over], "drift1 bundle": [{"line": no_drift}]}});
+        let (result, calls) = scene_run(&json!({}), "", &scene);
+        ends(&result, "; fallback none");
+        let judged = |t: &str| calls.iter().any(|c| c["type"] == t);
+        assert!(!judged("claims-triage"));
+        assert!(!judged("process-drift"));
+        let record = prompt_of(&calls, "runner record");
+        assert!(record.contains(&format!(" TRIAGE={reply}\n")), "{record}");
+    }
+    // a bundle owed is still judged, at both steps
+    let bundle = json!([{"line": "BUNDLE", "text": "", "path": "/b"}]);
+    let scene = json!({"runner": {"triage1 bundle": bundle, "drift1 bundle": bundle}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
+    ends(&result, "; fallback none");
+    let judged = |t: &str| calls.iter().any(|c| c["type"] == t);
+    assert!(judged("claims-triage") && judged("process-drift"));
+}
+
 // RED FIRST (485 T157): a step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a resume
 // replayed T136's stop from its cache; the stop names the step to rerun, and a resume given it as `rerun` changes that step's
 // prompt alone, so it and everything after run live

@@ -12,6 +12,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T54 (490 T01's close-out stopped at step 3: the runner gave the whole none-owed line, not the word `NONE`)": {
+   "sha256": "8060f262cdbc1bfe6d25eafa42be9abcdba612f593e68fe0346595f25924c560",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "6124b30f432f738f7d0d783c373eb7fc6c6df2c005be050bf0262d60750ec698",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -130,6 +142,46 @@
      "summary": "procedure-close now also refuses a two-passage finding holding text an earlier run saw",
      "class": "within",
      "why": "Enforces old_text_to_arbiter as written; the defect is no longer left to a later task, so round 1's narrowing is gone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T54 (490 T01's close-out stopped at step 3: the runner gave the whole none-owed line, not the word `NONE`)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-1",
+     "summary": "Step 3 reads a runner reply whose line or text carries TRIAGE=/<path> as no triage owed, taking the path from either field",
+     "class": "within",
+     "why": "The task's own fix and FR-010's close-out script doing its job. By the plan's account TRIAGE= is printed on the none-owed line alone, and the test holds that an owed bundle is still judged, so no triage FR-005 requires is skipped."
+    },
+    {
+     "id": "T54-2",
+     "summary": "Step 4 (drift) gets the same test on make claims-bundle's none-owed line, beyond the step the task line names",
+     "class": "within",
+     "why": "The same fault in the same script, fixed under FR-010 and FR-005; it reaches only the none-owed case, and an owed drift bundle is still judged."
+    },
+    {
+     "id": "T54-3",
+     "summary": "A bare NONE naming no path still stops at step 3",
+     "class": "within",
+     "why": "Keeps the standing rule that procedure-close is handed the recorded reply's path (485 T157); it excuses no work that was asked for."
+    },
+    {
+     "id": "T54-4",
+     "summary": "The runner's agent file and the two prompts are left as they are",
+     "class": "within",
+     "why": "The script no longer depends on the exact word, so the outcome is reached without changing them."
+    },
+    {
+     "id": "T54-5",
+     "summary": "A resume replaying the stopped run's cached reply reads it as none owed and goes on",
+     "class": "within",
+     "why": "A consequence of T54-1; it clears the replayed stop the task line names."
     }
    ]
   }

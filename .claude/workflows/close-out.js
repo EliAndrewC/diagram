@@ -281,10 +281,12 @@ let drift = 'none owed'
 for (let pass = 1; pass <= 2; pass++) {
   const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path, its dispatch line in prompt and "BUNDLE" in line.`, 'Claims')
   if (failed(tb)) return stopped(3, said(tb))
-  if (tb.line === 'NONE') {
+  // 490 T54: the runner may return the command's whole none-owed line in place of the word `NONE`, here and at the drift bundle
+  const owedNone = `${tb.line || ''} ${tb.text || ''}`
+  if (tb.line === 'NONE' || /\bTRIAGE=\//.test(owedNone)) {
     // the recorded reply's path read from the line make claims-triage printed (485 T157: T136's runner returned `NONE` as its
     // path, and make procedure-close ran with TRIAGE=NONE), the runner's path where that line holds none
-    triage = ((tb.text || '').match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
+    triage = (owedNone.match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
     if (!triage) return stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`)
   } else {
     const t = await judge['claims-triage'](`triage${pass}`, tb.prompt, 'Claims')
@@ -295,7 +297,7 @@ for (let pass = 1; pass <= 2; pass++) {
   }
   const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, its MANIFEST dispatch line in prompt, line "BUNDLE".`, 'Claims')
   if (failed(cb)) return stopped(4, said(cb), triage)
-  if (cb.line === 'NONE') break
+  if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
   const d = await judge['process-drift'](`drift${pass}`, cb.prompt, 'Claims')
   if (!d) return stopped(4, 'process-drift gave no reply', triage)
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
