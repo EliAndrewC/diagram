@@ -509,3 +509,36 @@ fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
     );
     assert!(got.len() == 1 && got[0].contains("IDENT=Z"), "{got:?}");
 }
+
+// RED FIRST, 490 T72: the queue entry no longer lists a conversion's citing files and their tests, so the close-out builds them from
+// the commit and its parent: a comment naming a rule in a citing file's test (485 T169) and a citation taken out (485 T155) are the
+// conversion's; a code line in either, or a comment in a file of neither, is refused as before.
+#[test]
+fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let write = |rel: &str, text: &str| {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    };
+    write("docs/process/X_Y/why.md", "a\n");
+    write("rust/c.rs", "// PROCESS: `X_Y`\nfn f() {}\n");
+    write("rust/c/tests.rs", "fn t() {}\n");
+    write("rust/gone.rs", "// PROCESS: X_Y.rule\nfn g() {}\n");
+    write("rust/far.rs", "fn h() {}\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    write("rust/c/tests.rs", "// drives X_Y.rule\nfn t() {}\n");
+    write("rust/gone.rs", "fn g() {}\n");
+    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    write("rust/c/tests.rs", "// drives X_Y.rule\nfn t() { 1; }\n");
+    write("rust/far.rs", "// said\nfn h() {}\n");
+    git(&root, &["commit", "-qam", "375 T06 (fix round 1): code"]);
+    let got = refusals(&root, &dir, "T06", "X_Y");
+    assert_eq!(got.len(), 2, "{got:?}");
+    let code = got[0].starts_with("rust/c/tests.rs changes more than comment lines");
+    let far = got[1].starts_with("rust/far.rs is outside");
+    assert!(code && far, "{got:?}");
+}

@@ -21,14 +21,14 @@ Run by `make builder-brief` before it takes the pool tree, so before any edit (p
 the default, re-filing it without the tag, with no escape.
 
 - The task line names exactly one ident in backticks, and `docs/process/<IDENT>/` is a directory at the tree's base.
-- Each path of the queue entry's `files=` is under that directory, a file citing `PROCESS: <IDENT>` or its test file (485
-  T169; comment lines alone change), or the feature's own `specs/<feature>/` files, written by the conversion's records.
+- The scope is built at the brief, at the tree's base (490 T72): that directory, the comment lines of each file citing `PROCESS:
+  <IDENT>` and of its tests, and the conversion's own records under `specs/<feature>/`. A path the queue entry's `files=` lists
+  outside it is refused; one the scope held when it was listed has gone stale and is only named on stderr.
   - A change reaching past the directory and the comment lines citing it (a guard's behavior, a check's code) is not of this
-    kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). A diff that grows
-    past the declared scope later is refused at the close-out's record (`make procedure-close`, plan D6).
-  - `make task-add PROCEDURE=process-decision-conversion` writes that queue entry when it files the task (485 T18): `files=`
-    the ident's directory, each tracked file a `git grep` finds citing it and their tests; filed outside the coordinator's
-    tree, it prints the `make queue-add` to run there; its `FILES="-<path> +<path>"` mends a wrong scope before the brief.
+    kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). The close-out's record
+    refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6).
+  - `make task-add PROCEDURE=process-decision-conversion` queues the task when it files it (485 T18), `files=` the ident's directory
+    alone; filed outside the coordinator's tree, it prints the `make queue-add` to run there.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 

@@ -14,8 +14,9 @@
 // the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
 // path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
 //
-// ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
-// commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
+// ANY OTHER FILE is refused unless it cites `PROCESS: <IDENT>` at the commit or its parent (a citation taken out is the conversion's
+// too), is a test file of one that does, or is in the queue entry's declared `files=` - built from the two commits as the opening
+// check builds it at the tree's base (`l7r_gate_core::ident_scope`, 490 T72), the entry naming the ident's directory alone - AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
 // `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
 // binary change, or a file of any other kind, is no comment-only change.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
@@ -30,9 +31,11 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_gate_core::ident_scope::{self, cites};
 use l7r_shared::builder_queue;
 
-// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=`.
+// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=` with the files
+// citing the ident and their tests.
 pub(super) struct Scope<'a> {
     pub ident: &'a str,
     pub feature: &'a str,
@@ -96,16 +99,6 @@ fn opener(path: &str) -> Option<&'static str> {
         _ if name == "Makefile" => Some("#"),
         _ => None,
     }
-}
-
-// Whether `text` has a `PROCESS:` line citing `ident` as a whole word (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
-pub(super) fn cites(text: &str, ident: &str) -> bool {
-    text.lines()
-        .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
-        .any(|rest| {
-            rest.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .any(|w| w == ident)
-        })
 }
 
 // One file of a diff: its path, its added and removed lines (the `+` or `-` dropped) and whether git called it binary.
@@ -186,7 +179,7 @@ fn out_of_scope_at(
         let allowed =
             scope.declared(&f.path) || text_of(&f.path).is_some_and(|t| cites(&t, scope.ident));
         if !allowed {
-            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, not in its queue entry's files= and cites no `PROCESS: {}` - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
+            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
         let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
@@ -337,11 +330,6 @@ pub(super) fn waived_refusals(
         .filter(|e| e.tasks.iter().any(|t| t == task))
         .flat_map(|e| e.files)
         .collect();
-    let scope = Scope {
-        ident,
-        feature: &feature,
-        declared: &declared,
-    };
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
     for c in commits {
@@ -360,6 +348,15 @@ pub(super) fn waived_refusals(
                 "the diff of commit {c}, carrying {name}, could not be read (git diff {c}^ {c})"
             ));
             continue;
+        };
+        let mut declared = declared.clone();
+        for rev in [c.clone(), format!("{c}^")] {
+            declared.extend(ident_scope::files(root, &rev, ident));
+        }
+        let scope = Scope {
+            ident,
+            feature: &feature,
+            declared: &declared,
         };
         let same = regenerated(root, &c, &diff, &scope).unwrap_or_default();
         let text_of = |p: &str| git(root, &["show", &format!("{c}:{p}")]);

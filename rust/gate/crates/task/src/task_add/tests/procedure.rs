@@ -162,8 +162,8 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
 }
 
 // 485 T18: a conversion's filing writes its queue entry with the `files=` its opening check reads (483 T59's second brief was
-// refused "its queue entries declare no files="): the ident's directory and every file citing it by `PROCESS:`, the procedure
-// copied; from a tree that is not the clone, whose queue every reader reads, the entry is not written and its command said.
+// refused "its queue entries declare no files="): the ident's directory alone since 490 T72 (RED FIRST: each citing file was listed,
+// a list stale by the first brief of 490 T02 and T03), the rest of the scope built at the brief; the procedure copied; from a tree that is not the clone, whose queue every reader reads, the entry is not written and its command said.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_files() {
     let (_dir, root) = quick_repo("task-add-conversion-queue");
@@ -199,7 +199,7 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
     assert!(
-        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING,rust/cites.rs procedure=process-decision-conversion\n"),
+        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion\n"),
         "{queue}"
     );
     assert!(
@@ -231,9 +231,8 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         r.stderr
     );
     assert!(
-        r.stderr.contains(
-            "make queue-add F=9001 T=T04 KIND=fix FILES=\"docs/process/NO_POLLING rust/cites.rs\""
-        ),
+        r.stderr
+            .contains("make queue-add F=9001 T=T04 KIND=fix FILES=\"docs/process/NO_POLLING\""),
         "{}",
         r.stderr
     );
@@ -310,46 +309,5 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         r.stderr.contains("task-add: WAITS=T01 unused - T03 is no conversion, the one filing task-add queues: make queue-add F=9001 T=T03 KIND=<kind> WAITS=\"T01\" queues it waiting"),
         "{}",
         r.stderr
-    );
-}
-
-// RED FIRST, 485 T169: a conversion's queue entry lists the test files of each code file citing the ident (`tested_behaviors_stated`,
-// 485 T131, reads them for the card's rules) - 485 T140 added builder_confine_hooks/tests.rs and spec_commit_hooks/tests.rs to its
-// `files=` by hand, since the close-out's scope refuses a comment-only change of a file neither declared nor citing. A guard's
-// file brings its suite; a file citing nothing brings none.
-#[test]
-fn a_conversion_s_queue_entry_lists_its_citing_files_tests() {
-    let (_dir, root) = quick_repo("task-add-conversion-tests");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
-    put(
-        &root,
-        "docs/process/procedures/process-decision-conversion.md",
-        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
-    );
-    put(&root, "docs/process/NO_POLLING/what.md", "x\n");
-    put(&root, "rust/a/cites.rs", "// PROCESS: NO_POLLING\n");
-    put(&root, "rust/a/cites/tests.rs", "#[test]\nfn t() {}\n");
-    put(&root, "rust/a/cites/tests/more.rs", "#[test]\nfn u() {}\n");
-    put(&root, "rust/a/tests/cites.rs", "#[test]\nfn v() {}\n");
-    put(
-        &root,
-        "rust/guard/src/guards/no_poll_hooks.rs",
-        "// PROCESS: NO_POLLING\n",
-    );
-    put(&root, "tests/hooks/test-no-poll-hooks.sh", "x\n");
-    put(&root, "rust/b/quiet.rs", "// nothing cited\n");
-    put(&root, "rust/b/quiet/tests.rs", "#[test]\nfn w() {}\n");
-    landed(&root);
-    let env = env_of(&[
-        ("TASK_KIND", "docs/tooling"),
-        ("TASK_PROCEDURE", "process-decision-conversion"),
-    ]);
-    let r = super::super::cli_kind_with(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
-    assert!(
-        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING,rust/a/cites.rs,rust/guard/src/guards/no_poll_hooks.rs,rust/a/cites/tests.rs,rust/a/cites/tests/more.rs,rust/a/tests/cites.rs,tests/hooks/test-no-poll-hooks.sh procedure=process-decision-conversion\n"),
-        "{queue}"
     );
 }

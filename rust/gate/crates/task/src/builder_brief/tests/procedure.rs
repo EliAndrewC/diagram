@@ -18,7 +18,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [
 const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan/01-t20.md,specs/9001-x/tasks/,specs/9001-x/plan-done.md,specs/9001-x/tasks-done.md,specs/9001-x/archive/plan/01-t1.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
 
 // The opening check's refusal of a `files=` path past the conversion's scope, after the path.
-const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING`, is no test file of a declared file citing it and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
+const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
 
 // The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
 fn filed(root: &Path) {
@@ -66,7 +66,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
     let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = &said.stdout;
-    assert!(out.contains("\nPROCEDURE process-decision-conversion (docs/process/procedures/process-decision-conversion.md, read it whole first; it replaces the plan review): its Opening check (3 items) passed at this brief for `NO_POLLING`, so read docs/process/process-format.md whole before the first edit; its Working checklist (3 steps, each with its pitfall) is your SHAPE; its Close-out (4 steps) is the session's, after your hand-in.\n"), "{out}");
+    assert!(out.contains("\nPROCEDURE process-decision-conversion (docs/process/procedures/process-decision-conversion.md, read it whole first; it replaces the plan review): its Opening check (3 items) passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 1 file (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; its Working checklist (3 steps, each with its pitfall) is your SHAPE; its Close-out (4 steps) is the session's, after your hand-in.\n"), "{out}");
     assert!(out.contains("\nSTOP POINT (fix, procedure process-decision-conversion): its Working checklist, then hand in; the close-out is the session's - no plan section, `make decide`, plan review or claims step.\n"), "{out}");
     assert!(out.contains("HAND IN last, the checks clean, your one commit: `make builder-done T=T20 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]."), "{out}");
     for gone in [
@@ -137,8 +137,6 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
         "T28",
         &format!("its queue entry's files= path specs/9001-x {OUT}"),
     );
-    // the plan review's round 1: a scope no queue entry declares cannot be checked, so it is refused
-    refused(&ask("T26"), "T26", "its queue entries declare no files=, so its scope cannot be checked: queue it naming them (make queue-add F=9001 T=T26 KIND=fix FILES=\"docs/process/NO_POLLING ...\")");
     assert!(pool_of(&root).is_empty());
     drop(dir);
 }
@@ -674,36 +672,45 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     drop(dir);
 }
 
-// RED FIRST, 485 T169: `make task-add`'s conversion entry lists each citing file's tests (`l7r_gate_core::test_files`, whose
-// comments `tested_behaviors_stated` asks to name the card's rules), so the opening check takes a test file of a declared citing
-// file, though it cites nothing itself; a test file of a file citing another ident stays refused.
+// RED FIRST, 490 T72: the opening check held a conversion to its queue entry's `files=`, a list written at filing, so an entry a
+// later change left stale refused its own conversion's first brief (490 T02 and T03, 2026-12-18). The scope is now built when the
+// brief is asked for, from what cites the ident then: a path in it when it was listed and no longer is said and held to nothing, one
+// never in it refused as before, and an entry with no `files=`, or none at all, briefed.
 #[test]
-fn the_opening_check_takes_the_tests_of_a_declared_citing_file() {
-    let (dir, root) = world("brief-procedure-tests");
+fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
+    let (dir, root) = world("brief-procedure-scope");
     let mut e = env(&dir);
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
+    put(&root, "rust/x/src/was.rs", "// PROCESS: NO_POLLING\n");
+    put(&root, "rust/x/src/was/tests.rs", "#[test]\nfn w() {}\n");
     filed(&root);
-    put(&root, "rust/x/src/cites/tests.rs", "#[test]\nfn t() {}\n");
-    put(&root, "rust/x/src/guard/tests.rs", "#[test]\nfn u() {}\n");
-    let queue = QUEUE
-        .replace(
-            ",rust/x/src/cites.rs\n",
-            ",rust/x/src/cites.rs,rust/x/src/cites/tests.rs\n",
-        )
-        .replace(
-            "T24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\n",
-            "T24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard/tests.rs\n",
-        );
+    let queue = QUEUE.replace("rust/x/src/guard.rs\n", "rust/x/src/was/tests.rs\n");
     put(&root, "specs/9001-x/queue.txt", &queue);
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the tests declared"]);
-    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    refused(
-        &run(&words(&["T24", "9001", "fix"]), &root, &e, ""),
-        "T24",
-        &format!("its queue entry's files= path rust/x/src/guard/tests.rs {OUT}"),
+    git(
+        &root,
+        &["commit", "-qm", "T24 queued with a citing file's tests"],
     );
+    put(&root, "rust/x/src/was.rs", "fn w() {}\n");
+    put(&root, "rust/x/src/cites/tests.rs", "#[test]\nfn t() {}\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the citation gone"]);
+    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let said = ask("T24");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains(" passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 2 files (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; "), "{}", said.stdout);
+    assert!(said.stderr.contains("builder-brief: 9001 T24's queue entry lists rust/x/src/was/tests.rs, in `NO_POLLING`'s scope when it was listed and no longer: a change there is not this conversion's\n"), "{}", said.stderr);
+    // its records and its citing file alone: nothing to say
+    let said = ask("T20");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        !said.stderr.contains("queue entry lists"),
+        "{}",
+        said.stderr
+    );
+    // no entry at all
+    let said = ask("T26");
+    assert_eq!(said.code, 0, "{}", said.stderr);
     drop(dir);
 }

@@ -6,12 +6,13 @@
 //
 // THE OPENING CHECK runs before the tree is taken, so before any edit (D4); a refusal names the task and the default, with no
 // escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
-// `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
-// a file carrying a `PROCESS: <IDENT>` citation, is a test file of such a declared file (`l7r_gate_core::test_files`, 485 T169:
-// `make task-add` lists them, the comments `tested_behaviors_stated` asks to name the card's rules standing there), or is one of the conversion's own records (485 T10, D4 as amended:
-// `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
-// them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked. A lane repair's brief does not run
-// it again (485 T155): it mends the change the first brief checked, which may itself have un-cited files its queue entry names.
+// `docs/process/<IDENT>/` directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN (490 T72): that directory, each file citing
+// `PROCESS: <IDENT>` and those files' tests (`l7r_gate_core::ident_scope`), beside the conversion's own records (485 T10, T15:
+// `l7r_shared::procedure::conversion_records`) - never taken from the queue entry's `files=`, a list written at filing that a later
+// change made stale, so 490 T02's and T03's first briefs were refused over it (2026-12-18). An entry's path outside the scope is
+// refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held to nothing. A diff reaching past the scope is the close-out's record's to refuse (D6), which builds the same
+// one at the diff's commit (`procedure/close/scope.rs`). A lane repair's brief does not run
+// it again (485 T155): it mends the change the first brief checked.
 //
 // The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 // `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
@@ -24,7 +25,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::test_files;
+use l7r_gate_core::ident_scope;
 use l7r_shared::checks::arbiter::iso_seconds;
 use l7r_shared::{builder_queue, procedure};
 
@@ -141,16 +142,6 @@ pub(crate) fn ident(word: &str) -> bool {
         && chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
 }
 
-// Whether `text` has a `PROCESS:` line citing `id` as a whole ident (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
-pub(crate) fn cites(text: &str, id: &str) -> bool {
-    text.lines()
-        .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
-        .any(|rest| {
-            rest.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .any(|w| w == id)
-        })
-}
-
 // What a brief asks of its procedure: the clone, its tree's base, the feature and the tasks with their lines.
 pub(super) struct Of<'a> {
     pub(super) clone: &'a Path,
@@ -219,7 +210,7 @@ pub(super) fn of(
     p.repaired = name == CONVERSION && o.repair;
     if name == CONVERSION && !o.repair {
         for (t, line) in lines {
-            p.found = conversion(o, t, line)
+            p.found = conversion(o, t, line, notes)
                 .map_err(|why| format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}. A conversion reaches no further than one decision's directory and the comment lines citing it (spec US2 scenario 5), so it runs the default: re-file it without the tag, or split it into a conversion task and a default task\n", o.key))?;
             if let Some(why) = unformatted(o, line) {
                 return Err(format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}, then brief {t} again\n", o.key));
@@ -248,8 +239,9 @@ fn refiled(o: &Of, task: &str, why: &str) -> String {
     format!("builder-brief: refused - {} {task}'s procedure tag: {why}: re-file it naming a procedure, or without the tag to run the default\n", o.key)
 }
 
-// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses.
-fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
+// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses; a stale path
+// of its queue entries is said in `notes`.
+fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<String, String> {
     let ids = backticked(line);
     let [id] = ids[..] else {
         let named: Vec<String> = ids.iter().map(|i| format!("`{i}`")).collect();
@@ -270,35 +262,40 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
         .join(l7r_shared::names::QUEUE_FILE);
     let entries = builder_queue::parse(&std::fs::read_to_string(queue).unwrap_or_default())
         .unwrap_or_default();
-    let files: Vec<String> = entries
-        .into_iter()
-        .filter(|e| e.tasks.iter().any(|t| t == task))
-        .flat_map(|e| e.files)
-        .collect();
-    if files.is_empty() {
-        return Err(format!("its queue entries declare no files=, so its scope cannot be checked: queue it naming them (make queue-add F={} T={task} KIND=fix FILES=\"{dir} ...\")", o.key));
-    }
-    let records = procedure::conversion_records(o.name);
-    let within = |f: &str, top: &str| f == top || f.starts_with(&format!("{top}/"));
-    let citing: Vec<String> = files
+    let base = if o.staged { STAGING } else { "HEAD" };
+    let scope = ident_scope::files(o.clone, base, id);
+    let within = |f: &str| f == dir || f.starts_with(&format!("{dir}/"));
+    for f in entries
         .iter()
-        .filter(|f| text_at(o.clone, o.staged, f).is_some_and(|t| cites(&t, id)))
-        .cloned()
-        .collect();
-    // 485 T169: a declared citing file's tests, which `make task-add` lists beside it
-    let tests = test_files::of(o.clone, &citing);
-    if let Some(out) = files.iter().find(|f| {
-        let f = f.trim_end_matches('/');
-        !within(f, &dir)
-            && !procedure::is_conversion_record(o.name, f)
-            && !citing.iter().any(|c| c == f)
-            && !tests.iter().any(|t| t == f)
-    }) {
-        return Err(format!("its queue entry's files= path {out} is outside {dir}/, cites no `PROCESS: {id}`, is no test file of a declared file citing it and is none of the conversion's own records ({})", records.join(", ")));
+        .filter(|e| e.tasks.iter().any(|t| t == task))
+        .flat_map(|e| &e.files)
+        .map(|f| f.trim_end_matches('/'))
+        .filter(|f| !within(f) && !procedure::is_conversion_record(o.name, f))
+        .filter(|f| !scope.iter().any(|s| s == f))
+    {
+        if !once_held(o.clone, base, id, f) {
+            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(o.name).join(", ")));
+        }
+        let _ = writeln!(notes, "builder-brief: {} {task}'s queue entry lists {f}, in `{id}`'s scope when it was listed and no longer: a change there is not this conversion's", o.key);
     }
     Ok(format!(
-        " for `{id}`, so read docs/process/process-format.md whole before the first edit"
+        " for `{id}`, its scope built now - {dir}/ and the comments of {} (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit",
+        counted(scope.len(), "file")
     ))
+}
+
+// Whether `file` was in `id`'s scope when a queue entry listed it: at any commit of `base`'s history that wrote or took out the path
+// in a feature's queue file (a task moved to another feature keeps its first listing's). Such a path went stale; any other was put
+// there as a wider scope, which the opening check refuses (485 FR-006, SC-001).
+fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> bool {
+    let pick = format!("-S{file}");
+    let queues = format!(":(glob)specs/*/{}", l7r_shared::names::QUEUE_FILE);
+    let args = ["log", "--format=%H", &pick, base, "--", &queues];
+    crate::git_out(clone, &args).is_ok_and(|out| {
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .any(|c| ident_scope::files(clone, c, id).iter().any(|s| s == file))
+    })
 }
 
 // The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s

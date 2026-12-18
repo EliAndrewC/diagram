@@ -12,6 +12,7 @@ pub mod cohort;
 pub mod comment_form;
 pub mod delta_base;
 pub mod difflib;
+pub mod ident_scope;
 pub mod logs;
 pub mod measure;
 pub mod page_queue;

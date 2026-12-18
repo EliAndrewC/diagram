@@ -13,6 +13,12 @@
 // there, or a swap lost to another writer leaves `develop` as it stood: the filing waits for the promotion, said in one line. A
 // line written by a hand-in comes with code and still waits (468 T186).
 //
+// THE REFS A FILING'S OWN DOOR REGENERATES (490 T72): `make file-staged` commits each ident's `refs.json` its change moved beside it
+// (`process_refs.rs`, 483 T32), so a line naming an ident was never spec-only: 490 T71, a close-out's fix round, stayed on `staging`
+// and its next command, `make builder-brief`, was refused. Such a file ([`regenerated`]) holds no filing: the rest is laid, and
+// `develop` keeps its own copy until the promotion brings `staging`'s. Never laid with the rest: it reads the whole tree, so
+// `staging`'s copy is not `develop`'s, and two copies conflict at the next [`promote`]. A DECISION.
+//
 // [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
 // `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
 // `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
@@ -33,6 +39,13 @@ pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
         || l7r_shared::coordinator::kept_path(path)
+}
+
+// Whether `path` is an ident's `refs.json` (`docs/process/<IDENT>/refs.json`), which `make process-refs` and the filing's door write.
+fn regenerated(path: &str) -> bool {
+    path.strip_prefix("docs/process/")
+        .and_then(|r| r.strip_suffix("/refs.json"))
+        .is_some_and(|ident| !ident.contains('/'))
 }
 
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
@@ -160,10 +173,25 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             short(&d)
         )));
     }
-    if let Some(p) = not_spec(tree, tip, to)? {
+    let names = must(tree, &["diff", "--no-renames", "--name-only", tip, to])?;
+    let (refs, rest): (Vec<String>, Vec<String>) =
+        lines(&names).into_iter().partition(|p| regenerated(p));
+    if let Some(p) = rest.iter().find(|p| !spec_only(p)) {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }
-    let of = match spec_files::merged(tree, Some(tip), &d, to)? {
+    // the filing without the refs its door regenerated (490 T72): a commit no branch holds, the lay's side alone
+    let laid = if refs.is_empty() {
+        to.to_owned()
+    } else {
+        let of = spec_files::as_at(tree, to, tip, &refs)?;
+        commit(
+            tree,
+            &of,
+            &[tip],
+            "file-staged: the filing without the refs its door regenerated (490 T72)",
+        )?
+    };
+    let of = match spec_files::merged(tree, Some(tip), &d, &laid)? {
         Ok(of) => of,
         Err(why) => {
             return Ok(Track::Waits(format!(

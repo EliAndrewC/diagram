@@ -208,6 +208,18 @@ fn written(
     indexed(tree, &index, &["write-tree"])
 }
 
+// The tree of `of` with each of `paths` as `at` has it, absent where `at` has none (490 T72).
+pub(super) fn as_at(tree: &Path, of: &str, at: &str, paths: &[String]) -> Result<String, String> {
+    let (mut files, mut gone) = (Vec::new(), Vec::new());
+    for path in paths {
+        match file(tree, at, path) {
+            Ok((mode, text)) => files.push((mode, path.clone(), text)),
+            Err(_) => gone.push(path.clone()),
+        }
+    }
+    written(tree, of, &files, &gone)
+}
+
 // One conflicted path of a merge-tree: its mode and its stages' blobs.
 struct Conflicted {
     path: String,

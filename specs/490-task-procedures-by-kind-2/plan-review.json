@@ -174,6 +174,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)": {
+   "sha256": "9cc1cdd31f2bfc3affd542027e13be9d9ffa8932ac425af9007ba4bc5317ccba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "5b1454c3793fc7126c6726b3d6fd501ad30633d092c050880d9013b745feb7c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -980,6 +992,112 @@
      "summary": "The step's cost in a live close-out is left for 490 T04's trial to show; this lands before that trial",
      "class": "within",
      "why": "The GM's order: make the improvements, then run trial four and look at its numbers. The rollout still waits for his go-ahead and nothing here touches that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D-T72a",
+     "summary": "A filing's regenerated refs.json files are set aside and the rest is laid onto develop; develop's copy is stale until the promotion.",
+     "class": "within",
+     "why": "The task line asks for the close-out's filing to reach develop so its brief is taken. Nothing in the request or the cited spec promises a fresh refs.json on develop between promotions, and the block names what regenerates it."
+    },
+    {
+     "id": "D-T72a-reach",
+     "summary": "The lay applies to every filing that names an ident, not only a close-out's.",
+     "class": "within",
+     "why": "Reaches further than the close-out, narrows nothing: T70's filing waited the same way for the same cause."
+    },
+    {
+     "id": "scope-built-at-brief",
+     "summary": "The opening check builds the conversion's scope from the ident's citing files and their tests at the tree's base, in place of reading files=.",
+     "class": "within",
+     "why": "The built scope is the one D4 describes, one ident's directory, its citing files and their tests. It serves the 2026-12-18 words 'if you do see improvements, then go ahead and make the improvements'. What is done with a listed path outside that scope is D-T72b, ruled separately."
+    },
+    {
+     "id": "D-T72b",
+     "summary": "A files= path outside the built scope is named on stderr and the brief is taken; it is no longer refused.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006 says the opening check refuses the task's declared scope when it reaches past one decision's directory and its citing comments, and SC-001 says a conversion 'declaring files past one decision is refused at its opening check'. After this change nothing at the opening check refuses a declared file: the line naming exactly one ident does not test files=, and the close-out's refusal comes after the work is done, where FR-006 puts it before any edit. The block names neither FR-006 nor SC-001. The GM's words do not mention dropping the refusal; 'the task line asks for the list to be replaced' is the session's own line, not his. The reason given, that a list cannot tell stale from wide, is not an impossibility: by D-T72d a new entry lists the directory alone, so any other path on one was put there as a declaration, and a path on an older entry can be tested for whether it was in the ident's scope at the filing. Building the scope at the brief cures the stale list without this. Fix: keep the refusal for a listed path that was never in the ident's scope, and pass a stale one; or have the spec's FR-006 and SC-001 amended and reviewed first."
+    },
+    {
+     "id": "D-T72c",
+     "summary": "The close-out builds the scope at each of the task's commits and at its parent.",
+     "class": "within",
+     "why": "Keeps admitted a citing file whose last citation the conversion removes, which the filing's list admitted before (D6). The comment-lines-only bound stands."
+    },
+    {
+     "id": "D-T72d",
+     "summary": "make task-add writes the ident's directory alone in files=, so the ranking holds a conversion back for its directory only.",
+     "class": "within",
+     "why": "No requirement in the bundle asks the entry to list the citing files; D4's listing of test files existed to feed the opening check, which now builds them. FR-008 still runs conversions one at a time."
+    },
+    {
+     "id": "order",
+     "summary": "The fix lands before 490 T04's trial.",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'go ahead and make the improvements and then do trial four and so on'. It starts no rollout, which waits for his go-ahead."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T72a",
+     "summary": "A filing's regenerated refs.json files are set aside and the rest is laid onto develop; develop's copy is stale until the promotion.",
+     "class": "within",
+     "why": "It is the first of the two remedies the task line offers (lay the spec-only filing onto develop). The refs still arrive with the promotion, and the fix round regenerates them."
+    },
+    {
+     "id": "D-T72a-reach",
+     "summary": "The set-aside applies to every filing whose door regenerates refs, not only a close-out's.",
+     "class": "within",
+     "why": "The same cause held T70's filing, which was no close-out's. Nothing asked for is left out."
+    },
+    {
+     "id": "Approach-2-scope",
+     "summary": "The conversion's scope is built from the commit (the files citing the ident and their tests) at the brief, replacing the list written at filing; the tests of any citing file are in it, declared or not.",
+     "class": "within",
+     "why": "The task line asks for exactly this. It stays inside FR-006's one decision and its citing comments, with the test files 485 T169 already admitted."
+    },
+    {
+     "id": "D-T72b",
+     "summary": "A files= path outside the built scope is let through, named on stderr, only where the ident's scope held it at a commit that wrote it into or took it out of a queue file; any other outside path is refused as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 and SC-001 refuse a task declaring files past one decision. A path the ident's own scope held at such a commit was not past the decision then; it went stale, which is the stop the task exists to mend. A path the scope never held is still refused before any edit, so the hold round 1 found removed is restored. An edit to a stale path still meets the close-out's scope."
+    },
+    {
+     "id": "D-T72b-no-entry",
+     "summary": "A conversion with no queue entry, or an entry with no files=, is briefed.",
+     "class": "within",
+     "why": "FR-006 refuses a DECLARED scope past the decision, and nothing is declared here. The line must still name one ident, and the close-out holds the diff to the built scope."
+    },
+    {
+     "id": "D-T72c",
+     "summary": "The close-out builds the scope at each of the task's commits and at its parent.",
+     "class": "within",
+     "why": "It keeps in scope a file whose last citation the conversion removes, which the filing's list held before. Such a file is still one of the decision's citing files."
+    },
+    {
+     "id": "D-T72d",
+     "summary": "make task-add writes files= as the ident's directory alone, so the ranking no longer holds a conversion back for each citing file.",
+     "class": "within",
+     "why": "The task line asks for the list written at filing to be replaced, and the scope is checked from the built set. It serves the GM's 2026-12-18 wish that the trials go first."
     }
    ]
   }

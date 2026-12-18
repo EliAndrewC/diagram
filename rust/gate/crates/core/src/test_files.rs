@@ -1,21 +1,66 @@
 // The test files of code files (485 T169, moved here from `check process-idents`' `tested.rs`, 485 T131): what the checked rule
-// `tested_behaviors_stated` reads a card's rules from, and what `make task-add`'s conversion queue entry lists in its `files=`, so
-// the close-out's scope takes a comment naming a rule in a test file as one the task declared - 485 T140 added
-// builder_confine_hooks/tests.rs and spec_commit_hooks/tests.rs by hand. A `.rs` file's own `#[test]`s, its module's `tests.rs` and
+// `tested_behaviors_stated` reads a card's rules from ([`of`], the working tree's), and what a conversion's scope holds beside the files
+// citing its ident ([`at`], a commit's: `ident_scope.rs`, 490 T72), so the close-out takes a comment naming a rule in a test file -
+// 485 T140 added builder_confine_hooks/tests.rs and spec_commit_hooks/tests.rs to its queue entry by hand. A `.rs` file's own `#[test]`s, its module's `tests.rs` and
 // `tests/` directory, its parent's `tests/<stem>.rs`, and for a guard's file (`rust/guard/src/guards/<guard>`) its suite
 // `tests/hooks/test-<guard>.sh`.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+
+use crate::record::repo::{git_out, git_show};
 
 // The guards' own directory: a file under it has a suite under `tests/hooks/`.
 const GUARDS: &str = "rust/guard/src/guards/";
 
+// Where the files are read: whether a path is a file, its text, and the `.rs` files under a directory, sorted.
+struct Read<'a> {
+    stands: &'a dyn Fn(&str) -> bool,
+    text: &'a dyn Fn(&str) -> Option<String>,
+    under: &'a dyn Fn(&Path) -> Vec<String>,
+}
+
 // The test files of `code` (paths from `root`) that stand under `root`, each once, in the order found.
 #[must_use]
 pub fn of(root: &Path, code: &[String]) -> Vec<String> {
+    let read = Read {
+        stands: &|rel| root.join(rel).is_file(),
+        text: &|rel| std::fs::read_to_string(root.join(rel)).ok(),
+        under: &|dir| {
+            let mut under = Vec::new();
+            rs_files(&root.join(dir), &mut under);
+            under
+                .iter()
+                .map(|p| p.strip_prefix(root).unwrap_or(p).display().to_string())
+                .collect()
+        },
+    };
+    found(&read, code)
+}
+
+// [`of`] as commit `rev` of the repository `root` holds them; none where git cannot read it.
+#[must_use]
+pub fn at(root: &Path, rev: &str, code: &[String]) -> Vec<String> {
+    let args = ["ls-tree", "-r", "-z", "--name-only", "--full-tree", rev];
+    let listed = git_out(root, &args);
+    let all: BTreeSet<&str> = listed.split('\0').collect();
+    let read = Read {
+        stands: &|rel| all.contains(rel),
+        text: &|rel| git_show(root, rev, rel),
+        under: &|dir| {
+            all.iter()
+                .filter(|p| p.ends_with(".rs") && Path::new(p).starts_with(dir))
+                .map(|p| (*p).to_owned())
+                .collect()
+        },
+    };
+    found(&read, code)
+}
+
+fn found(read: &Read, code: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut add = |rel: String| {
-        if root.join(&rel).is_file() && !out.contains(&rel) {
+        if (read.stands)(&rel) && !out.contains(&rel) {
             out.push(rel);
         }
     };
@@ -30,7 +75,7 @@ pub fn of(root: &Path, code: &[String]) -> Vec<String> {
         let Some(stem) = file.strip_suffix(".rs") else {
             continue;
         };
-        if std::fs::read_to_string(root.join(file)).is_ok_and(|t| t.contains("#[test]")) {
+        if (read.text)(file).is_some_and(|t| t.contains("#[test]")) {
             add(file.clone());
         }
         let path = Path::new(stem);
@@ -42,10 +87,8 @@ pub fn of(root: &Path, code: &[String]) -> Vec<String> {
             path.to_path_buf()
         };
         add(module.join("tests.rs").display().to_string());
-        let mut under = Vec::new();
-        rs_files(&root.join(module.join("tests")), &mut under);
-        for p in under {
-            add(p.strip_prefix(root).unwrap_or(&p).display().to_string());
+        for p in (read.under)(&module.join("tests")) {
+            add(p);
         }
         add(parent
             .join("tests")

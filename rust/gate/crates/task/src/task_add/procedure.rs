@@ -9,18 +9,15 @@
 // refused for naming its ident bare (2026-12-13, "names 0 idents in backticks"). One ident in backticks with its `docs/process/<IDENT>/`
 // directory is written as given; none in backticks and one bare word that is an ident with that directory is put in backticks, said on
 // stderr (outside code spans alone, whose text is a command's); anything else refused with nothing written, what it needs said. The
-// rest of the opening check (the queue entry's `files=`) is the brief's; the entry it reads is written at filing by [`queued`] (485 T18).
+// scope is the brief's to build (490 T72); the queue entry is written at filing by [`queued`] (485 T18).
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::test_files;
 use l7r_shared::procedure::{find, of, tagged, OPEN};
 use l7r_shared::py_text::strip;
 
-use crate::builder_brief::procedure::{
-    apply_is_no_task, backticked, cites, ident, APPLY, CONVERSION,
-};
+use crate::builder_brief::procedure::{apply_is_no_task, backticked, ident, APPLY, CONVERSION};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
@@ -149,10 +146,9 @@ fn wrapped(line: &str, id: &str) -> String {
 
 // A CONVERSION QUEUED AT FILING (485 T18): `said`, a filing of box `tid` with `line` kept, with the conversion's queue entry
 // written by `make queue-add`'s own code (`builder_queue::run`, its checks and its clone-only rule) - `<tid> fix crates=-
-// files=<dir>,<citing files> procedure=process-decision-conversion` - since the brief's opening check refuses a conversion whose
-// entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory,
-// each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`) and those files' tests
-// (`l7r_gate_core::test_files`, 485 T169: the comments naming the card's rules stand there, 485 T131); the brief reads the clone's
+// files=docs/process/<IDENT> procedure=process-decision-conversion`. The directory alone (490 T72): the files citing the ident and
+// their tests, listed here at filing until then (485 T18, T169), were stale by the first brief, which builds them itself
+// (`builder_brief::procedure`), and held a conversion behind every task touching one of them (490 T02, T03). The readers read the clone's
 // queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
 // or a refused filing, passes as it is. `waits` (`make task-add WAITS=`, 477 T604) is the entry's `waits=`; a kept filing that
 // queues nothing says it went unused, with the `make queue-add` that queues it waiting.
@@ -171,50 +167,15 @@ pub(super) fn queued(
         return said;
     };
     let dir = format!("docs/process/{id}");
-    let mut files = vec![dir.clone()];
-    let code: Vec<String> = citing(root, id)
-        .into_iter()
-        .filter(|f| !f.starts_with(&format!("{dir}/")))
-        .collect();
-    // 485 T169: each citing file's tests, whose comments name the card's rules (`tested_behaviors_stated`, 485 T131)
-    let tests: Vec<String> = test_files::of(root, &code)
-        .into_iter()
-        .filter(|t| !code.contains(t))
-        .collect();
-    files.extend(code);
-    files.extend(tests);
-    let args: Vec<String> = [
-        tid,
-        feature,
-        "fix",
-        "",
-        "",
-        "",
-        &files.join(" "),
-        waits,
-        "",
-        "",
-    ]
-    .map(str::to_owned)
-    .into();
+    let args: Vec<String> = [tid, feature, "fix", "", "", "", &dir, waits, "", ""]
+        .map(str::to_owned)
+        .into();
     let r = crate::builder_queue::run("queue-add", &args, root, "", 0);
     if r.code == 0 {
         let _ = write!(said.stdout, "task-add: {tid} queued - {}", r.stdout);
     } else {
         let why = r.stderr.lines().next().unwrap_or_default();
-        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{}\"{}", files.join(" "), if waits.trim().is_empty() { String::new() } else { format!(" WAITS=\"{waits}\"") });
+        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{dir}\"{}", if waits.trim().is_empty() { String::new() } else { format!(" WAITS=\"{waits}\"") });
     }
     said
-}
-
-// The tracked files under `root` that cite `id` by a `PROCESS:` line, sorted.
-fn citing(root: &Path, id: &str) -> Vec<String> {
-    let out = crate::git_out(root, &["grep", "-l", "-F", "-e", id])
-        .map(|o| o.stdout)
-        .unwrap_or_default();
-    String::from_utf8_lossy(&out)
-        .lines()
-        .filter(|f| std::fs::read_to_string(root.join(f)).is_ok_and(|t| cites(&t, id)))
-        .map(str::to_owned)
-        .collect()
 }

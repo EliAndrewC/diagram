@@ -11,7 +11,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task::task_add::wrote::{Moved, Wrote};
 use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
 
-use super::{World, SPEC, STAGING};
+use super::{World, DEVELOP, SPEC, STAGING};
 
 const STUB: &str = "### T09 (<why: the finding>)\n\nits stub, long as a real one is\n";
 
@@ -77,4 +77,45 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     let tip = w.tip(STAGING);
     let filed = git(&w.root, &["show", &format!("{tip}:{SPEC}/plan.md")]);
     assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
+}
+
+// CASE: A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop` (490 T72). Its line names an ident, so the filing's door commits that
+// ident's `refs.json` regenerated beside it; the line stands on `develop` all the same, where the round's tree starts. Red on
+// b2a1f47601's code: the line stayed on `staging` alone (490 T71, 2026-12-18), so the brief was refused.
+#[test]
+fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
+    let w = World::new("flow-filing-refs");
+    let c = &w.coordinator;
+    let by = l7r_shared::tiers::By {
+        why: "the flow test starts trees at develop",
+        who: "t",
+        utc: "2026-12-18T00:00:00Z",
+    };
+    let clone = l7r_shared::tiers::clone_of(&w.common);
+    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
+    put(c, "docs/process/HELD_RULE/why.md", "Why.\n");
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "the ident"]);
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &git(c, &["rev-parse", "HEAD"])]);
+    }
+    let rel = format!("{SPEC}/tasks.md");
+    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
+    put(
+        c,
+        &rel,
+        &format!("{tasks}- [ ] T09 HELD_RULE fix round of T01\n"),
+    );
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "T09 filed"]);
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(
+        said.stdout.contains("HELD_RULE/refs.json regenerated"),
+        "{}",
+        said.stdout
+    );
+    let on = git(&w.root, &["show", &format!("{DEVELOP}:{rel}")]);
+    assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
 }
