@@ -95,7 +95,8 @@
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
+    "specs/495-task-procedures-by-kind-3/arbiter.jsonl"
   ],
   "names": [
     {
