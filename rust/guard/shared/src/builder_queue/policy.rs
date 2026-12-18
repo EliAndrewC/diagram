@@ -351,8 +351,17 @@ pub fn measurement(title: &str) -> bool {
 }
 
 // Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
+// GUARD_EDIT_OK: feature 489 T05 - a moved line's old reference before its tags is passed over, so a moved task keeps its class
+// A line's old reference (489 D4), `(moved from 477 T241)` or an earlier move's `(470 T86)`, stands right after the id, before the
+// tags: passed over, so a moved task keeps its class.
 fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
+    if let Some((inside, after)) = rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
+        let reference = inside.strip_prefix("moved from ").unwrap_or(inside);
+        if crate::speckit::moved::parse(&format!("{reference}\t{reference}\t-")).is_ok() {
+            rest = after.trim_start_matches(' ');
+        }
+    }
     while let Some((tag, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
         if !(after.is_empty() || after.starts_with(' ')) {
             return false;

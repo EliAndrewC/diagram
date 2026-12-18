@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::{amend, append, file, file_with, path, repairs, repairs_path, Entry};
+use super::{amend, append, edited, file, file_with, path, repairs, repairs_path, Entry};
 use crate::tempdir::TempDir;
 
 #[test]
@@ -219,5 +219,31 @@ fn an_amend_that_cannot_read_or_write_the_repairs_file_is_an_error_naming_it() {
     assert_eq!(file(common, "t1", &entry), Ok("r1".to_owned()));
     std::fs::create_dir_all(repairs_path(common).with_extension("jsonl.amend")).unwrap();
     let no = amend(common, "r1", &["x".to_owned()]).unwrap_err();
+    assert!(no.contains("repairs.jsonl"), "{no}");
+}
+
+// 489 T05: the repairs' file rewritten whole under its lock - an absent file and an edit that changes nothing write nothing; a
+// change is renamed into place; a file that cannot be read, or a rename that cannot be made, is said with the file's path.
+#[test]
+fn the_repairs_file_is_edited_whole_under_its_lock() {
+    let dir = TempDir::new("lane-write-repairs-edited");
+    let common = dir.path();
+    assert_eq!(edited(common, &mut str::to_owned), Ok(()));
+    assert!(!repairs_path(common).exists());
+    std::fs::create_dir_all(repairs_path(common).parent().unwrap()).unwrap();
+    std::fs::write(repairs_path(common), "{\"repair\": \"r1\"}\n").unwrap();
+    assert_eq!(edited(common, &mut str::to_owned), Ok(()));
+    assert_eq!(edited(common, &mut |t: &str| t.replace("r1", "r2")), Ok(()));
+    assert_eq!(repairs(common), [json!({"repair": "r2"})]);
+    // the rename's fresh file is a directory: the write fails, the file kept
+    std::fs::create_dir_all(repairs_path(common).with_extension("jsonl.edit")).unwrap();
+    let no = edited(common, &mut |t: &str| t.replace("r2", "r3")).unwrap_err();
+    let said = no.ends_with("repairs.jsonl: Is a directory (os error 21)");
+    assert!(said, "{no}");
+    assert_eq!(repairs(common), [json!({"repair": "r2"})]);
+    // the file itself a directory: it cannot be read
+    let other = TempDir::new("lane-write-repairs-edited-dir");
+    std::fs::create_dir_all(repairs_path(other.path())).unwrap();
+    let no = edited(other.path(), &mut str::to_owned).unwrap_err();
     assert!(no.contains("repairs.jsonl"), "{no}");
 }

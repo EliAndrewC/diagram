@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_shared::layout::common_dir;
 use l7r_shared::py_text::SPACE_CLASS;
-use l7r_shared::speckit::archive;
+use l7r_shared::speckit::{archive, moved};
 
 use crate::read_strict;
 use crate::tick::text::re;
@@ -52,14 +52,28 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
 }
 
 // How many tasks the feature of `d` holds (489 D2, FR-001): the distinct ids [`next_id`] reads - its boxes open, done or withdrawn,
-// its plan's sections, here and on [`REFS`] - with the ids [`RESERVED`] holds for it; a box in two files is one id.
+// its plan's sections, here and on [`REFS`] - with the ids [`RESERVED`] holds for it; a box in two files is one id - less the ids
+// the task map (`specs/task-map.tsv`, D5) records as moved out of it (D2's last clause, 489 T05): a moved task's withdrawn box
+// stays, but the task is its successor's. A map that does not read moves nothing here, as [`moved::resolve`] reads it.
 pub(super) fn count(d: &Path) -> Result<usize, String> {
     let (digits, reserved) = held(d)?;
-    let ids: std::collections::BTreeSet<u128> = digits
+    let mut ids: std::collections::BTreeSet<u128> = digits
         .iter()
         .filter_map(|n| n.parse().ok())
         .chain(reserved)
         .collect();
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let num = name.split('-').next().unwrap_or_default();
+    let root = d.parent().and_then(Path::parent).unwrap_or(d);
+    for m in moved::read(root).unwrap_or_default() {
+        if m.from.0 == num {
+            let digits: String = m.from.1[1..]
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            ids.remove(&digits.parse().unwrap_or(0));
+        }
+    }
     Ok(ids.len())
 }
 

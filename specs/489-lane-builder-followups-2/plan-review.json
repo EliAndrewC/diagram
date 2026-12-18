@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T05 (why: 489 plan step 2c - `make task-move`, D4, D6 to D10(a), D12; FR-004, FR-006, FR-011, FR-012)": {
+   "sha256": "06525a2c14e3e2b828c7dbcb9508159e77db9c0398d1fd881e7587b1a34734a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "d143f6b1efbf8a6c5e9dc176dc2dc32b99b47d57e08cccd78adc4d4dfb304b1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1086,6 +1098,76 @@
      "summary": "an id filed nowhere or in a feature with no directory is still refused, and a ticked one refused at the decision; DEFER_FORM_OK stays the last resort",
      "class": "within",
      "why": "The existing deferral form held whole; no relaxation of what a deferral must carry."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T05 (why: 489 plan step 2c - `make task-move`, D4, D6 to D10(a), D12; FR-004, FR-006, FR-011, FR-012)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T05-fill-constant",
+     "summary": "TASK_FILL = 50 placed beside TASK_CAP in rust/guard/shared/src/speckit.rs; the fill is min(TASK_FILL, TASK_CAP - 1)",
+     "class": "within",
+     "why": "FR-011 (one setting, 50, changed in one place) and FR-012 (never to the cap), as D8 states."
+    },
+    {
+     "id": "T05-records",
+     "summary": "records.rs copies each arbiter.jsonl and gm-review.jsonl line naming a moved task (bare, '<closing> T<n>', '<closing>:T<n>', '<closing>-T<n>', 'plan:<closing-dir>#T<n>') into every successor holding a task it names, bare references qualified as D6, a moved_from field added, old lines kept; a line naming only a task left behind stays",
+     "class": "within",
+     "why": "D7's last paragraph verbatim in effect (copied, rewritten as D6, old lines kept); copying into each successor holding a named task and the moved_from provenance field implement it, and FR-008 is served by the copies. Nothing D7 asks is left out."
+    },
+    {
+     "id": "T05-repairs",
+     "summary": "Open repairs.jsonl entries of the closing feature naming a moved task are renamed (feature = successor of its first moved task, tasks re-referenced, left-behind tasks as '<closing>:T<n>') under repairs.lock with moved_from; answered, superseded and landed entries left as they are",
+     "class": "within",
+     "why": "D10(a) rewrites 'repairs.jsonl's owed repairs'; an answered, superseded or landed entry is not owed, so leaving it is D10(a)'s own scope, and the reason given (renaming it could reopen it under repairs::open) keeps closed work closed."
+    },
+    {
+     "id": "T05-pool-file",
+     "summary": "builder-pool.json is not rewritten by the move",
+     "class": "within",
+     "why": "D10(a) itself records 'none at the move under D11', and D11(d), the procedure the GM accepted ('run the move once when none holds a tree'), runs the move only when no pool tree holds a task of the closing feature; there is nothing for the rewrite to reach. Any stray pool-side reference is D10(b)'s resolver's, which is not narrowed."
+    },
+    {
+     "id": "T05-map-first",
+     "summary": "The map is parsed and checked (moved::parse, moved::would_loop) and its text settled before any write, rather than last",
+     "class": "within",
+     "why": "D5: the move refuses to write a line that would close a loop; refusing before anything is written is that refusal done whole, and matches D8's 'the move writing nothing' on a refusal."
+    },
+    {
+     "id": "T05-count",
+     "summary": "task_add/id.rs count subtracts the ids specs/task-map.tsv records as moved out; a map that does not read moves nothing",
+     "class": "within",
+     "why": "D2's last clause and FR-001 ('a task moved out no longer counts')."
+    },
+    {
+     "id": "T05-tags",
+     "summary": "policy.rs tagged passes over a leading old reference so a moved [blocking]/[bugfix] task keeps its class; D6's ORIGIN reads an old reference after the leading tags too",
+     "class": "within",
+     "why": "FR-004 carries a task with what still binds it; a moved task losing its scheduling class would be a defect introduced by D4's old-reference prefix. Fixing it serves the move as asked and adds no behavior beyond it."
+    },
+    {
+     "id": "T05-bare-fix",
+     "summary": "BARE qualification corrected: a reference is qualified only after a feature number and a space or hyphen, never after '#', fixing the 'T4 T5' and trigger cases",
+     "class": "within",
+     "why": "A defect fix in D6's qualification (fix as we go); D6 leaves a qualified reference as it is and D10(b) resolves plan and trigger references."
+    },
+    {
+     "id": "T05-D7-for-review",
+     "summary": "D7's FOR REVIEW checked: no guard or commit hook refuses the tool's write of plan-review.json (grep, observed 2026-12-17)",
+     "class": "within",
+     "why": "Discharges the check D7 assigns to unit 2c."
+    },
+    {
+     "id": "T05-left-to-others",
+     "summary": "Other features' waits= naming a moved task left to T06's resolver (D10(b)); a further successor's hold until its spec is FAITHFUL left to T07 (D9, D11)",
+     "class": "within",
+     "why": "Assignment to the tasks D10(b) and D11 already give this work, not a drop: FR-005 still binds every queue reader to resolve through the map, and D11(e) still lifts a further successor's tasks only on a FAITHFUL spec."
     }
    ]
   }

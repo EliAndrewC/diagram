@@ -545,6 +545,11 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
 // PROCESS: GUESS - the GM's round number, no ident stands until RN-199's ruling.
 pub const TASK_CAP: usize = 100;
 
+// The most tasks `make task-move` fills a successor to, its own tasks among them, counted as [`TASK_CAP`] counts (489 D8, FR-011):
+// a successor is filled to the lesser of this and the task before the cap. The one place it is set, beside the cap (FR-012).
+// PROCESS: GUESS - the session's number in 489's spec (FR-011), no ident stands until the process reviewer rules.
+pub const TASK_FILL: usize = 50;
+
 // The features the spec text `text`'s `**Successors**:` line names, in order (489 D3): each run of digits on it, none without the
 // line. A closing feature's successors are recorded there by a spec amendment, and `make task-add`'s refusal names them.
 #[must_use]

@@ -362,6 +362,35 @@ pub fn amend(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, S
     locked(common, REPAIRS_LOCK_S, || amend_unlocked(common, id, units))
 }
 
+// GUARD_EDIT_OK: feature 489 T05 - a new operation, the repairs' file rewritten whole under its lock by the task move (plan D10(a))
+// The repairs' file rewritten whole by `edit` (its text to the new text) under [`REPAIRS_LOCK`], renamed into place as [`amend`]
+// writes it - `make task-move`'s rename of a closing feature's open entries (489 D10(a)). An absent file, or an edit that changes
+// nothing, writes nothing.
+//
+// # Errors
+//
+// The lock held past its wait, or the file that cannot be read, written or renamed, as a line naming it.
+pub fn edited(common: &Path, edit: &mut dyn FnMut(&str) -> String) -> Result<(), String> {
+    locked(common, REPAIRS_LOCK_S, || {
+        let file = repairs_path(common);
+        let text = match std::fs::read_to_string(&file) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(format!("lane: {}: {e}", file.display())),
+        };
+        let out = edit(&text);
+        if out == text {
+            return Ok(());
+        }
+        let fresh = file.with_extension("jsonl.edit");
+        // GUARD_EDIT_OK: 489 T05 - the new operation's write error said without a closure llvm-cov reads as unreached
+        if let Err(e) = std::fs::write(&fresh, out).and_then(|()| std::fs::rename(&fresh, &file)) {
+            return Err(format!("lane: {}: {e}", file.display()));
+        }
+        Ok(())
+    })
+}
+
 // [`amend`] under [`REPAIRS_LOCK`].
 fn amend_unlocked(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
     let file = repairs_path(common);

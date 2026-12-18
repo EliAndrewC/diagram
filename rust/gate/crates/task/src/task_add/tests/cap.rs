@@ -80,6 +80,22 @@ fn a_reserved_id_counts_toward_the_cap() {
     assert!(said.stderr.contains(" holds 99 tasks "), "{}", said.stderr);
 }
 
+// 489 D2's last clause (T05): the ids the task map records as moved out of a feature are not counted - its 99 boxes, two moved
+// out, file a 100th; a map line of another feature, or one moving into it, subtracts nothing.
+#[test]
+fn a_task_moved_out_does_not_count_toward_the_cap() {
+    let (_dir, root) = feature_of(
+        "task-add-cap-moved",
+        99,
+        "# X\n\n**Status**: Open\n**Successors**: 9002\n",
+    );
+    let map = "9001 T03\t9002 T01\t2026-12-17\n9001 T05a\t9002 T02\t2026-12-17\n9003 T07\t9001 T40\t2026-12-17\n";
+    put(&root, l7r_shared::speckit::moved::MAP, map);
+    let said = add(&root, "room again");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(tasks(&root).contains("- [ ] T100 room again\n"));
+}
+
 #[test]
 fn a_closed_successor_is_passed_over_for_the_last_open_one() {
     let (_dir, root) = feature_of(

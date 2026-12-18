@@ -55,6 +55,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
             task_withdraw::cli(args, cwd, &std::env::var("TASK_WHY").unwrap_or_default())
         }
         "task-tag" => task_tag::cli(args, cwd),
+        // 489 T05: a closing feature's open tasks carried into its successors
+        "task-move" => task_add::task_move::cli(args, cwd),
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
         // 468 T130: the picks held for the GM's go, which the scheduling policy passes over

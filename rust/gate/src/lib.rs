@@ -258,10 +258,11 @@ pub fn cli(args: &[String]) -> Reply {
         Some("impl-check") => claims::impl_check::cli(&args[1..], &top()),
         Some("claims") => claims::cli(&args[1..]),
         Some(
-            verb @ ("task-start" | "task-unstart" | "task-withdraw" | "task-add" | "task-tag"
-            | "set-down" | "phase-read" | "builder-tree" | "builder-brief" | "builder-done"
-            | "queue" | "queue-add" | "builder-next" | "closing-split" | "own-split"
-            | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run" | "prioritize"),
+            verb @ ("task-start" | "task-unstart" | "task-withdraw" | "task-move" | "task-add"
+            | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
+            | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
+            | "own-split" | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run"
+            | "prioritize"),
         ) => task_verb(verb, &args[1..], &here()),
         // 486 T03: the tick, every form, through the land crate's door - at `staged` in the coordinator's tree filed onto `staging`
         Some("tick") => land_or_hand_in(&[vec!["--tick".to_owned()], args[1..].to_vec()].concat()),
@@ -538,6 +539,7 @@ mod tests {
             "task-add",
             "task-unstart",
             "task-withdraw",
+            "task-move",
             "task-tag",
             "set-down",
         ] {
