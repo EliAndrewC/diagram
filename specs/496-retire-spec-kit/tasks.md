@@ -35,3 +35,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T15 [kind: docs/tooling] the live documents give our own route (plan D6; spec FR-008, US3 scenario 4): CLAUDE.md first, then every live document naming Spec Kit or a /speckit- command - the claim, request.md, the spec and its review, the plan sections, the tasks; only sentences that give a route or name Spec Kit change, each sentence stating a rule left; make speckit-todo keeps its name until T22; deletes no rule and no file
       research: rendering
+- [ ] T16 [kind: structural/tooling] (waits: T08-T15 land) Spec Kit's files deleted (plan D6; spec FR-006, FR-007, US3 scenario 1, SC-004): every wanted row of unit f found in its home, then the 14 speckit- skills, .specify/'s scripts, extensions, integrations, workflows and their settings, the templates ruled unused, and l7r-gate speckit with its tests, with the lines plan D6 names for the same landing; deletes, so waits on the GM's answer to the list
+      research: rendering
