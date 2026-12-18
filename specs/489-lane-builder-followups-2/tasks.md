@@ -74,6 +74,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: docs/tooling] specs/492-lane-builder-followups-3, 493-lane-builder-followups-4 and 494-lane-builder-followups-5, claimed by 489 T07's move before T51's fix, still lack the request/ parts their request.md indexes list: copy specs/489-lane-builder-followups-2/request/ (01-2026-12-16-close-out-a-long-lived.md, 02-2026-12-17-validation-off-promotion-and.md) into each as they are filed (2026-12-18; they stand only in the coordinator's tree, which T51's builder may not write)
       research: rendering
+- [ ] T54 [kind: local/tooling] the session slept through owed lane lines: 490 T54 handed in 13:38:47Z and landed 13:49:48Z (lane-584), 490 T51 landed 14:02:18Z (lane-585), each an owed line for the session (resume trial 1's close-out), yet nothing woke it until the GM's message at ~14:24Z - about 35 min stalled. The session's turn ended ~13:37Z, before T54's hand-in, with run-list builders in flight and no watchdog of this clone running (the one started 13:0xZ had exited), and the pool-idle Stop did not ask for one because no hand-in was waiting yet. Find why no watchdog ran (does the Stop's watchdog entry start one, and did it?) and make a run-list builder in flight, not only a waiting hand-in, require a running watchdog at Stop
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
