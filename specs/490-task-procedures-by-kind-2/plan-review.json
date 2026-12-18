@@ -38,7 +38,13 @@
    "declared": "spec-fidelity"
   },
   "### T56 Approach (checklist part A)": {
-   "sha256": "ec8349968519bbd5efb78debc287fbedfb081d1dda2de076a16e8d52c0707ac5",
+   "sha256": "d7ca3ed379d2e8ca9245aa08b405a1276e6f7c5256e2eea5d1cf0ebea568d70e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T56 repair r621 (snapshot check-3124 red in rust/gate/crates/land test)": {
+   "sha256": "62711b7ff1468fd35707384f3f9f727f42c598044fb1341f42bff6bb3c0baffd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -303,6 +309,34 @@
      "summary": "The change reaches procedure-take as well as procedure-close, both asking commits_of",
      "class": "within",
      "why": "The same question, which commits are the task's own, asked by one function in both places."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T56 Approach (checklist part A)",
+    "### T56 repair r621 (snapshot check-3124 red in rust/gate/crates/land test)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-r621-row",
+     "summary": "fix the red land test by adding scope.rs's missing LEDGER_READERS row, stating that it reads no row and names the ledger in a comment",
+     "class": "within",
+     "why": "The row records what the plan says is true of the file, as the test's own header asks of a new file naming the ledger. The pin's rule and reach are unchanged, and nothing the GM asked for is reduced."
+    },
+    {
+     "id": "T56-r621-no-comment-skip",
+     "summary": "the scan is not changed to skip comment lines, because take_main.rs merges the ledger and names it in a comment alone",
+     "class": "within",
+     "why": "Declining this keeps the check at full reach; skipping comments would have dropped a real reader from it."
+    },
+    {
+     "id": "T56-r621-scope-unchanged",
+     "summary": "T56's landed behavior and its comment in scope.rs stay as they are; the repair is one row in one commit",
+     "class": "within",
+     "why": "The comment is not a defect and the repair covers only the red test. T56's two earlier narrowings were ruled in round 1 and are not changed here."
     }
    ]
   }

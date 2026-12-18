@@ -219,3 +219,28 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T56 repair r621 (snapshot check-3124 red in rust/gate/crates/land test)
+
+- **Approach**: check-3124 (`2aa7ca684e`) and develop `4657c9e369` alone are red on one test, `land::eject_revert::tests::ledger_readers::no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state`. It pins every non-test source under `rust/` whose text holds `review-ledger` in `LEDGER_READERS`, each with what it reads the rows for. T56 (`ab0cced003`) put the word in a comment of `rust/gate/crates/plan/src/plan/procedure/close/scope.rs` (above `carries`: "whose review-ledger rows refused T01's close-out") and wrote no row for it; the pin is the land crate's test, not the plan crate's. Fix: the missing row, "no row read: ... named in a comment", in the form `builder_tree/settled.rs`'s row already has. `scope.rs` reads git diffs and paths, never a ledger row, so the pinned rule (no row taken as a task's state) holds. Not done: a scan that skips comment lines, because `take_main.rs`, which does merge the ledger by its rows, names it in a comment alone and would leave the pin unseen. Red-first: the gate's own run of the old test, 862 passed, 1 failed (`/diagram/.git/l7r-lane/attempts/check-3124.log`).
+
+### T56 Approach (checklist part A)
+
+1. **The goal, in the world.** The land crate's tests green on develop and staging, so the correctness tier promotes again.
+2. **The constraints.** The pin keeps its rule and its reach (461 T136, plan D21 step 3's rule (v)); T56's behavior and comment unchanged.
+3. **Where each comes from.** O: the gate's output (`check-3124.log`: the found list holds `procedure/close/scope.rs`, the pinned list does not, no other difference); the test's own header, which says to write a new reader's row after reading what it reads the rows for.
+4. **Do they describe the world here?** Yes: `scope.rs` has one match, a comment line; no code line of it names the ledger or `ledger::folder`.
+5. **The order.** One row, one commit.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/land"` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The land crate's tests in `make builder-checks CRATE="rust/gate/crates/land"`, 2026-12-18: 863 passed, 0 failed (862 and 1 on the old list); the crates built on it checked clean.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect of the record the test keeps (a file naming the ledger with no row), not of the map; fixed at its cause, the missing row.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

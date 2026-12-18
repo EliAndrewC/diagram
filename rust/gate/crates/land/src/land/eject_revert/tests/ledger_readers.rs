@@ -99,6 +99,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "no row read: the ledger's move named in a comment on following a renamed path to staging's name for it",
     ),
     (
+        "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
+        "no row read: the ledger's rows named in a comment on a filing once counted as a task's own commit (490 T56)",
+    ),
+    (
         "rust/gate/crates/land/src/land/take_main.rs",
         "the taking of main: the file merged by its rows",
     ),
