@@ -212,6 +212,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/511-T695-T695.md",
     "specs/477-lane-builder-followups/archive/tasks-done/525-T633-T633.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/plan/151-t738-to-t750.md",
     "specs/477-lane-builder-followups/tasks/30-t703-to-t724.md",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/077-T116-T116.md",
@@ -600,6 +601,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/guard/src/guards/pool_idle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/guard/src/guards/pool_idle_hooks/tests/deliberate.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
@@ -1509,10 +1514,6 @@
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/tests.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "rust/guard/src/guards/pool_idle_hooks/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
@@ -1550,6 +1551,14 @@
     {
       "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/plan-review.json",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/plan/151-t738-to-t750.md",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md",

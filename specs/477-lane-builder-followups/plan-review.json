@@ -7240,6 +7240,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T750 repair r609 (snapshot check-3067 red: T750 and T751 crossed on `lane_hold::Hold`)": {
+   "sha256": "1bcf8405185a29ddbc5f4a63d9febaa750b8de278952f6b079c81c70975e1b65",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -30519,6 +30525,33 @@
      "summary": "The watchdog's batch-silent check reading a batch parked under validation=off as a stall is not covered here. It is filed as 489 T23 and lands before 489 closes.",
      "class": "within",
      "why": "This plan does not carve the case out as an exception to the rule it builds. A parked batch is not a recorded hold or pause, the mechanisms the GM's 2026-12-17 words were said about. It is filed as its own fix with a landing before its feature closes, so the defect is scheduled, not left in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T750 repair r609 (snapshot check-3067 red: T750 and T751 crossed on `lane_hold::Hold`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T750's test holds (wake/promotion/tests.rs, wake/tests/heartbeat.rs, deliberate/tests.rs, pool_idle_hooks/tests/deliberate.rs) gain T751's new field as wind_down: false.",
+     "class": "within",
+     "why": "A fixture value to make the tests compile against T751's Hold; per the block T750's reading of a hold uses its time and reason alone, so the choice changes no behavior and does not narrow what a deliberate stop covers - a wound-down hold (the GM's own wind-down case, request 2026-12-17) is read the same way."
+    },
+    {
+     "id": "D2",
+     "summary": "The two log reads collect by .iter()...cloned() because log::read now returns the shared Arc<Rows> (T733/T751).",
+     "class": "within",
+     "why": "A compile repair to an API change landed since T750 was built; no behavior of T750 changes."
+    },
+    {
+     "id": "D3",
+     "summary": "pool_idle_hooks.rs drops the three imports (LazyLock, Value, enough) left unused by T750's move to lane.rs.",
+     "class": "within",
+     "why": "Removing dead imports the lint refuses; no behavior changes."
     }
    ]
   }

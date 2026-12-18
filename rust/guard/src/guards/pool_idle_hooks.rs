@@ -30,13 +30,14 @@
 // A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
 // and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
 //
-// THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30
-// minutes, a GUESS knob) the coordinator's Stop is HELD with `make lane-release`, so a hold placed for a hand landing is not
-// forgotten once the landing ends; a line that starts `LANE_HOLD_OK: <reason>` escapes, recorded. A hold with nothing waiting
-// under it holds no Stop however old: it delays no one's work. A PASSING Stop says nothing of a hold - a Stop hook's plain output
-// is not read by the model, so the standing hold is named at every PROMPT instead (`clone-sync-hooks`, the lane's lines there) -
-// and where another rule of this guard holds the Stop, its block ends with the hold's ONE line (`lane_hold::Standing::line`: its
-// age, holder and reason, the hand-ins waiting under it and the release command).
+// THE LANE'S HOLD (461 T152; `shared::lane_hold`), A DELIBERATE STOP (477 T750, `deliberate`): a standing `make lane-hold` is a
+// stop someone chose, and it stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`,
+// `Lane::Held`) and a passing Stop prints the hold's one line; the owed dispatch and the owed list's wake source still hold. Where
+// hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob; not read under the pool's pause), or it has stood
+// `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make
+// lane-release`, so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked (477 T750 retired
+// 461 T152's `LANE_HOLD_OK`, a block every Stop). The standing hold is also named at every PROMPT (`clone-sync-hooks`).
+// GUARD_EDIT_OK: feature 477 T750 - the module's doc: a recorded hold is a deliberate stop, its stale rule a reminder said once
 //
 // AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
 // check whose reply is not recorded and neither this session's transcript nor the clone's event logs (464 T85) hold a dispatch of
@@ -52,21 +53,18 @@
 //
 // THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
 // the Stop is held naming `make watchdog` alone (477 T398; first by 477 T488, alone by 477 T548), unless a wait or watchdog of the clone, or an agent or
-// background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY:
+// background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause and a lane hold too (477 T400, T750). WHY:
 // the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
 // Stops after it landed passed under a pause.
 // GUARD_EDIT_OK: feature 477 T385 - the module's doc names the owed list's wake source
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use serde_json::Value;
 
 use crate::protocol::timing::part; // GUARD_EDIT_OK: 477 T627 - the Stop's parts timed
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::enough;
 use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::layout;
@@ -106,97 +104,12 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's hold: the Stop held once hand-ins wait under an old one, its line ending any block
-// The hold rule's escape, which starts its line as [`ESCAPE`] does.
-static HOLD_ESCAPE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^[ \t]*LANE_HOLD_OK[ \t]*[=:][ \t]*(.*)$"));
-
-const HOLD_TOKEN: &str = "LANE_HOLD_OK";
-
-// What the hold rule (461 T152) says of one stop.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Hold {
-    // No hold stands (or the stop is a subagent's, or of no clone): nothing said.
-    Quiet,
-    // A hold stands and this rule passes the stop: its one line, said only as the last line of another rule's block.
-    Named(String),
-    // A stale hold's escape with its reason: this rule passes the stop, recorded; its line as [`Hold::Named`]'s.
-    Escaped {
-        why: String,
-        line: String,
-    },
-    // The escape with no reason: held.
-    NoReason,
-    // Held: hand-ins wait under a hold past the bound - what it is, how many wait, and the clone whose `make lane-release` lifts it.
-    Held {
-        said: String,
-        waiting: usize,
-        clone: PathBuf,
-    },
-}
-
 // The bound a hold with hand-ins waiting may reach before the stop is held: `LANE_HOLD_STALE_S`, else [`lane_hold::STALE_S`] (a
 // GUESS knob); a value that is no number is the default's.
 fn stale_s() -> f64 {
     crate::shared::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(lane_hold::STALE_S)
-}
-
-// The verdict of the hold rule on one stop of the session whose clone is `clone`, at `now` (seconds since the epoch), the bound
-// `bound` seconds: a standing hold (`shared::lane_hold::standing`, one read of a missing file where none stands) carries its one
-// line for another rule's block, and where hand-ins wait under one past the bound the stop is held with the release command.
-#[cfg(test)]
-pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f64) -> Hold {
-    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
-    judge_hold_in(input, clone, now, bound, read.as_ref())
-}
-
-// GUARD_EDIT_OK: feature 470 T141 - the hold rule asks the Stop's one reading of the lane, the lane rule's
-// [`judge_hold`] asking `read`, the Stop's one reading of the clone's lane (470 T141), the lane rule's.
-fn judge_hold_in(
-    input: &Value,
-    clone: Option<&Path>,
-    now: f64,
-    bound: f64,
-    read: Option<&lane_wake::Reading>,
-) -> Hold {
-    if !field(input, "agent_id").is_empty() {
-        return Hold::Quiet;
-    }
-    let (Some(clone), Some(read)) = (clone, read) else {
-        return Hold::Quiet;
-    };
-    let Some(s) = lane_hold::standing_in(read, now) else {
-        return Hold::Quiet;
-    };
-    let line = format!("pool-idle: {}", s.line(clone));
-    if !s.stale(bound) {
-        return Hold::Named(line);
-    }
-    match reason(&HOLD_ESCAPE, field(input, "last_assistant_message")) {
-        Some(why) if enough(&why) => Hold::Escaped { why, line },
-        Some(_) => Hold::NoReason,
-        None => Hold::Held {
-            said: s.said,
-            waiting: s.waiting,
-            clone: clone.to_path_buf(),
-        },
-    }
-}
-
-// The hold rule's block; none where the stop passes.
-pub(crate) fn hold_refusal(hold: &Hold) -> Option<String> {
-    match hold {
-        Hold::Quiet | Hold::Named(_) | Hold::Escaped { .. } => None,
-        Hold::NoReason => Some(format!(
-            "pool-idle: {HOLD_TOKEN} with no reason. Start a line with: {HOLD_TOKEN}: <why the lane stays held, two words or more>\n"
-        )),
-        Hold::Held { said, waiting, clone } => Some(format!(
-            "pool-idle: the lane is HELD ({said}) and {waiting} hand-in(s) wait under it. Release it before this turn ends (it starts the runner):\n  make -C {} lane-release\nOr start a line of your final message with: {HOLD_TOKEN}: <why the lane stays held, two words or more>\n",
-            clone.display()
-        )),
-    }
 }
 
 // The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
@@ -249,7 +162,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let (paused, lifted) = part("paused", || paused::read(event, session, clone));
     // GUARD_EDIT_OK: feature 477 T400 - the pause silences the hold rule alone (quiet with no clone); the lane rule reads it
     // GUARD_EDIT_OK: feature 477 T633 - the pool rule's Stop demand retired: no queue, walk or SCHED_OK read at the Stop
-    // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
     let ruled = clone.filter(|_| paused.is_none());
     // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop
@@ -265,8 +178,20 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
+    // GUARD_EDIT_OK: feature 477 T750 - a recorded hold is a deliberate stop: the lane rule's stall holds not asked while it stands
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+    let now = crate::shared::checks::now();
+    let held = part("hold", || {
+        deliberate::read(&event.input, clone, read.as_ref(), now)
+    });
     let lane = part("lane", || {
-        judge_lane_in(&event.input, clone, Path::new(&proc), read.as_ref())
+        judge_lane_in(
+            &event.input,
+            clone,
+            Path::new(&proc),
+            read.as_ref(),
+            held.is_some(),
+        )
     });
     match &lane {
         Lane::Quiet => {}
@@ -282,30 +207,30 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         // GUARD_EDIT_OK: feature 477 T385 - open owed items with no wake source recorded as held
         Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
-    // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
-    let now = crate::shared::checks::now();
-    let hold_said = part("hold", || {
-        judge_hold_in(&event.input, ruled, now, stale_s(), read.as_ref())
-    });
-    let named = match &hold_said {
-        Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
-        Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),
-    };
-    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: the hold rule's record in `hold_logged`, `decide` under clippy's line bar
-    hold_logged(&hold_said, &log);
     part("handover", || handover_stop(event, root.as_deref(), clone));
+    // GUARD_EDIT_OK: feature 477 T750 - the stale-hold rule (461 T152) gives way to a reminder said once a hold, no LANE_HOLD_OK
+    // asked; its stale bound unread under a pause, which silences that rule (468 T140)
+    // PROCESS: `LANE_HOLD_RELEASED`
+    let reminder = held
+        .as_ref()
+        .zip(clone)
+        .zip(read.as_ref())
+        .and_then(|((s, c), r)| deliberate::remind(c, r.common(), s, ruled.map(|_| stale_s())));
+    if let Some(r) = &reminder {
+        log("blocked", r, "lane-held-remind");
+    }
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
-    let mut block: String = [lane_refusal(&lane), hold_refusal(&hold_said)]
+    let mut block: String = [lane_refusal(&lane), reminder]
         .into_iter()
         .flatten()
         .collect();
-    // the hold's one line ends the block where another rule holds the stop; a passing stop says nothing of it (a Stop's plain
-    // output is not read by the model: the prompt names a standing hold, `clone-sync-hooks`)
-    if let Some(one) = named.filter(|_| !block.is_empty()) {
-        let _ = writeln!(block, "{one}");
-    }
     // GUARD_EDIT_OK: feature 477 T401 - a soft cap's pause lifted this Stop ends its block, else is printed
     let lifted = lifted.filter(|one| block.is_empty() || writeln!(block, "{one}").is_err());
+    // GUARD_EDIT_OK: feature 477 T750 - a passing Stop under a hold prints its one line
+    let said = held
+        .zip(clone)
+        .filter(|_| block.is_empty())
+        .map(|(s, c)| format!("pool-idle: {}", crate::shared::deliberate::line(&s, c)));
     // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading left to the process's exit, its decisions unchanged
     // THE READING IS NOT FREED (477 T257): freeing the two logs' parsed values was 113M of a 2.42G-instruction Stop (callgrind,
     // 2026-12-09), and the hook's process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
@@ -313,7 +238,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     (!block.is_empty())
         .then_some(Answer::StopBlock(block))
         .into_iter()
-        .chain(lifted.map(Answer::Print))
+        .chain(said.into_iter().chain(lifted).map(Answer::Print))
         .collect()
 }
 
@@ -326,22 +251,6 @@ fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answe
     // GUARD_EDIT_OK: feature 477 T295 - a session's second spec-cycle on a feature refused while one runs
     answers.extend(amending::decide(event, session));
     answers
-}
-
-// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the hold rule's record moved out of `decide`, past clippy's line bar
-// The hold rule's answer on the guard log (`log`, [`decide`]'s): an escape, a missing reason or a stale hold's block; a quiet or
-// named hold records nothing.
-fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
-    match said {
-        Hold::Quiet | Hold::Named(_) => {}
-        Hold::Escaped { why, .. } => log("escaped", why, HOLD_TOKEN),
-        Hold::NoReason => log(
-            "blocked",
-            "LANE_HOLD_OK with no reason",
-            "LANE_HOLD_OK-no-reason",
-        ),
-        Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
-    }
 }
 
 // GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module
@@ -366,6 +275,8 @@ mod handover;
 use handover::note_stop;
 // GUARD_EDIT_OK: feature 477 T401 - the pause's reading, its own module, the soft cap's lift beside it
 mod paused;
+// GUARD_EDIT_OK: feature 477 T750 - adding an operation: a recorded hold or pause read as a deliberate stop, its own module
+mod deliberate;
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
 pub(crate) mod autostart;
 // GUARD_EDIT_OK: feature 477 T560 - adding an operation: a watchdog the Stop is starting waited for, its own module

@@ -359,9 +359,13 @@ pub fn step(
         *asked = now;
         fields = unheld(&entries(common), &(p.unheld)(), full, now, p.unheld_s);
     }
-    let Some(fields) = fields else {
+    let Some(mut fields) = fields else {
         return Ok(false);
     };
+    // 477 T750: under a recorded lane hold the tier resting is the hold working - the line kept, waking no one
+    if super::stopped(common) {
+        fields[l7r_shared::lane_wake::INFO] = serde_json::json!(true);
+    }
     log::append(
         common,
         &l7r_gate_core::record::repo::utc_now(),

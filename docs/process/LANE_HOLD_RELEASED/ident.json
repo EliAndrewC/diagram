@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop is held over a stale hold with hand-ins waiting"
+      "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop is held once a hold with a reminder, past its bound or stale with hand-ins waiting (477 T750)"
     },
     {
       "kind": "tool",

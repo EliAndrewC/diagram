@@ -1,16 +1,3 @@
-## The lane's wake: a background wait or the Monitor tool; its start held at the Stop (2026-11-27, 461 T20, T21)
-
-- **Weighed**: `make lane-wait` in the background, exiting on a line the lane owes the session, against the Monitor tool
-  watching the lane's log (461 plan D9).
-- **Rejected**: the Monitor tool: a wake per output line, and a watch of at most 30 minutes (461 plan D9).
-- **Taken**: the wait, `lane_wait_running` (why.md; 461 T20), and the pool-idle Stop's hold (461 T21; from
-  461 T64 a hand-in whose runner never started counts).
-- **Weighed**: a ceiling of the wait's own (`LANE_WAIT_MAX`), against none.
-- **Rejected**: the ceiling, a wake FR-005 does not list, priced only if the platform ends a background command (461 plan D9).
-- **Taken**: no ceiling (why.md).
-- **Reopens**: a line the lane owed that woke the session over a minute late, or a background wait the platform ended early
-  (`docs/process/audits/lane-wake.md`'s falsifier).
-
 ## The stall and the heartbeat (2026-11-28, 461 T107, T120; 2026-11-30, 464 T160, T170; 2026-12-04, 468 T145)
 
 - **Weighed**: the runners' lines alone, against a stall's line of the wait's own and the Stop held while `origin/main` has not
@@ -120,6 +107,22 @@
   layers hold under it (why.md); the watchdog reads no pause, as 477 T400's line asks of 477 T398's watchdog.
 - **Reopens**: `LANE_WAIT_OK` under a pause past `ident.json`'s bound, or a GM stop the wake layers woke.
 
+## A recorded hold: a stall, or a deliberate stop (2026-12-17, 477 T750)
+
+- **Weighed**: the wake layers asked under a recorded `make lane-hold`, against the hold read as a deliberate stop that
+  silences what it stopped. Also weighed: a pool pause read the same way.
+- **Rejected**: the wake layers under a hold. On 2026-12-17 the lane was held and the pool paused for the GM's wind-down, and
+  `Lane::Stalled` held every Stop - "the lane has stalled ... start the watchdog" beside the hold's own HELD line - asking
+  `LANE_WAIT_OK` each turn. The GM: "the stop hook itself does not have a way to detect the difference between something that
+  has been deliberately stopped for a reason and is currently stopped correctly, versus something that is not functioning"
+  (477 T750's line). Also rejected: the pause as such a stop. It stops handouts, not the lane (the GM, 2026-12-13: "Stop
+  assigning new tasks to builders ... while the in-progress stuff promotes and validates its way to main"). So `pause_holds_wake`
+  (477 T400) stands, as 477 T750's plan review ruled.
+- **Taken**: `deliberate_stop` (477 T750). Under a hold no stall or lane-work hold is asked at the Stop, the watchdog finds no
+  stall, and the heartbeat and frozen tier are written owing nothing. The owed dispatch and the owed list still hold. The
+  stale-hold rule gives way to a reminder said once (`LANE_HOLD_RELEASED`).
+- **Reopens**: a hold under which the lane broke for a reason of its own, unsaid until its release.
+
 ## A hold gone stale: the Stop alone, or a wake (2026-11-28, 461 T152)
 
 - **Weighed**: a hold named only at the Stop, against the wait also waking once a hold has grown stale over waiting work.
@@ -218,17 +221,6 @@
   the pool-idle Stop held its Stop, as no `agent_id` passed (468 T78).
 - **Taken**: the marker, `coordinator_alone` (468 T78; why.md).
 - **Reopens**: a runner-started session held by a Stop rule, or a coordinator passed as one.
-
-## A dead runner, an unserved hand-in: after a grace, said once (2026-11-27, 461 T20, T56)
-
-- **Weighed**: a runner called dead once no runner holds the lock over an open batch, against after a grace.
-- **Rejected**: at once: a runner a hand-in is still starting would be called dead (`wake.rs`'s module doc).
-- **Taken**: `LANE_DEAD_GRACE_S`, 30 s, a GUESS past a start's `START_WAIT_S` (5 s) and a short rebuild of the lane tree's
-  `l7r-gate` (461 T51), as `wake.rs`'s `DEAD_GRACE_S` records (461 T20).
-- **Reopens**: a live runner called dead, or a dead one said late.
-- **Weighed**: the wait calling only an open batch with no runner dead, against also saying a waiting hand-in no runner serves.
-- **Taken**: the hand-in said once, `"why": "runner"`, from phase 2's base (461 T56; why.md).
-- **Reopens**: a hand-in left unserved that no line named.
 
 ## A drained lane: the wait blocking on, or a wake (2026-12-06, 468 T275)
 

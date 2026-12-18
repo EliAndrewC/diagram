@@ -241,3 +241,62 @@ fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
     ]));
     assert!(!super::super::frozen_said(&[frozen, snapshot]));
 }
+
+// 477 T750: under a deliberate stop - a recorded lane hold - `staging` untaken past the ceiling is still written as the
+// heartbeat's line, once a ceiling, but `info`: the lane resting is the hold working, so it wakes no one.
+#[test]
+fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
+    let t = TempDir::new("lane-wake-heartbeat-stopped");
+    git(t.path(), &["init", "-q"]);
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
+    let main = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+    git(t.path(), &["update-ref", "refs/heads/develop", &main]);
+    git(
+        t.path(),
+        &["commit", "-q", "--allow-empty", "-m", "validated"],
+    );
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
+    let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
+        .parse()
+        .unwrap();
+    let common = t.path().join(".git");
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-01-01T00:00:00Z".to_owned(),
+        reason: "the GM's wind-down".to_owned(),
+        who: "the coordinator".to_owned(),
+        wind_down: false,
+    };
+    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    let now = || at + 2.0 * HEARTBEAT_S + 10.0;
+    let alive = || false;
+    let w = Wait {
+        common: &common,
+        poll_s: 5.0,
+        grace_s: 30.0,
+        stall_s: STALL_S,
+        fixup_stall_s: FIXUP_STALL_S,
+        hold_s: HOLD_S,
+        heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
+        now: &now,
+        sleep: &|_| {},
+        alive: &alive,
+        waiting: None,
+        pool_idle: None,
+        offer: None,
+        drained: None,
+        promotion: None,
+        quiet: None,
+    };
+    let all = log::read(&common);
+    assert!(super::super::beat(&w, &all, &all).unwrap());
+    let beats: Vec<serde_json::Value> = log::read(&common)
+        .iter()
+        .filter(|l| l["why"] == "heartbeat")
+        .cloned()
+        .collect();
+    assert_eq!(beats.len(), 1, "{beats:?}");
+    assert_eq!(beats[0][l7r_shared::lane_wake::INFO], true);
+}

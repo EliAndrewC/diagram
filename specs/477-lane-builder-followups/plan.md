@@ -169,3 +169,27 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T733 to T733 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+
+### T750 repair r609 (snapshot check-3067 red: T750 and T751 crossed on `lane_hold::Hold`)
+
+1. **The goal, in the world.** T750's deliberate stop on `develop` beside 477 T751, every crate it changed compiling and its tests green.
+2. **The constraints.** T750's own section, unchanged in what it decides; T751's `wind_down` field of `l7r_shared::lane_hold::Hold`; the lane's `log::read`, which now returns `Arc<Rows>`.
+3. **Where each comes from.** O: the gate's output `/diagram/.git/l7r-lane/attempts/check-3067.log` (2026-12-17).
+4. **Do they describe the world here?** Yes: the red-first is the gate's own run of the old code - `l7r_gate_lane`'s tests failed to compile with 4 errors (2 `missing field wind_down`, 2 `Vec<Value>` collected from `&Value`), `l7r_guard`'s with 1 (`missing field wind_down`) and 3 unused-import warnings, `l7r_shared`'s with 1 (`missing field wind_down`).
+5. **The order.** After 477 T751 (on `develop` at ae9eb07e10).
+6. **The exits.** Green: the first tier clean over the crates it names. Red: what failed recorded.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/lane rust/guard rust/guard/shared"` clean, its tests, the crates built on them and their cover green, and `make guard-messages SUITE=pool-idle-hooks` clean (both run 2026-12-17).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** Test fixtures and imports only, no behavior:
+    - **D1. T750's test holds (`wake/promotion/tests.rs`, `wake/tests/heartbeat.rs`, `deliberate/tests.rs`, `pool_idle_hooks/tests/deliberate.rs`) are written `wind_down: false`.** Why: a hand hold, the case each test reads; a wound-down hold is T751's, and T750's reading of a hold does not depend on it (`deliberate.rs` reads the hold's time and reason alone).
+    - **D2. The two log reads collect by `.iter()...cloned()`.** Why: `log::read` returns the shared `Arc<Rows>` since T750 was built.
+    - **D3. `pool_idle_hooks.rs`'s three imports T750's move to `lane.rs` left unused (`LazyLock`, `Value`, `enough`) are dropped.** Why: the batch's lint would refuse them; one pass mends them (`fix.md`'s correctness-tier repair).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

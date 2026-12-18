@@ -18,8 +18,9 @@
 // NAMED AT EVERY PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
 // every prompt of the coordinator (`clone-sync-hooks`, beside the lane's unread lines), so it is not forgotten - at the prompt
 // because a hook's plain output at a passing Stop is not read by the model (461 T143's finding from the hook documentation) -
-// and the Stop is held, refused with the release command, where hand-ins wait under a hold older than [`STALE_S`]
-// (`pool-idle-hooks`, whose every block under a hold ends with the same line).
+// and the Stop is held ONCE a hold with a reminder and the release command, where hand-ins wait under a hold older than
+// [`STALE_S`] or it has stood `crate::deliberate::REMIND_S` (`pool-idle-hooks`; 477 T750: a recorded hold a deliberate stop, the
+// Stop no longer held every turn with an escape).
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)
 
 use std::path::{Path, PathBuf};
@@ -31,7 +32,7 @@ use crate::lane_wake::{dir, Reading};
 // The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
 // GUESS knob (`LANE_HOLD_STALE_S`, 461 T152): how old a hold with hand-ins waiting under it may grow before the Stop rule holds the
-// coordinator's turn with the release command. WHY 30 minutes: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes
+// coordinator's turn, once (477 T750), with the release command. WHY 30 minutes: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes
 // (its `run` lines, as `wake.rs`'s `STALL_S` records them), and a hand landing runs that gate once, so a hold past 30 with work
 // queued behind it is more likely forgotten than in use; no record states the figure, so it is a knob to move, never a target to
 // defend.

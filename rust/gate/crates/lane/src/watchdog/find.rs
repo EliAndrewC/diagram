@@ -39,9 +39,15 @@ pub struct Readers<'a> {
     pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
     // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
+    // 477 T750: whether a deliberate stop stands - a recorded lane hold, `l7r_shared::deliberate::held`.
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+    // Under it the lane resting is the hold working: no stall is a finding; what the hold did not stop (an owed dispatch, open
+    // owed items, a pick, an orphan) still is. A pool pause stops none of the lane, so it is not read here.
+    pub held: &'a dyn Fn() -> bool,
 }
 
-// Every condition that holds, in the order above; open owed items count only with nothing running.
+// Every condition that holds, in the order above; open owed items count only with nothing running. Under a recorded lane hold
+// (477 T750) the lane's stalls are not asked: they are the hold working.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn find(r: &Readers) -> Vec<Finding> {
@@ -102,7 +108,9 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
-    out.extend((r.stalls)());
+    if !(r.held)() {
+        out.extend((r.stalls)());
+    }
     let open = (r.open)();
     if !open.is_empty() && !(r.busy)() {
         let ids: Vec<String> = open.iter().map(|i| format!("#{i}")).collect();
