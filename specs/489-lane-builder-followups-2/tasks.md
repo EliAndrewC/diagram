@@ -44,6 +44,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T57 [kind: local/tooling] the express lane two wide: rust/gate/crates/rustc/src/rustc/slot.rs SMALL_DEFAULT (L7R_BUILD_SLOTS_SMALL) 1 -> 2, the GM's go-ahead 2026-12-18 (489#2); measured 2026-12-18 (12-17 21:00Z..12-18 15:05Z): 162 of 905 lane takers (18%) arrived with the lane held, a replay saves ~1.4k s of 1.57k s observed waiting at width 2 and ~nothing more at 3; anon peaked 5.91 GiB with 2 lane-class builds at once (6.03 for the window) against the ~9.3 GiB kill. Restate slot.rs's lane header (its width and memory price) with these figures; the width stays an environment setting the process reviewer tunes (RN-208)
       research: rendering
+- [ ] T58 [kind: mechanism/tooling] shortest-first build slots, ONLY if 489 T56's predictor earns it (the GM's go-ahead, 489#2, 2026-12-18): admit a build to the express lane by its predicted length (the threshold a setting) in place of kept/alone.rs's 'one crate alone' telling, which let 3 of 1,598 sub-minute wide builds into the lane (2026-12-18), and make the wide wait a queue - each waiter's ticket carries its predicted length, a freed slot goes to the shortest, aged so a long build is not starved (the age a setting) - in place of the flock poll race; built only where T56's replay shows a cut in slot waiting worth its cost (the earlier replay: 18% by kind-median, 34% oracle); else withdrawn with T56's figures
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
