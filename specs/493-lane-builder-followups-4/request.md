@@ -34,3 +34,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Sounds good, thanks.  This is probably as good a time as any to turn the validation queue back on then.  There's less stuff competing for RAM and CPU and disk usage and such, and the extra validation will shake out any required followup tasks overnight.
 
 (the GM, 2026-12-18 ~03:4xZ)
+
+## 2026-12-18: the GM approves the move's further successors
+
+> I see - yes I approve the creation of these new features.
+
+(the GM, 2026-12-18, answering 489#0: approve features 492, 493, 494 and 495, the further successors 489 T07's move claimed)
