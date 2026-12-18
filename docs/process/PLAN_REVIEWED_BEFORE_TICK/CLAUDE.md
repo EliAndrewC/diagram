@@ -16,7 +16,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `tick_scope`: the task's own section (its bundle's, or its host's) and the ticked sections and `D<n>` blocks it cites; the
   rest is named, never refused on;
 - `push_scope`: each task it ticks, as its tick does, and each block it changes that a ticked task or no task owns;
-- `blocks_judged`: a verdict per block at its digest;
+- `blocks_judged`: a verdict per block at its digest; none for a section whose filing checklist is answered, on work that
+  lands no code;
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape; a procedure
   task's row by `make procedure-close` alone (`RULED=<trigger>` waives scope).

@@ -10,6 +10,9 @@
 // A `.py` file changed only outside what runs (its comments, docstrings and claims) passed too, its `semantic_bytes` asked of `codeid.py`
 // (feature 449 T062), until feature 449 T247 deleted that script with the last `.py` file outside `specs/` (`ask:449-T158-codeid`): every
 // file a commit changed is a change in what runs now, but those three kinds.
+//
+// A FILING CHECKLIST'S TASK is asked the same way (489 T89): its checklist stands in place of the plan review for work that lands no
+// code (the plan gate's `checklist_answered`), so a change to code (`lands_code`) refuses its hand-in and its tick.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -63,8 +66,19 @@ fn text_of(out: &[u8]) -> String {
     String::from_utf8_lossy(out).into_owned()
 }
 
+// Whether a path is free to a task whose section owes no plan review.
+type Free = fn(&str) -> bool;
+
+fn wording_free(path: &str) -> bool {
+    FREE.is_match(path).unwrap_or(false)
+}
+
+fn checklist_free(path: &str) -> bool {
+    !l7r_gate_plan::plan::lands_code(path)
+}
+
 // Every file a commit since `since` (merges skipped: main's work is not the task's) changed beyond wording (D138).
-fn changed_in_what_runs(root: &Path, since: &str) -> Vec<String> {
+fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
     let (_, revs) = git(
         root,
         &[
@@ -75,7 +89,7 @@ fn changed_in_what_runs(root: &Path, since: &str) -> Vec<String> {
         ],
     );
     let revs = text_of(&revs);
-    changed_beyond_wording(root, &l7r_shared::py_text::split(&revs))
+    changed_beyond_wording(root, &l7r_shared::py_text::split(&revs), free)
 }
 
 // THE TASK'S OWN HAND-INS (483 T54): the commit of each hand-in `done` line of the pool's log (`builder-pool.log` of `common`)
@@ -94,7 +108,7 @@ fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
 }
 
 // Every file the commits `revs` changed beyond wording (D138), each once, in the order first changed.
-fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S]) -> Vec<String> {
+fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S], free: Free) -> Vec<String> {
     let mut changes: Vec<(String, Vec<String>)> = Vec::new();
     for c in revs.iter().map(AsRef::as_ref) {
         let (_, names) = git(
@@ -117,7 +131,7 @@ fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S]) -> Vec<String>
     let mut out: Vec<String> = Vec::new();
     for (_, files) in &changes {
         for f in files {
-            if f.is_empty() || out.contains(f) || FREE.is_match(f).unwrap_or(false) {
+            if f.is_empty() || out.contains(f) || free(f) {
                 continue;
             }
             out.push(f.clone());
@@ -166,14 +180,23 @@ fn asked(
     changed: Option<&[String]>,
     then: &str,
 ) -> Raise<String> {
-    if !section.is_some_and(l7r_gate_plan::plan::section_wording_only) {
+    let wording = section.is_some_and(l7r_gate_plan::plan::section_wording_only);
+    if !wording && !section.is_some_and(l7r_gate_plan::plan::checklist_answered) {
         return Ok(String::new());
     }
+    let (free, says): (Free, &str) = if wording {
+        (wording_free, "section says wording only")
+    } else {
+        (checklist_free, "filing checklist says no code")
+    };
     let off = |f: &String| {
+        if !wording {
+            return format!("{}, {then}", l7r_gate_plan::plan::beside_code(task, f));
+        }
         format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`, {then}")
     };
     // the tree's own change refuses first: the decision written in its place owes no start
-    if let Some(f) = changed.and_then(|c| c.iter().find(|f| !FREE.is_match(f).unwrap_or(false))) {
+    if let Some(f) = changed.and_then(|c| c.iter().find(|f| !free(f))) {
         return Ok(off(f));
     }
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
@@ -187,7 +210,7 @@ fn asked(
         Value::Object(o) => o.is_empty(),
     };
     if falsy {
-        return Ok(format!("{task}'s section says wording only, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}"));
+        return Ok(format!("{task}'s {says}, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}"));
     }
     if changed.is_some() {
         return Ok(String::new());
@@ -197,9 +220,9 @@ fn asked(
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();
     let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     let files = if own.is_empty() {
-        changed_in_what_runs(root, &l7r_shared::pyjson::py_str(&since))
+        changed_in_what_runs(root, &l7r_shared::pyjson::py_str(&since), free)
     } else {
-        changed_beyond_wording(root, &own)
+        changed_beyond_wording(root, &own, free)
     };
     Ok(files.first().map_or(String::new(), off))
 }

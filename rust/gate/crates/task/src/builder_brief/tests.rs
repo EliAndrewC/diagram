@@ -205,7 +205,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(r.stdout.ends_with(end), "{}", r.stdout);
     let after = match a[2] {
         "build-half" => "the handoff written",
-        "measurement" => "the record written and review CLEAR",
+        "measurement" => "the record and checklist written",
         _ => "review CLEAR",
     };
     let line = format!(
@@ -358,8 +358,8 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks), and file each priced lever; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
-    assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
         "docs/records/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py",

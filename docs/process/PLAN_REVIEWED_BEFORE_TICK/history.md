@@ -227,3 +227,17 @@
   corrected figure from a changed decision; 3 were asked beside the first review and one mixed a stub with other text.
 - **Taken**: in `blocks_judged`, as why.md gives it: never a stub in a BLOCKED round, nor one whose reviewed text is not found.
 - **Reopens**: a decision removed with a stub ruled unfilled.
+
+## A task that lands no code: reviewed, or a filing checklist in the review's place (2026-12-18, 489 T89)
+
+- **Weighed**: the plan review of a measurement task and of a task landing no code, against four questions its author answers
+  in the plan section.
+- **Rejected**: the review: 73 passes on tasks landing no code cost 9.5 M tokens and 1.68 h for 4 BLOCKED, each answered in
+  text alone, and both BLOCKED measurements had left a checklist question open
+  (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+- **Rejected**: the measurement tag alone as the test: 477 T703 carried it and landed a fix, so the files the work changes decide.
+- **Rejected**: a checklist the builder alone answers, at the end: the GM approved it "at filing", and a sample or an order
+  settled after the work is settled too late.
+- **Taken**: the checklist, in `blocks_judged`, asked by `make task-add` as why.md gives it, on the GM's yes (2026-12-18, 489's
+  `request.md`, "the audit's answers").
+- **Reopens**: tasks under a checklist reopened or repaired more often than reviewed ones, or code landed under one.

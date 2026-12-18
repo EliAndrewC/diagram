@@ -302,6 +302,8 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     out,
                     "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
                 );
+                // 489 T89: the filer's answers, which the builder completes
+                out += super::checklist::filed(&text, task).unwrap_or_default();
             }
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);

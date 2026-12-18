@@ -1,0 +1,141 @@
+// RED FIRST (489 T89): a measurement's section, or one of a task landing no code, carries a filled filing checklist and owes no plan
+// review; an answer missing, or code in the tree, and it owes one as before. Before T89 each such section was bundled for a review.
+
+use std::path::{Path, PathBuf};
+
+use super::super::status::owed_for;
+use super::super::task::task_refusal;
+use super::{feature_at, git, repo, run};
+
+// T01's section, its checklist answered.
+const SECTION: &str = "## T01 - a count\n\n- **Approach**: a count.\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both counts, in results.md's table.\n2. **The population and the share sampled.** All 596 landed tasks,\n   none sampled.\n3. **What it must run before.** T02, which reads its counts.\n4. **What is left and where filed.** The rest, filed as T02.\n";
+
+// A repository holding feature 375-x with `section` as its plan, everything committed.
+fn committed(section: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+    let root = repo();
+    let dir = feature_at(&root, Some(section), None, "375-x");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    (root, dir)
+}
+
+fn put(root: &Path, rel: &str) {
+    let path = root.join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, "x\n").unwrap();
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_filled_checklist_stands_in_place_of_the_plan_review() {
+    let (root, dir) = committed(SECTION);
+    put(&root, "docs/records/measurements/2026-12-18/x/count.py");
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let words = "T01's filing checklist stands in place of the plan review";
+    assert!(said.stdout.contains(words), "{}", said.stdout);
+    assert!(!said.stderr.contains("VOIDS"), "{}", said.stderr);
+    // the stop and the tick hold nothing: no verdict was ever recorded
+    std::fs::write(dir.join("plan-review.json"), "{}").unwrap();
+    assert_eq!(task_refusal(&root, "375", "T01"), "");
+    assert_eq!(owed_for(&dir, &["T01"]), None);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_with_an_answer_missing_is_refused_and_still_owes_the_review() {
+    for (was, now, item) in [
+        ("All 596 landed tasks,\n   none sampled.", "", "item 2"),
+        ("T02, which reads its counts.", "<before what>", "item 3"),
+        (
+            "3. **What it must run before.** T02, which reads its counts.\n",
+            "",
+            "item 3",
+        ),
+        ("The rest, filed as T02.", "The rest, for later.", "item 4"),
+        ("The rest, filed as T02.", "The rest, filed as T77.", "T77"),
+    ] {
+        let (root, dir) = committed(&SECTION.replace(was, now));
+        let said = run(&root, &["decide", "375", "T01"]);
+        assert_eq!(said.code, 2, "{item}: {}", said.stdout);
+        assert!(said.stderr.contains(item), "{item}: {}", said.stderr);
+        std::fs::write(dir.join("plan-review.json"), "{}").unwrap();
+        // an id filed nowhere is `make decide`'s to read; the form alone is every judgment's
+        let owed = owed_for(&dir, &["T01"]).is_some();
+        assert_eq!(owed, item != "T77", "{item}");
+    }
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_beside_code_is_refused_for_the_review() {
+    let (root, _dir) = committed(SECTION);
+    put(&root, "rust/a.rs");
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let words = "T01's filing checklist is for work that lands no code, but rust/a.rs changed";
+    assert!(said.stderr.contains(words), "{}", said.stderr);
+}
+
+// A builder's tree whose work is no code is given the checklist, not a review's bundle; with code, or outside a builder's tree, the
+// bundle as before.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
+    let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
+    put(&root, "docs/records/measurements/2026-12-18/x/results.md");
+    let outside = run(&root, &["decide", "375", "T01"]);
+    assert!(
+        outside.stdout.contains("MODE 4: PLAN REVIEW"),
+        "{}",
+        outside.stderr
+    );
+    let held = l7r_shared::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "375".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let heading = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** <";
+    assert!(said.stderr.contains(heading), "{}", said.stderr);
+    put(&root, "rust/a.rs");
+    let code = run(&root, &["decide", "375", "T01"]);
+    assert!(
+        code.stdout.contains("MODE 4: PLAN REVIEW"),
+        "{}",
+        code.stderr
+    );
+}
+
+// T01's checklist as `make task-add` files it: the last answer still to come.
+const FILED: &str = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** both\n2. **The population and the share sampled.** all of it\n3. **What it must run before.** nothing waits\n4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>\n";
+
+// RED FIRST: a checklist as filed is part of the task's unfilled stub - withdrawn with it, owed by no other task's review - until its
+// builder answers the last item; and `make plan-section` still prints what the filer answered.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_as_filed_is_a_stub_whose_answers_are_still_printed() {
+    use super::super::template::{stub_block, stubs, without_stub};
+    let stub = &stubs("T01")[1];
+    let plan = format!("{stub}\n{FILED}\n### T02 (b)\n\ny\n");
+    assert!(stub_block("T01", FILED) && stub_block("T01", &format!("{FILED}\n")));
+    assert!(!stub_block("T02", FILED));
+    let left = without_stub(&plan, "T01");
+    assert_eq!(left, Ok(Some("### T02 (b)\n\ny\n".to_owned())));
+    let alone = without_stub(&format!("{stub}\n{FILED}"), "T01");
+    assert_eq!(alone, Ok(Some(String::new())));
+    let (root, _dir) = committed(&plan);
+    let said = run(&root, &["section", "375", "T01"]).stdout;
+    assert!(said.contains("holds only its unfilled stub"), "{said}");
+    assert!(said.contains(FILED), "{said}");
+    assert!(!said.contains("The goal, in the world"), "{said}");
+    // the last item answered: the builder's own section
+    let prompt = "<`Nothing left.`, or each part left and its open task, `filed as T<m>`>";
+    let done = FILED.replace(prompt, "Nothing left.");
+    assert!(!stub_block("T01", &done));
+    let filled = without_stub(&plan.replace(FILED, &done), "T01");
+    assert_eq!(filled, Err(()));
+}

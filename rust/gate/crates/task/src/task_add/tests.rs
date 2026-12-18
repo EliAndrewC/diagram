@@ -886,6 +886,7 @@ fn the_entry_refuses_a_call_with_no_feature() {
 
 mod benefit;
 mod cap;
+mod checklist;
 // 490 T62: CLOSE_OUT=, a close-out's fix round held from the run list
 mod close_out;
 mod closed;

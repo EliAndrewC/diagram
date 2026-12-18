@@ -115,9 +115,14 @@ pub fn stub_block(task: &str, block: &str) -> bool {
         }
         text.to_owned()
     };
+    // 489 T89: the filing checklist as `make task-add` wrote it, its last item still the builder's
+    let block = bare(block);
+    if super::checklist::filed(&block, task).is_some_and(|f| f == block) {
+        return true;
+    }
     let stubs = stubs(task);
     let mut theirs = stubs.iter().flat_map(|s| l7r_shared::plan_text::blocks(s));
-    theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == bare(block))
+    theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == block)
 }
 
 // `plan` without the task's unfilled stub: `Ok(None)` where the plan holds no section of it, `Err` where what it holds is not the
@@ -141,6 +146,8 @@ pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
     if !headed(plan) {
         return Ok(None);
     }
+    // 489 T89: the filing checklist as filed goes with the stub it was written after
+    let plan = &super::checklist::without_filed(plan, task);
     // the one stub test, which the plan gate asks of a withdrawn task's removed block too (`template::stub_block`, T359-D15b)
     for stub in stubs(task) {
         let stub = stub.trim_end_matches('\n');

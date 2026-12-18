@@ -5,6 +5,7 @@ it.
 
 `fix` - red-first, then its own plan section and review (at review-tier `builder`; past it, the `Decisions:` list of
 `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common.md`).
+Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
 Before red-first, check develop first: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common.md`, A TASK FOUND ALREADY BUILT; 468 T104).

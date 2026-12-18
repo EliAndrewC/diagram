@@ -16,6 +16,7 @@ mod deferral;
 mod perf_line;
 pub(super) mod task_line;
 use crate::checks::{figure_pattern, one_shot_pattern};
+pub(super) use deferral::none_open;
 
 // The red exit the hint quotes: the template's own (feature 449 T135, one text where this held a copy).
 use super::template::RED_EXIT as RED_EXIT_HINT;

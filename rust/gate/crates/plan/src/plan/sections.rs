@@ -392,7 +392,8 @@ pub(super) fn below_heading(text: &str) -> String {
 
 // Does the task section's Decisions block declare wording only, with no decision beside it (feature 385 T118, D137)?
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
-pub(super) fn wording_only(section: &str) -> bool {
+#[must_use]
+pub fn wording_only(section: &str) -> bool {
     let Ok(Some(m)) = DECISIONS_BLOCK.find(section) else {
         return false;
     };

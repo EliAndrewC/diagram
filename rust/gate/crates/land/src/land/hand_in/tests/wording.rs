@@ -84,6 +84,28 @@ fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_re
     landed(&at(&fx, &tree));
 }
 
+// 489 T89: a task whose filing checklist stands in place of its plan review, its tree changing code.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn at_staged_a_filing_checklist_beside_code_is_refused_and_one_beside_a_document_lands() {
+    let (fx, tree) = wording_only("staged-checklist-code");
+    started(&fx);
+    let plan = "# Plan\n\n## T1 a count\n\n### T1 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
+    put(&tree, "specs/449-x/plan.md", plan);
+    let said = at(&fx, &tree);
+    super::refused_by_the_first_pass(
+        &fx,
+        &said,
+        "T1's filing checklist is for work that lands no code, but rust/held.rs changed",
+    );
+    let (fx, tree) = wording_only("staged-checklist-doc");
+    started(&fx);
+    std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
+    put(&tree, "specs/449-x/plan.md", plan);
+    put(&tree, "docs/process/notes.md", "the words\n");
+    landed(&at(&fx, &tree));
+}
+
 #[test]
 fn a_base_git_cannot_diff_against_leaves_the_untracked_paths_alone() {
     let (_fx, tree) = super::at_hand_in("wording-bad-base");

@@ -37,6 +37,7 @@ fn commit_at(root: &Path, rel: &str, text: &str) {
     assert!(done.success());
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
     let dir = repo("wording");
@@ -71,6 +72,7 @@ fn started_before(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBu
     (dir, root)
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     let (_dir, root) = started_before("wording-calm");
@@ -88,6 +90,7 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
 
 // A `.py` file's comment is a change in what runs since feature 449 T247: the semantic id that left it out was `codeid.py`'s, deleted
 // with the last `.py` file (`ask:449-T158-codeid`).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_python_comment_changes_what_runs() {
     let (_dir, root) = started_before("wording-comment");
@@ -97,6 +100,7 @@ fn a_python_comment_changes_what_runs() {
     assert!(said.contains("but scripts/a.py changed in what runs"));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     let (_dir, root) = started_before("wording-moved");
@@ -115,6 +119,7 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     assert!(ask(Some(SECTION)).contains("changed in what runs"));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn what_python_raised_raises() {
     let dir = repo("wording-raise");
@@ -130,6 +135,7 @@ fn what_python_raised_raises() {
 
 // 483 T49: at the hand-in the tree's changed paths stand in for the commits since the start - a path beyond wording refuses with
 // no start asked, the records and a glossary entry pass once started, and no start refuses as the tick refuses it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     let dir = repo("wording-hand-in");
@@ -176,6 +182,7 @@ fn handed(root: &Path, lines: &[(&str, &str)]) {
 
 // 483 T54: a handed-in task's own done commits are read, never the window since its start - another task's hand-in committed after
 // it changes nothing of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     let (_dir, root) = started_before("wording-own");
@@ -202,6 +209,7 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
 
 // 486 T05: a tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits
 // since the start - which at a hand-in hold every hand-in on `staging` since - so a wording-only task is judged by its own work.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     let (_dir, root) = started_before("wording-tick-changed");
@@ -216,4 +224,45 @@ fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     ask.changed = Some(vec!["specs/9001-x/plan.md".to_owned()]);
     let said = why(&ask);
     assert!(!said.contains("changed in what runs"), "{said}");
+}
+
+const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
+
+// RED FIRST (489 T89): a task whose filing checklist stands in place of its plan review is refused, at its hand-in and its tick, for
+// code its work changed; documents, records and measurement scripts pass. Before T89 neither asked.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
+    let (_dir, root) = started_before("checklist");
+    let d = root.join("specs/9001-x");
+    let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let ask = |changed: &[&str]| {
+        hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &paths(changed)).unwrap()
+    };
+    let free = [
+        "specs/9001-x/plan.md",
+        "docs/records/measurements/2026-12-18/x/count.py",
+        "docs/process/X/history.md",
+    ];
+    assert_eq!(ask(&free), "");
+    for code in [
+        "rust/a.rs",
+        "Makefile",
+        "docs/settings/switches.json",
+        ".claude/agents/b.md",
+        "scripts/container/builder/common.md",
+        "rust/gate/crates/plan/CLAUDE.md",
+    ] {
+        let said = ask(&["specs/9001-x/plan.md", code]);
+        let words =
+            format!("T01's filing checklist is for work that lands no code, but {code} changed");
+        assert!(said.contains(&words), "{said}");
+        assert!(said.ends_with("then run make builder-done again"), "{said}");
+    }
+    commit_at(&root, "docs/process/X/history.md", "words\n");
+    assert_eq!(refusal(&root, &d, "T01", Some(CHECKLIST)).unwrap(), "");
+    commit_at(&root, "rust/a.rs", "fn a() {}\n");
+    let said = refusal(&root, &d, "T01", Some(CHECKLIST)).unwrap();
+    assert!(said.contains("but rust/a.rs changed"), "{said}");
+    assert!(said.ends_with("then tick"), "{said}");
 }

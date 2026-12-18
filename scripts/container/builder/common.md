@@ -138,7 +138,7 @@ kind that changes source stops at the FIRST TIER's checks.
 - A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> TITLE="<title,
   its paths and figures>"` prints its id (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
-  tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
+  tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan
   review rounds, 23.0 minutes (`docs/records/measurements/2026-11-26/plan-review-rounds/t308-results.md`).
 - A builder reads its plan sections by `make plan-section T=<task[,task]>` (a section it names by `T=<that id>`; a `### Step <n>`

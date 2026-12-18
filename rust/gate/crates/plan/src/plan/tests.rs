@@ -158,6 +158,7 @@ pub(super) fn write_json(dir: &Path, name: &str, value: &Value) -> String {
 }
 
 mod bundle;
+mod checklist;
 mod cited;
 mod mention;
 mod parse;

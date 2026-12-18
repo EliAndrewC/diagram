@@ -394,7 +394,7 @@ fn block(
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.", a.measures)
             } else {
                 format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then {listed}", a.measures)
             },
@@ -496,11 +496,11 @@ fn block(
     // last, so a conflict or a first-pass refusal reaches the builder that holds the context - a fix and a closing half once their
     // review is CLEAR, a build half once its handoff is written (its section's asks put off at its hand-in, 461 T44: `land/hand_in.rs`'s
     // `section_of`, the kind read from this brief's line of the pool's log) and a measurement once its record is written and its
-    // section's review CLEAR (461 T75)
+    // section's filing checklist answered (461 T75, 489 T89)
     let after = match (a.kind, tier.at_builder()) {
         _ if replaced => "the checks clean",
         ("build-half", _) => "the handoff written",
-        ("measurement", true) => "the record written and review CLEAR",
+        ("measurement", true) => "the record and checklist written",
         ("measurement", false) => "the record written",
         (_, true) => "review CLEAR",
         (_, false) => "the checks clean",

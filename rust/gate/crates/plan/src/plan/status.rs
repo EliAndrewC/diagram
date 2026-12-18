@@ -12,7 +12,7 @@ use super::history::History;
 use super::sections::{
     below_heading, block_digest, blocks, decides_nothing, digest, heading_text,
     lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, stem, strip_archive,
-    task_sections, typo_only, wording_only, PART_B,
+    task_sections, typo_only, PART_B,
 };
 
 mod scope;
@@ -179,7 +179,7 @@ pub(super) fn block_status_of(
         .collect();
     let words: Vec<(usize, usize)> = sections
         .values()
-        .filter(|s| wording_only(s))
+        .filter(|s| super::checklist::unreviewed(s))
         .filter_map(|s| span_of(plan, s))
         .collect();
     let have = reviewed_blocks(review);

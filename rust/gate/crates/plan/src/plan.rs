@@ -14,6 +14,7 @@
 
 mod approach;
 mod bundle;
+pub mod checklist;
 mod defer;
 mod elsewhere;
 mod engine_edit;
@@ -45,7 +46,7 @@ use serde_json::{json, Value};
 use history::History;
 pub use procedure::{gate_in as procedure_gate_in, new_ground_run};
 use record::Stop;
-use sections::{blocks, digest, task_sections, wording_only};
+use sections::{blocks, digest, task_sections};
 pub use status::Shared;
 use status::{owed, RECORD};
 use task::resolve;
@@ -321,6 +322,8 @@ fn decide(
         .filter_map(|t| approach::refusal(&dir, &top, t))
         .collect();
     checklist.extend(approach::apart(&plan, &members));
+    let shown = members.join(", ");
+    checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
         &dir,
         &plan,
@@ -337,9 +340,9 @@ fn decide(
             defer::record(&top, &dir, t, reason);
         }
     }
-    let shown = members.join(", ");
-    let prompt = if wording_only(&section) {
-        Ok(format!("decide: {shown}'s section is wording only - no plan review is owed and no bundle is built; `make tick` checks its commits against it"))
+    let unasked = checklist::said(&section, &shown);
+    let prompt = if let Some(words) = &unasked {
+        Ok(words.clone())
     } else if members.len() > 1 {
         bundle::task_prompt(&dir, out_root, &lead).map(|p| format!("{p} BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names."))
     } else {
@@ -347,12 +350,8 @@ fn decide(
     };
     match prompt {
         Ok(text) => {
-            let kept = if wording_only(&section) { "" } else { KEPT };
-            reply(
-                text + "\n",
-                format!("{}{kept}", triage_hint(&top, claims)),
-                0,
-            )
+            let kept = if unasked.is_some() { "" } else { KEPT };
+            reply(text + "\n", triage_hint(&top, claims) + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
@@ -628,11 +627,9 @@ pub fn archive_finished(dir: &Path) -> Vec<String> {
     task::archive(dir, None)
 }
 
-// Does a task section declare wording only (feature 385 D137)? The tick's wording check asks it (feature 449 T131).
-#[must_use]
-pub fn section_wording_only(section: &str) -> bool {
-    wording_only(section)
-}
+// What the tick's wording check asks of a section (feature 385 D137, 449 T131), and of its filing checklist (489 T89).
+pub use checklist::{answered as checklist_answered, beside_code, lands_code};
+pub use sections::wording_only as section_wording_only;
 
 // What a push over `range` holds at the review tier in force, as the bypass record carries it ([`held_row`]): the push verb's own
 // choice - at `builder` [`task::push_held`]'s rows with their blocks, past it the tier review's rows for the lane's `batch`

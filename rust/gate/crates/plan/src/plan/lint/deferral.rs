@@ -163,6 +163,19 @@ impl Boxes {
     }
 }
 
+// The task ids `text` names, joined, where it names some and none is open in its feature's boxes; None where one is, or it names none
+// (a filing checklist's last answer, 489 T89).
+pub(in super::super) fn none_open(spec_dir: &Path, text: &str) -> Option<String> {
+    let boxes = boxes(spec_dir);
+    let ids: Vec<&str> = ID
+        .find_iter(text)
+        .map_while(Result::ok)
+        .map(|m| m.as_str())
+        .collect();
+    let open = |id: &&str| boxes.state(&boxes.canon(id)) == Ok(true);
+    (!ids.is_empty() && !ids.iter().any(open)).then(|| ids.join(", "))
+}
+
 // Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` items
 // each, and its words before the first; an answer with no list, one item.
 fn items(section: &str) -> Vec<(usize, usize, &str)> {

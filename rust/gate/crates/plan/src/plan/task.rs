@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::history::History;
 use super::lint;
-use super::sections::{leading_tasks, ordered_sections, re, task_sections, wording_only, TASK_ID};
+use super::sections::{leading_tasks, ordered_sections, re, task_sections, TASK_ID};
 use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current, RECORD};
 use super::today;
 
@@ -71,7 +71,7 @@ pub(super) fn decision_refusal(root: &Path) -> String {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let history = History::new(&plan, "HEAD");
     if let Some(section) = task_sections(&text).get(&task) {
-        if wording_only(section)
+        if super::checklist::unreviewed(section)
             || task_current(&review, &text, &task, Some(&history))
             || (owed_for(&dir, &[&task]).is_none()
                 && section_clear(&review, section, Some(&history)))
@@ -110,7 +110,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     let review = review_of(&dir);
     let history = History::new(&plan, "HEAD");
     let mut whys = Vec::new();
-    if !(wording_only(&section)
+    if !(super::checklist::unreviewed(&section)
         || task_current(&review, &text, task, Some(&history))
         || (owed_for(&dir, &[task]).is_none() && section_clear(&review, &section, Some(&history))))
     {

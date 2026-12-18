@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T89 (the GM's yes, 2026-12-18, 489#7: a filing checklist in place of the plan review where no code lands)": {
+   "sha256": "f3a937ff3f36242cfd4f0d69b1da3251fd1a858e6b5445a9eaad07510f727b35",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "247d3d4724d0b33afe5c57c3524179fd8a0c3401d7d39485d2ebc9d17d8fbe16",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4026,6 +4038,174 @@
      "why": "Bookkeeping; one box and one section remain."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T89 (the GM's yes, 2026-12-18, 489#7: a filing checklist in place of the plan review where no code lands)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "U1 (unlabeled: Approach item 1, D4, D6)",
+     "summary": "The checklist is answered by the builder in the task's plan section, and make decide prints the unfilled one only once the builder's tree holds work outside specs/. Nothing in the section asks or checks it when the task is filed.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM approved 'the checklist at filing replacing the plan review', and his audit request gives the purpose: 'Is the way that we file measurement tasks something that if it had the right checklist, then we would know to ask the right questions?' Moving it to build time keeps the questions and drops the filing, and the section neither says so nor gives a reason. Not impossible: a measurement task is known by its kind at filing, and D3's path checks already catch a task that turns out to land code. Not implied by his words elsewhere. It works against the purpose: the population, the sample and what the task must run before are useful before the work is scheduled and run, while D4's print comes after work exists. Fix: ask the questions where the task is filed (make task-add, or whatever files it) for a measurement task and one filed as landing no code, and have the builder confirm or complete them. 'What is left and where filed' may be completed at hand-in, since its answer can exist only then. A builder-written checklist may stay for a task found to land no code only later. The session's 489#7 recommendation is not in the bundle; if it put the checklist in the builder's plan section, quote it in the section."
+    },
+    {
+     "id": "D1",
+     "summary": "The questions are the task line's own; each must be answered at a minimum length, the tool does not judge truth, and an open task must be named for what is left.",
+     "class": "within",
+     "why": "The questions match the task line. A checklist read as it stands is what replaces a reviewer, the limit is disclosed, and the open-task check enforces 'where filed'."
+    },
+    {
+     "id": "D2a",
+     "summary": "The files changed, not the measurement tag, decide eligibility; a measurement that lands a fix keeps its review.",
+     "class": "within",
+     "why": "The GM's 'yes' weighed '10 million tokens and a couple of hours', which is the 73 no-code passes (9.5 M tokens, 1.68 h), so no-code work is the population he approved. The wider 'a measurement task' is the task line's wording, not his."
+    },
+    {
+     "id": "D2b",
+     "summary": "The list of no-code paths: specs/, dev/, docs/ but docs/settings/, glossary entries, .md outside .claude/ including prose under scripts/ and rust/; anything else is code.",
+     "class": "within",
+     "why": "It defines 'no code', which the request leaves open. Prose is no code on a plain reading, though T82 counted those directories as code, so his figures did not price it. Aside, not a ruling: .claude/ .md is kept out because agents run on it, and the builder briefs under scripts/container/builder/ are in the same position but fall on the no-code side."
+    },
+    {
+     "id": "D3",
+     "summary": "Code under a checklist is refused at make decide, the hand-in and the tick; the task needs its make task-start; the way back is to delete the block and ask the review.",
+     "class": "within",
+     "why": "It enforces exactly the no-code line and reaches nothing else."
+    },
+    {
+     "id": "D4",
+     "summary": "make decide prints the checklist in place of the review's dispatch only in a builder's tree holding non-code work outside specs/.",
+     "class": "within",
+     "why": "As a reminder for a builder it directs to the approved route; the checklist can still be used where it does not print. Its timing is judged under U1."
+    },
+    {
+     "id": "D5",
+     "summary": "The Approach block, the lint, the deferral form, a part B's own review and the review of plan blocks outside the section all stand.",
+     "class": "within",
+     "why": "He replaced the task's plan review, not the rest of what a section owes. The bundle does not say what a part B's review is; read as a separate review, as the section calls it."
+    },
+    {
+     "id": "D6",
+     "summary": "The measurement brief and the builder files state the checklist.",
+     "class": "within",
+     "why": "Needed for builders to use it."
+    },
+    {
+     "id": "U2 (unlabeled)",
+     "summary": "No verdict is recorded for a checklist task; the answers stand in the plan.",
+     "class": "within",
+     "why": "That is what replacing the review means, and the answers remain readable later."
+    }
+   ],
+   "tasks": [
+    "T89"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T89 (the GM's yes, 2026-12-18, 489#7: a filing checklist in place of the plan review where no code lands)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "An answered Filing checklist block in the task's section, exempt from the plan review where the work lands no code, nothing recorded",
+     "class": "within",
+     "why": "The GM: 'the checklist at filing replacing the plan review does seem like a good idea'."
+    },
+    {
+     "id": "D1",
+     "summary": "The four questions; answered is checked, true is not; make decide refuses a 'what is left' naming no open task",
+     "class": "within",
+     "why": "The questions the approved checklist asks; the check enforces that they are answered. Unchanged since round 1."
+    },
+    {
+     "id": "D2",
+     "summary": "Changed files, not the tag, decide; docs/settings/ and .md under .claude/, scripts/ and rust/ count as code and keep the review",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'no-code tasks'. The prose held back is text agents run on, or settings tools read, so it acts as code; and T82's count, the figures his yes answered, took scripts/ and rust/ whole as code, so nothing he was told would be saved is withheld."
+    },
+    {
+     "id": "D3",
+     "summary": "Code beside a checklist is refused at make decide, the hand-in and the tick; the task needs its task-start",
+     "class": "within",
+     "why": "Enforces the 'no code' limit of what was approved, and reaches only a section claiming the checklist. Unchanged since round 1."
+    },
+    {
+     "id": "D7-filing",
+     "summary": "make task-add refuses a measurement or KIND=docs task without FIGURES, POPULATION and BEFORE, or LANDS_CODE with what code",
+     "class": "within",
+     "why": "This is 'the checklist at filing', and closes round 1's item U1. LANDS_CODE keeps the review for work that does land code, which the approval does not reach."
+    },
+    {
+     "id": "D7-other-kinds",
+     "summary": "Other kinds of filing may give the checklist but are not made to",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Whether a task of another kind will land no code is not known when it is filed, so it cannot be demanded there without demanding it of code tasks too. If it lands none, D4 gives the checklist in place of the review, so the replacement still happens."
+    },
+    {
+     "id": "D7-item4",
+     "summary": "What is left and where filed is answered by the builder at the hand-in, not at filing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible at filing: nothing has been done, so nothing is yet left over. The other three are asked then, and the exemption waits on item 4."
+    },
+    {
+     "id": "D7-corrections",
+     "summary": "The builder corrects items 1 to 3 where the work moved them; the block is part of the unfilled stub until item 4 is answered",
+     "class": "within",
+     "why": "The answers are still demanded at filing; a correction keeps them true of the work done."
+    },
+    {
+     "id": "D7-no-review-to-replace",
+     "summary": "Not asked: a note under another box, a procedure whose opening check stands in the review's place, a filing at a tier past builder, and a SECTION= file already carrying the checklist",
+     "class": "within",
+     "why": "Judged one by one: the first three have no plan review of their own for a checklist to replace, and the fourth has the checklist already."
+    },
+    {
+     "id": "D7-fix-round",
+     "summary": "Not asked: a close-out's fix round, filed by the saved workflow",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by a workflow to finish a landed task, before anyone knows whether the finish lands code. Where it lands none, D4 puts the checklist in place of the review, so only the moment of asking differs and the review is still not spent."
+    },
+    {
+     "id": "D7-lane-carry",
+     "summary": "Not asked: the lane's own carry of a finding",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lane files it mechanically, with no author there to answer; a demanded answer would be invented or the finding lost. D4 asks its builder instead, in place of the review."
+    },
+    {
+     "id": "D4",
+     "summary": "Where none was filed, make decide prints the unfilled checklist in place of the review's dispatch; only in a builder's tree with work outside specs/",
+     "class": "within",
+     "why": "Now a fallback to D7, not the only asking. It carries the replacement to tasks filed before D7 or found late to land no code; the coordinator's tree mixes tasks, so its files cannot say what one task lands."
+    },
+    {
+     "id": "D5",
+     "summary": "The Approach block, lint, deferral form, part B's own review and reviews of blocks outside the section stay owed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approval replaces a no-code task's plan review. Part B exists only after an arbiter's ruling that no filing checklist could have covered, and a block outside the section is not that task's plan; the rest are not reviews."
+    },
+    {
+     "id": "D6",
+     "summary": "The measurement brief, measurement.md and fix.md say it",
+     "class": "within",
+     "why": "Tells builders of the approved change. Unchanged since round 1."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4692,6 +4872,104 @@
      "summary": "The tests simulate the lowered limit; the memory figures are carried over from the full one, and the audit says so.",
      "class": "within",
      "why": "It drops no behavior asked for, and the gap is stated rather than hidden."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "f54a3ba987300c210ce6a2e52be784417d4277b24e075117a5a768bb09ee4d78",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "An answered Filing checklist block in the task's section, exempt from the plan review where the work lands no code, nothing recorded",
+     "class": "within",
+     "why": "The GM: 'the checklist at filing replacing the plan review does seem like a good idea'."
+    },
+    {
+     "id": "D1",
+     "summary": "The four questions; answered is checked, true is not; make decide refuses a 'what is left' naming no open task",
+     "class": "within",
+     "why": "The questions the approved checklist asks; the check enforces that they are answered. Unchanged since round 1."
+    },
+    {
+     "id": "D2",
+     "summary": "Changed files, not the tag, decide; docs/settings/ and .md under .claude/, scripts/ and rust/ count as code and keep the review",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'no-code tasks'. The prose held back is text agents run on, or settings tools read, so it acts as code; and T82's count, the figures his yes answered, took scripts/ and rust/ whole as code, so nothing he was told would be saved is withheld."
+    },
+    {
+     "id": "D3",
+     "summary": "Code beside a checklist is refused at make decide, the hand-in and the tick; the task needs its task-start",
+     "class": "within",
+     "why": "Enforces the 'no code' limit of what was approved, and reaches only a section claiming the checklist. Unchanged since round 1."
+    },
+    {
+     "id": "D7-filing",
+     "summary": "make task-add refuses a measurement or KIND=docs task without FIGURES, POPULATION and BEFORE, or LANDS_CODE with what code",
+     "class": "within",
+     "why": "This is 'the checklist at filing', and closes round 1's item U1. LANDS_CODE keeps the review for work that does land code, which the approval does not reach."
+    },
+    {
+     "id": "D7-other-kinds",
+     "summary": "Other kinds of filing may give the checklist but are not made to",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Whether a task of another kind will land no code is not known when it is filed, so it cannot be demanded there without demanding it of code tasks too. If it lands none, D4 gives the checklist in place of the review, so the replacement still happens."
+    },
+    {
+     "id": "D7-item4",
+     "summary": "What is left and where filed is answered by the builder at the hand-in, not at filing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible at filing: nothing has been done, so nothing is yet left over. The other three are asked then, and the exemption waits on item 4."
+    },
+    {
+     "id": "D7-corrections",
+     "summary": "The builder corrects items 1 to 3 where the work moved them; the block is part of the unfilled stub until item 4 is answered",
+     "class": "within",
+     "why": "The answers are still demanded at filing; a correction keeps them true of the work done."
+    },
+    {
+     "id": "D7-no-review-to-replace",
+     "summary": "Not asked: a note under another box, a procedure whose opening check stands in the review's place, a filing at a tier past builder, and a SECTION= file already carrying the checklist",
+     "class": "within",
+     "why": "Judged one by one: the first three have no plan review of their own for a checklist to replace, and the fourth has the checklist already."
+    },
+    {
+     "id": "D7-fix-round",
+     "summary": "Not asked: a close-out's fix round, filed by the saved workflow",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by a workflow to finish a landed task, before anyone knows whether the finish lands code. Where it lands none, D4 puts the checklist in place of the review, so only the moment of asking differs and the review is still not spent."
+    },
+    {
+     "id": "D7-lane-carry",
+     "summary": "Not asked: the lane's own carry of a finding",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lane files it mechanically, with no author there to answer; a demanded answer would be invented or the finding lost. D4 asks its builder instead, in place of the review."
+    },
+    {
+     "id": "D4",
+     "summary": "Where none was filed, make decide prints the unfilled checklist in place of the review's dispatch; only in a builder's tree with work outside specs/",
+     "class": "within",
+     "why": "Now a fallback to D7, not the only asking. It carries the replacement to tasks filed before D7 or found late to land no code; the coordinator's tree mixes tasks, so its files cannot say what one task lands."
+    },
+    {
+     "id": "D5",
+     "summary": "The Approach block, lint, deferral form, part B's own review and reviews of blocks outside the section stay owed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approval replaces a no-code task's plan review. Part B exists only after an arbiter's ruling that no filing checklist could have covered, and a block outside the section is not that task's plan; the rest are not reviews."
+    },
+    {
+     "id": "D6",
+     "summary": "The measurement brief, measurement.md and fix.md say it",
+     "class": "within",
+     "why": "Tells builders of the approved change. Unchanged since round 1."
     }
    ],
    "verdict": "CLEAR"

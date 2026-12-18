@@ -79,7 +79,11 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     // US3's name with no file: written, its task running the default
     let r = add(
         "a research task",
-        &[("TASK_KIND", "docs/map"), ("TASK_PROCEDURE", "research")],
+        &[
+            ("TASK_KIND", "docs/map"),
+            ("TASK_PROCEDURE", "research"),
+            ("TASK_LANDS_CODE", "a script the task writes"),
+        ],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
@@ -208,7 +212,10 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         &words(&["9001"]),
         &root,
         "x",
-        &env_of(&[("TASK_KIND", "docs/tooling")]),
+        &env_of(&[
+            ("TASK_KIND", "docs/tooling"),
+            ("TASK_LANDS_CODE", "a script the task writes"),
+        ]),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap();
@@ -292,7 +299,11 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         &words(&["9001"]),
         &root,
         "x",
-        &env_of(&[("TASK_KIND", "docs/tooling"), ("TASK_WAITS", "T01")]),
+        &env_of(&[
+            ("TASK_KIND", "docs/tooling"),
+            ("TASK_WAITS", "T01"),
+            ("TASK_LANDS_CODE", "a script the task writes"),
+        ]),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(

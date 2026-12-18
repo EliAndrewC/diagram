@@ -61,7 +61,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
 
 const PHYSICAL: &str ="      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
@@ -439,7 +439,7 @@ fn cli_into(
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     let root = repo_root(cwd);
-    let estimated = match regresses(title, env)
+    let (estimated, wrapped) = match regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
         .and_then(|m| procedure::written(&m, &root, env))
         .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
@@ -447,7 +447,6 @@ fn cli_into(
         Ok(t) => t,
         Err(refused) => return refused,
     };
-    let (estimated, wrapped) = estimated;
     let title = estimated.as_str();
     // a finding of a batch already carried as a task (468 T117): that line named, nothing written
     if let Some(refused) = carried::refusal(&root, title, env) {
@@ -480,8 +479,11 @@ fn cli_into(
             2,
         );
     }
-    let into = match fold::into::asked(env, &section, physical) {
-        Ok(into) => into,
+    // 489 T89: the filing checklist's first answers, written after the section as PERF=1's questions are
+    let (into, list) = match fold::into::asked(env, &section, physical).and_then(|into| {
+        checklist::asked((&root, &d), title, &section_path, env, need_kind).map(|l| (into, l))
+    }) {
+        Ok(asked) => asked,
         Err(refused) => return refused,
     };
     let quick_ok = match quick_reason(env) {
@@ -535,7 +537,7 @@ fn cli_into(
             &section,
             &section_path,
             physical,
-            performance,
+            &format!("{}{list}", if performance { PERFORMANCE } else { "" }),
         ) {
             Ok(filed) => kept(at, quick, title, released.as_ref(), env, filed, wrote),
             Err((err, why)) => raised("task-add", String::new(), &err, &why),
@@ -849,9 +851,10 @@ impl Drop for Unmark<'_, '_> {
     }
 }
 
-// A filing of feature directory `d` that writes plan.md nothing (484 T56): no SECTION= file, no PERF=1, past review-tier `builder`.
-fn stubless(d: &Path, section: &str, performance: bool) -> bool {
-    section.is_empty() && !performance && !l7r_shared::tiers::review_tier_at(d).at_builder()
+// A filing of feature directory `d` that writes plan.md nothing (484 T56): no SECTION= file, no PERF=1 and no filing
+// checklist (`extra`, what follows the section), past review-tier `builder`.
+fn stubless(d: &Path, section: &str, extra: &str) -> bool {
+    section.is_empty() && extra.is_empty() && !l7r_shared::tiers::review_tier_at(d).at_builder()
 }
 
 // The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
@@ -862,14 +865,14 @@ fn file<'a>(
     section: &str,
     section_path: &Path,
     physical: bool,
-    performance: bool,
+    extra: &str,
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
     // NO STUB PAST REVIEW-TIER `builder` (484 T56): there a builder writes no plan section (461 T171, T173), so the template's
     // 2,450 bytes were never filled - and `check md-size` (484 T08) holds a plan.md over the bar to its baseline row, which every
     // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
     let tier = l7r_shared::tiers::review_tier_at(d);
-    let stubless = stubless(d, section, performance);
+    let stubless = stubless(d, section, extra);
     let base = if stubless {
         String::new()
     } else if section.is_empty() {
@@ -877,7 +880,7 @@ fn file<'a>(
     } else {
         read_strict(section_path).map_err(|why| (String::new(), why))?
     };
-    let text = format!("{base}{}", if performance { PERFORMANCE } else { "" });
+    let text = format!("{base}{extra}");
     if !section.is_empty() && lacks_red_exit(&text) {
         err = format!("task-add: SECTION={section}'s checklist item 6 has no red exit through `make arbiter-ask` - the plan review will ask for: {RED_EXIT}\n");
     }
@@ -924,6 +927,7 @@ fn file<'a>(
 
 mod cap;
 pub mod carried;
+mod checklist;
 mod close_out;
 mod closed;
 pub mod coordinator;
