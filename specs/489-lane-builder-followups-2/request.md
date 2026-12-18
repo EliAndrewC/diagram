@@ -76,3 +76,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > yes please file the measurement task and queue it behind our current speedup work
 
 (the GM, 2026-12-18; 489#6; RN-212; the audit's measurement task)
+
+## 2026-12-18: the status line says each thing once
+
+> Those designations are fine, thank you, and I will let you know if I want additional changes, though I think my main guideline is that I don't want to see the same information represented in two places. So, like, if we say that there's a fix-up running, then we shouldn't also say that there's a fix-up running elsewhere in the same status line or whatever. I don't remember offhand whether that would happen, but it's something that I don't want.
+
+(the GM, 2026-12-18, on 489 T72's marks LR, FU and CR)
