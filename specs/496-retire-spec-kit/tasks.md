@@ -27,3 +27,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T11 [kind: docs/tooling] (waits: T08 lands) the homes, units d, e and f (plan D4; spec FR-003, FR-007): each wanted row of defects, fidelity, writing, pool data and Spec Kit's files written into its home as T09's are; waits on the GM's answer to the list
       research: rendering
+- [ ] T12 [kind: docs/tooling] (waits: T09-T11 land) the citations in code (plan D5; spec FR-005, US2 scenarios 2 and 3): every form of a constitution citation in rust/, scripts/, the Makefile, .gitignore (its line 3 cites Principle X clause 6) and tests/ (HELD files among them) repointed to its row's home, or removed where the rule was dropped, FR-005's exceptions left; the guards' messages read whole after; waits on the GM's answer to the list
+      research: rendering
