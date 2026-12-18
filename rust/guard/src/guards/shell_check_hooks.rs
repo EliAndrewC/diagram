@@ -3,7 +3,10 @@
 // `shell-check-hooks` (feature 236; ported from the shell of the same name and `lib/hm_shell.py`, feature 449 T035): WHAT A BASH COMMAND WOULD DO WRONG, DECIDED
 // BEFORE IT RUNS. Four rules, each measured before it was written: it does not parse, a backtick span that would run, a `git commit -m` that needs a heredoc, a
 // co-author address that is not ours. A `-m` whose message is unambiguous is rewritten into a quoted `-F -` heredoc (the GM, 2026-10-02: "I do indeed want that git
-// commit rewrite"). `SHELL_CHECK_OK` with a reason is the escape.
+// commit rewrite"). `SHELL_CHECK_OK` with a reason is the escape. A fifth since 477 T549 (`conflict.rs`): a `git merge`, `cherry-pick` or `revert` piped into
+// `head`, `tail` or `grep`, whose CONFLICT lines the cut can hide.
+
+mod conflict;
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -447,8 +450,10 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
     if let Some(bad) = commit_dash_m_problem(cmd) {
         return Some(("commit-dash-m", format!("{bad}.\n\nUse the heredoc form, whose body is literal:\n\n    git commit -F - <<'EOF'\n    <your message, quotes and newlines and all>\n    EOF\n\nThe delimiter is QUOTED (`<<'EOF'`, not `<<EOF`) so nothing in the message is expanded or executed. This is a refusal rather than a rewrite because the broken form parses cleanly into the WRONG message.")));
     }
-    let bad = coauthor_problem(cmd, base)?;
-    Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. A placeholder address reached main once through an `||` fallback and the history cannot be rewritten to take it out. Other trailers (`Claude-Session:`) are fine.")))
+    if let Some(bad) = coauthor_problem(cmd, base) {
+        return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. A placeholder address reached main once through an `||` fallback and the history cannot be rewritten to take it out. Other trailers (`Claude-Session:`) are fine.")));
+    }
+    conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad))
 }
 
 fn refusal(rule: &str, message: &str) -> String {
@@ -520,6 +525,10 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
         }
     }
     fire("blocked", &shown, rule);
+    // 477 T549: the newest rule's message is whole, its message-check's cuts kept from the wrapper the four older rules share
+    if rule == "cut-conflict" {
+        return vec![Answer::Refuse(message)];
+    }
     vec![Answer::Refuse(refusal(rule, &message))]
 }
 

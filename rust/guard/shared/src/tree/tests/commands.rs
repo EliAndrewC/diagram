@@ -1,7 +1,7 @@
 // 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
 
 use crate::spelled::program_of;
-use crate::tree::{command_head, commands, fed};
+use crate::tree::{command_head, commands, fed, fed_by};
 
 fn programs(cmd: &str) -> Vec<String> {
     commands(cmd)
@@ -166,4 +166,24 @@ fn a_command_is_paired_with_the_command_piped_straight_into_it() {
     // a subshell's output feeds no command of its own
     assert_eq!(feeders("(printf x) | sh"), [None, None]);
     assert_eq!(fed("ls").len(), commands("ls").len());
+}
+
+// 477 T549: `fed_by` gives each command every command whose output its pipe carries - a group's whole output, a subshell's or a
+// brace group's, and the group's own redirects carried on; `fed` itself still pairs no command with a group's output.
+#[test]
+fn a_pipe_carries_a_groups_whole_output() {
+    let from = |cmd: &str| -> Vec<Vec<usize>> { fed_by(cmd).into_iter().map(|(_, f)| f).collect() };
+    assert_eq!(from("printf x | cat - | sh"), [vec![], vec![0], vec![1]]);
+    assert_eq!(from("(a; (b)) | c"), [vec![], vec![], vec![0, 1]]);
+    assert_eq!(
+        from("{ a; b; } | c; d"),
+        [vec![], vec![], vec![0, 1], vec![]]
+    );
+    // the walk drops a `2>&1`; a redirect to a file stands as its own segment, fed by the group
+    assert_eq!(from("(a) 2>&1 | c"), [vec![], vec![0]]);
+    assert_eq!(from("(a) > f | c"), [vec![], vec![0], vec![1]]);
+    assert_eq!(from("(a) x | c"), [vec![], vec![], vec![1]]);
+    assert_eq!(from("a | c $(b)"), [vec![], vec![], vec![0]]);
+    assert_eq!(from(") | c"), [Vec::<usize>::new()]);
+    assert_eq!(fed("{ a; } | c")[1].1, None);
 }

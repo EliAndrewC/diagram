@@ -5777,16 +5777,10 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T549 (<why: the finding or measurement that files it>)": {
-   "sha256": "10c89d9ee7165ecbcc818ff177bfed4255bac61d6dbb62366032a2955c72f95a",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T549 Approach (checklist part A)": {
-   "sha256": "0cf70f0ca622cec2464bfbe75e7b591554f2e7ec38775812ca1b6a944ddb6e81",
+   "sha256": "0ef0d1aeca9ae8346dcf6738e0996c5240a83e6d33cf18e8de158ef5913de652",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
+   "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
   },
   "### T550 Approach (checklist part A)": {
@@ -7279,6 +7273,12 @@
   },
   "### T656 Approach (checklist part A, repair r617)": {
    "sha256": "c389380c5d1ab1cf8b2d010434849f3b74324359a1bd6e9150c6e1d578f614ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T549 (on 2026-12-14 the coordinator's carry of 477 T515, a merge piped into `tail`, failed silently and was filed as a records commit alone)": {
+   "sha256": "3c4c7e0a0f78009daf695f960989bcaec199fa9bef27620d78f1efdf6d274bbc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -30702,6 +30702,200 @@
      "summary": "Exits: done when the named test passes, red before and green after; on red, the failure is recorded and the task set down, a claim that it cannot be done going to make arbiter-ask",
      "class": "within",
      "why": "It sets how the repair is proven and where a failure goes. It excuses no case from the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T549 (on 2026-12-14 the coordinator's carry of 477 T515, a merge piped into `tail`, failed silently and was filed as a records commit alone)",
+    "### T549 Approach (checklist part A)",
+    "(removed) ### T549 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T549-home",
+     "summary": "The rule lives in shell-check as a fifth rule, cut-conflict, called last in verdict.",
+     "class": "within",
+     "why": "The task line asks for 'a guard' and names none; shell-check is the guard that judges a Bash command before it runs. Placement is design, not scope."
+    },
+    {
+     "id": "T549-walk",
+     "summary": "Pipes read through the shared walk's tree::fed; |& rewritten to 2>&1 | before the walk.",
+     "class": "within",
+     "why": "Implementation of the task line's 'piped through'. Reading |& widens coverage toward the literal request and narrows nothing."
+    },
+    {
+     "id": "T549-cutters",
+     "summary": "head, tail, grep, egrep, fgrep, straight or past other stages, are the cutters.",
+     "class": "within",
+     "why": "The task line's head, tail or grep, with egrep and fgrep as grep's own aliases. Other cutters (sed, awk, less) are not named by the task line, so leaving them out is not a narrowing of it."
+    },
+    {
+     "id": "T549-escape",
+     "summary": "SHELL_CHECK_OK with a reason escapes the refusal.",
+     "class": "within",
+     "why": "Every shell-check refusal has this escape under SHELL_COMMAND_CHECKED_FIRST, which the plan cites; the no-escape 'never' class belongs to repo-safety. The task line asks for a guard that refuses and names the check, not a 'never' operation. The escape needs a stated reason, so the refusal is still met and the pipe still confronted. It carves out no class of command."
+    },
+    {
+     "id": "T549-u-check-after",
+     "summary": "A git diff with --diff-filter holding U later in the same command passes. Before the merge, or a filter without U, still refuses.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's purpose is that a conflict is not hidden. The refusal names git diff --name-only --diff-filter=U as the check to run after the merge, so a command that already runs that check after the merge surfaces every conflicted path whatever the cut hid. Refusing it would ask for what the command already does, so the purpose stands. The order requirement (after, not before) and the U requirement keep the exception to exactly that case. Assumed from the bundle: the 2026-12-14 incident command, git -C . merge --no-edit refs/heads/staging 2>&1 | tail -3 as quoted, carried no such later check, since the carry failed silently. So the incident itself is still refused. The plan's phrase 'two of the measured commands had this form' is ambiguous against checklist item 9 (all three refused). The three quoted commands hold no git diff, so all three refuse as quoted."
+    },
+    {
+     "id": "T549-pass-abort-quit",
+     "summary": "--abort and --quit pass.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They merge nothing and produce no CONFLICT line. A merge 'whose output hides its CONFLICT lines' is physically impossible for them, so the rule has no object here."
+    },
+    {
+     "id": "T549-pass-ff-only",
+     "summary": "--ff-only passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A fast-forward-only merge cannot leave a conflict. The task line's own subject is a merge whose cut output hides its CONFLICT lines, and none can exist here, so this is physically impossible. The plan's grep bullet cites a lost exit status, which --ff-only | tail also loses. That is a supporting reason for refusing grep CONFLICT, which the task line names literally anyway. It does not widen the task's purpose beyond CONFLICT lines, so the two decisions do not conflict."
+    },
+    {
+     "id": "T549-pass-stdout-file",
+     "summary": "Standard output sent to a file (> log, &>log) passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pipe receives none of the merge's output, so the cutter cuts nothing. It is physically impossible for the cut to hide a CONFLICT line that never reaches it. The full output sits in the file."
+    },
+    {
+     "id": "T549-every-grep",
+     "summary": "Every grep refuses, a grep CONFLICT too.",
+     "class": "within",
+     "why": "The task line's literal words. No narrowing."
+    },
+    {
+     "id": "T549-message",
+     "summary": "The rule's short text without the shared four-rule wrapper; the other 12 wordings unchanged.",
+     "class": "within",
+     "why": "Wording of the refusal. It still names the diff check the task line asks for."
+    },
+    {
+     "id": "T549-subshell-limit",
+     "summary": "Accepted limit: a cutter reading a subshell's output, (git merge x) | tail, is not read, because tree::fed pairs no command with a subshell; the measured transcripts hold none.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "(git merge x) | tail is literally 'a merge piped through tail' in the task line's words. It hides the CONFLICT lines and loses the exit status exactly as the incident did, so the carve-out passes the very failure the guard exists to stop: a check that passes bad work, a defect by XIV. Its two grounds are that the walk does not pair a subshell (the literal reading is harder to implement) and that the transcripts hold none (frequency). Both are on the list of reasons that do not make an exception legitimate, and it is neither physically impossible nor implied by the request. No task is filed for the gap. Required: read the subshell (refuse a subshell or brace group containing a merge, cherry-pick or revert whose output a cutter reads), with a test row, or put a claim that this cannot be done to the round arbiter through make arbiter-ask."
+    },
+    {
+     "id": "T549-found-left-decision-page",
+     "summary": "docs/process/SHELL_COMMAND_CHECKED_FIRST/decision.md still says 'Four rules'. Deferred to 489 T41, which lands before 489 T07.",
+     "class": "within",
+     "why": "The task line asks for a guard, not an amendment of the process decision's text. The stale count is filed with a landing order, not dropped. Process decisions are amended through their own review, as the GM's 2026-12-12 words on process changes going through review direct."
+    },
+    {
+     "id": "T549-removed-placeholder",
+     "summary": "The template section '### T549 (<why...>)' and the earlier Approach text (which described 486 T12's eject and repair, not this task) are replaced by T549's real section and checklist.",
+     "class": "within",
+     "why": "The removed section was placeholders only. The earlier Approach body answered a different task (486 T12), so its replacement drops nothing the T549 task line asks for; it corrects a mis-filled section."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T549 (on 2026-12-14 the coordinator's carry of 477 T515, a merge piped into `tail`, failed silently and was filed as a records commit alone)",
+    "### T549 Approach (checklist part A)",
+    "(removed) ### T549 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T549-home",
+     "summary": "The rule lives in shell-check as a fifth rule, cut-conflict, called last in verdict.",
+     "class": "within",
+     "why": "Where the requested guard sits is a design choice; it refuses exactly what the task line asks."
+    },
+    {
+     "id": "T549-pipe-reading",
+     "summary": "Pipes read through tree::fed of the shared walk; |& rewritten to 2>&1 | before the walk.",
+     "class": "within",
+     "why": "Mechanism for detecting the requested pipe shape; widens coverage to |& rather than narrowing it."
+    },
+    {
+     "id": "T549-u-check-after",
+     "summary": "A git diff with --diff-filter holding U later in the same command passes; before the merge, or a filter without U, still refuses.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text unchanged from round 1, ruled LEGITIMATE then. The task line names that exact check as what to run after the merge; a command that already runs it after the merge lists the conflicted paths whatever the cut hid, so refusing it would defeat nothing the rule is for."
+    },
+    {
+     "id": "T549-pass-abort-quit",
+     "summary": "--abort and --quit pass.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged, LEGITIMATE in round 1: they merge nothing, so no CONFLICT line can be produced and hidden."
+    },
+    {
+     "id": "T549-pass-ff-only",
+     "summary": "--ff-only passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged, LEGITIMATE in round 1: a fast-forward-only merge cannot leave a conflict, so the hidden-CONFLICT case is impossible."
+    },
+    {
+     "id": "T549-pass-stdout-file",
+     "summary": "Standard output sent to a file (> log, &>log) passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged, LEGITIMATE in round 1: the cutter receives nothing from the merge, so it is not piped through head/tail/grep in substance; the conflict lines sit in the file."
+    },
+    {
+     "id": "T549-every-grep",
+     "summary": "Every grep refuses, grep CONFLICT too; SHELL_CHECK_OK escapes.",
+     "class": "within",
+     "why": "The literal task line: piped through grep is refused, no carve-out."
+    },
+    {
+     "id": "T549-message",
+     "summary": "The rule's own short refusal text without the shared four-rule wrapper, naming git diff --name-only --diff-filter=U.",
+     "class": "within",
+     "why": "Wording of the requested refusal; still names the check the task line requires."
+    },
+    {
+     "id": "T549-group-output-followed",
+     "summary": "A group's output is followed: (git merge x) | tail and { git merge x; } | head refuse, via new tree::fed_by and a Piece::Group marker for brace groups; nested groups too.",
+     "class": "within",
+     "why": "Replaces round 1's NOT LEGITIMATE accepted subshell limit with the literal task line: a merge whose output reaches head/tail/grep through a group is refused. The shared-walk additions are mechanism serving that, with fed and the walk unchanged."
+    },
+    {
+     "id": "T549-group-redirect-stops-carry",
+     "summary": "A group's redirect to a file, (...) > f | tail, stops the carry, as a merge's own redirect does.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground as T549-pass-stdout-file: the group's output goes to the file and the pipe receives none of the merge's output, so nothing is cut; consistent with the round-1 LEGITIMATE ruling, not a new carve-out."
+    },
+    {
+     "id": "T549-tests",
+     "summary": "conflict/tests.rs and 6 case-table rows (3 blocked, 3 ok) through the real hook, red-first against a stub and before fed_by; fed_by's own test.",
+     "class": "within",
+     "why": "Tests that only fail when the requested refusal is absent: enforcement of the request."
+    },
+    {
+     "id": "T549-approach-exits-done",
+     "summary": "Exits: builder-checks and guard-messages green; done = the three measured commands refused and near misses passed; one landing.",
+     "class": "within",
+     "why": "Completion criteria for the requested guard; nothing narrowed."
+    },
+    {
+     "id": "T549-found-and-left-decision-doc",
+     "summary": "SHELL_COMMAND_CHECKED_FIRST/decision.md still says 'Four rules'; not amended here, filed as 489 T41, landing before 489 T07.",
+     "class": "within",
+     "why": "The task line asks for a guard, not the process decision's text; the stale count is filed with a landing order rather than dropped, and leaves the requested refusal intact."
+    },
+    {
+     "id": "T549-removed-template-stub",
+     "summary": "Removal of the unfilled template block '### T549 (<why: ...>)'.",
+     "class": "within",
+     "why": "A placeholder with no decision in it; its content is superseded by the filled T549 block, so nothing asked for is lost."
     }
    ]
   }

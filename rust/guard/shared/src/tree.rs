@@ -12,6 +12,7 @@ use super::regex::Lazy;
 use super::shape::strip_heredocs;
 
 mod bind;
+mod carried;
 mod cdpath;
 mod class;
 mod git;
@@ -30,6 +31,7 @@ mod verdict;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 pub mod written;
 
+pub use carried::fed_by;
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
 pub use marks::glob_is;
@@ -738,6 +740,7 @@ pub fn fed(cmd: &str) -> Vec<(String, Option<String>)> {
                 out.push((s.clone(), prev.filter(|_| *piped).map(str::to_owned)));
                 prev = Some(s);
             }
+            Piece::Group(_) => {}
             _ => prev = None,
         }
     }
@@ -844,6 +847,8 @@ fn walk_text(
                 unsure.sep(sep);
                 continue;
             }
+            // a brace group runs in the shell itself: where it stands is the walk's as before (477 T549)
+            Piece::Group(_) => continue,
             Piece::Seg(s, piped) => (s, piped),
         };
         let upstream = prev.replace(seg.clone()).filter(|_| piped);

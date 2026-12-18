@@ -42,6 +42,14 @@ pub(super) fn cases() -> Vec<Case> {
         ("...and by --trailer", cmd("git commit -m 'x' --trailer 'Co-authored-by: Someone <other@example.com>'"), "blocked"),
         ("the expected address", cmd("git commit -F - <<'EOF'\nx\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nEOF"), "ok"),
         ("another trailer beside it", cmd("git commit -F - <<'EOF'\nx\n\nClaude-Session: https://claude.ai/code/session_x\nEOF"), "ok"),
+        // (5) A MERGE, CHERRY-PICK OR REVERT PIPED INTO A CUTTER (477 T549: the coordinator's carry of 477 T515, 2026-12-14, cut its CONFLICT lines)
+        ("a cherry-pick cut by tail", cmd("git -C . cherry-pick a b 2>&1 | tail -2"), "blocked"),
+        ("a merge cut by grep", cmd("git merge staging 2>&1 | grep -v Auto"), "blocked"),
+        // GUARD_EDIT_OK: 477 T549 plan review - a subshell's merge piped into a cutter refused through the real hook
+        ("a subshell's merge cut by tail", cmd("(cd /t && git merge staging 2>&1) | tail -3"), "blocked"),
+        ("...with the check after it", cmd("git merge staging 2>&1 | tail -3; git diff --name-only --diff-filter=U"), "ok"),
+        ("an abort beside a cut status", cmd("git cherry-pick --abort; git status --short | head -2"), "ok"),
+        ("a fast-forward only", cmd("git merge --ff-only staging 2>&1 | tail -3"), "ok"),
         // the escape, and the reason floor on it
         ("the documented escape", cmd("echo \"a `deliberate` span\"  # SHELL_CHECK_OK: quoting a transcript verbatim"), "ok"),
         ("a bare escape token", cmd("echo \"a `span`\"  # SHELL_CHECK_OK"), "blocked"),

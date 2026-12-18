@@ -18,6 +18,9 @@ pub(super) enum Piece {
     // A list's separator after a segment (477 T232): `&&`, `||`, or one ending an and-or list (`;`, a lone `&`, a line's end),
     // whereby the walk tells a line run after a `cd` that may have failed.
     Sep(Sep),
+    // A brace group's `{` (true) or `}` (false), which opens no subshell: read by `fed_by` alone, whose pipe carries a group's
+    // whole output (477 T549).
+    Group(bool),
 }
 
 // The separators [`Piece::Sep`] tells apart.
@@ -219,6 +222,7 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             i += 1;
         } else if (ch == '{' || ch == '}') && brace_group(&chars, i, &buf) {
             flush(&mut buf, &mut out, &mut pending, piped);
+            out.push(Piece::Group(ch == '{'));
             i += 1;
         } else {
             buf.push(ch);

@@ -224,32 +224,4 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T656 repair r617 (the correctness tier's snapshot check-3094 red in rust-changed: three new make targets neither named as measurements nor ruled out)
-
-- **Approach**: T656's three targets - `paperwork-tree`, `paperwork-tree-drop`, `paperwork-trees` - each get a line in `docs/records/measurement-ruled-out.jsonl`, with its own reason: the first makes a worktree and prints its path, the second removes one, the third lists those standing. None reports a figure of the project's or the engine's work, so none belongs in `NAMED` or `docs/process/measurement.md`. No code changes; T656's commit is otherwise handed in again as it was.
-  - Red first: `checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module` failed on the tree as ejected, naming the three targets (16 passed, 1 failed, measured 2026-12-18 (`make rust-test CRATE=rust/gate/crates/checks ONLY="checks::measurement_doc"`)); with the three lines the whole crate passes (527 passed, 0 failed, measured 2026-12-18 (`make builder-checks`)).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| three targets ruled out | n/a (tooling) | n/a | none | n/a |
-
-### T656 Approach (checklist part A, repair r617)
-
-1. **The goal, in the world.** T656's paperwork trees reach develop.
-2. **The constraints.** Every target of the Makefile is named as a measurement or ruled out with its reason (`measurement_doc.rs`).
-3. **Where each comes from.** O: the gate's output, `check-3094.log`, read 2026-12-18.
-4. **Do they describe the world here?** Yes: the three help lines name a tree made, a tree removed and the trees standing.
-5. **The order.** Nothing waits on this but T656's own landing.
-6. **The exits.** Green: the test above passes. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The test above, red before and green after.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Without it the correctness tier stays red on T656 and ejects it again.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T656 to T656 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
