@@ -20,12 +20,20 @@
 // session's own task, and quiet runs past [`LIVE_S`]. So a held tree also counts where a recent line names it as its `clone` (every
 // make run's `Phase` line does, whoever ran it), or where a live process's working directory (`/proc/<pid>/cwd`) lies in it - a
 // headless builder's own `claude -p` runs there, and so does a long compile or test whatever writes no line meanwhile.
+//
+// THE LANE'S OWN BUILDERS STAND APART (489 T72; the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is
+// a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
+// outside the builder count (468 T219, `repairs::runner_held`), so each active one is counted by its kind ([`mark`]) after the ones
+// the count bounds ([`Active`]). A repair the runner gave back to the session counts as any.
 
+use std::fmt;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_shared::builder_pool::Tree;
+use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::lane_wake::Reading;
 use serde_json::Value;
 
 // GUESS knob: how recent a holder's last event-log line must be for its tree to count as a builder active - 900 s, past the
@@ -48,24 +56,63 @@ struct Recent {
     clone: Option<PathBuf>,
 }
 
-// How many of the builders' trees held under `common` are held by a builder active at `now`, the processes read under `proc`
+// The marks of the builders outside the count, in the order the line says them: a lane repair's (a repair of no task's, `main
+// r<n>`, and any the landing lane filed), a batch's fix-up's, and a repair of a change the correctness tier ejected.
+const MARKS: [&str; 3] = ["LR", "FU", "CR"];
+
+// The mark of repair `r`'s builder.
+fn mark(r: &Repair) -> &'static str {
+    if r.kind == repairs::FIXUP {
+        "FU"
+    } else if r.key != MAIN && r.batch.starts_with("check-") {
+        "CR"
+    } else {
+        "LR"
+    }
+}
+
+// The builders active: those the builder count bounds, then those outside it, by [`MARKS`]. Said as the line's head opens: `6`, or
+// `6 + 1LR`, `4 + 1LR + 2FU`.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct Active {
+    pub(super) counted: usize,
+    pub(super) outside: [usize; 3],
+}
+
+impl fmt::Display for Active {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.counted)?;
+        for (n, mark) in self.outside.iter().zip(MARKS).filter(|(n, _)| **n > 0) {
+            write!(f, " + {n}{mark}")?;
+        }
+        Ok(())
+    }
+}
+
+// The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
 // (`/proc`).
-pub(super) fn count(common: &Path, proc: &Path, now: SystemTime) -> usize {
-    let held: Vec<Tree> = l7r_shared::builder_pool::read(common)
+pub(super) fn count(logs: &Reading, proc: &Path, now: SystemTime) -> Active {
+    let common = logs.common();
+    let mut held: Vec<Tree> = l7r_shared::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
+    let mut out = Active::default();
     if held.is_empty() {
-        return 0;
+        return out;
     }
     let since = now
         .checked_sub(Duration::from_secs(LIVE_S))
         .unwrap_or(SystemTime::UNIX_EPOCH);
     let recent = recent_lines(&events_dir(common), since);
     let cwds = cwds(proc);
-    held.iter()
-        .filter(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)))
-        .count()
+    held.retain(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)));
+    let outside = repairs::runner_held_for(logs, &held);
+    out.counted = held.len() - outside.len();
+    for (i, m) in MARKS.iter().enumerate() {
+        out.outside[i] = outside.iter().filter(|(_, r)| mark(r) == *m).count();
+    }
+    out
 }
 
 // The working directory of each process under `proc`, where it can be read (another user's, or one gone meanwhile, is skipped).

@@ -546,6 +546,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T72 repair r629 (snapshot check-3167 red in rust-changed and hooks-changed: `policy/queued.rs` did not compile; 527640a0bf ejected)": {
+   "sha256": "7dbf0e903d65886a2d8f3448c9f03c24f8bd58c765d847df127fe3d2762c1a51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T72 repair r629 Approach (checklist part A)": {
+   "sha256": "bcda9a03bb2a261d0771560b9af9b43432e1b54d81c32e5750ce1b78549e5f5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3921,6 +3933,97 @@
      "summary": "The 10-minute kill of a backgrounded make is not fixed here; filed as T97, before T95",
      "class": "within",
      "why": "A different cause from the one his design answers, with nothing to replay; it is reported and filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 repair r629 (snapshot check-3167 red in rust-changed and hooks-changed: `policy/queued.rs` did not compile; 527640a0bf ejected)",
+    "### T72 repair r629 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "import-repath",
+     "summary": "queued.rs takes the queue file's name from crate::names::QUEUE_FILE, as 494 T39's other callers do",
+     "class": "within",
+     "why": "Makes the requested queued count compile; the value is unchanged and nothing the GM asked for is dropped"
+    },
+    {
+     "id": "no-second-name",
+     "summary": "No second name for the queue file is put back in builder_queue",
+     "class": "within",
+     "why": "An internal choice of where a constant lives; no request clause or spec requirement touches it"
+    },
+    {
+     "id": "comment-wrap",
+     "summary": "One over-wide comment line in queued.rs's header is wrapped, words unchanged",
+     "class": "within",
+     "why": "No behavior and no change of meaning"
+    },
+    {
+     "id": "rest-as-ejected",
+     "summary": "The rest of T72 is re-applied as 527640a0bf had it, behavior unchanged",
+     "class": "within",
+     "why": "Restores the work already judged CLEAR in round 2 (builders apart, queued count, stuck phrase alone) whole, with no part left out to get green"
+    },
+    {
+     "id": "archived-copies-dropped",
+     "summary": "The re-applied copies of T72's archived box and section are dropped; the open ones stand until the hand-in's tick",
+     "class": "within",
+     "why": "Bookkeeping: the task stays open once, and is not recorded done before it lands"
+    },
+    {
+     "id": "order-before-T87",
+     "summary": "The repair lands now, before T87, which builds on T72",
+     "class": "within",
+     "why": "Ordering only; delivers the GM's status line sooner and drops nothing"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 repair r629 (snapshot check-3167 red in rust-changed and hooks-changed: `policy/queued.rs` did not compile; 527640a0bf ejected)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "import-queue-file",
+     "summary": "queued.rs takes crate::names::QUEUE_FILE, as T39's other callers do",
+     "class": "within",
+     "why": "Makes the queued count the GM asked for compile; what it counts is unchanged."
+    },
+    {
+     "id": "no-second-name",
+     "summary": "No second name for the queue file is put back in builder_queue",
+     "class": "within",
+     "why": "A tooling choice; nothing the GM asked to see is affected."
+    },
+    {
+     "id": "ident-untested-by-design",
+     "summary": "The two mark tests of segment/tests/outside.rs are listed under untested_by_design in POOL_TREES_KEPT_BUSY's ident.json with why; the third cites run_list",
+     "class": "within",
+     "why": "The check allows either a citation or a listing. The tests stay and still run; only their link to a process card is declared absent, so no check of the marks (6 + 1LR / 6) is dropped."
+    },
+    {
+     "id": "comment-wrap",
+     "summary": "One over-wide header comment line of queued.rs is wrapped, words unchanged",
+     "class": "within",
+     "why": "No behavior."
+    },
+    {
+     "id": "rest-as-ejected",
+     "summary": "The rest of T72 is as 527640a0bf had it",
+     "class": "within",
+     "why": "The repair drops none of the status line changes asked for and already reviewed."
+    },
+    {
+     "id": "archived-copies-dropped",
+     "summary": "Re-applied copies of T72's archived box and section are dropped; the open ones stand until the hand-in's tick",
+     "class": "within",
+     "why": "Bookkeeping; one box and one section remain."
     }
    ]
   }

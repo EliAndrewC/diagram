@@ -134,6 +134,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -156,6 +158,7 @@
     "rust/gate/crates/lane/src/dispatch/run/tests/retry.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/twice.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/withdrawn.rs",
+    "rust/gate/crates/lane/src/segment/tests/outside.rs",
     "rust/gate/crates/lane/src/watchdog.rs",
     "rust/gate/crates/lane/src/watchdog/tests.rs",
     "rust/gate/crates/task/src/builder_queue.rs",
@@ -172,6 +175,7 @@
     "rust/guard/shared/src/builder_queue.rs",
     "rust/guard/shared/src/builder_queue/idle.rs",
     "rust/guard/shared/src/builder_queue/policy/run.rs",
+    "rust/guard/shared/src/builder_queue/policy/tests/queued.rs",
     "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/src/builder_queue/tests.rs",
     "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
@@ -231,6 +235,8 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
     "specs/489-lane-builder-followups-2/archive/tasks-done/036-T85-T85.md",
+    "specs/489-lane-builder-followups-2/plan-review.json",
+    "specs/489-lane-builder-followups-2/plan.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/005-T62-T62.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/007-T59-T59.md",
@@ -571,6 +577,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests/outside.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/gate/crates/lane/src/watchdog.rs"
     },
     {
@@ -644,6 +654,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "477 T586"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "489 T72"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
@@ -1248,6 +1262,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
       "file": "docs/process/claims-blocks.json",
       "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
     },
@@ -1338,6 +1356,10 @@
     {
       "file": "rust/gate/crates/lane/src/dispatch/run/tests/withdrawn.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/outside.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
@@ -1433,6 +1455,10 @@
     },
     {
       "file": "rust/guard/shared/src/builder_queue/policy/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/tests/queued.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {

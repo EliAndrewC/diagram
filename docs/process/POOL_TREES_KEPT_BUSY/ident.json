@@ -31,6 +31,8 @@
     {"tests": "rust/gate/crates/lane/src/dispatch/run/tests.rs::a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out", "why": "the run builder's process ended once its message is out; plumbing under runner_dispatches"},
     {"tests": "rust/gate/crates/lane/src/dispatch/run/tests/empty.rs", "why": "a run builder's end and its report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
     {"tests": "rust/gate/crates/lane/src/dispatch/run/tests/owed.rs", "why": "a run builder's report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
+    {"tests": "rust/gate/crates/lane/src/segment/tests/outside.rs::the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builders", "why": "the status line's marks for the builders outside the count (489 T72), how the line reads and not which work is handed out; no rule of this card"},
+    {"tests": "rust/gate/crates/lane/src/segment/tests/outside.rs::each_kind_of_builder_outside_the_count_has_its_own_mark", "why": "the status line's marks for the builders outside the count (489 T72), how the line reads and not which work is handed out; no rule of this card"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests.rs::a_blame_whose_git_did_not_start_ages_no_line", "why": "a seam: the line's age read through git blame"},
     {"tests": "rust/guard/shared/src/builder_queue/policy/tests/run.rs::a_priority_with_no_run_standing_ranks_first_after_an_owed_repair", "why": "the priority's ranking, BUILDER_SCHEDULING_POLICY's; no rule of this card"},
     {"tests": "rust/guard/shared/src/builder_queue/tests.rs::an_open_performance_task_s_entry_is_offered_before_an_earlier_one", "why": "the ranking, BUILDER_SCHEDULING_POLICY's"},
