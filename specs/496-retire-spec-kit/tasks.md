@@ -9,3 +9,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T02 [kind: docs/tooling] the inventory, unit b: constitution Principles X and XVIII and the Technical Standards, in inventory/b-code-and-guards.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
+- [ ] T03 [kind: docs/tooling] the inventory, unit c: constitution Principles XII and XIX, in inventory/c-research-and-placement.md, by unit a's rules (plan D1; spec FR-001); the research doctrine and its parts are read for what already holds each rule; deletes nothing
+      research: rendering
