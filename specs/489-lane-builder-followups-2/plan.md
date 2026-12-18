@@ -145,59 +145,34 @@ amendment first.
 - `plan/25-t80-to-t83.md`
 - `plan/26-t84-to-t74.md`
 - `plan/27-t85-to-t87.md`
+- `plan/28-t61-to-t89.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T74 to T74 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+### T90 (<why: the finding or measurement that files it>)
 
-### T61 (a repeated check run over unmoved code says its greens)
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-- **Approach**: read step by step, the no-edit reruns did not cost what the task line supposes. In a second `make builder-checks` the
-  named crates' tests, the dependents' compile and the coverage already stood on their keys, and what ran again was `test --dependents`'
-  filtered runs, which kept nothing (451 T435), so some 28 crates each asked cargo for a build, waiting up to 101 s for a slot where
-  nothing compiled, and ran the same tests (observed 2026-12-18, method: the `Phase` lines of the pairs measured below). Three changes in the Rust checks (`rust/gate/crates/rustc/src/rustc/kept/part.rs`):
-  1. A green filtered run keeps its own green: the crate's test key and the filter's words, `rust-checks/part-<crate>`. The same
-     words over unmoved inputs stand before any build is asked, the line saying when it was kept. Never the crate's green.
-  2. `test --cover-next`, passed only where a coverage step follows over the same crates: `make crate-checks`, and `make
-     builder-checks` at `BUILDER_COVER=1` (489 T69, on staging while this was built, turned a builder's coverage off by default):
-     a crate any filtered run was green on, on this very code, leaves its whole run to that coverage run, which runs every test of it.
-     Only a crate whose tests are its unit tests alone (`unit_tests_only`, 449 T111's rule that a coverage pass keeps the tests'
-     green), never on a fresh run, and no green of the crate is kept until the coverage is clean. A red before the coverage leaves
-     the checks red, so no path ends green with a test of the crate not run. By default `make builder-checks` runs the whole crate, its one whole run.
-  3. `unit_tests_only` reads a crate's code alone: a comment or a string naming `cfg(coverage)` made the lane's crate and the checks'
-     own decline the rule. The guard and the `checks` crate hold tests a coverage build leaves out, so they still run whole.
-  Red-first: `tests/part.rs` on the old code, 4 of 5 failing (the fifth, a red part keeps nothing, holds on both);
-  `tests/kept.rs`' new case, its test failing on the old code.
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
 
-### T61 Approach (checklist part A)
+### T90 Approach (checklist part A)
 
-1. **The goal, in the world.** A builder that runs its checks again over code it has not edited gets the earlier greens said back,
-   not a second compile and test (the task line).
-2. **The constraints.** A filtered green never stands as the crate's (451 T435); every test of a changed crate runs before its
-   checks are green; a fresh run stands on nothing.
-3. **Where each comes from.** 451 T435's rule; `docs/process/process-decisions/part-2.md`, the two tiers; 449 T93's kept results.
-4. **Do they describe the world here?** Yes: read in `rustc.rs`, `kept.rs`, `dependents.rs` and the `builder-checks` recipe at this
-   tree's base, 2026-12-18.
-5. **The order.** Nothing waits on it; T62 (the builders' tool builds) is its neighbor and shares no file of it.
-6. **The exits.** Green: the new cases and `make builder-checks CRATE="rust/gate/crates/rustc"`, then the same command again with
-   nothing compiled. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through
-   `make arbiter-ask`.
-7. **The search smell.** none: one key beside the kept ones.
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
 8. **The budget.** One landing.
-9. **Done, measured.** The cases `a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing`, `a_red_filtered_run_keeps_nothing`,
-   `a_green_part_leaves_the_whole_run_to_the_coverage_after_it`,
-   `the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code`, `the_coverage_flag_is_a_test_run_s_alone`,
-   `a_green_part_outside_a_repository_is_kept_nowhere` and `a_crate_whose_unit_tests_are_its_whole_cargo_test`.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The wrong outcome: the second of two identical check runs costs minutes and tells the builder nothing new.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
 
-**Found and left?** none.
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-**Performance work?** yes. Over the 28 no-edit reruns of 2026-12-17T21:00Z to 12-18T15:16Z (13,179 s of elapsed), measured 2026-12-18 (each
-pair's `Phase` lines, the second run's steps matched to the first's by crate and filter words, spans summed with their slot waits), 179 repeated parts took 1,920 s and 3 whole runs before `make crate-checks`' coverage took 165 s: 2,085 s is what this saves there.
-The rest was work the first run had not done: the crate's whole run after a filtered one, its dependents, its coverage, or the steps
-left when it was killed. That work stays.
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** yes: the step-by-step reading above, adopted in `docs/process/process-decisions/part-2.md`, "Two tiers of
-checking", its 489 T61 amendment; no results file saved (the cycles' own record is T56's).
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 

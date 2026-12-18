@@ -66,6 +66,7 @@
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh",
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
     "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
+    "docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md",
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/switches.json",
     "rust/gate/crates/core/src/change_kind.rs",

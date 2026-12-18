@@ -37,3 +37,11 @@ a median 10.6 min wall and 3.23 M tokens - with the command that reruns them unc
 (`docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`). 477 T290 switches the knob to `builder` after it, a
 trial whose decision, triggers and self-assessment are `docs/process/BUILDER_PRE_REVIEW/` (its check-ins at 2 days or 25 landed
 tasks and at 7 days or 100).
+
+The audit by kind of task (489 T82, 2026-12-18, the GM's question of that day, `specs/489-lane-builder-followups-2/request.md`,
+"the task reviews - what they cost, what they catch, by kind of task"), 596 landed tasks since 2026-12-08. The plan review blocked
+80 of 631 passes, and 45 of the 60 blocks that could be followed led to a source change or a filed task, at 1.31 M tokens each;
+structural tasks were blocked 40% of the time, mechanism 22%, docs 10%, local 9%. Where no code landed, 4 blocks in 73 passes changed
+text alone. The batch review has not run since the knob went to `builder`; in its last two days it stopped 10 of 60 findings before
+main. No setting is changed here: the levers are filed as 489 T88, T89 (held for the GM's decision) and T90
+(`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).

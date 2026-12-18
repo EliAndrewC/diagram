@@ -414,6 +414,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T82 (the GM, 2026-12-18, 489#6: what the task reviews cost and catch, by kind of task)": {
+   "sha256": "c26a17bdcf2e4f347f60591fffa78251f6a39780804b3118cd34e9d02ac587ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "973fe66b9868e48a5b3fdbcdab5a0621bc6dfe6c2f0b02c35c7a1733c8010f67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2938,6 +2950,58 @@
      "summary": "Drop the re-applied commit's duplicate copies: T74's archived box and section, and T81's plan stub",
      "class": "within",
      "why": "Bookkeeping: the plan states T74's open box and section stand until the hand-in's tick, and only second copies go."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T82 (the GM, 2026-12-18, 489#6: what the task reviews cost and catch, by kind of task)",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-1",
+     "summary": "Ledger rows first, then one row a pass extracted from the transcripts; at most 5 passes a kind read by hand",
+     "class": "within",
+     "why": "The GM asked for a relatively cheap look back, not a close reading of hundreds of tasks; the transcripts supply what the ledger's blank cells cannot."
+    },
+    {
+     "id": "T82-2",
+     "summary": "Window 2026-12-08 to 2026-12-18 18:00Z, in effect 12-12 on for the plan review's kind table because earlier transcripts are nearly all gone",
+     "class": "within",
+     "why": "He asked for roughly the last couple of hundred tasks; the loss is of data, not a choice, and the record is to say so."
+    },
+    {
+     "id": "T82-3",
+     "summary": "The validation batch review is measured over its last two days, its last run being 2026-12-09",
+     "class": "within",
+     "why": "Those are the days it ran inside the window, and the split of findings fixed before main against filed answers whether it caught real problems. The done line still owes the case by kind for each review."
+    },
+    {
+     "id": "T82-4",
+     "summary": "Cost is stated as wall time and tokens per pass and tokens per real catch",
+     "class": "within",
+     "why": "It answers how much the reviews cost; turns are named in his words as a known expense, not as a table he asked for."
+    },
+    {
+     "id": "T82-5",
+     "summary": "A real catch is a block that led to a source change or a filed task, told apart from text alone",
+     "class": "within",
+     "why": "It is his test of an actual problem against wording, and the blocks that could not be followed are stated (60 of 80 followed)."
+    },
+    {
+     "id": "T82-6",
+     "summary": "No source changed and no review dropped, added or slimmed here; that is left to the GM",
+     "class": "within",
+     "why": "He asked for the measurement task and to discuss what to do on its findings."
+    },
+    {
+     "id": "T82-7",
+     "summary": "The levers found are filed: T88 (the ledger and review-yield), T89 (a filing checklist for measurement and no-code tasks), T90 (a change after a CLEAR reviewed whole again), with their order",
+     "class": "within",
+     "why": "He asked what next steps the findings suggest and raised the filing checklist himself; the review-yield fault does not feed these figures, and T88 lands first."
     }
    ]
   }

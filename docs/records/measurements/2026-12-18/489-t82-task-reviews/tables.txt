@@ -1,0 +1,43 @@
+group	passes	tasks	blocked	blocked%	wall median s	wall h	M tokens	k out	k tokens/pass	M tokens/BLOCKED	min/BLOCKED	source changed	follow-up filed	plan or docs text only	no edit seen	author not traced
+ALL	631	464	80	13	56	16.85	85.7	3818	136	1.07	12.6	41	4	13	2	20
+area hooks (rust/guard)	112	81	16	14	52.0	2.81	14.2	643	126	0.88	10.5	9	1	2	0	4
+area lane crate	90	58	18	20	91.0	2.97	13.6	610	151	0.75	9.9	12	1	2	2	1
+area no code	73	59	4	5	52	1.68	9.5	393	130	2.37	25.2	0	0	4	0	0
+area not landed or not named	137	108	12	9	48	3.55	19.0	786	139	1.59	17.8	4	1	1	0	6
+area other tooling code	219	162	30	14	59	5.83	29.4	1385	134	0.98	11.7	16	1	4	0	9
+builder closing-half	2	1	0	0	65.5	0.04	0.2	14	109	-	-	0	0	0	0	0
+builder fix	442	330	59	13	51.0	10.87	56.4	2532	128	0.96	11.0	41	4	12	2	0
+builder measurement	17	13	1	6	58	0.41	2.3	93	136	2.31	24.9	0	0	1	0	0
+builder none (an agent of the session)	170	140	20	12	80.5	5.53	26.7	1179	157	1.34	16.6	0	0	0	0	20
+kind docs/map	6	20	0	0	164.0	0.23	0.9	40	154	-	-	0	0	0	0	0
+kind docs/tooling	49	37	5	10	52	1.32	7.5	303	152	1.49	15.8	2	0	3	0	0
+kind local/tooling	369	272	33	9	52	8.92	47.4	2049	129	1.44	16.2	21	3	6	0	3
+kind mechanism/tooling	113	74	25	22	70	3.58	16.0	807	142	0.64	8.6	12	0	2	2	9
+kind speed/tooling	14	12	0	0	41.0	0.24	1.8	65	129	-	-	0	0	0	0	0
+kind structural/tooling	35	18	14	40	145	1.49	6.0	295	173	0.43	6.4	6	1	1	0	6
+kind untagged	45	33	3	7	46	1.08	6.0	257	133	1.99	21.6	0	0	1	0	2
+last 200 landed	255	185	28	11	53	6.34	33.6	1463	132	1.20	13.6	15	2	10	0	1
+measurement (tag or brief)	25	20	2	8	58	0.64	3.7	144	150	1.87	19.3	0	1	1	0	0
+perf tag	19	14	4	21	77	0.68	3.2	152	168	0.80	10.2	2	0	2	0	0
+round 1	501	464	65	13	54	13.11	67.0	2945	134	1.03	12.1	33	4	13	1	14
+round 2	101	104	10	10	59	2.72	14.0	636	139	1.40	16.3	7	0	0	0	3
+round 3	29	15	5	17	76	1.01	4.7	236	161	0.93	12.1	1	0	0	1	3
+rework between a BLOCKED and the next pass, traced builders: n 53 median s 422 sum h 8.75
+passes asked again after a CLEAR in the same builder: 32 Counter({'CLEAR': 32}) wall h 0.43 M tokens 3.5
+verdict not read 5
+batch review since 2026-12-01 distinct changes 1022 found in git 1022 {'other tooling code': 451, 'lane crate': 189, 'no code': 170, 'hooks (rust/guard)': 212}
+   ALL {'n': 351, 'prose': 77, 'occurred': 117, 'dependent': 21, 'fixed before main': 110, 'filed': 143, 'filed task done': 139, 'filed task not found': 1, 'filed task open': 3}
+   commit gone {'n': 46, 'prose': 17, 'occurred': 15, 'dependent': 11, 'fixed before main': 0, 'filed': 18, 'filed task done': 18}
+   hooks (rust/guard) {'n': 68, 'prose': 13, 'occurred': 20, 'dependent': 2, 'fixed before main': 16, 'filed': 33, 'filed task done': 32, 'filed task not found': 1}
+   lane crate {'n': 91, 'prose': 12, 'occurred': 24, 'dependent': 4, 'fixed before main': 41, 'filed': 31, 'filed task done': 31}
+   no code {'n': 31, 'prose': 12, 'occurred': 22, 'dependent': 0, 'fixed before main': 11, 'filed': 14, 'filed task done': 12, 'filed task open': 2}
+   other tooling code {'n': 115, 'prose': 23, 'occurred': 36, 'dependent': 4, 'fixed before main': 42, 'filed': 47, 'filed task done': 46, 'filed task open': 1}
+batch review since 2026-12-08 distinct changes 193 found in git 193 {'hooks (rust/guard)': 32, 'other tooling code': 103, 'lane crate': 28, 'no code': 30}
+   ALL {'n': 60, 'prose': 6, 'occurred': 17, 'dependent': 3, 'fixed before main': 10, 'filed': 44, 'filed task done': 44}
+   commit gone {'n': 3, 'prose': 1, 'occurred': 0, 'dependent': 0, 'fixed before main': 0, 'filed': 2, 'filed task done': 2}
+   hooks (rust/guard) {'n': 9, 'prose': 2, 'occurred': 3, 'dependent': 0, 'fixed before main': 4, 'filed': 5, 'filed task done': 5}
+   lane crate {'n': 14, 'prose': 0, 'occurred': 1, 'dependent': 1, 'fixed before main': 1, 'filed': 13, 'filed task done': 13}
+   no code {'n': 10, 'prose': 1, 'occurred': 6, 'dependent': 0, 'fixed before main': 1, 'filed': 8, 'filed task done': 8}
+   other tooling code {'n': 24, 'prose': 2, 'occurred': 7, 'dependent': 2, 'fixed before main': 4, 'filed': 16, 'filed task done': 16}
+batch transcripts kept 0
+fixup-check transcripts kept 0
