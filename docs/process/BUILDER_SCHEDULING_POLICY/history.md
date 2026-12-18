@@ -139,8 +139,7 @@
 
 ## A follow-up past the run's cap: the run stopped, or held alone (2026-12-10, 477 T344)
 
-- **Weighed**: the next follow-up past the cap stopping the run, as 477 T344's line words it ("past which the run stops and
-  says so"), against that follow-up held as any filing is and the run going on with its list.
+- **Weighed**: the next follow-up past the cap stopping the run and saying so, as 477 T344's line has it, against that follow-up held as any filing is and the run going on with its list.
 - **Taken**: held, the run going on (a plan review of 477 T344, the head of `pool_hold/run.rs`), in `follow_by_kind` for the
   reason why.md gives.
 - **Reopens**: a run whose listed tasks waited behind follow-ups held past its cap.
@@ -184,6 +183,8 @@
 - **Taken**: `policy_record`, `one_ranking`, `rank_order`, `perf_by_benefit`, `stopped_bugfix_blocking`,
   `departure_refused`, `pass_kept` and `follow_by_kind`; the self-assessment the pool's log of briefs and the Stop's
   `SCHED_OK` lines.
+- **Reopens**: a behavior of the ranking, the departure or the pass found in the code that no card rule names (as the
+  handout's bundle, 485 T164).
 - **Measurements**:
   - `measurements/results/2026-12-16T11-51-37Z/` - since 2026-11-27, 439 of 2,920 briefs taken on `SCHED_OK` (15%); in the
     span of the last 50 landed tasks (from 2026-12-13T08:33:14Z), 2 of 357 briefs and 24 Stop `SCHED_OK` lines.
@@ -194,14 +195,13 @@
   other priorities, read by `491 all`, by `[perf]` filings alone, or by `make prioritize`, which puts one task first, ahead of
   `[detection]` and `[blocking]` too.
 - **Taken**: a feature form, `<key> first`, keyed by the feature's number as `all`, `floor` and `share` are (491 plan D12):
-  every task of the feature ranks after an owed repair, `[detection]` and `[blocking]`, ahead of every class line and every
+  every task of the feature ranks after the showstoppers and class measurement, ahead of class perf, class bugfix and every
   other form, its own tasks by benefit as class perf's (`rank_order`); the record gains `491 first` with his words.
 - **Rejected**: a class line: a class is membership by a task's tag, and the rank is the feature's whatever its tasks' tags.
 - **Rejected**: `491 all`: `all` ranks below every class.
 - **Rejected**: `[perf]` filings alone: a `[perf]` filing ranks by benefit among other features' estimates, one under
   `PERF_OVER_BUGFIX_MIN` after class bugfix.
-- **Reopens**: the measurement class (477 T649), which ranks ahead of the form when it lands; the GM's word that test speed is
-  no longer the primary focus, which removes the line.
+- **Reopens**: the GM's word that test speed is no longer the primary focus, which removes the line.
 
 ## A pass with no Stop to record it (2026-12-16, 477 T633)
 
