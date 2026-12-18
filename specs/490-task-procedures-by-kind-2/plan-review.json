@@ -252,5 +252,20 @@
     }
    ]
   }
- ]
+ ],
+ "tasks": {
+  "T01": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-18T14:31:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/490-T01-format2.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md",
+    "ruled": "ask:490-T01-close-scope",
+    "waived": [
+     "docs/records/review-ledger/2026-12-37.md"
+    ]
+   }
+  }
+ }
 }
