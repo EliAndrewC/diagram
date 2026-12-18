@@ -52,7 +52,8 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     let crates = "--crate rust/a --crate rust/b";
     let all = [
         format!("rust lint --fix {crates}"),
-        format!("rust test {crates}"),
+        // 489 T61: the coverage step behind it runs every test of a crate this one leaves to it
+        format!("rust test --cover-next {crates}"),
         format!("rust cover {crates}"),
     ];
     // every step green: each once, in order
@@ -61,5 +62,5 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     assert_eq!(checks(root, "lint"), (Some(2), all[..1].to_vec()));
     // a test red: no coverage build
     assert_eq!(checks(root, "test"), (Some(2), all[..2].to_vec()));
-    assert_eq!(checks(root, "cover"), (Some(2), all.to_vec()));
+    assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
 }

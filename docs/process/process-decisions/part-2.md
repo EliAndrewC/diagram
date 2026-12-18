@@ -72,6 +72,12 @@ a builder's first cover is cold. Falsifier: first-attempt coverage reds in a cha
 more than 2 in a week; or the step passing a median of 3 minutes a builder (the 2026-11-26 amendment's bar); or a memguard kill
 whose holder is a builder's coverage build.
 
+**AMENDED 2026-12-18 (489 T61) - a crate's tests are not run twice for one builder's checks.** Of 13,179 s of checks rerun with no
+edit between (28 pairs, 2026-12-17T21:00Z to 12-18T15:16Z; from the `Phase` lines, slot waits included), 1,920 s
+was dependents' filtered tests already green. So a filtered run keeps its own green, never the crate's; and where a coverage step
+follows over the same crates (`make crate-checks`; `make builder-checks` at `BUILDER_COVER=1` alone, 489 T69), a crate a filtered run
+was green on, on this code, leaves its whole run to that step, which runs every test of it (`rust/gate/crates/rustc/src/rustc/kept/part.rs`). Falsifier: a test red at a landing that its builder's checks passed over.
+
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the
 session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`docs/gm-rulings.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
 his to overturn). Under the first tier as first built, 4 of the first 9 batch gates failed on lines no test reached (an

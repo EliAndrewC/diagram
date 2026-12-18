@@ -426,6 +426,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T61 repair r626 (batch check-3146 red in rust-changed: `task`'s `crate_checks` test still expected the old recipe; 1723fe794c ejected)": {
+   "sha256": "8d9b6d13186ec6d165b1d989cd46b31210eb91fc65257da29d4b982f82acedbf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T61 repair r626 Approach (checklist part A)": {
+   "sha256": "42921200fd6999d05bc3226299734f675c0f66aeb05d1c18b2a4a90b93706c59",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3002,6 +3014,46 @@
      "summary": "The levers found are filed: T88 (the ledger and review-yield), T89 (a filing checklist for measurement and no-code tasks), T90 (a change after a CLEAR reviewed whole again), with their order",
      "class": "within",
      "why": "He asked what next steps the findings suggest and raised the filing checklist himself; the review-yield fault does not feed these figures, and T88 lands first."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T61 repair r626 (batch check-3146 red in rust-changed: `task`'s `crate_checks` test still expected the old recipe; 1723fe794c ejected)",
+    "### T61 repair r626 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r626-1",
+     "summary": "The crate_checks test now expects `rust test --cover-next`, the recipe T61 made; the recipe itself is unchanged",
+     "class": "within",
+     "why": "It lands the GM's no-edit-rerun work (2026-12-18). The test still holds the order, each step once, and the stop at the first red."
+    },
+    {
+     "id": "r626-2",
+     "summary": "The test's stub gate is red on `rust cover` rather than on the word `cover`",
+     "class": "within",
+     "why": "The new flag contains the word, so the old match would have turned the test step red. The narrower match keeps the case testing what it tested: a red coverage step alone."
+    },
+    {
+     "id": "r626-3",
+     "summary": "The first tier not picking tests by the files they declare they read is left unfixed here, filed as T91, landing before T80",
+     "class": "within",
+     "why": "The request for T61 is about reruns over unchanged code and asks nothing of which tests the first tier selects. The gap is named, filed and ordered, not dropped, and the batch check caught this case before develop."
+    },
+    {
+     "id": "r626-4",
+     "summary": "The re-applied commit's second copies of T61's archived box and section, and T74's under a new number, are dropped; T61's code, tests and docs stay as 1723fe794c has them",
+     "class": "within",
+     "why": "Bookkeeping duplicates from the revert and re-apply only; nothing the GM asked for is removed."
+    },
+    {
+     "id": "r626-5",
+     "summary": "Done is the next batch carrying the commit passing rust-changed; green is builder-checks over task, rustc and lane",
+     "class": "within",
+     "why": "It checks the crate that was red as well as the two T61 changed, so it verifies the requested work lands."
     }
    ]
   }

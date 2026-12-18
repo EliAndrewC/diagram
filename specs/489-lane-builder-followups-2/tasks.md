@@ -46,6 +46,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T90 [kind: speed/tooling] a plan block changed after its CLEAR costs a whole second review that never finds anything: 32 such passes in one builder each, 32 CLEAR, 3.5 M tokens and 0.43 h (489 T82, docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md); clear without an agent the changes a tool can judge - a removed second copy of a heading, a removed unfilled stub (477 T443, T547) - in make plan-delta (rust/gate/crates/plan/src/plan/), and count what the other re-asks changed before going further
       research: rendering
+- [ ] T91 [kind: local/tooling] make builder-checks never runs the tests that declare they read a file the delta changed in a crate CRATE= does not name: 489 T61 changed the Makefile's crate-checks recipe, its builder checked rustc and lane, and rust/gate/crates/task's crate_checks test (Cargo.toml reads = [Makefile], its one reader named) reached staging red and ejected the commit at check-3146 (r626); 'test --dependents' (rust/gate/crates/rustc/src/rustc/dependents.rs, kept/reach.rs) selects by Rust names alone - run the declared readers (kept/readers.rs) of each changed path in every crate too
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

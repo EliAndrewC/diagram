@@ -43,6 +43,7 @@ mod map_work;
 mod named;
 mod only;
 mod overflow;
+mod part;
 mod phases;
 mod pool;
 mod prewarm;
@@ -106,6 +107,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         target: target.to_path_buf(),
         only: Vec::new(),
         own: None,
+        cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
     };
     target.hold(world)
@@ -648,6 +650,7 @@ fn the_real_cargo_tests_a_real_crate() {
         target: target.to_path_buf(),
         only: Vec::new(),
         own: None,
+        cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
     };
     let got = answer(&world, "test", &[], false);
