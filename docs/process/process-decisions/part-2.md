@@ -11,7 +11,7 @@ Part 2 of [process-decisions.md](../process-decisions.md), which lists every par
 **Adopted as a trial, round two of the worktree fixes** - the GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"; and, asked whether round two runs under it and at what
 count, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)"
 
-**The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the changed crates' tests, lint
+**The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the tests its change reaches,
 and format; a changed guard's own hook suite; no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
 not kept (*"being able to close out builders as they complete has some advantages from a simplicity and design perspective. So
 I want to be wary of needing to keep them around for any reason"*). STAGING *(history, the session clone's)*: `make carry`

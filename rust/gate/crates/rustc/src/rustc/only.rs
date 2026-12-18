@@ -5,11 +5,11 @@
 // its 155 tests, 0.54 to 0.92 s of wall against 1.68 to 9.16 s whole, measured 2026-11-27 (the record's section 3).
 //
 // A FILTERED RUN IS NO CRATE'S GREEN: it keeps its own result alone, under its words (489 T61, `kept/part.rs`; neither the run's key
-// nor the test binary's passed line is written), so the run after it - a `make builder-checks`, a `make rust-test` without `ONLY=`, a
+// nor the test binary's passed line is written), so the run after it - the correctness tier's, a `make rust-test` without `ONLY=`, a
 // `test-counters` sharing the binary - still runs the whole crate and never reads "unchanged - its last green result stands" from
 // it. It may READ one: where the whole crate's green stands on this code, its filtered part passed too, and nothing runs. Its
-// `test` Phase line carries `"only"`, the words, so a reader can tell a part from the crate's run. `make builder-checks` stays the
-// whole crate at a builder's end (T342's DECISION; `scripts/container/builder-brief.md`).
+// `test` Phase line carries `"only"`, the words, so a reader can tell a part from the crate's run. `make builder-checks` is filtered
+// runs too since 489 T80 (`reaching.rs`, reversing T342's DECISION); the correctness tier runs the whole crate.
 //
 // Only `test` takes it: `test-counters`, `cover` and the rest keep results a part would stand in for, and `test-times` times each
 // test alone already. A word starting with `-` is refused (libtest would read it as its own flag), and a filter that runs no test
@@ -63,7 +63,8 @@ pub(super) fn judge(world: &World, shown: &str, done: &mut Ran, stdout: &mut Str
 
 // A green filtered run's line for a crate, or, where the filter ran none of its tests, the failure that says so.
 fn summary(world: &World, shown: &str, stdout: &str) -> Result<String, String> {
-    let filter = world.only.join(" ");
+    // a run's filters can be hundreds of names (489 T80): the first three say which
+    let filter = super::dependents::first_three(&world.only);
     match tally(stdout) {
         (0, _) => Err(format!(
             "rust-checks: test ONLY \"{filter}\" ran no test of {shown} - name a module path its tests hold (e.g. land::carry), or drop ONLY= to run the whole crate\n"
@@ -80,8 +81,8 @@ pub(super) fn noted(world: &World) -> String {
         return String::new();
     }
     format!(
-        "rust-checks: ONLY \"{}\" ran a part of each crate's tests, NOT kept as its green - `make builder-checks` runs the whole crate\n",
-        world.only.join(" ")
+        "rust-checks: ONLY \"{}\" ran a part of each crate's tests, NOT kept as its green - the correctness tier runs each changed crate whole\n",
+        super::dependents::first_three(&world.only)
     )
 }
 

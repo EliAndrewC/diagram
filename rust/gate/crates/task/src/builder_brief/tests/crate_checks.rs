@@ -11,6 +11,11 @@ use l7r_gate_core::write_executable;
 // `make crate-checks CRATE="rust/a rust/b"` in a repository holding the real Makefile and a gate stub red on any call holding
 // `red` (none where empty); the exit and the gate's calls in order.
 fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
+    made(root, red, &["crate-checks"])
+}
+
+// The same, `goal` the target and its knobs.
+fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
     let seen = root.join(format!("seen-{}", red.replace(' ', "_")));
     write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
@@ -20,11 +25,8 @@ fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
         ),
     );
     let ran = std::process::Command::new("make")
-        .args([
-            "--no-print-directory",
-            "crate-checks",
-            "CRATE=rust/a rust/b",
-        ])
+        .args(["--no-print-directory", "CRATE=rust/a rust/b"])
+        .args(goal)
         .current_dir(root)
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
@@ -41,14 +43,43 @@ fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
     (ran.status.code(), called)
 }
 
+// A repository holding the real Makefile.
+fn with_makefile(tag: &str) -> l7r_shared::tempdir::TempDir {
+    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    git(dir.path(), &["init", "-q", "."]);
+    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
+    std::fs::copy(&makefile, dir.path().join("Makefile")).unwrap();
+    std::fs::create_dir_all(dir.path().join("scripts/gates")).unwrap();
+    dir
+}
+
+// `make builder-checks` asks each crate it is given for the tests its change reaches (489 T80), every test only where coverage
+// follows.
+#[test]
+fn builder_checks_runs_the_tests_the_change_reaches() {
+    let tested = |goal: &[&str]| -> Vec<String> {
+        let dir = with_makefile("builder-checks-reaching");
+        let (_, calls) = made(dir.path(), "", goal);
+        calls
+            .into_iter()
+            .filter(|c| c.starts_with("rust test "))
+            .collect()
+    };
+    let crates = "--crate rust/a --crate rust/b";
+    let dependents = format!("rust test --dependents {crates}");
+    let reaching = format!("rust test --reaching {crates}");
+    assert_eq!(tested(&["builder-checks"]), [reaching, dependents.clone()]);
+    let covered = format!("rust test --cover-next {crates}");
+    assert_eq!(
+        tested(&["builder-checks", "BUILDER_COVER=1"]),
+        [covered, dependents]
+    );
+}
+
 #[test]
 fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red() {
-    let dir = l7r_shared::tempdir::TempDir::new("crate-checks-order");
+    let dir = with_makefile("crate-checks-order");
     let root = dir.path();
-    git(root, &["init", "-q", "."]);
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     let crates = "--crate rust/a --crate rust/b";
     let all = [
         format!("rust lint --fix {crates}"),

@@ -462,6 +462,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T80 (489 T70's build half: `make builder-checks` runs the tests a change reaches in the changed crates too)": {
+   "sha256": "0582109c875fdedccd4aee1ecc5fb67d32acda5215963156ff4fcbebf4cf3ae4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "3b2c251545cb9a8f05d58f13a46db1ffafe115279d0c4c2d0d23c2f6bdd8b6a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3170,6 +3182,77 @@
      "summary": "make plan-delta bundling a section whose make decide review is still running, 3 of the 32, is filed as T94, to land before T89, instead of being fixed here.",
      "class": "within",
      "why": "It is neither of the two shapes the task line names but a separate cause the count turned up, with a mechanism of its own; it is stated with its cost, filed and ordered, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T80 (489 T70's build half: `make builder-checks` runs the tests a change reaches in the changed crates too)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T80-1 reaching replaces the whole-crate test step",
+     "summary": "make builder-checks runs, in each named crate, only the tests that reach the delta and its declared readers, the crates side by side.",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'file test selection within a crate', and 'making it so that we don't rerun them all every time we change code that shouldn't require us to rerun those specific tests'."
+    },
+    {
+     "id": "T80-2 whole-crate cases",
+     "summary": "The crate runs whole where its manifest, build.rs or tests/ changed or a changed line cannot be named.",
+     "class": "within",
+     "why": "The ask is to skip tests a change should not require; in these cases no test can be shown to be unneeded."
+    },
+    {
+     "id": "T80-3 whole-crate cases past the task's words",
+     "summary": "Also whole: a changed data file, every test picked, a compiled-in file, a workspace manifest, such a change in a crate it builds from, a moved declared read with no named readers, a test outside the library.",
+     "class": "within",
+     "why": "The same reason as T80-2, for changes the selector cannot follow. It is stated openly, and skips no test the request wanted run and excuses none it could show unneeded."
+    },
+    {
+     "id": "T80-4 a crate with no test picked is compiled",
+     "summary": "A named crate where no test is picked is still built, since the dependents' compile leaves the named crates out.",
+     "class": "within",
+     "why": "Keeps a changed crate from passing the builder's checks uncompiled; it runs no test."
+    },
+    {
+     "id": "T80-5 BUILDER_COVER=1 stays whole",
+     "summary": "The opt-in coverage run keeps test --cover-next over every test.",
+     "class": "within",
+     "why": "The GM had builder coverage turned off by default; this leaves that default alone, and a coverage run needs every test."
+    },
+    {
+     "id": "T80-6 four selector defects fixed beside it",
+     "summary": "Tests under a multi-line attribute, #[path] test modules, a macro's line under a finished item, and a bare crate name in --dependents.",
+     "class": "within",
+     "why": "Each defect left reaching tests unrun, and the selection the GM asked for depends on them being seen."
+    },
+    {
+     "id": "T80-7 remaining misses left to the correctness tier",
+     "summary": "A function passed by name uncalled, one called from a static and a trait function the language calls are not followed; the correctness tier runs each changed crate whole before develop moves.",
+     "class": "narrowing",
+     "why": "Narrower than 'the tests that reach the delta': three kinds of reaching test are knowingly not picked, though the block also says 'Found and left? none'. Implied by the GM's own words, 2026-12-18: he did not know 'why a filtered run wouldn't count as green in a builder', a filtered run not being enough to reach main, 'but that's why we have the progressive pipeline of different levels of checks'. The purpose, a builder not waiting on tests it does not need, is kept. The ruling rests on the block's statement that the correctness tier runs each changed crate whole before develop moves, which the bundle does not let the reviewer check.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T80-8 delta measured from develop's merge base",
+     "summary": "The change selected for is everything since develop's merge base.",
+     "class": "within",
+     "why": "Covers the builder's whole change, not only its last edit."
+    },
+    {
+     "id": "T80-9 proceeds on a smaller modeled saving",
+     "summary": "Net about 15 minutes a day, not the task line's 27; the saving itself was not timed.",
+     "class": "within",
+     "why": "The GM asked for the selection to be filed and worked, with no figure as its condition; the lower net and the untimed saving are stated openly."
+    },
+    {
+     "id": "T80-10 two fixes never run red alone",
+     "summary": "The #[path] and macro fixes were not shown failing on the old code by themselves.",
+     "class": "within",
+     "why": "An evidence gap stated openly, not a change to what was asked."
     }
    ]
   }

@@ -27,6 +27,10 @@
 // T79: 143 of 275 replayed changes held a line no rule named, 1 with these). A line none of these names - an attribute above an `impl` is one - makes the run every dependent's whole suite,
 // said why.
 // The named crates' own test modules (a module path holding `tests`) start nothing and pass nothing on: no dependent calls them.
+//
+// THE NAMED CRATES' OWN TESTS (489 T80, [`own`], `reaching.rs`): the same closure over the named crates alone, their test modules read
+// too - a changed test is reached itself, a changed helper or item of a test module reaches the tests that use it - and still
+// passed to no other crate.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -34,7 +38,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::readers::{fn_end, joined, module_of, Func, Source};
+use super::readers::{fn_end, joined, module_of, modules_in, Func, Source};
 use super::{git_z, re};
 
 mod scope;
@@ -89,12 +93,9 @@ pub(in super::super) struct Reached {
 // The source files of a crate's `src/`, each read with its module path.
 fn sources(manifest: &Path) -> Vec<Source> {
     let src = manifest.parent().unwrap_or(Path::new(".")).join("src");
-    let mut files = Vec::new();
-    super::super::rust_sources(&src, &mut files);
-    files.sort();
-    files
+    modules_in(&src)
         .iter()
-        .map(|file| Source::read(file, &module_of(file, &src)))
+        .map(|(file, module)| Source::read(file, module))
         .collect()
 }
 
@@ -236,15 +237,15 @@ fn block_s_item(source: &Source, j: usize, from: usize) -> Option<Name> {
 }
 
 // The name a changed line `i` of `source` changes: its function's, the item's it lies in, or for an attribute the item below it, else
-// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the compile, or a named crate's test; `Err` for a
-// line no rule names.
-fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
+// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the compile, or a named crate's test
+// where its `own` tests are not asked for; `Err` for a line no rule names.
+fn changed_name(source: &Source, i: usize, own: bool) -> Result<Option<Name>, ()> {
     let code = &source.code[i];
     if code.trim().is_empty() {
         return Ok(None);
     }
     if let Some(func) = source.owner(i) {
-        let test = in_tests(&func.module) || source.is_test(func.start);
+        let test = !own && (in_tests(&func.module) || source.is_test(func.start));
         let kind = Kind {
             public: public(source, func.start),
             func: true,
@@ -252,7 +253,7 @@ fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
         };
         return Ok((!test).then(|| (func.name.clone(), kind, func.module.clone())));
     }
-    if in_tests(&source.modules[i]) {
+    if !own && in_tests(&source.modules[i]) {
         return Ok(None);
     }
     let attribute = code.trim_start().starts_with("#[");
@@ -275,7 +276,9 @@ fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
     // the item a line lies in: named on the line, or on the nearest line above before a closing brace at the line's start
     for j in (0..=i).rev() {
         if let Some(named) = name_at(source, j, 0) {
-            return Ok(Some(named));
+            // an item ended on its own line holds no line below it (489 T80): a macro's call under a `mod x;` was named `x`
+            let ended = j < i && source.code[j].trim_end().ends_with(';');
+            return if ended { Err(()) } else { Ok(Some(named)) };
         }
         if j < i && source.code[j].starts_with('}') {
             break;
@@ -422,11 +425,13 @@ struct Outside<'a> {
     named_by: &'a BTreeMap<String, BTreeSet<String>>,
 }
 
-// The names the delta changed in the named crates' sources, each with its kind; `Err` the line no rule names, `<file>:<line>`.
+// The names the delta changed in the named crates' sources, each with its kind, their test modules' too where their `own` tests are
+// asked for (a name there is no other crate's to call); `Err` the line no rule names, `<file>:<line>`.
 fn changed_in(
     root: &Path,
     named: &[PathBuf],
     base: &str,
+    own: bool,
 ) -> Result<(BTreeMap<String, Kind>, BTreeSet<Id>), String> {
     let src_of = |m: &PathBuf| m.parent().unwrap_or(Path::new(".")).join("src");
     let dirs: Vec<String> = named
@@ -434,15 +439,22 @@ fn changed_in(
         .map(|m| format!("{}src", super::rel_dir(m, root)))
         .collect();
     let (mut changed, mut fns): (BTreeMap<String, Kind>, BTreeSet<Id>) = Default::default();
+    let modules: BTreeMap<PathBuf, String> =
+        named.iter().flat_map(|m| modules_in(&src_of(m))).collect();
     for (path, lines) in changed_lines(root, base, &dirs) {
         let file = root.join(&path);
+        // a file that is no Rust source makes its own crate's run whole (`reaching.rs`)
+        if own && !modules.contains_key(&file) {
+            continue;
+        }
         // the delta is taken under the named crates' `src/` alone, and a removed file is no hunk's (`+++ /dev/null`)
         let src = named
             .iter()
             .map(src_of)
             .find(|s| file.starts_with(s))
             .unwrap_or_default();
-        let source = Source::read(&file, &module_of(&file, &src));
+        let module = modules.get(&file).cloned();
+        let source = Source::read(&file, &module.unwrap_or_else(|| module_of(&file, &src)));
         let picked: Vec<usize> = if lines.contains(&usize::MAX) {
             (0..source.code.len()).collect()
         } else {
@@ -452,8 +464,9 @@ fn changed_in(
                 .collect()
         };
         for i in picked {
-            match changed_name(&source, i) {
-                Ok(Some((name, kind, module))) => {
+            match changed_name(&source, i, own) {
+                Ok(Some((name, mut kind, module))) => {
+                    kind.public &= !in_tests(&module);
                     if kind.func {
                         fns.insert((module, name.clone()));
                     }
@@ -692,7 +705,33 @@ pub(in super::super) fn reached(
     dependents: &[PathBuf],
     base: &str,
 ) -> Result<Reached, String> {
-    let (changed, changed_fns) = changed_in(root, named, base)?;
+    let (changed, mut each) = closed(root, named, dependents, base, false)?;
+    let each = each
+        .split_off(named.len())
+        .into_iter()
+        .map(|(m, tests)| (m, tests.into_iter().filter(|t| t.1).map(|t| t.0).collect()))
+        .collect();
+    Ok(Reached { changed, each })
+}
+
+// The names the delta since `base` changed in the crates `named`, their tests' too, and each one's every test with whether it reaches
+// a changed name (489 T80); `Err` as [`reached`]'s.
+pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Result<Closed, String> {
+    closed(root, named, &[], base, true)
+}
+
+// The changed names, and each crate's tests - none of a named crate's where they are not asked for - with whether each is reached.
+type Closed = (Vec<String>, Vec<(PathBuf, Vec<(String, bool)>)>);
+
+// The closure of [`reached`] and [`own`]: the named crates first, then the dependents.
+fn closed(
+    root: &Path,
+    named: &[PathBuf],
+    dependents: &[PathBuf],
+    base: &str,
+    own_tests: bool,
+) -> Result<Closed, String> {
+    let (changed, changed_fns) = changed_in(root, named, base, own_tests)?;
     let items: BTreeMap<String, Kind> = changed
         .iter()
         .filter(|(_, k)| !k.func)
@@ -709,7 +748,8 @@ pub(in super::super) fn reached(
                 .filter_map(|d| all.iter().position(|a| a == d))
                 .collect();
             let upstream = ups.iter().flat_map(|u| quals[*u].iter().cloned()).collect();
-            Unit::of(m, k < named.len(), ups, quals[k].clone(), &upstream)
+            let untested = k < named.len() && !own_tests;
+            Unit::of(m, untested, ups, quals[k].clone(), &upstream)
         })
         .collect();
     let (no_fns, no_items) = (BTreeSet::new(), BTreeMap::new());
@@ -739,7 +779,8 @@ pub(in super::super) fn reached(
             // such function is (477 T337)
             let mut on: BTreeMap<String, Kind> = BTreeMap::new();
             let mut by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-            for f in unit.fns.iter().filter(|f| f.public && got.contains(&f.id)) {
+            let passes = |f: &&Fn| f.public && got.contains(&f.id) && !in_tests(&f.id.0);
+            for f in unit.fns.iter().filter(passes) {
                 let words = by.entry(f.id.1.clone()).or_default();
                 words.extend(
                     f.id.0
@@ -769,22 +810,16 @@ pub(in super::super) fn reached(
             break;
         }
     }
-    let each = dependents
-        .iter()
-        .enumerate()
-        .map(|(d, m)| {
-            let k = named.len() + d;
-            let tests: BTreeSet<String> = units[k]
-                .tests
-                .iter()
-                .filter(|(id, _)| reach[k].contains(id))
-                .map(|(_, path)| path.clone())
-                .collect();
-            (m.clone(), tests.into_iter().collect())
+    let each = all
+        .into_iter()
+        .zip(units.iter().zip(&reach))
+        .map(|(m, (unit, reach))| {
+            let mut tests: BTreeMap<String, bool> = BTreeMap::new();
+            for (id, path) in &unit.tests {
+                *tests.entry(path.clone()).or_default() |= reach.contains(id);
+            }
+            (m, tests.into_iter().collect())
         })
         .collect();
-    Ok(Reached {
-        changed: changed.into_keys().collect(),
-        each,
-    })
+    Ok((changed.into_keys().collect(), each))
 }
