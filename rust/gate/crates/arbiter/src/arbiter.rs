@@ -356,6 +356,8 @@ fn validate_ruling(
 
 // Whether a ruling upheld its reviewer or overturned it (479 T29): owed of a round's `accept`, which closes the unit either way,
 // so `make reviewer-calibration` can count FR-028's overturns; any other ruling may carry it.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+// PROCESS: REVIEWER_CALIBRATION.too_harsh
 fn reviewer_of(trigger: &str, ruling: &Value) -> Result<Option<Value>, String> {
     let said = py_str(ruling.get("reviewer"));
     let owed = trigger.starts_with("round:") && text(ruling, "ruling") == "accept";

@@ -10,6 +10,10 @@
       "citation": "# PROCESS: REVIEWER_CALIBRATION.unread_said"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
       "citation": "// PROCESS: REVIEWER_CALIBRATION.min_runs"
     },
@@ -81,6 +85,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/end/eject/tests.rs",
     "rust/gate/crates/reviews/CLAUDE.md",
@@ -145,6 +150,38 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/calibration.rs"
     },
     {
@@ -194,6 +231,10 @@
       "rule": "REVIEWER_CALIBRATION.unread_said"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
       "rule": "REVIEWER_CALIBRATION.min_runs"
     },
@@ -216,6 +257,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "REVIEWER_CALIBRATION.too_lenient"
     },
     {
       "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",

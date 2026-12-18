@@ -34,6 +34,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     },
@@ -156,6 +160,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
     "docs/process/REVIEWER_CALIBRATION/history.md",
+    "docs/process/REVIEWER_CALIBRATION/ident.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
@@ -572,6 +577,14 @@
     {
       "file": "Makefile",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
       "file": "docs/process/claims-index.json",

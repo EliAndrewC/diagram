@@ -14,6 +14,14 @@
     {"kind": "tool", "what": "make reviewer-calibration JSON=1 and its table at a commit, each reviewer's reading and what the records cannot give, recorded under measurements/results/ and as a measurements.jsonl line"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs", "why": "each_fixture_is_counted_to_its_reviewer, a_paperwork_finding_is_a_wording_fix_by_its_acted_on, an_accept_that_upheld_its_reviewer_is_not_an_overturn and a_ruling_that_says_its_reviewer_was_overturned_is_counted assert too_harsh and too_lenient's readers, the_reading_follows_the_guessed_lines min_runs, too_harsh and too_lenient, the_report_names_what_the_records_cannot_give unread_said; each_reading_has_its_words, a_reviewer_with_no_runs_and_no_marks and the_command_line are plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"}
+    {"tests": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs", "why": "each_fixture_is_counted_to_its_reviewer, a_paperwork_finding_is_a_wording_fix_by_its_acted_on, an_accept_that_upheld_its_reviewer_is_not_an_overturn and a_ruling_that_says_its_reviewer_was_overturned_is_counted assert too_harsh and too_lenient's readers, the_reading_follows_the_guessed_lines min_runs, too_harsh and too_lenient, the_report_names_what_the_records_cannot_give unread_said; each_reading_has_its_words, a_reviewer_with_no_runs_and_no_marks and the_command_line are plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs", "why": "the round arbiter's rulings and verbs, ROUND_ARBITER_RULES_AT_TRIPWIRE's rules; arbiter.rs cites this ident only at reviewer_of, the reviewer field too_harsh reads"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs", "why": "where a ruling is filed, ROUND_ARBITER_RULES_AT_TRIPWIRE's; no rule of this card"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs", "why": "a ruling's tooling fix settled at a landing, ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's; no rule of this card"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs", "why": "a plan round's accept standing as its review's verdict, ROUND_ARBITER_RULES_AT_TRIPWIRE's; no rule of this card"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs", "why": "a ruled trigger not owed again, ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds's; no rule of this card"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs", "why": "the reviewer field's writer, refused without on a round's accept: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds's; too_harsh reads the field, and calibration/tests.rs asserts that reading"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs", "why": "a ruling on an unowed trigger refused, ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds's; no rule of this card"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs", "why": "the arbiter's verbs and nits, ROUND_ARBITER_RULES_AT_TRIPWIRE's; no rule of this card"}
   ]
 }
