@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{checks, cli, cli_with, refusal, repo_root, spec_dir, tick, Checked, Section};
+use super::{checks, cli, cli_with, repo_root, spec_dir, tick, Checked, Section};
 use crate::tests::{ask, env_of, repo, root_of, REASON};
 
 fn words(a: &[&str]) -> Vec<String> {

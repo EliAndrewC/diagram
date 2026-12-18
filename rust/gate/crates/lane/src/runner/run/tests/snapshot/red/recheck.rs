@@ -7,18 +7,9 @@
 
 use super::*;
 
-// The gate's red `test` and `lint` of the crate `lib/two`, as `make done` writes them in the lane's tree.
+// The gate's red `test` of the crate `lib/two`, as `make done` writes it in the lane's tree.
 const TEST: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
-    "\n"
-);
-const LINT: &str = concat!(
-    r#"{"ev":"Phase","src":"rust","step":"lint","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
-    "\n"
-);
-// The gate's red `cover-build` of the crate family `lib/two` and `lib/three` (465 T22).
-const COVER_BUILD: &str = concat!(
-    r#"{"ev":"Phase","src":"rust","step":"cover-build","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two","lib/three"]}"#,
     "\n"
 );
 
@@ -56,40 +47,6 @@ fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String
     git(&w.clone, &["update-ref", "refs/heads/develop", &two]);
     let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
     (w, one, two, staging)
-}
-
-// lane-57's shape (465 T22, the tier review's f94): a red the attempt's OUTPUT names by a file - `said`, T02's refusal-free red text -
-// T02 adding `rust/two/src/a.rs` to the crate `rust/two`, and a later hand-in T03 on `staging` alone that mends it. The world and
-// `staging`'s tip.
-fn by_file(tag: &str, said: &str) -> (World, String) {
-    let w = world(tag);
-    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    put(&w.clone, "Makefile", &format!("{makefile}{RECHECK}{SAID}"));
-    put(&w.clone, "rust/Cargo.toml", "[workspace]\n");
-    put(
-        &w.clone,
-        "rust/two/Cargo.toml",
-        "[package]\nname = \"two\"\n",
-    );
-    git(&w.clone, &["add", "-A"]);
-    git(
-        &w.clone,
-        &[
-            "commit",
-            "-qm",
-            "the re-check's stand-in, the crate rust/two",
-        ],
-    );
-    git(&w.clone, &["push", "-q", "origin", "main"]);
-    git(&w.clone, &["fetch", "-q", "origin"]);
-    w.staged();
-    w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "rust/two/src/a.rs", "x\n");
-    std::fs::write(w.common.join("refuse-T02"), said).unwrap();
-    w.on_develop("T03", "lib/two/fixed.rs", "fixed\n");
-    git(&w.clone, &["update-ref", "refs/heads/develop", &two]);
-    let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
-    (w, staging)
 }
 
 fn of(w: &World, event: &str) -> Vec<Value> {
@@ -159,17 +116,3 @@ fn no_re_check_where_staging_s_tip_is_the_snapshot() {
     assert!(!w.common.join("rechecked").exists());
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
 }
-
-// The gate's red `cover-run` of the crate `rust/two`, a failing test under coverage (465 T22's f97).
-const COVER_RUN: &str = concat!(
-    r#"{"ev":"Phase","src":"rust","step":"cover-run","t0":"@T@","t1":"@T@","code":1,"clone":"@TREE@","crates":["rust/two"]}"#,
-    "\n"
-);
-
-// The landing's output ahead of its checks, outside its first pass: the common directory's `said` file where there is one, printed
-// by a prerequisite.
-const SAID: &str = concat!(
-    "ifndef L7R_LAND_FIRST_PASS\nland: said\nendif\nsaid:\n\t",
-    r#"@c=$$(git rev-parse --git-common-dir); if [ -f "$$c/said" ]; then cat "$$c/said"; fi"#,
-    "\n"
-);

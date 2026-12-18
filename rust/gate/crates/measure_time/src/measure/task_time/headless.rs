@@ -8,6 +8,7 @@
 // its blocking walked as a session's own.
 
 use std::collections::HashMap;
+use std::hash::BuildHasher;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
@@ -69,7 +70,7 @@ pub fn briefed(sids: &[String], projects: &Path, features: &[String]) -> HashMap
 }
 
 // `lines` of a briefed session retagged: its feature, its task where the line named none (or only the mark's), and [`MARK`].
-pub fn retag(lines: &mut [Event], briefed: &HashMap<String, Key>) {
+pub fn retag<S: BuildHasher>(lines: &mut [Event], briefed: &HashMap<String, Key, S>) {
     for e in lines.iter_mut() {
         let Some((feature, task)) = briefed.get(&s(e, "sid")) else {
             continue;
