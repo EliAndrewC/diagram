@@ -177,7 +177,7 @@ fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, 
 //
 // A commit `tree`'s objects do not hold.
 pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown>, String> {
-    let pool = crate::log::pool(common);
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let hand_ins = log::hand_ins(&pool);
     // an integrate repair's `done` line: no hand-in, the repair it answers (464 T28)
     let repair_of = |full: &str| -> Option<String> {

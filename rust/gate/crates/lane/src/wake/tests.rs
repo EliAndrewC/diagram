@@ -168,7 +168,7 @@ fn a_dead_runner_over_an_open_batch_is_said_once_a_death_after_the_grace() {
     );
     // the grace: 30 s of 5 s polls, the first poll at once
     assert_eq!(sleeps, 6);
-    let last = log::read(c).to_vec().pop().unwrap();
+    let last = log::read(c).pop().unwrap();
     assert_eq!(
         (last["event"].as_str(), last["why"].as_str()),
         (Some("owed"), Some(DEAD))
@@ -220,7 +220,7 @@ fn a_red_run_s_own_line_tells_the_death_so_one_red_wakes_once() {
         (got.unwrap(), sleeps),
         (vec!["lane: batch 461-1 landed".to_owned()], 20)
     );
-    assert!(!log::read(c).to_vec().iter().any(|l| l["why"] == DEAD));
+    assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
 }
 
 // 464 T67: a runner that stops on an error while the wait runs wakes it, though its own `owed` line was shown first at a prompt
@@ -287,14 +287,7 @@ fn an_ejection_s_line_tells_no_death_so_a_runner_killed_after_it_is_said() {
     // a hang on the fake clock; one line, so the guard no right answer reaches leaves no line unrun (461 T62)
     let (got, _) = run(c, false, &|n| assert!(n < 50));
     assert!(got.unwrap()[0].starts_with("lane: the runner is not running and batch 461-1 is open"));
-    assert_eq!(
-        log::read(c)
-            .to_vec()
-            .iter()
-            .filter(|l| l["why"] == DEAD)
-            .count(),
-        1
-    );
+    assert_eq!(log::read(c).iter().filter(|l| l["why"] == DEAD).count(), 1);
 }
 
 #[test]
@@ -325,8 +318,8 @@ fn a_live_runner_or_no_open_batch_is_quiet() {
         }
     });
     assert_eq!(got.unwrap(), ["lane: escape 2"]);
-    assert!(!log::read(c).to_vec().iter().any(|l| l["why"] == DEAD));
-    assert!(dead(&log::read(c).to_vec()).is_none());
+    assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
+    assert!(dead(&log::read(c)).is_none());
     // no log at all: no batch, no runner, nothing written
     assert!(dead(&[]).is_none());
 }
@@ -455,7 +448,7 @@ fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
         ["lane: the runner is not running and 1 hand-in(s) wait with no batch formed (461 T12 (a1b2c3d4e5); no runner has started) - make lane-start starts it"]
     );
     assert_eq!(sleeps, 6);
-    let last = log::read(c).to_vec().pop().unwrap();
+    let last = log::read(c).pop().unwrap();
     assert_eq!(
         (last["why"].as_str(), &last["unserved"]),
         (Some(DEAD), &json!(["a1b2c3d4e5f6"]))
@@ -577,7 +570,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     });
     writer.join().unwrap();
     assert_eq!(quiet.stdout, "lane: phase 1\n");
-    assert!(!log::read(&common).to_vec().iter().any(|l| l["why"] == DEAD));
+    assert!(!log::read(&common).iter().any(|l| l["why"] == DEAD));
     // the death owed at once (grace 0); a wait that says none is ended by a line two seconds on, a red rather than a hang
     let late = {
         let c = common.clone();

@@ -328,7 +328,7 @@ fn main_is_taken_into_staging_before_the_snapshot() {
         git(&w.root, &["merge-base", "--is-ancestor", &main, &develop]),
         ""
     );
-    let all: Vec<Value> = crate::log::read(&w.common).to_vec();
+    let all: Vec<Value> = crate::log::read(&w.common);
     assert!(all.iter().any(|l| l["event"] == "take-main"));
 }
 
@@ -508,7 +508,6 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
 
 fn of(w: &World, event: &str) -> Vec<Value> {
     crate::log::read(&w.common)
-        .to_vec()
         .into_iter()
         .filter(|l| l["event"] == event)
         .collect()
@@ -586,7 +585,7 @@ fn one_bad_among(n: usize, bad: usize) {
     assert_eq!(eject[0]["why"], "red");
     assert_eq!(eject[0]["batch"], "check-1");
     // the changes ahead of it on develop before its ejection: the last prefix move before the revert line
-    let all = crate::log::read(&w.common).to_vec();
+    let all = crate::log::read(&w.common);
     let revert_at = all.iter().position(|l| l["event"] == "revert").unwrap();
     if bad > 0 {
         let ahead = all[..revert_at]

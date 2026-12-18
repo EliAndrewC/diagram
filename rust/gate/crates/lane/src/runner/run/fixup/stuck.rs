@@ -32,7 +32,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{asked, holds, KIND, REF};
-use crate::log::Batch;
+use crate::log::{self, Batch};
 use crate::runner::run::{landed_line, Lane};
 
 // GUESS knob (`LANE_FIXUP_UNBUILT_S`; `docs/process/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
@@ -49,11 +49,10 @@ pub const AT_WORK: &str = "fixup-at-work";
 
 // The newest `brief` line of the pool's log under `common` naming `repair`.
 fn brief_of(common: &Path, repair: &str) -> Option<Value> {
-    let pool = crate::log::pool(common);
-    pool.iter()
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    pool.into_iter()
         .rev()
         .find(|l| l["event"] == "brief" && l["repair"] == repair)
-        .cloned()
 }
 
 // The words of the fix-up's tree at the batch's end: the tree `brief` (a pool `brief` line) took, KEPT HELD (468 T38: lane-72's end

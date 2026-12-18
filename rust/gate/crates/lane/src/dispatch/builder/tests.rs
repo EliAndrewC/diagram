@@ -138,7 +138,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert_eq!(owe(&common, &env, ("lane-9", "r7"), &cmd, line), Ok(None));
     assert!(!marker.exists());
     // the default's line is the session's: unmoved, its repair named, no move logged
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["line"], line);
     assert_eq!(lines[0]["repair"], "r7");
@@ -150,7 +150,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
         .unwrap();
     assert!(marker.exists());
     assert_eq!(built.tree, tree);
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     let owed = &lines[lines.len() - 2];
     assert_eq!(owed["moved"], true);
     assert_eq!(owed["pid"], built.sent.pid);
@@ -168,8 +168,8 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
-    assert!(ended_for(&log::read(&common).to_vec(), "lane-9", "r7"));
-    assert!(!ended_for(&log::read(&common).to_vec(), "lane-9", "r8"));
+    assert!(ended_for(&log::read(&common), "lane-9", "r7"));
+    assert!(!ended_for(&log::read(&common), "lane-9", "r8"));
     // a refused brief: the line unmoved, the session's, and the repair no longer held (f169)
     let refused = owe(&common, &env, ("lane-9", "r8"), "exit 1", "lane: r8").unwrap();
     assert_eq!(refused, None);
@@ -194,7 +194,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert!(said[0].starts_with(&head), "{said:?}");
     let tail = said[0].ends_with("): that tree is held for this fix-up");
     assert!(tail, "{said:?}");
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
     assert!(last.get("moved").is_none() && last.get(FIELD).is_none());
     assert!(!deferred(&common, ("lane-9", "r9")));
@@ -235,8 +235,8 @@ fn only_a_line_not_deferred_ends_the_hold() {
     let unmoved = json!({"batch": "lane-9", "repair": "r7", "line": "the gate ended"});
     log::append(&common, "2026-12-03T10:05:00Z", "owed", &unmoved).unwrap();
     assert!(!deferred(&common, ("lane-9", "r7")));
-    assert!(ended_for(&log::read(&common).to_vec(), "lane-9", "r7"));
-    assert!(!ended_for(&log::read(&common).to_vec(), "lane-8", "r7"));
+    assert!(ended_for(&log::read(&common), "lane-9", "r7"));
+    assert!(!ended_for(&log::read(&common), "lane-8", "r7"));
 }
 
 #[test]
@@ -295,7 +295,7 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     let lines = take_unread(&common);
     // the at-work line is shown, ahead of the wake
     assert_eq!(lines, ["at work", "lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log, its stderr /a/lane-9.log.err; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
-    let again = log::read(&common).to_vec();
+    let again = log::read(&common);
     let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();
     assert_eq!(owed["repair"], "r7");
     assert!(owed.get("moved").is_none() && owed.get(FIELD).is_none());
@@ -357,7 +357,6 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     let made = wake(&common, "2026-12-03T10:30:00Z", &proc);
     assert_eq!(made.len(), 1);
     let owed = log::read(&common)
-        .to_vec()
         .into_iter()
         .rev()
         .find(|l| l["event"] == "owed")

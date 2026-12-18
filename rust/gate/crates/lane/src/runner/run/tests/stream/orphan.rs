@@ -192,7 +192,7 @@ fn an_orphan_with_no_lane_tree_in_the_pool_is_left_for_a_later_poll() {
         env: &quiet_env,
         moved: unmoved(),
     };
-    let b = log::batches(&log::read(&common).to_vec()).pop().unwrap();
+    let b = log::batches(&log::read(&common)).pop().unwrap();
     assert_eq!(orphan::adopt(&l, &b, std::process::id()), Ok(false));
 }
 

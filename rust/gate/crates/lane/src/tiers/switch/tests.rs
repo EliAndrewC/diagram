@@ -50,7 +50,6 @@ fn ready(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 
 fn knobs(common: &std::path::Path) -> Vec<(String, String)> {
     log::read(common)
-        .to_vec()
         .iter()
         .filter(|l| l["event"] == "knob")
         .map(|l| {
@@ -169,7 +168,7 @@ fn a_record_part_way_sets_only_the_other_knob_and_the_way_back_sets_both_in_orde
         knobs(&common),
         [(START_BASE.to_owned(), "develop".to_owned())]
     );
-    let line = log::read(&common).to_vec().pop().unwrap();
+    let line = log::read(&common).pop().unwrap();
     assert_eq!(
         line,
         json!({"utc": NOW, "event": "knob", "knob": "start-base", "from": "origin", "to": "develop", "why": "the switch", "who": "Tester"})

@@ -373,8 +373,6 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
     // 464 T89: as the lane's runner, a TERM to this pid alone ends its whole group, the checks it runs with it
     super::term::catch();
-    // 477 T733: as the lane's runner, its polls read the logs kept parsed, their appended bytes alone
-    super::keep_logs();
     work_cli_with(common, env, moved::exec_live)
 }
 

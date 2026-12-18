@@ -266,7 +266,7 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
         gate(&l, "lane-1", &w.root, &todo, &[&span], &w.e, (1, 1), &[]),
         Ok(true)
     );
-    let run = crate::log::read(&w.common).to_vec().pop().unwrap();
+    let run = crate::log::read(&w.common).pop().unwrap();
     assert_eq!(run["reverted"], json!([w.r1]));
     // at y: neither applies - read red, nothing run
     reset(&w, &w.y);
@@ -291,7 +291,7 @@ fn a_prefix_red_only_in_what_the_fix_up_fixed_is_green_and_any_other_red_is_red(
         gate(&l, "lane-1", &w.root, &todo, &[], &w.e, (1, 1), &[]),
         Ok(false)
     );
-    let run = crate::log::read(&w.common).to_vec().pop().unwrap();
+    let run = crate::log::read(&w.common).pop().unwrap();
     let units: Vec<String> = serde_json::from_value(run["red"].clone()).unwrap();
     assert_eq!(units.len(), 1, "{run}");
     assert!(units[0].ends_with("f.txt cover-run"), "{units:?}");
@@ -396,7 +396,7 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
     // the runner briefed the repair's builder through the tier's owe: its line moved, naming the tree and the brief
     let brief = std::fs::read_to_string(&asked).unwrap();
     assert!(brief.ends_with("REPAIR=r1"), "{brief}");
-    let lines = crate::log::read(&w.common).to_vec();
+    let lines = crate::log::read(&w.common);
     let owed = lines.iter().rev().find(|x| x["event"] == "owed").unwrap();
     assert_eq!(
         (&owed["repair"], &owed["moved"]),
@@ -408,7 +408,7 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
     // the batch's end line moved: the session is woken by neither
     super::super::super::landed::ended_batch(&l, "lane-1", &[h.clone()], &[], Some(said), 1, None)
         .unwrap();
-    let ended = crate::log::read(&w.common).to_vec().pop().unwrap();
+    let ended = crate::log::read(&w.common).pop().unwrap();
     assert_eq!(
         (&ended["batch"], &ended["moved"]),
         (&json!("lane-1"), &json!(true))
@@ -500,7 +500,7 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
     // main that cannot be taken into staging after a push (no staging): its own owed line
     reset(&w, &w.base);
     assert_eq!(super::super::after_push(&l, "lane-1", &w.root), Ok(()));
-    let owed = crate::log::read(&w.common).to_vec().pop().unwrap();
+    let owed = crate::log::read(&w.common).pop().unwrap();
     let said = owed["line"].as_str().unwrap();
     let untaken = said.contains("main could not be taken into staging");
     assert!(untaken, "{said}");
@@ -515,7 +515,7 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
         super::super::ended_by_hold(&l, "lane-2", &w.y, &w.root, &held, 1),
         Ok(())
     );
-    let line = crate::log::read(&w.common).to_vec().pop().unwrap();
+    let line = crate::log::read(&w.common).pop().unwrap();
     let said = line["line"].as_str().unwrap();
     let named = said.contains("is held (held by T09) - the next snapshot forms");
     assert!(named, "{said}");

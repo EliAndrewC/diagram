@@ -187,7 +187,7 @@ pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
 
 // Every hand-in of the pool's log.
 fn all_hand_ins(common: &Path) -> Vec<HandIn> {
-    log::hand_ins(&crate::log::pool(common))
+    log::hand_ins(&log::lines_of(&common.join(l7r_shared::builder_queue::LOG)))
 }
 
 // THE BATCH STEP: where no batch is open, D5's batch formed, its `batch` line written and the batch run; true where one ran.

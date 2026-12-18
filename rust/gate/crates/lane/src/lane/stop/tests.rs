@@ -91,7 +91,7 @@ fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     let _ = runner::stop(&common, true, 5.0);
     assert_eq!(
         last_line(&asked.stdout),
-        format!("lane-stop: the lane's runner (pid {lane}) is asked to stop and ends after its batch in flight; the correctness tier's runner was not running (its last stop {}: make lane-stop NOW=1)", log::read(&common).to_vec().iter().rev().find(|l| l["tier"] == "check").unwrap()["utc"].as_str().unwrap())
+        format!("lane-stop: the lane's runner (pid {lane}) is asked to stop and ends after its batch in flight; the correctness tier's runner was not running (its last stop {}: make lane-stop NOW=1)", log::read(&common).iter().rev().find(|l| l["tier"] == "check").unwrap()["utc"].as_str().unwrap())
     );
 }
 

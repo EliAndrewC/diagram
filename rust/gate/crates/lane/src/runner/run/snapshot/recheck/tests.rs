@@ -186,7 +186,6 @@ fn head(w: &World) -> String {
 
 fn rechecks(w: &World) -> Vec<Value> {
     log::read(&w.common)
-        .to_vec()
         .into_iter()
         .filter(|x| x["event"] == EVENT)
         .collect()

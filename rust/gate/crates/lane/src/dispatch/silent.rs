@@ -144,10 +144,9 @@ pub fn restart_fixups(
         if super::builder::owe_with(common, env, (batch, repair), brief, fields).is_ok() {
             made.extend(
                 log::read(common)
-                    .iter()
+                    .into_iter()
                     .rev()
-                    .find(|l| l["event"] == "owed" && l["batch"] == batch)
-                    .cloned(),
+                    .find(|l| l["event"] == "owed" && l["batch"] == batch),
             );
         }
     }

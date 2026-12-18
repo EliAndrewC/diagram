@@ -165,7 +165,7 @@ fn a_review_whose_reply_is_recorded_is_reaped_past_its_grace_and_not_before() {
     // the `sleep` under it counted, and ended with it
     assert_eq!(r["below"], 1);
     assert!(within(|| !a.alive()));
-    assert_eq!(log::read(&common).to_vec().last(), Some(r));
+    assert_eq!(log::read(&common).last(), Some(r));
 }
 
 #[test]

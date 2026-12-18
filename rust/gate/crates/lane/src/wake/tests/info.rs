@@ -121,7 +121,6 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
     };
     let got = wait(&wait_on).unwrap();
     let beats = log::read(&common)
-        .to_vec()
         .into_iter()
         .filter(|l| l["why"] == "heartbeat")
         .collect();

@@ -52,9 +52,6 @@ struct Index {
 pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(test)]
     super::PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
-    if let Some(kept) = super::tail::lines_holding(file, tokens) {
-        return kept; // GUARD_EDIT_OK: 477 T733 - while the tail reader is on, its kept rows serve, no index read or written
-    }
     let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
     let Ok((mut f, meta)) = opened else {
         return Vec::new();

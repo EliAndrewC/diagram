@@ -367,7 +367,7 @@ fn the_lane_s_wake_reads_none_of_the_tier_s_lines() {
         json!({"event": "start", "pid": 2, "tier": TIER}),
         json!({"event": "owed", "why": "check-red", "tier": TIER}),
     ];
-    assert_eq!(crate::wake::lane_only(&all), all[..1]);
+    assert_eq!(crate::wake::lane_only(all.clone()), all[..1]);
 }
 
 // A stand-in runner that ignores TERM (`trap '' TERM`, kept across its `exec`) and holds the tier's lock.

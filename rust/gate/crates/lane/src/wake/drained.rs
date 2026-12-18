@@ -35,7 +35,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     let held = l7r_shared::builder_pool::read(common)
         .iter()
         .any(|t| !t.free());
-    let lane = super::lane_only(&crate::log::read(common));
+    let lane = super::lane_only(crate::log::read(common));
     if held
         || crate::log::batches(&lane)
             .iter()

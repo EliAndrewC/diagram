@@ -27,7 +27,7 @@ fn batch_of(common: &Path, changes: &[&str], lines: &[(&str, Value)]) -> log::Ba
     for (event, fields) in lines {
         put(event, fields.clone());
     }
-    log::batches(&log::read(common).to_vec()).pop().unwrap()
+    log::batches(&log::read(common)).pop().unwrap()
 }
 
 #[test]

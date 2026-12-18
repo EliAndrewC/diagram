@@ -455,7 +455,7 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
     );
     assert_eq!(said.stdout, "held: true\n");
     assert!(!common.join("l7r-lane/hold.json").exists());
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
 }
 

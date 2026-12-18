@@ -103,7 +103,7 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
 // WHY: a builder still at work after its batch ended hands in a commit the lane parks for a carry by hand (468 T62), and its output
 // file is written only at its end, so ending it at the batch's end alone would lose that work.
 pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
-    let pool = crate::log::pool(common);
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let answer = pool.iter().rev().find(|d| {
         d["repair_of"] == repair
             && (d["event"] == "done" || d["event"] == l7r_shared::lane_log::MOOT)
@@ -262,7 +262,7 @@ impl Sweep<'_> {
         let mut fields = json!({"move": REAP, "pid": pid, "agent_log": out, "why": why, "signal": name, "quiet_s": idle, "below": below.len()});
         fields[key.0] = json!(key.1);
         log::append(self.common, self.now, moves::MOVE, &fields).ok()?;
-        log::read(self.common).last().cloned()
+        log::read(self.common).pop()
     }
 }
 

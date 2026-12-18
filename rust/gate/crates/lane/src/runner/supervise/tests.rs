@@ -35,7 +35,6 @@ fn put(common: &Path, event: &str, fields: &Value) {
 
 fn events(common: &Path, event: &str) -> Vec<Value> {
     log::read(common)
-        .to_vec()
         .into_iter()
         .filter(|l| l["event"] == event)
         .collect()
@@ -203,11 +202,11 @@ fn past_restart_max_within_the_window_it_gives_up_once_and_the_wait_says_it_once
         .unwrap()
         .starts_with("lane: the correctness tier's runner (pid 104) died again"));
     // the wait owes it once
-    let owed = crate::wake::gave_up(&log::read(&common).to_vec()).unwrap();
+    let owed = crate::wake::gave_up(&log::read(&common)).unwrap();
     assert_eq!(owed["why"], crate::wake::GAVE_UP);
     assert_eq!(owed["runner"], "check");
     put(&common, "owed", &owed);
-    assert_eq!(crate::wake::gave_up(&log::read(&common).to_vec()), None);
+    assert_eq!(crate::wake::gave_up(&log::read(&common)), None);
     // the tier's revive (470 T39) restarts no runner its supervisor gave up on
     assert_eq!(crate::runner::check::revive::killed(&common), None);
 }

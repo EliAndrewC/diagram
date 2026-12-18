@@ -272,7 +272,7 @@ pub fn next(
         // 477 T613: a launch's end (its tree released or kept) is said every time, a brief's refusal the first time alone
         if !first && u.step == launch::BRIEF {
             return log::append(common, now, moves::MOVE, &mv)
-                .map(|()| log::read(common).last().cloned().into_iter().collect())
+                .map(|()| log::read(common).pop().into_iter().collect())
                 .unwrap_or_default();
         }
         let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
@@ -329,7 +329,7 @@ fn started(
 fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> {
     mv["run"] = json!(run);
     log::append(common, now, moves::MOVE, &mv)
-        .map(|()| log::read(common).last().cloned().into_iter().collect())
+        .map(|()| log::read(common).pop().into_iter().collect())
         .unwrap_or_default()
 }
 

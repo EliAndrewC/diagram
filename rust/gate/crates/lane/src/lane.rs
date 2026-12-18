@@ -380,7 +380,7 @@ struct Reading {
 
 impl Reading {
     fn read(cwd: &Path, common: &Path) -> Self {
-        let pool = crate::log::pool(common);
+        let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
         let lane = log::read(common);
         // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the hand-in refs (the done refs and the task branches, 463
         // T156), the tools' branch and the correctness tier's two
@@ -425,7 +425,7 @@ impl Reading {
             tips,
             name,
             tools,
-            lane: lane.to_vec(),
+            lane,
             all,
             hand_ins,
             on_main,

@@ -81,7 +81,7 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     );
     assert_eq!(fields, json!({"batch": "lane-9"}));
     logged(&common, "lane-9", None, "/b.md").unwrap();
-    assert!(log::read(&common).to_vec().is_empty());
+    assert!(log::read(&common).is_empty());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let sent = moved(&common, &env, "lane-9", "MODE review: x", &mut fields).unwrap();
     assert!(sent.log.starts_with(common.join("l7r-lane/agents")));
@@ -89,7 +89,7 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     assert_eq!(fields["moved"], true);
     assert_eq!(fields["pid"], sent.pid);
     logged(&common, "lane-9", Some(&sent), "/b.md").unwrap();
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     assert_eq!(last["move"], "dispatch");
     assert_eq!(last["pid"], sent.pid);
     assert_eq!(last["bundle"], "/b.md");
@@ -136,7 +136,7 @@ fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
     assert_eq!(lines.len(), 1);
     assert!(lines[0].starts_with("lane: the runner's tier-cycle agent ended with no reply recorded (its output: /a/lane-9.log, its stderr /a/lane-9.log.err) - lane: batch lane-9 waits"), "{}", lines[0]);
     // the line written again holds the batch for the review as the first did, and is no longer the runner's to wake
-    let again = log::read(&common).to_vec();
+    let again = log::read(&common);
     let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();
     assert_eq!(owed["review"], "/r/lane-9.md");
     assert!(owed.get("moved").is_none());

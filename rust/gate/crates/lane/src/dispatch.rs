@@ -357,7 +357,7 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         let written = log::append(common, now, "owed", &fields)
             .and_then(|()| log::append(common, now, moves::MOVE, &mv));
         if written.is_ok() {
-            made.extend(log::read(common).last().cloned());
+            made.extend(log::read(common).pop());
         }
     }
     made

@@ -52,7 +52,7 @@ fn number(id: &str) -> u64 {
 //
 // The pool's log cannot be written.
 pub fn same_red(common: &Path, repair: &str, now: &str) -> Result<Option<String>, String> {
-    let pool = crate::log::pool(common);
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     if let Some(first) = pool.iter().find_map(|l| {
         (l["event"] == l7r_shared::lane_log::MOOT && l["repair_of"] == repair)
             .then(|| l["duplicate_of"].as_str().map(str::to_owned))

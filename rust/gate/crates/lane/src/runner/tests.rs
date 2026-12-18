@@ -86,7 +86,7 @@ fn a_second_start_is_a_no_op_naming_the_first_s_pid_and_stop_now_ends_it() {
     );
     assert!(!held(&common));
     // the stopper writes the runner's `stop` line, and it names no batch: a batch open when it was killed is resumed, not stopped
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     let last = lines.last().unwrap();
     assert_eq!(last["event"], "stop");
     assert_eq!(last["pid"], pid);
@@ -196,7 +196,7 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     let stopped = stop(&common, true, 0.2);
     assert_eq!(stopped.code, 0);
     assert!(stopped.stdout.contains("names no live holder"));
-    assert!(log::read(&common).to_vec().is_empty());
+    assert!(log::read(&common).is_empty());
     let mut live = std::process::Command::new("sleep")
         .arg("30")
         .spawn()
@@ -280,7 +280,7 @@ fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
     // `b` arrived at the third tick (t = 1020), so the idle clock ran from there: stopped at 1050, not 1030
     assert!((f.clock.get() - 1050.0).abs() < 1e-9);
     assert_eq!(steps.get(), 6);
-    let lines = log::read(dir.path()).to_vec();
+    let lines = log::read(dir.path());
     assert_eq!(lines.len(), 2);
     assert_eq!(lines[0]["event"], "start");
     assert_eq!(lines[0]["why"], "make lane-start");
@@ -319,7 +319,7 @@ fn a_batch_run_resets_the_idle_clock_and_a_failing_step_ends_the_runner_with_its
         moved: &unmoved,
     };
     assert_eq!(work(&mut run).unwrap_err(), "the batch's carry raised");
-    let last = log::read(dir.path()).to_vec().pop().unwrap();
+    let last = log::read(dir.path()).pop().unwrap();
     assert_eq!(last["why"], "error: the batch's carry raised");
 }
 
@@ -385,7 +385,7 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         json!({"batch": "lane-2", "change": "ddddddd4", "repair": "r1", "why": "conflict"}),
     );
     // the runner was killed here: no `landed`, no `stop` naming the batch
-    let batch = log::batches(&log::read(common).to_vec()).pop().unwrap();
+    let batch = log::batches(&log::read(common)).pop().unwrap();
     assert_eq!(batch.state, BatchState::Gating(1));
     let on_main: BTreeSet<String> = ["ccccccc3".to_owned()].into();
     assert_eq!(remaining(&batch, &on_main), ["eeeeeee5"]);
@@ -407,7 +407,6 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         )]
     );
     let start_line = log::read(common)
-        .to_vec()
         .into_iter()
         .rev()
         .find(|l| l["event"] == "start")
@@ -421,7 +420,7 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         json!({"batch": "lane-2", "pid": 11, "why": "arbiter owed"}),
     );
     assert_eq!(work_on(common, 12, &f, &mut refuse_resume).unwrap(), "idle");
-    assert_eq!(log::read(common).to_vec().pop().unwrap()["pid"], 12);
+    assert_eq!(log::read(common).pop().unwrap()["pid"], 12);
 }
 
 // 461 T62: the detached runner's real sleep between polls - with a 0.05 s idle a slow first batch step outlasts the idle and the loop
@@ -438,7 +437,7 @@ fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
             // at most 3,000 looks of 20 ms, the test's 60 s idle
             let _ = (0..3000).find(|_| {
                 std::thread::sleep(std::time::Duration::from_millis(20));
-                !log::read(&common).to_vec().is_empty()
+                !log::read(&common).is_empty()
             });
             std::thread::sleep(std::time::Duration::from_millis(300));
             std::fs::write(stop_path(&common), std::process::id().to_string()).unwrap();
@@ -488,10 +487,7 @@ fn a_resume_that_fails_ends_the_runner_with_its_line() {
     );
     // ended before the loop's first tick: the clock never slept
     assert!((f.clock.get() - 1000.0).abs() < 1e-9);
-    assert_eq!(
-        log::read(common).to_vec().pop().unwrap()["why"],
-        "error: no tree"
-    );
+    assert_eq!(log::read(common).pop().unwrap()["why"], "error: no tree");
 }
 
 #[test]
@@ -503,7 +499,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     assert_eq!(done.code, 0);
     assert_eq!(done.stdout, "lane: the runner stopped (idle)\n");
     assert!(!held(&common));
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     assert_eq!(lines[0]["pid"], std::process::id());
     // held by another: the runner that lost the race ends at once, writing nothing
     let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
@@ -511,7 +507,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
         .unwrap();
     let quiet = work_cli(&common, &no_env);
     assert_eq!((quiet.code, quiet.stdout.as_str()), (0, ""));
-    assert_eq!(log::read(&common).to_vec().len(), lines.len());
+    assert_eq!(log::read(&common).len(), lines.len());
     drop(lock);
     // a knob that is no number is refused before anything is held
     let bad = |k: &str| (k == "LANE_IDLE_S").then(|| "an hour".to_owned());
@@ -653,7 +649,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     let worked = work_cli(&common, &env);
     assert_eq!(worked.code, 1);
     assert!(worked.stderr.contains("no lane's tree is in the pool"));
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     let start_line = lines.iter().find(|l| l["event"] == "start").unwrap();
     assert_eq!(start_line["why"], "resume lane-1");
     let why = lines.last().unwrap()["why"].as_str().unwrap();
@@ -761,7 +757,7 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
     // no batch open: nothing resumed, the first step finds nothing, the second finds the tool moved
     assert_eq!(work(&mut run).unwrap(), "the tool moved");
     assert_eq!(steps.get(), 2);
-    let lines = log::read(common).to_vec();
+    let lines = log::read(common);
     assert_eq!(lines[0]["built"], "abc123");
     assert_eq!(
         lines[1],
@@ -778,7 +774,7 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
     found.set(false);
     assert_eq!(work(&mut run).unwrap(), "the tool moved");
     assert_eq!(steps.get(), 2);
-    let lines = log::read(common).to_vec();
+    let lines = log::read(common);
     assert_eq!(lines.last().unwrap()["why"], "the tool moved");
     assert!(log::batches(&lines).pop().unwrap().open());
     // a stop request naming this runner, left while the resume built: the stop is the loop's end, not the move, and the request
@@ -787,10 +783,7 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
     found.set(false);
     assert_eq!(work(&mut run).unwrap(), "make lane-stop");
     assert!(!stop_path(common).exists());
-    assert_eq!(
-        log::read(common).to_vec().pop().unwrap()["why"],
-        "make lane-stop"
-    );
+    assert_eq!(log::read(common).pop().unwrap()["why"], "make lane-stop");
 }
 
 #[test]

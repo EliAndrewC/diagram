@@ -112,7 +112,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     );
     assert_eq!(said.len(), 1);
     assert!(said[0].starts_with(&head), "{said:?}");
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     let unclaimed = last.get(CLAIMED).is_none() && last.get("moved").is_none();
     assert!(unclaimed, "{last}");
 }

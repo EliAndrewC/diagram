@@ -93,7 +93,7 @@ pub fn moot_by(
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
     };
-    let pool = crate::log::pool(common);
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let found = hand_ins(&pool, by);
     let [done] = found.as_slice() else {
         return refuse(format!("repair-moot: {} hand-in done lines of {} name a commit beginning {by} - BY= names the one commit make builder-done printed\n", found.len(), common.join(l7r_shared::builder_queue::LOG).display()), 1);

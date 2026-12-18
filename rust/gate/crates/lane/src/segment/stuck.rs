@@ -74,9 +74,9 @@ impl<'a> Repairs<'a> {
     // Repair `repair`'s state (the module's doc).
     pub(super) fn state(&mut self, repair: &str) -> String {
         let common = self.common;
-        let pool = self
-            .pool
-            .get_or_insert_with(|| crate::log::pool(common).to_vec());
+        let pool = self.pool.get_or_insert_with(|| {
+            crate::log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+        });
         // the newest of its own lines: (utc, what, tree)
         let mut newest: Option<(String, &str, String)> = None;
         let mut see = |utc: &Value, what: &'static str, tree: &Value| {
@@ -92,9 +92,7 @@ impl<'a> Repairs<'a> {
                 see(&l["utc"], "done", &Value::Null);
             }
         }
-        let lane = self
-            .lane
-            .get_or_insert_with(|| crate::log::read(common).to_vec());
+        let lane = self.lane.get_or_insert_with(|| crate::log::read(common));
         for l in lane.iter() {
             if l["event"] == crate::moves::MOVE
                 && l["move"] == crate::dispatch::WOKE

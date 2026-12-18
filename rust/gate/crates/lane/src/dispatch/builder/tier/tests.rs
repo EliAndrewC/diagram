@@ -122,7 +122,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     // the default: the line the session's, the tier's, its repair named, nothing briefed
     assert_eq!(owe(&common, &env, &fields), Ok(None));
     assert!(!asked.exists());
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     assert_eq!(last["tier"], "check");
     assert_eq!(last["repair"], "r1");
     assert!(last.get("moved").is_none() && last.get(BRIEF).is_none());
@@ -134,7 +134,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
         std::fs::read_to_string(&asked).unwrap(),
         "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
     );
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     let owed = &lines[lines.len() - 2];
     assert_eq!(owed["moved"], true);
     assert_eq!(owed["tier"], "check");
@@ -179,7 +179,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     assert!(said[0].starts_with(&head), "{said:?}");
     let tail = said[0].ends_with("): that tree is held for this repair");
     assert!(tail, "{said:?}");
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
 }
 
@@ -207,7 +207,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
         tree.display()
     );
     assert_eq!(take_unread(&common), [want]);
-    let again = log::read(&common).to_vec();
+    let again = log::read(&common);
     let owed = &again[again.len() - 2];
     assert_eq!(owed["tier"], "check");
     assert!(owed.get("moved").is_none() && owed.get(FIELD).is_none());
@@ -259,7 +259,7 @@ fn a_started_builder_runs_until_its_process_ends() {
         std::fs::read_to_string(&asked).unwrap(),
         "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
     );
-    let lines = log::read(&common).to_vec();
+    let lines = log::read(&common);
     let owed = &lines[lines.len() - 2];
     assert_eq!(owed["line"], format!("lane: check-8 red, joined repair r1 - the runner's builder of repair r1, briefed before this join, was stopped and restarted in its tree {} on the entry as it now stands (468 T201): the tree's uncommitted edits are its earlier run's work, carried on, not undone; hand in each task on its own, `make builder-done T=<that task>` (468 T202) - each hand-in commits the whole tree, so set the other tasks' changes aside first; the earlier line: lane: check-7 red", tree.display()));
     assert_eq!(owed["moved"], true);
@@ -305,7 +305,7 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
         json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
     assert_eq!(owe(&common, &env, &joined), Ok(None));
     assert!(!asked.exists());
-    let rode = log::read(&common).to_vec().pop().unwrap();
+    let rode = log::read(&common).pop().unwrap();
     assert_eq!(rode["line"], "lane: check-8 red, joined repair r1");
     assert_eq!(rode["moved"], true);
     assert_eq!(rode["pid"], pid);
@@ -430,7 +430,7 @@ fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
         &env_of("true".to_owned(), "true".to_owned()),
         &joined,
     );
-    let last = log::read(&common).to_vec().pop().unwrap();
+    let last = log::read(&common).pop().unwrap();
     let woke = take_unread(&common);
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(owed, Ok(None));
@@ -466,7 +466,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
         (&json!("reap"), &json!("r1"), &json!(super::HANDED_IN))
     );
     assert_eq!((&r["signal"], &r["below"]), (&json!("TERM"), &json!(1)));
-    assert_eq!(log::read(&common).to_vec().last(), Some(r));
+    assert_eq!(log::read(&common).last(), Some(r));
     assert!(super::reap(&common, late, proc, 600.0).is_empty());
 }
 

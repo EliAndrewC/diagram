@@ -111,10 +111,9 @@ impl Which {
     }
 
     // This runner's lines of the lane's log `all`: the tier's (`"tier": "check"`) or the lane's (none).
-    fn own(self, all: &[Value]) -> Vec<Value> {
-        all.iter()
+    fn own(self, all: Vec<Value>) -> Vec<Value> {
+        all.into_iter()
             .filter(|l| (l["tier"] == crate::snapshot::TIER) == (self == Self::Check))
-            .cloned()
             .collect()
     }
 
@@ -253,7 +252,7 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
 // What the lane's runner has waiting: its open batch, the hand-ins it has not landed, or `develop` ahead of `origin/main`.
 #[must_use]
 pub fn lane_work(common: &Path) -> Option<String> {
-    let lane = crate::wake::lane_only(&log::read(common));
+    let lane = crate::wake::lane_only(log::read(common));
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
         return Some(format!("batch {} open", b.id));
     }
@@ -328,7 +327,7 @@ pub fn supervise(s: &mut Sup) -> Result<String, String> {
             return Ok("another supervisor watches the runner".to_owned());
         }
         (s.sleep)(s.limits.grace_s);
-        let own = s.which.own(&log::read(s.common));
+        let own = s.which.own(log::read(s.common));
         let why = match judge(&own, (s.hold)(), (s.other)(), (s.work)()) {
             Verdict::End(why) => return Ok(why),
             Verdict::Restart(why) => match failed {

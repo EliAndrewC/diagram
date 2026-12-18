@@ -302,7 +302,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
     let pool = vec![
         serde_json::json!({"event": "done", "handed_in": true, "commit": "ccccccc", "built_on": [x]}),
     ];
-    let lane = crate::log::read(&w.common).to_vec();
+    let lane = crate::log::read(&w.common);
     assert!(first(&w.root, &revert, &["ccccccc".to_owned()], &pool, &lane).is_some());
 }
 

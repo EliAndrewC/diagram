@@ -237,7 +237,7 @@ pub(super) fn cut(
     at: &str,
 ) -> Result<Option<String>, String> {
     let chain = chain(tree, d, at);
-    let pool = crate::log::pool(common);
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let lane = log::read(common);
     let Some(w) = first(tree, at, &chain, &pool, &lane) else {
         return Ok(None);
