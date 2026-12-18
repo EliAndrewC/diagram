@@ -42,3 +42,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Are there other types of builders that count against the numerator but not the denominator?
 
 (the GM, 2026-12-18; 489 T72)
+
+## 2026-12-18: the status line's queued count
+
+> Also, it occurs to me that it would be nice for me to see the current number of, uh, I guess what we would call them queued tasks, which is to say tasks which are not currently held. So things that the scheduler is prioritizing that will get a builder when one becomes available. So this could be displayed as e.g. `6 / 6 builders active, 17 queued`.
+
+(the GM, 2026-12-18; folded into 489 T72)
