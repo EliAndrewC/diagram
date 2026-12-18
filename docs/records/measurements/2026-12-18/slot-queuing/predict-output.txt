@@ -1,0 +1,75 @@
+builds 4281 in builder trees 3994 seconds 98026 80559
+
+signal, Spearman rho with the seconds held: every build (or - where a signal needs the tree's edits) | builder trees | and within a kind
+  step kind (held-out median)        0.21   0.20
+  crates_named                       0.15   0.11  n=3994  build nan check nan cover-build 0.09 prewarm nan tool-build nan
+  closure                            0.14   0.17  n=3994  build 0.27 check 0.29 cover-build 0.09 prewarm -0.09 tool-build nan
+  dirty_crates                          -   0.28  n=3994  build 0.33 check 0.22 cover-build 0.61 prewarm 0.36 tool-build 0.52
+  dirty_in_closure                      -   0.42  n=3994  build 0.49 check 0.38 cover-build 0.49 prewarm 0.47 tool-build 0.54
+  files_changed                         -   0.32  n=3994  build 0.37 check 0.26 cover-build 0.67 prewarm 0.39 tool-build 0.59
+  lines_changed                         -   0.32  n=3994  build 0.37 check 0.27 cover-build 0.61 prewarm 0.39 tool-build 0.60
+  fan_in                                -   0.19  n=3994  build 0.19 check -0.11 cover-build 0.56 prewarm 0.43 tool-build 0.46
+  rebuild_crates                        -   0.26  n=3994  build 0.34 check 0.23 cover-build 0.38 prewarm 0.32 tool-build 0.49
+  rebuild_lines                         -   0.34  n=3994  build 0.42 check 0.35 cover-build 0.43 prewarm 0.40 tool-build 0.49
+  since_last_s                       0.27   0.28  n=3994  build 0.33 check 0.26 cover-build 0.57 prewarm 0.43 tool-build 0.58
+  cold                               0.18   0.20  n=3994  build 0.16 check 0.25 cover-build 0.34 prewarm 0.20 tool-build 0.24
+  history_median                     0.57   0.58  n=3944  build 0.46 check 0.77 cover-build 0.24 prewarm 0.58 tool-build 0.33
+  last_here                          0.38   0.37  n=3405  build 0.21 check 0.65 cover-build 0.03 prewarm 0.42 tool-build 0.31
+
+held-out rho, every build | one signal: history_median 0.50, last_here 0.42, closure 0.34, since_last_s 0.22, step 0.21 | pairs: since_last_s+history_median 0.60, history_median+since_last_s 0.60, last_here+history_median 0.57, history_median+last_here 0.57, step+history_median 0.55, history_median+step 0.55
+    history_median <30s: told 3431, right 89%, of the truly short 90%, longest let in 340s | <60s: told 4281, right 90%, of the truly short 100%, longest let in 521s
+    since_last_s+history_median <30s: told 3779, right 87%, of the truly short 96%, longest let in 340s | <60s: told 4092, right 92%, of the truly short 98%, longest let in 521s
+
+held-out rho, builder trees | one signal: history_median 0.51, last_here 0.42, closure 0.35, rebuild_lines 0.33, dirty_in_closure 0.29 | pairs: since_last_s+history_median 0.62, history_median+since_last_s 0.62, history_median+files_changed 0.61, files_changed+history_median 0.61, lines_changed+history_median 0.61, history_median+lines_changed 0.61
+    history_median <30s: told 3435, right 87%, of the truly short 92%, longest let in 486s | <60s: told 3994, right 91%, of the truly short 100%, longest let in 521s
+    since_last_s+history_median <30s: told 3526, right 88%, of the truly short 96%, longest let in 300s | <60s: told 3871, right 93%, of the truly short 98%, longest let in 521s
+
+observed wait before a wide place 24001 s; the best pair, every build: ['since_last_s', 'history_median'] ; in builder trees: ['since_last_s', 'history_median']
+wide queue alone, three places:
+  arrival order                                                        20032 s  own <30 s  12037, 30-60  3651, 60+   4343; longest wait 215; over 5 min 0
+  shortest first by the kind's median                                  16400 s  -18%  own <30 s   8297, 30-60  2997, 60+   5106; longest wait 307; over 5 min 1
+  shortest first by the best pair                                      16216 s  -19%  own <30 s   8191, 30-60  3207, 60+   4818; longest wait 267; over 5 min 0
+  shortest first by the best pair, edits read where the tree is known   16501 s  -18%  own <30 s   8793, 30-60  3049, 60+   4659; longest wait 334; over 5 min 1
+  shortest first by the true seconds                                   13233 s  -34%  own <30 s   5384, 30-60  2884, 60+   4965; longest wait 276; over 5 min 0
+  shortest first by the best pair (edits), less 0.25 x its wait        15873 s  -21%  own <30 s   8080, 30-60  3134, 60+   4659; longest wait 228; over 5 min 0
+  shortest first by the best pair (edits), less 0.5 x its wait         16973 s  -15%  own <30 s   9070, 30-60  3309, 60+   4594; longest wait 207; over 5 min 0
+  shortest first by the best pair (edits), less 1.0 x its wait         17680 s  -12%  own <30 s   9958, 30-60  3342, 60+   4379; longest wait 198; over 5 min 0
+with the express lane's own 810 builds, three wide places:
+  lane of 1, today's telling                                           21422 s  own <30 s  12923, 30-60  3826, 60+   4673; longest wait 216; over 5 min 0
+  lane of 1, and any build told <30 s by the kind's median              6705 s  -69%  own <30 s   4169, 30-60  1164, 60+   1371; longest wait 148; over 5 min 0
+  lane of 1, and any build told <30 s by the best pair (edits)          7886 s  -63%  own <30 s   4952, 30-60  1322, 60+   1612; longest wait 150; over 5 min 0
+  lane of 1, and any build told <30 s by the true seconds              11279 s  -47%  own <30 s   4470, 30-60  3021, 60+   3787; longest wait 202; over 5 min 0
+  lane of 1, and any build told <60 s by the kind's median              6736 s  -69%  own <30 s   4223, 30-60  1165, 60+   1348; longest wait 148; over 5 min 0
+  lane of 1, and any build told <60 s by the best pair (edits)          6628 s  -69%  own <30 s   4181, 30-60  1058, 60+   1389; longest wait 117; over 5 min 0
+  lane of 1, and any build told <60 s by the true seconds               8771 s  -59%  own <30 s   4875, 30-60  1077, 60+   2820; longest wait 190; over 5 min 0
+  lane of 1, today's telling, wide shortest first (best pair)          17369 s  -19%  own <30 s   9435, 30-60  3097, 60+   4838; longest wait 334; over 5 min 1
+  lane of 1, told <60 s, wide shortest first (best pair)                6628 s  -69%  own <30 s   4181, 30-60  1058, 60+   1389; longest wait 117; over 5 min 0
+  lane of 2, today's telling                                           20032 s   -6%  own <30 s  12037, 30-60  3651, 60+   4343; longest wait 215; over 5 min 0
+  lane of 2, and any build told <30 s by the kind's median               737 s  -97%  own <30 s    407, 30-60   108, 60+    222; longest wait 48; over 5 min 0
+  lane of 2, and any build told <30 s by the best pair (edits)           976 s  -95%  own <30 s    517, 30-60   215, 60+    243; longest wait 84; over 5 min 0
+  lane of 2, and any build told <30 s by the true seconds               5082 s  -76%  own <30 s    135, 30-60  2198, 60+   2748; longest wait 195; over 5 min 0
+  lane of 2, and any build told <60 s by the kind's median               737 s  -97%  own <30 s    407, 30-60   108, 60+    222; longest wait 48; over 5 min 0
+  lane of 2, and any build told <60 s by the best pair (edits)           620 s  -97%  own <30 s    341, 30-60   119, 60+    159; longest wait 48; over 5 min 0
+  lane of 2, and any build told <60 s by the true seconds               2164 s  -90%  own <30 s    241, 30-60    26, 60+   1898; longest wait 182; over 5 min 0
+  lane of 2, today's telling, wide shortest first (best pair)          16501 s  -23%  own <30 s   8793, 30-60  3049, 60+   4659; longest wait 334; over 5 min 1
+  lane of 2, told <60 s, wide shortest first (best pair)                 620 s  -97%  own <30 s    341, 30-60   119, 60+    159; longest wait 48; over 5 min 0
+the control - the same builds and the same number of places, none kept for short builds (what a told lane adds is mostly the place):
+  4 places for any build, arrival order                                 6662 s  -69%  own <30 s   4215, 30-60  1058, 60+   1389; longest wait 117; over 5 min 0
+  4 places for any build, shortest first by the kind's median           6526 s  -70%  own <30 s   3920, 30-60   910, 60+   1696; longest wait 207; over 5 min 0
+  5 places for any build, arrival order                                  609 s  -97%  own <30 s    341, 30-60   108, 60+    159; longest wait 48; over 5 min 0
+  5 places for any build, shortest first by the kind's median            642 s  -97%  own <30 s    374, 30-60   108, 60+    159; longest wait 59; over 5 min 0
+what the lane is told, of 4281 wide builds: {'<30 s by kind': (4118, 342), '<30 s by full': (3746, 189), '<60 s by kind': (4140, 354), '<60 s by full': (4131, 371)} (told, of them 60 s or longer)
+shortest first, each half of the window, and other pairs:
+  first half, arrival order                                            18745 s  own <30 s  11099, 30-60  3546, 60+   4099; longest wait 215; over 5 min 0
+  first half, shortest first by kind                                   15390 s  -18%  own <30 s   7610, 30-60  2942, 60+   4837; longest wait 307; over 5 min 1
+  first half, shortest first by two                                    15122 s  -19%  own <30 s   7402, 30-60  3137, 60+   4583; longest wait 267; over 5 min 0
+  first half, shortest first by d                                      12382 s  -34%  own <30 s   4864, 30-60  2833, 60+   4685; longest wait 276; over 5 min 0
+  second half, arrival order                                            1248 s  own <30 s    899, 30-60   105, 60+    244; longest wait 72; over 5 min 0
+  second half, shortest first by kind                                    970 s  -22%  own <30 s    647, 30-60    55, 60+    269; longest wait 62; over 5 min 0
+  second half, shortest first by two                                    1055 s  -15%  own <30 s    750, 30-60    70, 60+    235; longest wait 177; over 5 min 0
+  second half, shortest first by d                                       812 s  -35%  own <30 s    481, 30-60    51, 60+    280; longest wait 70; over 5 min 0
+  shortest first by history_median+lines_changed                       16697 s  -17%  own <30 s   8582, 30-60  3224, 60+   4890; longest wait 352; over 5 min 1
+  shortest first by history_median+rebuild_lines                       16575 s  -17%  own <30 s   8621, 30-60  2977, 60+   4977; longest wait 351; over 5 min 1
+  shortest first by step+history_median                                16272 s  -19%  own <30 s   8341, 30-60  3069, 60+   4862; longest wait 343; over 5 min 1
+  shortest first by step+rebuild_lines                                 16662 s  -17%  own <30 s   8415, 30-60  3387, 60+   4859; longest wait 315; over 5 min 1
+  shortest first by step+dirty_in_closure                              16079 s  -20%  own <30 s   7876, 30-60  3108, 60+   5095; longest wait 303; over 5 min 1

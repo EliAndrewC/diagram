@@ -74,3 +74,14 @@ condition on the wide holders' p90s: the holders' peaks do not coincide, and the
 Not measured: a lane two wide itself - the replay takes the arrivals as they came. Falsifier: an OOM kill, or a sample over 7 GiB
 anonymous, with two `slot-small` builds running sends it back to 1 (`L7R_BUILD_SLOTS_SMALL=1` at once); the same replay over a later
 window finding under half the saving, the same. To three: 18% or more of a day's takers finding both places held. Both thresholds are GUESSes.
+
+## Idle trees, and shortest first by a predicted length (489 T56, measured 2026-12-18)
+
+`docs/records/measurements/2026-12-18/slot-queuing/results.md`, over 2026-12-17 21:00Z to 2026-12-18 15:05Z. Trees free under the
+cap came to 3,727 tree-minutes: 72% with no listed task left to start, 18% with the listed tasks overlapping a held tree, 7% with
+the list's one task held for the GM. Builders waited 270 minutes for a build slot. The best two signals of a build's length (the
+median of earlier builds of the same step and crates, and the time since it last ran in the tree) rank builds at 0.62; shortest
+first by them cuts the replayed wait 19%, by the kind alone 18%, by the true seconds 34%. An express lane admitted by predicted
+length cuts no more than one more ordinary place does (69% each, with memory and slowdown not charged). Left for more data:
+nothing is changed here. 489 T73 (say the run list is running dry) and T74 (a fourth place on trial) are filed, and T58's
+shortest-first is not earned by these figures.

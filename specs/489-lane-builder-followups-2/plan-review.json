@@ -324,6 +324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T56 (the GM's go-ahead on the queuing talk asked why trees sit idle and whether a build's length can be told)": {
+   "sha256": "cb92f34287dc082858dfce95c4033e6f7022063a9cd5db54a0cf93ba540fb7d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "be7d566fa523e1ce728ef0fd96d0f4afdee9c30ce47579ec1dc5bbabb63e6d11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2391,6 +2403,64 @@
      "why": "A choice of mechanism: the landing-bound next step the task asks about is held by the new rule, and the old rule accepts an item in words, which would not wake the session."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T56 (the GM's go-ahead on the queuing talk asked why trees sit idle and whether a build's length can be told)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T56 is a measurement only: no source changed, the method and figures kept in the slot-queuing record",
+     "class": "within",
+     "why": "The GM's go-ahead asks to measure builder idle time 'to figure out how to address that', and the talk asks for measurements before building. Nothing he asked T56 to build is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "Window is 2026-12-17 21:00Z to 2026-12-18 15:05Z; the task line's 'and to now' is not taken up",
+     "class": "within",
+     "why": "The GM set no window beyond the period after the latest major changes. 'And to now' is the session's own task wording, and the window is the live pool's own."
+    },
+    {
+     "id": "D3",
+     "summary": "Idle tree-minutes split by cause: no listed task left, only overlapping listed tasks, the one task held for the GM, the rest; work held on purpose counted at four walks",
+     "class": "within",
+     "why": "Answers why trees sit idle. The four parts sum to the stated 3,727, and the percentages agree with them. The buckets differ from the task line's, which are not the GM's words."
+    },
+    {
+     "id": "D4",
+     "summary": "Each named signal tested by rank correlation; the best pair is the earlier builds' median and time since the build last ran in the tree",
+     "class": "within",
+     "why": "This is the GM's 'some metric that would correlate very strongly with recompile times', cheap to read before a build. He left the metric open, crate count included."
+    },
+    {
+     "id": "D5",
+     "summary": "Both orders replayed (shortest first, and a lane admitted by predicted length), with a control of the same number of places and no prediction",
+     "class": "within",
+     "why": "Both of the GM's mechanisms are replayed. The control shows whether the gain comes from prediction or from the extra place, which is the 'whether this would address our throughput problems' he asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No lever adopted or declined here; shortest first and predicted-length admission are left to T58 on its own figures",
+     "class": "within",
+     "why": "The go-ahead has those two only if the predictor earns it. They are neither dropped nor declined, and the 19% against 18% for kind alone is stated openly."
+    },
+    {
+     "id": "D7",
+     "summary": "The run list running dry with no line saying so is found, not fixed here, filed as T73, landing before T74",
+     "class": "within",
+     "why": "Serves 'figure out how to address that': the largest idle cause gets a filed fix with an order, not an open-ended deferral."
+    },
+    {
+     "id": "D8",
+     "summary": "A fourth place for wide builds is filed as T74 for a live trial, landing before T58, with memory and slowdown stated as not charged",
+     "class": "within",
+     "why": "A filed follow-up, not behavior built here. Trying the larger, cheaper saving first follows the GM's 2026-12-16 rule on big savings for little effort, and T58 stays to be decided after it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2722,6 +2792,62 @@
      "summary": "A separate rule rather than widening the deferred one-off rule's verbs, which goes on leaving next steps unread",
      "class": "within",
      "why": "A choice of mechanism: the landing-bound next step the task asks about is held by the new rule, and the old rule accepts an item in words, which would not wake the session."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T56": {
+   "section_sha256": "66d41d121ba832af5f46ae1572e50ee8c99dcf65462955d7f6d1d625e4d633ab",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T56 is a measurement only: no source changed, the method and figures kept in the slot-queuing record",
+     "class": "within",
+     "why": "The GM's go-ahead asks to measure builder idle time 'to figure out how to address that', and the talk asks for measurements before building. Nothing he asked T56 to build is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "Window is 2026-12-17 21:00Z to 2026-12-18 15:05Z; the task line's 'and to now' is not taken up",
+     "class": "within",
+     "why": "The GM set no window beyond the period after the latest major changes. 'And to now' is the session's own task wording, and the window is the live pool's own."
+    },
+    {
+     "id": "D3",
+     "summary": "Idle tree-minutes split by cause: no listed task left, only overlapping listed tasks, the one task held for the GM, the rest; work held on purpose counted at four walks",
+     "class": "within",
+     "why": "Answers why trees sit idle. The four parts sum to the stated 3,727, and the percentages agree with them. The buckets differ from the task line's, which are not the GM's words."
+    },
+    {
+     "id": "D4",
+     "summary": "Each named signal tested by rank correlation; the best pair is the earlier builds' median and time since the build last ran in the tree",
+     "class": "within",
+     "why": "This is the GM's 'some metric that would correlate very strongly with recompile times', cheap to read before a build. He left the metric open, crate count included."
+    },
+    {
+     "id": "D5",
+     "summary": "Both orders replayed (shortest first, and a lane admitted by predicted length), with a control of the same number of places and no prediction",
+     "class": "within",
+     "why": "Both of the GM's mechanisms are replayed. The control shows whether the gain comes from prediction or from the extra place, which is the 'whether this would address our throughput problems' he asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No lever adopted or declined here; shortest first and predicted-length admission are left to T58 on its own figures",
+     "class": "within",
+     "why": "The go-ahead has those two only if the predictor earns it. They are neither dropped nor declined, and the 19% against 18% for kind alone is stated openly."
+    },
+    {
+     "id": "D7",
+     "summary": "The run list running dry with no line saying so is found, not fixed here, filed as T73, landing before T74",
+     "class": "within",
+     "why": "Serves 'figure out how to address that': the largest idle cause gets a filed fix with an order, not an open-ended deferral."
+    },
+    {
+     "id": "D8",
+     "summary": "A fourth place for wide builds is filed as T74 for a live trial, landing before T58, with memory and slowdown stated as not charged",
+     "class": "within",
+     "why": "A filed follow-up, not behavior built here. Trying the larger, cheaper saving first follows the GM's 2026-12-16 rule on big savings for little effort, and T58 stays to be decided after it."
     }
    ],
    "verdict": "CLEAR"

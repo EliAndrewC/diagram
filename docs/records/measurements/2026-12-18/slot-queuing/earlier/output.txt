@@ -1,0 +1,143 @@
+## 2 hold durations (hold mark -> its Phase end; sd = population sd)
+### counted wide (slot=wide) n=3437 med=5.1s p90=58.8s max=520.5s mean=22.0s CV=2.07
+   coverage build n=84 med=74.7s p90=174.2s max=295.1s mean=80.2s CV=0.84
+   test build n=764 med=7.2s p90=51.2s max=220.2s mean=20.5s CV=1.59
+   test run (cargo test) n=897 med=1.6s p90=15.7s max=165.6s mean=5.9s CV=1.96
+   clippy n=10 med=23.0s p90=101.8s max=142.1s mean=45.3s CV=1.03
+   tool build n=433 med=20.2s p90=164.5s max=520.5s mean=58.6s CV=1.52
+   guard-cases n=27 med=97.8s p90=263.0s max=278.3s mean=106.0s CV=0.89
+   prewarm build n=1222 med=6.2s p90=40.6s max=295.3s mean=15.8s CV=1.60
+### wide via lane overflow (slot=overflow) n=95 med=0.4s p90=38.0s max=149.5s mean=11.0s CV=2.27
+   test build n=95 med=0.4s p90=38.0s max=149.5s mean=11.0s CV=2.27
+### room slot (3rd, memory-gated) n=749 med=9.1s p90=84.1s max=254.7s mean=28.3s CV=1.53
+   coverage build n=41 med=141.0s p90=184.9s max=254.7s mean=118.4s CV=0.53
+   test build n=512 med=10.9s p90=65.7s max=230.8s mean=26.6s CV=1.47
+   test run (cargo test) n=183 med=4.0s p90=36.2s max=135.8s mean=12.8s CV=1.63
+   clippy n=8 med=21.8s p90=105.8s max=105.8s mean=37.5s CV=0.93
+   prewarm build n=5 med=28.7s p90=37.5s max=37.5s mean=21.2s CV=0.67
+### small lane n=810 med=0.7s p90=38.4s max=232.1s mean=11.4s CV=2.18
+   test build n=809 med=0.7s p90=38.4s max=232.1s mean=11.3s CV=2.18
+   clippy n=1 med=117.9s p90=117.9s max=117.9s mean=117.9s CV=0.00
+### critical n=483 med=23.5s p90=111.6s max=325.1s mean=42.6s CV=1.28
+   coverage build n=2 med=71.5s p90=235.6s max=235.6s mean=153.6s CV=0.53
+   test build n=222 med=16.6s p90=75.8s max=214.1s mean=30.0s CV=1.26
+   clippy n=76 med=26.7s p90=96.1s max=302.4s mean=48.5s CV=1.31
+   tool build n=152 med=35.5s p90=128.4s max=325.1s mean=55.6s CV=1.08
+   guard-cases n=31 med=2.0s p90=179.5s max=213.1s mean=47.8s CV=1.49
+### all wide-kind (wide+overflow+room) n=4281 med=5.6s p90=62.0s max=520.5s mean=22.9s CV=1.96
+### counted wide + overflow n=3532 med=5.1s p90=57.2s max=520.5s mean=21.7s CV=2.08
+hold-minutes by kind counted wide+overflow {'test run (cargo test)': 88.5, 'test build': 279.0, 'tool build': 422.9, 'prewarm build': 322.0, 'coverage build': 112.2, 'clippy': 7.5, 'guard-cases': 47.7} sum 1279.9## waits in window 1769 total s 48515
+ type A n 664 s 28731 med 20.8
+ type B n 1073 s 16712 med 4.5
+ type C n 32 s 3073 med 73.0
+ A by hold slot: Counter({'wide': 401, 'room': 147, 'small': 57, 'critical': 46, 'overflow': 13})
+ B by hold slot: Counter({'wide': 370, 'small': 338, 'room': 292, 'critical': 41, 'overflow': 32})
+ C by make: [('rust-test', 8), ('builder-checks', 8), ('', 4), ('tiers', 3), ('land', 3)] codes Counter({0: 1769})
+### type A (true slot waits), all lanes
+  own <30 s: waits=360 wait_s=15054 (54% of bucketed) mean_wait=41.8s median_wait=17.8s own_s_total=2568 wait/own=5.86
+  own 30-60 s: waits=114 wait_s=4363 (16% of bucketed) mean_wait=38.3s median_wait=20.1s own_s_total=4904 wait/own=0.89
+  own 1-3 min: waits=131 wait_s=7203 (26% of bucketed) mean_wait=55.0s median_wait=28.7s own_s_total=14095 wait/own=0.51
+  own 3-10 min: waits=40 wait_s=1473 (5% of bucketed) mean_wait=36.8s median_wait=16.3s own_s_total=10576 wait/own=0.14
+  own >10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  unbucketed (no hold end): n=19 wait_s=637
+### type A, wide-kind hold (wide+overflow+room)
+  own <30 s: waits=294 wait_s=12583 (52% of bucketed) mean_wait=42.8s median_wait=18.4s own_s_total=2227 wait/own=5.65
+  own 30-60 s: waits=105 wait_s=4138 (17% of bucketed) mean_wait=39.4s median_wait=20.2s own_s_total=4520 wait/own=0.92
+  own 1-3 min: waits=115 wait_s=6346 (26% of bucketed) mean_wait=55.2s median_wait=26.9s own_s_total=12515 wait/own=0.51
+  own 3-10 min: waits=36 wait_s=1333 (5% of bucketed) mean_wait=37.0s median_wait=15.7s own_s_total=9641 wait/own=0.14
+  own >10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  unbucketed (no hold end): n=11 wait_s=594
+### type A, small lane
+  own <30 s: waits=42 wait_s=556 (55% of bucketed) mean_wait=13.2s median_wait=5.3s own_s_total=292 wait/own=1.90
+  own 30-60 s: waits=6 wait_s=71 (7% of bucketed) mean_wait=11.8s median_wait=8.9s own_s_total=233 wait/own=0.30
+  own 1-3 min: waits=4 wait_s=385 (38% of bucketed) mean_wait=96.3s median_wait=24.0s own_s_total=320 wait/own=1.20
+  own 3-10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  own >10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  unbucketed (no hold end): n=5 wait_s=38
+### type A, critical
+  own <30 s: waits=24 wait_s=1915 (71% of bucketed) mean_wait=79.8s median_wait=88.2s own_s_total=49 wait/own=39.12
+  own 30-60 s: waits=3 wait_s=154 (6% of bucketed) mean_wait=51.3s median_wait=68.0s own_s_total=152 wait/own=1.01
+  own 1-3 min: waits=12 wait_s=472 (18% of bucketed) mean_wait=39.3s median_wait=33.8s own_s_total=1260 wait/own=0.37
+  own 3-10 min: waits=4 wait_s=140 (5% of bucketed) mean_wait=35.0s median_wait=32.1s own_s_total=935 wait/own=0.15
+  own >10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  unbucketed (no hold end): n=3 wait_s=6
+### type B (token-pool wait after take), by hold own duration
+  own <30 s: waits=680 wait_s=4401 (30% of bucketed) mean_wait=6.5s median_wait=2.0s own_s_total=6445 wait/own=0.68
+  own 30-60 s: waits=183 wait_s=3628 (25% of bucketed) mean_wait=19.8s median_wait=16.5s own_s_total=7867 wait/own=0.46
+  own 1-3 min: waits=133 wait_s=5776 (39% of bucketed) mean_wait=43.4s median_wait=20.0s own_s_total=13905 wait/own=0.42
+  own 3-10 min: waits=24 wait_s=900 (6% of bucketed) mean_wait=37.5s median_wait=18.1s own_s_total=5410 wait/own=0.17
+  own >10 min: waits=0 wait_s=0 (0% of bucketed) mean_wait=0.0s median_wait=0.0s own_s_total=0 wait/own=0.00
+  unbucketed (no hold end): n=53 wait_s=2006
+## 4 small lane
+ slot-small lines code counts (0 lane,2 overflow,1 none): Counter({0: 866, 2: 174})
+ slot-small span (wait for it) s by code: {0: 688.0, 1: 0, 2: 642.4}
+ slot-tell codes (0 told alone/1 not): Counter({1: 2631, 0: 1119}) by make top [(('prewarm', 1), 1118), (('builder-checks', 1), 1109), (('builder-checks', 0), 889), (('land', 1), 183), (('check-tier', 1), 154), (('rust-test', 0), 83)]
+ hold marks slot=small 866 overflow 96
+ lane waits (type A to a small hold): n 57 s 1049.7 median 6.6
+ overflow waits: n 13 s 223.9
+ wide(slot=wide) holds, steps build/check/lint, by short/single:
+   total 1671 own<60s 1598 ( 96 %) single-crate & compiled<=1: 1485 either 1624
+   of own<60s, tell code: Counter({None: 904, 1: 691, 0: 3})
+    build own<60: 700 hold-min 142.1
+    check own<60: 891 hold-min 79.8
+    lint own<60: 7 hold-min 1.9
+   their slot waits: n 112 wait_s 2917 mean 26.0
+   own<60s AND told alone (code0) yet wide: 3
+   test-build-only own<60s: 700 of 764## 6 utilization over 18.08 h; counted wide holds (wide+overflow) held at once, share of time: {0: '29.0%', 1: '23.9%', 2: '47.1%', 3: '0.0%'}
+   with room slot counted too: {0: '28.0%', 1: '17.3%', 2: '30.5%', 3: '23.9%', 4: '0.2%'}
+   room alone: {0: '67.5%', 1: '32.4%', 2: '0.1%'}
+   counted wide hold-minutes 1282.7 = 59.1 % of 2 slots x window
+   unmatched wide holds with no end (excluded): 61 of 3593
+## 1a builders in a slot wait (type A = waiting for a slot; builder trees b1-b9)
+   builder-minutes blocked: 270.0 ; all clones incl coordinator/land/check: 478.8 ; window minutes 1085
+   minutes with >=0.5 builder waiting (avg over the minute): 182  >=1: 111  >=2: 32 max 4.0
+   type B (token-pool wait after take, also a slot-wait line) builder-minutes: 228.7
+## 1b pool builder trees (replay of builder-pool.log take/release on b1-b9; final state matches builder-pool.json)
+   held-trees distribution (minutes): {0: 270, 1: 85, 2: 215, 3: 193, 4: 109, 5: 36, 6: 79, 7: 49, 8: 45, 9: 4}
+   free-under-cap tree-minutes (cap - held, cap 5 until 2026-12-17T23:19:16Z then 6): 3728 ; physical free of 9 b-trees tree-minutes: 6838
+   minutes with a free-under-cap tree AND >=1 builder in a slot wait: 117
+   count-refused events in window (cap full, a take refused): 2 ; memory-refused: 0
+## 6b sampler (10 s rows, load1 = 1-min load average; cores 22) by counted wide holds at sample time; n rows 6235
+   0 held: rows=1851 (30%) load1 mean=5.8 med=1.1 p90=16.3 | cpu_some stall s/s mean=0.03 p90=0.02 | rustc mean=0.4 | anon GiB mean=1.19 | mem_full s/s mean=0.001
+   1 held: rows=1447 (23%) load1 mean=21.0 med=15.9 p90=41.3 | cpu_some stall s/s mean=0.11 p90=0.46 | rustc mean=3.3 | anon GiB mean=2.78 | mem_full s/s mean=0.010
+   2 held: rows=2937 (47%) load1 mean=21.6 med=18.0 p90=34.7 | cpu_some stall s/s mean=0.09 p90=0.34 | rustc mean=4.4 | anon GiB mean=3.48 | mem_full s/s mean=0.017
+   not-both (0 or 1 held): load1 mean 12.5 med 9.05
+   both held (2): load1 mean 21.6 ; share of rows load1>22 cores: both 32 % vs not 18 %## wide-kind A-wait seconds by counted wide holds held at that second (sampled 1 s): {0: '4s 0%', 1: '1567s 6%', 2: '23422s 94%'}
+jobs 4281 observed wait total s (wait before mark) 24001 kind medians {'build': 7.9, 'tool-build': 20.2, 'prewarm': 6.2, 'lint': 24.0, 'cover-build': 88.9, 'check': 1.9, 'guard-cases': 97.8}
+servers 2
+  FIFO (arrival order): total wait 11154936s (185916 min); jobs waiting>5s 3763; by own bucket <30 s:8718451s, 30-60 s:1242688s, 1-3 min:997996s, 3-10 min:195802s, >10 min:0s
+  shortest-first, oracle (own duration known): total wait 1029481s (17158 min); jobs waiting>5s 2607; by own bucket <30 s:70410s, 30-60 s:24443s, 1-3 min:140958s, 3-10 min:793669s, >10 min:0s
+  express by kind-median prediction <30 s first, else FIFO: total wait 5227468s (87124 min); jobs waiting>5s 3691; by own bucket <30 s:3060951s, 30-60 s:613209s, 1-3 min:1281952s, 3-10 min:271356s, >10 min:0s
+  shortest-first by kind-median prediction: total wait 3189752s (53163 min); jobs waiting>5s 3028; by own bucket <30 s:1152228s, 30-60 s:404452s, 1-3 min:1293667s, 3-10 min:339405s, >10 min:0s
+servers 3
+  FIFO (arrival order): total wait 20032s (334 min); jobs waiting>5s 518; by own bucket <30 s:12037s, 30-60 s:3651s, 1-3 min:3231s, 3-10 min:1112s, >10 min:0s
+  shortest-first, oracle (own duration known): total wait 13233s (221 min); jobs waiting>5s 418; by own bucket <30 s:5384s, 30-60 s:2884s, 1-3 min:3547s, 3-10 min:1418s, >10 min:0s
+  express by kind-median prediction <30 s first, else FIFO: total wait 19206s (320 min); jobs waiting>5s 520; by own bucket <30 s:11076s, 30-60 s:3457s, 1-3 min:3625s, 3-10 min:1048s, >10 min:0s
+  shortest-first by kind-median prediction: total wait 16399s (273 min); jobs waiting>5s 441; by own bucket <30 s:8296s, 30-60 s:2998s, 1-3 min:3765s, 3-10 min:1341s, >10 min:0s### lane-class = test build/clippy: small+overflow takers and wide/room takers short(<60s) or one-crate jobs 2117 by slot taken {'room': 485, 'small': 810, 'overflow': 95, 'wide': 727} observed pre-take wait s 7668 (small-lane/overflow spans incl.)
+  arrivals finding 0/1/2/3+ lane-class builds in service (observed, any slot): {0: 1217, 1: 668, 2: 201, 3: 31} -> would use 2nd place if >=1: 900  3rd place if >=2: 232
+  share of window with 0/1/2/3+ lane-class builds in service: None
+    {0: '64.6%', 1: '25.3%', 2: '8.5%', 3: '1.6%'}
+   lane width 1 replay (FIFO, lane alone, no overflow): total wait 2394759s, jobs waiting >2s 1521, max 3271s
+   lane width 2 replay (FIFO, lane alone, no overflow): total wait 10111s, jobs waiting >2s 314, max 168s
+   lane width 3 replay (FIFO, lane alone, no overflow): total wait 654s, jobs waiting >2s 40, max 51s
+### as above plus cargo-test runs (check) of those kinds jobs 3197 by slot taken {'room': 668, 'wide': 1624, 'small': 810, 'overflow': 95} observed pre-take wait s 9873 (small-lane/overflow spans incl.)
+  arrivals finding 0/1/2/3+ lane-class builds in service (observed, any slot): {0: 1680, 1: 1043, 2: 418, 3: 56} -> would use 2nd place if >=1: 1517  3rd place if >=2: 474
+  share of window with 0/1/2/3+ lane-class builds in service: None
+    {0: '58.4%', 1: '27.3%', 2: '11.5%', 3: '2.8%'}
+   lane width 1 replay (FIFO, lane alone, no overflow): total wait 9219662s, jobs waiting >2s 2496, max 6743s
+   lane width 2 replay (FIFO, lane alone, no overflow): total wait 29300s, jobs waiting >2s 847, max 218s
+   lane width 3 replay (FIFO, lane alone, no overflow): total wait 1320s, jobs waiting >2s 76, max 61s
+### only builds that took the lane/overflow (slot-small class) jobs 905 by slot taken {'small': 810, 'overflow': 95} observed pre-take wait s 1574 (small-lane/overflow spans incl.)
+  arrivals finding 0/1/2/3+ lane-class builds in service (observed, any slot): {0: 743, 1: 149, 2: 13} -> would use 2nd place if >=1: 162  3rd place if >=2: 13
+  share of window with 0/1/2/3+ lane-class builds in service: None
+    {0: '85.1%', 1: '14.0%', 2: '0.7%', 3: '0.1%'}
+   lane width 1 replay (FIFO, lane alone, no overflow): total wait 15892s, jobs waiting >2s 229, max 225s
+   lane width 2 replay (FIFO, lane alone, no overflow): total wait 171s, jobs waiting >2s 7, max 56s
+   lane width 3 replay (FIFO, lane alone, no overflow): total wait 1s, jobs waiting >2s 0, max 0s
+## memory (sampler anon GiB; header prices a lane-class build <=1.42 GiB; kill ~9.3 GiB) by number of lane-class builds in service at the sample (set 1)
+  0 in service: samples=4049 anon med=2.21 p90=3.77 max=5.97 | shared.used (all containers) med=2.85 p90=4.49 max=6.98
+  1 in service: samples=1564 anon med=3.32 p90=4.59 max=6.03 | shared.used (all containers) med=4.01 p90=5.65 max=7.08
+  2 in service: samples=524 anon med=3.93 p90=4.96 max=5.91 | shared.used (all containers) med=4.77 p90=6.16 max=7.06
+  3+ in service: samples=98 anon med=3.87 p90=4.74 max=5.40 | shared.used (all containers) med=4.84 p90=5.73 max=6.63
+  >=2 lane-class AND both wide held: samples=559 anon med=4.02 max=5.91
+   samples with anon>=5.4 GiB overall in window: 34 of 6235 ; overall anon max 6.03 ; shared.used max 7.08
