@@ -48,6 +48,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [kind: local/tooling] the lane runner's resume of an ended run-list builder ignores make pool-hold: 489 T58 was held at ~16:20Z 2026-12-18 (REASON waits on the decision over T56's figures) and the runner briefed it again at 16:30Z (resume 2 of 2) - a resume reads the hold as a fresh handout does, so a held task's builder is not restarted
       research: rendering
+- [ ] T76 [kind: mechanism/tooling] the container's memory limit lowered while work runs (the GM 2026-12-18, request.md: he will lower it from 10 to 8 GiB, e.g. for a screen share, and wants work to go on without contending with the host): the sampler's step-down counts anonymous memory over a fixed L7R_MEM_MARGIN_GIB 7.0 (rust/gate/crates/measure_time/src/measure/sampler.rs MARGIN_GIB, 'GUESS: 3 GiB under the 10 GiB limit') though it samples memory.max - make the margin the live memory.max less 3 GiB, so a lowered limit steps the builder count down at once and a raised one steps it back; check the wide build slots and the token pool against the lowered limit (5.91 GiB peak with two lane builds, 489 T56) and lower the wide slots where it is too low for two; and when memory.max changes, a line to the coordinating session (the lane's owed lines or a hook's context) saying the old and new limit and what was stepped - with the session's instructions for it in docs/process (what to do: nothing but let the count step; stop no builder; report to the GM)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
