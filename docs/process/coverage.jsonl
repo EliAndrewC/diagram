@@ -208,3 +208,4 @@
 {"id": "RN-208", "source": "docs/process/reviewer-notes.md", "anchor": "Build-slot queuing: an express lane by predicted length, shortest-first in the wide queue, the lane's width a setting", "status": "UNCOVERED", "returns": []}
 {"id": "RN-209", "source": "docs/process/reviewer-notes.md", "anchor": "How narrow the builders' overlap rule should be", "status": "UNCOVERED", "returns": []}
 {"id": "RN-210", "source": "docs/process/reviewer-notes.md", "anchor": "Where coverage runs in the pipeline: builders, promotion or validation only", "status": "UNCOVERED", "returns": []}
+{"id": "RN-211", "source": "docs/process/reviewer-notes.md", "anchor": "When the GM's words read as a requirement change", "status": "UNCOVERED", "returns": []}
