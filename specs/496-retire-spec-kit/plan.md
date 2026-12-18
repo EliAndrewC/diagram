@@ -28,7 +28,8 @@ It stands until T14 deletes it, so this plan answers it.
 
 - **I, II, III, VII, VIII, IX, XI, XII, XIX**: N/A - no interface, pool content, in-world text, generator or map change; their rules
   are ruled by the inventory like the rest.
-- **IV, V**: PASS - a GM quotation moves whole, with its date, to one home (D3); no SOURCE block or `request.md` is edited.
+- **IV, V**: PASS - a GM quotation moves whole, with its date, to one home (D4); no SOURCE block is edited, and no words of
+  his already in `request.md` (T08 adds his answer).
 - **VI, XIII**: PASS - each task line says what proves it; `make done` is green at each landing, each deleting or moving line naming
   what must change in the same landing (D5 to D7).
 - **X, XVIII**: PASS - red-first tests; the shared ledgers' test is SC-006's (D7).
@@ -46,7 +47,7 @@ by the bytes of their sections (measured 2026-12-18, `awk` over the headings); t
 | T01 | VI; Development Workflow | 30,819 | `inventory/a-verify-and-workflow.md` |
 | T02 | X; XVIII; Technical Standards | 24,057 | `inventory/b-code-and-guards.md` |
 | T03 | XII; XIX | 29,217 | `inventory/c-research-and-placement.md` |
-| T04 | XIII to XVI; Governance | 23,749 | `inventory/d-defects-and-fidelity.md` |
+| T04 | the opening, before Principle I; XIII to XVI; Governance | 24,584 | `inventory/d-defects-and-fidelity.md` |
 | T05 | I to V; VII to IX; XI; XVII | 14,945 | `inventory/e-writing-and-pool.md` |
 | T06 | rules of ours in Spec Kit's files (D2) | 250,539 | `inventory/f-spec-kit-files.md` |
 
@@ -78,13 +79,15 @@ one builder could not hold a share. Such a task takes a number outside the range
 each of the two, by number, in the words the queue reads (`set_down_hooks.rs`'s `BEFORE`).
 
 **D5 - the citations and the constitution** (FR-004, FR-005; US2; US4 scenario 2). T12 takes code (`rust/`, `scripts/`, the `Makefile`,
-`tests/`), T13 text (`CLAUDE.md`, `.claude/agents/`, `docs/`, `research/`, `pool/`, `l7r/`, the templates of ours). Both search for
-every form: by numeral, by "Principle N", by clause, by path, and a bare "(XIII)". A citation is repointed by its row's home, and a
+`tests/`), T13 text (`CLAUDE.md`, `.claude/agents/`, `docs/`, `research/`, `pool/`, `l7r/`, `legacy-hand-authored-pool/`, where only
+the notes' citations change and never a map, and the templates of ours). Both search for every form: by numeral, by "Principle N", by clause, by path, and a bare "(XIII)". A citation is repointed by its row's home, and a
 review agent names a file its reader can open. T13 also rules each line of the plan template's Constitution Check by its row, and renames
 `docs/process/spec-kit-and-reviews.md` and its parts `docs/process/feature-work.md` (the session's choice: it says what the file is
 about), after the homes are written, since that file holds rule text a row may name as its home. T14
 first compares the constitution with the commits the inventory read: a rule added since gets a row, and where one would go, T14's
-builder stops there and hands back, deleting nothing, until the session has shown it to the GM as T08's were and he has answered. Then it runs SC-003's search and deletes the file. In the same landing: `docs_mechanism.rs`'s OPERATIVE list and
+builder stops there and hands back, deleting nothing, until the session has shown it to the GM as T08's were and he has answered. Then it deletes the file and runs SC-003's search, which must be clean but
+for FR-005's exceptions and the files T16 deletes, each named in the record; T24 runs it again over the whole tree with FR-005's
+exceptions alone. In the same landing: `docs_mechanism.rs`'s OPERATIVE list and
 the house-style case table's constitution row.
 
 **D6 - Spec Kit's files and our own route** (FR-006 to FR-008; US3). T15 writes the route in `CLAUDE.md` first, then the other live
@@ -141,6 +144,9 @@ every other task and runs SC-003, SC-005, SC-007 and SC-008 over the whole tree.
 order, since each such filing also joins the pool's standing run list.
 
 ## Review history
+
+- 2026-12-18, round 1: CHANGES REQUIRED, 3 items (the constitution's opening unassigned; T14's search before T16; the legacy pool's
+  notes in no task), applied, with the `request.md` wording.
 
 ## Task sections
 
