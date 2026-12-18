@@ -94,6 +94,8 @@ feature builds none of the move or the cap.
 
 ## Review history
 
+- 2026-12-18, round 1: FAITHFUL.
+
 ## Assumptions
 
 - The moved tasks' lines and plan sections carry their own detail (489 FR-004); this spec carries only the requirements they are
