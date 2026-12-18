@@ -53,3 +53,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [kind: local/tooling] make builder-done fails for a repair spanning features: the hand-in's scratch ref is named <feature>-<task> with the task as written, so T=T65,489:T80 F=490 (repair r628, 2026-12-18) asked git for refs/l7r/hand-in/490-489:T80, no valid ref name, and stopped with the work put back; name it under the task's own feature as builder_done.rs's ref_of does for the done refs (464 T129), at every site: rust/gate/crates/land/src/land/hand_in.rs (placed, spent, handed's key), hand_in/staged.rs (carried), hand_in/integrate.rs (scratch); red-first on a two-feature hold, T= naming both and the other feature's alone
       research: rendering
+- [ ] T70 [kind: docs/tooling] WHO_MAY_WRITE_WHERE process-format fix round 1 of T03: /diagram/.git/l7r-close-out/490-T03-format1.md, the findings verdict-apply set aside: history_on_change at docs/process/WHO_MAY_WRITE_WHERE/history.md, rules_testable at docs/process/WHO_MAY_WRITE_WHERE/why.md
+      research: rendering
