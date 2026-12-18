@@ -165,6 +165,8 @@ pub struct TextsAt {
     rev: String,
     listed: Option<Vec<String>>,
     texts: std::collections::BTreeMap<String, String>,
+    // The task map as `rev` holds it, read once ([`TextsAt::moves`], 489 T26).
+    moves: Option<std::sync::Arc<Vec<super::moved::Move>>>,
 }
 
 impl TextsAt {
@@ -176,7 +178,26 @@ impl TextsAt {
             rev: rev.to_owned(),
             listed: None,
             texts: std::collections::BTreeMap::new(),
+            moves: None,
         }
+    }
+
+    // GUARD_EDIT_OK: feature 489 T26 - an operation added: the task map and a feature's directory as `rev` holds them
+    // The task map (`speckit::moved::MAP`) as `rev` holds it, read now unless already read: no move where it is absent, and one
+    // with a malformed line moves nothing, as [`super::moved::resolve`] reads such a map (489 T26: rule 4 of the repair entries
+    // reads `origin/main`'s ticks, so it reads that rev's map, never a tree's).
+    pub fn moves(&mut self) -> std::sync::Arc<Vec<super::moved::Move>> {
+        let (dir, rev) = (&self.dir, &self.rev);
+        std::sync::Arc::clone(self.moves.get_or_insert_with(|| {
+            let map = super::moved::MAP.trim_start_matches("specs/");
+            let text = blobs(dir, rev, "specs", &[map]).remove(map).flatten();
+            std::sync::Arc::new(super::moved::parse(&text.unwrap_or_default()).unwrap_or_default())
+        }))
+    }
+
+    // Whether `rev` holds feature `key`'s one spec directory.
+    pub fn holds(&mut self, key: &str) -> bool {
+        self.spec_of(key).is_some()
     }
 
     // Feature `key`'s text ([`all_text_at`]'s), read now unless already read.

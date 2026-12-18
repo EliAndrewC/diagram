@@ -800,11 +800,23 @@ fn open_in(
 
 // Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule
 // 4, each feature's tasks text read once into `ticks` (out of [`open`] for its length, 468 T65). No task is not landed.
+// GUARD_EDIT_OK: feature 489 T26 - a fix: a closed feature's landed repair read as not landed once its directory was removed
+// Each task is read through `origin/main`'s task map (489 T26, plan D10, FR-008): `make task-move` renames a closing feature's open
+// entries alone, so an answered, superseded or landed one keeps the closed key, and once SC-003 removes its directory its ticks
+// read as none and a landed entry opened again. A task the map moves is landed where its successor's box is ticked; one of a closed
+// feature (a feature the map moves tasks out of) that the map leaves, its directory gone, is landed - the move carries every open
+// task, so one it left was not open. A feature no move names whose directory the rev lacks (not landed there yet) is not closed.
 fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
             let (k, id) = t.split_once(':').unwrap_or((key, t.as_str()));
-            crate::speckit::tasks::archived(ticks.get(k), id)
+            let moves = ticks.moves();
+            let from = (k.to_owned(), id.to_owned());
+            if let Some((k, id)) = crate::speckit::moved::follow(&moves, &from) {
+                return crate::speckit::tasks::archived(ticks.get(&k), &id);
+            }
+            let closed = moves.iter().any(|m| m.from.0 == k);
+            (closed && !ticks.holds(k)) || crate::speckit::tasks::archived(ticks.get(k), id)
         })
 }
 

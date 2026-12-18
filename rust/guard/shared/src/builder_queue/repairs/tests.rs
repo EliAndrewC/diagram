@@ -618,6 +618,8 @@ fn a_rest_line_carries_its_change_through_make() {
 }
 
 mod alone;
+// 489 T26: a closed feature's repairs read through the task map, its removed directory no reopening
+mod closed_feature;
 // 477 T108, T109: a feature-less repair held under main and briefed by REPAIR= alone
 mod featureless;
 // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside or waiting on a tooling fix, its own module (the file-scale bar)
