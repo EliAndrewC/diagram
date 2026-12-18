@@ -318,6 +318,8 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         open: &|| l7r_shared::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        // 477 T750: a recorded lane hold is a deliberate stop
+        held: &|| l7r_shared::deliberate::held(common),
         // 477 T617: the stalls the lane's records show, once and then hourly
         stalls: &|| {
             let at = now();

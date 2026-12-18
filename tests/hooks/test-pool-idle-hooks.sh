@@ -177,33 +177,35 @@ for c in "a483|round 2|a483b" "a483b|go on|" "amissing|go on|" "../x|go on|"; do
   [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
 done
 rm "$SA/agent-a483b.meta.json" "$SA/agent-a483b.jsonl"
-# --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
-# Stop with the release command; the escape LANE_HOLD_OK with its reason passes, recorded; a passing Stop says nothing of a hold
-# (the prompt names it: test-clone-sync-hooks.sh), and another rule's block ends with the hold's one line
+# --- 461 T152: the lane's hold (make lane-hold), as 477 T750 reads it: a deliberate stop. A passing Stop under it prints the hold's
+# one line, the lane rule's hold of the waiting hand-in not asked; a hold with hand-ins waiting past LANE_HOLD_STALE_S (30 minutes),
+# or standing past DELIBERATE_STOP_REMIND_S, holds the Stop ONCE with its reminder and the release command, no escape asked
+expect_said() {  # <what the case is> <words the line holds> [message]
+  run "${3:-The builders are running.}"
+  if [ "$RC" -eq 0 ] && ! grep -qF -- '"decision"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a pass saying '$2' ($1), got rc=$RC: $OUT"; fi
+}
 hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$CM/l7r-lane/hold.json"; }
 # the hold is placed now in every case, so each rendered message reads the same ("0 min") whenever the suite runs; a stale hold is
 # the bound set to 0 (the knob), a young one the default bound
 hold "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-expect_allow 'a young hold holds no stop and says nothing at it'
+expect_said 'a young hold holds no stop, its one line printed' "pool-idle: a deliberate stop: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release - the lane resting under it is no stall, so no watchdog or escape is asked for it"
 expect_allow 'a subagent under a hold' 'done' '{"agent_id": "a1b2"}'
-LANE_HOLD_STALE_S=0 expect_allow 'a hold past the bound that nothing waits under holds no stop'
+LANE_HOLD_STALE_S=0 expect_said 'a hold past the stale bound that nothing waits under holds no stop' 'a deliberate stop: the lane is HELD'
 # a hand-in queued under the hold: its commit on the pool's log and under its done ref
 git -C "$C" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
 sha=$(git -C "$C" rev-parse HEAD)
 git -C "$C" update-ref refs/l7r/done/461-T12 "$sha"
 printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s", "utc": "2026-11-28T19:05:00Z"}\n' "$sha" > "$CM/builder-pool.log"
-LW=$'LANE_WAIT_OK: the GM asked to stop'
-LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the bound' 'and 1 hand-in(s) wait under it. Release it before this turn ends (it starts the runner):' "$LW"
-LANE_HOLD_STALE_S=0 expect_block 'with the release command' "make -C $C lane-release" "$LW"
-LANE_HOLD_STALE_S=0 expect_block 'the escape named' 'LANE_HOLD_OK: <why the lane stays held, two words or more>' "$LW"
-LANE_HOLD_STALE_S=0 expect_block 'the bare hold escape' 'LANE_HOLD_OK with no reason' "$LW"$'\nLANE_HOLD_OK: later'
-LANE_HOLD_STALE_S=0 expect_allow 'the hold escape passes' "$LW"$'\nLANE_HOLD_OK: the hand landing still runs'
-grep -rqs '"rule": *"LANE_HOLD_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the hold escape's use is not in the guard log"; }
-expect_allow 'a young hold with a hand-in waiting holds no stop' "$LW"
-# another rule's block ends with the hold's one line
-expect_block 'a young hold ends the lane rule'"'"'s block' 'pool-idle: the lane is HELD ('
-expect_block '...its one line, with the release command' "1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release"
-rm "$CM/l7r-lane/hold.json" "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
+expect_said 'a young hold with a hand-in waiting holds no stop' '1 hand-in(s) waiting under it'
+LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the stale bound: reminded' "pool-idle: a deliberate stop has stood past its reminder bound: the lane is HELD (0 min, by the tree c: the hand landing of T101), 1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release. Said once: if it is over, release it; if not, end the turn again"
+LANE_HOLD_STALE_S=0 expect_said '...once' 'a deliberate stop: the lane is HELD'
+grep -rqs '"rule": *"lane-held-remind"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the hold's reminder is not in the guard log"; }
+rm -f "$CM/l7r-lane/deliberate-reminded.json"
+DELIBERATE_STOP_REMIND_S=0 expect_block 'a hold past the reminder bound: reminded' 'a deliberate stop has stood past its reminder bound'
+# released: the hand-in waiting with no wait running holds the Stop again, the lane rule's own block
+rm "$CM/l7r-lane/hold.json" "$CM/l7r-lane/deliberate-reminded.json"
+expect_block 'released: the waiting hand-in holds the stop' 'waiting on the lane, and no watchdog'
+rm "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
 expect_allow 'released: nothing said'
 # --- the handover note (470 T59; its restart half retired by 477 T269): past 200k the coordinator's Stop is held by no handover
 # rule, paused or not, and is still noted for make coordinator-handover; a SessionStart after /clear is handed nothing

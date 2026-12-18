@@ -3441,6 +3441,89 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T750": {
+   "section_sha256": "b7f8d4cc02611f279a9ea7ac8f3a6217badb9455b354933c4f6ff8d727251db6",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-hold-silences-what-it-stopped",
+     "summary": "Under a recorded lane hold, the Stop does not ask the lane rule's stall holds (Lane::Stalled, Lane::Held), the watchdog finds no tier-red/hand-in-waited/queued-unmoved stall, and the heartbeat and frozen-tier lines are written info.",
+     "class": "within",
+     "why": "This is the GM's case exactly (2026-12-17 ~16:2xZ: a stop hook that cannot tell 'deliberately stopped for a reason and stopped correctly' from 'not functioning', said of the Stop under his wind-down's lane hold). A hold stops every runner, so the lane not moving under it is the stop working, and silencing that stall is what was asked."
+    },
+    {
+     "id": "D2-pause-silences-nothing-here",
+     "summary": "A pool pause (the GM's or the soft cap's) with no lane hold is not a deliberate stop of the lane and silences no stall; 477 T400's pause_holds_wake stands; LANE_WAIT_OK naming the pause or soft cap still passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's 'a recorded hold or pause (or the soft cap's set-down) is a deliberate stop', but the task line is the session's own wording, and silencing stalls under a pause was ruled NOT LEGITIMATE in round 1. Silencing them would defeat the request's own purpose. The GM's pause words (2026-12-13) stop handouts while 'the in-progress stuff promotes and validates its way to main', so under a pause alone a lane that stops moving is 'not functioning' in his sense, not 'stopped correctly'. His case (hold and pause together) is fully covered by D1."
+    },
+    {
+     "id": "D3-hold-keeps-owed-dispatch",
+     "summary": "A hold does not silence the owed tier-review dispatch, either at the Stop (Lane::Owed) or in the watchdog (dispatch).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's 'holds no Stop ... while it stands'. It is legitimate on the purpose test, as round 1 ruled: the hold stops landings, not the coordinator's dispatch of a tier review. An owed dispatch left standing under a hold is not something the hold stopped, so silencing it would hide a real failure to function, which is the distinction the GM asked the hook to draw."
+    },
+    {
+     "id": "D4-hold-keeps-owed-list-wake",
+     "summary": "The owed list's wake source (Lane::Unwoken, the watchdog's unwoken finding) still holds under a hold.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the same purpose test as D3, and round 1 ruled the same way. The owed list holds dates and events the session set for itself, and the hold did not stop them. A missed owed item under a hold is 'not functioning', not 'deliberately stopped'."
+    },
+    {
+     "id": "D5-stale-hold-rule-to-once-a-hold-reminder",
+     "summary": "Under a hold, 461 T152's stale-hold rule (its Hold verdicts and the LANE_HOLD_OK escape) is replaced by a reminder said once per hold. The reminder fires when hand-ins have waited past LANE_HOLD_STALE_S or when the hold has stood past DELIBERATE_STOP_REMIND_S. LANE_HOLD_RELEASED's decision text, ident, history, guide rows and lane_hold.rs doc are amended, and 489 T21's filing is withdrawn because it is built here.",
+     "class": "within",
+     "why": "The task line asks for 'no escape while it stands' and 'one reminder line' for a hold past a bound. Round 1 ruled that keeping the per-turn escape was NOT LEGITIMATE. Amending the process decision is part of carrying that out, not added scope. The waiting-hand-ins trigger keeps a hand landing's hold from being forgotten, inside the same once-per-hold reminder."
+    },
+    {
+     "id": "D6-pause-still-silences-stale-bound",
+     "summary": "A pool pause still silences the hand-ins-waited trigger (468 T140, pause_silences). The reminder's own age bound still applies under a pause.",
+     "class": "within",
+     "why": "This keeps an existing process rule the request does not touch. Under the GM's hold-plus-pause case, the once-per-hold reminder still comes by its age bound, so nothing the request asked for is removed. It does not reverse D2: it concerns only when the hold's reminder fires, and silences no lane stall."
+    },
+    {
+     "id": "D7-reminder-holds-stop-once",
+     "summary": "The reminder holds the Stop once instead of printing a line, because a Stop's plain output is not read by the model (461 T143). A passing Stop still prints the hold's line for the transcript.",
+     "class": "within",
+     "why": "This is how the task line's 'one reminder line' is delivered so that it reaches the reader. Held once per hold, it is the reminder itself, not the per-turn stall hold the GM complained about. Round 1 judged the same decision and did not flag it."
+    },
+    {
+     "id": "D8-unreadable-hold-time-past-bound",
+     "summary": "An unreadable hold time counts as past the bound, as lane_hold::Standing::stale already reads one.",
+     "class": "within",
+     "why": "This is an implementation detail that matches existing behavior, and it errs toward reminding."
+    },
+    {
+     "id": "D9-remind-knob-two-hours",
+     "summary": "DELIBERATE_STOP_REMIND_S is set to two hours, labeled a GUESS.",
+     "class": "within",
+     "why": "The task line asks for 'a bound (a knob)'. Its value is the session's choice and is labeled a guess."
+    },
+    {
+     "id": "D10-hand-in-block-rendered-by-released-hold-case",
+     "summary": "The lane rule's hand-in block, which no suite case renders under a hold any more, is rendered by a released-hold case in the message suite.",
+     "class": "within",
+     "why": "This is test coverage that keeps an existing message checked after D1. It enforces existing behavior and adds no scope."
+    },
+    {
+     "id": "shared-reader-three-places",
+     "summary": "One shared reader, rust/guard/shared/src/deliberate.rs, serves three places: the pool-idle Stop, the watchdog's find and the wait's beat/step. It has a red-first test on the GM's case.",
+     "class": "within",
+     "why": "The task line names the Stop guard and the watchdog. The heartbeat and frozen-tier wakes are the watchdog's wait, which is the same 'woken over a deliberate stop' failure. The red-first test only enforces the requested behavior."
+    },
+    {
+     "id": "found-and-left-489-T23",
+     "summary": "The watchdog's batch-silent check reading a batch parked under validation=off as a stall is not covered here. It is filed as 489 T23 and lands before 489 closes.",
+     "class": "within",
+     "why": "This plan does not carve the case out as an exception to the rule it builds. A parked batch is not a recorded hold or pause, the mechanisms the GM's 2026-12-17 words were said about. It is filed as its own fix with a landing before its feature closes, so the defect is scheduled, not left in place."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7142,6 +7225,18 @@
   },
   "### T733 repair r608 (check-3064 red: T751's new callers of `log::read` met T733's shared rows)": {
    "sha256": "5e7b7a98ebea29aaf0f8beca9e6fb29d2bf302169f90f43b4d22e6971ce0e7ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T750 (the GM 2026-12-17 ~16:2xZ: a deliberate stop - a recorded lane hold - read as a stall)": {
+   "sha256": "ac9ffc9b0d4c6338cd7b85f49cae64fa2a8fb8c5d7c2f2a5145c5bb0189d687a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T750 Approach (checklist part A)": {
+   "sha256": "35868e2a1eced09f4004a66ac6d81d2fc425df040256269fa26aef961552f140",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -30250,6 +30345,180 @@
      "summary": "Repair r608: T751's three new callers of log::read (wound.rs's reversed find, wind.rs's three pops) borrow the shared Arc<Rows> and clone the one row each keeps (.iter().rev().find(..).cloned(), .last().cloned())",
      "class": "within",
      "why": "A type mend the compiler names; the rows each caller sees are the same in the same order, no whole-log copy made, as T733 meant; nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T750 (the GM 2026-12-17 ~16:2xZ: a deliberate stop - a recorded lane hold or pool pause - read as a stall)",
+    "### T750 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-hold-silences-lane",
+     "summary": "A recorded lane hold (make lane-hold) is a deliberate stop: under it the lane rule's stall (Lane::Stalled) is not asked at the Stop, the watchdog reports no stall (tier-red, hand-in-waited, queued-unmoved), and the heartbeat's and frozen tier's lines become info that wake no one.",
+     "class": "within",
+     "why": "The GM's own case (request line 385): the lane held for his wind-down, the Stop treating that deliberate stop as a stall. A held lane's stalled lane is the hold working - 'stopped correctly'. Reaching the watchdog and heartbeat as well as the Stop hook is inside what was asked: the GM, 2026-12-12 (lines 148-150), named the stop hooks and the periodic watchdog as one family of checks for a wrongly-stopped coordinator and asked that a genuinely stopped one not be woken pointlessly."
+    },
+    {
+     "id": "D2-pause-silences-lane-stalls",
+     "summary": "A recorded pool pause ALONE (the GM's make pool-pause, with no lane hold) is a deliberate stop that silences the lane rule's stall at the Stop, the watchdog's stalls (tier-red, hand-in-waited, queued-unmoved) and the heartbeat/frozen-tier wakes; 477 T400's pause_holds_wake is reversed and pause.rs and unwoken.rs's paused case are rewritten to it.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A pool pause stops dispatch, not the lane. The GM's own words on a pause (2026-12-13, line 172): 'Stop assigning new tasks to builders ... while the in-progress stuff promotes and validates its way to main' - under a pause the lane is meant to MOVE, so a lane that stalls under one is 'not functioning', the other side of the GM's 2026-12-17 distinction, and exactly what he asked the watchdog to catch (line 207: 'validation: 13 queued with nothing happening'). Silencing it inverts the requested distinction rather than drawing it. The GM's case had a hold AND a pause; the hold alone (D1) fixes it. The plan's only ground is the task line, which is the session's build, not the GM's words. Fix: a pause alone silences what it stopped (dispatch, D4) and leaves the lane's stall findings standing; keep T400's pause_holds_wake for the lane rule's stall part."
+    },
+    {
+     "id": "D3-softcap-silences-lane-stalls",
+     "summary": "The soft cap's set-down (a pool pause the soft cap records), with no lane hold, likewise silences the lane rule's stall, the watchdog's stalls and the heartbeat/frozen-tier wakes; unwoken.rs's soft-cap case is rewritten to it.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Judged apart from D2 because the soft cap is a usage cap, not an RCA pause. The plan offers no argument and the request no words that the soft cap stops the lane: the GM says he manages weekly usage with the soft cap (line 267), which bounds dispatch, and nothing says in-progress work stops promoting or that a stalled lane under it is 'stopped correctly'. An argument that waking the coordinator spends usage past the cap would have to be made and grounded in his words; it is not made. Presumed not legitimate."
+    },
+    {
+     "id": "D4-pause-silences-owed-dispatch",
+     "summary": "Under a pool pause (the GM's or the soft cap's) the lane rule's owed-dispatch hold and the watchdog's owed-dispatch finding are not asked.",
+     "class": "within",
+     "why": "A pause stops dispatch deliberately; a dispatch not made under it is the pause working (as POOL_TREES_KEPT_BUSY.pause_silences already reads it). This is the GM's distinction applied to what the pause stopped."
+    },
+    {
+     "id": "D5-hold-silences-owed-dispatch",
+     "summary": "Under a lane hold with no pool pause, the lane rule is silenced 'whole' - its owed-dispatch and owed-list holds too - and the watchdog reports no owed dispatch or unwoken finding.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A lane hold stops landings; it does not stop dispatch (that is what the pause is for). Under a hold alone, a dispatch owed and not made is not the hold 'stopped correctly' but something 'not functioning', so silencing it carries the hold's justification over to an unlike thing (one argument stretched over two classes). The plan's ground is the task line's 'holds no Stop, demands no watchdog' read as 'silence everything', which is the session's build; the GM's words draw the line at what was deliberately stopped. Fix: under a hold alone, the stall part of the lane rule is silenced (D1); owed dispatch (and any owed-list hold that is not the lane resting) still holds/wakes. If 'Unwoken' is purely a lane-resting finding it falls under D1; the plan should say which."
+    },
+    {
+     "id": "D6-stale-hold-rule-kept",
+     "summary": "LANE_HOLD_RELEASED's stale-hold rule is kept with its LANE_HOLD_OK escape: under a lane hold with no pause, once hand-ins wait past LANE_HOLD_STALE_S every Stop is held and an escape demanded each turn; left as 'Found and left', filed as 489 T21.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Under a recorded, reasoned hold, hand-ins waiting is the hold's own expected consequence - 'stopped correctly' - and the rule judges by hand-ins waiting, not by whether the hold is deliberate: it is the exact failure the GM named ('does not have a way to detect the difference'), producing the per-turn escape demand he was looking at. The plan itself calls it 'an escape demanded each turn while a deliberate stop stands'. Its stated reasons (another process decision's rule; 'changing it is the GM's call') are preservation of behavior the GM did not ask to preserve, and are inconsistent with the same plan reversing T400's pause_holds_wake process decision on its own authority. The forgotten-hold case the stale rule guards is covered by the new bounded reminder (D7). Deferral to 489 T21 does not cure it: it is a known defect of the change being made (a check refusing correct work), owed in this step. Fix: under a deliberate (recorded) hold, the stale-hold rule yields to the deliberate-stop reminder, or T750 states and the GM approves why it does not."
+    },
+    {
+     "id": "D7-reminder-as-held-stop",
+     "summary": "Past DELIBERATE_STOP_REMIND_S the Stop is held ONCE with a reminder naming the stop, a hold's waiting hand-ins and the commands that lift it, keyed by the stop's parts so a new hold or pause is reminded afresh; a passing Stop prints the stop's one line.",
+     "class": "within",
+     "why": "A one-time, bounded reminder serves the 'not functioning' side of the GM's distinction (a stop outlasting its purpose may be forgotten) without treating the deliberate stop as a stall each turn; the GM accepted a wake for a genuinely stopped coordinator so long as it is not every time (lines 148-150). Its premise that a Stop's printed output is not read by the model (461 T143) is not in the bundle and was not checked here; the ruling does not depend on it."
+    },
+    {
+     "id": "D8-unreadable-time-past-bound",
+     "summary": "An unreadable hold or pause time counts as past the bound (reminded once), as lane_hold::Standing::stale reads one.",
+     "class": "within",
+     "why": "A detail of the reminder's mechanism; it reminds rather than silences, so it narrows nothing."
+    },
+    {
+     "id": "D9-watchdog-still-says-faults",
+     "summary": "Under a deliberate stop the watchdog still says owed items coming due and held trees with no builder.",
+     "class": "within",
+     "why": "These are not the stopped thing resting; keeping them is the 'not functioning' side of the GM's distinction."
+    },
+    {
+     "id": "D10-one-two-hour-bound",
+     "summary": "One knob, DELIBERATE_STOP_REMIND_S, two hours (a GUESS), for both hold and pause.",
+     "class": "within",
+     "why": "A knob value is design. Note: its supporting figure 'lane_hold::STALE_S's 0.3 to 28.5 minutes' carries no date, method or m: key; it decides no ruling here since the knob is a declared GUESS, but should be labeled."
+    },
+    {
+     "id": "D11-hold-line-and-reminder-wording",
+     "summary": "The hold rule's own line no longer ends another rule's block; Hold::Named/Escaped carry no line; the reminder names the hold's waiting hand-ins (Deliberate::with_waiting); COORDINATOR_KEPT_AWAKE's card rewritten to deliberate_stop and its dotted name re-pointed.",
+     "class": "within",
+     "why": "Wording and record-keeping consequent on D1/D7; the card's content must follow whatever D2/D3/D5 are corrected to."
+    },
+    {
+     "id": "D12-order",
+     "summary": "After 477 T744; 477 T751 (the wind-down mode of make lane-hold) after it.",
+     "class": "within",
+     "why": "Ordering; narrows nothing."
+    }
+   ],
+   "tasks": [
+    "T750"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T750 (the GM 2026-12-17 ~16:2xZ: a deliberate stop - a recorded lane hold - read as a stall)",
+    "### T750 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-hold-silences-what-it-stopped",
+     "summary": "Under a recorded lane hold, the Stop does not ask the lane rule's stall holds (Lane::Stalled, Lane::Held), the watchdog finds no tier-red/hand-in-waited/queued-unmoved stall, and the heartbeat and frozen-tier lines are written info.",
+     "class": "within",
+     "why": "This is the GM's case exactly (2026-12-17 ~16:2xZ: a stop hook that cannot tell 'deliberately stopped for a reason and stopped correctly' from 'not functioning', said of the Stop under his wind-down's lane hold). A hold stops every runner, so the lane not moving under it is the stop working, and silencing that stall is what was asked."
+    },
+    {
+     "id": "D2-pause-silences-nothing-here",
+     "summary": "A pool pause (the GM's or the soft cap's) with no lane hold is not a deliberate stop of the lane and silences no stall; 477 T400's pause_holds_wake stands; LANE_WAIT_OK naming the pause or soft cap still passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's 'a recorded hold or pause (or the soft cap's set-down) is a deliberate stop', but the task line is the session's own wording, and silencing stalls under a pause was ruled NOT LEGITIMATE in round 1. Silencing them would defeat the request's own purpose. The GM's pause words (2026-12-13) stop handouts while 'the in-progress stuff promotes and validates its way to main', so under a pause alone a lane that stops moving is 'not functioning' in his sense, not 'stopped correctly'. His case (hold and pause together) is fully covered by D1."
+    },
+    {
+     "id": "D3-hold-keeps-owed-dispatch",
+     "summary": "A hold does not silence the owed tier-review dispatch, either at the Stop (Lane::Owed) or in the watchdog (dispatch).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line's 'holds no Stop ... while it stands'. It is legitimate on the purpose test, as round 1 ruled: the hold stops landings, not the coordinator's dispatch of a tier review. An owed dispatch left standing under a hold is not something the hold stopped, so silencing it would hide a real failure to function, which is the distinction the GM asked the hook to draw."
+    },
+    {
+     "id": "D4-hold-keeps-owed-list-wake",
+     "summary": "The owed list's wake source (Lane::Unwoken, the watchdog's unwoken finding) still holds under a hold.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the same purpose test as D3, and round 1 ruled the same way. The owed list holds dates and events the session set for itself, and the hold did not stop them. A missed owed item under a hold is 'not functioning', not 'deliberately stopped'."
+    },
+    {
+     "id": "D5-stale-hold-rule-to-once-a-hold-reminder",
+     "summary": "Under a hold, 461 T152's stale-hold rule (its Hold verdicts and the LANE_HOLD_OK escape) is replaced by a reminder said once per hold. The reminder fires when hand-ins have waited past LANE_HOLD_STALE_S or when the hold has stood past DELIBERATE_STOP_REMIND_S. LANE_HOLD_RELEASED's decision text, ident, history, guide rows and lane_hold.rs doc are amended, and 489 T21's filing is withdrawn because it is built here.",
+     "class": "within",
+     "why": "The task line asks for 'no escape while it stands' and 'one reminder line' for a hold past a bound. Round 1 ruled that keeping the per-turn escape was NOT LEGITIMATE. Amending the process decision is part of carrying that out, not added scope. The waiting-hand-ins trigger keeps a hand landing's hold from being forgotten, inside the same once-per-hold reminder."
+    },
+    {
+     "id": "D6-pause-still-silences-stale-bound",
+     "summary": "A pool pause still silences the hand-ins-waited trigger (468 T140, pause_silences). The reminder's own age bound still applies under a pause.",
+     "class": "within",
+     "why": "This keeps an existing process rule the request does not touch. Under the GM's hold-plus-pause case, the once-per-hold reminder still comes by its age bound, so nothing the request asked for is removed. It does not reverse D2: it concerns only when the hold's reminder fires, and silences no lane stall."
+    },
+    {
+     "id": "D7-reminder-holds-stop-once",
+     "summary": "The reminder holds the Stop once instead of printing a line, because a Stop's plain output is not read by the model (461 T143). A passing Stop still prints the hold's line for the transcript.",
+     "class": "within",
+     "why": "This is how the task line's 'one reminder line' is delivered so that it reaches the reader. Held once per hold, it is the reminder itself, not the per-turn stall hold the GM complained about. Round 1 judged the same decision and did not flag it."
+    },
+    {
+     "id": "D8-unreadable-hold-time-past-bound",
+     "summary": "An unreadable hold time counts as past the bound, as lane_hold::Standing::stale already reads one.",
+     "class": "within",
+     "why": "This is an implementation detail that matches existing behavior, and it errs toward reminding."
+    },
+    {
+     "id": "D9-remind-knob-two-hours",
+     "summary": "DELIBERATE_STOP_REMIND_S is set to two hours, labeled a GUESS.",
+     "class": "within",
+     "why": "The task line asks for 'a bound (a knob)'. Its value is the session's choice and is labeled a guess."
+    },
+    {
+     "id": "D10-hand-in-block-rendered-by-released-hold-case",
+     "summary": "The lane rule's hand-in block, which no suite case renders under a hold any more, is rendered by a released-hold case in the message suite.",
+     "class": "within",
+     "why": "This is test coverage that keeps an existing message checked after D1. It enforces existing behavior and adds no scope."
+    },
+    {
+     "id": "shared-reader-three-places",
+     "summary": "One shared reader, rust/guard/shared/src/deliberate.rs, serves three places: the pool-idle Stop, the watchdog's find and the wait's beat/step. It has a red-first test on the GM's case.",
+     "class": "within",
+     "why": "The task line names the Stop guard and the watchdog. The heartbeat and frozen-tier wakes are the watchdog's wait, which is the same 'woken over a deliberate stop' failure. The red-first test only enforces the requested behavior."
+    },
+    {
+     "id": "found-and-left-489-T23",
+     "summary": "The watchdog's batch-silent check reading a batch parked under validation=off as a stall is not covered here. It is filed as 489 T23 and lands before 489 closes.",
+     "class": "within",
+     "why": "This plan does not carve the case out as an exception to the rule it builds. A parked batch is not a recorded hold or pause, the mechanisms the GM's 2026-12-17 words were said about. It is filed as its own fix with a landing before its feature closes, so the defect is scheduled, not left in place."
     }
    ]
   }

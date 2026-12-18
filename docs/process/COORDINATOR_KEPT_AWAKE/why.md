@@ -15,8 +15,8 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   (an idle stop is quiet), a runner dead over an open batch past a 30 s grace (GUESS, above a start's 5 s and a short rebuild)
   or a hand-in no runner serves (one a `make lane-stop` left unserved is not said), a supervisor that gave up restarting the
   runner, a hold gone stale (`LANE_HOLD_STALE_S`, 30 minutes, a GUESS: above the slowest gate attempt, 28.5 minutes, so an older
-  hold over waiting work is more likely forgotten; the Stop held over hand-ins waiting under such a hold, naming
-  `make lane-release`, its escape `LANE_HOLD_OK` with a reason, is `LANE_HOLD_RELEASED`'s rule), an owed item come due since it
+  hold over waiting work is more likely forgotten; the Stop held once over hand-ins waiting under such a hold, naming
+  `make lane-release`, is `LANE_HOLD_RELEASED`'s rule), an owed item come due since it
   started, a pick newly offered since it started (one ranked below a standing pick too) with no builder in flight for 10 minutes
   (GUESS, above a builder's report-writing after its hand-in), a handout refusal cleared with the pool idle (at once), the lane
   drained. A hand-in whose runner start failed has nothing else to come while the Stop keeps the wait armed; under a hold no
@@ -81,6 +81,14 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming his stop, recorded. The pause's own mechanics,
   the soft cap's lift among them, are `POOL_TREES_KEPT_BUSY`'s. The watchdog reads no pause: it
   checks and wakes under one, for the same reason.
+- **`deliberate_stop`: a hold someone placed is not a stall.** A `make lane-hold` is recorded with its reason and time, and it
+  stops every runner, so the lane's work standing still under it is the hold working. The GM, 2026-12-17: "the stop hook itself
+  does not have a way to detect the difference between something that has been deliberately stopped for a reason and is
+  currently stopped correctly, versus something that is not functioning". So under a hold, `lane_wait_running` holds no Stop,
+  the watchdog finds no stall, and the wait writes its heartbeat and the frozen tier's line owing nothing. Do instead: the
+  coordinator's passing Stop prints the hold's one line, and `LANE_HOLD_RELEASED`'s reminder says a forgotten hold once. What
+  the hold did not stop still holds: `owed_dispatch_stop`, since a hold stops landings, not a tier review, and `unwoken_stop`,
+  since the owed list's dates are the session's own. A pool pause is no such stop of the lane (`pause_holds_wake`).
 
 **The escape** is for a wake the hook cannot see. Over `lane_wait_running`'s stall (its heartbeat) it passes any reason while a
 wait or the watchdog runs, since that wakes the session each ceiling; with neither it passes only the GM's stop or the soft

@@ -360,3 +360,45 @@ fn a_ceiling_said_is_not_said_again_when_develop_moves_by_a_filing() {
     // the next ceiling of the same freeze is said
     assert!(frozen(&[said], &"e".repeat(40), &c, true, 5500.0, 1800.0).is_some());
 }
+
+// 477 T750: under a deliberate stop - a recorded lane hold - the frozen tier's line is still written, once a ceiling, but `info`:
+// the tier resting is the hold working, so it wakes no one; under a pool pause alone (it stops handouts, not the lane) it owes.
+#[test]
+fn a_freeze_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_owes() {
+    let (_t, common, _develop, _hand_in, ct) = tiers("lane-wake-frozen-stopped");
+    at(
+        &common,
+        "2026-01-01T00:00:00Z",
+        "snapshot",
+        &json!({"tier": "check", "id": "check-1"}),
+    );
+    l7r_shared::pool_hold::pause(&common, "the GM's wind-down", "2026-01-01T00:00:00Z").unwrap();
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-01-01T00:00:00Z".to_owned(),
+        reason: "the GM's wind-down".to_owned(),
+        who: "the coordinator".to_owned(),
+    };
+    let tier_alive = || true;
+    let none = Vec::new;
+    let watch = Watch {
+        frozen_s: FROZEN_S,
+        unheld_s: UNHELD_S,
+        tier_alive: &tier_alive,
+        unheld: &none,
+    };
+    let mut asked = 0.0;
+    let full = log::read(&common);
+    assert!(super::step(&common, &watch, &full, ct + 2.0 * FROZEN_S, &mut asked).unwrap());
+    // the pause alone: the line owes
+    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    let full = log::read(&common);
+    assert!(super::step(&common, &watch, &full, ct + 4.0 * FROZEN_S, &mut asked).unwrap());
+    let said: Vec<Value> = log::read(&common)
+        .into_iter()
+        .filter(|l| l["why"] == FROZEN)
+        .collect();
+    assert_eq!(said.len(), 2, "{said:?}");
+    let owes = said[0].get(l7r_shared::lane_wake::INFO).is_none();
+    assert!(owes, "{said:?}");
+    assert_eq!(said[1][l7r_shared::lane_wake::INFO], true);
+}

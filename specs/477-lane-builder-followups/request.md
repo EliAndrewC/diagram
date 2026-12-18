@@ -148,3 +148,7 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 > you keep referring to validation as the bottleneck, but it's not actually bottlenecking anything because we don't actually care what is on main ... Things only need to reach develop in order to unblock further work ... the bottleneck is how long builders are taking and how long promotion is taking
 
 (the GM, 2026-12-17 ~15:4xZ, as 477 T744's task line quotes him, an ellipsis where it cuts his words)
+
+## 2026-12-17: a deliberate stop read as a stall (477 T750)
+
+The GM, ~16:2xZ, of the pool-idle Stop under the lane hold and pool pause of his wind-down: "the stop hook itself does not have a way to detect the difference between something that has been deliberately stopped for a reason and is currently stopped correctly, versus something that is not functioning"

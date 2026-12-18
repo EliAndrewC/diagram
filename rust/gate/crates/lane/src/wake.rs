@@ -684,12 +684,20 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let mut fields = s.fields();
-    // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own
-    if moving(all, (w.now)(), w.stall_s) {
+    // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own; and (477 T750) under a
+    // deliberate stop, a recorded lane hold, the lane rests by choice (a pool pause stops handouts, not the lane)
+    if moving(all, (w.now)(), w.stall_s) || stopped(w.common) {
         fields[INFO] = json!(true);
     }
     log::append(w.common, &now, "owed", &fields)?;
     Ok(true)
+}
+
+// 477 T750: whether a deliberate stop stands under `common` - a recorded lane hold (`l7r_shared::deliberate::held`), which stops
+// every runner: the heartbeat and the frozen tier's lines are then written [`INFO`], waking no one.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+pub(crate) fn stopped(common: &Path) -> bool {
+    l7r_shared::deliberate::held(common)
 }
 
 // Whether `full` (the lane's whole log, the tier's lines among it) holds the frozen tier's `owed` line ([`promotion::FROZEN`]) with

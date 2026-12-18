@@ -2,7 +2,7 @@
 
 ## The decision
 
-A lane hold is not left standing over waiting hand-ins: while `make lane-hold` stands, every prompt of the coordinating session names it in one line with `make lane-release`, and once hand-ins have waited under it `LANE_HOLD_STALE_S` the Stop is held with the release command; a hold nothing waits under holds no Stop.
+A lane hold is not left standing over waiting hand-ins: while `make lane-hold` stands, every prompt of the coordinating session names it in one line with `make lane-release`, and once hand-ins have waited under it `LANE_HOLD_STALE_S`, or it has stood `DELIBERATE_STOP_REMIND_S` (two hours, GUESS), the Stop is held ONCE a hold with a reminder naming it and the release command, no escape asked; a hold nothing waits under is reminded only past the second bound. (477 T750: a recorded hold is a deliberate stop, `COORDINATOR_KEPT_AWAKE.deliberate_stop`; the Stop held every turn with a `LANE_HOLD_OK` escape until then, written 118 times from 2026-11-27 to 2026-12-12 by `make guard-log`'s counts in `docs/process/COORDINATOR_KEPT_AWAKE/measurements/results/2026-12-12T14-52-43Z/counts.tsv`.)
 
 Label `CONVENTION`: the rule follows three restarts of a stopped lane by hand-ins on 2026-11-28 (461 T152); the row quotes no ruling of the GM's on it.
 

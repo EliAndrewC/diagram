@@ -10,6 +10,7 @@ use super::{find, last_write, transcript, Live, Readers};
 #[test]
 fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing_running() {
     let busy = std::cell::Cell::new(false);
+    let held = std::cell::Cell::new(false);
     let r = Readers {
         due: &|| vec![(3, "#3 brief T5 (when: 2026-12-12)".to_owned())],
         free_pick: &|| vec!["477 T5".to_owned(), "477 T6".to_owned()],
@@ -24,6 +25,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        held: &|| held.get(),
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
@@ -47,6 +49,12 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     );
     busy.set(true);
     assert_eq!(find(&r).len(), 5);
+    // 477 T750: under a recorded lane hold the lane's stall is the hold working, no finding; what the hold did not stop - the
+    // owed dispatch, the open items with nothing running - is still said
+    busy.set(false);
+    held.set(true);
+    let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
+    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "orphan", "unwoken"]);
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
@@ -55,6 +63,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         busy: &bool::default,
         orphans: &Vec::new,
         stalls: &Vec::new,
+        held: &bool::default,
     };
     assert!(find(&none).is_empty());
 }
