@@ -162,6 +162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)": {
+   "sha256": "8a26cd1530c6686d0ff52f66a5cdee585e8f6619343eb12c0ad4abf02c9221f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "b95c3100debf666a95fe7e011e8c40b89e17d97fe91b6b5c0e1cda8a41071378",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -850,6 +862,126 @@
      "why": "Text only, behavior unchanged; the process-format reviewer still judges the result (FR-009, FR-010)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-diff-base",
+     "summary": "Each bundle keeps the ident's files beside it (<IDENT>.files.json) and the next run's diff, unchanged list and changed history entries are read from that; not the previous commit, not a rebuild from the diff",
+     "class": "within",
+     "why": "The task line asks for the previous bundle's own text or commit as the base; this is the previous bundle's own text. Serves the GM's 'make the improvements and then do trial four' (2026-12-18)."
+    },
+    {
+     "id": "D2-old-bundles",
+     "summary": "A bundle written before this change has no kept files and is read as before",
+     "class": "within",
+     "why": "Reaches only rounds continuing a bundle already written; the result there is a fuller read, never a missed change, and every bundle from now on (trial 4's included) carries the files."
+    },
+    {
+     "id": "D3-fix-reader",
+     "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; the completed ones go back to verdict-apply in the same round, a builder gets only LEFT lines and what the second apply sets aside",
+     "class": "within",
+     "why": "The reader step the task line asks for. verdict-apply still applies the round (FR-009), the script still runs the close-out, and process-format's judging is not touched (FR-010); no finding is dropped."
+    },
+    {
+     "id": "D4-incomplete-reply",
+     "summary": "A reader reply that does not account for every finding sends all of them to the builder, as before",
+     "class": "within",
+     "why": "Falls back to the existing path when the reader fails; nothing is lost."
+    },
+    {
+     "id": "D5-card-size",
+     "summary": "A card's size alone still owes nobody (490 T65)",
+     "class": "within",
+     "why": "Leaves an existing rule of another task unchanged; nothing in this request asks to change it."
+    },
+    {
+     "id": "D6-guard-tier",
+     "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier (opus, medium) is verdict-apply's, marked a GUESS; a session started before the file runs it through the fallback",
+     "class": "within",
+     "why": "Needed for the step to run at all, and admits only the one agent; the tier is declared as a guess and narrows nothing asked."
+    },
+    {
+     "id": "D7-procedures-audits",
+     "summary": "The two procedures say the same for a pre-brief round run by hand, and the two audits cover the agent",
+     "class": "within",
+     "why": "The procedures' text is asked for by the task line; the audits only describe and check the same step."
+    },
+    {
+     "id": "D8-found-and-left",
+     "summary": "The classing of a third run's findings reads each earlier bundle's whole files alone and misses text a later bundle holds in its diff; left, filed as T74, lands before T53",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four'. This is a fault seen in the format rounds the trials measure, and a defect, not a mere difference: the block says the classing misses text and that the workflow's own sort classes the same text the other way, so one of the two answers wrongly. T68 is held to land before T04's trial, T74 only before T53, and the section does not say T53 comes before that trial, so trial 4 may run with the fault known. That which reading holds needs a ruling is a reason to get the ruling, not to run the trial first. Filing it apart is fine; the order is what is wrong. Cure: T74 lands before 490 T04's trial (here and on its task line), or the section states that T53 itself precedes that trial, or it is fixed in T68."
+    }
+   ],
+   "tasks": [
+    "T68"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-kept-files",
+     "summary": "Each bundle keeps the ident's files it was built from in <IDENT>.files.json; the next run's diff, unchanged list and changed history entries are read from that, not from the previous commit or a rebuilt diff",
+     "class": "within",
+     "why": "The task asks for the base to be found and the previous bundle's own text or commit used; this is the previous bundle's own text. An improvement a trial showed, made before the next trial, is what the GM asked for on 2026-12-18."
+    },
+    {
+     "id": "D2-older-bundles",
+     "summary": "A bundle written before this change has no kept files and is read as before",
+     "class": "within",
+     "why": "Concerns only bundles already written; every bundle from here on carries its files, so every later round, trial 4's included, gets the changed text alone."
+    },
+    {
+     "id": "D3-fix-reader",
+     "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; verdict-apply applies the completed findings in the same fix round. verdict-apply reading the code itself was weighed and not taken",
+     "class": "within",
+     "why": "The step the task line asks for: a reader that completes each FIX from the code with its path. FR-009 (verdict-apply applies) and FR-010 (a script runs the sequence) both stand."
+    },
+    {
+     "id": "D4-builder-remainder",
+     "summary": "A builder gets the LEFT lines (unsettled or changing code) and what the second apply sets aside, alone; a reply that does not account for every finding sends all of them to the builder",
+     "class": "within",
+     "why": "The task's 'a builder only for what it cannot settle or what changes code'; the incomplete-reply case drops no finding."
+    },
+    {
+     "id": "D5-third-run-classing",
+     "summary": "The third run's classing is fixed here: procedure-close and builder-brief read the files kept beside each earlier bundle, the close-out's sort reads the third run's own diff",
+     "class": "within",
+     "why": "This is the defect round 1 blocked for being left (D8-found-and-left). It is now fixed in both places that class, with a red test for each, and the approach says nothing is found and left."
+    },
+    {
+     "id": "D6-guard-and-tier",
+     "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier is opus medium like verdict-apply's, marked a guess; sessions started before the file use the fallback",
+     "class": "within",
+     "why": "What the new step needs in order to run; the tier is labeled a guess, and nothing asked for is reduced."
+    },
+    {
+     "id": "D7-procedures-and-audits",
+     "summary": "The two procedures say the same for a round run by hand before a brief, and the two audits cover the agent",
+     "class": "within",
+     "why": "The task asks for the pre-brief rounds' text to match."
+    },
+    {
+     "id": "D8-live-cost-at-trial-4",
+     "summary": "The step's cost in a live close-out is left for 490 T04's trial to show; this lands before that trial",
+     "class": "within",
+     "why": "The GM's order: make the improvements, then run trial four and look at its numbers. The rollout still waits for his go-ahead and nothing here touches that."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -878,6 +1010,63 @@
      "docs/process/reviewer-notes/part-17.md"
     ]
    }
+  },
+  "T68": {
+   "section_sha256": "93515c685b71aeff10c477c80aa2743c7f936e7ced0f81dfc70156cc641cccfd",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-diff-base",
+     "summary": "Each bundle keeps the ident's files beside it (<IDENT>.files.json) and the next run's diff, unchanged list and changed history entries are read from that; not the previous commit, not a rebuild from the diff",
+     "class": "within",
+     "why": "The task line asks for the previous bundle's own text or commit as the base; this is the previous bundle's own text. Serves the GM's 'make the improvements and then do trial four' (2026-12-18)."
+    },
+    {
+     "id": "D2-old-bundles",
+     "summary": "A bundle written before this change has no kept files and is read as before",
+     "class": "within",
+     "why": "Reaches only rounds continuing a bundle already written; the result there is a fuller read, never a missed change, and every bundle from now on (trial 4's included) carries the files."
+    },
+    {
+     "id": "D3-fix-reader",
+     "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; the completed ones go back to verdict-apply in the same round, a builder gets only LEFT lines and what the second apply sets aside",
+     "class": "within",
+     "why": "The reader step the task line asks for. verdict-apply still applies the round (FR-009), the script still runs the close-out, and process-format's judging is not touched (FR-010); no finding is dropped."
+    },
+    {
+     "id": "D4-incomplete-reply",
+     "summary": "A reader reply that does not account for every finding sends all of them to the builder, as before",
+     "class": "within",
+     "why": "Falls back to the existing path when the reader fails; nothing is lost."
+    },
+    {
+     "id": "D5-card-size",
+     "summary": "A card's size alone still owes nobody (490 T65)",
+     "class": "within",
+     "why": "Leaves an existing rule of another task unchanged; nothing in this request asks to change it."
+    },
+    {
+     "id": "D6-guard-tier",
+     "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier (opus, medium) is verdict-apply's, marked a GUESS; a session started before the file runs it through the fallback",
+     "class": "within",
+     "why": "Needed for the step to run at all, and admits only the one agent; the tier is declared as a guess and narrows nothing asked."
+    },
+    {
+     "id": "D7-procedures-audits",
+     "summary": "The two procedures say the same for a pre-brief round run by hand, and the two audits cover the agent",
+     "class": "within",
+     "why": "The procedures' text is asked for by the task line; the audits only describe and check the same step."
+    },
+    {
+     "id": "D8-found-and-left",
+     "summary": "The classing of a third run's findings reads each earlier bundle's whole files alone and misses text a later bundle holds in its diff; left, filed as T74, lands before T53",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four'. This is a fault seen in the format rounds the trials measure, and a defect, not a mere difference: the block says the classing misses text and that the workflow's own sort classes the same text the other way, so one of the two answers wrongly. T68 is held to land before T04's trial, T74 only before T53, and the section does not say T53 comes before that trial, so trial 4 may run with the fault known. That which reading holds needs a ruling is a reason to get the ruling, not to run the trial first. Filing it apart is fine; the order is what is wrong. Cure: T74 lands before 490 T04's trial (here and on its task line), or the section states that T53 itself precedes that trial, or it is fixed in T68."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

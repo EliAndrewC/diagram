@@ -802,3 +802,27 @@ fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
     assert!(text.starts_with("{\n \"tasks\""), "{text}");
 }
+
+// RED FIRST (490 T68): a later run's bundle holds a changed file in its diff alone, its whole text kept beside it as
+// `<IDENT>.files.json`, so text round 1's fix wrote and run 2 judged is text an earlier run saw, not new ground
+// (`third_run_classed`); read from the bundle's `### <file>` section alone it was in none.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn text_a_later_run_saw_in_its_diff_alone_is_no_new_ground() {
+    let root = repo();
+    let common = root.join(".git");
+    let card = "docs/process/X_Y/CLAUDE.md";
+    bundle(&root, "20261201T000000Z", "X_Y", &[(card, "The rule.\n")]);
+    let second = bundle(&root, "20261202T000000Z", "X_Y", &[]);
+    let kept = std::path::Path::new(&second).with_extension("files.json");
+    std::fs::write(kept, json!({card: "Round 1\nwrote this.\n"}).to_string()).unwrap();
+    let third = bundle(&root, "20261203T000000Z", "X_Y", &[]);
+    let of = |words: &str| {
+        let found = broken(card, words);
+        let text = format!("BUNDLE: {third}\nprocess-format: X_Y - 1 finding(s)\n{found}");
+        new_ground_run(&common, "X_Y", &text).is_some()
+    };
+    assert!(!of("Round 1 wrote this."));
+    assert!(!of("The rule."));
+    assert!(of("Round 2 wrote this."));
+}

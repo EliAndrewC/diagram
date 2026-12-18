@@ -29,7 +29,8 @@ different processes". The prompt carries:
   tree, then `cd <TREE> && make file-staged COMMITTED=1` before the reply), the coordinator's (`/diagram/.worktrees/coordinator`), or
   the task's HELD pool tree;
 - `FEATURE=<the number>`, `TASK=T<n>` (the task whose close-out this is), `ROUND=<1 or 2, or 3 for new ground>`;
-- `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`);
+- `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`, or `-facts<run>.md`:
+  the findings a first apply set aside, each `FIX:` completed from the code by the `fix-reader`, 490 T68);
 - `HELD=1` where the tree is a held pool tree.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -55,8 +56,9 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      its FIX says.
    - SET ASIDE, never guessed: a FIX that needs a change outside `docs/process/<IDENT>/` (a citation comment, a guard's code), a
      reason that neither the verdict nor the directory states (a source would have to be read), or another decision's rule (it
-     names the owner instead, which only a builder can settle). Each one set aside goes in your reply with its rule, for a
-     fix-round builder.
+     names the owner instead). Each one set aside goes in your reply with its rule and why, for the `fix-reader` to complete from
+     the code and a builder to take what it leaves.
+   - A completed finding (490 T68) has a `READ:` line, the evidence of its `FIX:`: apply the FIX, and write no part of `READ:`.
    - A SIZE ALONE (490 T65): a `terse_card` whose every named cut you made and whose card is still over the size is set aside in
      these words, `terse_card at <file> (every cut its FIX names is made; the card is <n> bytes)` - the workflow reads them and
      owes it no builder. One with a cut not made says so instead.

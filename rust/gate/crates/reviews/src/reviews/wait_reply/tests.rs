@@ -463,6 +463,7 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
     for typ in [
         "process-format",
         "verdict-apply",
+        "fix-reader",
         "claims-triage",
         "process-drift",
         "round-arbiter",

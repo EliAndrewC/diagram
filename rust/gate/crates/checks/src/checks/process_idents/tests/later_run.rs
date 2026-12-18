@@ -284,3 +284,46 @@ fn a_bundle_ending_on_a_file_s_heading_carries_that_file_no_text() {
     assert_eq!(got.len(), 1, "{got:?}");
     assert_eq!(got["docs/process/X/why.md"], "Why.");
 }
+
+// RED FIRST (490 T68): a third run is diffed from the second's own text. The second bundle carries a changed file in its diff alone
+// and an unchanged one by name alone, so the third, reading the files it carried whole, marked every line of every file added
+// (WHO_MAY_WRITE_WHERE's 20261218T192337Z bundle).
+#[test]
+fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
+    let root = repo("pf-later-third");
+    new_ident(&root, "NEW_RULE");
+    let why = format!("{DIR}/NEW_RULE/why.md");
+    let args = ["--format-bundle", "--idents", "NEW_RULE"];
+    // a run's bundle moved to `name`'s directory (the stamp is to the second, so two runs may share one), and its verdict there
+    let kept = |name: &str, out: &crate::checks::Outcome| -> PathBuf {
+        let said = out.stdout.split("Read the bundle ").nth(1).unwrap();
+        let bundle = Path::new(said.split(" and rule").next().unwrap());
+        let aside = root.join(".git/l7r-process-format").join(name);
+        std::fs::rename(bundle.parent().unwrap(), &aside).unwrap();
+        let verdict = root.join(".git").join(format!("{name}.md"));
+        let named = aside.join("NEW_RULE.md");
+        std::fs::write(&verdict, format!("BUNDLE: {}\n{VERDICT}", named.display())).unwrap();
+        verdict
+    };
+    let again = |verdict: &Path| {
+        let at = verdict.display().to_string();
+        run(&root, &[&args[..], &["--previous", &at]].concat())
+    };
+    put(&root, &why, "One.\nTwo.\n");
+    let first = kept("RUN1", &run(&root, &args));
+    put(&root, &why, "One.\nTwo, fixed.\n");
+    let run_2 = again(&first);
+    assert!(written(&run_2).contains("\n-Two.\n+Two, fixed.\n"));
+    let second = kept("RUN2", &run_2);
+    put(&root, &why, "One, too.\nTwo, fixed.\n");
+    let md = written(&again(&second));
+    let hunk = format!(
+        "--- {why} (previous)\n+++ {why} (now)\n@@ -1,2 +1,2 @@\n-One.\n+One, too.\n Two, fixed.\n"
+    );
+    assert!(md.contains(&hunk), "{md}");
+    assert!(!md.contains("@@ -0,0 "), "{md}");
+    let rest = "NOT BUNDLED: CLAUDE.md, history.md, ident.json, refs.json\n";
+    assert!(md.contains(rest), "{md}");
+    let none = "No entry of history.md changed since the previous run";
+    assert!(md.contains(none), "{md}");
+}

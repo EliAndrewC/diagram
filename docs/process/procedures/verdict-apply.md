@@ -34,7 +34,7 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   - Pitfall: 485 T24's close-out found 9 of its third run's 13 BROKEN on text its fix rounds wrote (485 T25); a passage the
     verdict does not name is new ground for the next run, so it is left as it stands.
 - Set aside, never guessed, a finding whose FIX needs a change outside the directory, a reason neither the verdict nor the
-  directory states, or another decision's rule; each goes in the reply for a fix-round builder, who reads the source notes.
+  directory states, or another decision's rule; each goes in the reply for the close-out's fact reading.
   - Pitfall: a reason restated from memory is what the decision quiz caught before 485 T130 dropped it (process-format.md,
     "The capture rules": the pilot's Q9), and a rule written for an owner no ident holds is what 485 T24's third run found five
     times.
@@ -49,8 +49,16 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
 
 ## Close-out
 
+- A set-aside finding's fact is read once, by the `fix-reader` (`.claude/agents/fix-reader.md`, 490 T68): given `TREE=`, `IDENT=`,
+  `VERDICT=` and the set-aside findings, it returns them as a verdict, each FIX completed from the code with its path on a
+  `READ:` line, and a `LEFT:` line for each it cannot settle or that changes code. The workflow keeps the completed ones as
+  `<COMMON>/l7r-close-out/<FEATURE>-<TASK>-facts<run>.md` and sends that to `verdict-apply` in the same round; only the `LEFT:`
+  lines, and what that second apply sets aside, go to a fix-round builder, who reads the source notes.
+  - Pitfall: a whole builder for facts the code states cost 2.2M tokens and 9.7 min (490 T61, conversion trial 2's); trial 3's
+    six, read once and applied, took 62 s and about 37k tokens for the apply.
 - The next `process-format` run on the ident, under process-format.md's stopping rule (`fix_rounds`, `third_run_classed`), or
   the round arbiter's ruling on its format trigger, judges the edit: the close-out cycle runs the bundle and the dispatch again
   after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to
   `make procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
-  - Pitfall: a set-aside finding, a size alone excepted, is still open: it goes to a fix-round builder before the next run, or that run finds it again.
+  - Pitfall: a set-aside finding, a size alone excepted, is still open: it is completed and applied, or built, before the next run, or
+    that run finds it again.

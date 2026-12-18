@@ -135,11 +135,33 @@ fn earlier<'a>(all: &'a [String], named: Option<&str>) -> Vec<&'a str> {
         .collect()
 }
 
-// The text of `ident`'s bundle in each of `runs`.
-fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<String> {
+// What a run saw: its bundle's text, and the ident's files kept beside it, `{path: text}` (`<IDENT>.files.json`, 490 T68), Null
+// for a bundle written before them. WHY: a later run's bundle holds a changed file in its diff alone, so text round 1's fix wrote
+// and run 2 judged was in no `### <file>` section and passed as new ground.
+struct Seen {
+    bundle: String,
+    kept: Value,
+}
+
+impl Seen {
+    // The text of `file` as the run saw it, empty where it saw none.
+    fn text(&self, file: &str) -> String {
+        self.kept[file]
+            .as_str()
+            .map_or_else(|| section(&self.bundle, file), str::to_owned)
+    }
+}
+
+// What each of `runs` saw of `ident`.
+fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<Seen> {
     runs.iter()
         .filter_map(|r| {
-            std::fs::read_to_string(common.join(RUNS).join(r).join(format!("{ident}.md"))).ok()
+            let path = common.join(RUNS).join(r).join(format!("{ident}.md"));
+            let kept = std::fs::read_to_string(path.with_extension("files.json"));
+            Some(Seen {
+                bundle: std::fs::read_to_string(path).ok()?,
+                kept: serde_json::from_str(&kept.unwrap_or_default()).unwrap_or_default(),
+            })
         })
         .collect()
 }
@@ -206,17 +228,17 @@ pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
 }
 
 // Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
-// earlier bundle's section of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
+// earlier run's text of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
 // file or words cannot be classed, so is not; one quoting several passages is new ground only where each is (490 T51, T53: the
 // pair read as one string stood in no bundle, so a passage an earlier run saw passed as a fix's).
-fn new_ground(seen: &[String], (file, words): &(Option<&str>, Option<&str>)) -> bool {
+fn new_ground(seen: &[Seen], (file, words): &(Option<&str>, Option<&str>)) -> bool {
     let (Some(file), Some(words)) = (file, words) else {
         return false;
     };
     let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
     let passages: Vec<String> = JOINED.split(words).map_while(Result::ok).map(one).collect();
-    !seen.iter().any(|bundle| {
-        let text = one(&section(bundle, file));
+    !seen.iter().any(|run| {
+        let text = one(&run.text(file));
         passages.iter().any(|p| text.contains(p))
     })
 }

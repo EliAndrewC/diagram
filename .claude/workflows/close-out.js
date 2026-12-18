@@ -27,7 +27,7 @@ const REPLY = {
   properties: {
     label: { type: 'string', description: 'the step label you were given' },
     verdict: { type: 'string', description: 'your reply\'s count or ruling line, exactly as your contract writes it' },
-    count: { type: 'integer', description: 'process-format: its findings; process-drift: DRIFTED, MISLABELED and CANNOT-TELL; claims-triage: TOUCHES lines; verdict-apply: findings set aside, or -1 refused; round-arbiter: 1 for accept, 0 otherwise' },
+    count: { type: 'integer', description: 'process-format: its findings; process-drift: DRIFTED, MISLABELED and CANNOT-TELL; claims-triage: TOUCHES lines; verdict-apply: findings set aside, or -1 refused; fix-reader: findings completed; round-arbiter: 1 for accept, 0 otherwise' },
     text: { type: 'string', description: 'your whole reply, exactly as you would have written it' },
   },
   required: ['label', 'verdict', 'count', 'text'],
@@ -47,15 +47,15 @@ const RUN = {
 }
 // THE FALLBACK (485 T145): a session started before an agent type's file existed has no such type - the coordinating session of
 // 2026-12-15 dispatching verdict-apply got "Agent type verdict-apply not found" (2026-12-16 ~07:0xZ). Under `fallback: true` (the
-// types 485 T132 and T133 added, NEW_TYPES) or `fallback: [<types>]`, and for the rest of the run once a typed call is refused
+// types 485 T132, T133 and 490 T68 added, NEW_TYPES) or `fallback: [<types>]`, and for the rest of the run once a typed call is refused
 // as not found (the probe), each stage of such a type runs as general-purpose, its prompt opening `Read .claude/agents/<type>.md
 // and act as that agent.` and the close-out's own line following it; the runner keeps its file's tier (sonnet, medium), a judgment
 // runs on the session's model, and the returned line names the fallback. A null reply is no probe: it is an agent that died.
 // A stand-in for a check (process-format, process-drift) owes its ledger row as the typed pass does (485 T147): the pass log
 // reads that opening and logs it under the type it read, its subject the CLOSE-OUT line after it (checks/passes.rs, `logged_as`),
-// so the ledger step's SUBJECT= takes it; the runner and verdict-apply are no checks and owe none either way.
+// so the ledger step's SUBJECT= takes it; the runner, verdict-apply and fix-reader are no checks and owe none either way.
 // The builder is the session's own type, never stood in for.
-const NEW_TYPES = ['close-out-runner', 'verdict-apply']
+const NEW_TYPES = ['close-out-runner', 'verdict-apply', 'fix-reader']
 const lacks = new Set(A.fallback === true ? NEW_TYPES : Array.isArray(A.fallback) ? A.fallback : [])
 if (lacks.has('builder')) throw new Error('close-out: fallback names builder, the session\'s own type: the builder is never stood in for')
 const fellBack = new Set()
@@ -92,6 +92,7 @@ const judgeOf = (type, call) => (step, body, phase) => {
 const judge = {
   'process-format': judgeOf('process-format', (p, o) => agent(p, { agentType: 'process-format', ...o })),
   'verdict-apply': judgeOf('verdict-apply', (p, o) => agent(p, { agentType: 'verdict-apply', ...o })),
+  'fix-reader': judgeOf('fix-reader', (p, o) => agent(p, { agentType: 'fix-reader', ...o })),
   'claims-triage': judgeOf('claims-triage', (p, o) => agent(p, { agentType: 'claims-triage', ...o })),
   'process-drift': judgeOf('process-drift', (p, o) => agent(p, { agentType: 'process-drift', ...o })),
   'round-arbiter': judgeOf('round-arbiter', (p, o) => agent(p, { agentType: 'round-arbiter', ...o })),
@@ -162,14 +163,14 @@ const said = r => (r ? r.line : 'no reply (the agent died or was skipped)')
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
 const takeCmd = HELD ? '' : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line.\n`
-const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.\nRun: git -C ${TREE} rev-parse HEAD - the sha in text.`, 'Format')
+const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.`, 'Format')
 if (failed(take)) return stopped(0, said(take))
 const OUT = `${take.path}/l7r-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
-// A set-aside finding, or a drift fix round, goes to a builder: in a held tree a resume of the task itself, else a filed task,
-// briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
+// A set-aside finding the fix-reader leaves (factsRead), or a drift fix round, goes to a builder: in a held tree a resume of the
+// task itself, else a filed task, briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
 // THE TASK IS FILED HELD FROM THE RUN LIST (490 T62, task_add/close_out.rs): filed plain it joined the list (477 T464) and the lane's
 // runner briefed it first, so this brief was refused and the close-out stopped (490 T02's, 2026-12-18). The brief lifts the hold; a
@@ -232,22 +233,57 @@ const builderRound = async (step, verdict, what, title = what) => {
   return {}
 }
 
-// What verdict-apply leaves to a builder. A SIZE ALONE OWES NONE (490 T65): a terse_card whose every named cut is made and whose card
-// is still over the size has no fix left that the verdict names - 490 T02's round 2 filed a builder for a card 240 bytes over - so
+// What verdict-apply set aside, `n` findings in `items`. A SIZE ALONE OWES NONE (490 T65): a terse_card whose every named cut is made
+// and whose card is still over the size has no fix left that the verdict names - 490 T02's round 2 filed a builder for a card 240 bytes over - so
 // the next process-format run reads the card as it stands. The item is read in the words verdict-apply.md sets. A list whose items
-// are not `count` many is not understood, so all of it goes to the builder. The filed title names each rule and file, never a
+// are not `count` many is not understood, so its line stands whole. The filed title names each rule and file, never a
 // reason, whose backticks a shell would run.
 const SIZE_ALONE = /^terse_card at [^(]*\(every cut its FIX names is made\b.*?\b\d[\d,.]* ?(bytes|KB)\b/is
-const applied = async (ap, step, file) => {
-  if (ap.count === 0) return {}
-  if (ap.count < 0) return builderRound(step, file, `every BROKEN finding (verdict-apply refused: ${ap.verdict})`)
+const asides = (ap, step) => {
   const items = (ap.text.split(/;\s*set aside:\s*/)[1] || '').split(/(?<=\)),\s+(?=\w+ at )/).map(i => i.trim()).filter(Boolean)
-  const lead = 'the findings verdict-apply set aside: '
-  if (items.length !== ap.count) return builderRound(step, file, `${lead}${ap.verdict}`)
+  if (items.length !== ap.count) return { n: ap.count, items: [ap.verdict] }
   const owed = items.filter(i => !SIZE_ALONE.test(i))
   if (owed.length < items.length) log(`close-out: ${step} - a card's size alone is left, no builder owed for it (490 T65)`)
-  if (!owed.length) return {}
-  return builderRound(step, file, `${lead}${owed.join(', ')}`, `${lead}${owed.map(i => i.split(' (')[0]).join(', ')}`)
+  return { n: owed.length, items: owed }
+}
+
+// A FACT THAT STANDS IN THE CODE IS READ, NOT BUILT (490 T68): verdict-apply reads no source, so a FIX whose fact stands in the code
+// was set aside to a whole builder (490 T61: 2.2M tokens, 9.7 min for trial 2's). Trial 3's six such findings were settled by
+// reading the facts once and giving verdict-apply the same findings with each FIX completed: 6 applied, 0 set aside, 62 s, about
+// 37k tokens. So the set-aside findings go to the fix-reader once, the verdict it completes to verdict-apply once more, and a
+// builder gets only what is left: what the reader could not settle or what changes code (its LEFT lines), and what the second
+// apply set aside. A reply that does not account for every finding is not trusted: all of them go to the builder, as before.
+const factsRead = async (set, step, file, round) => {
+  const r = await judge['fix-reader'](`facts${round}`, `TREE=${TREE} IDENT=${ID} VERDICT=${file}\nSET ASIDE (${set.n}): ${set.items.join(', ')}`, 'Format')
+  const text = r ? r.text : ''
+  const items = (text.match(/^LEFT: .+$/gm) || []).map(l => l.slice('LEFT: '.length).trim())
+  const completed = (text.match(/^\s*\w+: BROKEN\b/gm) || []).length
+  if (completed + items.length !== set.n) {
+    log(`close-out: ${step} - the fix-reader accounted for ${completed + items.length} of ${set.n} findings, all sent to a builder (490 T68)`)
+    return { items: set.items }
+  }
+  if (!completed) return { items }
+  const facts = `${OUT}/${F}-${T}-facts${round}.md`
+  const w = await run(`facts${round} verdict`, `Write this text to ${facts}, verbatim:\n<<<TEXT\n${text.replace(/^LEFT: .*$/gm, '').trim()}\nTEXT>>>`, 'Format')
+  if (failed(w)) return { stop: said(w) }
+  const ap = await judge['verdict-apply'](`apply${round} facts`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${round} IDENT=${ID} VERDICT=${facts}${HELD ? ' HELD=1' : ''}`, 'Format')
+  if (!ap) return { stop: `verdict-apply on ${facts} gave no reply` }
+  if (ap.count < 0) items.push(`every finding of ${facts} (verdict-apply refused: ${ap.verdict})`)
+  if (ap.count > 0) items.push(...asides(ap, step).items)
+  return { items, facts }
+}
+
+// A verdict-apply reply carried through: nothing left, or what it set aside read once and a builder for the rest.
+const applied = async (ap, step, file, round) => {
+  if (ap.count === 0) return {}
+  if (ap.count < 0) return builderRound(step, file, `every BROKEN finding (verdict-apply refused: ${ap.verdict})`)
+  const set = asides(ap, step)
+  if (!set.n) return {}
+  const left = await factsRead(set, step, file, round)
+  if (left.stop || !left.items.length) return left
+  const lead = 'the findings verdict-apply set aside: '
+  const read = left.facts ? ` (the FIXes completed from the code: ${left.facts})` : ''
+  return builderRound(step, file, `${lead}${left.items.join(', ')}${read}`, `${lead}${left.items.map(i => i.split(' (')[0]).join(', ')}`)
 }
 
 // The round arbiter on findings past the stopping rule; its ruling file is the record's evidence. The file holds the reply's one
@@ -279,15 +315,10 @@ let formatRuled = ''
 let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
-let firstBundle = ''
-let base = ''
 let classed = false
 for (; runNo <= 3; runNo++) {
   const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the bundle's directory in path.`, 'Format')
   if (failed(b)) return stopped(1, said(b))
-  if (!firstBundle) firstBundle = b.path
-  // the third run's sort reads the fix rounds' added lines against the tree as this close-out found it (a resume: as run `run` found it)
-  if (!base) base = take.text.trim()
   const fv = await judged('process-format', `format${runNo}`, b, `${ID}.md`, 'rule the ident in it', 'Format')
   if (fv.stop) return stopped(1, fv.stop)
   const v = fv.reply
@@ -298,17 +329,18 @@ for (; runNo <= 3; runNo++) {
   if (runNo < 3) {
     const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Format')
     if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
-    const br = await applied(ap, `process-format fix round ${runNo}`, file)
+    const br = await applied(ap, `process-format fix round ${runNo}`, file, runNo)
     if (br.stop) return stopped(1, br.stop, file)
     continue
   }
-  // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter)
-  const sort = await run('format3 sort', `Sort the findings of ${file} as your file says (the first run's bundle: ${firstBundle}; BASE: ${base}). Write the NEW GROUND findings as a verdict to ${OUT}/${F}-${T}-format3-new.md: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
+  // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter), sorted by
+  // its own bundle's diff, the text since run 2 (490 T68)
+  const sort = await run('format3 sort', `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${OUT}/${F}-${T}-format3-new.md: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
   if (failed(sort)) return stopped(1, said(sort), file)
   if (sort.count > 0) {
     const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD ? ' HELD=1' : ''}`, 'Format')
     if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
-    const br = await applied(ap, 'process-format new ground', sort.path)
+    const br = await applied(ap, 'process-format new ground', sort.path, 3)
     if (br.stop) return stopped(1, br.stop, sort.path)
   }
   if (sort.text.trim()) {

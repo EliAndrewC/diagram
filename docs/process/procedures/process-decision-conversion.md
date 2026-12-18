@@ -34,8 +34,8 @@ the default, re-filing it without the tag, with no escape.
 
 Before the brief, the session's (485 T32): a citation run (the working checklist's site list and citations, 485 T23) on a
 decision that has passed no `process-format` run since its conversion first runs `process-format` once on its directory, as the
-close-out does, its BROKEN findings fixed by a fix round, and the citation task is briefed after; the close-out's runs then
-judge the citations, not the earlier conversion's text. Pitfall: 485 T24's first close-out run found 7 BROKEN, all in the
+close-out does, its BROKEN findings fixed by a fix round (`verdict-apply.md`'s), and the
+citation task is briefed after; the close-out's runs then judge the citations, not the earlier conversion's text. Pitfall: 485 T24's first close-out run found 7 BROKEN, all in the
 earlier conversion's text, not the citations (`docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
 `make builder-brief` holds it (485 T44): a task's first brief on an ident already in the new layout is refused until the run's
 passing reply, or the round arbiter's ruling on the format trigger, is saved as `<IDENT>-verdict.md` beside its bundle under
@@ -161,8 +161,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 
 - process-format under its stopping rule: `make process-format-bundle IDENTS=<IDENT>` (later runs `PREVIOUS=`), one `process-format` dispatch on it,
-  each BROKEN finding applied by the verdict-apply step (`docs/process/procedures/verdict-apply.md`, 485 T132), a finding it
-  sets aside fixed by a fix-round builder briefed from the verdict (it reads the source notes first). At most two fix
+  each BROKEN finding applied by the verdict-apply step (`verdict-apply.md` here, 485 T132), a finding it
+  sets aside completed from the code by `fix-reader`, its rest a fix-round builder's (490 T68). At most two fix
   rounds (`fix_rounds`); the third run's findings are classed (`third_run_classed`), those on text a fix wrote or on a file new
   to the bundle fixed with no further run (`new_ground_fixed`), and those on text an earlier run saw put to the round arbiter
   in one `make arbiter-ask` (`old_text_to_arbiter`), whose ruling binds. Closes on the last run's verdict passing, or an

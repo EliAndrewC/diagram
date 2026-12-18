@@ -8,10 +8,12 @@ first-audit: the next close-out after 485 T132 lands: each verdict-apply dispatc
 command: make rust-test CRATE=rust/gate/crates/plan ONLY="plan::procedure::apply" (the opening check); make rust-test CRATE=rust/gate/crates/reviews ONLY="reviews::wait_reply::tests" (its wait form and the agent file's reply line)
 falsifier: the next process-format run finding more on text the apply step wrote than a builder round's text drew (485 T24: 9 of 13 on fix-round text), or most findings set aside to a builder anyway
 threshold: more than half of a run's findings set aside, or a run after an apply step finding more on the step's text than on the rest (GUESS figures); its opus at medium effort is a GUESS tier, unmeasured
-cost: per fix round one agent (opus, medium) reading the verdict and the ident's directory; a set-aside finding still costs a builder round
+cost: per fix round one agent (opus, medium) reading the verdict and the ident's directory; a set-aside finding costs one fix-reader (opus, medium) and a second apply, a builder round only where it is LEFT (490 T68)
 last-audited: never
 cadence-days: 14
 covers: .claude/agents/verdict-apply.md
+covers: .claude/agents/fix-reader.md
+covers: standing orders of .claude/agents/fix-reader.md: each set-aside finding's fact read once from the code, its FIX completed with a READ: path or the finding LEFT for a builder; nothing edited or ruled (490 T68; before: 490 T61's builder, 2.2M tokens, 9.7 min; trial 3's six by hand: 62 s, about 37k tokens for the apply)
 covers: standing orders of .claude/agents/verdict-apply.md and docs/process/procedures/verdict-apply.md: make procedure-apply first; each quoted passage edited as its FIX says, nothing beyond the verdict; what needs a source, a change outside the directory or another decision's rule set aside; make process-refs and the ident and text checks; a pathspec commit of the directory (staged only in a held tree); a one-line reply waited on by make wait-reply FORM=verdict-apply
 ---
 

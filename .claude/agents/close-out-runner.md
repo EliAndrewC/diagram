@@ -33,9 +33,11 @@ as `process-measurer`'s does; medium is a GUESS, not measured.
 - Return what the prompt asks in its fields: `ok`, `line` (the one line it names - a command's printed line verbatim), `prompt`
   (a dispatch line or block the command printed, whole and verbatim), `path` (the file or directory it names), `text` (where
   asked) and `count` (where asked, else 0). Leave a field you were not asked for empty.
-- A sort of format findings (the third run, `third_run_classed`): a finding is NEW GROUND where its `AT:` file was in no earlier
-  run's bundle, or its `WORDS:` stand in a line the fix rounds added (`git -C <TREE> diff <BASE> -- docs/process/<IDENT>/`, its
-  `+` lines, `<BASE>` the prompt's); every other finding is OLD. You compare text, you do not judge a finding.
+- A sort of format findings (the third run, `third_run_classed`): read "The diff since the previous run" in
+  the bundle your prompt names. A finding is OLD where its `WORDS:` stand in the previous run's text of its `AT:` file - the
+  diff's ` ` and `-` lines of that file joined to one line, whitespace collapsed, or the file whole under its `### ` heading,
+  unchanged - and NEW GROUND where they do not; a `WORDS:` quoting several passages is OLD where any is. You compare text, you
+  do not judge a finding.
 
 ## What you do NOT do
 

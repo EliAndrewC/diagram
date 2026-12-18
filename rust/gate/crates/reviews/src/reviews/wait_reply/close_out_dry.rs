@@ -14,7 +14,8 @@ use serde_json::{json, Value};
 // verdict-apply's counts, `format` process-format's (485 T163), `arbiter` the round arbiter's replies, `builder` and `review`
 // the builder's and the plan review's replies (else `handed in` and `CLEAR`), `runner` a step's replies by its step name, each
 // over the clean one; `formatted`, `triage` and `drift` (490 T65) process-format's, the triage's and process-drift's replies, each
-// over a judged one, and `applied` verdict-apply's reply lines.
+// over a judged one, and `applied` verdict-apply's reply lines, `facts` the fix-reader's
+// replies (490 T68; else one that accounts for nothing).
 const HARNESS: &str = r"
 const fs = require('fs')
 const [file, argsJson, failType, sceneJson] = process.argv.slice(1)
@@ -39,6 +40,7 @@ const agent = async (prompt, opts) => {
   if (as === 'process-drift') return { label: opts.label, verdict: 'v', count: 0, text: 'VERDICT k IN-STEP - ok', ...next(scene.drift, {}) }
   if (as === 'round-arbiter' && scene.arbiter) return { label: opts.label, ...next(scene.arbiter, {}) }
   if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: next(scene.applied, 't') }
+  if (as === 'fix-reader') return { label: opts.label, verdict: 'v', count: 0, text: 't', ...next(scene.facts, {}) }
   if (as === 'builder') return next(scene.builder, 'STATE: handed in to the lane')
   if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
   return { label: opts.label, verdict: 'v', count: 0, text: 't' }
@@ -592,4 +594,106 @@ fn a_mislabeled_claim_alone_owes_the_drift_fix_round() {
     assert_eq!(of_type(&calls, "builder"), 1);
     let sent = prompt_of(&calls, "builder process-drift fix round");
     assert!(sent.contains("MISLABELED"), "{sent}");
+}
+
+// RED FIRST (490 T68): a finding verdict-apply sets aside because its fact stands in the code goes to the fix-reader, which completes
+// its FIX from the code, and to verdict-apply again on the completed verdict - trial 3's six settled so in 62 s, where trial 2's
+// went to a whole builder (2.2M tokens); a builder is sent only what the reader leaves
+const FACT: &str = "reasons_sourced at docs/process/X/why.md (the reason is in the guard's code, not in the verdict)";
+const CODE: &str =
+    "rules_testable at docs/process/X/CLAUDE.md (the guard's own message must change)";
+const COMPLETED: &str = "BUNDLE: /b/X.md\nprocess-format: X - 1 finding(s)\n\nreasons_sourced: BROKEN\nAT: docs/process/X/why.md\nWORDS: \"w\"\nWHY: y.\nFIX: \"the floor is 2 s\"\nREAD: rust/guard/src/guards/x.rs:12";
+
+fn set_aside(items: &[&str]) -> String {
+    let (n, list) = (items.len(), items.join(", "));
+    format!("verdict-apply: X - 1 applied, {n} set aside; committed a1; set aside: {list}")
+}
+
+// A run whose applies count `counts` and reply `applied`, the fix-reader replying `read`, `over` the runner's steps beside the filing.
+fn facts_run(
+    counts: &[i64],
+    applied: &[String],
+    read: &Value,
+    over: &Value,
+) -> (String, Vec<Value>) {
+    let mut steps = json!({FILE: [{"line": "T999", "prompt": BRIEF}]});
+    let over = over.as_object().unwrap().clone();
+    steps.as_object_mut().unwrap().extend(over);
+    let scene = json!({"apply": counts, "applied": applied, "facts": read, "runner": steps});
+    scene_run(&json!({}), "", &scene)
+}
+
+#[test]
+fn a_finding_set_aside_for_a_fact_in_the_code_is_completed_and_applied_with_no_builder() {
+    let none = json!({});
+    let read = json!([{"count": 1, "text": COMPLETED}]);
+    let (result, calls) = facts_run(&[1, 0], &[set_aside(&[FACT])], &read, &none);
+    ends(&result, "; fallback none");
+    assert_eq!(of_type(&calls, "builder"), 0);
+    let sent = prompt_of(&calls, "fix-reader facts1");
+    let told = "TREE=/t IDENT=X VERDICT=/t/l7r-close-out/485-T136-format1.md\nSET ASIDE (1): ";
+    assert!(sent.contains(&format!("{told}{FACT}")), "{sent}");
+    let facts = "/t/l7r-close-out/485-T136-facts1.md";
+    let kept = prompt_of(&calls, "runner facts1 verdict");
+    let whole = kept.contains(facts) && kept.contains(&format!("<<<TEXT\n{COMPLETED}\nTEXT>>>"));
+    assert!(whole, "{kept}");
+    let again = prompt_of(&calls, "verdict-apply apply1 facts");
+    let ok = again.contains(&format!("ROUND=1 IDENT=X VERDICT={facts}"));
+    assert!(ok, "{again}");
+
+    // what the reader leaves, and what the second apply sets aside, are the builder's, and those alone
+    let left = format!("{COMPLETED}\n\nLEFT: {CODE}");
+    let read = json!([{"count": 1, "text": left}]);
+    let (_, calls) = facts_run(&[2, 0], &[set_aside(&[FACT, CODE])], &read, &none);
+    let kept = prompt_of(&calls, "runner facts1 verdict");
+    assert!(!kept.contains("LEFT:"), "{kept}");
+    let sent = prompt_of(&calls, "builder process-format fix round 1");
+    let ok = sent.contains(CODE) && !sent.contains(FACT);
+    assert!(ok, "{sent}");
+    let twice = [set_aside(&[FACT, CODE]), set_aside(&[FACT])];
+    let (_, calls) = facts_run(&[2, 1], &twice, &read, &none);
+    let sent = prompt_of(&calls, "builder process-format fix round 1");
+    assert!(sent.contains(CODE) && sent.contains(FACT), "{sent}");
+    // nothing completed: no second apply
+    let text = format!("process-format: X - 0 finding(s)\nLEFT: {CODE}");
+    let read = json!([{"count": 0, "text": text}]);
+    let (_, calls) = facts_run(&[1], &[set_aside(&[CODE])], &read, &none);
+    assert_eq!(of_type(&calls, "fix-reader"), 1);
+    assert_eq!(of_type(&calls, "verdict-apply"), 1);
+    assert_eq!(of_type(&calls, "builder"), 1);
+}
+
+#[test]
+fn a_fact_reading_that_does_not_account_for_each_finding_sends_them_all_to_the_builder() {
+    let none = json!({});
+    // a reply short of a finding
+    let read = json!([{"count": 1, "text": COMPLETED}]);
+    let (_, calls) = facts_run(&[2], &[set_aside(&[FACT, CODE])], &read, &none);
+    assert_eq!(of_type(&calls, "fix-reader"), 1);
+    assert_eq!(of_type(&calls, "verdict-apply"), 1);
+    let sent = prompt_of(&calls, "builder process-format fix round 1");
+    assert!(sent.contains(FACT) && sent.contains(CODE), "{sent}");
+    // the second apply refused: what was completed is the builder's, by its completed verdict
+    let (_, calls) = facts_run(&[1, -1], &[set_aside(&[FACT])], &read, &none);
+    let sent = prompt_of(&calls, "builder process-format fix round 1");
+    assert!(sent.contains("485-T136-facts1.md"), "{sent}");
+    // the completed verdict not written stops, its step named to rerun
+    let no = json!({"facts1 verdict": [{"ok": false, "line": "disk full"}]});
+    let (result, _) = facts_run(&[1], &[set_aside(&[FACT])], &read, &no);
+    stopped_on(&result, "disk full");
+    assert!(result.contains("rerun: 'facts1 verdict'"), "{result}");
+}
+
+// RED FIRST (490 T68): the third run's findings are sorted by its own bundle's diff, the text since run 2 - a diff from the tree the
+// close-out began on took round 1's text, which run 2 judged, as new ground, and a held tree commits nothing to diff from
+#[test]
+fn the_third_run_is_sorted_by_the_diff_since_the_second() {
+    let scene = json!({
+        "format": [1, 1, 1],
+        "runner": {"format3 bundle": [{"path": "/c/l7r-process-format/3"}]},
+    });
+    let (_, calls) = scene_run(&json!({}), "", &scene);
+    let sort = prompt_of(&calls, "runner format3 sort");
+    let ok = sort.contains("/c/l7r-process-format/3/X.md") && !sort.contains("BASE");
+    assert!(ok, "{sort}");
 }

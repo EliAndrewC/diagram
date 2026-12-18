@@ -2,7 +2,8 @@
 // process-idents --format-owed` (`make process-format-owed`) lists each new-layout ident whose directory the tree's delta touches,
 // and `--format-bundle [--idents A,B]` (`make process-format-bundle [IDENTS=]`) writes one bundle an ident - those named, else the
 // owed - under `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, holding the standards file and every file of the
-// ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave.
+// ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave. Beside it
+// `<IDENT>.files.json` keeps those files' text for the next run's diff (490 T68).
 //
 // WHY one bundle an ident: the roll-out reviews 106 idents, each a fresh agent that reads one file and nothing under the
 // repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
@@ -79,11 +80,17 @@ fn fenced(text: &str) -> String {
 // One ident's bundle, written to `path`: a first run's, as the tests build it.
 #[cfg(test)]
 pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
-    bundle_with(root, name, path, None)
+    bundle_with(root, name, path, None).0
 }
 
-// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131).
-fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>) -> String {
+// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131), and the ident's files
+// it was built from, kept beside it for the run after (490 T68).
+fn bundle_with(
+    root: &Path,
+    name: &str,
+    path: &Path,
+    previous: Option<&Previous>,
+) -> (String, BTreeMap<String, String>) {
     let standards = std::fs::read_to_string(root.join(STANDARDS)).unwrap_or_default();
     let mut md = format!(
         "# process-format, {name} (483 T14)\n\nBUNDLE: {}\nIDENT: {name}\n\nRule every judged rule of the standards below on this ident's files, by your agent file, and reply in its form. The checked rules ({}) are check-process-idents'; report one only where these files show it broken.\n\n## The standards ({STANDARDS})\n\n{}",
@@ -115,17 +122,17 @@ fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>
         now.insert(format!("{}{rel}", place(name)), text);
     }
     // a later run's verdict and diff, and the files it carries whole: those changed since or its verdict names (485 T131)
-    let before = previous.map(|p| super::later::files(&p.bundle, &place(name)));
+    let before = previous.map(|p| &p.files);
     if let Some(prev) = previous {
-        md.push_str(&super::later::section(name, prev, &now, &place(name)));
+        md.push_str(&super::later::section(name, prev, &now));
     }
     let _ = write!(md, "\n## The ident's files ({})\n", place(name));
     let mut unchanged = Vec::new();
     for (at, text) in &now {
         let rel = at.strip_prefix(&place(name)).unwrap_or(at);
-        let (carried, same) = match (previous, &before) {
+        let (carried, same) = match (previous, before) {
             (Some(prev), Some(before)) => (
-                super::later::carried(prev, before, at, rel, text),
+                super::later::carried(prev, at, rel, text),
                 before.get(at).is_some_and(|b| super::later::same(b, text)),
             ),
             _ => (true, false),
@@ -159,12 +166,13 @@ fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>
             Some(prev) => {
                 let at = place(name);
                 let before = super::history::join(
-                    super::later::files(&prev.bundle, &at)
-                        .into_iter()
+                    prev.files
+                        .iter()
                         .filter(|(f, _)| {
                             f.strip_prefix(&at)
                                 .is_some_and(|r| super::history::holds(Path::new(r)))
                         })
+                        .map(|(f, t)| (f.clone(), t.clone()))
                         .collect(),
                 );
                 super::later::changed_entries(&before, &history)
@@ -182,7 +190,7 @@ fn bundle_with(root: &Path, name: &str, path: &Path, previous: Option<&Previous>
             if previous.is_some() { " - on a later run, the entries new or changed since alone" } else { "" }
         );
     }
-    md
+    (md, now)
 }
 
 // `--format-owed [ROOT]`.
@@ -230,7 +238,10 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outco
     if previous.is_some() && idents.len() != 1 {
         return Outcome::usage("process-format-bundle: --previous carries one ident's verdict - name that ident alone (IDENTS=<IDENT> PREVIOUS=<its last verdict file>)\n");
     }
-    let previous = match previous.map(super::later::read).transpose() {
+    let previous = match previous
+        .map(|p| super::later::read(p, &place(&idents[0])))
+        .transpose()
+    {
         Ok(p) => p,
         Err(e) => return Outcome::refuse(format!("process-format-bundle: {e}\n")),
     };
@@ -264,7 +275,14 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outco
     }
     for n in &idents {
         let path = out.join(format!("{n}.md"));
-        if let Err(e) = std::fs::write(&path, bundle_with(root, n, &path, previous.as_ref())) {
+        let (md, now) = bundle_with(root, n, &path, previous.as_ref());
+        let wrote = std::fs::write(&path, md).and_then(|()| {
+            std::fs::write(
+                super::later::kept(&path),
+                serde_json::json!(now).to_string(),
+            )
+        });
+        if let Err(e) = wrote {
             return Outcome::refuse(format!(
                 "process-format-bundle: {} cannot be written: {e}\n",
                 path.display()

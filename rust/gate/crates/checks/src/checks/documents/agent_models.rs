@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 // agent, model, effort.
-const TIERS: [(&str, &str, &str); 41] = [
+const TIERS: [(&str, &str, &str); 42] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -66,6 +66,7 @@ const TIERS: [(&str, &str, &str); 41] = [
     ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
     ("close-out-runner", "sonnet", "medium"), // 485 T133: one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)
     ("verdict-apply", "opus", "medium"), // 485 T132: applies a process-format verdict's quoted fixes to one ident's text, the fix round's builder replaced; process-format's tier (a GUESS)
+    ("fix-reader", "opus", "medium"), // 490 T68: completes a set-aside finding's FIX from the code; verdict-apply's tier (a GUESS)
     ("measure-reader", "sonnet", "medium"), // 470 T103: a read-only measurement - reads and counts (CLAUDE.md: sonnet to read or extract)
     ("coverage-check", "opus", "high"), // 479 T04 (plan D7): judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
     ("process-drift", "opus", "medium"), // 479 T15 (plan D14): impl-drift's shape and tier, a process claim against its decision

@@ -65,10 +65,12 @@ const WAVE: &str = "check-wave";
 // GUARD_EDIT_OK: 485 T156 - adding an operation: spec-fidelity, the plan review of a fix round's builder, which has no Agent tool
 // inside the workflow; one round, a BLOCKED stopping the close-out, so the round hook's later-round rewrite is never owed there.
 const CLOSE_OUT: &str = "close-out";
-const CLOSE_OUT_TYPES: [&str; 8] = [
+const CLOSE_OUT_TYPES: [&str; 9] = [
     "close-out-runner",
     "process-format",
     "verdict-apply",
+    // GUARD_EDIT_OK: 490 T68 - adding an operation: the set-aside findings' facts read between two applies, read-only
+    "fix-reader",
     "claims-triage",
     "process-drift",
     "round-arbiter",
