@@ -1,3 +1,137 @@
 {
-  "feature": "490-task-procedures-by-kind-2"
+ "feature": "490-task-procedures-by-kind-2",
+ "blocks": {
+  "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)": {
+   "sha256": "e213a330f74548b48690ccfe3b1de45e2dcc19c36c17de1009a7c5b4cc184923",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "2a10105a884c66c473f1e021323b494b59d252d889ac3e59a0676698e9a1d394",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T51-1",
+     "summary": "The opening check accepts a third-or-later process-format verdict whose findings are all new ground once the fix is committed, rather than the stopping rule writing a passing record",
+     "class": "within",
+     "why": "The task line offers both ways; this is its first, and the choice is reasoned. The stopping rule's own text is not in the bundle, so this rests on the block's and the task line's account of it."
+    },
+    {
+     "id": "T51-2",
+     "summary": "new_ground_run in close.rs shares format_refusal's new_ground and bundle listing; format_refusal's refusals unchanged",
+     "class": "within",
+     "why": "One reader for one class; changes nothing asked for. The defect it inherits is judged under T51-7."
+    },
+    {
+     "id": "T51-3",
+     "summary": "The fix stands where each finding's file has a commit at the tree's base authored after the bundle; the words found are not asked gone, and whether the commit answered the finding is left to the session",
+     "class": "within",
+     "why": "Builds the task line's 'once its fix commit stands'. The limit is stated, and the block says procedure-close leaves the same judgment to the session."
+    },
+    {
+     "id": "T51-4",
+     "summary": "Holds for the verdict beside its bundle and for the close-out's copy under l7r-close-out/",
+     "class": "within",
+     "why": "The same two places a 0-finding reply is already taken from."
+    },
+    {
+     "id": "T51-5",
+     "summary": "The refusal names the third way and process-format.md says which commands take the verdict",
+     "class": "within",
+     "why": "States the behavior the task line asks for."
+    },
+    {
+     "id": "T51-6",
+     "summary": "The opening check's pass condition widens although 485 D4 gives it no escape",
+     "class": "within",
+     "why": "Not an escape: no flag or reason skips the check; it takes the stopping rule's own ending as a pass, as the task line asks."
+    },
+    {
+     "id": "T51-7",
+     "summary": "The opening check is built on close.rs's findings while that reader is known to class text an earlier run saw as new ground when a WORDS: line quotes two passages",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A check that passes bad work is a defect, and T51 itself brings this one to the opening check: a verdict refused there today would pass without the arbiter, against the block's own constraint old_text_to_arbiter and its step 9 ('every refusal the check gave before stands'). The reason given, that the fix changes what procedure-close refuses, speaks only to the other command and is a scope reason. T51 lands before the next conversion's brief; T53 is bound only before T52, which nothing in the blocks says is that conversion. Cleared by fixing findings in T51, by having new_ground_run return None on a WORDS: line whose words are found in no bundle, or by binding T53 to land before any conversion is briefed through the new acceptance."
+    },
+    {
+     "id": "T51-8",
+     "summary": "The same defect's existing effect at make procedure-close is left to T53, landing before T52",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It predates T51, is disclosed, and is filed with an order rather than dropped. Rests on T53 being filed as the block says, which the bundle does not show."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-1",
+     "summary": "The opening check takes a third-or-later run's verdict whose findings are all new ground, once the fix is committed",
+     "class": "within",
+     "why": "The task line's first named way, and the stopping rule's own ending; not an escape from D4's opening check, since the format runs are still owed."
+    },
+    {
+     "id": "T51-2",
+     "summary": "One reader, new_ground_run in close.rs, classes new ground for both the opening check and procedure-close",
+     "class": "within",
+     "why": "Both commands apply the same stopping rule, so they give the same class."
+    },
+    {
+     "id": "T51-3",
+     "summary": "The fix stands where each finding's file has a commit at the tree's base authored after the bundle's time; the words are not asked gone, and whether the commit answers the finding is left to the session",
+     "class": "within",
+     "why": "This is the task line's 'once its fix commit stands'. The limit is stated, and it is the same judgment procedure-close already leaves to the session."
+    },
+    {
+     "id": "T51-4",
+     "summary": "Holds for the verdict beside its bundle and for the close-out's copy",
+     "class": "within",
+     "why": "The same reach a 0-finding reply has today."
+    },
+    {
+     "id": "T51-5",
+     "summary": "Chosen over the stopping rule writing a passing record",
+     "class": "within",
+     "why": "The task line offers either way."
+    },
+    {
+     "id": "T51-6",
+     "summary": "The refusal names the third way, and new_ground_fixed says which commands take the verdict",
+     "class": "within",
+     "why": "States the behavior asked for where it is read."
+    },
+    {
+     "id": "T51-7",
+     "summary": "T53 is built here: new_ground classes each passage of a WORDS: line alone, and a finding is new ground only where every passage is",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: the reader is fixed before the opening check rests on it, and text an earlier run saw goes to the arbiter. The joiners split are and, comma and semicolon; the plan shows no verdict joined another way."
+    },
+    {
+     "id": "T51-8",
+     "summary": "procedure-close now also refuses a two-passage finding holding text an earlier run saw",
+     "class": "within",
+     "why": "Enforces old_text_to_arbiter as written; the defect is no longer left to a later task, so round 1's narrowing is gone."
+    }
+   ]
+  }
+ ]
 }

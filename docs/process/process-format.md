@@ -94,6 +94,8 @@ of run 3's 103 fell on text there from the start).
   earlier bundle, text an earlier run saw; the file there and the words not, text a fix wrote; the file in none, a file new to
   the bundle.
 - `new_ground_fixed`: a third-run finding on text a fix wrote or on a file new to the bundle is fixed, with no further run.
+  Where every finding is, that verdict is the passing one: `make procedure-close` takes it, and `make builder-brief`'s opening
+  check once each file it names has a commit written after its bundle (490 T51).
 - `old_text_to_arbiter`: the third run's findings on text an earlier run saw go to the round arbiter in one ask (`make arbiter-ask
   SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
   a fourth run only where it rules one.
