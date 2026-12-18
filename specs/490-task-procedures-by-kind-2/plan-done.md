@@ -101,3 +101,44 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-18 -->
+### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)
+
+- **Approach**: the correctness tier's snapshot check-3113 went red on one test,
+  `checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error`, which named one site:
+  `close.rs:217`, T51's own line splitting a `WORDS:` line into its passages (`JOINED.split(words).flatten()`; observed 2026-12-18,
+  method: `/diagram/.git/l7r-lane/attempts/check-3113.log`). A `fancy_regex` split repeats an error without advancing, so
+  `.flatten()` over it can spin forever (449 T185).
+  - The fix: the split ends on its first error, `.map_while(Result::ok)`, the form the check asks. `JOINED` was already built
+    by `sections::re`, its step limit lifted, so no line that classed before classes otherwise now.
+  - T51's work is otherwise as it was reviewed, put back on `staging` unchanged.
+- Red first: the test that went red is the case. Old code: 526 passed, 1 failed (the log above, observed 2026-12-18); after: 527
+  passed, 0 failed (observed 2026-12-18, method: `make builder-checks CRATE="rust/gate/crates/checks rust/gate/crates/plan"`).
+
+**Found and left?**
+
+- `make builder-checks` runs the checks crate's whole-tree source scans only where `CRATE=` names that crate, so T51's hand-in, which
+  named the plan and task crates, met `regex_scans` first at the correctness tier: an ejection and this repair. Not fixed here:
+  it changes the first tier every builder runs, a change with its own test and timing, and T51 waits on this repair alone. Filed as
+  T55; lands before T06.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T51 Approach (checklist part A)
+
+1. **The goal, in the world.** T51's opening check reaches `develop`, and no verdict file can hang it.
+2. **The constraints.** 449 T185's two rules for every regex of the Rust tools, held by `regex_scans.rs`.
+3. **Where each comes from.** O: 449 T151's and T194's hangs, in that file's header.
+4. **Do they describe the world here?** Yes: the split is a `fancy_regex` one.
+5. **The order.** Before T51 is promoted again; after nothing.
+6. **The exits.** Green: the named test and both crates' `make builder-checks`. Red: recorded and the task set down, a claim that
+   it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The checks crate's tests all pass, 527 of 527.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It breaks the check that ejected T51 from `staging`.
+
