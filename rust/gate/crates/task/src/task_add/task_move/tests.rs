@@ -1,6 +1,7 @@
 // `l7r-gate task-move` (489 T05): the fill (SC-005), the gather (D8), the rewrite (D6, D7) and a whole move (SC-002's half that is
 // the move's: the task's line, section, review record, queue entry, run-list place and map line under its new reference).
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_shared::plan_text::task_sections;
@@ -734,7 +735,10 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
         json!({"trigger": "ask:left", "why": "no task named", "tooling_fix": "mend it", "fix": "open"}),
         json!({"fix_of": "ask:left", "status": "done"}),
     ];
-    let lines: String = rows.iter().map(|v| format!("{v}\n")).collect();
+    let lines: String = rows.iter().fold(String::new(), |mut folded, v| {
+        let _ = writeln!(folded, "{v}");
+        folded
+    });
     put(&d.join("arbiter.jsonl"), &lines);
     let open = |d: &Path| -> Vec<String> { open_fixes(d).into_iter().map(|(t, _)| t).collect() };
     assert_eq!(open(&d), ["ask:open"]);
