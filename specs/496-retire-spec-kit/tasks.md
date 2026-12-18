@@ -19,3 +19,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T07 [kind: docs/tooling] (waits: T01-T06 land) the second reader and the list (plan D3; spec FR-002, SC-001, SC-002), by a builder who ruled no row: a search for a rule with no row, each found one ruled; inventory/list.md with every dropped rule and why, every enforced rule and what enforces it, the constitution's and unit f's, and the change log named as not carried; deletes nothing
       research: rendering
+- [ ] T08 [kind: docs/tooling] (waits: T07 lands) the session's, no builder's: the GM shown inventory/list.md (plan D3; spec FR-002, US1 scenarios 4 to 6) by make gm-question, his answer quoted with its date in request.md, the rows he changes changed, the wanted rows counted by unit; ticked only on a message of his that answers the list
+      research: rendering
