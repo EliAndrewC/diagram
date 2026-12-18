@@ -599,6 +599,13 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
+    // r610: r7's stub gone before r8 is sent into the same tree, else the launch is refused as a double (477 T556)
+    let pid = u64::from(built.sent.pid);
+    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+        Path::new("/proc"),
+        pid,
+        "lane-9"
+    )));
     let argv: Vec<String> = std::fs::read_to_string(&built.sent.log)
         .unwrap()
         .lines()

@@ -362,7 +362,13 @@
    "declared": "spec-fidelity"
   },
   "### T20 Approach (checklist part A)": {
-   "sha256": "8355eafd6eb4f6dd1323473f4c08c2d7ae142b6776327a5a4254bd79b08abc31",
+   "sha256": "0e34f9f1404b71dd40b3ec4090c8d3fc0cddc754dcd17c2a0f20f2951c06f02b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T20 repair r610 (snapshot check-3076 red in rust/gate/crates/lane test)": {
+   "sha256": "66e65b189eba89d1b963c18044c0e730649288586eb5e4c56e02539e557dd797",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -3164,6 +3170,52 @@
      "summary": "Found and left: runner/run/snapshot/pending.rs (477 T196), a live hold that keeps a change out before the gate for an arbiter fix pending elsewhere, a hold for a tick refusal the lane batch no longer asks; whether it still guards anything is left as a mechanism decision, filed as T28 inside this feature after T27",
      "class": "within",
      "why": "Unlike T20-5, this is a live hold, not a dead reader, and taking it out changes behavior. FR-011 and SC-009 (a hand-in waiting on a fix is not held at develop by it) are where it touches the spec. The block claims no wrong outcome from the hold, and neither does anything in this bundle; it defers the mechanism question to T28 within 486 and does not settle it. Whether the hold still guards anything, or holds good work in a way SC-009 forbids, is a premise for T28 to measure, not one this review settles either way. Deferring it to a named task in the same feature narrows nothing the GM or the spec asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T20 Approach (checklist part A)",
+    "### T20 repair r610 (snapshot check-3076 red in rust/gate/crates/lane test)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r610-1 fix in the test, refusal kept",
+     "summary": "The check-3076 red is repaired by making the launch-flags test wait (the file's `within`) until `agent::lives` reads the killed r7 stub ended before sending r8; 477 T556's double-launch refusal code is unchanged.",
+     "class": "within",
+     "why": "Fixes a defect of a check (a test refusing good work by racing its own kill) at its cause; no FR or clause of the request is changed or withheld, and keeping a correct refusal changes nothing the GM asked to change."
+    },
+    {
+     "id": "r610-2 edit outside T20's own files",
+     "summary": "The repair edits rust/gate/crates/lane/src/dispatch/builder/tests.rs, a file T20's change does not touch.",
+     "class": "within",
+     "why": "Needed so T20's hand-in can pass the gate; a test-only edit mirroring the same file's existing `owe` wait, adding no behavior and narrowing nothing of FR-001..FR-011."
+    },
+    {
+     "id": "r610-3 red-first from the gate's own red",
+     "summary": "The race is timing, so the old test is not made red on demand; the gate's red (1 failed of 1264, check-3076) stands as its red.",
+     "class": "within",
+     "why": "A process point about evidence for a test fix, not a scope decision against request.md or the spec; nothing asked is narrowed."
+    },
+    {
+     "id": "r610-4 T20 change re-applied unchanged",
+     "summary": "T20's own change (attribute.rs, runner/run/snapshot.rs, their tests, the task crate) is re-applied as it was.",
+     "class": "within",
+     "why": "That change was judged CLEAR in round 1 (six decisions, all within); re-applying it unchanged makes no new decision."
+    },
+    {
+     "id": "approach-5 exit check on the lane crate",
+     "summary": "The repair's green exit and done measurement are `make builder-checks CRATE=rust/gate/crates/lane` (1264 passed, cover clean, 2026-12-17), where the earlier block ran lane and task.",
+     "class": "within",
+     "why": "The repair touches only the lane crate; the unchanged T20 change was measured over both before and the gate runs all again. Coverage of a check is not a fidelity narrowing."
+    },
+    {
+     "id": "approach-6 found and left: none",
+     "summary": "The Approach block now states the repair alone, with no found-and-left items, replacing the earlier text that listed the CLOSING arm and pending.rs.",
+     "class": "within",
+     "why": "The repair itself finds nothing left; the earlier two items were already filed as T27 and T28 and are not withdrawn by this block, so no known defect is dropped."
     }
    ]
   }

@@ -25,10 +25,11 @@
 // THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
 // of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
 // a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
-// (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T164 for an ordering wait, T176 for
-// a task's or a filing's, [`out`]): the candidate is formed again on `origin/main` without them - each later change whose pick stops
-// without them is built on them, the batch's own reverts and fix-up taken again - and the rest run in the same batch (a `held-out`
-// line); the held changes stay on `staging` for the next snapshot, and the batch's end says them once. Until T176 a task's or a
+// (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T176 for a task's or a filing's,
+// T164's ordering wait gone with 486 T20, [`out`]): the candidate is formed again on `origin/main` without them - each later
+// change whose pick stops without them is built on them, the batch's own reverts and fix-up taken again - and the rest run in
+// the same batch (a `held-out` line); the held changes stay on `staging` for the next snapshot, and the batch's end says them
+// once. Until T176 a task's or a
 // filing's hold CUT the batch at the first-parent commit ahead of its first held change (a `snapshot` line), so one hold kept every
 // change after it in develop's chain off main: over 2026-11-28 to 12-05, 74 of 146 batches landed nothing. (c) where every change is
 // held or built on a held one, THE BATCH ENDS with nothing landed - its `landed` line carrying the `hold` (`rows`, `held`,
@@ -460,7 +461,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             todo.retain(|h| !out.gone.contains(&h.commit));
             continue;
         }
-        // A TICK A FIX PENDING ELSEWHERE HOLDS (477 T196, [`pending`]): held out before the gate, as the first pass's ordering wait
+        // A TICK A FIX PENDING ELSEWHERE HOLDS (477 T196, [`pending`]): held out before the gate, as a first-pass filing hold is
         let waits = pending::held(&tree, &set);
         if !waits.is_empty() {
             let new = pending_hold(l, id, &waits)?;
@@ -509,8 +510,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     ..red::Out::default()
                 }
             }
-            // A HOLD HOLDS OUT ONLY ITS CHANGES AND THOSE BUILT ON THEM (468 T164, T176, [`out`]): a task's, a filing's or an ordering
-            // wait alike - the rest run again, in this batch
+            // A HOLD HOLDS OUT ONLY ITS CHANGES AND THOSE BUILT ON THEM (468 T164, T176, [`out`]): a task's or a filing's
+            // alike - the rest run again, in this batch
             Attempt::Held {
                 waiting,
                 rows,
