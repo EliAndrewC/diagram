@@ -549,12 +549,12 @@ fn living(dir: &Path) -> String {
 }
 
 // The run list of repair r1 set, and its pick: the name and the command the walk gives it.
-fn run_list_pick(common: &Path) -> Option<(String, String)> {
+fn run_list_pick(common: &Path) -> (String, String) {
     let names = [("468 T5".to_owned(), None)];
     let at = "2026-12-18T08:54:32Z";
     l7r_shared::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
     let cmd = brief_of(common, "r1").unwrap();
-    Some(("468 T5 (repair r1)".to_owned(), cmd))
+    ("468 T5 (repair r1)".to_owned(), cmd)
 }
 
 // A started builder's group killed (a pid its own spawn returned, fix.md's 468 T190).
@@ -575,7 +575,7 @@ fn the_run_list_dispatches_no_repair_the_tier_has_started() {
     let asked = t.path().join("asked");
     let env = env_of(living(t.path()), shell(t.path(), &asked, &tree));
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    let pick = run_list_pick(&common);
+    let pick = Some(run_list_pick(&common));
     let now = "2026-12-18T15:10:10Z";
     // while the tier dispatches it, its turn held
     let turn = one_path::turn(&common, "r1", 0.0).unwrap();
@@ -604,7 +604,7 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
     let asked = t.path().join("asked");
     let env = env_of(living(t.path()), shell(t.path(), &asked, &tree));
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    let pick = run_list_pick(&common);
+    let pick = Some(run_list_pick(&common));
     let first = next(&common, &env, "2026-12-18T15:10:10Z", pick);
     assert_eq!(first[0]["move"], DISPATCHED, "{first:?}");
     std::fs::remove_file(&asked).unwrap();

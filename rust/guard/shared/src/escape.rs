@@ -216,7 +216,7 @@ mod tests {
     fn a_searcher_s_leading_assignment_is_an_escape() {
         for cmd in [
             r#"PLAN_READ_OK="the section has no heading" grep -n x plan.md"#,
-            r#"cd /x && PLAN_READ_OK='the section has no heading' rg x plan.md | head"#,
+            r"cd /x && PLAN_READ_OK='the section has no heading' rg x plan.md | head",
             r#"A=1 PLAN_READ_OK="the section has no heading" git grep x"#,
             r#"env PLAN_READ_OK="the section has no heading" grep x plan.md"#,
         ] {
