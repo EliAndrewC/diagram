@@ -72,6 +72,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T58 (the plan-read refusal printed an escape no search could use: refused twice on 2026-12-18, 14:41:56 and 14:42:00)": {
+   "sha256": "c1da9dbd9e9bae58379a2b123c19f66defa855f785b572e06385fdba72321338",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "e9fe57cb3d77bc2d4f0add3162cfef4a92ae5ef65f1242cf01b193d66e1db485",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -447,6 +459,46 @@
      "summary": "No test; judged by the next process-format run, before T02's next run, with process-idents, house-style-delta and md-size clean",
      "class": "within",
      "why": "A documentation fix under the format review, the close-out FR-010 keeps as the judge; no gate is loosened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T58 (the plan-read refusal printed an escape no search could use: refused twice on 2026-12-18, 14:41:56 and 14:42:00)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-1 keep leading assignments",
+     "summary": "drop_search_segments keeps the NAME and = of each assignment standing before a searcher, so the printed escape is read",
+     "class": "within",
+     "why": "The first of the two remedies the task line names; it mends the refusal recorded there and cuts nothing from the request or the spec."
+    },
+    {
+     "id": "T58-2 what is still dropped",
+     "summary": "The search's own words, an assignment among them, and a leading assignment's value stay dropped as mentions; the reason's floor is unchanged",
+     "class": "within",
+     "why": "Keeps the existing rule that a token escapes only where used as an escape; the task asks for the leading assignment to count, not for mentions to count."
+    },
+    {
+     "id": "T58-3 shared reader, not the trailing form",
+     "summary": "Fix the one shared reader instead of printing the trailing form; no message changes",
+     "class": "within",
+     "why": "The task line offers either remedy. Reaching every guard's escape follows from the function the task line itself names."
+    },
+    {
+     "id": "T58-4 the other caller",
+     "summary": "house_style_hooks also sees the names of a searcher's leading assignments, never their values",
+     "class": "within",
+     "why": "A disclosed consequence of the shared function changing; no new behavior is asked for and nothing requested is narrowed."
+    },
+    {
+     "id": "T58-5 tests",
+     "summary": "New escape case, one expected string changed to hold the kept name, and the printed form run through the guard; done when the escape is read before grep, rg and git grep and the three mentions are not",
+     "class": "within",
+     "why": "Enforces the requested behavior; the changed expectation follows from keeping the name and the mention is still asserted not to escape."
     }
    ]
   }

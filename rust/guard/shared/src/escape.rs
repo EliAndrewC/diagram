@@ -96,23 +96,32 @@ pub fn used(cmd: &str, token: &str) -> bool {
     drop_search_segments(&FOR_IN.replace_all(&clean, " ")).contains(token)
 }
 
-// `clean` with every search segment's pattern dropped - what a command looks for is not what it does (`drop_search_segments`).
+// `clean` with every search segment's pattern dropped - what a command looks for is not what it does (`drop_search_segments`). The
+// names of the assignments before the searcher are kept, since `TOKEN="why" grep ...` is the form the refusals print (490 T58: it
+// was dropped with the search, so the printed escape was refused again); their values are not, a token there being a mention.
 #[must_use]
 pub fn drop_search_segments(clean: &str) -> String {
-    let kept: Vec<&str> = SEGMENT
+    let kept: Vec<String> = SEGMENT
         .split(clean)
         .map_while(Result::ok)
         .map(|seg| {
-            let head = seg
-                .split_whitespace()
-                .filter(|w| !ASSIGN.is_match(w).unwrap_or(false))
-                .find(|w| !["sudo", "command", "git", "time", "env"].contains(w))
-                .unwrap_or("");
+            let assigns = |w: &str| ASSIGN.is_match(w).unwrap_or(false);
+            let leads =
+                |w: &str| assigns(w) || ["sudo", "command", "git", "time", "env"].contains(&w);
+            let head = seg.split_whitespace().find(|w| !leads(w)).unwrap_or("");
             let base = head.rsplit('/').next().unwrap_or(head);
             if SEARCHERS.contains(&base) {
-                seg.split_once('#').map_or("", |(_, after)| after)
+                let mut kept: String = seg
+                    .split_whitespace()
+                    .take_while(|w| leads(w))
+                    .filter(|w| assigns(w))
+                    .filter_map(|w| w.split_inclusive('=').next())
+                    .flat_map(|name| [name, " "])
+                    .collect();
+                kept.push_str(seg.split_once('#').map_or("", |(_, after)| after));
+                kept
             } else {
-                seg
+                seg.to_owned()
             }
         })
         .collect();
@@ -198,8 +207,30 @@ mod tests {
         ));
         assert_eq!(
             drop_search_segments("FOO=1 sudo /usr/bin/rg x && ls"),
-            "  ls"
+            "FOO=   ls"
         );
+    }
+
+    // 490 T58: a searcher's leading assignment is an escape like any other command's, where the search's own words are not
+    #[test]
+    fn a_searcher_s_leading_assignment_is_an_escape() {
+        for cmd in [
+            r#"PLAN_READ_OK="the section has no heading" grep -n x plan.md"#,
+            r#"cd /x && PLAN_READ_OK='the section has no heading' rg x plan.md | head"#,
+            r#"A=1 PLAN_READ_OK="the section has no heading" git grep x"#,
+            r#"env PLAN_READ_OK="the section has no heading" grep x plan.md"#,
+        ] {
+            assert!(used(cmd, "PLAN_READ_OK"), "{cmd}");
+            assert_eq!(reason(cmd, "PLAN_READ_OK"), "the section has no heading");
+        }
+        // an assignment's value, and an assignment searched for, are mentions
+        for cmd in [
+            "P=PLAN_READ_OK grep $P Makefile",
+            "grep PLAN_READ_OK=x Makefile",
+            "A=1 grep -n PLAN_READ_OK Makefile",
+        ] {
+            assert!(!used(cmd, "PLAN_READ_OK"), "{cmd}");
+        }
     }
 
     #[test]

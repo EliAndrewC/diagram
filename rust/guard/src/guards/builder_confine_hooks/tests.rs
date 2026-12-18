@@ -297,6 +297,13 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
     assert!(why.is_empty(), "{why:?}");
     let bare = w.bash(&format!("grep -n T06 {plan}  # PLAN_READ_OK"));
     assert!(refusal(&bare).is_some_and(|t| t.contains("no reason")));
+    // 490 T58: the form the refusal prints, before the searcher it refused
+    let said = w.bash(&format!(
+        "PLAN_READ_OK=\"the section has no heading\" grep -n T06 {plan}"
+    ));
+    assert!(said.is_empty(), "{said:?}");
+    let short = w.bash(&format!("PLAN_READ_OK=\"ok\" grep -n T06 {plan}"));
+    assert!(refusal(&short).is_some_and(|t| t.contains("no reason")));
     // the session's grant opens the Read and Grep tools
     let g = world(
         "plan-grant",

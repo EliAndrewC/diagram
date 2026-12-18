@@ -17,7 +17,6 @@
 - `plan/16-t47-to-t49.md`
 - `plan/17-t50-to-t51.md`
 - `plan/18-t52-to-t55.md`
-- `plan/19-t57-to-t58.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T59 (<why: the finding or measurement that files it>)
