@@ -6,40 +6,6 @@
 
 use super::*;
 
-#[test]
-fn a_bisection_after_the_fix_up_gates_each_prefix_with_its_commit_and_ejects_only_the_bad_change() {
-    let w = bad_world("lane-snapshot-bisect-fixup");
-    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "b.txt", "b\n");
-    let t03 = w.on_develop("T03", "c.txt", "c\n");
-    let four = w.on_develop("T04", "d.txt", "d\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "fixup").len(), 1);
-    let name = "refs/l7r/batch/lane-1";
-    let tree = w.dir.path().join("fix-lane-1");
-    let at = tree.to_string_lossy().into_owned();
-    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
-    put(&tree, "fixed.txt", "fixed\n");
-    git(&tree, &["add", "-A"]);
-    git(&tree, &["commit", "-qm", "the fix-up"]);
-    git(
-        &w.clone,
-        &["update-ref", name, &git(&tree, &["rev-parse", "HEAD"])],
-    );
-    // the fix-up's attempt red in a red placed on no change: the bisection's
-    std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
-    assert_eq!(step(&l), Ok(true));
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["ejected"], json!([t03]), "{:?}", w.events());
-    assert_eq!(landed[0]["landed"], json!([one, two, four]));
-    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
-    assert!(!tree_holds(&w, "origin/main", "c.txt"));
-    // one fix-up, never a second
-    assert_eq!(of(&w, "fixup").len(), 1);
-}
-
 // A fix-up a prefix cannot take whole (its pick stops: the prefix lacks a file it edits) rides that prefix with each hunk that
 // applies (468 T119, lane-125: left off whole, its fixes of the prefix's own files went with it); the bisection goes on.
 #[test]

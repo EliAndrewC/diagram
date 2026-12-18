@@ -539,47 +539,20 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 (said, unowned) = (line, true);
                 break;
             }
-            Attempt::Red(mut r) => {
-                if super::flaky::alone(l, id, &tree, &set, &mut r)? {
-                    continue;
-                }
-                // a red the fix-up's own delta holds: the fix-up dropped, the candidate formed again without it (461 T156)
-                if let Some(dropped) = fix.own_red(l, id, &r.own)? {
-                    red::reform(l, id, &tree, &d)?;
-                    review::dropped(l, id, Some(&dropped))?;
-                    continue;
-                }
-                // A RED STAGING'S TIP NO LONGER HAS (465 T20, [`recheck`]): its check alone, once, there - green, no repair is owed
-                // ... but not where the fix-up was owed while the gate ran (468 T18): its builder is already at work on the batch
-                let early = fixup::early_at(l.common, id, r.n, &r.attempt).is_some();
-                let dropped = (!early)
-                    .then(|| recheck::dropped(l, id, &d, &tree, &set, &r))
-                    .transpose()?
-                    .flatten();
-                if let Some(line) = dropped {
-                    said = Some(line);
-                    break;
-                }
-                if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
-                    return Ok(());
-                }
-                // A RED THE FIX-UP FIXED (468 T119, `fixup::fixed`): no change blamed, the batch ended with what landed
-                if let Some(line) = fixup::fixed::unblamed(l, id, &d, &r.units, &r.attempt) {
-                    said = Some(line);
-                    break;
-                }
-                match &r.verdict {
-                    crate::attribute::Verdict::Placed(on) => {
-                        let on = on.clone();
-                        red::placed(l, &s, &set, &r, &on, "red")?
+            // A RED (464 T02, [`red::step`]): the red step's seam, its order the run's own (491 T03)
+            Attempt::Red(r) => {
+                let run = red::step::Run {
+                    fix: &mut fix,
+                    runs: &mut runs,
+                };
+                match red::step::red(l, &s, &set, r, run)? {
+                    red::step::Fin::Again => continue,
+                    red::step::Fin::Wait => return Ok(()),
+                    red::step::Fin::Said(line) => {
+                        said = Some(line);
+                        break;
                     }
-                    // a red review's changes out first (464 T32, [`review::first_out`]), else the bisection
-                    _ => match review::first_out(&r) {
-                        on if on.is_empty() => {
-                            red::bisect(l, &s, &set, &r, fix.commit.as_deref(), &mut runs)?
-                        }
-                        on => red::placed(l, &s, &set, &r, &on, "red")?,
-                    },
+                    red::step::Fin::Out(out) => out,
                 }
             }
         };

@@ -39,13 +39,14 @@ use l7r_shared::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{
-    attempt_file, bring, git, in_tree, land, spec_of, Attempt, HandIn, Lane, Redden, BATCH_REF,
+    attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden, BATCH_REF,
 };
 use crate::log;
 use crate::tripwire;
 
 mod candidate;
 pub(crate) mod hunks;
+pub(in crate::runner::run) mod step;
 
 pub(in crate::runner::run) use candidate::{reform, revert_alone};
 
@@ -63,7 +64,7 @@ pub(in crate::runner::run) struct Snap<'a> {
 // What a red's reading came to: the changes ejected (held out of the candidate, never reverted since 477 T644, so none is carried
 // back onto `staging` with its done refs moved, 464 T12's case gone), those a green prefix landed, and the batch's end line where it
 // ends the batch.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::runner::run) struct Out {
     pub gone: Vec<String>,
     pub landed: Vec<String>,
@@ -478,41 +479,40 @@ pub(in crate::runner::run) fn bisect(
         let Some(tree) = brought(l, s.id, &chain[last], fix, runs)? else {
             return Ok(false);
         };
-        if inside.is_empty() && !set.is_empty() {
-            match land(l, s.id, &tree, &set, (*runs, true), None)? {
-                Attempt::Pushed => {
-                    out.landed.extend(set.iter().map(|h| h.commit.clone()));
-                    return Ok(true);
-                }
-                // a green gate whose push failed, or refused only on the ledger row before the ticks (461 T117): no red prefix
-                Attempt::PushFailed { .. } | Attempt::Again => return Ok(true),
-                Attempt::Red(r) => return Ok(super::super::fixup::fixed::only(&fixed, &r.units)),
-                // A PREFIX'S LANDING THE TREE'S GATE LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the prefix gated
-                // in the same tree, never pushed - the refusal said nothing of its changes
-                Attempt::Waited => {
-                    *runs += 1;
-                    return gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed);
-                }
-                // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
-                // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
-                // gated alone, as one inside a span is, and never pushed
-                Attempt::Held { .. } | Attempt::Refused(..) | Attempt::Unowned(_) => {
-                    return brought(l, s.id, &chain[last], fix, runs)?.map_or(Ok(false), |tree| {
-                        gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
-                    });
-                }
-            }
+        if !step::lands(!inside.is_empty(), set.is_empty()) {
+            return gate(
+                l,
+                s.id,
+                &tree,
+                todo,
+                &inside,
+                &chain[last],
+                (k, *runs),
+                &fixed,
+            );
         }
-        gate(
-            l,
-            s.id,
-            &tree,
-            todo,
-            &inside,
-            &chain[last],
-            (k, *runs),
-            &fixed,
-        )
+        let landing = land(l, s.id, &tree, &set, (*runs, true), None)?;
+        match step::prefix(&landing) {
+            step::Prefix::Landed => {
+                out.landed.extend(set.iter().map(|h| h.commit.clone()));
+                Ok(true)
+            }
+            step::Prefix::Green => Ok(true),
+            step::Prefix::Red(units) => Ok(super::super::fixup::fixed::only(&fixed, &units)),
+            // A PREFIX'S LANDING THE TREE'S GATE LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the prefix gated in the
+            // same tree, never pushed - the refusal said nothing of its changes
+            step::Prefix::Gate => {
+                *runs += 1;
+                gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
+            }
+            // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
+            // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix gated
+            // alone, as one inside a span is, and never pushed
+            step::Prefix::Alone => brought(l, s.id, &chain[last], fix, runs)?
+                .map_or(Ok(false), |tree| {
+                    gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
+                }),
+        }
     })?;
     // A RED THE BASE BRINGS (477 T30): the first change's prefix red, the base the search took for green is asked alone first
     if found == 0 {
@@ -522,18 +522,17 @@ pub(in crate::runner::run) fn bisect(
         }
     }
     let bad = &chain[found];
-    if is_merge(s.tree, bad) {
-        out.end = Some(main_red(l, s, todo, bad, r)?);
-        return Ok(out);
+    let h = of(found).filter(|h| !out.landed.contains(&h.commit));
+    match (step::found(is_merge(s.tree, bad), h.is_some()), h) {
+        (step::Found::Merge, _) => out.end = Some(main_red(l, s, todo, bad, r)?),
+        (step::Found::Eject, Some(h)) => {
+            let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
+            out.gone = one.gone;
+            out.end = one.end;
+            out.dropped = one.dropped;
+        }
+        _ => out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), red_in(&r.units, &r.attempt), short(bad), r.attempt)),
     }
-    let Some(h) = of(found).filter(|h| !out.landed.contains(&h.commit)) else {
-        out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), red_in(&r.units, &r.attempt), short(bad), r.attempt));
-        return Ok(out);
-    };
-    let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
-    out.gone = one.gone;
-    out.end = one.end;
-    out.dropped = one.dropped;
     Ok(out)
 }
 

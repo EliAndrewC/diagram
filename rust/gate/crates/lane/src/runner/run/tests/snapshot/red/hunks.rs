@@ -83,27 +83,6 @@ fn lane_125_a_hold_out_carries_each_hunk_of_the_fix_up_that_applies_and_the_end_
 // change makes, so a prefix short of it cannot take the fix-up's edit of it - and red while the tree holds a path `bad` names.
 const MEND: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi; if [ -f a.txt ] && ! grep -qx fixed fixed.txt 2>/dev/null; then echo 'a.txt - lines no test reaches: 3'; exit 1; fi\n";
 
-#[test]
-fn lane_125_a_prefix_red_only_in_what_the_fix_up_fixed_is_no_change_s_red() {
-    let w = mend_world("lane-snapshot-bisect-fixed");
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "c.txt", "c\n");
-    let three = w.on_develop("T03", "fixed.txt", "f\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "fixup").len(), 1, "{:?}", w.events());
-    fix_up(&w, &[("fixed.txt", "fixed\n")]);
-    // the fix-up's attempt red in a red placed on no change: the bisection's
-    std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
-    assert_eq!(step(&l), Ok(true));
-    // the prefix [T01] could not take the fix-up's edit of T03's file and was red in a.txt's coverage alone - what the fix-up
-    // fixed - so T01 is not blamed: the bisection finds T02
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["ejected"], json!([two]), "{:?}", w.events());
-    assert_eq!(landed[0]["landed"], json!([one, three]));
-    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
-}
-
 // [`MEND`]'s world: the stand-in landing and gate, staged.
 fn mend_world(tag: &str) -> World {
     let w = world(tag);

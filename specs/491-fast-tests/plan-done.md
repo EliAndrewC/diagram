@@ -118,3 +118,77 @@ picks lane `runner::run`; the order after it moved (491 T02 ...)" in `docs/proce
 6. **Did any map move, and does it still keep the research?** No map moved.
 7. **What was decided, and where is it recorded?** The pick and the moved order, in `process-decisions/part-10.md`, naming
    the record's `results.md`.
+<!-- plan-archive: archived 2026-12-18 -->
+### T03 (plan D1, D6: lane `runner::run`, the module T02's census picked)
+
+- **Approach**: the seam (`runner/run/seam.rs`: `Action::{Do, End}`, `drive`, the actor's only `if` its own call's failure) and the
+  snapshot batch's red step behind it (`runner/run/snapshot/red/step.rs`: `Desc`, `Do`, `Outcome`, `Fin`, the decider `next`, the
+  actor `act`), the run's inline chain over `Attempt::Red` in `snapshot.rs` replaced by `red::step::red`, its order unchanged; the
+  bisection's readings pure (`prefix`, `lands`, `found`) and called by `red::bisect`. 19 unit tests on descriptions in memory; 10
+  real-git tests removed, each mapped (`plan/map-runner-run.tsv`, D4), 2 kept end to end, 40 left for T11 (observed 2026-12-17,
+  method: the map's rows counted by status). Figures: the record
+  `docs/records/measurements/2026-12-17/491-runner-run/t03-results.md` (observed 2026-12-17; methods there).
+
+### T03 Approach (checklist part A)
+
+1. **The goal, in the world.** The red step's decisions tested without git or `make`; the group's real-git tests fewer.
+2. **The constraints.** FR-001 to FR-004, D1 (a struct, not a trait over git; the actor holds no `if` over the repository's
+   state), D4 (map, kept tests), D5 (branch coverage, the `PATH` run), behavior unchanged, the crate's 100% line coverage.
+3. **Where each comes from.** G: the GM's 491 request. O: T02's census, the red group 51 tests over 100 ms, 129.9 s serial
+   (observed 2026-12-17, method: `awk` over T02's `docs/records/measurements/2026-12-17/491-runner-run/tests-over-100ms.tsv` by test path).
+4. **Do they describe the world here?** The 215 snapshot tests were green on the new code before any cut, measured 2026-12-17 (`make
+   rust-test ONLY="runner::run::tests::snapshot:: runner::run::snapshot::"`). The crate was green after it, 1,261 tests and cover clean,
+   measured 2026-12-17 (`make builder-checks CRATE=rust/gate/crates/lane`).
+5. **The order.** After T02; before T04 (review, recheck and spent extend the one decider).
+6. **The exits.** Green: the checks above. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** The coverage run: cutting the 21 tests the decider covers left 61 lines in 9 files unreached - actor arms
+   only real git reaches - so 11 came back, the map's `left` rows naming each arm (observed 2026-12-17, method: `make builder-checks
+   CRATE=rust/gate/crates/lane`'s cover list, its lines counted).
+8. **The budget.** One landing.
+9. **Done, measured.** The decider's branches 12 of 12 and the seam's 4 of 4 under the unit tests alone, measured 2026-12-17
+   (`cargo llvm-cov --branch --lib` over those tests, the record's command). The 19 unit tests took 0.00 s with no `git` or `make`
+   on `PATH`, measured 2026-12-17 (the test binary under `env -i PATH=<an empty directory>`). The 10 removed tests summed 18.9 s of
+   the group's 129.9 s serial (observed 2026-12-17, method: `awk` over T02's `docs/records/measurements/2026-12-17/491-runner-run/tests-over-100ms.tsv` by test path). The census after is T10's.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing a reader of the map sees: tooling only, no defect fixed; the claim is the lane's run deciding as
+    before, its tests faster.
+
+**Decisions not dictated by the task line or plan:**
+
+- The red step's `Desc` holds only `early` (the fix-up owed while the gate ran): what a red is placed on is read after the calls
+  that narrow it (`flaky::alone`, `fixup::owed` mutate the red), so it rides the fix-up's outcome (`Outcome::Fixup { at }`) rather
+  than a description read before them, which would be stale.
+- Composite calls (`Do::Reform`: `candidate::reform` then `review::dropped`) stay one action each, as the run made them together.
+- `attribute`'s one file call (`canon`, a path made canonical in `ours`) stays in `attribute.rs`: moving it to the reader changes
+  every caller of `attribute::reds` across the crate, beyond the red step - see Found and left.
+- Removal held to the crate's coverage: a test that alone reaches an actor arm is left (the map's reason), not cut past the cover
+  red.
+
+**Found and left?**
+- tests::snapshot::red's 40 tests left real-git: 11 reach actor arms no description reaches, 29 decide outside the red step, the
+  map's `left` rows (observed 2026-12-17, method: `make builder-checks`' cover list after the cut, and each left test's decision
+  read against `step::next`); D4's `KEPT_E2E` is not yet met for the group. Not fixed here: each arm needs its reading moved to a
+  reader or fewer cases reaching it, and the 29 need deciders of their own (the run's forming, hold-out, ejection arms, the end's
+  carry), beyond one task's red step. Filed as T11; lands before T10.
+- `attribute`'s canonical path read (`attribute.rs` `canon`) is not yet the reader's (m1's "Decider" item). Not fixed here: it
+  changes the callers of `attribute::reds` and `static_reds` across the crate, beyond the red step. Filed as T12; lands before T10.
+
+**Performance work?** yes - a `[perf]` task: it makes the checks faster (the lane crate's tests).
+
+**Decided by a measurement?** no - the seam is plan D1's; the record above measures it.
+
+### T03 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** Real-git scratch worlds: each removed test took 0.68 to 4.81 s serial (observed 2026-12-17,
+   method: `awk` over T02's `docs/records/measurements/2026-12-17/491-runner-run/tests-over-100ms.tsv` by test path).
+2. **Removes work, or only moves it?** Removes it: the decisions run on structs in memory.
+3. **What do you expect it to save, and why?** The 10 removed tests' serial seconds a tier run of the lane crate, 18.9 s
+   (observed 2026-12-17, method: `awk` over T02's `docs/records/measurements/2026-12-17/491-runner-run/tests-over-100ms.tsv` by test path).
+4. **How does the work grow with the settlement?** n/a (tooling).
+5. **What did the before and after show, and under what conditions?** Before: the group's 129.9 s over 51 tests at load 11 to
+   17 (observed 2026-12-17, T02's census and its `walls-serial.tsv`). After: the 19 unit tests took 0.00 s, measured 2026-12-17
+   (libtest's report). The census after is T10's.
+6. **Did any map move, and does it still keep the research?** No map code changed.
+7. **What was decided, and where is it recorded?** The record `docs/records/measurements/2026-12-17/491-runner-run/t03-results.md`.
+

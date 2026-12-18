@@ -893,6 +893,7 @@ mod landed;
 mod names;
 mod orphan;
 pub mod park;
+mod seam;
 pub(crate) mod snapshot;
 mod spec_taken;
 mod stream;

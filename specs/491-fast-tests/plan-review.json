@@ -72,6 +72,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T03 (plan D1, D6: lane `runner::run`, the module T02's census picked)": {
+   "sha256": "88febbb5d7448bb594e314087c9d3dd0a5f7c0fa93e1b0c8ee84dec90921601b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "77d927d62fe637aaf896842d8f4814decb5ef6a499e0b3a1ed5abae436dfe7bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2e3b0e38d42cca3bf515285f96b5f077b784a1813f48c43e03e71a0b4d855a05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -428,6 +446,65 @@
      "summary": "results.md names the pick, the order, the groups and the split; the GM sees both at his next check-in (US3); a process-decisions part-10 entry names the record; the task is [perf] measurement under 451 FR-013; a red exit goes through make arbiter-ask.",
      "class": "within",
      "why": "US3 scenario 1 and FR-007 have each record reported at the GM's check-in; FR-013 ranks measurement as performance work; the GM's 2026-12-16 words have procedure changes and measured decisions land in process decisions. Nothing here narrows the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T03 (plan D1, D6: lane `runner::run`, the module T02's census picked)",
+    "### T03 Approach (checklist part A)",
+    "### T03 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-seam",
+     "summary": "A shared seam (runner/run/seam.rs: Action::{Do, End}, drive, the actor's only if its own call's failure) with the snapshot batch's red step behind it (red/step.rs: Desc, Do, Outcome, Fin, decider next, actor act); the inline chain over Attempt::Red replaced by red::step::red, order unchanged; bisection readings made pure.",
+     "class": "within",
+     "why": "This is plan D1's reader/decider/actor loop ending at Action::End, with the actor's only if being its own call's failure, applied to lane runner::run as D6 and FR-001 direct. The order is unchanged, which keeps FR-004's 'behavior unchanged'."
+    },
+    {
+     "id": "T03-red-step-only",
+     "summary": "T03 covers the red step of the snapshot batch only; T04 extends the same decider to review, recheck and spent.",
+     "class": "within",
+     "why": "Splitting one module's refactor across tasks, all landing before the census after it (T10), takes nothing out of what was asked. FR-005/FR-007 attach to modules, and a module in work is the GM's to rule on."
+    },
+    {
+     "id": "T03-desc-early-only",
+     "summary": "Desc holds only `early`; what a red is placed on reaches the decider through the fix-up's outcome (Outcome::Fixup { at }), because flaky::alone and fixup::owed change the red after any up-front read.",
+     "class": "within",
+     "why": "Under D1 the decider is next(&Desc, &[Outcome]) and outcomes carry what the actor's call read ('the tip it read'). State produced by an earlier call reaches the decider as that call's outcome, so the decisions are still made on data in memory (FR-001)."
+    },
+    {
+     "id": "T03-composite-actions",
+     "summary": "Composite calls (Do::Reform: candidate::reform then review::dropped) stay one action each, as the run made them together.",
+     "class": "within",
+     "why": "D1 forbids the actor any if over the repository's state, and the block's own approach states the actor's only if is its own call's failure. Two calls the run already made together, with no decision between them, add no decision to the actor, so FR-001's decisions stay on the decider's side. Within only on that condition: a branch on repository state between the two calls would be a decision in the actor."
+    },
+    {
+     "id": "T03-coverage-holds-removal",
+     "summary": "A real-git test that alone reaches an actor arm is kept (its map row giving the reason) rather than cut, so the crate's 100% line coverage holds: 21 covered, 11 restored, 10 removed.",
+     "class": "within",
+     "why": "Behavior unchanged (FR-004) and the crate's existing coverage rule are both kept. Nothing is exempted permanently: the 11 arms are filed as T11 work, to move their reads into the reader, landing before T10."
+    },
+    {
+     "id": "T03-defer-40-to-T11",
+     "summary": "40 of tests::snapshot::red stay real-git after T03 (11 reach actor arms no description reaches, 29 decide outside the red step), so D4's KEPT_E2E is not yet met for the group. Filed as T11, which lands before T10.",
+     "class": "within",
+     "why": "This defers work; it is not an exception to the rule. FR-001/FR-003 (no git in unit tests, at most KEPT_E2E kept) still bind runner::run, and T11 must meet them before T10's census closes the module. The 29 need deciders for steps outside this task's red step (forming, hold-out, ejection, the end's carry), so the split follows the module's own steps. Every removed test is mapped (D4, FR-004). Had the plan declared the 40 permanently kept or out of scope, it would be a narrowing, and NOT LEGITIMATE."
+    },
+    {
+     "id": "T03-defer-canon-to-T12",
+     "summary": "attribute's canonical-path read (attribute.rs canon) is not moved to the reader in T03, because doing so changes every caller of attribute::reds and static_reds across the crate. Filed as T12, which lands before T10.",
+     "class": "within",
+     "why": "Only the task line, the session's own build, puts attribute's inputs in T03. The spec (D1) requires the reader to do the module's reads, and that still holds through T12 before the module's census. canon is a filesystem path read, not a git or make subprocess, so FR-001's test property is unaffected in the meantime. No requirement is dropped."
+    },
+    {
+     "id": "T03-no-defect",
+     "summary": "No defect is fixed: tooling only, with the lane's run deciding as before.",
+     "class": "within",
+     "why": "FR-004 requires behavior unchanged, which is what this says."
     }
    ]
   }
