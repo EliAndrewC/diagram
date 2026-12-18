@@ -918,9 +918,10 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
 }
 
 // Lane-170's first pass (468 T164; `l7r-lane/attempts/lane-170-1.log`, 2026-12-05 04:05Z), its rows' heads verbatim: 463's and
-// 468's ticks refused while the round arbiter's tooling fix was open, which 468 T164 read as an ORDERING wait and held out. A lane
-// batch's landing asks no tick check since 486 T07 (`land`'s `cheap.rs`, `task_rows`), so it writes no such row, and 486 T20 took
-// the reading out: a row of that kind met anyway is a refusal like any other, routed to the changes it names with its text whole.
+// 468's ticks refused while the round arbiter's tooling fix was open - an ORDERING wait, which held 463 T151 out of the batch by a
+// revert that failed and landed none of its 24 changes. Each change every row naming which is such a row waits, held OUT (the rest
+// land past it); one beside a filing or a task's hold waits too, but the batch is cut as before, and a tick refused for that and
+// something more is routed.
 const LANE_170: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   463:T151, 463:T150: tick: refused - the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379
         ask:tier-463-T149-T153-T155-stuck: In the lane's correctness tier (rust/gate/crates/lane, its check attribute/eject path)
@@ -931,7 +932,7 @@ make: *** [Makefile:784: land] Error 2
 ";
 
 #[test]
-fn a_tick_refused_for_an_open_arbiter_fix_is_routed_to_its_changes_never_held() {
+fn a_tick_refused_for_an_open_arbiter_fix_alone_holds_its_changes_out_never_routes_them() {
     let batch = [
         change(&["rust/a.rs"], &["470:T108"]),
         change(&["rust/b.rs"], &["463:T151"]),
@@ -940,11 +941,47 @@ fn a_tick_refused_for_an_open_arbiter_fix_is_routed_to_its_changes_never_held() 
     ];
     let r = reds(&[], SPAN, Path::new("/lane"), LANE_170);
     assert_eq!(r.len(), 2);
-    let row = |i: usize| vec![r[i].row_text().unwrap_or_default().to_owned()];
-    assert_eq!(
-        refusal(&r, &batch),
-        Refusal::Named(vec![(1, row(0)), (2, row(0)), (3, row(1))])
+    assert_eq!(waits(refusal(&r, &batch)), vec![1, 2, 3]);
+    // beside a filing's wait on another change, every change waits (468 T176: each held out alike)
+    let filing = LANE_170.replace(
+        "make: ***",
+        "  470:T108: tick: refused - this tick would close the feature, and:\n      470-x has no report.md - `make feature-report F=470 WRITE=1` writes it (FR-009)\nmake: ***",
     );
+    let r = reds(&[], SPAN, Path::new("/lane"), &filing);
+    assert_eq!(waits(refusal(&r, &batch)), vec![0, 1, 2, 3]);
+    // a tick refused for the open fix and something more is no ordering wait: its change is not held, left to meet its row afresh
+    let more = LANE_170.replace(
+        "  468:T153: tick: refused - the round arbiter's tooling fix is open",
+        "  468:T153: tick: refused - \n      (1) the round arbiter's tooling fix is open",
+    );
+    let r = reds(&[], SPAN, Path::new("/lane"), &more);
+    assert_eq!(waits(refusal(&r, &batch)), vec![1, 2]);
+    // and alone it is routed to its change, as before
+    let alone = format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  468:T153{}", more.split_once("  468:T153").map_or("", |(_, r)| r));
+    let r = reds(&[], SPAN, Path::new("/lane"), &alone);
+    let got = refusal(&r, &batch);
+    assert!(matches!(got, Refusal::Named(_)), "{got:?}");
+    assert!(waits(got).is_empty());
+}
+
+// A hold's waiting changes; none for a refusal of another kind.
+fn waits(r: Refusal) -> Vec<usize> {
+    match r {
+        Refusal::Held { waiting, .. } => waiting,
+        _ => Vec::new(),
+    }
+}
+
+// An ordering wait is read from a row's first line alone: the open fix said on a later line of a row is no such wait.
+#[test]
+fn an_ordering_wait_is_read_from_the_row_s_first_line() {
+    let open = "468:T153: tick: refused - the round arbiter's tooling fix is open - make it";
+    assert!(super::ordering(open));
+    assert!(super::ordering(&format!("{open}\n      ask:x")));
+    assert!(!super::ordering(&format!(
+        "468:T153: tick: refused - \n      (1){}",
+        open.split_once(" -").map_or("", |(_, r)| r)
+    )));
 }
 
 mod located;
