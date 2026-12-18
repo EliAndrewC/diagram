@@ -29,3 +29,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T12 [kind: docs/tooling] (waits: T09-T11 land) the citations in code (plan D5; spec FR-005, US2 scenarios 2 and 3): every form of a constitution citation in rust/, scripts/, the Makefile, .gitignore (its line 3 cites Principle X clause 6) and tests/ (HELD files among them) repointed to its row's home, or removed where the rule was dropped, FR-005's exceptions left; the guards' messages read whole after; waits on the GM's answer to the list
       research: rendering
+- [ ] T13 [kind: docs/tooling] (waits: T09-T11 land) the citations in text (plan D5; spec FR-005, US2 scenarios 2 and 3, US4 scenario 2): CLAUDE.md, .claude/agents/, docs/, research/, pool/, l7r/, legacy-hand-authored-pool/ (its notes' citations only, never a map) and our own templates, as T12's; each line of the plan template's Constitution Check kept and repointed or deleted by its row; docs/process/spec-kit-and-reviews.md and its parts renamed docs/process/feature-work.md, each link repointed; waits on the GM's answer to the list
+      research: rendering
