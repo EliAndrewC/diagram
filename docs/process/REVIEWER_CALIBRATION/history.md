@@ -21,7 +21,7 @@
   being the builder's to name (479 T13's plan section).
 - **Taken**: the ledger reading, for the reason why.md's `too_harsh` gives.
 - **Rejected**: the `task` crate's wording check: it judges a task's commits, not a finding's fix.
-- **Reopens**: a `paperwork` finding whose `acted on` says fixed, read by hand, found to have changed what the work says.
+- **Reopens**: none recorded.
 
 ## The overturn: every capped round's accept, or none until a ruling says (2026-12-07, 479 T13)
 
