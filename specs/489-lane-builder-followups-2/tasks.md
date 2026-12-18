@@ -50,6 +50,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T94 [kind: speed/tooling] make plan-delta bundles a section whose make decide review is still running, so a builder dispatches both at once: 3 of the 32 repeat plan reviews (477 T476, 477 T730, 489 T19), 0.64 M tokens and 481 s (489 T90, docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md); have make plan-delta (rust/gate/crates/plan/src/plan.rs) name the review in flight and write no second bundle of the same text
       research: rendering
+- [ ] T95 [bugfix] [kind: local/tooling] a spec-only filing laid onto develop (468 T192) carried a task's tick without its plan stub's removal: 490 T59, withdrawn as already built by make builder-done (caa603aa2c, 2026-12-18 19:48Z), had its box ticked and its unfilled stub removed on staging, and the next spec-only filing from the coordinator's tree put the tick on develop (5b37a13240) while develop's plan.md kept the stub (specs/490-task-procedures-by-kind-2/plan.md, ### T59), so batch lane-593's first pass refused the whole batch (PLAN GATE, plan-review-stale) and validation stood until a promotion. Read which commit laid the tick and why plan.md stayed behind; a tick and what its gate reads (the plan section, plan-review.json) reach develop together or not at all. Red-first on that sequence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
