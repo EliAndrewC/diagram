@@ -19,5 +19,10 @@ The GM, 2026-12-18 (489's `request.md`, "coverage in builders, the no-edit rerun
 second `grep` over output not kept. The transcripts bear that out for 2 of the 28 (`docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md`).
 So `last-run-hooks` runs a pool builder's `builder-checks`, `crate-checks` and `rust-test` through `scripts/gates/last-run.sh`, which keeps a
 finished run's whole output and prints it for the same words on the same code; `LAST_RUN_OK` runs it again. The lane and the tiers
-always run. A killed run is never replayed: it has no finished output. Those reruns, the larger cause, are 489 T97. This goes with 489
+always run. A killed run is never replayed: it has no finished output.
+
+489 T68 (with T97) took those reruns, the larger cause: the harness stops a call 10 minutes after it moves it to the background, so the
+check now runs in a session of its own and the same command follows it to its end (`last-run.sh`'s header). Its falsifier: a run no call
+follows still working over code since moved, past two of its looks (30 s each, GUESS), or a same-command rerun after a stopped call
+that starts the check from its beginning, the code unmoved. This goes with 489
 T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens spare the work a rerun does.

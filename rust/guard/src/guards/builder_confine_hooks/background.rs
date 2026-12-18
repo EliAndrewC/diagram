@@ -5,9 +5,13 @@
 // WHY: Claude Code's harness kills a `run_in_background` Bash call at 10 minutes in a headless run, and the run is lost: lane-224's
 // fix-up r273 started a `make crate-checks` in the background at 05:16:18Z, killed at 05:26:18.9Z with its tests green and shared's
 // cover build under way, and ran it again whole (05:28:09-05:36:13Z) - 9.9 min lost with 1.7 min idle; 2 such kills, both `make
-// crate-checks`, in 79 headless builder transcripts since 2026-12-04, while a foreground call the harness moved to the background
-// ran on to its end (r273's 15.9 and 14.1 min runs; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). common.md's
-// FOREGROUND rule (464 T68) said so in words alone.
+// crate-checks`, in 79 headless builder transcripts since 2026-12-04 (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`).
+// common.md's FOREGROUND rule (464 T68) said so in words alone.
+//
+// A FOREGROUND CALL IS STOPPED TOO, 10 MINUTES AFTER ITS MOVE (489 T68, T97; the harness's own words at a move, 2026-12-18: "If it is
+// still running after 10m in the background, it will be stopped"), where this file said it ran on to its end. So a check of
+// `last_run_hooks`' [`SLOW`] runs in a session of its own and the same command again follows it (`scripts/gates/last-run.sh`); the
+// foreground keeps its worth, the builder's turn held while it waits. `lint-fix`, which writes, runs inside its call and is lost.
 //
 // WHY A REWRITE, NOT A REFUSAL (`docs/process/guards/CLAUDE.md`, "a guard that can produce the compliant command should produce it"): the compliant
 // call is this one with two fields changed, rebuilt exactly, so a refusal would cost the builder a turn for nothing. Every builder
@@ -16,9 +20,11 @@
 // refused first (its write is the decision); a call it lets through is rewritten. A mention (`echo make crate-checks`) runs no
 // target (`shared::make::invoked`).
 // GUARD_EDIT_OK: 468 T263 - a builder's long make runs in the foreground
+// GUARD_EDIT_OK: 489 T68 - the notice corrected, no decision changed
 
 use serde_json::Value;
 
+use crate::guards::last_run_hooks::SLOW;
 use crate::protocol::Answer;
 use crate::shared::make::invoked;
 use crate::shared::state::field;
@@ -44,13 +50,17 @@ pub(crate) fn rewrite(input: &Value, target: &str) -> Vec<Answer> {
     let mut ti = input.clone();
     ti["run_in_background"] = Value::Bool(false);
     ti["timeout"] = Value::from(TIMEOUT_MS);
+    let stopped = if SLOW.contains(&target) {
+        "the check goes on, and the same command again follows it to its end"
+    } else {
+        "its run is lost"
+    };
     vec![
         Answer::Rewrite(ti),
         Answer::Notice(format!(
-            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {TIMEOUT_MS} ms): a headless \
-             run's background call is killed at 10 min and its run lost. A call the harness moves to the background runs on to its \
-             end: wait in `timeout 170 tail --pid=<pid> -f /dev/null` calls (the pid: `fuser <its output file>`), repeated until it \
-             ends, not ending your turn."
+            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {TIMEOUT_MS} ms). If the \
+             harness moves it to the background, wait in `timeout 170 tail --pid=<pid> -f /dev/null` calls (the pid: `fuser <its \
+             output file>`), repeated until it ends, not ending your turn. The harness stops it 10 min after the move: {stopped}."
         )),
     ]
 }

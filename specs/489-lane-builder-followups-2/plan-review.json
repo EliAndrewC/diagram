@@ -570,6 +570,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T68 (a builder's check outlives the call that asked for it)": {
+   "sha256": "f878dceb95b98d29a25c765d73254d93246ba78c8e951673e25b501f449a6582",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "8b455daf3ad46fca2af15676fb1761b720c5e49c041a6de15c21feeaccc2b658",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4206,6 +4218,70 @@
      "why": "Tells builders of the approved change. Unchanged since round 1."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T68 (a builder's check outlives the call that asked for it)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-detached",
+     "summary": "The check runs in a session of its own, output kept in the tree's git directory; the call prints it as it comes and returns its exit code",
+     "class": "within",
+     "why": "The task line asks for exactly this: builder-checks goes on past the call, detached, its result kept."
+    },
+    {
+     "id": "2-follow",
+     "summary": "The same command on the same code follows the live run, or gets the kept output once it has ended",
+     "class": "within",
+     "why": "The task line's 'read by a second make builder-checks', and the GM's 2026-12-18 design that a repeat of a slow command is given the earlier output. Keyed on the code, so no answer stands for other code."
+    },
+    {
+     "id": "3-abandoned",
+     "summary": "A run no call follows whose code has moved is stopped, by the next ask or by its own look every 30 s (a labeled GUESS)",
+     "class": "within",
+     "why": "Its result answers no current code and it would hold build slots other builders wait on; no wanted result is lost. The signal is confined to the run's own group."
+    },
+    {
+     "id": "4-followed-moved",
+     "summary": "A run still followed by another call, its code since moved, is left; make runs and 477 T402's refusal names the first run",
+     "class": "within",
+     "why": "Existing behavior kept for a case the task does not ask to change; the check being read is not cut short."
+    },
+    {
+     "id": "5-signal-notice",
+     "summary": "A call ended by a catchable signal says the check goes on and how to stop it",
+     "class": "within",
+     "why": "Tells the builder of the requested behavior; refuses nothing."
+    },
+    {
+     "id": "6-texts",
+     "summary": "common.md's FOREGROUND rule and background.rs's header and notice corrected; the rewrite to the foreground stays",
+     "class": "within",
+     "why": "The task line has T97's correction of both texts done here. It asks that the check outlive the call, not that the rewrite go."
+    },
+    {
+     "id": "7-stand-in",
+     "summary": "Built in last-run.sh rather than builder-checks' recipe, so crate-checks and rust-test gain it; lane and tier runs untouched",
+     "class": "within",
+     "why": "builder-checks gets all that was asked; the same fault is covered in the two sibling checks a builder runs. The task concerns a headless builder's call, so leaving the lane and tiers out removes nothing asked."
+    },
+    {
+     "id": "8-lint-fix",
+     "summary": "lint-fix still runs inside its call and is lost with it; its notice says so",
+     "class": "within",
+     "why": "The task line names builder-checks, not lint-fix, so nothing asked is dropped, and the limit is stated to the builder."
+    },
+    {
+     "id": "9-measure-after",
+     "summary": "The saving was not timed; week.py is run again a week after it is live, with a falsifier in the audit record",
+     "class": "within",
+     "why": "Adopted on T86's count of reruns after a cut run, which the task line cites; the untimed saving is stated openly."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4970,6 +5046,68 @@
      "summary": "The measurement brief, measurement.md and fix.md say it",
      "class": "within",
      "why": "Tells builders of the approved change. Unchanged since round 1."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "7d97fc278ae17db1f62ef71652dfdaab5a0a0237a265c4f658b6f87c614cda3a",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-detached",
+     "summary": "The check runs in a session of its own, output kept in the tree's git directory; the call prints it as it comes and returns its exit code",
+     "class": "within",
+     "why": "The task line asks for exactly this: builder-checks goes on past the call, detached, its result kept."
+    },
+    {
+     "id": "2-follow",
+     "summary": "The same command on the same code follows the live run, or gets the kept output once it has ended",
+     "class": "within",
+     "why": "The task line's 'read by a second make builder-checks', and the GM's 2026-12-18 design that a repeat of a slow command is given the earlier output. Keyed on the code, so no answer stands for other code."
+    },
+    {
+     "id": "3-abandoned",
+     "summary": "A run no call follows whose code has moved is stopped, by the next ask or by its own look every 30 s (a labeled GUESS)",
+     "class": "within",
+     "why": "Its result answers no current code and it would hold build slots other builders wait on; no wanted result is lost. The signal is confined to the run's own group."
+    },
+    {
+     "id": "4-followed-moved",
+     "summary": "A run still followed by another call, its code since moved, is left; make runs and 477 T402's refusal names the first run",
+     "class": "within",
+     "why": "Existing behavior kept for a case the task does not ask to change; the check being read is not cut short."
+    },
+    {
+     "id": "5-signal-notice",
+     "summary": "A call ended by a catchable signal says the check goes on and how to stop it",
+     "class": "within",
+     "why": "Tells the builder of the requested behavior; refuses nothing."
+    },
+    {
+     "id": "6-texts",
+     "summary": "common.md's FOREGROUND rule and background.rs's header and notice corrected; the rewrite to the foreground stays",
+     "class": "within",
+     "why": "The task line has T97's correction of both texts done here. It asks that the check outlive the call, not that the rewrite go."
+    },
+    {
+     "id": "7-stand-in",
+     "summary": "Built in last-run.sh rather than builder-checks' recipe, so crate-checks and rust-test gain it; lane and tier runs untouched",
+     "class": "within",
+     "why": "builder-checks gets all that was asked; the same fault is covered in the two sibling checks a builder runs. The task concerns a headless builder's call, so leaving the lane and tiers out removes nothing asked."
+    },
+    {
+     "id": "8-lint-fix",
+     "summary": "lint-fix still runs inside its call and is lost with it; its notice says so",
+     "class": "within",
+     "why": "The task line names builder-checks, not lint-fix, so nothing asked is dropped, and the limit is stated to the builder."
+    },
+    {
+     "id": "9-measure-after",
+     "summary": "The saving was not timed; week.py is run again a week after it is live, with a falsifier in the audit record",
+     "class": "within",
+     "why": "Adopted on T86's count of reruns after a cut run, which the task line cites; the untimed saving is stated openly."
     }
    ],
    "verdict": "CLEAR"

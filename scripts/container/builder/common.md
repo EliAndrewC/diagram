@@ -78,13 +78,15 @@ kind that changes source stops at the FIRST TIER's checks.
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, so wait on it with `timeout 170 tail --pid=<pid> -f /dev/null`, repeated until it ends (its pid
-  from `fuser <its output file>`). THE PLAN REVIEW (477 T407), a nested dispatch and so always asynchronous, is waited on by its
+  from `fuser <its output file>`), and STOPS it 10 minutes after the move. `builder-checks`, `crate-checks` and `rust-test` go on
+  without their call (489 T68): run the same command again, the code unedited, and it follows that run to its end, from its first
+  line. Any other make stopped so is lost. THE PLAN REVIEW (477 T407), a nested dispatch and so always asynchronous, is waited on by its
   reply: `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, repeated on exit 3, ends the
   moment its `CLEAR` or `BLOCKED` lands (read every 2 s; 160 s a call its backstop) - never a fixed sleep (`timeout 170 tail -f
   /dev/null`, `sleep 150`, `tail --pid=$$`). WHY: over 151 plan reviews to 2026-12-12, 48 such sleeps outlasted the reply, 4,636
   s idle, median 116 s. HELD BY A GUARD (468 T263, `builder_confine_hooks/background.rs`): a background `make
   crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is rewritten to the foreground at 600000 ms at every review tier,
-  because the harness kills a headless run's background call at 10 minutes and the run is lost. A background run stands only for
+  because a background call gives no turn-long wait and is stopped at 10 minutes all the same. A background run stands only for
   the closing run (`closing-checks`, `static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
   has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold it.
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->

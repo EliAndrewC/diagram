@@ -187,3 +187,5 @@ fn every_other_call_is_left_alone() {
     std::fs::remove_file(w.tree.join("scripts/gates/last-run/make")).unwrap();
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
+
+mod detached;

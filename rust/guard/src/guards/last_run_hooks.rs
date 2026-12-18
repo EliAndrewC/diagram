@@ -9,8 +9,8 @@
 // runs it again, and that run's output is the one kept. No other caller is touched: the lane's and a tier's runs always run.
 //
 // WHY (docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md): a builder piped a 7-minute red `make builder-checks`
-// through a `grep` that hid the red, and ran it twice more to see it. Most same-command reruns follow a run the 10-minute limit cut;
-// those have no finished output and run as before.
+// through a `grep` that hid the red, and ran it twice more to see it. Most same-command reruns follow a run the 10-minute limit cut:
+// the stand-in's check outlives its call, and the same command again follows it to its end (489 T68).
 // GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
 
 use std::path::Path;
