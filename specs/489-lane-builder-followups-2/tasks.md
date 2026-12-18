@@ -62,6 +62,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T81 [kind: speed/tooling] the after half of 489 T74's fourth wide place: once it has been live a working day, run docs/records/measurements/2026-12-18/489-t74-fourth-place/trial.py on that window and judge it by results.md beside it (before: 1,591 s an hour waiting for a slot and 945 s for a compiler token, anonymous peak 6.0 GiB, medians test 7.9 s, coverage 88.9 s, tool builds 20.3 s); keep, drop (rust/gate/crates/rustc/src/rustc/slot/room.rs EXTRA_DEFAULT and scripts/hooks/lib/build-slot.sh's copy back to 1) or ask for more tokens, the verdict in docs/process/audits/build-slot/part-2.md
       research: rendering
+- [ ] T85 [bugfix] [kind: local/tooling] check process-idents is red on staging and develop since 489 T60 (96aa999967), so no validation batch lands (lane-588 refused at its first pass, 2026-12-18 ~17:55Z): the 13 tests of rust/gate/crates/lane/src/dispatch/builder/tier/tests.rs, a file citing POOL_TREES_KEPT_BUSY, name no rule of its card - cite in each test's comment the rule it asserts (runner_dispatches, no_handout_passes, ...; docs/process/process-format.md tested_behaviors_stated), or, where a test asserts none of them, list it in the ident.json's untested_by_design with why. Comments and ident.json only. Say too why T60's own make builder-checks, which reads process-idents over the delta's files, passed it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
