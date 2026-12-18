@@ -13,8 +13,7 @@ remember them. So the order is one written record, every handout reads it, and a
 - **`rank_order`: what blocks everything outranks what waits on it.** An owed repair or fix-up is its batch's critical path: a
   fix-up the lane owed was refused as departing from a performance pick and passed only by an escape, so it ranks above every
   class, `[blocking]` too, keeping its own class beside. `[detection]` - a task closing a gap the session found by hand - ranks
-  first after an owed repair, above `[blocking]`, since the GM put such a task at the front at once: one day's such tasks were each put first by hand, and several sat held as filed or
-  behind the stall they detect; no record line names or moves it. `[blocking]` - a defect that breaks the lane, a runner, a guard's
+  first after an owed repair, above `[blocking]`, since the GM put such a task at the front at once; no record line names or moves it. `[blocking]` - a defect that breaks the lane, a runner, a guard's
   named escape or the tools every session runs - ranks above the classes, since such a defect filed as an ordinary bugfix
   waited in the queue until the GM asked; the record cannot name or move it. A class outranks every feature form, since the GM
   put his classes first whatever their feature. A floor not yet met ranks before `all`, since an `all` feature would otherwise
@@ -23,8 +22,10 @@ remember them. So the order is one written record, every handout reads it, and a
   own order never lifts an entry above a class. A feature `first` ranks its every task after the showstoppers and above the
   classes, since the GM made faster tests the primary focus. Its own tasks rank by benefit, as class perf's do. A measurement
   ranks right after the showstoppers, ahead of that form and every other class, since the GM put measurement next after the
-  showstoppers, ahead of other bugfix, tooling and process work: a measurement is how the work that does the most good is found. Its place is
-  fixed, so its line must be the file's first class line; the default ranks it too, as it ranks perf and bugfix.
+  showstoppers, ahead of other bugfix, tooling and process work: a measurement is how the work that does the most good is found. A measurement is a box tagged
+  `[measurement]` or `[measure]`, a line the brief reads as one, or a queue entry briefed KIND=measurement. Its place is
+  fixed, so its line must be the file's first class line: anywhere else it is refused as malformed, the file read as the
+  default and the error said. The default ranks it too, as it ranks perf and bugfix.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
   slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing). Under `PERF_OVER_BUGFIX_MIN`, 5
