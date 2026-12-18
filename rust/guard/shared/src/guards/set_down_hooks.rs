@@ -355,26 +355,30 @@ fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> 
     Ok(out)
 }
 
+// GUARD_EDIT_OK: feature 489 T31 - the reading says what is waited on; what waits is unchanged
 // Can a task not start yet (451 T102)? Its `(waits: ...)` clause is unmet ([`WAITS`]), it comes `after T<n>` an open task (451 T88's
 // rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and the scheduling policy's
 // class pick ([`policy_pick`], 461 T104) share - FR-013's "a performance task waiting on another task's
-// landing", read rather than escaped. `boxes` are the feature's open boxes; the log is read only for a day after a landing.
+// landing", read rather than escaped. What it waits on is said, for the passed-over reason (489 T31); none
+// where it can start. `boxes` are the feature's open boxes; the log is read only for a day after a landing.
 fn waits(
     root: &Path,
     feature: &str,
     boxes: &[(String, String)],
     (id, title): (&str, &str),
     lands: &mut Lands,
-) -> Result<bool, String> {
+) -> Result<Option<String>, String> {
     let open = |t: &str| boxes.iter().any(|(o, _)| o == t);
-    let after = AFTER
+    let mut on: Vec<&str> = AFTER
         .captures_iter(title)
         .map_while(Result::ok)
-        .any(|c| open(&c[1]));
+        .filter_map(|c| c.get(1).map(|m| m.as_str()))
+        .filter(|t| open(t))
+        .collect();
     // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: the regex run only on a line holding its words
     // the words first (477 T640): the regex over every other open box, once a task, was 3.7 of a `make queue`'s 6.9 billion
     // instructions (callgrind 2026-12-17, 477's ~200 open boxes); a line without them cannot match it
-    let before = boxes.iter().any(|(o, t)| {
+    let before = boxes.iter().filter(|(o, t)| {
         o != id
             && t.contains("lands before ")
             && BEFORE
@@ -382,19 +386,25 @@ fn waits(
                 .map_while(Result::ok)
                 .any(|c| &c[1] == id)
     });
-    if after || before || asks_the_gm(root, feature, id)? {
-        return Ok(true);
+    on.extend(before.map(|(o, _)| o.as_str()));
+    let clause = landing(title);
+    if let Some((_, named)) = &clause {
+        on.extend(boxes.iter().map(|(o, _)| o.as_str()).filter(|o| named(o)));
     }
-    let Some((day, named)) = landing(title) else {
-        return Ok(false);
-    };
-    if boxes.iter().any(|(o, _)| named(o)) {
-        return Ok(true);
+    if !on.is_empty() {
+        let mut seen = HashSet::new();
+        on.retain(|t| seen.insert(*t));
+        return Ok(Some(on.join(", ")));
     }
-    if !day {
-        return Ok(false);
+    if asks_the_gm(root, feature, id)? {
+        return Ok(Some("the GM's answer to a question naming it".to_owned()));
     }
-    within_day(root, feature, &named, lands)
+    match clause {
+        Some((true, named)) if within_day(root, feature, &named, lands)? => {
+            Ok(Some("the day its line gives after a landing".to_owned()))
+        }
+        _ => Ok(None),
+    }
 }
 
 // GUARD_EDIT_OK: feature 461 T94 - the wait reading shared with the scheduling policy's reader, so its pick is a task that can start
@@ -410,7 +420,7 @@ pub fn waits_on(
     boxes: &[(String, String)],
     task: (&str, &str),
     lands: &mut Lands,
-) -> Result<bool, String> {
+) -> Result<Option<String>, String> {
     waits(root, feature, boxes, task, lands)
 }
 
@@ -832,7 +842,12 @@ pub(crate) fn verdict(
         None => free
             .iter()
             .filter(|(_, t)| crate::parked::held_task(root, &git_dir, t).is_none())
-            .find(|(id, t)| !waits(root, feature, &boxes, (id, t), &mut lands).unwrap_or(false))
+            .find(|(id, t)| {
+                !matches!(
+                    waits(root, feature, &boxes, (id, t), &mut lands),
+                    Ok(Some(_))
+                )
+            })
             .map(|(id, t)| format!("{id} {t:.80}: {start} T={id}")),
     };
     let set_down = format!("make set-down F={num} WHY=\"<why it stops here>\"");

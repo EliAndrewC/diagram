@@ -100,6 +100,7 @@ mod spec_reads;
 #[cfg(test)]
 use spec_reads::LISTED;
 use spec_reads::{boxes, boxes_by, dir_of}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of moved to spec_reads at the 1,000-line bar
+mod blocked; // GUARD_EDIT_OK: feature 489 T31 - why an unlisted task cannot start, its own module
 mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
 pub use ranked::{ranked, ranked_in};
 mod departure; // GUARD_EDIT_OK: 477 T376 - the hand-out group (asked, departs, departs_from, handout) moved out for the file-scale bar
@@ -706,8 +707,8 @@ pub struct Ground<'a> {
     pub on_main: BTreeSet<String>,
     // GUARD_EDIT_OK: feature 477 T261 - a task a landed hand-in left open, its rest filed and open, waits on that rest
     // The tasks, `<key> <task>`, whose last hand-in on a branch leaves them open with their rest filed as a task still open, each
-    // with why ([`on_main::left`], 477 T261): passed over as waiting on that rest.
-    pub left: BTreeMap<String, String>,
+    // by name ([`on_main::left`], 477 T261): passed over as waiting on that rest, which waits on none of them (489 T31).
+    pub left: BTreeMap<String, on_main::Left>,
     // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
     // The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
@@ -762,15 +763,8 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
         if crate::guards::set_down_hooks::holds::held(g.clone, &name).is_some() {
             continue;
         }
-        let ruled = crate::guards::set_down_hooks::holds::named(g.clone, &name);
-        // GUARD_EDIT_OK: feature 463 T006 - the common directory through the layout resolver, the coordinator's worktree's too
-        let common = super::common_of(g.clone);
-        let mut blocked = |id: &String, title: &String| {
-            ruled.contains(id)
-                || crate::parked::held_task(g.clone, &common, title).is_some()
-                // a wait's read error names the task, as the idle check's reading does: a pick the session sees, never one hidden
-                || crate::guards::set_down_hooks::waits_on(g.clone, &name, &open, (id, title), &mut lands).unwrap_or(false)
-        };
+        // GUARD_EDIT_OK: feature 489 T31 - each hold said by its own name, a left-open task no wait of its rest's
+        let holds = blocked::Holds::of(g, &key, &name, &open);
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
                 || crate::guards::set_down_hooks::performance(id, title, &plan);
@@ -788,16 +782,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                 let held = super::unqueued::not_forward(
                     &g.reads.spec(&dir, "spec.md"),
                     super::unqueued::foreign_queue(&dir),
-                    crate::guards::set_down_hooks::set_down_since_start(&common, &name),
+                    crate::guards::set_down_hooks::set_down_since_start(&holds.common, &name),
                     g.unqueued_err.as_deref(),
                 );
                 Some(format!(
                     "its feature is not put forward ({held}), only its class work offered"
                 ))
-            } else if blocked(id, title) {
-                Some("a ruling, a parked stage or a wait holds it".to_owned())
             } else {
-                None
+                holds.on((id, title), &mut lands)
             };
             if let Some(why) = why.clone() {
                 passed.push(Passed {
@@ -948,7 +940,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
             Some(why) if !matches!(w.source, Source::Repair(_)) => {
                 passed.push(Passed {
                     name: w.name(),
-                    why: why.clone(),
+                    why: why.why(),
                 });
                 false
             }

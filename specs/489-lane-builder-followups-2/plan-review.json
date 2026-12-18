@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T31 (489 T27 passed over for about an hour on 2026-12-18 by a wait on the task it is the rest of)": {
+   "sha256": "34b03211b490d2cf6c64d33bebcb7521c707fd1ae3f9bf0399e8e2ba70695390",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "c36c674ff7fae2a0db3153fff408bdcec6119c55c24baed323101408769bdd6c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1868,6 +1880,70 @@
      "summary": "T36 lands after T27 and before T07, in one landing.",
      "class": "within",
      "why": "It is the task line's own order, and it keeps defect 2 out of 489's and 490's records at the real move."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T31 (489 T27 passed over for about an hour on 2026-12-18 by a wait on the task it is the rest of)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "A task left open to its rest is dropped from the boxes that rest's waits are read against, over Ground.left",
+     "class": "within",
+     "why": "Removes the deadlock the task line reports: T06 ticks only after T27, and T27 read as waiting on T06. A task that is no rest of T06 still waits on it."
+    },
+    {
+     "id": "T31-2",
+     "summary": "Not chosen: reading the words 'rest after T06' as no wait",
+     "class": "within",
+     "why": "A choice of mechanism; the words are a true wait until T06 is handed in, and the chosen fix also covers the '(waits: T06 lands)' form."
+    },
+    {
+     "id": "T31-3",
+     "summary": "Only a hand-in placed on origin/main, develop or staging lifts the wait; an ejected antecedent is built again first",
+     "class": "within",
+     "why": "The reported case had T06 on develop, so it is covered; with no hand-in on a branch the antecedent's work is absent and the wait is real."
+    },
+    {
+     "id": "T31-4",
+     "summary": "A chain of left-open tasks is followed",
+     "class": "within",
+     "why": "The same deadlock at one more remove."
+    },
+    {
+     "id": "T31-5",
+     "summary": "The passed-over reason names the one hold that holds: the ruling, the parked stage or the task waited on",
+     "class": "within",
+     "why": "The task line says the pass-over reason is wrong or the words read as a wait; this answers the reason half."
+    },
+    {
+     "id": "T31-6",
+     "summary": "waits and waits_on return what is waited on, and open tasks are gathered before the GM's questions are read, so an unreadable question log no longer hides a landing wait",
+     "class": "within",
+     "why": "Needed to name the hold; it makes a true wait visible and exempts nothing."
+    },
+    {
+     "id": "T31-7",
+     "summary": "A queue line's entry is unchanged: its waits are met by the antecedent's done line once on develop",
+     "class": "within",
+     "why": "The reported failure is of an unlisted task; a listed one does not deadlock, it is released at develop."
+    },
+    {
+     "id": "T31-8",
+     "summary": "The set-down hook's two readers (next-task walk, stalls.rs in_progress) are not fixed here; filed as T40, to land before T07",
+     "class": "within",
+     "why": "The task line asks about make builder-next and its reason, and neither the request nor the spec asks for the set-down hook's stall naming, so nothing asked is narrowed. The remaining defect is stated, filed and ordered, not dropped."
+    },
+    {
+     "id": "T31-9",
+     "summary": "The hold reading moves out of policy.rs into policy/blocked.rs",
+     "class": "within",
+     "why": "File placement only."
     }
    ]
   }

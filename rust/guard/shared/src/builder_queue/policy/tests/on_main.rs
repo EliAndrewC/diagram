@@ -5,7 +5,7 @@
 use super::*;
 
 // A git call in `clone` that must succeed; its stdout, trimmed.
-fn git(clone: &Path, args: &[&str]) -> String {
+pub(super) fn git(clone: &Path, args: &[&str]) -> String {
     let o = crate::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
@@ -19,12 +19,12 @@ fn git(clone: &Path, args: &[&str]) -> String {
 }
 
 // An empty commit with `message`; its sha.
-fn commit(clone: &Path, message: &str) -> String {
+pub(super) fn commit(clone: &Path, message: &str) -> String {
     git(clone, &["commit", "-q", "--allow-empty", "-m", message]);
     git(clone, &["rev-parse", "HEAD"])
 }
 
-fn done(detail: &str, sha: &str) -> String {
+pub(super) fn done(detail: &str, sha: &str) -> String {
     format!("{{\"utc\": \"2026-11-29T03:49:40Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true, \"base\": \"staged\"}}\n")
 }
 

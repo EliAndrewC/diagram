@@ -172,7 +172,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
                         (since_landing || marked)
                             && !set_down
                             && !named.contains(id)
-                            && !waits(root, feature, boxes, (id, title), lands).unwrap_or(true)
+                            && matches!(waits(root, feature, boxes, (id, title), lands), Ok(None))
                     })
             },
         )

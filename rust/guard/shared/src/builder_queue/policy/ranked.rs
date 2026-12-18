@@ -90,7 +90,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
         // 477 T155: a target handed in onto staging or develop is no new mechanism
         known: super::unpromoted::known_here(clone),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
-        left: left.iter().map(|l| (l.name(), l.why())).collect(), // GUARD_EDIT_OK: feature 477 T261 - the left-open waits
+        left: left.into_iter().map(|l| (l.name(), l)).collect(), // GUARD_EDIT_OK: feature 477 T261 - the left-open waits
         unqueued: unqueued
             .as_ref()
             .map(|v| {
