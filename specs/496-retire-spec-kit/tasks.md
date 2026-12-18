@@ -17,3 +17,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T06 [kind: docs/tooling] the inventory, unit f: the rules of ours in the files this feature deletes (plan D2; spec FR-007, US3 scenarios 2 and 3): the sha256 search run again and each file it gives read whole, a row for each rule of ours in inventory/f-spec-kit-files.md; each template ruled ours or unused by a recorded search; deletes nothing
       research: rendering
+- [ ] T07 [kind: docs/tooling] (waits: T01-T06 land) the second reader and the list (plan D3; spec FR-002, SC-001, SC-002), by a builder who ruled no row: a search for a rule with no row, each found one ruled; inventory/list.md with every dropped rule and why, every enforced rule and what enforces it, the constitution's and unit f's, and the change log named as not carried; deletes nothing
+      research: rendering
