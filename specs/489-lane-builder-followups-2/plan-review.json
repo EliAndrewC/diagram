@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T22 (the deferral lint cannot read a task filed in a successor feature: 477 T751's builder, 2026-12-17, needed DEFER_FORM_OK for `Filed as 489 T16`)": {
+   "sha256": "35a68f550c467efa63c42165c1cd1fa9ed62ce16d2a43209ac841d5bc9230546",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "a30a79914f0c4b5011a0b01345c2e00979d2a2ddea4e6880ed6e7b5203cec092",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -987,6 +999,93 @@
      "summary": "Found and left: a gate attempt already running when the switch is set off also gets no stall said over it, so a hang there goes unsaid until the switch is on again; unverified on the code, not fixed in T23, filed as T25 to land before T12.",
      "class": "within",
      "why": "Nothing the task line or the GM asked for is dropped: the task line is the parked batch, and an attempt in flight at the moment of switching is a different case it does not name. The item is not left as a known defect in the ground: its premise is stated as unverified, it is filed as its own task (T25) with a stated landing order before T12, and the constraint that bounds stay unchanged while the switch is on already held in the round-1 CLEAR text. Disclosing it and filing it is the reverse of a quiet carve-out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T22 (the deferral lint cannot read a task filed in a successor feature: 477 T751's builder, 2026-12-17, needed DEFER_FORM_OK for `Filed as 489 T16`)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T22-1 qualified id grammar",
+     "summary": "deferral.rs's FILED, ORDER and ID accept an id with its feature's number before it (`489 T16`), any feature number, not only recorded successors",
+     "class": "within",
+     "why": "Serves the request's cap clause (FR-001/FR-013: past the cap, work is filed in a new feature): a deferral to a task filed in a successor must be writable in the 451 T17 deferral form without an escape. Accepting any number rather than only successors is not a narrowing; existence and openness are still checked."
+    },
+    {
+     "id": "T22-2 own number made bare",
+     "summary": "canon writes `477 T750` written inside 477 as its own `T750`",
+     "class": "within",
+     "why": "A normalization that keeps one task one id; it widens nothing and narrows nothing (ordering a task before itself is still refused)."
+    },
+    {
+     "id": "T22-3 foreign state refused when unfiled, dirless or ticked",
+     "summary": "a qualified id filed nowhere (`489 T99`), in a feature with no directory (`500 T16`), or ticked (`489 T15`) is refused naming it; the deferral form (reason, filed task, order, open task) held whole; DEFER_FORM_OK stays the last resort",
+     "class": "within",
+     "why": "Keeps the deferral form's every half for the cross-feature case. D15 is 451's decision and the bundle holds only the block's words of it; judged on those words, the form is held whole."
+    },
+    {
+     "id": "T22-4 foreign box read straight from specs/<number>-*/, with no task map",
+     "summary": "state reads a foreign id's box from the sibling directory specs/<number>-*/; the block names no FR of 489, never mentions the move's task map, and its Done cases include no reference to a moved task",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This adds a new reader of cross-feature task references inside the very feature whose FR-005 requires that every reader of a task reference, the plan gate named, resolve an old reference through the move's map to the moved task, and whose FR-008 requires that after the moves no live work read a file in 477's or 485's directory (ruled from spec-index; FR-008 is cut there). Followed literally on `Filed as 477 T750; lands before T7xx.` written after 477's open tasks moved into 489: the lint either opens specs/477-*/ (the read FR-008 forbids, and whatever box the move left there decides the verdict) or, with the directory gone, refuses the task as filed nowhere; neither resolves it through the map to its 489 id. That is the GM's foot gun of 2026-12-16 (a closed feature's files still read by live tooling) rebuilt in a new reader. None of the three grounds applies: map resolution is not impossible here, nothing in the GM's words excepts this reader, and the literal rule does not defeat the request's purpose; it is the purpose. Fix: the block names FR-005 and FR-008; says how state resolves a qualified id through the task map before reading any directory (a moved task's old reference read as its new id; nothing read in a Closed feature's directory); and adds Done cases for an old reference to a moved task (read as its successor id, passing when that task is open) and for an id in a Closed feature that is not in the map."
+    },
+    {
+     "id": "T22-5 order, budget, exits, table",
+     "summary": "no task waits on it; one landing; green on the new test and the crate under make builder-checks, red recorded and any cannot-be-done claim through make arbiter-ask; tooling only, no engine change, no pool manifests moved",
+     "class": "within",
+     "why": "Process and scope statements consistent with a tooling detection task; nothing asked is dropped by them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T22 (the deferral lint cannot read a task filed in a successor feature: 477 T751's builder, 2026-12-17, needed DEFER_FORM_OK for `Filed as 489 T16`)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-1",
+     "summary": "FILED, ORDER and ID accept a feature-qualified task id (`489 T16`)",
+     "class": "within",
+     "why": "Exactly T22's task line: a deferral filed in a successor feature, which the GM's cap and close-and-move route (2026-12-16) makes the normal case for a capped feature's builder."
+    },
+    {
+     "id": "T22-2",
+     "summary": "canon makes an id qualified with the reviewing feature's own number bare (`477 T750` in 477 is `T750`)",
+     "class": "within",
+     "why": "Same task, same reference read the same way; the deferral form (reason, filed task, order, open task) is unchanged."
+    },
+    {
+     "id": "T22-3",
+     "summary": "canon first resolves a qualified id through the task map (l7r_shared::speckit::moved::resolve, specs/task-map.tsv), so a moved task's old id reads as its successor id and the closed feature's tasks are not read",
+     "class": "within",
+     "why": "FR-005 (the plan gate resolves an old reference through the map) and FR-008 carried directly; this answers round 1's NOT LEGITIMATE T22-4, and the Done cases now pin a moved id (476 T241 -> 489 T07)."
+    },
+    {
+     "id": "T22-4",
+     "summary": "state reads a still-foreign (unmapped) id's box from its sibling feature's directory specs/<number>-*/, filed and open",
+     "class": "within",
+     "why": "After the map, the only foreign ids that reach this read are in open features; reading an open successor's tasks is what checking 'filed, open' requires, and FR-008 bars only reads of closed features' directories."
+    },
+    {
+     "id": "T22-5",
+     "summary": "a qualified id in a feature closed by its Status line (closed_by_status, the read FR-010 makes) and moved by no map line is refused, its tasks.md unread",
+     "class": "within",
+     "why": "FR-008 (no live work reads a closed feature's tasks) and FR-007/FR-004 (every open task of a closed feature is moved, so an unmapped one is not open and cannot be a valid deferral target). The Status read is the same read the accepted FR-010 makes; with the directory removed (SC-003) the id is refused as filed nowhere, the same outcome."
+    },
+    {
+     "id": "T22-6",
+     "summary": "an id filed nowhere or in a feature with no directory is still refused, and a ticked one refused at the decision; DEFER_FORM_OK stays the last resort",
+     "class": "within",
+     "why": "The existing deferral form held whole; no relaxation of what a deferral must carry."
     }
    ]
   }

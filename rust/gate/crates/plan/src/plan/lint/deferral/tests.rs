@@ -195,3 +195,92 @@ fn a_class_fix_carries_its_labeled_line() {
         assert_eq!(!got.is_empty(), refused, "{text}: {got:?}");
     }
 }
+
+// A feature past its cap files its follow-ups in a successor (489 T22): `Filed as 489 T16` names that feature's box, read from its
+// own directory beside this one; its own number written out is its own box; a moved task's old id reads through the task map
+// (spec FR-005), and a closed feature's tasks are read no more (FR-008).
+#[test]
+fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
+    let root = scratch("deferral-successor");
+    let specs = root.join("specs");
+    let own = specs.join("477-capped");
+    let next = specs.join("489-followups");
+    let shut = specs.join("476-closed");
+    for (dir, tasks) in [
+        (&own, "- [ ] T750 the close\n- [x] T700 ticked\n"),
+        (
+            &next,
+            "- [ ] T16 open there\n- [x] T15 ticked there\n- [ ] T07 moved in\n",
+        ),
+        (&shut, "- [ ] T5 left open, never read\n"),
+    ] {
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    }
+    std::fs::write(
+        shut.join("spec.md"),
+        "# 476\n\n**Status**: Done - closed into 489\n",
+    )
+    .unwrap();
+    std::fs::write(
+        specs.join("task-map.tsv"),
+        "476 T241\t489 T07\t2026-12-16\n",
+    )
+    .unwrap();
+    let b = boxes(&own);
+    let ours = boxes(&next);
+    let why = "- The pause leaks. Not fixed here: outside the files.";
+    for (found, by, shut) in [
+        ("Filed as 489 T16; lands before T750.", &b, 0),
+        ("Filed as `489 T16`; lands before 477 T750.", &b, 0),
+        ("Filed as T750; lands before 489 T16.", &b, 0),
+        (
+            "Filed as 477 T750; lands before T700, 489 T16 and `489  T16`.",
+            &b,
+            1,
+        ),
+        ("Filed as 476 T241; lands before T750.", &b, 0),
+        ("Filed as T16; lands before 476 T241.", &ours, 0),
+    ] {
+        let s = sec(&format!("{why} {found}"));
+        let got = words(&unformed(&s, by));
+        assert!(got.is_empty(), "{found}: {got:?}");
+        assert_eq!(closed(&s, by).len(), shut, "{found}");
+    }
+    for (found, says) in [
+        (
+            "Filed as 489 T99; lands before T750.",
+            "489 T99 is filed in no tasks.md",
+        ),
+        (
+            "Filed as 500 T16; lands before T750.",
+            "500 T16 is filed in no tasks.md",
+        ),
+        (
+            "Filed as 476 T5; lands before T750.",
+            "476 T5 is in a closed feature, moved by no line",
+        ),
+        (
+            "Filed as 489 T16; lands before 489 T16.",
+            "orders nothing: it lands before its own id 489 T16",
+        ),
+        (
+            "Filed as 477 T750; lands before T750.",
+            "orders nothing: it lands before its own id T750",
+        ),
+        (
+            "Filed as 476 T241; lands before T07.",
+            "orders nothing: it lands before its own id T07",
+        ),
+    ] {
+        let by = if found.contains("T07") { &ours } else { &b };
+        let got = words(&unformed(&sec(&format!("{why} {found}")), by));
+        assert!(got.len() == 1 && got[0].contains(says), "{found}: {got:?}");
+    }
+    let got = words(&closed(
+        &sec(&format!("{why} Filed as 489 T15; lands before T750.")),
+        &b,
+    ));
+    let want = "489 T15 is not an open task";
+    assert!(got.len() == 1 && got[0].contains(want), "{got:?}");
+}

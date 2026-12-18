@@ -9,7 +9,7 @@
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -41,15 +41,22 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\bnot fixed (?:here|in this task)\b\s*(?:[:(;,-]|because\b|since\b|as\b)\s*[^\s.]+\s+[^\s.]+",
     )
 });
-static FILED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b(?:filed as|added to|folded into)\s+`?(T\d+[a-z]?)\b"));
-// The order and its ids: "lands before T22", "lands before T07, T08 and T14".
-static ORDER: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\blands\s+before\s+`?(T\d+[a-z]?`?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)`?T\d+[a-z]?`?)*)",
-    )
+// A task id, its feature's number before it where it is filed in another feature (`489 T16`, 489 T22).
+const TASK: &str = r"(?:\d{3}\s+)?T\d+[a-z]?";
+static FILED: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r"(?i)\b(?:filed as|added to|folded into)\s+`?({TASK})\b"
+    ))
 });
-static ID: LazyLock<Regex> = LazyLock::new(|| re(r"T\d+[a-z]?"));
+// The order and its ids: "lands before T22", "lands before T07, T08 and T14", "lands before 489 T16".
+static ORDER: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r"(?i)\blands\s+before\s+`?({TASK}`?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)`?{TASK}`?)*)"
+    ))
+});
+static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
+// A feature-qualified id's two halves: `489 T16`.
+static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+(T\d+[a-z]?)$"));
 // A class of defect (D15: "every writer", "every form", "every file of a kind", "each of the ...", "all ..."): the nouns a defect's
 // class is named by. "every crate", "every test" and "every suite" name what a tool or a run covers, not a defect's reach - the
 // throwaway replay read T14's "`make format` formats every crate" as a class fix (measured 2026-11-20), so they are left out.
@@ -62,10 +69,12 @@ static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(T\d+[a-z]?)\b"));
 
-// The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds.
+// The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds; and its
+// directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes (489 T22).
 pub(super) struct Boxes {
     pub(super) filed: BTreeSet<String>,
     pub(super) open: BTreeSet<String>,
+    dir: PathBuf,
 }
 
 // The boxes of `spec_dir`'s `tasks.md` and `tasks-done.md`.
@@ -73,6 +82,7 @@ pub(super) fn boxes(spec_dir: &Path) -> Boxes {
     let mut out = Boxes {
         filed: BTreeSet::new(),
         open: BTreeSet::new(),
+        dir: spec_dir.to_path_buf(),
     };
     for (name, live) in [("tasks.md", true), ("tasks-done.md", false)] {
         let text = if live {
@@ -88,6 +98,69 @@ pub(super) fn boxes(spec_dir: &Path) -> Boxes {
         }
     }
     out
+}
+
+impl Boxes {
+    // The feature number `dir` is named by (`477` of `477-capped`), or "".
+    fn number(dir: &Path) -> &str {
+        let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        name.split_once('-').map_or("", |(n, _)| n)
+    }
+
+    // `id` as this feature reads it (489 T22; spec FR-005): a qualified id resolved through the task map
+    // (`l7r_shared::speckit::moved`, `specs/task-map.tsv` under the repository root two levels above `dir`), so a moved task's old
+    // `477 T241` reads as its `489 T07`; one standing in this feature bare (`477 T16` in feature 477 is `T16`), another's kept,
+    // its space made one.
+    fn canon(&self, id: &str) -> String {
+        let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
+            return id.to_owned();
+        };
+        let root = self
+            .dir
+            .parent()
+            .and_then(Path::parent)
+            .unwrap_or(Path::new(""));
+        let (number, bare) = l7r_shared::speckit::moved::resolve(root, &c[1], &c[2]);
+        if number == Self::number(&self.dir) {
+            bare
+        } else {
+            format!("{number} {bare}")
+        }
+    }
+
+    // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
+    // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
+    // (`l7r_shared::speckit::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more (spec FR-008):
+    // an id there the map moves nowhere is refused.
+    fn state(&self, id: &str) -> Result<bool, &'static str> {
+        const NOWHERE: &str = "is filed in no tasks.md or tasks-done.md";
+        let Some((number, bare)) = id.split_once(' ') else {
+            return if self.filed.contains(id) {
+                Ok(self.open.contains(id))
+            } else {
+                Err(NOWHERE)
+            };
+        };
+        let sibling = self
+            .dir
+            .parent()
+            .and_then(|root| std::fs::read_dir(root).ok())
+            .into_iter()
+            .flatten()
+            .map_while(Result::ok)
+            .map(|e| e.path())
+            .find(|p| Self::number(p) == number)
+            .ok_or(NOWHERE)?;
+        if l7r_shared::speckit::closed_by_status(&sibling).unwrap_or(false) {
+            return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
+        }
+        let theirs = boxes(&sibling);
+        if theirs.filed.contains(bare) {
+            Ok(theirs.open.contains(bare))
+        } else {
+            Err(NOWHERE)
+        }
+    }
 }
 
 // Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` items
@@ -161,13 +234,14 @@ fn ids(item: &str) -> (Vec<String>, Vec<String>) {
 // The deferrals of `section`: (span, text, filed ids, order ids).
 type Deferral<'s> = ((usize, usize), &'s str, Vec<String>, Vec<String>);
 
-fn deferrals(section: &str) -> Vec<Deferral<'_>> {
+fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
     let own = own_id(section);
+    let canon = |ids: Vec<String>| ids.iter().map(|id| boxes.canon(id)).collect::<Vec<_>>();
     items(section)
         .into_iter()
         .map(|(a, z, text)| {
             let (filed, order) = ids(text);
-            ((a, z), text, filed, order)
+            ((a, z), text, canon(filed), canon(order))
         })
         // an item naming a task it is filed as or lands before defers, whatever else it says: a paragraph holding a deferral and a
         // note of no defect is judged as the deferral (449's T226 and T234 read so, measured 2026-11-20, the throwaway replay)
@@ -181,7 +255,7 @@ fn deferrals(section: &str) -> Vec<Deferral<'_>> {
 // name no filed task: (its span, what it lacks and its words) - the timeless half, which `make plan-delta` runs too.
 pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
-    for (span, text, filed, order) in deferrals(section) {
+    for (span, text, filed, order) in deferrals(section, boxes) {
         let mut lacks: Vec<String> = Vec::new();
         if !REASON.is_match(text).unwrap_or(false) {
             lacks.push("no reason".to_owned());
@@ -199,8 +273,10 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
         }
         let mut seen = BTreeSet::new();
         for id in filed.iter().chain(&order) {
-            if !boxes.filed.contains(id) && seen.insert(id) {
-                faults.push(format!("{id} is filed in no tasks.md or tasks-done.md"));
+            if let Err(why) = boxes.state(id) {
+                if seen.insert(id) {
+                    faults.push(format!("{id} {why}"));
+                }
             }
         }
         if !faults.is_empty() {
@@ -214,11 +290,11 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
 // decision (D15).
 pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
-    for (span, text, filed, order) in deferrals(section) {
+    for (span, text, filed, order) in deferrals(section, boxes) {
         let shut: BTreeSet<&String> = filed
             .iter()
             .chain(&order)
-            .filter(|id| boxes.filed.contains(*id) && !boxes.open.contains(*id))
+            .filter(|id| boxes.state(id) == Ok(false))
             .collect();
         if !shut.is_empty() {
             let named: Vec<String> = shut
