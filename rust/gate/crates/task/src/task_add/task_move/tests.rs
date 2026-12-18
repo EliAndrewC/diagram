@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_shared::plan_text::task_sections;
+use l7r_shared::speckit::archive::request;
 use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
@@ -237,6 +238,9 @@ fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
         .any(|r| r.contains("tasks/02-stale.md:1 T01") && r.contains("differs")));
 }
 
+// A split request's index (477 T294), its two parts beside it in `request/`.
+const REQUEST_INDEX: &str = "# Request\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\n- `request/01-a.md` (30 bytes)\n- `request/02-b.md` (30 bytes)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n";
+
 const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n\n";
 
 // A closing feature 9001 of five open tasks, T02 with a filled section and a current review, T03 and T04 one queue entry, T05 on
@@ -266,7 +270,15 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
         &to.join("tasks.md"),
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n",
     );
-    put(&to.join("request.md"), "the request\n");
+    put(&to.join("request.md"), REQUEST_INDEX);
+    put(
+        &to.join("request/01-a.md"),
+        "<!-- Part 1 -->\n\n## A\n\n> a\n",
+    );
+    put(
+        &to.join("request/02-b.md"),
+        "<!-- Part 2 -->\n\n## B\n\n> b\n",
+    );
     put(&to.join("queue.txt"), "# its queue");
     let common = dir.join("common");
     let hold = json!({"tasks": [{"name": "9001 T05", "reason": "r", "utc": "u"}], "cap": 3, "run": {"tasks": ["9001 T05:2", "9001 T02", "9002 T02"], "kind": {"9001 T05": "local"}}});
@@ -329,7 +341,11 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
         .1;
     assert_eq!(block["sha256"], l7r_shared::sha256::hex(body.as_bytes()));
     assert_eq!(block["moved_from"]["task"], "9001 T02");
-    assert_eq!(read(&further.join("request.md")), "the request\n");
+    // the request whole: the index and every part it names (489 T51)
+    assert_eq!(read(&further.join("request.md")), REQUEST_INDEX);
+    assert_eq!(request::parts(&further).len(), 2);
+    assert_eq!(request::full(&further), request::full(&to));
+    assert!(request::full(&further).contains("> a\n## B\n\n> b\n"));
     assert_eq!(read(&further.join("queue.txt")), "T01,T02 build crates=- files=- waits=9002:T04 note=waits on 9001 T01 dropped: done at the move\n");
     assert!(read(&further.join("tasks.md")).contains("- [ ] T03 (moved from 9001 T06) six\n"));
     let old = read(&d.join("tasks.md"));
@@ -349,6 +365,17 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let map = read(&root.join(super::MAP));
     assert!(map.starts_with("9001 T05\t9002 T03\t2026-12-17\n"), "{map}");
     assert_eq!(map.lines().count(), 5);
+}
+
+// 489 T51: a request part that cannot be copied (a directory under a part's name) fails the move, the part named.
+#[test]
+fn a_request_part_that_cannot_be_copied_is_named() {
+    let dir = TempDir::new("task-move-part");
+    let (first, further) = (dir.join("specs/9002-y-2"), dir.join("specs/9003-y-3"));
+    put(&first.join("request/01-a.md/held"), "x");
+    std::fs::create_dir_all(&further).unwrap();
+    let e = super::started(&further, &first).unwrap_err();
+    assert!(e.contains("specs/9002-y-2/request/01-a.md: "), "{e}");
 }
 
 // D8: a box the move cannot place refuses the whole move, nothing written.

@@ -19,7 +19,7 @@
 //
 // THE FILL (D8, FR-011, FR-012): each successor to `min(TASK_FILL, TASK_CAP - 1)` by FR-001's count, its own tasks among them;
 // while units remain, a further successor is claimed (`make claim SLUG=<the first successor's slug>-<n>`, D9), the first
-// successor's request.md copied into it and its tasks.md, plan.md, plan-review.json and queue.txt written.
+// successor's request.md and its `request/` parts copied into it and its tasks.md, plan.md, plan-review.json and queue.txt written.
 //
 // THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `speckit::withdrawn_box` reads, its line
 // otherwise kept. Nothing is staged or committed: the session files the move (`make file-staged`).
@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 use l7r_shared::plan_text::{blocks, task_sections};
 use l7r_shared::sha256;
 use l7r_shared::speckit::archive::plan_parts;
+use l7r_shared::speckit::archive::request;
 use l7r_shared::speckit::tasks::{done_text, id_key};
 use l7r_shared::speckit::{moved, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
@@ -215,16 +216,22 @@ fn with_boxes(text: &str, boxes: &str) -> String {
     }
 }
 
-// The files a further successor `d` starts with (D9): the first successor's request.md copied, and empty tasks, plan, review and
-// queue for the move to fill.
+// The files a further successor `d` starts with (D9): the first successor's request.md copied with the `request/` parts its
+// index names (477 T294, 489 T51), and empty tasks, plan, review and queue for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
     let name = d
         .file_name()
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let request = std::fs::read_to_string(first.join("request.md")).unwrap_or_default();
-    write_file(&d.join("request.md"), request.as_bytes())?;
+    let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
+    write_file(&d.join(request::REQUEST), text.as_bytes())?;
+    for part in request::parts(first) {
+        let to = d.join(request::DIR);
+        let copied = std::fs::create_dir_all(&to)
+            .and_then(|()| std::fs::copy(&part, to.join(part.file_name().unwrap_or_default())));
+        copied.map_err(|e| format!("{}: {e}", part.display()))?;
+    }
     let tasks = format!("# Tasks - feature {}, a further successor claimed by make task-move (489 D9)\n\n## Tasks\n", number(d));
     write_file(&d.join("tasks.md"), tasks.as_bytes())?;
     write_file(
