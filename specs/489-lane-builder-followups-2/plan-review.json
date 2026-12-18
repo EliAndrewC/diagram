@@ -1992,40 +1992,6 @@
      "why": "Verification of the requested copy and nothing beyond it."
     }
    ]
-  },
-  {
-   "reviewed": "2026-12-18",
-   "blocks": [
-    "### T51 (why: 489 T07's move left 492, 493 and 494 with a request.md whose index names parts that are not there)",
-    "### T51 Approach (checklist part A)"
-   ],
-   "verdict": "CLEAR",
-   "decisions": [
-    {
-     "id": "T51-a",
-     "summary": "started() copies every request/ part the index lists, byte for byte under its own name, with request.md; an unsplit request is copied as before",
-     "class": "within",
-     "why": "D9 says the first successor's request.md is copied into a further one; past the size bar that file is only an index, so copying the parts is what makes the copy hold the GM's words. Serves FR-011's further successors; nothing cut or edited."
-    },
-    {
-     "id": "T51-b",
-     "summary": "a part that cannot be copied fails the move, naming the part",
-     "class": "within",
-     "why": "Reaches only the copy the task asks for: it stops a further successor being written again with the GM's words silently missing. Enforces T51-a and adds no other refusal."
-    },
-    {
-     "id": "T51-c",
-     "summary": "492, 493 and 494's own missing parts are not repaired by this task; filed as T52, landing before T07",
-     "class": "within",
-     "why": "T51's line is the tool's defect, with the three directories as its evidence. The repair is said openly, given its reason (they stand only in the coordinator's tree), and filed as its own task ordered before T07 closes, so the defect is scheduled and not left."
-    },
-    {
-     "id": "T51-d",
-     "summary": "proof: the existing whole-move test with a two-part request, red first, request::full of both equal; a second test that the failure names the part",
-     "class": "within",
-     "why": "Verification of the requested copy and nothing beyond it."
-    }
-   ]
   }
  ],
  "tasks": {

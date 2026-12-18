@@ -74,3 +74,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: docs/tooling] specs/492-lane-builder-followups-3, 493-lane-builder-followups-4 and 494-lane-builder-followups-5, claimed by 489 T07's move before T51's fix, still lack the request/ parts their request.md indexes list: copy specs/489-lane-builder-followups-2/request/ (01-2026-12-16-close-out-a-long-lived.md, 02-2026-12-17-validation-off-promotion-and.md) into each as they are filed (2026-12-18; they stand only in the coordinator's tree, which T51's builder may not write)
       research: rendering
+- [ ] GM review (make gm-reviewed F=489) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

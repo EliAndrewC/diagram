@@ -6,9 +6,7 @@
   read by `make reviewer-calibration` from the review ledger's rows of feature 294 on, every `arbiter.jsonl` and the task lines'
   regression marks (commit abe94851a7); the lines `MIN_RUNS` 20, `HARSH_WORDING` 0.25, `LENIENT_PASS` 0.9 and
   `LENIENT_REGRESSIONS` 1, each a GUESS, as FR-028 asks of each until figures size it; `remeasured` every 100 landed tasks, a
-  GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives. The reader of a wording-only fix was the
-  builder's to name (479 T13's plan section): a `paperwork` finding whose `acted on` says fixed, since the `task` crate's
-  wording check judges a task's commits, not a finding's fix.
+  GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives.
 - **Rejected**: one ident a decision: FR-028 records calibration as one decision shared across reviewers, not one per
   decision, and gives no further reason.
 - **Reopens**: the audit's falsifier (`docs/process/audits/reviewer-calibration.md`): a reviewer read too harsh whose
@@ -16,6 +14,14 @@
   two such misreadings in the span of 100 landed tasks (2%, a GUESS).
 - **Measurements**: `measurements.jsonl` line 1 (base `5dba8a8b5a`, after the next entry's correction): 22 reviewers, none too
   harsh or too lenient, four under 20 runs.
+
+## A wording-only fix: a ledger finding marked fixed, or the task crate's wording check (2026-12-07, 479 T13)
+
+- **Weighed**: a ledger `paperwork` finding whose `acted on` says fixed, against the `task` crate's wording check, the reader
+  being the builder's to name (479 T13's plan section).
+- **Taken**: the ledger reading, for the reason why.md's `too_harsh` gives.
+- **Rejected**: the `task` crate's wording check: it judges a task's commits, not a finding's fix.
+- **Reopens**: none recorded.
 
 ## The overturn: every capped round's accept, or none until a ruling says (2026-12-07, 479 T13)
 
@@ -52,18 +58,27 @@
   moved, 22 reviewers; the first overturn shares 0 of 18 rulings that say; `message-check`'s pass rate 0.840 to 0.388 from
   477 T96's 89 corrected ledger rows, the records moving, not the reader.
 
-## One decision.md and a checklist, or a rule a behavior (2026-12-16, 485 T138)
+## One decision.md and a checklist, or a rule a behavior (2026-12-16, 485 T138, moved to 490 T01)
 
 - **Weighed**: the old `decision.md`, its two measures and lines in prose, with a `self-assessment.md` checklist of six items,
   against a named rule for each behavior `calibration.rs` holds and a run of the command as its self-assessment.
-- **Taken**: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured` and `acts_on_nothing`, each cited
-  where the code holds it; the checklist's items folded into them (its figures from the records into `unread_said`, the
-  wording-only reader into `too_harsh`, every line a GUESS into each rule's line) and the run recorded under
-  `measurements/results/`.
+- **Taken**: a named rule for each behavior: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured`
+  and `acts_on_nothing`.
+- **Rejected**: the `decision.md` and its `self-assessment.md` checklist: the GM's ruling of 2026-12-16 (485 T138, moved to
+  490 T01) that five more idents be converted to the new format, by the conversion procedure.
 - **Reopens**: a figure the command prints that no rule names, or a reviewer's reading acted on with no step declared here.
 - **Measurements**:
   - `measurements/results/2026-12-16T11-22-06Z/` (`measurements.jsonl` line 3, base `86f4b60e33`): 23 reviewers, none too
     harsh or too lenient, five under 20 runs (`process-format` new at 18); 0 of 47 capped-round rulings that say read
     `overturned`; 194 accepts silent, 469 `ask` rulings unread, 0 regression marks; 0.26 s. The landings trigger had counted 22
     `(make land)` ticks since line 2's base while more than 200 tasks were ticked on their promotion, so it was never owed
-    (why.md's `remeasured`; filed as 485 T160).
+    (why.md's `remeasured`; filed as 485 T160, moved to 490 T14).
+
+## The landings trigger counted by hand until it counts promotions (2026-12-18, 490 T01's format run)
+
+- **Weighed**: counting the `promoted onto develop` ticks by hand since the last `measurements.jsonl` line's base and running
+  the command at 100 until 490 T14 lands, against waiting for 490 T14 or moving `since`.
+- **Taken**: the hand count, in `remeasured`, for the reason why.md gives.
+- **Rejected**: waiting for 490 T14: the measure goes unread until it lands; moving `since`: the trigger still counts only
+  `(make land)` subjects, so no `since` makes it owed.
+- **Reopens**: 490 T14 landing.

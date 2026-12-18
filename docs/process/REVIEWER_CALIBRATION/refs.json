@@ -91,9 +91,10 @@
     "specs/479-process-idents/tasks-done.md",
     "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
     "specs/484-docs-dev-cleanup/moved.md",
-    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks.md"
+    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
   ],
   "names": [
     {
@@ -133,6 +134,14 @@
       "name": "485 T160"
     },
     {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "490 T14"
+    },
+    {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/calibration.rs"
     },
@@ -159,10 +168,6 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
       "name": "479 T29"
-    },
-    {
-      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
-      "name": "479 T39"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/CLAUDE.md",
@@ -207,11 +212,15 @@
       "rule": "REVIEWER_CALIBRATION.unread_said"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     }
   ]

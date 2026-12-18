@@ -167,7 +167,7 @@
     "specs/491-fast-tests/plan.md",
     "specs/491-fast-tests/tasks-done.md",
     "specs/493-lane-builder-followups-4/tasks.md",
-    "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
+    "specs/494-lane-builder-followups-5/tasks.md",
     "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
   "names": [
@@ -666,7 +666,7 @@
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
-      "file": "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
+      "file": "specs/494-lane-builder-followups-5/tasks.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     }
   ]

@@ -1,0 +1,62 @@
+{
+ "feature": "494-lane-builder-followups-5",
+ "tasks": {},
+ "blocks": {
+  "### T12 (477 T689's critical -j 8 landed 2026-12-17 04:39Z on staging, 04:47Z on develop; the task line asks its before and after)": {
+   "sha256": "4dedc05080228eb0f6ce0884efb7c2a36409c5985a74f3fe54847765b4f8ccc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T694",
+    "sha256": "80c3e3800aafc9eae8be161631664e82b3065aafae3ede194331e8adf8c3b41e"
+   }
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "f166dbb8318cf72d0653dca27ff34698c5b46abb22fd95034cc1a9758e446518",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T694",
+    "sha256": "b1648989c06fd1db5b8532477b592e2cc826cec6bdd1098678ec5cddf70b1c99"
+   }
+  },
+  "### T36 (<why: the finding or measurement that files it>)": {
+   "sha256": "90024fb2958c03e8009bd7c9f1cdbab21b92ab9be8b2a231854e4576d5a94f91",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T741",
+    "sha256": "e81582a61b90b1bea326a2ce3c96c7c02ae48d42bca2dabf5c284801e10531d6"
+   }
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "db3653e62fc77872df2387e9d645032da34a79f6531530ad3656c4d40d481db4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T741",
+    "sha256": "19584467fa9901d6debde0e2a47296d3a8b2d9dc66f71f19f492a72b9cd5ca94"
+   }
+  },
+  "preamble": {
+   "sha256": "8f62da6508f587f095f847b02e3e428ccc205a1557ae847cf15f0f66bd3e27dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
+  }
+ ]
+}
