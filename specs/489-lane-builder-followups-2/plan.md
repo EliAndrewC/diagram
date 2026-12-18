@@ -136,16 +136,17 @@ amendment first.
 - `plan/15-t48.md`
 - `plan/16-t50-to-t42.md`
 - `plan/17-t54-to-t57.md`
+- `plan/18-t58-to-t60.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T58 (<why: the finding or measurement that files it>)
+### T61 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T58 Approach (checklist part A)
+### T61 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

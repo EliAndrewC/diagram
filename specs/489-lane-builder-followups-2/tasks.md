@@ -44,6 +44,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T58 [kind: mechanism/tooling] shortest-first build slots, ONLY if 489 T56's predictor earns it (the GM's go-ahead, 489#2, 2026-12-18): admit a build to the express lane by its predicted length (the threshold a setting) in place of kept/alone.rs's 'one crate alone' telling, which let 3 of 1,598 sub-minute wide builds into the lane (2026-12-18), and make the wide wait a queue - each waiter's ticket carries its predicted length, a freed slot goes to the shortest, aged so a long build is not starved (the age a setting) - in place of the flock poll race; built only where T56's replay shows a cut in slot waiting worth its cost (the earlier replay: 18% by kind-median, 34% oracle); else withdrawn with T56's figures
       research: rendering
+- [ ] T61 [kind: local/tooling] builders rerun compile+test with no edit between: 2026-12-17 21:00Z..12-18 15:16Z, 28 no-edit reruns cost 13,179 s, 15% of builder cycle time - 11 a make rust-test ONLY= run then make builder-checks on the same code (an ONLY= run is 'NOT kept as green', so builder-checks must follow: 6,175 s), 9 builder-checks twice in a row (5,627 s), 2 rust-test then crate-checks. Keep a filtered run's green where the tree's sources are unchanged since and the filter covered the crates changed, and make a second builder-checks over an unchanged tree say its earlier green instead of compiling (measurement: /home/agent/.claude/jobs/dee7e504/tmp/builder-cycles.md, to be recorded under 489 T56)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
