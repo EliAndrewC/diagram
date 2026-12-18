@@ -30,7 +30,9 @@
 // attempt file, `"why": "stalled"` - said once a silence, so a re-armed wait is quiet until the batch writes again. It is a wake
 // FR-005 does not list: the GM's words of 2026-11-28 ("things look like they've been idle since 3am ... sounds like our tooling needs
 // a fix for that!") ask it. Label: the easier route - the wait, which the Stop rule keeps armed over an open batch, rather than the
-// stall watchdog, which reads a session's processes and not the lane's log.
+// stall watchdog, which reads a session's processes and not the lane's log. A batch PARKED by the switch `validation` `off` (489
+// T08, `l7r_shared::validation`) is no stall, silent or awaiting its fix-up (489 T23): the runner writes none of its lines and takes
+// no fix-up while the switch stands - lane-571, parked, woke the session at 45 minutes - and once it is `on` the bounds read as ever.
 //
 // UNDER A HOLD (461 T152, `crate::hold`) no runner is no fault: with `l7r-lane/hold.json` standing the wait writes neither the
 // death line nor the unserved one - both would say `make lane-start`, which the hold refuses - and blocks on, its grace started

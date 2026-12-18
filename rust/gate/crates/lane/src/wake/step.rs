@@ -131,12 +131,16 @@ impl Waiter {
                     return Ok(Some(vec![stop_line(why)]));
                 }
             }
-            if owed_now::gave_up_or_awaiting(w, &full, &all)? {
+            // 489 T23: the switch `validation` off parks an open batch (489 T08), its silence by design - lane-571, parked, woke the
+            // session as stalled - so neither its silence nor its fix-up's wait is said while it stands
+            let parked = l7r_shared::validation::off(w.common);
+            if owed_now::gave_up_or_awaiting(w, &full, &all, parked)? {
                 continue;
             }
             let stranded = if alive {
                 // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
-                if let Some((b, quiet)) = stalled(&all, (w.now)(), w.stall_s) {
+                let silent = stalled(&all, (w.now)(), w.stall_s).filter(|_| !parked);
+                if let Some((b, quiet)) = silent {
                     let said = stalled_line(w.common, &b, quiet);
                     owe(
                         w.common,

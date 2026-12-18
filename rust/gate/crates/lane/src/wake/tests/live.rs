@@ -354,3 +354,62 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         None
     );
 }
+
+// RED FIRST (489 T23): with the switch `validation` `off` the runner parks an open batch (489 T08), so it writes no line by design,
+// and it restarts no fix-up builder: lane-571, parked, woke the session with "has written no line for 45 minutes (carrying) with the
+// runner alive". The wait reads a parked batch as no stall, silent or awaiting its fix-up, and says each again once the switch is on.
+#[test]
+fn validation_off_reads_a_parked_batch_as_no_stall() {
+    let t = TempDir::new("lane-wake-validation");
+    let c = &t.path().join(".git");
+    std::fs::create_dir_all(c).unwrap();
+    let switch = |to: &str| {
+        std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+        let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-11-28T03:00:00Z"}});
+        std::fs::write(
+            t.path().join(l7r_shared::switches::FILE),
+            record.to_string(),
+        )
+        .unwrap();
+    };
+    let sentinel = |n: usize| {
+        if n == 3 {
+            owed(c, "lane: sentinel");
+        }
+    };
+    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
+    line(
+        c,
+        "batch",
+        &json!({"batch": "lane-571", "changes": ["bf68e5b8d8"]}),
+    );
+    line(
+        c,
+        "carry",
+        &json!({"batch": "lane-571", "code": 0, "conflict": []}),
+    );
+    switch("off");
+    // silent 50 minutes, parked: quiet
+    assert_eq!(
+        run_live_at(c, at + 3000.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+    // awaiting its fix-up past that bound, parked: quiet
+    line(
+        c,
+        "fixup",
+        &json!({"batch": "lane-571", "n": 1, "repair": "r9"}),
+    );
+    assert_eq!(
+        run_live_at(c, at + FIXUP_STALL_S + 60.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+    // the switch on again: the fix-up's wait is said, as ever
+    switch("on");
+    let got = run_live_at(c, at + FIXUP_STALL_S + 60.0, &sentinel).unwrap();
+    assert!(
+        got[0].starts_with("lane: batch lane-571 has awaited its fix-up"),
+        "{got:?}"
+    );
+}

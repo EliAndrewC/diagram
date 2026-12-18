@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T23 (the detection of 2026-12-17: lane-571, parked by 489 T08's switch, woke the session at 23:3xZ as a stall)": {
+   "sha256": "2f58d6a2b55f4215247a368ccc0bef0b93f6616822ed1a752fdccd7a072c30e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "85ed600fe0f010c3c567c534f9355c6ffc5251a0632080af1e7fa650446ff52e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -890,6 +902,91 @@
      "summary": "The removed block was an unfilled task template: a heading whose 'why' is the literal placeholder, an Approach line that is the placeholder text, and an empty table with headers only. Deleting it removes no task scope, no requirement coverage and no measurement.",
      "class": "within",
      "why": "The block decided nothing - it named no task, no FR, no step and no figure - so its removal neither narrows nor widens what request.md or the spec asks; no requirement in spec-index.md is carried only by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T23 (the detection of 2026-12-17: lane-571, parked by 489 T08's switch, woke the session at 23:3xZ as a stall)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-D1",
+     "summary": "Read the validation switch once a poll in the one caller (wake/step.rs Waiter::step, which the coordinator watchdog also steps) and, while it is off, report no batch-silent stall (stalled, STALL_S) over the parked batch.",
+     "class": "within",
+     "why": "Carries the task line exactly (the watchdog's batch-silent check reads a parked batch as a stall under validation=off; lane-571's wake quoted). Serves the GM's 2026-12-17 ask that validation can be switched off 'in an officially supported way' and kept off while builders and promotion run: a supported off-state that wakes the session with a false stall every poll is not supported. Consistent with 489 T08's rule that readers which wake the session read a parked batch as no work owed."
+    },
+    {
+     "id": "T23-D2",
+     "summary": "Also suppress the awaiting-fix-up bound (FIXUP_STALL_S, via owed_now::gave_up_or_awaiting's new parked argument) while the switch is off.",
+     "class": "within",
+     "why": "Wider than the task line's single named message but the same defect: under 489 T08 the runner restarts no fix-up builder for a parked batch, so that silence is by design too and would wake the session the same way. Removing a second false wake over the same parked batch is inside the task's stated outcome ('under validation=off a parked batch is no stall'), not a narrowing of anything asked."
+    },
+    {
+     "id": "T23-D3",
+     "summary": "Leave the pure stalled and awaiting functions unchanged; the switch is read only at the caller.",
+     "class": "within",
+     "why": "An implementation placement; narrows nothing in the request or the task."
+    },
+    {
+     "id": "T23-D4",
+     "summary": "With the switch back on, both bounds (461 T107 and T120) read exactly as before.",
+     "class": "within",
+     "why": "Keeps stall detection whole whenever validation runs; the GM's switch is a short-run, reversible mode, so restoring the prior reading when on is what was asked."
+    },
+    {
+     "id": "T23-D5",
+     "summary": "Red-first test validation_off_reads_a_parked_batch_as_no_stall (measured 2026-12-17: 1 of 1 failed on the old code with lane-571's message; green after with the 81 wake:: tests); done = make builder-checks on the lane crate green with it.",
+     "class": "within",
+     "why": "A test whose only effect is to enforce the requested behavior: delete the behavior and it has nothing to check. Enforcement of the request, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-goal",
+     "summary": "With validation=off a parked batch wakes no one: the lane wait says no stall over it, whether silent or awaiting its fix-up; with the switch back on a real stall is said as before.",
+     "class": "within",
+     "why": "The task line exactly: a parked batch under validation=off is no stall, as make lane already says. Covering the fix-up-wait wording too is the same parked batch giving the same false wake by its other message, and serves the GM's 2026-12-17 ask that validation can be switched off while builders and promotion run."
+    },
+    {
+     "id": "T23-bounds-on",
+     "summary": "461 T107 and T120's stall bounds stay unchanged while the switch is on.",
+     "class": "within",
+     "why": "Keeps the change to the switched-off parked case the task line names; with validation on nothing the GM asked about changes."
+    },
+    {
+     "id": "T23-order",
+     "summary": "Lands after 489 T08 (the switch) on this base; no task waits on it.",
+     "class": "within",
+     "why": "Ordering only; T08 is the switch whose parked batch this task reads."
+    },
+    {
+     "id": "T23-exits",
+     "summary": "Done is make builder-checks on the lane crate green with the new test; red is recorded and a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior by a test; process exits narrow nothing."
+    },
+    {
+     "id": "T23-before-fix",
+     "summary": "The observable outcome: the session is no longer woken by the 'has written no line ... with the runner alive' or 'has awaited its fix-up builder's commit' messages for a batch the switch parks.",
+     "class": "within",
+     "why": "Restates the goal as the wake lane-571 actually sent, quoted in the task line."
+    },
+    {
+     "id": "T23-left-inflight-attempt",
+     "summary": "Found and left: a gate attempt already running when the switch is set off also gets no stall said over it, so a hang there goes unsaid until the switch is on again; unverified on the code, not fixed in T23, filed as T25 to land before T12.",
+     "class": "within",
+     "why": "Nothing the task line or the GM asked for is dropped: the task line is the parked batch, and an attempt in flight at the moment of switching is a different case it does not name. The item is not left as a known defect in the ground: its premise is stated as unverified, it is filed as its own task (T25) with a stated landing order before T12, and the constraint that bounds stay unchanged while the switch is on already held in the round-1 CLEAR text. Disclosing it and filing it is the reverse of a quiet carve-out."
     }
    ]
   }
