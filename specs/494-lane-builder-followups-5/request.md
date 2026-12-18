@@ -40,3 +40,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > I see - yes I approve the creation of these new features.
 
 (the GM, 2026-12-18, answering 489#0: approve features 492, 493, 494 and 495, the further successors 489 T07's move claimed)
+
+## 2026-12-17: why a crate is split only in half (494 T16)
+
+> Any reason why only splitting it in half?  I mean, you say "along its natural seams" so is that because 2 pieces is natural given the design?  I ask because that's still >40k lines of code each, which seems like a lot!
+
+(the GM, 2026-12-17 14:04Z, on the two-way splits 477 T703 and T704 were filed with; T704 is now 494 T16. Copied from the session's transcript, where the task line holds it shortened)

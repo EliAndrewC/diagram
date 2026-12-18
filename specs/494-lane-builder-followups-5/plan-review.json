@@ -1,6 +1,51 @@
 {
  "feature": "494-lane-builder-followups-5",
- "tasks": {},
+ "tasks": {
+  "T16": {
+   "section_sha256": "6b7401e609198d1a9b6fb83b21ef06224e6bc32f5a598ebe313fbd557735765d",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T16 lands as a measurement with no source changed; the splits are filed as T39 (open the cycle), T40 (l7r_shared's crates) and T41 (l7r_guard's), T40 and T41 landing before T35 and T39 before T40.",
+     "class": "within",
+     "why": "The GM asked why the split is only in half, and the amended task says measure first. The task is tagged measurement-filed, and his 2026-12-16 words have measurements decide which fixes do good. Nothing is dropped: each split is filed with a landing order."
+    },
+    {
+     "id": "D2",
+     "summary": "l7r_shared is to become five crates (base, records, hooks, lane, queue), over two halves or the four-way split.",
+     "class": "within",
+     "why": "Answers his objection to halves of more than 40k lines each: no piece passes 40k lines, and the candidates are cut along the graph's layers. The four-way split's slightly lower crates-a-commit figure is stated, not hidden."
+    },
+    {
+     "id": "D3",
+     "summary": "l7r_guard is to become three families and a leaf instead of two halves.",
+     "class": "within",
+     "why": "More pieces than the two he questioned, along the module families; guards() keeps its fixed order as the task requires."
+    },
+    {
+     "id": "D4",
+     "summary": "The import cycle is opened first, by moving constants, helpers and small files, as its own task.",
+     "class": "within",
+     "why": "A prerequisite of splitting along the graph, filed before T40; it removes nothing asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Candidate splits are priced by projection (477 T664's fit and a replay of commits), none built; the graph is read from source text.",
+     "class": "within",
+     "why": "Measuring before splitting is what the task asks. The fit's known error and the graph's blind spot are stated, and the compiler tests each cut in T39 and T40. Figures after a split can only be taken where the split is made."
+    },
+    {
+     "id": "D6",
+     "summary": "The choice rests on the memory peaks and the graph, not on the walls, which were taken beside other builders.",
+     "class": "within",
+     "why": "The task is for compile memory and what an edit rebuilds; the walls are still reported, with their load."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
  "blocks": {
   "### T12 (477 T689's critical -j 8 landed 2026-12-17 04:39Z on staging, 04:47Z on develop; the task line asks its before and after)": {
    "sha256": "4dedc05080228eb0f6ce0884efb7c2a36409c5985a74f3fe54847765b4f8ccc4",
@@ -47,6 +92,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T16 (the GM asked why l7r_shared and l7r_guard would only be split in half, so the module graph is measured first)": {
+   "sha256": "68ce79421282b9d992a4c0dca56c449a5b5981cab37eecb1b63260a2451087c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "22c6849a89932b828b60ed4c9763dca5a9bc74787aea20484d30970645be87bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -57,6 +114,52 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T16 (the GM asked why l7r_shared and l7r_guard would only be split in half, so the module graph is measured first)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T16 lands as a measurement with no source changed; the splits are filed as T39 (open the cycle), T40 (l7r_shared's crates) and T41 (l7r_guard's), T40 and T41 landing before T35 and T39 before T40.",
+     "class": "within",
+     "why": "The GM asked why the split is only in half, and the amended task says measure first. The task is tagged measurement-filed, and his 2026-12-16 words have measurements decide which fixes do good. Nothing is dropped: each split is filed with a landing order."
+    },
+    {
+     "id": "D2",
+     "summary": "l7r_shared is to become five crates (base, records, hooks, lane, queue), over two halves or the four-way split.",
+     "class": "within",
+     "why": "Answers his objection to halves of more than 40k lines each: no piece passes 40k lines, and the candidates are cut along the graph's layers. The four-way split's slightly lower crates-a-commit figure is stated, not hidden."
+    },
+    {
+     "id": "D3",
+     "summary": "l7r_guard is to become three families and a leaf instead of two halves.",
+     "class": "within",
+     "why": "More pieces than the two he questioned, along the module families; guards() keeps its fixed order as the task requires."
+    },
+    {
+     "id": "D4",
+     "summary": "The import cycle is opened first, by moving constants, helpers and small files, as its own task.",
+     "class": "within",
+     "why": "A prerequisite of splitting along the graph, filed before T40; it removes nothing asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Candidate splits are priced by projection (477 T664's fit and a replay of commits), none built; the graph is read from source text.",
+     "class": "within",
+     "why": "Measuring before splitting is what the task asks. The fit's known error and the graph's blind spot are stated, and the compiler tests each cut in T39 and T40. Figures after a split can only be taken where the split is made."
+    },
+    {
+     "id": "D6",
+     "summary": "The choice rests on the memory peaks and the graph, not on the walls, which were taken beside other builders.",
+     "class": "within",
+     "why": "The task is for compile memory and what an edit rebuilds; the walls are still reported, with their load."
+    }
+   ]
   }
  ]
 }

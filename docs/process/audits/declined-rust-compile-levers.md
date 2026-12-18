@@ -32,6 +32,12 @@ The first split, measured by 477 T740 (`docs/records/measurements/2026-12-17/477
 cut l7r_gate_measure into measure (33.3k lines) and measure_time (34.8k). At opt-level 0 their harnesses peak at 0.60-0.63 and
 0.65 GB against the whole crate's 1.05, 38% lower, 4-10% over the fit's projection; an incremental rebuild peaks at 0.40-0.41.
 
+The next two splits, measured before any change by 494 T16 (`docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md`,
+2026-12-18): at the tree's own profile l7r_shared's harness peaks at 1.45 GB and l7r_guard's at 1.05-1.09. 27 of l7r_shared's 76
+modules, 83% of its lines, are one import cycle, opened by moving constants and small helpers down. Split into five crates it is
+projected to peak at 0.63 GB, and a commit to compile 27.8 crates against 32.0, so the split is for memory, not rebuilds. Two halves
+would save 0.15 GB and no rebuild. l7r_guard parts by family, projected at 0.70 GB. The splits are filed as 494 T39, T40 and T41.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

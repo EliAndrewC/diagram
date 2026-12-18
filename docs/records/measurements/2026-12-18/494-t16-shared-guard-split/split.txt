@@ -1,0 +1,61 @@
+
+## today (one crate)
+tests naming a piece theirs does not build on (files): none
+cycle among pieces: none
+shared: 56741+50511 lines, harness 1.38 GB by the opt-0 fit; on []; direct dependents 31; rebuilt with it 31
+396 commits to its library files: mean 32.0 crates compiled a commit; commits touching each piece {'shared': 396}
+
+## two: base / rest
+tests naming a piece theirs does not build on (files): {'base->rest': 3, 'rest->?gate_task': 1, 'rest->?self': 1}
+cycle among pieces: none
+base: 8658+5624 lines, harness 0.37 GB by the opt-0 fit; on []; direct dependents 31; rebuilt with it 32
+rest: 48083+44887 lines, harness 1.23 GB by the opt-0 fit; on ['base']; direct dependents 29; rebuilt with it 31
+396 commits to its library files: mean 32.1 crates compiled a commit; commits touching each piece {'rest': 377, 'base': 58}
+
+## four: base / records / hooks / pool
+tests naming a piece theirs does not build on (files): {'base->records': 2, 'pool->?gate_task': 1, 'pool->?self': 1, 'base->pool': 1}
+cycle among pieces: none
+base: 8658+5624 lines, harness 0.37 GB by the opt-0 fit; on []; direct dependents 31; rebuilt with it 34
+records: 21225+17119 lines, harness 0.63 GB by the opt-0 fit; on ['base']; direct dependents 27; rebuilt with it 33
+hooks: 2124+2087 lines, harness 0.26 GB by the opt-0 fit; on ['base', 'records']; direct dependents 11; rebuilt with it 24
+pool: 24734+25681 lines, harness 0.76 GB by the opt-0 fit; on ['base', 'hooks', 'records']; direct dependents 17; rebuilt with it 21
+396 commits to its library files: mean 27.4 crates compiled a commit; commits touching each piece {'pool': 281, 'hooks': 35, 'records': 122, 'base': 58}
+
+## five: base / records / hooks / lane / queue
+tests naming a piece theirs does not build on (files): {'base->records': 2, 'queue->?gate_task': 1, 'queue->?self': 1, 'base->queue': 1}
+cycle among pieces: ['lane', 'queue']
+    lane -> queue ['lane_wake: lane_wake/reading.rs builder_queue::repairs::FILE', 'lane_wake: lane_wake/reading.rs builder_queue::repairs::Repair']
+    queue -> lane 106 uses
+base: 8658+5624 lines, harness 0.37 GB by the opt-0 fit; on []; direct dependents 31; rebuilt with it 35
+records: 21225+17119 lines, harness 0.63 GB by the opt-0 fit; on ['base']; direct dependents 27; rebuilt with it 34
+hooks: 2124+2087 lines, harness 0.26 GB by the opt-0 fit; on ['base', 'records']; direct dependents 11; rebuilt with it 25
+lane: 7580+6316 lines, harness 0.36 GB by the opt-0 fit; on ['base', 'queue', 'records']; direct dependents 13; rebuilt with it 22
+queue: 17154+19365 lines, harness 0.61 GB by the opt-0 fit; on ['base', 'hooks', 'lane', 'records']; direct dependents 13; rebuilt with it 22
+396 commits to its library files: mean 28.4 crates compiled a commit; commits touching each piece {'lane': 150, 'queue': 206, 'hooks': 35, 'records': 122, 'base': 58}
+
+## five, the Repair type moved to lane
+tests naming a piece theirs does not build on (files): {'base->records': 2, 'lane->queue': 1, 'queue->?gate_task': 1, 'queue->?self': 1, 'base->queue': 1}
+cycle among pieces: none
+base: 8658+5624 lines, harness 0.37 GB by the opt-0 fit; on []; direct dependents 31; rebuilt with it 35
+records: 21225+17119 lines, harness 0.63 GB by the opt-0 fit; on ['base']; direct dependents 27; rebuilt with it 34
+lane: 7580+6316 lines, harness 0.36 GB by the opt-0 fit; on ['base', 'records']; direct dependents 13; rebuilt with it 22
+hooks: 2124+2087 lines, harness 0.26 GB by the opt-0 fit; on ['base', 'records']; direct dependents 11; rebuilt with it 23
+queue: 17154+19365 lines, harness 0.61 GB by the opt-0 fit; on ['base', 'hooks', 'lane', 'records']; direct dependents 13; rebuilt with it 20
+396 commits to its library files: mean 27.8 crates compiled a commit; commits touching each piece {'lane': 150, 'queue': 206, 'hooks': 35, 'records': 122, 'base': 58}
+
+## l7r_guard by family
+tools: 2959+3271 lines, harness 0.29 GB by the opt-2 fit
+support: 86+89 lines, harness 0.22 GB by the opt-2 fit
+session: 10920+13064 lines, harness 0.50 GB by the opt-2 fit
+run_state: 20013+20941 lines, harness 0.70 GB by the opt-2 fit
+tree_rules: 5432+5223 lines, harness 0.34 GB by the opt-2 fit
+run_state -> support 15 ['guards::finished_run_hooks: guards/finished_run_hooks.rs guards::event_log_hooks::log_path', 'guards::finished_run_hooks: guards/finished_run_hooks.rs guards::event_log_hooks::own_git_dir', 'guards::finished_run_hooks: guards/finished_run_hooks.rs guards::set_down_hooks::Procs', 'guards::finished_run_hooks: guards/finished_run_hooks.rs guards::set_down_hooks::still_running', 'guards::static_runs_hooks: guards/static_runs_hooks.rs guards::event_log_hooks::common_git_dir', 'guards::static_runs_hooks: guards/static_runs_hooks.rs guards::event_log_hooks::filed_at']
+session -> run_state 9 ['guards::workflow_hooks: guards/workflow_hooks.rs guards::finished_run_hooks::runs::realpath', 'guards::builder_stop_hooks: guards/builder_stop_hooks.rs guards::context_cap_hooks::CONTEXT_CAP_TOKENS', 'guards::builder_stop_hooks: guards/builder_stop_hooks.rs guards::finished_run_hooks::runs::Procs', 'guards::builder_stop_hooks: guards/builder_stop_hooks/background.rs guards::finished_run_hooks::runs::Procs', 'guards::escalation_hooks: guards/escalation_hooks/promise/underway.rs guards::stall_watchdog_hooks::pass', 'guards::pool_idle_hooks: guards/pool_idle_hooks/lane.rs guards::stall_watchdog_hooks::pass']
+session -> support 4 ['guards::builder_stop_hooks: guards/builder_stop_hooks.rs guards::set_down_hooks::builder_brief', 'guards::wake_calls_hooks: guards/wake_calls_hooks.rs guards::event_log_hooks::append_row_with', 'guards::escalation_hooks: guards/escalation_hooks/owed.rs guards::event_log_hooks::common_git_dir', 'guards::pool_idle_hooks: guards/pool_idle_hooks/launched.rs guards::set_down_hooks::still_running']
+tree_rules -> support 5 ['guards::budget_change_hooks: guards/budget_change_hooks.rs guards::feature_approval_hooks::problem', 'guards::check_bundle_hooks: guards/check_bundle_hooks/own.rs guards::event_log_hooks::started', 'guards::check_bundle_hooks: guards/check_bundle_hooks/own.rs guards::event_log_hooks::starts', 'guards::check_bundle_hooks: guards/check_bundle_hooks/own.rs guards::set_down_hooks::builder_brief', 'guards::check_bundle_hooks: guards/check_bundle_hooks/own.rs guards::set_down_hooks::page_session_brief']
+tools -> support 2 ['suite_tools::bench: suite_tools/bench.rs guards', 'suite_tools::bench: suite_tools/bench.rs guards::house_style_hooks::WORDS']
+tools -> session 2 ['suite_tools::deps: suite_tools/deps.rs guards::agent_prefix_hooks::lines_kept', 'suite_tools::messages: suite_tools/messages/worst.rs guards::review_round_hooks']
+tools -> run_state 6 ['suite_tools::messages: suite_tools/messages/worst.rs guards::pair_hooks', 'suite_tools::messages: suite_tools/messages/worst.rs guards::pair_hooks::dropped::Call', 'suite_tools::messages: suite_tools/messages/worst.rs guards::pair_hooks::dropped::self', 'suite_tools::messages: suite_tools/messages/worst.rs guards::blocked_fetch_hooks', 'suite_tools::messages: suite_tools/messages/worst.rs guards::finished_run_hooks', 'suite_tools::messages: suite_tools/messages/worst.rs guards::static_runs_hooks']
+tools -> tree_rules 1 ['suite_tools::messages: suite_tools/messages/worst.rs guards::discard_hooks']
+cycle: none
+290 commits [('session', 171), ('run_state', 38), ('tree_rules', 24), ('run_state+session', 18), ('tools', 9), ('run_state+session+tree_rules', 8), ('run_state+session+tools+tree_rules', 6), ('session+tools', 5), ('session+tree_rules', 5), ('run_state+tree_rules', 3), ('run_state+session+support+tools+tree_rules', 1), ('run_state+session+tools', 1), ('run_state+tools', 1)]

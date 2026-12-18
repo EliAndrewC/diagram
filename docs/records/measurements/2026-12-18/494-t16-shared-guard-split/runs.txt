@@ -1,0 +1,11 @@
+warm rc=0 wall=318.09 load 29.24->25.67 start=16:35Z
+clean1 rc=0 wall=842.56 load 23.64->34.31 start=16:40Z
+clean2 rc=0 wall=650.45 load 34.31->28.36 start=16:55Z
+sharedt1 rc=0 wall=54.461 load 28.36->48.26 start=17:05Z
+sharedt2 rc=0 wall=61.851 load 48.26->43.36 start=17:06Z
+guardt1 rc=0 wall=111.96 load 43.36->36.72 start=17:07Z
+guardt2 rc=0 wall=115.16 load 36.72->37.88 start=17:09Z
+settle1 rc=0 wall=194.47 load 37.88->32.67 start=17:11Z
+sharedws1 rc=0 wall=128.79 load 32.67->26.04 start=17:14Z
+sharedws2 rc=0 wall=101.85 load 26.04->30.57 start=17:17Z
+ALL-DONE
