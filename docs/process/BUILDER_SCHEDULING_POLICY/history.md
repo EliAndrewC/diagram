@@ -60,6 +60,15 @@
   for its estimate.
 - **Reopens**: a performance task landed with its measured saving under a tenth of its line's estimate.
 
+## A performance task of unknown benefit: refused, or filed as unknown (2026-11-30, 461 T220)
+
+- **Weighed**: `make task-add` refusing every performance filing with no estimate, against an escape for a benefit not known;
+  of the performance tasks open that day, 461 T159 and 462 T22, T615 and T622 had no minutes or share on their lines to
+  estimate from (461 T220's commit, faf574ebb3).
+- **Taken**: the escape, `BENEFIT_OK` with its reason recorded, in `perf_by_benefit`, the task ranked as an unestimated one is;
+  the commit records the choice and no reason for it.
+- **Reopens**: more than a quarter of the performance tasks among the last 50 landed tasks filed on `BENEFIT_OK` (a GUESS).
+
 ## A defect that blocks everything: an ordinary bugfix, or a class above the rest (2026-11-30, 461 T228)
 
 - **Weighed**: a defect that breaks the lane, a runner, a guard's named escape or the tools every session runs filed as an
@@ -221,4 +230,14 @@
 - **Taken**: a record line, as 477 T649's task line asks (only his words set it), in `rank_order` for the reasons why.md
   gives.
 - **Rejected**: a tag outside the record: the record would not say the class stands, and `class none` could not drop it.
+- **Weighed**: the line refused anywhere but first among the class lines, against a line ranked by its place as the other
+  classes' are (477 T649's plan section, D-T649-1).
+- **Taken**: refused elsewhere, in `rank_order`.
+- **Rejected**: ranked by its place: the class ranks ahead of the `first` form, which ranks ahead of the other class lines, so
+  a class ranked by its line's place could not stand there.
+- **Weighed**: the default order, read where the file is absent, malformed or has no class line, with measurement first, against
+  perf then bugfix alone (477 T649's plan section, D-T649-2).
+- **Taken**: measurement first, in `policy_record` and `rank_order`.
+- **Rejected**: perf then bugfix alone, the first draft, which the plan review of 2026-12-17 blocked: a broken file would offer
+  a performance task or a bugfix while a measurement waits.
 - **Reopens**: the GM's word that measurement no longer ranks there, which removes the line.

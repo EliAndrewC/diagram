@@ -13,7 +13,7 @@
       "name": "NEAR_WORDS",
       "value": 3,
       "date": "2026-11-30",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/src/builder_queue/policy/stopped.rs:NEAR_WORDS"
     },
     {

@@ -32,7 +32,7 @@ remember them. So the order is one written record, every handout reads it, and a
   a stall-costing task needs. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing, refusing it with none; for a benefit not known, `BENEFIT_OK="<why
   unknown>"` files it `[benefit: unknown, GUESS]`, ranked as unestimated). Under `PERF_OVER_BUGFIX_MIN`, 5
-  min/day (a GUESS), a performance task ranks just after class bugfix: below the line a bugfix that stops work outranks a small
+  min/day (a GUESS no count sized), a performance task ranks just after class bugfix: below the line a bugfix that stops work outranks a small
   saving.
 - **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** The same bugfix that
   refused every landing was filed with no `[blocking]` tag, and its brief was refused as a departure. The line is read for a

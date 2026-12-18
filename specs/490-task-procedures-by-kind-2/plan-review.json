@@ -60,6 +60,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T61 (BUILDER_SCHEDULING_POLICY's format run 1 of T02, /diagram/.git/l7r-close-out/490-T02-format1.md: the findings verdict-apply set aside)": {
+   "sha256": "bf798a57720ae6d1a13e5afab48ee9498fe6dea577e19c8e18845cf47987fb86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "43485518f145b125e4a9b30911314844e85749031c61ba9d73079a6b8e646df2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -383,6 +395,58 @@
      "summary": "Not run red-first; shown by make builder-checks over rust/guard/shared and a search of the tree outside specs/ for the old name and 'before the run stops'",
      "class": "within",
      "why": "A rename and rewordings change no behavior, so no test could fail on the old code; specs/ holds the historical record."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T61 (BUILDER_SCHEDULING_POLICY's format run 1 of T02, /diagram/.git/l7r-close-out/490-T02-format1.md: the findings verdict-apply set aside)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-scope",
+     "summary": "Touch docs/process/BUILDER_SCHEDULING_POLICY/ alone, no code, and answer only the three findings verdict-apply set aside",
+     "class": "within",
+     "why": "The task line is exactly those set-aside findings; all three are answered and none is dropped. FR-009 sends the fix round to verdict-apply, which applied the other 8; this is the remainder that needed outside sources."
+    },
+    {
+     "id": "T61-1",
+     "summary": "history.md gains a BENEFIT_OK entry that says its commit records the choice and no reason",
+     "class": "within",
+     "why": "The finding is answered, and an absent reason is stated as absent rather than invented."
+    },
+    {
+     "id": "T61-2",
+     "summary": "That entry's Reopens threshold (over a quarter of the performance tasks among the last 50 landed) is a GUESS, labeled so",
+     "class": "within",
+     "why": "An unmeasured threshold in a document, declared as a guess; it changes no behavior and reduces nothing asked."
+    },
+    {
+     "id": "T61-3",
+     "summary": "The two T649 weighings (fixed first place, default order) stand in that task's one entry under one Reopens",
+     "class": "within",
+     "why": "Both behaviors are weighed, which is what the finding asks; the placement is arrangement only."
+    },
+    {
+     "id": "T61-4",
+     "summary": "measurements.jsonl line 1 carries the 2026-11-30 audit's command, its value the window set (3), named by NEAR_WORDS",
+     "class": "within",
+     "why": "Records the existing dated reading with its source, as measurement_recorded asks."
+    },
+    {
+     "id": "T61-5",
+     "summary": "PERF_OVER_BUGFIX_MIN stays null and why.md says no count sized it",
+     "class": "within",
+     "why": "The plan states its audit reads unmeasured, so null is the true record; nothing in the request or spec asks for a new measurement of it."
+    },
+    {
+     "id": "T61-6",
+     "summary": "No test; judged by the next process-format run, before T02's next run, with process-idents, house-style-delta and md-size clean",
+     "class": "within",
+     "why": "A documentation fix under the format review, the close-out FR-010 keeps as the judge; no gate is loosened."
     }
    ]
   }

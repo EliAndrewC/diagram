@@ -226,7 +226,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/490-task-procedures-by-kind-2/plan/19-t57-to-t58.md",
+    "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/tasks.md"
@@ -1587,7 +1587,7 @@
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/plan/19-t57-to-t58.md",
+      "file": "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
