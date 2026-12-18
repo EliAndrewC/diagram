@@ -68,6 +68,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T72 [kind: local/tooling] the status line's builders segment (rust/gate/crates/lane/src/segment/active.rs, 477 T417) counts the lane's runners' own builders - lane repairs (main r<n>), batch fix-ups, the correctness tier's repairs - which stand outside the builder count (468 T219, builder_tree/count.rs), so it read '7 / 6 builders active' with six task builders and repair r622 (2026-12-18 ~15:50Z). Show them apart, as the GM asked (request.md, 2026-12-18): '6 + 1LR / 6 builders active', '4 + 1LR / 6 ...', a mark for each kind outside the count; the numerator the builders the count bounds
       research: rendering
+- [ ] T75 [kind: local/tooling] the lane runner's resume of an ended run-list builder ignores make pool-hold: 489 T58 was held at ~16:20Z 2026-12-18 (REASON waits on the decision over T56's figures) and the runner briefed it again at 16:30Z (resume 2 of 2) - a resume reads the hold as a fresh handout does, so a held task's builder is not restarted
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
