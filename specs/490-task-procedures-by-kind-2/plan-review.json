@@ -48,6 +48,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T57 (a test named for the opposite of what it asserts, found by 490 T02's format run 3, 2026-12-18)": {
+   "sha256": "0eb555bffdfe54c1fd14e46b8964f34f3524faa1f6492fe2e1a2a32cfdc07580",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "69865942e00e6e9ddfd5bcf7c610583af5bb147d86057b03084666716ef83e7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -337,6 +349,40 @@
      "summary": "T56's landed behavior and its comment in scope.rs stay as they are; the repair is one row in one commit",
      "class": "within",
      "why": "The comment is not a defect and the repair covers only the red test. T56's two earlier narrowings were ruled in round 1 and are not changed here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T57 (a test named for the opposite of what it asserts, found by 490 T02's format run 3, 2026-12-18)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T57-D1",
+     "summary": "Rename the test to past_the_cap_the_next_follow_up_is_held_and_the_run_kept, body untouched, and name it so in ident.json",
+     "class": "within",
+     "why": "This is the task line's whole ask, using the name it suggests; no behavior changes."
+    },
+    {
+     "id": "T57-D2",
+     "summary": "Reword the same wrong claim in the Makefile's pool-run help (make-targets.html regenerated) and in rust/guard/guide/02-shared.md",
+     "class": "within",
+     "why": "Wording only: it corrects the same false statement where it also stands, and takes nothing away from what was asked. The pool-run help is also 495 T11's ask."
+    },
+    {
+     "id": "T57-D3",
+     "summary": "Build 495 T11 here, closed by this landing",
+     "class": "within",
+     "why": "The plan states 495 T11's whole ask is the same rename and the pool-run help, and both are built here, so nothing of it is dropped."
+    },
+    {
+     "id": "T57-D4",
+     "summary": "Not run red-first; shown by make builder-checks over rust/guard/shared and a search of the tree outside specs/ for the old name and 'before the run stops'",
+     "class": "within",
+     "why": "A rename and rewordings change no behavior, so no test could fail on the old code; specs/ holds the historical record."
     }
    ]
   }

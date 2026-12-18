@@ -155,7 +155,7 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
-fn past_the_cap_the_next_follow_up_stops_the_run_and_is_held() {
+fn past_the_cap_the_next_follow_up_is_held_and_the_run_kept() {
     let (_d, common) = common("cap");
     set(
         &common,
