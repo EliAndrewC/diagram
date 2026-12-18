@@ -34,6 +34,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use super::super::own_writes::own;
 use super::super::run::{cargo_small, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use crate::Reply;
@@ -137,7 +138,7 @@ fn formatted(world: &World, manifest: &Path) -> (i32, String) {
 // `found` held them). WHY: lane-227's tier review (f300) found a standing crate whose format moved it said `kept` with no lint, so
 // the lane's head start, which reads a call's exit 0 as every crate linting clean, could take a lint-red crate whole as the fix-up.
 fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, bool) {
-    let (code, why) = formatted(world, manifest);
+    let (code, why) = own(world, || formatted(world, manifest));
     if code != 0 {
         return (code, why, false);
     }
@@ -146,12 +147,8 @@ fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i3
     }
     let (ran, _) = super::linted(world, manifest, None);
     if ran.code != 0 {
-        let (code, why) = failed(
-            &ran,
-            "still red under -D warnings after its format: ",
-            false,
-            found,
-        );
+        let step = "still red under -D warnings after its format: ";
+        let (code, why) = own(world, || failed(&ran, step, false, found));
         return (code, why, false);
     }
     (0, String::new(), false)
@@ -177,37 +174,44 @@ fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
         return (ran, 0);
     }
     let pre = sources(at);
-    let count = super::rewrite::rewrite(at, &found);
+    let count = own(world, || {
+        let count = super::rewrite::rewrite(at, &found);
+        if count > 0 && formatted(world, manifest).0 != 0 {
+            restored(&pre);
+            return 0;
+        }
+        count
+    });
     if count == 0 {
-        return (ran, 0);
-    }
-    if formatted(world, manifest).0 != 0 {
-        restored(&pre);
         return (ran, 0);
     }
     let (again, _) = super::linted(world, manifest, None);
     if format!("{}{}", again.stdout, again.stderr).contains("error[E") {
-        restored(&pre);
+        own(world, || restored(&pre));
         return (ran, 0);
     }
     (again, count)
 }
 
-// One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
-// that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
-// failure that broke the crate's build leaving its files as the call found them ([`failed`]).
-fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, usize) {
+// The fix passes, then the format, the writes a crate's fix opens with: the exit and words of the first that failed, 0 where none did.
+fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
         let all = [words, &FIX].concat();
         let ran = cargo_small(world, &all, manifest, &after);
         if ran.code != 0 {
-            let (code, why) = failed(&ran, "", true, found);
-            return (code, why, 0);
+            return failed(&ran, "", true, found);
         }
     }
-    let (code, why) = formatted(world, manifest);
+    formatted(world, manifest)
+}
+
+// One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
+// that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
+// failure that broke the crate's build leaving its files as the call found them ([`failed`]).
+fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, usize) {
+    let (code, why) = own(world, || machine(world, manifest, found));
     if code != 0 {
         return (code, why, 0);
     }
@@ -219,12 +223,8 @@ fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, 
         rewrites(world, manifest, ran)
     };
     if ran.code != 0 {
-        let (code, why) = failed(
-            &ran,
-            "still red under -D warnings after the fixes: ",
-            false,
-            found,
-        );
+        let step = "still red under -D warnings after the fixes: ";
+        let (code, why) = own(world, || failed(&ran, step, false, found));
         return (code, why, count);
     }
     (0, String::new(), count)

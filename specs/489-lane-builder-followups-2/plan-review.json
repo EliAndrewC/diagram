@@ -534,6 +534,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T86 (a builder's slow check asked again on the same code prints its last output)": {
+   "sha256": "057042510a84916a4d29f1de84b134450e6bf060ac87325a25cee1f03b6f561f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "d4c203a468073521a70e8d17286aaa931e729c185b15bc088f48dff9e7c96dd9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3645,6 +3657,270 @@
      "summary": "The tests simulate the lowered limit; the memory figures are carried over from the full one, and the audit says so.",
      "class": "within",
      "why": "It drops no behavior asked for, and the gap is stated rather than hidden."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T86 (a builder's slow check asked again on the same code prints its last output)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Whole output and exit code kept; the same command on the same code prints it again",
+     "class": "within",
+     "why": "The GM's design: save the slow command's output and print the previous output on a second run. Where it is stored and how many are kept is mechanism."
+    },
+    {
+     "id": "D2",
+     "summary": "A PATH stand-in and guard give the replay, and the session is told nothing ran, where the output is, and the escape with its reason",
+     "class": "within",
+     "why": "The GM asked for a hook that prints the previous output and adds context naming the way to run it again; he left the mechanism open."
+    },
+    {
+     "id": "D3",
+     "summary": "Only the kept output and replay are built; killed runs (6 pairs) go to T97, nothing for the filtered-then-full, edited or other-crate pairs",
+     "class": "within",
+     "why": "The GM asked for this mechanism and to know why reruns happened; both are given. The other pairs are not the same command on the same code, and the killed runs are filed, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Pool builders' calls only; the lane, the tiers and the main session always run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's paragraph is about builders' no-edit reruns, and he names the later tiers as separate, stricter levels of checks whose runs must stand on their own."
+    },
+    {
+     "id": "D5a",
+     "summary": "closing-checks is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's case is a builder repeating its own check; the block states this one is the landing tier's, not run by a builder in its tree. That premise is the block's, not verified from the bundle."
+    },
+    {
+     "id": "D5b",
+     "summary": "static is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground as D5a: a landing-tier run is outside the builder rerun the GM described. The premise is the block's, not verified from the bundle."
+    },
+    {
+     "id": "D5c",
+     "summary": "hooks-test is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground as D5a: a landing-tier run is outside the builder rerun the GM described. The premise is the block's, not verified from the bundle."
+    },
+    {
+     "id": "D6",
+     "summary": "A killed run is never kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It has no finished output or result to print, so a replay is impossible."
+    },
+    {
+     "id": "D7",
+     "summary": "A run whose tree was edited by something else while it ran is never kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What code the output describes is unknown; the GM's case is a rerun with nothing changed."
+    },
+    {
+     "id": "D8",
+     "summary": "A run whose own format step rewrites a file is not kept, so the next one runs",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The builder changed nothing between the two runs, so this is the GM's case: a second grep waits for the whole check again. The checks read the formatted code, which is the code still in the tree, so the output is valid for it and can be kept under the state after formatting. A first check after an edit is when formatting rewrites files, and the block measures no share. It also contradicts the block's goal, 'waits for nothing'."
+    },
+    {
+     "id": "D9a",
+     "summary": "FRESH= runs make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read by its name, it is a deliberate request for a new run, which the GM allows ('if you really actually need it to run'). The block should say so."
+    },
+    {
+     "id": "D9b",
+     "summary": "RUST_OWN= runs make itself",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block gives no reason. The key already holds the same words and environment knobs, so the same command with it on the same code is the repeat the GM described. Replay it, or state why its output cannot be reused."
+    },
+    {
+     "id": "D9c",
+     "summary": "A make command carrying a flag runs make itself",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block gives no reason and does not say which flags. A flag such as -C or -k does not make a second identical run needed, and the key already holds the words and directory."
+    },
+    {
+     "id": "D9d",
+     "summary": "A make command naming two goals runs make itself",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block gives no reason. Two slow checks in one command, repeated on the same code, waste more than one; the same words can be keyed whole."
+    },
+    {
+     "id": "D10",
+     "summary": "An untracked .log outside rust/ and the map-work switch are left out of the key",
+     "class": "within",
+     "why": "Both make the replay answer more often, not less, and neither drops anything asked; LAST_RUN_OK covers a switch change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T86 (a builder's slow check asked again on the same code prints its last output)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only the kept output and its replay are built; nothing for the other causes of the 28 reruns",
+     "class": "within",
+     "why": "The replay is the thing the GM designed (2026-12-18, the no-edit reruns). He asked why the reruns happened, and the plan answers by cause; the filtered-run half is T61's."
+    },
+    {
+     "id": "D2",
+     "summary": "Same words, directory, environment knobs and code are the key; the whole output and the exit code are replayed",
+     "class": "within",
+     "why": "His 'print the output from the previous time' when nothing changed; replaying the whole output lets a different grep read it."
+    },
+    {
+     "id": "D3",
+     "summary": "A guard routes the call, then tells the session nothing ran, where the output is, and the LAST_RUN_OK escape with a reason",
+     "class": "within",
+     "why": "His hook, his added context to the session, and his 'here's how you can do it' for a specific reason."
+    },
+    {
+     "id": "D4",
+     "summary": "Pool builders' calls only; the lane, the tiers and the main session always run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His words are about builders' reruns and keep the tiers as progressively stronger checks; a tier answered from a log would not be a check. Unchanged from round 1."
+    },
+    {
+     "id": "D5a",
+     "summary": "closing-checks is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The landing tier's, not a check a builder may run in its own tree. Unchanged from round 1."
+    },
+    {
+     "id": "D5b",
+     "summary": "static is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The landing tier's, as D5a. Unchanged from round 1."
+    },
+    {
+     "id": "D5c",
+     "summary": "hooks-test is not replayed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The landing tier's, as D5a. Unchanged from round 1."
+    },
+    {
+     "id": "D6",
+     "summary": "A killed run is never kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible: it has no finished output or verdict to print."
+    },
+    {
+     "id": "D7",
+     "summary": "A run whose tree anything but the checks moved while it ran is never kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request is for a rerun with nothing changed; what code this output describes is unknown, so a replay could report on code never checked."
+    },
+    {
+     "id": "D8",
+     "summary": "A check that rewrites the code itself is kept for the code it left",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone: asking again after the check's own format or clippy fix prints the output, as asked."
+    },
+    {
+     "id": "D8b",
+     "summary": "An edit made during the second or so of a check's own rewrite is taken for the rewrite's (limit)",
+     "class": "within",
+     "why": "It excludes no rerun from the replay. A step that ran before a mid-run edit does not see that edit in a plain run either, and the tiers still run every check."
+    },
+    {
+     "id": "D9a",
+     "summary": "FRESH=1 runs make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The project's recorded, by-name ask for a new run; the GM's own words allow a rerun truly needed."
+    },
+    {
+     "id": "D9b",
+     "summary": "RUST_OWN=<rev> is answered, the revision's merge base in the key",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone."
+    },
+    {
+     "id": "D9c-1",
+     "summary": "Flags that change only what make says, where it stops, where it runs or how wide are answered",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone for the flags builders use."
+    },
+    {
+     "id": "D9c-2",
+     "summary": "-n, -q and -t run make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They run no check, so there is no slow command repeated."
+    },
+    {
+     "id": "D9c-3",
+     "summary": "-f and -I run make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They read other rules, which the key does not hold, so the same words need not be the same check; a replay could answer for something else."
+    },
+    {
+     "id": "D9c-4",
+     "summary": "Every remaining make flag runs make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is to stop builders' wasted reruns; the plan states no builder's call in the week read used one (week.py), so nothing asked for is lost, and a gap with no outcome is not a defect (constitution XIV). Rests on that stated reading, not re-run here: the bundle review reads nothing in the repository."
+    },
+    {
+     "id": "D9d-1",
+     "summary": "Two or three of the checks in one call are answered",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone for the checks together."
+    },
+    {
+     "id": "D9d-2",
+     "summary": "A goal beside the three runs make itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The other goal may write (rust-test task-add); printing in place of the call would drop that work, which the GM never asked for."
+    },
+    {
+     "id": "D10",
+     "summary": "20 outputs kept, a labeled GUESS",
+     "class": "within",
+     "why": "More than the most recent one he asked for."
+    },
+    {
+     "id": "D11",
+     "summary": "Untracked .log files outside rust/ and the map-work switch are not in the key",
+     "class": "within",
+     "why": "Neither excludes a rerun from the replay; the first keeps a builder's own saved log from defeating it, and the escape covers the second."
+    },
+    {
+     "id": "D12",
+     "summary": "The 10-minute kill of a backgrounded make is not fixed here; filed as T97, before T95",
+     "class": "within",
+     "why": "A different cause from the one his design answers, with nothing to replay; it is reported and filed, not dropped."
     }
    ]
   }

@@ -1,0 +1,23 @@
+---
+kind: adopted
+title: a builder's slow check asked again on the same code prints its last output (489 T86)
+for: a builder that piped a slow check through a filter and wants another detail of it reads the kept output, not a second run
+measured: 2026-12-18
+measurement: 28 no-edit reruns (2026-12-17T21:00Z to 12-18T15:16Z, 13,179 s) read one by one - 2 were a second look at output the pipe dropped (412 s), 13 the full checks after a filtered run, 6 after a killed run, 4 after an edit the reading missed, 3 of another crate or filter; over the seven days to 12-18T20:40Z, 19 same-command reruns after a finished run read only through a pipe (224 s) and 31 after one whose output was in a log (5,965 s, some after a write the reading does not see)
+command: python3 docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/week.py; make guard-log GUARD=last-run
+falsifier: a builder answered from a last run whose code or environment had changed, so a red or a green it was shown was not its code's; or LAST_RUN_OK taken for anything but a flaky test
+threshold: one wrong answer, or more than one in five answers escaped in thirty days (GUESS)
+cost: on a builder's builder-checks, crate-checks or rust-test alone, the key's git reads and hashes before and after the run and around each rewrite of the checks' own, and up to 20 kept outputs (GUESS) in the tree's git directory
+last-audited: 2026-12-18
+cadence-days: 30
+covers: rust/guard/src/guards/last_run_hooks.rs
+covers: scripts/gates/last-run.sh
+covers: rust/gate/crates/rustc/src/rustc/own_writes.rs
+---
+
+The GM, 2026-12-18 (489's `request.md`, "coverage in builders, the no-edit reruns"), asked for it, with a guess that the reruns were a
+second `grep` over output not kept. The transcripts bear that out for 2 of the 28 (`docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md`).
+So `last-run-hooks` runs a pool builder's `builder-checks`, `crate-checks` and `rust-test` through `scripts/gates/last-run.sh`, which keeps a
+finished run's whole output and prints it for the same words on the same code; `LAST_RUN_OK` runs it again. The lane and the tiers
+always run. A killed run is never replayed: it has no finished output. Those reruns, the larger cause, are 489 T97. This goes with 489
+T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens spare the work a rerun does.

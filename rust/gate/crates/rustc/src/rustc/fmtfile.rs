@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{assertline, phase, re, World};
+use super::{assertline, own_writes, phase, re, World};
 use crate::Reply;
 
 static EDITION: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^\s*edition\s*=\s*"([0-9]+)""#));
@@ -260,16 +260,22 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     }
     let files = changed_files(&world.root, &crates);
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
-    for named in &files {
-        // the file as HEAD holds it, empty where HEAD has none: a message HEAD already had is no message this tree wrote
-        let head = head_text(&world.root, named);
-        match one(world, named, false, Some(&head)) {
-            Err(why) => stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat()),
-            Ok((line, true)) => stderr.push_str(&line),
-            Ok((line, false)) if line.ends_with(": formatted\n") => rewrote.push(named.as_str()),
-            Ok(_) => {}
+    own_writes::own(world, || {
+        for named in &files {
+            // the file as HEAD holds it, empty where HEAD has none: a message HEAD already had is no message this tree wrote
+            let head = head_text(&world.root, named);
+            match one(world, named, false, Some(&head)) {
+                Err(why) => {
+                    stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat());
+                }
+                Ok((line, true)) => stderr.push_str(&line),
+                Ok((line, false)) if line.ends_with(": formatted\n") => {
+                    rewrote.push(named.as_str());
+                }
+                Ok(_) => {}
+            }
         }
-    }
+    });
     let said = if rewrote.is_empty() {
         "nothing to rewrite".to_owned()
     } else {

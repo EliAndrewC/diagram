@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# `make` on a pool builder's PATH for one Bash call (489 T86; `last_run_hooks.rs` puts this directory there): see ../last-run.sh. The
+# exec leaves no process named `make` but the real one, so a Phase line's target (`shared::make::outermost_goal`) reads as before.
+exec bash "${BASH_SOURCE[0]%/*}/../last-run.sh" "$@"

@@ -11,20 +11,20 @@ use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 use crate::shared::tempdir::TempDir;
 
-struct World {
+pub(crate) struct World {
     _dir: TempDir,
-    base: PathBuf,
+    pub(crate) base: PathBuf,
     clone: PathBuf,
-    tree: PathBuf,
+    pub(crate) tree: PathBuf,
 }
 
-fn put(path: &Path, text: &str) {
+pub(crate) fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
 // A clone with a pool tree held by 470 T06, and the builder `a1`'s brief naming it (`extra` lines after the marker).
-fn world(tag: &str, holder: &[&str], extra: &str) -> World {
+pub(crate) fn world(tag: &str, holder: &[&str], extra: &str) -> World {
     let dir = TempDir::new(&format!("guard-confine-{tag}"));
     let base = dir.path().canonicalize().unwrap();
     let (clone, tree) = crate::guards::linked_worktree(&base);

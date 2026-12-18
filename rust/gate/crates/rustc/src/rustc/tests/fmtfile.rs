@@ -9,7 +9,7 @@ use crate::rustc::World;
 
 // The fake rustfmt in the world's toolchain directory: it notes where it ran and its words, squeezes runs of spaces from its input,
 // and fails on an input holding `BROKEN`, as rustfmt fails on a file that does not parse.
-fn fake_rustfmt(world: &World) {
+pub(super) fn fake_rustfmt(world: &World) {
     crate::write_executable(
         &world.path_dir.join("rustfmt"),
         &format!(

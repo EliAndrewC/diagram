@@ -123,10 +123,12 @@ pub(crate) fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
 }
 
 pub mod builder_stop_hooks;
+// GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
 #[cfg(test)]
 mod case_tables;
 pub mod claims_file_hooks;
 pub mod clone_sync_hooks;
+pub mod last_run_hooks;
 pub use l7r_shared::guards::conflict_marker_hooks;
 pub mod context_cap_hooks;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's

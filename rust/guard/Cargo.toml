@@ -14,6 +14,7 @@ reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/settings.json", ".clau
 # (inotifywait on every declared path, the same day). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them
 # is refused by `make rust-test` until it is named here.
 readers = [
+  "guards::last_run_hooks::tests::",
   "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
   "guards::case_tables::the_r6_corpus_replayed",
   "guards::clone_sync_hooks::tests::every_test_target_named_is_a_target_of_the_makefile",
