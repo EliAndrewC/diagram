@@ -550,3 +550,17 @@ fn carry_keys_files_a_new_box_and_its_row() {
         Some("T04")
     );
 }
+
+// 489 T27 (plan D10 (b)): a carry naming a task the map moved, by its old feature and id, is filed under the task it moved to.
+#[test]
+fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
+    let root = filing_clean("claims-carry-moved");
+    put(
+        &root,
+        l7r_shared::speckit::moved::MAP,
+        "398 T9\t405 T03\t2026-12-17\n",
+    );
+    assert!(carry(&root, &target, "398", "T9", &["k".into()], "ask:x")
+        .unwrap()
+        .contains("1 finding(s) filed into 405-claims T03"));
+}

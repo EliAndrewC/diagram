@@ -501,3 +501,35 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     let manifest = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
     assert!(manifest.contains("from specs/500-f"), "{manifest}");
 }
+
+// 489 T27 (plan D10 (b)): a plan round's trigger naming a task the map moved is read in the feature it moved to, its old directory
+// gone; a spec round's (no task) in the directory it names.
+#[test]
+fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
+    let root = l7r_shared::tempdir::TempDir::new("bundle-moved");
+    for d in ["specs/489-next", "specs/413-money"] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    put(
+        &root,
+        l7r_shared::speckit::moved::MAP,
+        "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n",
+    );
+    assert_eq!(
+        trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T241@3"),
+        Some(root.join("specs/489-next"))
+    );
+    assert_eq!(
+        trigger_feature_dir(&root, "round:spec-fidelity|413-money#1@6"),
+        Some(root.join("specs/413-money"))
+    );
+    assert_eq!(
+        trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T5@3"),
+        None
+    );
+    // moved to a number no directory holds: no directory, not guessed
+    assert_eq!(
+        trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T9@3"),
+        None
+    );
+}

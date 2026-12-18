@@ -92,6 +92,9 @@ pub fn asked(clone: &Path, key: &str, e: &Entry) -> Option<String> {
     if let Some((f, row)) = e.gm_row.split_once('#') {
         let rs = rows(clone, f);
         let at = row.parse::<usize>().ok()?;
+        if rs.is_empty() {
+            return moved_row(clone, f, at);
+        }
         return rs.get(at).filter(|r| open(r)).map(|_| e.gm_row.clone());
     }
     let named = |r: &Value| {
@@ -101,6 +104,28 @@ pub fn asked(clone: &Path, key: &str, e: &Entry) -> Option<String> {
     };
     let i = rows(clone, key).iter().position(|r| open(r) && named(r))?;
     Some(format!("{key}#{i}"))
+}
+
+// GUARD_EDIT_OK: feature 489 T27 - a new operation: a wait on a closed feature's question read by the copy the move made of it
+// A WAIT ON A MOVED QUESTION (489 T27, plan D7, D10 (b)): `GM:<feature>#<row>` whose feature has no rows here - its directory
+// removed once closed - is held by the open copy `make task-move` made of that row in a successor (`moved_from` naming the old
+// feature and row), named by the copy's own `<feature>#<row>`; none where no copy is open.
+fn moved_row(clone: &Path, feature: &str, at: usize) -> Option<String> {
+    let dirs = std::fs::read_dir(clone.join("specs")).ok()?;
+    let mut found: Vec<(String, usize)> = Vec::new();
+    for d in dirs.filter_map(Result::ok).map(|e| e.path()) {
+        let key = super::key_of(&d);
+        for (i, r) in rows(clone, &key).iter().enumerate() {
+            let from = &r["moved_from"];
+            let old = from["feature"].as_str().unwrap_or_default();
+            let named = old.split('-').next() == Some(feature);
+            if named && from["row"].as_u64() == u64::try_from(at).ok() && open(r) {
+                found.push((key.clone(), i));
+            }
+        }
+    }
+    found.sort();
+    found.first().map(|(k, i)| format!("{k}#{i}"))
 }
 
 // [`asked`] for each GM wait of `entries`, by its line: what [`super::board`] fills [`Facts::gm_asked`] with.

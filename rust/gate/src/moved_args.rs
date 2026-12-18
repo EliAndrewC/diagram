@@ -18,7 +18,7 @@ fn places(args: &[String]) -> Option<(usize, usize)> {
         ("tick" | "task-start" | "task-unstart" | "task-withdraw" | "task-tag", _) => Some((1, 2)),
         ("builder-brief", _) => Some((2, 1)),
         ("builder-tree", "take") | ("land", "--hand-in") => Some((3, 2)),
-        ("plan", "section" | "decide") => Some((2, 3)),
+        ("plan", "section" | "decide" | "record-task") => Some((2, 3)),
         _ => None,
     }
 }

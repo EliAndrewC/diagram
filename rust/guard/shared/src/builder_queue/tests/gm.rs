@@ -119,3 +119,29 @@ fn an_entry_with_no_gm_wait_is_asked_nothing() {
         None
     );
 }
+
+// 489 T27 (plan D10 (b), D7): a wait on a closed feature's question (`GM:<old>#<row>`, its directory gone) is held by the copy the
+// move made of that row in a successor (`moved_from` naming the old feature and row), named by the copy's own row.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_gm_wait_on_a_moved_row_holds_by_its_copy_in_the_successor() {
+    let (_d, clone) = world("gm-moved", "T3 fix files=a waits=GM:468#1\n", POOL);
+    let copy = ASKED.replace(
+        "}\n",
+        ", \"moved_from\": {\"feature\": \"468-y\", \"tasks\": [\"468 T9\"], \"row\": 1}}\n",
+    );
+    put(
+        &clone.join("specs/470-z/gm-review.jsonl"),
+        &format!("{ASKED}{copy}"),
+    );
+    assert_eq!(
+        board_of(&clone).states[0],
+        State::Waiting("the GM (question 470#1)".to_owned())
+    );
+    // the copy answered: released
+    put(
+        &clone.join("specs/470-z/gm-review.jsonl"),
+        &copy.replace("owed", "answered"),
+    );
+    assert_eq!(board_of(&clone).states[0], State::Ready);
+}

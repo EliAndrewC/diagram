@@ -11,7 +11,7 @@ static TICKED: std::sync::LazyLock<fancy_regex::Regex> =
 
 // What a judgment answers for: the tasks in its scope, and those of them closed by `make task-withdraw` ([`scope_of`]).
 pub(in super::super) struct Scope {
-    pub(super) tasks: BTreeSet<String>,
+    pub(in super::super) tasks: BTreeSet<String>,
     pub(super) withdrawn: BTreeSet<String>,
     // the blocks outside every task's section it answers for: None every one (`make plan-delta`'s, a push with no base read), else
     // these keys alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`]); a

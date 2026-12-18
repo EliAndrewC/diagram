@@ -662,3 +662,47 @@ fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
         .unwrap();
     assert_eq!(cli(&brief, &env).stdout, first.stdout);
 }
+
+// 489 T27 (plan D10 (b)): a pass naming a task by its old reference is that task's where it stands now, its old feature's directory
+// gone - a plan review by the slug its dispatch named (`feature 300-old, task T9`, the map moving it to 449 T2) and any other pass by
+// the number `whose.rs` reads (`300 T8` to 449 T3, started there by its brief's new reference), each left to its own landing; one the
+// map moved to a number no directory holds (301 T1 to 777 T1) stays owed here.
+#[test]
+fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
+    let log = [
+        review(
+            "r1",
+            "MODE 4: PLAN REVIEW of one task's section - feature 300-old, task T9 (a decision",
+        ),
+        pass(
+            "quote-check",
+            "q1",
+            "pass-q1 300 T8 quote-check",
+            &json!({}),
+        ),
+        review(
+            "r2",
+            "MODE 4: PLAN REVIEW of one task's section - feature 301-old, task T1 (a decision",
+        ),
+    ];
+    let (_d, env) = world("left-moved", &log);
+    put(
+        &env.cwd,
+        "specs/449-x/tasks.md",
+        "- [ ] T2 two\n- [ ] T3 three\n",
+    );
+    let start = json!({"feature": "449-x", "task": "T3", "utc": "2026-12-17T10:00:00Z"});
+    put(&env.cwd, ".git/task-starts.jsonl", &format!("{start}\n"));
+    let map =
+        "300 T9\t449 T2\t2026-12-17\n300 T8\t449 T3\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n";
+    put(&env.cwd, l7r_shared::speckit::moved::MAP, map);
+    let got = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
+    assert!(got.stdout.contains("left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 449-x T3"), "{}", got.stdout);
+    assert_eq!(got.code, 1);
+    assert!(
+        got.stderr.contains("ledger-owed: 1 check pass(es)")
+            && got.stderr.contains("feature 301-old, task T1"),
+        "{}",
+        got.stderr
+    );
+}

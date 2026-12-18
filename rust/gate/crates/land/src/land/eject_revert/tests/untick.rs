@@ -354,3 +354,37 @@ fn a_write_that_fails_is_named_with_its_path() {
     let why = put(dir.path(), "no/such/dir/tasks.md", "x").unwrap_err();
     assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }
+
+// 489 T27 (plan D10 (b)): an ejection naming its task by its old reference (`451 T2`, the map moving it to `452 T7`) unticks the box
+// where the task stands now, its old feature's directory gone at the tip.
+// Asserts TASK_TICK_BRANCH.eject_unticks.
+#[test]
+fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
+    const MOVED: &str = "specs/452-y/tasks.md";
+    const DONE: &str = "specs/452-y/tasks-done.md";
+    let open = "# Tasks\n\n## Tasks\n\n- [ ] T6 a\n      research: rendering\n- [ ] T7 c\n      research: rendering\n";
+    let w = World::new(
+        "eject-untick-moved",
+        &[
+            (MOVED, open),
+            (
+                l7r_shared::speckit::moved::MAP,
+                "451 T2\t452 T7\t2026-12-17\n",
+            ),
+        ],
+    );
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    w.on_staging(
+        "452 T7 ticked (promoted onto develop, check-1)",
+        &[
+            (
+                MOVED,
+                "# Tasks\n\n## Tasks\n\n- [ ] T6 a\n      research: rendering\n",
+            ),
+            (DONE, "- [x] T7 c\n      research: rendering\n"),
+        ],
+    );
+    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
+    let revert = w.staging();
+    assert_eq!(w.at(&revert, MOVED).as_deref(), Some(open));
+}

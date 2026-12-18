@@ -142,6 +142,8 @@ pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
         .or_else(|| lane_ask(trigger).then(|| LANE_FEATURE.to_owned()))
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
+    // GUARD_EDIT_OK: 489 T27 - a new operation: a trigger naming a moved task is read in the feature it moved to (plan D10 (b))
+    let number = crate::speckit::moved::feature_in(root, &number, trigger);
     let dirs = spec_dirs(root, &format!("{number}-"));
     (dirs.len() == 1).then(|| dirs[0].clone())
 }

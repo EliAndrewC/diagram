@@ -481,6 +481,14 @@ pub(super) fn push_held(
         );
         // a task whose procedure replaces the plan review is pushed on its close-out record (485 T04, plan D5)
         scope.procedures = super::procedure::replacing(root, &tasks, number);
+        // a task the task map at the reference moves out (`make task-move`, 489 T27, plan D4) took its section to its successor,
+        // whose own review answers for it: no block of it is this feature's push's
+        let map = show(root, reference, l7r_shared::speckit::moved::MAP).unwrap_or_default();
+        let moves =
+            l7r_shared::speckit::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
+        scope
+            .tasks
+            .retain(|t| l7r_shared::speckit::moved::moved_in(&moves, number, t).is_none());
         if let Some((rule, reason, blocks)) = judge_held(
             plan.as_deref(),
             review.as_deref(),

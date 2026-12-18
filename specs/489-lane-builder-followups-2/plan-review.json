@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T27 (489 plan step 2d's rest after T06: the readers that take an old (feature, task) from state, not make's arguments)": {
+   "sha256": "ba95bb780fec09f241b259c4e50e240750d9e6aa76d6b1b3a442fb2bc25989a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "cd436fc0d00842f2b9f5bae7c938232c7fad9caba9a3ba8bb0248a8b9c65d168",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1562,6 +1574,166 @@
      "summary": "Item 12 (before any fix): no map drawn changes and no reader sees a difference. Found and left: none. Not performance work, and not decided by a measurement.",
      "class": "within",
      "why": "A lint-only change leaves no defect behind and changes no outcome."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T27 (489 plan step 2d's rest after T06: the readers that take an old (feature, task) from state, not make's arguments)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-readers",
+     "summary": "The readers named (arbiter triggers, landing task_of, fixes landing_task, claims carry, builder_stop_hooks, stalls, gm.rs, eject_revert ticked_at/untick, cited.rs foreign/task_decision, ledger_passes left.rs and whose.rs, ready.rs old_logs) each resolve the (feature, task) pair through speckit::moved where they parse it",
+     "class": "within",
+     "why": "D10 (b) and FR-005 verbatim: a reference from outside the rewritten state is resolved where its pair is parsed. stale_terms.rs feature_dir and gm_review/listing.rs spec_dirs (D10's list) take a feature, not a (feature, task) pair, so are not T27's readers."
+    },
+    {
+     "id": "T27-plan-trigger",
+     "summary": "The task line's 'plan triggers (plan.rs resolve_feature's callers)' carried by moved_args gaining (plan, record-task), plus plan/task.rs and plan/bundle/cited.rs",
+     "class": "within",
+     "why": "D10 (b) names 'a plan trigger'; the block's mapping is inferred from moved_args covering plan-verdict's F=/TASK= arguments - the bundle does not show plan.rs, so the mapping is the author's, and T36's SC-002 run (plan review found by old reference) is what tests it."
+    },
+    {
+     "id": "T27-push_held",
+     "summary": "The push's plan gate drops tasks the map moves out from the closing feature's scope.tasks",
+     "class": "within",
+     "why": "FR-005 names the plan gate as a reader; FR-004 carries each moved task's plan-review record to its successor and FR-006 lets it stand, so the moved task's review is checked under its successor and the old feature's gate no longer holds a push for a task it no longer has."
+    },
+    {
+     "id": "T27-event-logs",
+     "summary": "event_log_hooks log_path and measure_time event_logs unchanged; the old slug's log read for claims in land/ready.rs old_logs",
+     "class": "within",
+     "why": "D10's purpose for reading both slugs' logs is stated: 'so a task in flight across the move keeps its claims', and ready.rs does that read. log_path is a writer; event_logs is a feature-level time report that reads no task reference, and booking pre-move time under the feature it was spent in is not a wrong outcome."
+    },
+    {
+     "id": "T27-key_of",
+     "summary": "facts::key_of and repairs::key_of unchanged; pool-log done lines (repairs::done_of, facts::dones) left as written history",
+     "class": "within",
+     "why": "D10 (a): the move rewrites repairs.jsonl's owed repairs, queue entries and holds, which is what these key; a done line records a past event and is not a reference to resolve. Rests on D10 (a)'s rewrite list covering the owed entries those keys meet."
+    },
+    {
+     "id": "T27-sections",
+     "summary": "make file-staged's tick goes through T06's moved_args; its sections.rs read of the closing plan.md is unchanged since D11 (d) files the move with FILES=",
+     "class": "within",
+     "why": "D11 (d) as cited says the move is 'committed and filed by make file-staged'; the FILES= detail is not in the bundle, so that premise is the author's. sections.rs reads plan.md sections, not a task reference from state, so leaving it is not a narrowing of FR-005."
+    },
+    {
+     "id": "T27-gm-row",
+     "summary": "GM:<f>#<row> resolved through the open copy's moved_from.row; T05's move tool now writes moved_from.row on a gm-review copy",
+     "class": "within",
+     "why": "D10 (b) names a GM-review record as a reference to resolve; the task map maps tasks, not rows, so a row map is the means, not a narrowing."
+    },
+    {
+     "id": "T27-ambiguous-review",
+     "summary": "A plan review naming a moved task's old slug whose new number no single directory holds is read as named, not guessed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 asks a reference resolved 'to the moved task'; where no single directory holds the mapped number there is no one moved task to resolve to, so resolution is impossible, not merely awkward, and a guess would attach a review to the wrong task. FR-006 is not breached: a moved task's own record is carried by FR-004 under its new id, which resolves uniquely."
+    },
+    {
+     "id": "T27-D15b",
+     "summary": "Constraint 'a hand-written box in the move form still owes' (cited as D15b, which the bundle shows is not in 489's spec or plan)",
+     "class": "within",
+     "why": "Judged on the block's own words: it keeps an obligation rather than waiving one. The citation names a decision that does not exist and should be corrected."
+    },
+    {
+     "id": "T27-SC-deferred",
+     "summary": "SC-002 end to end and SC-003's scratch clone not run in T27; filed as T36, landing before T07",
+     "class": "within",
+     "why": "Moved, not dropped: the SCs stay owed and run before T07, the move that removes the directories, so D10's 'SC-003 is the test that the list is whole' still precedes any reliance on the list. Holds only on T36 landing before T07; the block's 'search smell: none' is unproven until then."
+    },
+    {
+     "id": "T27-stub-fix",
+     "summary": "plan.md's duplicate copy of T28's stub removed, part 08's kept",
+     "class": "within",
+     "why": "Housekeeping that makes the delta's spec-lint pass; decides nothing the request or spec settles."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T27 (489 plan step 2d's rest after T06: the readers that take an old (feature, task) from state, not make's arguments)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-resolve-at-parse",
+     "summary": "Each reader that parses a (feature, task) pair out of state resolves it through speckit::moved where it parses it",
+     "class": "within",
+     "why": "D10 (b) and FR-005 verbatim: an old reference resolved to the moved task by every reader."
+    },
+    {
+     "id": "T27-reader-list",
+     "summary": "The readers changed are T03's list plus T06's plan review's three folded readers (arbiter triggers, landing/fixes, carry, stop hook, stalls, gm.rs, eject_revert, cited, left.rs/whose.rs, ready.rs, push_held, plan-verdict)",
+     "class": "within",
+     "why": "FR-005/FR-008's readers, derived in T03 from the waist functions D10 names; the search space is named (T03's list, T06's review)."
+    },
+    {
+     "id": "T27-gm-row",
+     "summary": "GM:<f>#<row> resolved through the open copy's moved_from.row, the move tool (T05) writing moved_from.row on a gm-review copy",
+     "class": "within",
+     "why": "D10 (b) names a GM-review record among the references to resolve; the task map maps tasks not rows, so the row needs its own carried key; FR-004's move tool carries the records."
+    },
+    {
+     "id": "T27-ready-old-logs",
+     "summary": "land/ready.rs reads a moved task's edits under the old slug's event log as well",
+     "class": "within",
+     "why": "D10: an event log is read under every reference of the task's chain so a task in flight across the move keeps its claims (US2 scenario 4)."
+    },
+    {
+     "id": "T27-push-held",
+     "summary": "The push's plan gate drops tasks the map moves out from scope.tasks; a hand-written box in the move form with no map line still owes at that gate",
+     "class": "within",
+     "why": "FR-005 names the plan gate; only tasks the map actually moved are excused, so nothing the request asked to gate is waived. The round-2 wording replaces a D15b pointer with what it says; no change of reach."
+    },
+    {
+     "id": "T27-plan-verdict-args",
+     "summary": "moved_args gains (plan, record-task) so plan-verdict resolves an old reference",
+     "class": "within",
+     "why": "FR-005: make's targets resolve old references."
+    },
+    {
+     "id": "T27-event-logs-unchanged",
+     "summary": "measure_time event_logs and event_log_hooks log_path not changed",
+     "class": "within",
+     "why": "log_path is a writer (writes under the resolved new slug after T06); D10's read-under-both-slugs requirement exists for claims (US2 scenario 4) and is served in ready.rs; feature-level time reports are not a task-reference reader. Unchanged since round 1's CLEAR."
+    },
+    {
+     "id": "T27-key-of-unchanged",
+     "summary": "facts::key_of and repairs::key_of not changed; pool-log done lines left as history",
+     "class": "within",
+     "why": "D10 (a): the state they key is rewritten by the move itself, so no old reference reaches them; history lines are not live work (FR-008). Unchanged since round 1."
+    },
+    {
+     "id": "T27-file-staged-sections",
+     "summary": "file-staged's tick resolves through T06's moved_args; its sections.rs reading of the closing plan.md is not changed, D11 (d) having the move committed and filed by make file-staged, and that a moved-out section is not read there left for T36's SC-002 run (before T07) to show",
+     "class": "within",
+     "why": "The tick, the task-reference reader FR-005 names in file-staged, resolves. The changed rationale now states D11 (d) as the spec says it (round 1's 'files the move with FILES=' did not) and openly marks its premise as unmeasured, with the measurement scheduled in T36, which lands before T07 runs the move - so no known defect is carried past the move and FR-005's reach is not narrowed."
+    },
+    {
+     "id": "T27-ambiguous-review",
+     "summary": "A plan review naming a moved task's old slug whose new number no single directory holds is read as named (owed here), not guessed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Resolving through the map is impossible when no single directory holds the new number: any choice would be a guess, and a guess could excuse a task's plan review that was never given (FR-006 stands a review, it does not invent one). Reading it as named fails safe (owed), which keeps the gate the request's paranoia asks for. Unchanged text; reaffirms round 1."
+    },
+    {
+     "id": "T27-t28-stub",
+     "summary": "The duplicate plan.md copy of T28's unfilled stub removed, part 08's kept",
+     "class": "within",
+     "why": "Housekeeping of a spec-lint refusal; changes no behavior or scope."
+    },
+    {
+     "id": "T27-sc-to-t36",
+     "summary": "SC-002 end to end and SC-003's scratch clone, named on T27's task line, are run as T36, which lands before T07",
+     "class": "within",
+     "why": "The verification still happens, and before the move it guards; a split of one task's work into two in the same order, not a reduction of what was asked. Unchanged since round 1."
     }
    ]
   }

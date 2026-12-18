@@ -161,3 +161,28 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     assert_eq!(held_homes(&lane), vec![root.join("specs/200-a")]);
     assert!(held_homes(&root).is_empty());
 }
+
+// 489 T27 (plan D10 (b)): a fix row naming a task the map moved is read as the task it moved to, in its new feature's directory,
+// its old one gone.
+#[test]
+fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
+    let root = clone("landing-task-moved");
+    put(&root, "specs/489-next/tasks.md", "");
+    put(
+        &root,
+        l7r_shared::speckit::moved::MAP,
+        "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n",
+    );
+    let at = |task: &str| task_of(&json!({"task": task}), &root);
+    assert_eq!(
+        at("300 T241"),
+        Some(("489-next".to_owned(), "T7".to_owned()))
+    );
+    assert_eq!(
+        at("300-lane T241"),
+        Some(("489-next".to_owned(), "T7".to_owned()))
+    );
+    assert_eq!(at("300 T5"), None);
+    // moved to a number no directory holds: read as no task, not guessed
+    assert_eq!(at("301 T1"), None);
+}

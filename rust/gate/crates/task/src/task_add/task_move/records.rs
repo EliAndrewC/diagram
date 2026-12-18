@@ -84,13 +84,14 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
     for file in FILES {
         let text = std::fs::read_to_string(d.join(file)).unwrap_or_default();
         let mut into: BTreeMap<String, String> = BTreeMap::new();
-        for line in text.lines() {
-            let Some(v) = serde_json::from_str::<Value>(line)
-                .ok()
-                .filter(Value::is_object)
-            else {
+        // a line's row as `make gm-review` numbers it: each line that parses, from 0 (`builder_queue::gm`'s `rows`)
+        let parsed = text
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok());
+        for (row, v) in parsed.enumerate() {
+            if !v.is_object() {
                 continue;
-            };
+            }
             let mut all = Vec::new();
             strings(&v, &mut all);
             let keys: BTreeMap<String, String> = all
@@ -102,6 +103,10 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
             for f in to {
                 let mut copy = qualified(&v, &closing, moved);
                 copy["moved_from"] = json!({"feature": slug, "tasks": olds});
+                // a GM question's copy names its old row, which a `waits=GM:<old>#<row>` reads it by (489 T27)
+                if file == "gm-review.jsonl" {
+                    copy["moved_from"]["row"] = json!(row);
+                }
                 let _ = writeln!(into.entry(f.clone()).or_default(), "{copy}");
                 n += 1;
             }

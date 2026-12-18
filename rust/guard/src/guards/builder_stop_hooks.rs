@@ -226,6 +226,9 @@ pub(crate) fn judge_at(
     if let Some(tokens) = past_cap() {
         return Said::Passed("past-cap", format!("{feature} {task}: {tokens} tokens"));
     }
+    // GUARD_EDIT_OK: 489 T27 - a new operation: a builder briefed by a moved task's old reference held where the task stands now
+    let (feature, task) =
+        crate::shared::speckit::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
     let Some(dir) = spec_dir(&tree, &feature) else {
         return Said::Quiet;
     };

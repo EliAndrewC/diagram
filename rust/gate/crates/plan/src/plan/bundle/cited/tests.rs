@@ -278,3 +278,39 @@ fn another_task_s_labeled_decision_is_that_task_s() {
         assert!(!cited.contains(wrong), "{wrong}\n---\n{cited}");
     }
 }
+
+// 489 T27 (plan D10 (b)): a decision cited with a task's old reference (`300 T9's D3`, the map moving it to 451 T300) is read from the
+// section where the task stands now, its old feature's directory gone.
+#[test]
+fn a_decision_cited_by_a_moved_task_s_old_reference_is_read_where_it_stands_now() {
+    let root = repo();
+    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    for d in [&dir, &other] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(dir.join("plan.md"), "# Plan\n").unwrap();
+    std::fs::write(dir.join("spec.md"), "## Requirements\n").unwrap();
+    std::fs::write(dir.join("request.md"), "> words\n").unwrap();
+    std::fs::write(other.join("plan.md"), "# Plan\n\n### T300 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n").unwrap();
+    std::fs::write(
+        root.join(l7r_shared::speckit::moved::MAP),
+        "300 T9\t451 T300\t2026-12-17\n",
+    )
+    .unwrap();
+    let out = scratch("out-moved");
+    let body = "### T61 (x)\n\n2. **The constraints.** 300 T9's D3; 300 T9's Decision 1.\n";
+    let m = build(
+        &dir,
+        &out,
+        "T61",
+        &under(&[("### T61 (x)", body)]),
+        &[],
+        "h",
+    )
+    .unwrap();
+    let cited = read(m.parent().unwrap(), "spec-cited.md");
+    let moved = "<!-- feature 300 T9 -->\n- **D3. Moved here.**";
+    assert!(cited.contains(moved), "{cited}");
+    assert!(cited.contains("1. **MOVED ONE.**"), "{cited}");
+    assert!(!cited.contains("NOT FOUND"), "{cited}");
+}

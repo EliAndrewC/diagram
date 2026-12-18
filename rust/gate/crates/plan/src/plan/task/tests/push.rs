@@ -162,3 +162,35 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     );
     assert_eq!(held(Some((&tasks, &plan))), None);
 }
+
+// 489 T27 (plan D4, D10 (b)): the push of a move answers for no moved task's section in the closing feature - the section went with
+// the task to its successor (`make task-move`), whose own review answers for it - where the task map at the reference moves it; a
+// box in the move's form the map does not name still answers for its removed filled section (the form alone exempts nothing).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
+    let moved = |map: &str| {
+        let (root, dir, base) = base_of(T05);
+        let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
+        let ticked = "- [x] T06 the wells Withdrawn 2026-12-17: moved to 376 T01";
+        std::fs::write(
+            dir.join("tasks.md"),
+            boxes.replace("- [ ] T06 the wells", ticked),
+        )
+        .unwrap();
+        let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+        let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
+        std::fs::write(dir.join("plan.md"), text.replace(cut, "")).unwrap();
+        std::fs::write(root.join(l7r_shared::speckit::moved::MAP), map).unwrap();
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "the move"]);
+        push_owed(&root, &format!("{base}...HEAD"), "HEAD")
+            .into_iter()
+            .map(|(f, rule, reason)| format!("{f} {rule} {reason}"))
+            .collect::<Vec<_>>()
+    };
+    let found = moved("375 T06\t376 T01\t2026-12-17\n");
+    assert!(found.is_empty(), "{found:?}");
+    let found = moved("375 T09\t376 T02\t2026-12-17\n");
+    assert!(found.len() == 1 && found[0].contains("T06"), "{found:?}");
+}

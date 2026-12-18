@@ -891,8 +891,8 @@ fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
     e.tasks
         .iter()
         .filter(|t| {
-            let (key, id) = t.split_once(':').unwrap_or((&e.feature, t));
-            l7r_shared::speckit::tasks::archived(texts.get(key), id)
+            let (key, id) = task_now(&mut texts, &e.feature, t);
+            l7r_shared::speckit::tasks::archived(texts.get(&key), &id)
         })
         .cloned()
         .collect()
@@ -922,3 +922,15 @@ mod untick;
 
 #[cfg(test)]
 mod tests;
+
+// Task `task` of an ejection of `feature` (a bare id, or `<key>:<id>` of another) as `texts`' rev holds it now: where that rev's task
+// map moved it (489 T27, plan D10 (b)), else as written - its feature key and id.
+pub(super) fn task_now(
+    texts: &mut l7r_shared::speckit::tasks::TextsAt,
+    feature: &str,
+    task: &str,
+) -> (String, String) {
+    let (key, id) = task.split_once(':').unwrap_or((feature, task));
+    l7r_shared::speckit::moved::moved_in(&texts.moves(), key, id)
+        .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
+}

@@ -135,6 +135,37 @@ fn number(feature: &str) -> Option<&str> {
     (end > 0).then(|| &name[..end])
 }
 
+// GUARD_EDIT_OK: feature 489 T27 - new operations: a state reader's (feature, task) pair and a trigger's feature read through the map
+// A STATE READER'S PAIR RESOLVED (489 T27, plan D10 (b)): where task `task` of the feature `feature` names - its number, its
+// directory's name or path - stands now by the map under `root`; `None` where the map never moved it, so a reader keeps its own
+// form of the reference (a slug, a path) wherever nothing moved.
+#[must_use]
+pub fn moved_to(root: &Path, feature: &str, task: &str) -> Option<Reference> {
+    moved_in(&moves(root), feature, task)
+}
+
+// [`moved_to`] by the map `moves` as given: one a rev holds (`tasks::TextsAt::moves`), not a tree's.
+#[must_use]
+pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> {
+    let from = (number(feature)?.to_owned(), task.to_owned());
+    follow(moves, &from)
+}
+
+// The feature number a text naming feature `number` and a task stands under now (489 T27): an arbiter trigger (`ask:477-T241-...`)
+// or a plan trigger (`round:plan-review|plan:477-slug#T241@3`) read by the first task id after the number, through the map under
+// `root`; `number` itself where the text names no task after it or the task never moved.
+#[must_use]
+pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
+    let after = text
+        .find(&format!("{number}-"))
+        .map_or("", |at| &text[at + number.len()..]);
+    after
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .find(|w| crate::builder_queue::is_task(w))
+        .and_then(|t| moved_to(root, number, t))
+        .map_or_else(|| number.to_owned(), |(f, _)| f)
+}
+
 // A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now (489 T06, plan D10 (b)): `477-T5`
 // as `489-T7` where the map under `root` moved it; any other name as written.
 #[must_use]

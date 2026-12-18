@@ -732,3 +732,29 @@ fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
     assert!(said.is_err_and(|e| e.starts_with(RULED)));
     assert!(owed(&held).is_empty());
 }
+
+// 489 T27 (plan D10 (b)): an ask or a plan round naming a task the map moved is read in the feature it moved to, its old directory
+// gone; one naming an unmoved task, or no task, in the feature it names.
+#[test]
+fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
+    let root = crate::tempdir::TempDir::new("arbiter-moved");
+    for d in ["specs/489-next", "specs/478-other"] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    std::fs::write(
+        root.join(crate::speckit::moved::MAP),
+        "477 T241\t489 T7\t2026-12-17\n",
+    )
+    .unwrap();
+    let next = Some(root.join("specs/489-next"));
+    assert_eq!(asked_feature(&root, "ask:477-T241-hour"), next);
+    assert_eq!(
+        asked_feature(&root, "round:plan-review|plan:477-lane#T241@3"),
+        next
+    );
+    assert_eq!(asked_feature(&root, "ask:477-T5-hour"), None);
+    assert_eq!(
+        asked_feature(&root, "ask:478-T1-x"),
+        Some(root.join("specs/478-other"))
+    );
+}

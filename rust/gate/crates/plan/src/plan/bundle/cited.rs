@@ -157,6 +157,10 @@ fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
         let (no, task) = whose
             .split_once(' ')
             .map_or((whose.as_str(), None), |(n, t)| (n, Some(t)));
+        let moved = task.and_then(|t| moved_to(spec_dir, no, t));
+        let (no, task) = moved
+            .as_ref()
+            .map_or((no, task), |(f, t)| (f.as_str(), Some(t.as_str())));
         let text = match (dir_of(spec_dir, no), task) {
             (Err(why), _) => not_found(rid, &why),
             (Ok(hit), Some(t)) => in_task(&hit, t, rid),
@@ -419,3 +423,10 @@ mod forms;
 
 #[cfg(test)]
 mod tests;
+
+// Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir` (489 T27, plan D10 (b)): a plan
+// citing a moved task by its old reference reads the section where it was carried; `None` where it never moved.
+pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
+    let root = spec_dir.parent()?.parent()?;
+    l7r_shared::speckit::moved::moved_to(root, no, task)
+}

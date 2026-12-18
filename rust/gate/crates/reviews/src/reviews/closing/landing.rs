@@ -79,6 +79,13 @@ pub fn pending(d: &Path) -> Vec<Value> {
 pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
     let named = text(row, "task");
     let (feature, id) = named.split_once(' ')?;
+    // a task the map moved is read where it stands now (489 T27, plan D10 (b))
+    if let Some((f, t)) = l7r_shared::speckit::moved::moved_to(root, feature, id) {
+        return match spec_dirs(root, &format!("{f}-")).as_slice() {
+            [one] => Some((name(one), t)),
+            _ => None,
+        };
+    }
     if root.join("specs").join(feature).is_dir() {
         return Some((feature.to_owned(), id.to_owned()));
     }

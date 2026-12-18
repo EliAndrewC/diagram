@@ -95,3 +95,28 @@ fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
         "a fresh call reads again"
     );
 }
+
+// 489 T27 (plan D10 (b)): a builder whose brief names a task by its old reference (`300 T9`, the map moving it to `385 T02`) is
+// read where its task stands now, so its stall is seen; an unmoved old reference is no task in progress.
+#[test]
+fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
+    use super::super::stalls::{in_progress, Reads};
+    let (_dir, c, _tr) = world("kept-moved", "no");
+    std::fs::write(
+        c.join(crate::speckit::moved::MAP),
+        "300 T9\t385 T02\t2026-12-17\n",
+    )
+    .unwrap();
+    assert!(in_progress(
+        &c,
+        "300",
+        &["T9".to_owned()],
+        &mut Reads::default()
+    ));
+    assert!(!in_progress(
+        &c,
+        "300",
+        &["T8".to_owned()],
+        &mut Reads::default()
+    ));
+}

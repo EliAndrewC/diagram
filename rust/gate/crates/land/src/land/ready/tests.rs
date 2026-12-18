@@ -395,3 +395,31 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
         .iter()
         .any(|w| w.contains("Makefile in the delta holds T2's edit")));
 }
+
+// 489 T27 (plan D10): a task in flight across a move keeps its claims - its edits, logged under its old feature's slug and old id
+// (`300-old` T9, the map moving it to 449 T2), hold a delta file as the moved task's own.
+#[test]
+fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
+    let fx = fx("ready-moved");
+    *fx.answers.holding.borrow_mut() = HELD.to_owned();
+    started(&fx, &["T1", "T2"]);
+    committed(&fx, "src/t2.rs");
+    put(
+        &fx.root,
+        l7r_shared::speckit::moved::MAP,
+        "300 T9\t449 T2\t2026-12-17\n",
+    );
+    let path = format!("{}/src/t2.rs", fx.root.display());
+    let line = format!(
+        r#"{{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"T9"}}"#
+    );
+    put(
+        &fx.root,
+        ".git/l7r-events/300-old.jsonl",
+        &format!("{line}\n"),
+    );
+    assert_eq!(land(&fx), Ok(2));
+    let err = fx.said().1;
+    let want = "src/t2.rs in the delta holds T2's edit of 2099-01-01T00:00:00Z";
+    assert!(err.contains(want), "{err}");
+}

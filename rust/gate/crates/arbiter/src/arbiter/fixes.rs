@@ -216,19 +216,28 @@ pub(super) fn settle_fix(
 // The task `LANDING=` names and the feature it names it in: `<feature>:<task>` (477 T250) or `<task>` with `F=` (`named`), never
 // two different features. Each is resolved to its directory before they are compared (477 T259, tier finding f422), so one feature
 // named by its number in one and its directory in the other (`F=998-y LANDING=998:T05`) is one feature.
-fn landing_task<'a>(
+// A task the map moved is read where it stands now, each side resolved before the two are compared (489 T27, plan D10 (b)).
+fn landing_task(
     root: &Path,
     home: &Path,
-    landing: &'a str,
-    named: &'a str,
-) -> Result<(&'a str, &'a str), Stop> {
-    let Some((feature, task)) = landing.split_once(':') else {
-        return Ok((named, landing));
+    landing: &str,
+    named: &str,
+) -> Result<(String, String), Stop> {
+    let now = |f: &str, t: &str| {
+        l7r_shared::speckit::moved::moved_to(root, f, t)
+            .unwrap_or_else(|| (f.to_owned(), t.to_owned()))
     };
-    if !named.is_empty() && feature_dir(root, named, home)? != feature_dir(root, feature, home)? {
-        return Err(Stop::Refused(format!("LANDING={landing} names feature {feature} and F={named} another - name the task's feature once")));
+    let Some((feature, task)) = landing.split_once(':') else {
+        return Ok(now(named, landing));
+    };
+    let (feature, id) = now(feature, task);
+    if !named.is_empty() {
+        let (named, _) = now(named, task);
+        if feature_dir(root, &named, home)? != feature_dir(root, &feature, home)? {
+            return Err(Stop::Refused(format!("LANDING={landing} names feature {feature} and F={named} another - name the task's feature once")));
+        }
     }
-    Ok((feature, task))
+    Ok((feature, id))
 }
 
 // The feature directory `named` names - its directory name or number, the fix's `home` when empty.
@@ -350,6 +359,7 @@ fn pend_fix(
         return Err(Stop::Refused(format!("{p} is not committed as it stands - commit the fix and its test first, then the same make arbiter-fix-done")));
     }
     let (named, task) = landing_task(root, home, &l.task, &l.feature)?;
+    let (named, task) = (named.as_str(), task.as_str());
     let (d, ticked) = landing_feature(root, named, home, task)?;
     if ticked {
         // a hand-in's fix stands uncommitted in its tree: a done row now would run ahead of its work, which no landing yet carries
@@ -497,3 +507,6 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .join("\n");
     (format!("specs/{feature}'s spec files (spec*.md)"), body)
 }
+
+#[cfg(test)]
+mod tests;

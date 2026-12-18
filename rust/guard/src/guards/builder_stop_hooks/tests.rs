@@ -638,3 +638,18 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
         Said::Quiet
     );
 }
+
+// 489 T27 (plan D10 (b)): a builder briefed by a task's old reference (`300 T9`, the map moving it to `451 T84`) is held on the task
+// where it stands now, its old feature's directory gone - asked of the gate by its new reference.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
+#[test]
+fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
+    let w = World::new("moved");
+    put(
+        &w.tree.join(crate::shared::speckit::moved::MAP),
+        "300 T9\t451 T84\t2026-12-17\n",
+    );
+    w.meta(1, "300 T9: the stop");
+    let said = w.judged(&w.input("done"), 1, NOT_DECIDED);
+    assert!(matches!(&said, Said::Held(..)), "{said:?}");
+}

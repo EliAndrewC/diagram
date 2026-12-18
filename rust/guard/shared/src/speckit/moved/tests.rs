@@ -101,3 +101,23 @@ fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
     assert_eq!(resolve_name(&dir, "main-r12"), "main-r12");
     assert_eq!(resolve_name(&dir, "T241"), "T241");
 }
+
+// 489 T27: a state reader's pair, by number, name or path, and a trigger's feature read through the map; as written where none moved.
+#[test]
+fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
+    let root = TempDir::new("moved-state");
+    std::fs::create_dir_all(root.join("specs")).unwrap();
+    std::fs::write(root.join(MAP), "477 T241\t489 T7\t2026-12-17\n").unwrap();
+    for f in ["477", "477-lane", "specs/477-lane/"] {
+        assert_eq!(moved_to(&root, f, "T241"), Some(r("489", "T7")), "{f}");
+    }
+    assert_eq!(moved_to(&root, "477", "T5"), None);
+    assert_eq!(moved_to(&root, "lane", "T241"), None);
+    assert_eq!(feature_in(&root, "477", "ask:477-T241-hour"), "489");
+    assert_eq!(
+        feature_in(&root, "477", "round:plan-review|plan:477-lane-x#T241@3"),
+        "489"
+    );
+    assert_eq!(feature_in(&root, "477", "ask:477-T5-hour"), "477");
+    assert_eq!(feature_in(&root, "477", "ask:lane-254"), "477");
+}

@@ -43,6 +43,27 @@ fn each_command_s_feature_and_tasks_are_read_where_the_task_moved() {
         got(&["plan", "decide", "477", "T241"]),
         want(&["plan", "decide", "489", "T7"])
     );
+    // 489 T27: the plan review's record of one task (`make plan-verdict`'s `record-task`)
+    assert_eq!(
+        got(&[
+            "plan",
+            "record-task",
+            "477",
+            "T241",
+            "f.json",
+            "--as",
+            "spec-fidelity"
+        ]),
+        want(&[
+            "plan",
+            "record-task",
+            "489",
+            "T7",
+            "f.json",
+            "--as",
+            "spec-fidelity"
+        ])
+    );
     let (_, said) = resolved(&words(&["plan", "section", "477", "T241"]), &root).unwrap();
     assert_eq!(
         said,

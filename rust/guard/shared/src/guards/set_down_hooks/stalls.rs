@@ -111,6 +111,17 @@ fn age(file: &Path, now: SystemTime) -> Option<Duration> {
 // WHY: `make builder-status` took 17.5 s at load 35 (2026-12-12), 8.0 s of it 33 builders each reading all 401 features' tasks and
 // 477's 56 MB event log afresh.
 pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut Reads) -> bool {
+    // GUARD_EDIT_OK: 489 T27 - a new operation: a builder named by a moved task's old reference read where the task stands now
+    let moved: Vec<(String, String)> = ids
+        .iter()
+        .filter_map(|id| crate::speckit::moved::moved_to(root, number, id))
+        .collect();
+    if moved
+        .iter()
+        .any(|(f, t)| in_progress(root, f, std::slice::from_ref(t), reads))
+    {
+        return true;
+    }
     let Reads {
         logs,
         features,

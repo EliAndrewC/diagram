@@ -121,6 +121,7 @@ impl<'a, 'b> Clues<'a, 'b> {
     // The feature a source's tasks are served in - its number's specs directory, else the feature that started its first task - where
     // one of them was started there; None for a source naming no task started (451 T167).
     fn served(&self, n: Named) -> Option<(String, Named)> {
+        let n = self.moved(n);
         let feature = match &n.feature {
             Some(f) => self.feature_dir(f)?,
             None => started(&self.starts, n.tasks.first()?, None)?,
@@ -185,6 +186,32 @@ impl<'a, 'b> Clues<'a, 'b> {
             tasks,
             held: true,
         })
+    }
+
+    // A source naming its tasks by an old reference read where they stand now (489 T27, plan D10 (b)): its feature the one the map
+    // moved its first task to, each task of it that the map moved there by its new id; a source whose first task never moved as it is.
+    fn moved(&self, n: Named) -> Named {
+        let Some(f) = n.feature.as_deref() else {
+            return n;
+        };
+        let now = |t: &String| l7r_shared::speckit::moved::moved_to(self.repo, f, t);
+        let Some((to, _)) = n.tasks.first().and_then(now) else {
+            return n;
+        };
+        let tasks = n
+            .tasks
+            .iter()
+            .map(|t| {
+                now(t)
+                    .filter(|(g, _)| *g == to)
+                    .map_or(t.clone(), |(_, id)| id)
+            })
+            .collect();
+        Named {
+            feature: Some(to),
+            tasks,
+            held: n.held,
+        }
     }
 
     // A feature number or directory name as this repository's specs directory.

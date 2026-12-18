@@ -27,7 +27,7 @@ use l7r_shared::speckit::{archive, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};
-use super::{must, ticked_at, touched, Ejection};
+use super::{must, task_now, ticked_at, touched, Ejection};
 
 // What the untick did: the tasks unticked, the arbiter fixes reopened, and the tick commits taken back (short).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -259,8 +259,11 @@ fn reopen(
 pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, String> {
     let mut out = Untick::default();
     let mut ticks: Vec<Tick> = Vec::new();
+    let mut texts = tasks::TextsAt::new(tree, tip);
     for task in ticked_at(tree, tip, e) {
-        let (key, id) = task.split_once(':').unwrap_or((&e.feature, &task));
+        // a task the map moved is unticked where it stands now (489 T27)
+        let (key, id) = task_now(&mut texts, &e.feature, &task);
+        let (key, id) = (key.as_str(), id.as_str());
         let dir = spec_dir(tree, tip, key)?;
         let Some(k) = tick_of(tree, e, tip, &dir, id)? else {
             continue;

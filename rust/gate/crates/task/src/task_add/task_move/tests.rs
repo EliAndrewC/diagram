@@ -689,6 +689,8 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(theirs[0]["trigger"], "ask:tier-9001-T03-stuck");
     let reviews = rows(&further.join("gm-review.jsonl"));
     assert_eq!(reviews[0]["question"], "hold 9003 T03?");
+    // 489 T27: a GM question's copy names its old row, which a `waits=GM:<old>#<row>` reads it by
+    assert_eq!(reviews[0]["moved_from"]["row"], 0);
     assert!(!to.join("gm-review.jsonl").exists());
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);
     let after = rows(&common.join("l7r-lane/repairs.jsonl"));

@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 
 use super::super::super::sections::{re, task_sections};
 use super::super::{paragraphs, plans_of, read, HEADING};
-use super::{dir_of, not_found};
+use super::{dir_of, moved_to, not_found};
 
 // `[<feature> ]T<n>'s Decision <k>` or `Decisions <k> and <m>`: the feature group 1, the task 2, the numbers 3.
 static TASK_DECISION: LazyLock<Regex> = LazyLock::new(|| {
@@ -61,6 +61,11 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
 // number is never read).
 fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     let rid = format!("{task}'s Decision {k}");
+    // a moved task's list read where it stands now (489 T27)
+    let moved = moved_to(spec_dir, no, task);
+    let (no, task) = moved
+        .as_ref()
+        .map_or((no, task), |(f, t)| (f.as_str(), t.as_str()));
     let dir = match dir_of(spec_dir, no) {
         Ok(d) => d,
         Err(why) => return not_found(&rid, &why),

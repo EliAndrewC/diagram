@@ -206,9 +206,56 @@ impl Land {
             lines,
         };
         let wanted = |t: &str| !tasks.iter().any(|x| x == t) && open.contains(t);
-        let found = touch::touched(&events, &name_of(d), &prefixes, &delta, &wanted);
+        let name = name_of(d);
+        let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
+        // A TASK IN FLIGHT ACROSS A MOVE KEEPS ITS CLAIMS (489 T27, plan D10): its edits logged under its old feature's slug and id
+        // read as the moved task's - each closed feature the map moved a task of this one's from, by its old ids
+        let number: String = name.chars().take_while(char::is_ascii_digit).collect();
+        let moves = l7r_shared::speckit::moved::moves(&self.root);
+        for (from, logged) in old_logs(&events, &moves, &number) {
+            let id_now = |t: &str| {
+                l7r_shared::speckit::moved::follow(&moves, &(from.clone(), t.to_owned()))
+                    .filter(|(f, _)| *f == number)
+                    .map(|(_, id)| id)
+            };
+            let old_wanted = |t: &str| id_now(t).is_some_and(|id| wanted(&id));
+            for (file, (t, at)) in touch::touched(&events, &logged, &prefixes, &delta, &old_wanted)
+            {
+                found.entry(file).or_insert((id_now(&t).unwrap_or(t), at));
+            }
+        }
         Ok(found)
     }
+}
+
+// Each feature the map `moves` moved a task of feature `number` from, with the slug its event log under `events` is kept by
+// (`<from>-<slug>.jsonl`, its directory perhaps removed once closed): the old logs a moved task's edits stand in (489 T27).
+fn old_logs(
+    events: &Path,
+    moves: &[l7r_shared::speckit::moved::Move],
+    number: &str,
+) -> Vec<(String, String)> {
+    let from: BTreeSet<&String> = moves
+        .iter()
+        .filter(|m| m.to.0 == number)
+        .map(|m| &m.from.0)
+        .collect();
+    let mut logs: Vec<(String, String)> = std::fs::read_dir(events)
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .filter_map(|e| {
+            let slug = e
+                .file_name()
+                .to_string_lossy()
+                .strip_suffix(".jsonl")?
+                .to_owned();
+            let f = from.iter().find(|f| slug.starts_with(&format!("{f}-")))?;
+            Some(((*f).clone(), slug))
+        })
+        .collect();
+    logs.sort();
+    logs
 }
 
 // The tasks `task-starts.jsonl` records started for `feature`.

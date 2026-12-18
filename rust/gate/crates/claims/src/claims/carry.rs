@@ -255,6 +255,11 @@ pub fn carry(
     if claims_mode(root) == "report" {
         return Err("the claims switch is at report: a carried finding is a row of `make claims-report`, filed nowhere (feature 445); `make claims-clean REASON=` when the claims are closed out".to_owned());
     }
+    // a task the map moved is read where it stands now (489 T27, plan D10 (b))
+    let moved = l7r_shared::speckit::moved::moved_to(root, feature, task);
+    let (feature, task) = moved
+        .as_ref()
+        .map_or((feature, task), |(f, t)| (f.as_str(), t.as_str()));
     let mut d = crate::plan::resolve_feature(feature, root);
     let here = here(root)?;
     let active = crate::plan::active_feature(root);
