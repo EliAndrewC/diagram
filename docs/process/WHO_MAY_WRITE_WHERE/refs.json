@@ -290,10 +290,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
-      "name": "rust/guard/shared/src/escape.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
       "name": "rust/guard/shared/src/tree/git.rs"
     }
   ],

@@ -12,7 +12,7 @@ reset shell needs:
 **Refused** by `rust/guard/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
 
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
-- `ledger_by_tool`: such a commit of the review ledger, naming `make ledger-owed ... COMMIT=`.
+- `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`.
 
 **Escapes**, a reason of two words and eight characters or more (a GUESS; less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):

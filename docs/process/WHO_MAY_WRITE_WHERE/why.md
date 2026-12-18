@@ -15,19 +15,19 @@ decisions that hold the rest.
   builder's alone; why it is not narrowed to the builder's own is unexplained. The rest of the common git directory is
   written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command names, so they pass unseen. When it fires:
   write the same path in the builder's tree, which the refusal names, with `cd <tree> && <command>` in the same call. Its escape
-  is for a job that truly lies outside the tree: `BUILDER_CONFINE_OK="<two words or more>"` in the Bash command, or for the Edit
+  is for a job that truly lies outside the tree: `BUILDER_CONFINE_OK="<reason>"` in the Bash command, or for the Edit
   and Write tools, which carry no command, the dispatching session's brief line `BUILDER_CONFINE_OK: <reason>`, since only that
-  session can say the job lies outside. Every guard shares one floor for an escape's reason, two words (a hyphen or a slash
-  splits words) and eight characters (`rust/guard/shared/src/escape.rs`, `enough`), a GUESS; a token with less is refused,
-  asking for a reason.
+  session can say the job lies outside.
 - **`git_writes_placed`: a git write is judged where git runs.** A `cd` that fails leaves the next git
   write in the builder's reset place, the coordinator's tree, where a stray commit is filed onward and blocks handouts. So a
   git write is placed where it changes the repository, and every write after a `cd` whose failure the command does not stop is
   placed in the coordinator's tree as well. A git write is a subcommand that changes the repository or its tree where git runs
   (`rust/guard/shared/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
   `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `push`, `pull`, `clean`, `tag`, and a `branch`
-  that writes; the few others that write a tree, `init` among them, are read from their own arguments. It stops at what only
-  reads, such as `log`, `diff` or `status`. Instead: give git
+  that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a
+  repository are judged by their own arguments, where their form writes a tree or a file outside `.git`; `fetch`, `notes`, `update-ref` and
+  `symbolic-ref` pass, writing `.git` alone. A subcommand on neither list passes unseen: `revert`, which writes the tree, is
+  one, unexplained. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
   `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`. Its escape is `builder_confined`'s.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
   commit in the coordinator's tree, where cycles run side by side; a plain `git commit` takes everything staged, so one
@@ -36,7 +36,7 @@ decisions that hold the rest.
   `<feature> <task>:`), or, with no message, the one feature the paths name. It holds these two agents alone, the ones that
   commit side by side in one tree; every other session's and agent's commit passes. Instead:
   `git -C <tree> commit -m '<message>' -- specs/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
-  for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK="<two words or more>"`, for
+  for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK="<reason>"`, for
   the one case the guard's refusal gives, `ledger_by_tool`'s: ledger rows already written without `COMMIT=`, all of them the
   cycle's own. No case is recorded for a path outside the feature, where the pathspec commit above is the way.
 - **`ledger_by_tool`: the review ledger is committed by its tool, not by git.** Two cycles side by side append rows to the one
