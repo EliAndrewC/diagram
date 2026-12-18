@@ -21,12 +21,13 @@ decisions that hold the rest.
 - **`git_writes_placed`: a git write is judged where git runs.** A `cd` that fails leaves the next git
   write in the builder's reset place, the coordinator's tree, where a stray commit is filed onward and blocks handouts. So a
   git write is placed where it changes the repository, and every write after a `cd` whose failure the command does not stop is
-  placed in the coordinator's tree as well. A git write is a subcommand that changes the repository or its tree where git runs
+  placed in the coordinator's tree as well. A git write here is one of these subcommands
   (`rust/guard/shared/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
   `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `push`, `pull`, `clean`, `tag`, and a `branch`
   that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a
   repository are judged by their own arguments, where their form writes a tree or a file outside `.git`; `fetch`, `notes`, `update-ref` and
-  `symbolic-ref` pass, writing `.git` alone. A subcommand on neither list passes unseen: `revert`, which writes the tree, is
+  `symbolic-ref` pass: they write `.git` alone, as `tag` and `branch` do, and why these four are open where those two are
+  judged is unexplained. A subcommand on neither list passes unseen: `revert`, which writes the tree, is
   one, unexplained. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
   `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`. Its escape is `builder_confined`'s.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
