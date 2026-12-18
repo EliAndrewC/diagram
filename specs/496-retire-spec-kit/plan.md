@@ -74,20 +74,23 @@ Every task that deletes waits on T08, in its `(waits: ...)` and in words.
 **D4 - the homes** (FR-003). T09 to T11 write each `wanted` row, with its GM words, into its home, and mark the row with where it
 now stands. They delete nothing, but wait on T08, since his answer may change a ruling (the session's choice). Three tasks is a GUESS:
 the rows are not counted until the inventory is done, so T08 records the count for each unit and the session files another task where
-one builder could not hold a share.
+one builder could not hold a share. Such a task takes a number outside the ranges T12 and T13 wait on, so its line says it lands before
+each of the two, by number, in the words the queue reads (`set_down_hooks.rs`'s `BEFORE`).
 
 **D5 - the citations and the constitution** (FR-004, FR-005; US2; US4 scenario 2). T12 takes code (`rust/`, `scripts/`, the `Makefile`,
 `tests/`), T13 text (`CLAUDE.md`, `.claude/agents/`, `docs/`, `research/`, `pool/`, `l7r/`, the templates of ours). Both search for
 every form: by numeral, by "Principle N", by clause, by path, and a bare "(XIII)". A citation is repointed by its row's home, and a
-review agent names a file its reader can open. T13 also rules each line of the plan template's Constitution Check by its row. T14
-first compares the constitution with the commits the inventory read: a rule added since gets a row, and one that would go is shown to
-the GM as T08's were. Then it runs SC-003's search and deletes the file. In the same landing: `docs_mechanism.rs`'s OPERATIVE list and
+review agent names a file its reader can open. T13 also rules each line of the plan template's Constitution Check by its row, and renames
+`docs/process/spec-kit-and-reviews.md` and its parts `docs/process/feature-work.md` (the session's choice: it says what the file is
+about), after the homes are written, since that file holds rule text a row may name as its home. T14
+first compares the constitution with the commits the inventory read: a rule added since gets a row, and where one would go, T14's
+builder stops there and hands back, deleting nothing, until the session has shown it to the GM as T08's were and he has answered. Then it runs SC-003's search and deletes the file. In the same landing: `docs_mechanism.rs`'s OPERATIVE list and
 the house-style case table's constitution row.
 
 **D6 - Spec Kit's files and our own route** (FR-006 to FR-008; US3). T15 writes the route in `CLAUDE.md` first, then the other live
 documents: `make claim`, the GM's words in `request.md`, the spec and its `spec-fidelity` review, the plan sections, the tasks.
-`docs/process/spec-kit-and-reviews.md` and its parts become `docs/process/feature-work.md` (the session's choice: it says what the file
-is about). T15 deletes no rule, so it does not wait on the answer. T16 deletes the 14 skills, the scripts, extensions, integrations,
+It changes the sentences that give a route or only name Spec Kit, and leaves every sentence that states a rule, so it does not wait on
+the answer. T16 deletes the 14 skills, the scripts, extensions, integrations,
 workflows and their settings, the unused templates and `l7r-gate speckit`. In the same landing: the `author` crate's `reads` line, the
 baseline row of `checklist-template.md` in `docs/settings/process-citation-baseline.jsonl`, the event log's "a speckit skill" arm with
 its hook test, and `CLAUDE.md`'s Folders line.
@@ -101,16 +104,18 @@ because the name is free, fits files that are no map's, and is not mistaken for 
   where that exists, else the old one where that exists, else the new one. So code from after the move works on a tree or a mirror not
   yet moved.
 - **The old path stays a link** until T20. Guards run `develop`'s shared build against every tree (489 T01), so old code meets moved trees
-  and new code meets unmoved ones. Each tree's `.specify/feature.json` is a link its writer makes, and `.specify/affects.json` a tracked
-  one.
+  and new code meets unmoved ones. Each tree's `.specify/feature.json` is a link its writer makes; `.specify/affects.json` and each moved
+  template leave a tracked link, the lane's reader of `phase-checklist.md` (`land/cheap.rs`) among their old readers.
 - **The shared state moves by exchange** (T17 writes the command, `make tooling-home`; the session runs it, T19). For each name the
   mirror's status lists, it puts at `.tooling/<name>` a link to `../.tooling/<name>`, which does not resolve and so reads as absent,
   then swaps the two names in one step (`renameat2` with `RENAME_EXCHANGE`). The old name is then a link to the file at the new one,
   and at no moment is either name free to be created afresh. Tried on 2026-12-18 in a scratch directory of `/diagram`'s disk: a lock
   held across the swap still refused a taker by either path, and rows appended by both paths reached one ledger. A directory swaps the
   same way. T17's test repeats it for feature numbers, download ids and prefixes, an old-path taker and a new one at once (SC-006).
-- **The ignore lines land first**: the command refuses where `git check-ignore` in `/diagram` does not ignore each new path, so no state
-  shows as untracked or is committed. It copies and deletes nothing, can be run again, and prints each name moved.
+- **The ignore lines land first**, for the new names and for the old ones as links: today's lines for the four directories end in a
+  slash, which matches no link (tried 2026-12-18 in a scratch repository: the link showed as untracked), so T17 writes them without it.
+  The command refuses where `git check-ignore` in `/diagram` would not ignore a new path, or an old one once a link (its line ends in a
+  slash), so no state shows as untracked or is committed. It copies and deletes nothing, can be run again, and prints each name moved.
 - **Moving files in the same landing** (T18): the `plan` crate's `reads` line, `docs_mechanism.rs`'s list, the checklist scan and its
   baseline row, the clone-sync guard's re-track check, and the path lists of `stamp.rs` and the builders' policy.
 - **The end** (T20): once every tree of `git worktree list` holds T18's commit and T16 has landed, the fallback, the links and the old
@@ -126,8 +131,11 @@ where-time readers book the old words in old rows to the same column (FR-011's e
 
 **D9 - what waits, and how the tools read it.** A line's `(waits: ...)` holds one task or one range of this feature alone
 (`set_down_hooks.rs`'s `LANDS`), so T21's wait on 494 is in its words and in its queue entry, which the session writes: `make queue-add
-F=496 T=T21 KIND=build-half WAITS="494:T39 494:T40"`. T22 and T23 wait on T21. Were one of the two withdrawn, its wait is dropped. T24
-waits on every other task and runs SC-003, SC-005, SC-007 and SC-008 over the whole tree.
+F=496 T=T21 KIND=build-half WAITS="494:T39 494:T40"`. Were one of those
+two withdrawn, its wait is dropped. T22 and T23 wait on T21. T08 and T19 are the session's own, and the queue reads no words that say
+so: the session gives each its entry as it files it, `make queue-add F=496 T=T08 KIND=closing-half WAITS=session` and the same for T19,
+the word that keeps a task from every builder (470 T72). So no builder can tick T08 and release the tasks that delete. T24 waits on
+every other task and runs SC-003, SC-005, SC-007 and SC-008 over the whole tree.
 
 **D10 - the tasks** are in `plan/d10-task-list.md`. T01 was filed by `make task-add`; the session files the rest from the list in its
 order, since each such filing also joins the pool's standing run list.
