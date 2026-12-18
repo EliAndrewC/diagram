@@ -46,6 +46,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T90 [kind: speed/tooling] a plan block changed after its CLEAR costs a whole second review that never finds anything: 32 such passes in one builder each, 32 CLEAR, 3.5 M tokens and 0.43 h (489 T82, docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md); clear without an agent the changes a tool can judge - a removed second copy of a heading, a removed unfilled stub (477 T443, T547) - in make plan-delta (rust/gate/crates/plan/src/plan/), and count what the other re-asks changed before going further
       research: rendering
+- [ ] T92 [measurement] [kind: local/tooling] what a builder leaves undone without saying (the GM 2026-12-18, 489#8): over a random sample of 40 code tasks landed since 2026-12-09 (validation's batch review off since, 477 T290), split each task line into its parts and rule each against the landed diff and the hand-in's report and commit body: built, filed as another task, said to be dropped, or left out unsaid - the unsaid rate a task and a part, by kind, with what each unsaid part cost later (a follow-up filed, a defect, nothing); whether the plan review had named it; and whether a checklist at the hand-in, each part marked built, filed or dropped, would have caught it. Cheap first: the line, the diff's stat and the report, a transcript only where those do not settle a part
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
