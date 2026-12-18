@@ -7,6 +7,15 @@ use super::super::super::events::{is, or_s, t_of, Event, Raised, IDLE_CAP_S};
 use super::{fallback, gm_own, is_wait, key_of, program, tool_cat, Cand, Ix, Seg, What, STOPPED};
 
 impl Ix<'_> {
+    // An actor's turns' prefix: a builder's, a headless run-list builder's too (477 T746), else the main session's.
+    fn prefix(&self, who: &str, builder: bool) -> &'static str {
+        if builder || self.headless.contains_key(who) {
+            "builders"
+        } else {
+            "main session"
+        }
+    }
+
     // An actor's segments from its lines in time order (the module's doc).
     pub(super) fn segments(
         &self,
@@ -19,7 +28,7 @@ impl Ix<'_> {
             .filter(|e| is(e, "ev", "PostToolUse") || is(e, "ev", "PostToolUseFailure"))
             .map(|e| or_s(e, "id"))
             .collect();
-        let prefix = if builder { "builders" } else { "main session" };
+        let prefix = self.prefix(who, builder);
         let mut open: Vec<&Event> = Vec::new();
         let mut out = Vec::new();
         let mut between: Option<&Event> = None;

@@ -7115,6 +7115,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T746 (make task-time booked the lane runner's headless run-list builders to no task: 2 of 52 landed tasks named builder minutes, measured 2026-12-17 (make task-time SINCE=24h, the task line))": {
+   "sha256": "30bf9164597ce2ea96f3d5860e8a275ab9ae3e49b352e6ce3950b7f44b45ff79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T746 Approach (checklist part A)": {
+   "sha256": "40bc9b6fe2fbf08560fecff0ace9bccf59e7f2beb58dcc043116cd281520cba4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -29882,6 +29894,122 @@
      "summary": "Red-first on the shared crate's wind-down case, then green over the hold, park, dispatch, sweep and moves cases (now covering the wound fix-up briefed after the release) and the pre-warm case; builder-checks clean.",
      "class": "within",
      "why": "'tested'. The cases only enforce the requested behavior. Each figure carries its date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T746 (make task-time booked the lane runner's headless run-list builders to no task: 2 of 52 landed tasks named builder minutes, measured 2026-12-17 (make task-time SINCE=24h, the task line))",
+    "### T746 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T746-attribution-source",
+     "summary": "Attribute a headless run-list builder session to its task by the BUILDER-BRIEF marker on its transcript's first user record (parsed by l7r_shared::builder_brief::parse), not by the pool's launched.jsonl",
+     "class": "within",
+     "why": "The task line offers either source ('from its brief's first line ... or the pool's launched.jsonl'); choosing one of the two named is inside it, and the marker is the one format the brief writes."
+    },
+    {
+     "id": "T746-opening-40",
+     "summary": "Read at most 40 transcript records (OPENING) to find the first user record; a GUESS margin over the 6 setting records measured",
+     "class": "within",
+     "why": "An implementation bound, labeled a guess at its line, over a measured 6; it does not narrow which sessions are attributed in the world measured."
+    },
+    {
+     "id": "T746-retag-before-ties",
+     "summary": "gather retags the session's stream and set-aside lines with the marker's feature and task, marked headless, before runs, agents and batches are tied",
+     "class": "within",
+     "why": "Order chosen so every later tie reads the task; serves 'book its phases ... as the session's are'."
+    },
+    {
+     "id": "T746-booking",
+     "summary": "Book such a session's turns as 'builders: ...', its blocking walked as a session's own (turns, runs, slot waits, plan review, hand-in keyed to its task)",
+     "class": "within",
+     "why": "This is the task line's 'book its phases (checks, slot waits, review, hand-in, thinking) as the session's are', carried whole."
+    },
+    {
+     "id": "T746-builder-minutes",
+     "summary": "builder_minutes counts the session's segments in the window as one builder of the task, waits on a prompt and idle hours left out",
+     "class": "within",
+     "why": "Counting the builder's working time and leaving out waits on a prompt and idle hours is how builder minutes measure work; the phases the task line names (checks, slot waits, review, hand-in, thinking) are all still booked."
+    },
+    {
+     "id": "T746-unmarked-left",
+     "summary": "A prompt with no marker, a marker mentioned mid-prompt, or a non-text prompt is left as logged",
+     "class": "within",
+     "why": "Those are not run-list builder briefs (the brief writes the marker as its first line); leaving them unattributed avoids misbooking other sessions and drops no headless builder the task names."
+    },
+    {
+     "id": "T746-tests-exits",
+     "summary": "Red-first headless_tests.rs (booking and the no-marker cases), green on builder-checks with coverage; done measured by make task-time SINCE=24h (65 of 70 landed tasks with builder minutes)",
+     "class": "within",
+     "why": "Tests enforce the requested attribution ('tested' is in the task line); the done measurement checks the requested outcome."
+    },
+    {
+     "id": "T746-performance-classification",
+     "summary": "Performance work answered 'yes (a measurement tool ... FR-013)', no engine speed checklist",
+     "class": "within",
+     "why": "A bookkeeping classification that changes no scope; note that FR-013 is not a requirement of feature 477 (spec-cited.md: NOT FOUND), a mis-citation, not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T746 (make task-time booked the lane runner's headless run-list builders to no task: 2 of 52 landed tasks named builder minutes, measured 2026-12-17 (make task-time SINCE=24h, the task line))",
+    "### T746 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T746-D1",
+     "summary": "Attribute a headless builder session to its task by reading its transcript's first user record and parsing the BUILDER-BRIEF marker (l7r_shared::builder_brief::parse), not the pool's launched.jsonl",
+     "class": "within",
+     "why": "The task line offers the brief's first line OR launched.jsonl as the source; choosing the first is one of the options it names."
+    },
+    {
+     "id": "T746-D2",
+     "summary": "Read at most 40 records (OPENING) to find the first user record, labeled a GUESS margin over the 6 measured",
+     "class": "within",
+     "why": "An implementation bound on locating the brief the task line asks to be read; it excludes no builder session observed (6 setting records measured before the brief)."
+    },
+    {
+     "id": "T746-D3",
+     "summary": "gathered.rs's gather retags the session's lines (stream and set-aside) with the marker's feature and task, marked headless, before runs, agents and batches are tied",
+     "class": "within",
+     "why": "The mechanism of attributing the session to its task so its phases book as a session's are, which the task line asks for."
+    },
+    {
+     "id": "T746-D4",
+     "summary": "Book such a session's turns as 'builders: ...', its blocking walked as a session's own (turns, runs, slot waits, plan review, hand-in keyed to its task)",
+     "class": "within",
+     "why": "The task line: 'book its phases (checks, slot waits, review, hand-in, thinking) as the session's are'."
+    },
+    {
+     "id": "T746-D5",
+     "summary": "builder_minutes counts the headless session's segments in the window, waits on a prompt and idle hours out, as one builder of the task",
+     "class": "within",
+     "why": "Uses the existing builder-minutes rules (451 T243's booking rules) for the newly attributed session; no rule changed."
+    },
+    {
+     "id": "T746-D6",
+     "summary": "Sessions with no marker, a mention mid-prompt, or a non-text prompt are left as logged",
+     "class": "within",
+     "why": "Only sessions that are run-list builders carry the brief's first line; leaving other sessions as they were is not a carve-out from the request but its boundary."
+    },
+    {
+     "id": "T746-D7",
+     "summary": "Tested by headless_tests.rs, red first on the old code; exits by builder-checks with coverage",
+     "class": "within",
+     "why": "The task line ends 'tested'; the test enforces the requested attribution."
+    },
+    {
+     "id": "T746-D8",
+     "summary": "Done measured as 56 of 57 landed tasks with builder minutes; the one left, T720, built inside T718 with no builder of its own, left without builder minutes",
+     "class": "within",
+     "why": "A task that had no builder session of its own has no builder minutes to attribute; that is a correct outcome, not a defect left or a case excluded from the request."
     }
    ]
   }

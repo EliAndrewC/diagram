@@ -8,7 +8,7 @@ use std::path::Path;
 use super::super::events::{is, or_s, s, ts, Event, Raised};
 use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
-use super::{all_logs, bases, cross, held, iso_of, load, pages, tiers, Loaded};
+use super::{all_logs, bases, cross, headless, held, iso_of, load, pages, tiers, Loaded};
 
 // What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
 // runs, the handouts, the carries and the landings' batches.
@@ -39,6 +39,14 @@ pub(super) fn gather(
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
     let lo = ts(since)?;
     let mut got = load(&logs, &iso_of(lo - back_h * 3600.0), until)?;
+    // a headless run-list builder's lines retagged with its brief's task, before anything is booked by them (477 T746)
+    let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
+    sids.sort();
+    sids.dedup();
+    let features: Vec<String> = logs.iter().map(|(f, _)| f.clone()).collect();
+    let briefed = headless::briefed(&sids, projects, &features);
+    headless::retag(&mut got.stream, &briefed);
+    headless::retag(&mut got.aside, &briefed);
     // a pool tree's phases by the task that held the tree, before the runs are tied to them (451 T391)
     // the pool's logs read once, for the holds, the handouts and the done rows (462 T559)
     let pools = held::logs(&bases(root));
@@ -48,9 +56,6 @@ pub(super) fn gather(
     let lanes = book::lane::of(&bases(root));
     book::lane::tag(&mut got.aside, &lanes);
     let window = (lo, got.window.1);
-    let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
-    sids.sort();
-    sids.dedup();
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     let subs = columns::read_subagents(&sids, projects, got.window);

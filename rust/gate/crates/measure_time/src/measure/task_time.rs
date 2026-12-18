@@ -39,6 +39,7 @@ pub mod compare;
 pub mod cross;
 mod gathered;
 pub mod handed;
+pub mod headless;
 pub mod held;
 pub mod lints;
 mod listed;
@@ -962,6 +963,8 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
 mod compare_tests;
 #[cfg(test)]
 mod cross_tests;
+#[cfg(test)]
+mod headless_tests;
 #[cfg(test)]
 mod models_tests;
 #[cfg(test)]

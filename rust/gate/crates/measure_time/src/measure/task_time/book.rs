@@ -203,6 +203,19 @@ struct Ix<'a> {
     run_blocks: Vec<Blocks>,
     // The batches' listings by (feature number, task) ([`tier::listings`]).
     listings: tier::Listings<'a>,
+    // Each headless run-list builder, a session of its own (`s:<sid>`), by the task its brief named ([`super::headless`], 477 T746).
+    headless: HashMap<String, Key>,
+}
+
+// Each headless run-list builder of `stream` - a session whose lines carry [`super::headless::MARK`] - by its task (477 T746).
+fn headless_of(stream: &[Event]) -> HashMap<String, Key> {
+    stream
+        .iter()
+        .filter(|e| {
+            get(e, super::headless::MARK).as_bool() == Some(true) && or_s(e, "by").is_empty()
+        })
+        .map(|e| (actor(e), key_of(e)))
+        .collect()
 }
 
 // An actor's name: a main session's `s:<sid>`, an agent's id.
@@ -311,6 +324,7 @@ impl<'a> Ix<'a> {
             tier_run: Vec::new(),
             run_blocks: Vec::new(),
             listings: tier::listings(w.batches),
+            headless: headless_of(w.stream),
         };
         ix.book_keys(&pre_key);
         ix

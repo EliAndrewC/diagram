@@ -116,6 +116,19 @@ pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             e.1 += 1;
         }
     }
+    // a headless run-list builder's minutes are its own segments' in the window, its waits on the GM and idle hours left out (477 T746)
+    for (who, key) in &ix.headless {
+        let secs: f64 = ix.segs[who]
+            .iter()
+            .filter(|s| !matches!(&s.what, What::Own(c) if c.starts_with("the GM") || c.starts_with("idle")))
+            .map(|s| (s.t1.min(hi) - s.t0.max(lo)).max(0.0))
+            .sum();
+        if secs > 0.0 {
+            let e = l.builders.entry(key.clone()).or_default();
+            e.0 += secs;
+            e.1 += 1;
+        }
+    }
 }
 
 // (key, category, target) -> seconds, as the own path and its stopped stretches are read back.
