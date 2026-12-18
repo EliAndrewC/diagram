@@ -186,6 +186,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T24 (477 T733's done bar, measured on the live runner against 477 T730's figures)": {
+   "sha256": "30f8376d289f10c00b841dda1b5ce458b2ecc68eaa90ddfff94a170461e48e21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "52bc69d0f44c9b8141eb44d6dc2e9f3ae7fbb97a060ef6cff483033fac54bdb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1400,6 +1412,110 @@
      "summary": "Found and left: an entry OPEN at the move that names no moved task (an arbiter's repair, or a ticked eject whose tasks are all ticked) is not renamed and would stay offered under the closed key; not fixed in T26, filed as T28, which lands before T07 (the move)",
      "class": "within",
      "why": "This case is outside T26's task line (entries left unrenamed because answered, superseded or landed), and is a defect against FR-008 that is filed and ordered to land before T07, so the feature's requirement still holds at the moves and the defect is not carried past the step it belongs to. It would be a NOT LEGITIMATE narrowing only if T28 did not land before T07; the plan states it does."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T24 (477 T733's done bar, measured on the live runner against 477 T730's figures)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T24-D1 measurement only",
+     "summary": "T24 changes no source: it measures per-thread /proc io and CPU on the live runner built with T733's tail and writes the record and the lane-runner audit entry.",
+     "class": "within",
+     "why": "The task line asks to measure and to name readers still copying the logs; it asks for no fix. The GM's 2026-12-16 words on measurement tasks (they decide which fixes do good) and on pricing levers describe exactly this shape."
+    },
+    {
+     "id": "T24-D2 live runner as the instrument",
+     "summary": "Measured on the live runner pid 1093757 built from bce8f27ad7 (T733's tail an ancestor), with a 1 s / 5 s per-thread sampler, an fd sampler and a child-command sampler, over 489 s of gate waits and one fix-up burst.",
+     "class": "within",
+     "why": "The task line names a runner built with T733's tail and per-thread /proc io and CPU; the ancestry check ties the build to T733."
+    },
+    {
+     "id": "T24-D3 verdict against T733's bar",
+     "summary": "Bar met for lane.jsonl and for the step during gate waits; not met for the sweep (13.7 s CPU, 28.7 MB a sweep) nor the step's burst (~300 MB, 5 s CPU a 5-s reading). T733 kept, the outcome recorded as left for more data.",
+     "class": "within",
+     "why": "The task is to measure against T733's done bar; reporting the bar as not met, rather than restating the bar or declaring it met, is the faithful outcome. Keeping T733 removes nothing the GM asked for: the measured sweep is lower than T730's (34-55 MB and 17-22 s per 30 s against 100.5 MB and 21.24 s), so T733 is no regression."
+    },
+    {
+     "id": "T24-D4 readers named",
+     "summary": "Names withdrawals (dispatch/run.rs:743) reading builder-pool.log whole each sweep, six sites parsing a feature's whole event log, and the kept-row copies (policy::on_main, wait_for, handout::idle) as candidates for the unattributed sweep CPU.",
+     "class": "within",
+     "why": "This is the task line's second clause (name any reader still copying the logs). The burst attribution to the six sites is by size and code, not by a caught open file, and the block says so in item 7 and calls it 'likely'; it is disclosed, not passed off as measured."
+    },
+    {
+     "id": "T24-D5 levers filed and ordered",
+     "summary": "Files T32 (withdrawals whole read, before T34), T33 (whole event-log parses, before T29), T34 (per-phase timing of the sweep's CPU, before T29), T35 (a measure subcommand for the sampler, before T34); none fixed here.",
+     "class": "within",
+     "why": "The GM's 2026-12-16 rule: a measurement prices each lever and files big-saving levers at once. Filing the defects found rather than leaving them is that rule; ordering T33 ahead of T29, whose peak it likely explains, follows the measurement."
+    },
+    {
+     "id": "T24-D6 sweep CPU left unattributed",
+     "summary": "The sweep's 10-22 s no-read CPU a cycle is not attributed here because perf, strace and /proc/<tid>/syscall are refused in this container; attribution is filed as T34.",
+     "class": "within",
+     "why": "The task line asks to measure CPU a poll, which is done; attributing it to a phase was not asked, and the gap is filed rather than dropped."
+    },
+    {
+     "id": "T24-D7 no performance-checklist answers",
+     "summary": "Declared [perf] but not engine speed, so the performance checklist's answers are not given.",
+     "class": "within",
+     "why": "A process classification the request does not address; it narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T24 (477 T733's done bar, measured on the live runner against 477 T730's figures)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T24-D1 measurement only",
+     "summary": "T24 changes no source: it measures per-thread /proc io and CPU on the live runner built with T733's tail and writes the record and the lane-runner audit entry.",
+     "class": "within",
+     "why": "The task line asks to measure and to name readers still copying the logs; it asks for no fix. The GM's 2026-12-16 words on measurement tasks (they decide which fixes do good) and on pricing levers describe exactly this shape."
+    },
+    {
+     "id": "T24-D2 live runner as the instrument",
+     "summary": "Measured on the live runner pid 1093757 built from bce8f27ad7 (T733's tail an ancestor), with a 1 s / 5 s per-thread sampler, an fd sampler and a child-command sampler, over 489 s of gate waits and one fix-up burst.",
+     "class": "within",
+     "why": "The task line names a runner built with T733's tail and per-thread /proc io and CPU; the ancestry check ties the build to T733."
+    },
+    {
+     "id": "T24-D3 verdict against T733's bar",
+     "summary": "Bar met for lane.jsonl and for the step during gate waits; not met for the sweep (13.7 s CPU, 28.7 MB a sweep) nor the step's burst (~300 MB, 5 s CPU a 5-s reading). T733 kept, the outcome recorded as left for more data.",
+     "class": "within",
+     "why": "The task is to measure against T733's done bar; reporting the bar as not met, rather than restating the bar or declaring it met, is the faithful outcome. Keeping T733 removes nothing the GM asked for: the measured sweep reads less than T730's (34-55 MB against 100.5 MB per 30 s) at about the same CPU (17-22 s against 21.24 s), so T733 is no regression."
+    },
+    {
+     "id": "T24-D4 readers named",
+     "summary": "Names withdrawals (dispatch/run.rs:743) reading builder-pool.log whole each sweep, six sites parsing a feature's whole event log, and the kept-row copies (policy::on_main, wait_for, handout::idle) as candidates for the unattributed sweep CPU.",
+     "class": "within",
+     "why": "This is the task line's second clause (name any reader still copying the logs). The burst attribution to the six sites is by size and code, not by a caught open file, and the block says so in item 7 and calls it 'likely'; it is disclosed, not passed off as measured."
+    },
+    {
+     "id": "T24-D5 levers filed and ordered",
+     "summary": "Files T32 (withdrawals whole read, before T34), T33 (whole event-log parses, before T29), T34 (per-phase timing of the sweep's CPU, before T29), T35 (a measure subcommand for the sampler, before T34); none fixed here.",
+     "class": "within",
+     "why": "The GM's 2026-12-16 rule: a measurement prices each lever and files big-saving levers at once. Filing the defects found rather than leaving them is that rule; ordering T33 ahead of T29, whose peak it likely explains, follows the measurement."
+    },
+    {
+     "id": "T24-D6 sweep CPU left unattributed",
+     "summary": "The sweep's 10-22 s no-read CPU a cycle is not attributed here because perf, strace and /proc/<tid>/syscall are refused in this container; attribution is filed as T34.",
+     "class": "within",
+     "why": "The task line asks to measure CPU a poll, which is done; attributing it to a phase was not asked, and the gap is filed rather than dropped."
+    },
+    {
+     "id": "T24-D7 no performance-checklist answers",
+     "summary": "Declared [perf] but not engine speed, so the performance checklist's answers are not given.",
+     "class": "within",
+     "why": "A process classification the request does not address; it narrows nothing the GM asked for."
     }
    ]
   }

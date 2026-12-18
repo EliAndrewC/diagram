@@ -1,0 +1,5 @@
+wall=8.821 user=2.874 sys=1.018
+wall=3.041 user=2.646 sys=0.932
+wall=2.830 user=2.436 sys=0.881
+noF wall=3.058 user=2.742 sys=0.933
+noF wall=2.643 user=2.358 sys=0.898

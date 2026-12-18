@@ -64,3 +64,13 @@ the live runner, exec'd at 03:43:01Z onto `bce8f27ad7` (T732 and T733's tail rea
 The trim does give memory back between steps: 178 to 187 MB resident there, against T730's 832 to 884 MB held for hours. But
 one step still climbs to 0.9 to 1.1 GB (876 MB until 03:52:15Z, 910,852 kB at 04:01:53Z), most of it in the main arena's
 `[heap]` (416,788 kB, against T730's 57,840). Kept: T732 stays. The peak inside a step is filed as 489 T29.
+
+T733'S TAIL READER, MEASURED LIVE (489 T24, 2026-12-18; `docs/records/measurements/2026-12-18/489-t24-runner-thread-io/results.md`):
+the runner on `bce8f27ad7` reads `lane.jsonl` by its appended bytes alone, and its step thread read 1.6 MB with 1.3 s CPU over
+489 s of gate waits. T733's bar, under 20 MB and 1 s CPU a poll, is met for the two logs it keeps. It is not met for the runner:
+
+- The run-list sweep still reads 28.7 MB and spends 13.7 s CPU a cycle, about 20 s CPU per 30 s (T730: 21.2 s). One
+  `builder-pool.log` read a sweep bypasses the tail (`dispatch/run.rs` `withdrawals`, filed as 489 T32). The CPU is
+  unattributed (489 T34).
+- The step thread burst to 889.67 MB and 24.59 s CPU in 16 s at a fix-up's end. By size and code, that is a feature's event log
+  (477's is 116 MB), which 6 runner sites parse whole outside the tail (489 T33, likely 489 T29's peak).

@@ -127,16 +127,17 @@ amendment first.
 - `plan/06-t23-to-t16.md`
 - `plan/07-t18-to-t26.md`
 - `plan/08-t27-to-t28.md`
+- `plan/09-t31-to-t34.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T31 (<why: the finding or measurement that files it>)
+### T35 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T31 Approach (checklist part A)
+### T35 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
