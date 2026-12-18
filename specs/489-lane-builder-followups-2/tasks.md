@@ -62,6 +62,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [kind: local/tooling] builder coverage off by default (the GM 2026-12-18, 489#4: 477 T678 misread his 'a more limited form of coverage' - builders write tests aiming at 100% coverage but never run coverage, and promotion runs none either): make builder-checks' BUILDER_COVER defaults to 0 (coverage at the landing tier alone, BUILDER_COVER=1 the opt-in), its help text and the builder rules under scripts/container/builder/ say so, and 477 T678's record and the decision it amended (451 T381) note the reversal with his words (request.md, 2026-12-18)
       research: rendering
+- [ ] T70 [perf] [kind: structural/tooling] [benefit: 60 min/day, GUESS: builders ran 13,285 s of tests in 18 h, 2026-12-17 21:00Z..12-18 15:16Z] test selection within a changed crate (the GM 2026-12-18, 489#4): make builder-checks runs every test of each crate CRATE= names, while for the crates built on them it runs only the tests reaching a changed item (477 T326) - run within the changed crate too only the tests that reach, by name, a function or item the delta changed (the whole crate where the delta touches a test helper, a build script or the manifest); measure first: of 2,012 builder test runs 2026-12-17 21:00Z..12-18 15:16Z (13,285 s), lane 3,797 s, land 1,661, guard 1,466 - the seconds selection would have saved, and the reds it would have missed that the landing tier then caught
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
