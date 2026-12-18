@@ -17,7 +17,7 @@ stand behind this spec, and each requirement says which it rests on:
 - **His words**, mostly the reason and a question: "I wonder if we should just get rid of Spec Kit entirely", the parts he does
   not understand being ones he is "using in kind of a square peg, round hole way", and since "we have essentially built our own set of tooling around how we do
   features and tasks". On the constitution: its things "would, in some cases, get saved and put into things like CLAUDE.md files
-  and other documentation", some "we might be able to just delete [...] as redundant", and some "might not matter anymore because it
+  and other documentation", some "we might be able to just delete it as redundant", and some "might not matter anymore because it
   is essentially duplicative of our various process decisions, which are going to be the canonical place for all of that".
 - **The proposal**, which his yes answers: delete the 14 commands, the scripts and the extensions; move our own templates and data
   files out of its folder; rename "speckit" in our code after the `l7r_shared` split (494 T39, T40); sort the constitution rule by
@@ -42,7 +42,7 @@ What stands today (observed 2026-12-18 at 0ca936b87f, method: `git ls-files`, `w
 - 139 files under `rust/`, `scripts/` and the `Makefile` name `.specify/`, many in a comment only; 348 files there hold "speckit" in
   any case, on 821 lines.
 - 247 lines in 165 files cite the constitution by numeral, as "constitution XIV" or "Principle XII" (the pattern
-  `([Cc]onstitution,? +([Pp]rinciple +)?|[Pp]rinciple +)[IVX]+`, outside `specs/`, `docs/records/`, the constitution, the skills and
+  `([Cc]onstitution,? +([Pp]rinciple +)?|[Pp]rinciple +)[IVX]+\b`, outside `specs/`, `docs/records/`, the constitution, the skills and
   `tests/hooks/fixtures/`). A bare "(XIII)", as CLAUDE.md writes it, is not in that count.
 
 ## Scope
@@ -110,7 +110,7 @@ that is). The GM sees the list before anything is deleted.
    Spec Kit's own commands and scripts reads it, by a search the task records, and unused otherwise.
 3. **Given** an unused template carrying rules this project wrote into it, **When** the inventory is made, **Then** those rules are
    rows in it like the constitution's (a choice: `tasks-template.md` holds rules dated to the GM, such as the three research boxes
-   of 2026-08-27, and only Spec Kit's `setup-tasks.sh` reads it).
+   of 2026-08-27, and a grep of its name on 2026-12-18 found no reader but Spec Kit's `setup-tasks.sh`).
 4. **Given** a live document that sends a reader to a `/speckit-` command, **When** it is read after the deletion, **Then** it gives
    the route this project uses: the claim, the GM's words, the spec and its review, the plan sections, the tasks.
 
@@ -166,7 +166,8 @@ that is). The GM sees the list before anything is deleted.
   his source blocks, which are never edited, and the records of past work - `specs/`, `docs/records/`, a decision's `history.md` and
   the captured commands in `tests/hooks/fixtures/` - which say what was so when written.
 - **FR-006**: Spec Kit's 14 commands, its scripts, extensions, integrations, workflows and their settings are deleted, with the code of
-  ours that served only them (the proposal; US3 scenario 1).
+  ours that served only them (the proposal for the commands, scripts and extensions; the rest, Spec Kit's own files too, is this
+  spec's reading; US3 scenario 1).
 - **FR-007**: A template nothing outside Spec Kit's commands and scripts reads is deleted with them; a rule of ours it carries is first
   ruled in the inventory (choices; US3 scenarios 2 and 3).
 - **FR-008**: Live documents that direct a reader to Spec Kit's commands give the route this project uses instead, CLAUDE.md first (a
@@ -180,8 +181,7 @@ that is). The GM sees the list before anything is deleted.
   names are the plan's (the proposal; US5). Exception, for `spec-fidelity` to rule on: code that reads records written before the
   rename goes on recognizing the old name in them.
 - **FR-012**: At every landing of this feature, filing, claiming, specifying, planning, reviewing, building and ticking work as they do
-  before it, on features already open as on new ones (the dispatch, and his words: "keep doing more or less what we are doing"; US4,
-  US5).
+  before it, on features already open as on new ones (a choice, resting on his "keep doing more or less what we are doing"; US4, US5).
 
 ## Success Criteria
 
