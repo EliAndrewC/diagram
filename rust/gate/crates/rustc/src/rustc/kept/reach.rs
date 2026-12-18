@@ -21,8 +21,11 @@
 // crates, 2026-12-09) - the landing's gate still runs every crate whole.
 //
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
-// nearest above; an attribute's is the item below it; a `use`, a `mod x;`, a brace, an `impl` line or a crate attribute changes no
-// behavior the compile has not already checked. A line none of these names makes the run every dependent's whole suite, said why.
+// nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
+// macro's block below it (`thread_local! { static X .. }`); a `use` (every line of it, and an attribute
+// above it), a `mod x;`, a brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked (489
+// T79: 143 of 275 replayed changes held a line no rule named, 1 with these). A line none of these names - an attribute above an `impl` is one - makes the run every dependent's whole suite,
+// said why.
 // The named crates' own test modules (a module path holding `tests`) start nothing and pass nothing on: no dependent calls them.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -48,10 +51,11 @@ type Passed<'a> = (
     &'a BTreeSet<String>,
 );
 
-// An item's opening, its name captured: a type, a constant, a static, a module, a macro or a function.
+// An item's opening, its name captured: a type, a constant, a static, a module, a macro or a function; never a field's type
+// (`&'static str`, `*const u8`).
 static ITEM: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\b(?:struct|enum|union|trait|type|const|static|mod)\s+(?!fn\b)(\w+)|\bmacro_rules!\s*(\w+)|\bfn\s+(\w+)",
+        r"(?<!['*])\b(?:struct|enum|union|trait|type|const|static|mod)\s+(?!fn\b)(\w+)|\bmacro_rules!\s*(\w+)|\bfn\s+(\w+)",
     )
 });
 
@@ -59,6 +63,13 @@ static ITEM: LazyLock<Regex> = LazyLock::new(|| {
 // attribute or a lone brace.
 // A `use` declaration's opening: the words to its `;` are what it imports.
 static USE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?use\s"));
+
+// A type's opening, whose fields or variants its braces or parentheses hold.
+static HOLDER: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|union)\s"));
+
+// A macro's call opening a block, whose items it declares (`thread_local! {`).
+static BLOCK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:\w+::)*\w+!\s*\{"));
 
 // A crate root's public module or re-export: a name other crates reach its items through.
 static PUB_ROOT: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*pub\s+(?:mod|use)\s"));
@@ -143,9 +154,91 @@ struct Kind {
     selfless: bool,
 }
 
-// The name a changed line `i` of `source` changes, its kind and its module: its function's, the item's it lies in, or for an attribute the item
-// below it; `Ok(None)` for a line no test can see past the compile, or a named crate's test; `Err` for a line no rule names.
-fn changed_name(source: &Source, i: usize) -> Result<Option<(String, Kind, String)>, ()> {
+// A changed line's name, its kind and its module.
+type Name = (String, Kind, String);
+
+// The item opening on line `j` of `source` from byte `from` on, where one does.
+fn name_at(source: &Source, j: usize, from: usize) -> Option<Name> {
+    let code = &source.code[j][from..];
+    let caps = ITEM.captures(code).ok()??;
+    let (name, func) = match (caps.get(1).or_else(|| caps.get(2)), caps.get(3)) {
+        (Some(item), _) => (item, false),
+        (None, f) => (f?, true),
+    };
+    let kind = Kind {
+        public: code.trim_start().starts_with("pub "),
+        func,
+        selfless: false,
+    };
+    Some((name.as_str().to_owned(), kind, source.modules[j].clone()))
+}
+
+// Does line `i` lie in a `use` declaration, its first line to its `;`?
+fn in_use(code: &[String], i: usize) -> bool {
+    (0..=i)
+        .rev()
+        .take_while(|j| *j == i || !code[*j].contains(';'))
+        .any(|j| USE.is_match(&code[j]).unwrap_or(false))
+}
+
+// The line and byte of the first text past the attributes opening at line `at`, the blank lines between skipped.
+fn past_attributes(code: &[String], at: usize) -> Option<(usize, usize)> {
+    let mut depth = 0usize;
+    for (j, line) in code.iter().enumerate().skip(at) {
+        for (from, c) in line.char_indices() {
+            match c {
+                '[' => depth += 1,
+                '(' | '{' if depth > 0 => depth += 1,
+                ']' | ')' | '}' if depth > 0 => depth -= 1,
+                c if depth == 0 && c != '#' && !c.is_whitespace() => return Some((j, from)),
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
+// The first line of the attribute line `i` lies in, where it lies in one.
+fn attribute_of(code: &[String], i: usize) -> Option<usize> {
+    let start = (0..=i)
+        .rev()
+        .find(|j| code[*j].trim_start().starts_with("#["))?;
+    let within = start == i || past_attributes(code, start).is_none_or(|(j, _)| j > i);
+    within.then_some(start)
+}
+
+// The type whose fields or variants hold line `i`: of the blocks open there, the innermost opened on a type's own line.
+fn holder(source: &Source, i: usize) -> Option<Name> {
+    let mut closed = 0usize;
+    for j in (0..i).rev() {
+        for c in source.code[j].chars().rev() {
+            match c {
+                '}' | ')' | ']' => closed += 1,
+                '{' | '(' | '[' if closed > 0 => closed -= 1,
+                '{' | '(' | '[' if HOLDER.is_match(&source.code[j]).unwrap_or(false) => {
+                    return name_at(source, j, 0);
+                }
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
+// The one item the macro's block opening on line `j` from byte `from` on declares; none where it declares several, or is no block.
+fn block_s_item(source: &Source, j: usize, from: usize) -> Option<Name> {
+    if !BLOCK.is_match(&source.code[j][from..]).unwrap_or(false) {
+        return None;
+    }
+    let end = fn_end(&source.code, j, from);
+    let mut items = (j + 1..=end).filter_map(|k| name_at(source, k, 0));
+    items.next().filter(|_| items.next().is_none())
+}
+
+// The name a changed line `i` of `source` changes: its function's, the item's it lies in, or for an attribute the item below it, else
+// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the compile, or a named crate's test; `Err` for a
+// line no rule names.
+fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
     let code = &source.code[i];
     if code.trim().is_empty() {
         return Ok(None);
@@ -166,33 +259,22 @@ fn changed_name(source: &Source, i: usize) -> Result<Option<(String, Kind, Strin
     if INERT.is_match(code).unwrap_or(false) && !attribute {
         return Ok(None);
     }
-    let name_at = |j: usize| -> Option<(String, Kind, String)> {
-        let caps = ITEM.captures(&source.code[j]).ok()??;
-        let (name, func) = match (caps.get(1).or_else(|| caps.get(2)), caps.get(3)) {
-            (Some(item), _) => (item, false),
-            (None, f) => (f?, true),
-        };
-        let public = public(source, j);
-        Some((
-            name.as_str().to_owned(),
-            Kind {
-                public,
-                func,
-                selfless: false,
-            },
-            source.modules[j].clone(),
-        ))
-    };
-    if attribute {
-        let below = (i + 1..source.code.len()).find(|j| {
-            let t = source.code[*j].trim_start();
-            !t.is_empty() && !t.starts_with("#[")
-        });
-        return below.and_then(name_at).map(Some).ok_or(());
+    if in_use(&source.code, i) {
+        return Ok(None);
+    }
+    if let Some(start) = attribute_of(&source.code, i) {
+        let (j, from) = past_attributes(&source.code, start).ok_or(())?;
+        if USE.is_match(&source.code[j][from..]).unwrap_or(false) {
+            return Ok(None);
+        }
+        let named = name_at(source, j, from)
+            .or_else(|| holder(source, start))
+            .or_else(|| block_s_item(source, j, from));
+        return named.map(Some).ok_or(());
     }
     // the item a line lies in: named on the line, or on the nearest line above before a closing brace at the line's start
     for j in (0..=i).rev() {
-        if let Some(named) = name_at(j) {
+        if let Some(named) = name_at(source, j, 0) {
             return Ok(Some(named));
         }
         if j < i && source.code[j].starts_with('}') {

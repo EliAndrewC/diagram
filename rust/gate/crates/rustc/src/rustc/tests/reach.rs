@@ -506,3 +506,106 @@ fn a_deletion_reaches_by_the_lines_beside_it() {
         ]
     );
 }
+
+// What changing `from` to `to` in `plan`'s lib.rs changes, the lib holding `text` in place of its `WIDE` line and committed first.
+fn changed_by(text: &str, from: &str, to: &str) -> Result<Vec<String>, String> {
+    let root = shape();
+    edit(&root, "pub const WIDE: bool = true;\n", text);
+    let mut git = Command::new("git");
+    git.arg("-C").arg(&*root);
+    git.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
+    git.args(["-c", "core.hooksPath=/dev/null", "commit", "-qam", "text"]);
+    assert!(git.status().unwrap().success());
+    edit(&root, from, to);
+    let named = manifests(&root, &["gate/crates/plan"]);
+    reached(&root, &named, &[], "HEAD").map(|got| got.changed)
+}
+
+// 489 T79: 143 of T70's 275 replayed changes held a line the selector could not name, most the middle of a `use` of several lines -
+// or named the item above the `use`, which did not change.
+#[test]
+fn a_line_inside_a_use_of_several_lines_changes_nothing() {
+    let plain = "use std::{\n    fmt,\n    io,\n};\n";
+    assert_eq!(changed_by(plain, "    io,\n", "    fs,\n"), Ok(vec![]));
+    let below = "const A: u8 = 1;\n\npub(crate) use std::{\n    fmt::{\n        self,\n    },\n    io,\n};\n";
+    assert_eq!(changed_by(below, "    io,\n", "    fs,\n"), Ok(vec![]));
+    // the `use` ended, a line below it is its own item's
+    let past = "use std::{\n    fmt,\n};\nconst A: [u8; 1] = [\n    1,\n];\n";
+    let got = changed_by(past, "    1,\n", "    2,\n");
+    assert_eq!(got, Ok(vec!["A".to_owned()]));
+}
+
+#[test]
+fn an_attribute_above_a_use_changes_nothing() {
+    for text in [
+        "use std::fmt;\n",
+        "#[allow(unused)]\npub use std::{\n    fmt,\n};\n",
+    ] {
+        let to = format!("#[cfg(test)]\n{text}");
+        assert_eq!(changed_by(text, text, &to), Ok(vec![]), "{text}");
+    }
+    let same_line = changed_by("use std::fmt;\n", "use std", "#[cfg(test)] use std");
+    assert_eq!(same_line, Ok(vec![]));
+}
+
+// An attribute above a field or a variant is the type's it lies in, however deep, never the next or the last item's; a type in the
+// field (`&'static str`, `*const u8`) is no item's opening.
+#[test]
+fn an_attribute_above_a_field_is_its_item_s() {
+    let held =
+        "pub struct Other;\n\npub struct Held {\n    a: (u8, u8),\n    b: &'static str,\n}\n";
+    for (from, to) in [
+        ("    a:", "    #[serde(default)]\n    a:"),
+        ("    b:", "    #[serde(default)]\n    b:"),
+        ("    b:", "    #[serde(default)] b:"),
+        ("    b:", "    #[serde(\n        default,\n    )]\n    b:"),
+        ("&'static str", "*const u8"),
+    ] {
+        assert_eq!(
+            changed_by(held, from, to),
+            Ok(vec!["Held".to_owned()]),
+            "{to}"
+        );
+    }
+    let kinds = "pub enum Kind {\n    One,\n    Two {\n        a: u8,\n    },\n}\n";
+    for (from, to) in [
+        ("    Two", "    #[serde(rename)]\n    Two"),
+        ("        a:", "        #[serde(default)]\n        a:"),
+    ] {
+        assert_eq!(
+            changed_by(kinds, from, to),
+            Ok(vec!["Kind".to_owned()]),
+            "{to}"
+        );
+    }
+}
+
+// An attribute of several lines is the item's below it; one above an `impl`, no item's name, still names nothing, in a module too.
+#[test]
+fn an_attribute_above_an_item_is_that_item_s_and_one_above_an_impl_names_nothing() {
+    let text = "pub struct Above {\n    a: u8,\n}\nimpl Above {}\npub struct Below;\n";
+    let lines = "#[cfg_attr(\n    test,\n    derive(Debug)\n)]\npub struct Below";
+    let got = changed_by(text, "pub struct Below", lines);
+    assert_eq!(got, Ok(vec!["Below".to_owned()]));
+    let at = |n: u8| Err(format!("rust/gate/crates/plan/src/lib.rs:{n}"));
+    let allowed = "#[allow(dead_code)]\nimpl";
+    assert_eq!(changed_by(text, "impl", allowed), at(5));
+    let inner = "mod inner {\n    struct A {\n        a: u8,\n    }\n    impl A {}\n}\n";
+    let allowed = "    #[allow(dead_code)]\n    impl";
+    assert_eq!(changed_by(inner, "    impl", allowed), at(6));
+}
+
+// An attribute above a macro's block is the one item's the block declares (`thread_local!`, 31 of the replayed changes); of a block
+// declaring several, which changed cannot be told.
+#[test]
+fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
+    let one = "std::thread_local! {\n    static ON: u8 = const { 1 };\n}\nconst A: u8 = 1;\n";
+    let to = "#[cfg(test)]\nstd::thread";
+    assert_eq!(
+        changed_by(one, "std::thread", to),
+        Ok(vec!["ON".to_owned()])
+    );
+    let two = "std::thread_local! {\n    static ON: u8 = 1;\n    static OFF: u8 = 1;\n}\n";
+    let whole = Err("rust/gate/crates/plan/src/lib.rs:2".to_owned());
+    assert_eq!(changed_by(two, "std::thread", to), whole);
+}

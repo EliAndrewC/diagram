@@ -63,6 +63,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/audits/review-tier.md",
+    "docs/process/claims-blocks.json",
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh",
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
     "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
@@ -267,6 +268,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
+      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {

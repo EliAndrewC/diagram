@@ -392,6 +392,28 @@ fn a_none_owed_is_read_from_the_command_s_whole_line() {
     assert!(judged("claims-triage") && judged("process-drift"));
 }
 
+// RED FIRST (490 T62): a fix round's task is filed held from the run list (`CLOSE_OUT=`), so the lane's runner never briefs it
+// before the close-out does - 490 T02's round was refused `being briefed by the lane's runner` and the close-out stopped; a brief
+// refused all the same names the command that takes the held task
+#[test]
+fn a_fix_round_is_filed_held_from_the_run_list_for_its_own_brief() {
+    let filed = json!([{"line": "T999", "prompt": BRIEF}]);
+    let (result, calls) = round("STATE: handed in to the lane", "", &filed);
+    ends(&result, "; fallback none");
+    let cmd = prompt_of(&calls, &format!("runner {FILE}"));
+    let want = "make task-add F=485 KIND=docs/tooling CLOSE_OUT=T136 TITLE=";
+    assert!(cmd.contains(want), "{cmd}");
+    let no = json!([{"ok": false, "line": "builder-brief: refused - x", "text": "T999"}]);
+    let (result, _) = round("", "", &no);
+    let takes = "T999 is held from the run list: make builder-brief T=T999 F=485 KIND=fix CLOSE_OUT=T136 takes it";
+    stopped_on(&result, takes);
+    // a filing that failed names no task to take
+    let none = json!([{"ok": false, "line": "task-add: refused", "text": ""}]);
+    let (result, _) = round("", "", &none);
+    stopped_on(&result, "task-add: refused");
+    assert!(!result.contains("is held from the run list"), "{result}");
+}
+
 // RED FIRST (485 T157): a step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a resume
 // replayed T136's stop from its cache; the stop names the step to rerun, and a resume given it as `rerun` changes that step's
 // prompt alone, so it and everything after run live

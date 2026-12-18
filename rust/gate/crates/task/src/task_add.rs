@@ -629,16 +629,22 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
         l.split_once(tid)
             .is_some_and(|(_, t)| l7r_shared::builder_queue::policy::detection(t.trim_start()))
     });
-    let held = if detection {
-        l7r_shared::pool_hold::detection::detected(&common, &format!("{number} {tid}"), &utc, kind)
-            .map(Some)
-    } else {
-        l7r_shared::pool_hold::hold_filed_as(
+    // 490 T62: a close-out's fix round is held for the close-out's own brief, never joined to the run list
+    let held = match close_out::held(&common, (&number, tid), &utc, env) {
+        Ok(None) if detection => l7r_shared::pool_hold::detection::detected(
+            &common,
+            &format!("{number} {tid}"),
+            &utc,
+            kind,
+        )
+        .map(Some),
+        Ok(None) => l7r_shared::pool_hold::hold_filed_as(
             &common,
             &format!("{number} {tid}"),
             &utc,
             (&parents, kind, tag.map(|t| t.domain)),
-        )
+        ),
+        closing => closing,
     };
     match held {
         Ok(Some(line)) => said.stdout.push_str(&line),
@@ -918,6 +924,7 @@ fn file<'a>(
 
 mod cap;
 pub mod carried;
+mod close_out;
 mod closed;
 pub mod coordinator;
 mod fold;

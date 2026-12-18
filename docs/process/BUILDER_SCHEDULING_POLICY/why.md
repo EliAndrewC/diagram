@@ -25,16 +25,17 @@ remember them. So the order is one written record, every handout reads it, and a
   showstoppers, ahead of other bugfix, tooling and process work: a measurement is how the work that does the most good is found. A measurement is a box tagged
   `[measurement]` or `[measure]`, a line the brief reads as one, or a queue entry briefed KIND=measurement. Its place is
   fixed, so its line must be the file's first class line: anywhere else it is refused as malformed, the file read as the
-  default and the error said. The default ranks it too, as it ranks perf and bugfix. The order stops where a `make pool-run`
-  list or a `make prioritize` priority stands: there the order is `POOL_TREES_KEPT_BUSY.run_list`'s, the set the GM chose
-  being worked as he chose it.
+  default and the error said. The default ranks it too, as it ranks perf and bugfix. Under a `make pool-run`
+  list an owed repair still comes first, on the list or off it; after it the order is the list's
+  (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. A `make prioritize` priority puts its
+  one task first after an owed repair, ahead of `[detection]` and `[blocking]` too, and leaves the rest in this order.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** A level class lets a sub-minute saving take a builder
   a stall-costing task needs. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing, refusing it with none; for a benefit not known, `BENEFIT_OK="<why
   unknown>"` files it `[benefit: unknown, GUESS]`, ranked as unestimated). Under `PERF_OVER_BUGFIX_MIN`, 5
   min/day (a GUESS no count sized), a performance task ranks just after class bugfix: below the line a bugfix that stops work outranks a small
   saving.
-- **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** The same bugfix that
+- **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** A bugfix that
   refused every landing was filed with no `[blocking]` tag, and its brief was refused as a departure. The line is read for a
   stop word within 3 words (`NEAR_WORDS`) of `lane`, `runner` or `landing` or a batch's name; the lists and the window are
   GUESSes set on one day's 135 bugfix lines (`docs/process/audits/bugfix-stop-reading.md`). A stop said in other words is not
@@ -55,8 +56,8 @@ remember them. So the order is one written record, every handout reads it, and a
   same. No Stop records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept
   stands to its end.
   It is kept in its own file, never with the GM's holds: kept among them, two passed tasks read as held for the GM's go until
-  lifted by hand, so a pass is never said as a hold. A pass lapses after 4 hours (`LAPSE_SECS`, a GUESS longer than a builder's
-  usual task), and `make builder-next` lists those over an hour (`STALE_SECS`, a GUESS): three passes once outlived their
+  lifted by hand, so a pass is never said as a hold. A pass ends when its pick changes or at
+  `make pool-hold CLEAR=1`, and lapses after 4 hours (`LAPSE_SECS`, a GUESS longer than a builder's usual task), and `make builder-next` lists those over an hour (`STALE_SECS`, a GUESS): three passes once outlived their
   reasons by hours. A pass naming an owed repair ends when that repair holds a tree; one naming a held tree, when that tree
   frees. A pass file that does not parse keeps nothing: failing open costs one wake naming the pick.
 - **`follow_by_kind`: a kind of change that leaves more work behind follows further.** The GM asked that each category of task
