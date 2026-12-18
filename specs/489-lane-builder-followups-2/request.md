@@ -34,3 +34,11 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
   - 2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-18: the status line's builders, lane repairs shown apart
+
+> As for the thing about lane repair builders not counting against the active builder limit, I am glad that that is a thing, but I think we probably want to reflect it differently in the status line. So for instance, instead of saying e.g. `7 / 6 builders active` then when there is a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active` or `4 + 1LR builders active`, etc.
+>
+> Are there other types of builders that count against the numerator but not the denominator?
+
+(the GM, 2026-12-18; 489 T72)
