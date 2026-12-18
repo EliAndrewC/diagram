@@ -206,3 +206,4 @@
 {"id": "RN-206", "source": "docs/process/reviewer-notes.md", "anchor": "A design that missed the GM's stated goal for a day, layered on rather than re-derived (the GM, 2026-12-17)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-207", "source": "docs/process/reviewer-notes.md", "anchor": "A guessed number presented as practice, again: how big a crate should be (the GM, 2026-12-17)", "status": "UNCOVERED", "returns": []}
 {"id": "RN-208", "source": "docs/process/reviewer-notes.md", "anchor": "Build-slot queuing: an express lane by predicted length, shortest-first in the wide queue, the lane's width a setting", "status": "UNCOVERED", "returns": []}
+{"id": "RN-209", "source": "docs/process/reviewer-notes.md", "anchor": "How narrow the builders' overlap rule should be", "status": "UNCOVERED", "returns": []}

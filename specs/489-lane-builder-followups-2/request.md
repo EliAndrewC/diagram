@@ -68,3 +68,11 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > I think I would also like to see some numbers on, like, just the task time breakdowns in general over the period that we're talking about. Like, on average, and for the median builder, how much time and turns and tokens we spent on different things. And then for the 90th percentile case and the 10th percentile case for any given thing, if that makes sense. Like, I guess some tasks do not involve compiling. So maybe that's just its own category. And so for tasks that don't involve compiling, how do we spend our time, turns, and tokens? And for tasks that do involve compiling, how do we? And then for tasks that involve compiling, what is the 10th percentile, 50th percentile, and 90th percentile cases look like? Can you just, like, show me that as well? I don't know if you will need a new measurement task in order to gather that data, and if you do, then it's fine. But I would like to see it because that might be instructive for me.
 
 (the GM, 2026-12-18, during the queuing talk; measured read-only at once, to /home/agent/.claude/jobs/dee7e504/tmp/task-breakdown.md)
+
+## 2026-12-18: the overlap rule too broad; the talk's holds kept
+
+> Oh, wow. Yeah, we definitely should be able to have multiple tasks being worked by different builders that modify the same crate. I mean, just because you're modifying the same crate doesn't necessarily mean that there's going to be a merge conflict, right? I agree that that rule as it exists is far too broad. Though I suppose how narrow the rule should be is an interesting question. And presumably one that the process reviewer should eventually consider, so please hand off this incident and it, the whatever notes and stuff are appropriate to our process reviewer notes for later. While you also make an adjustment that should help the problem for now.
+
+> And as for the other holds that we're waiting on our queuing talk, I would prefer to keep them held for now, because I would like to talk more about our overall direction before we resume them. Thank you.
+
+(the GM, 2026-12-18, answering 489#3; the overlap incident: builder-next at ~15:20Z passed over 90 tasks for 490 T02's comment-only conversion at rust/guard and 18 for 489 T57's one constant at rust/gate/crates/rustc, 5 of 9 trees free; filed 489 T59, RN-209)
