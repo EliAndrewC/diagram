@@ -4,12 +4,14 @@
 // T025): A NEW SPEC-KIT FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
 // explicit approval"). The `spec.md` of a new feature numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the
 // quote three words or more and found in a message he wrote in this session. A push may not land a closed feature open, nor hide a task
-// under a closed status line, without the same. There is no escape: the GM's approval is the way through.
+// under a closed status line, without the same. There is no escape: the GM's approval is the way through. An overflow feature, a
+// successor claimed from one at its task cap, carries the overflow line in its place ([`overflow`], 489 T53).
 //
 // Plan T025's decisions: (a) the staging check in-process; (b) the push's check in-process too, a past revision read through git; (c) the library stays for its
 // other importers until T051.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
@@ -26,6 +28,8 @@ use crate::speckit::{gm_box_open, BOX, CLOSING, STATUS};
 use crate::state::field;
 use crate::tool::{ask, ask_gate_within, Said};
 use crate::transcript::norm;
+
+pub mod overflow;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -86,12 +90,14 @@ fn long_enough(q: &str) -> bool {
     norm(q).split(' ').count() >= MIN_WORDS
 }
 
-// spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, else `no-line` or
-// `short`. The transcript the commit guard also reads is not there at the push.
+// spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, the GM's words or
+// an overflow's (489 T53), else `no-line` or `short`. The transcript the commit guard also reads is not there at the push.
 #[must_use]
 pub fn form_problem(text: &str) -> &'static str {
     let found = quotes(text);
-    if found.is_empty() {
+    if overflow::predecessor(text).is_some() {
+        ""
+    } else if found.is_empty() {
         "no-line"
     } else if found.iter().any(|q| long_enough(q)) {
         ""
@@ -197,12 +203,21 @@ pub(crate) fn judge_staging<'m>(
             continue;
         }
         let text = text_of(&top, &rel, worktree);
+        // an overflow's line is asked first, so one that stands reads no transcript (489 T53)
+        let over = overflow::asked(&text, &top, &found[1], worktree);
+        if over == Some("") {
+            continue;
+        }
         let bad = problem(&text, messages());
         let request = Path::new(&rel).with_file_name("request.md");
         let waived = bad == "not-found"
             && standing(&text, &text_of(&top, &request.to_string_lossy(), worktree));
         if !bad.is_empty() && !waived {
-            out.push((bad.to_owned(), rel));
+            let kind = match over {
+                Some(why) if bad == "no-line" => why,
+                _ => bad,
+            };
+            out.push((kind.to_owned(), rel));
         }
     }
     out
@@ -477,7 +492,9 @@ fn why_kind(kind: &str) -> String {
         "no-line" => "no approval line".to_owned(),
         "short" => "the approval quote is under three words - a bare \"yes\" approves nothing".to_owned(),
         "not-found" => "the quoted words are in no message the GM wrote in this session".to_owned(),
-        "reopened" => "closed before, and this push lands it OPEN - finish its work and close it again, or add the GM's approval".to_owned(),
+        "overflow-unnamed" => "is no successor of the feature its overflow line names - no specs/task-map.tsv line moves a task from there to here, nor does that spec's **Successors**: line name it".to_owned(),
+        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", crate::speckit::TASK_CAP - 1),
+        "reopened" => "closed before, and this push lands it OPEN".to_owned(),
         "reopened-not-found" => "reopened and left open; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         "hidden-open" => "an unticked task added under a status line that still says closed - speckit-todo would never show it".to_owned(),
         "hidden-open-not-found" => "a task added under a closed status; the approval line it adds quotes words the GM did not write in this session".to_owned(),
@@ -502,10 +519,10 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         .iter()
         .any(|(k, _)| k.starts_with("reopened") && !k.contains(GM_BOX))
     {
-        text +="\nReopening a feature to do its work yourself needs no approval: finish the work and close the feature\nagain (status Done, or every task ticked), THEN push. Until then the work stays committed in your clone,\nbacked up by every refused push. Only a feature you mean to land OPEN needs the GM's approval below.\n";
+        text +="\nReopening a feature to do its work yourself needs no approval: finish the work and close the feature\nagain (status Done, or every task ticked), THEN push. Only a feature you mean to land OPEN needs the GM's approval below.\n";
     }
     if kinds.contains("hidden-open") {
-        text += "\nAdding a task under a closed status to do it yourself needs no approval: do the work and tick the task,\nTHEN push. Until then it stays committed in your clone, backed up by every refused push. Only work you mean\nto land undone needs the GM's approval below - and then its status line should say it is open.\n";
+        text += "\nAdding a task under a closed status to do it yourself needs no approval: do the work and tick the task,\nTHEN push. Only work you mean\nto land undone needs the GM's approval below - and then its status line should say it is open.\n";
     }
     if input.contains("spec.md") {
         text += "\nThis command itself touches a spec.md, but the guard judged the file as it stands NOW, before the command\nruns: an approval line the command would write is not seen. Write and commit the approval line in its own\ncommand first, then run the git add / commit / sync-with-main.sh step on its own.\n";
@@ -513,8 +530,14 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
     if kinds.contains("not-found") {
         text += "\nAn issue gm-assistant filed for the GM (request.md opens \"# Request: EliAndrewC/diagram#N\") is approved by\nhis standing words (2026-10-18) - quote them on the line:\n  **Approved**: the GM, 2026-10-18, \"you should treat features that I have asked to be filed as automatic approval\"\n";
     }
+    if bad
+        .iter()
+        .any(|(k, _)| !k.starts_with("reopened") && !k.starts_with("hidden-open"))
+    {
+        let _ = write!(text, "\nA successor of a feature at its task cap, claimed by make task-move or named on that spec's **Successors**:\nline, needs no new approval:\n  {}\n", overflow::FORM);
+    }
     text + &format!(
-        "\nA feature is filed only when the GM says to (the GM, 2026-10-10). Ask the GM in this session, in your\n\
+        "\nA feature is filed only when the GM says to. Ask the GM in this session, in your\n\
 final message rather than mid-stream, and prefer extending and reopening the feature the work came from.\n\
 Once the GM approves, put their words on a line of its own in the spec.md, verbatim:\n  \
 **Approved**: the GM, {today}, \"<the GM's words, verbatim>\"\n\

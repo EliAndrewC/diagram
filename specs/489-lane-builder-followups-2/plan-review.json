@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T53 (an overflow feature's first spec commits with no new approval; the GM, 2026-12-18)": {
+   "sha256": "35110a761177fa70427ae6bf1282a2d71008a919c92f491e922e1802f9829214",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "abc638e82946a0f1c5e313f9a8c3a4ace60180ae7dac2f7796cf57797d6e2eac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1990,6 +2002,58 @@
      "summary": "proof: the existing whole-move test with a two-part request, red first, request::full of both equal; a second test that the failure names the part",
      "class": "within",
      "why": "Verification of the requested copy and nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T53 (an overflow feature's first spec commits with no new approval; the GM, 2026-12-18)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-1",
+     "summary": "An overflow approval line stands where the named predecessor exists and the task map moves a task from it into the new feature, or its spec's Successors line names the new feature",
+     "class": "within",
+     "why": "Covers both of the GM's routes at the cap (close and move; file a new one and leave the old), each by a trace D3, D5 and D9 already require, so every overflow feature can commit without new words and any other still needs them."
+    },
+    {
+     "id": "T53-2",
+     "summary": "On both routes the predecessor must have filed at least 99 tasks, counting open, done, withdrawn, moved-out and reserved; a feature split or closed under the cap is still asked for",
+     "class": "within",
+     "why": "It is the GM's own definition of overflow, 'when we exceed 99 tasks in a feature and a new one is filed': at 99 filed, the next is the one FR-001 refuses. Moved-out tasks are counted, so a predecessor is not read as under the cap because of its own move. It leaves his approval required where he did not lift it."
+    },
+    {
+     "id": "T53-3",
+     "summary": "The map and the predecessor's spec are read from the tree or the index as the command would commit them; the overflow line is asked before the transcript",
+     "class": "within",
+     "why": "How the evidence is read; it takes nothing from what was asked."
+    },
+    {
+     "id": "T53-4",
+     "summary": "The push's spec-lint check takes the line's form alone, the evidence staying with the commit guard; the budget and phase-source guards accept no overflow line",
+     "class": "within",
+     "why": "The same split a quoted approval has today. The GM lifted his approval for opening an overflow feature, not for a budget or a phase source."
+    },
+    {
+     "id": "T53-5",
+     "summary": "An overflow line approves no reopening of a closed feature",
+     "class": "within",
+     "why": "His words are about a new feature being filed; a reopen is not one."
+    },
+    {
+     "id": "T53-6",
+     "summary": "The refusal, make claim, the two agents' files, CLAUDE.md and the decision page state the form",
+     "class": "within",
+     "why": "Makes the requested behavior known where it is met, and keeps the process decision in step with the change as he asked on 2026-12-16."
+    },
+    {
+     "id": "T53-7",
+     "summary": "The reservation-file reader moves to l7r_shared, one copy for gate and guard",
+     "class": "within",
+     "why": "Needed by the count in T53-2; no change of behavior."
     }
    ]
   }

@@ -85,6 +85,35 @@ fn text_if_file(path: &Path) -> Result<String, String> {
     }
 }
 
+// GUARD_EDIT_OK: feature 489 T53 - the filing's reservation reader moved here from the gate (`task_add::id`), its one copy
+// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
+// `task_add::id::release` under the filing lock. A tree git does not know has no other worktree to clash with, and keeps none.
+pub const RESERVED: &str = "task-ids.txt";
+
+// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
+// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
+// cannot answer for among them.
+#[must_use]
+pub fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
+    crate::layout::common_dir(d).map(|c| c.join(RESERVED))
+}
+
+// The ids [`RESERVED`] holds for `d`'s feature, as numbers; none where it cannot be read.
+#[must_use]
+pub fn reserved(d: &Path) -> Vec<u128> {
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    reserved_path(d)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| {
+            let (f, t) = l.split_once(' ')?;
+            let n = t.strip_prefix('T')?.parse().ok()?;
+            (f == name).then_some(n)
+        })
+        .collect()
+}
+
 // The archived tasks of feature directory `d` ("" where there are none).
 //
 // # Errors

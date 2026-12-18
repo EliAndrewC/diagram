@@ -382,8 +382,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     // feature 377 (the GM, 2026-10-10): a feature is filed only with the GM's approval, and the commit guard holds it
     let _ = writeln!(
         err,
-        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (feature-approval-hooks.sh). Not approved yet? Propose it in your final message instead.",
-        l7r_gate_core::record::bundle::today()
+        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (feature-approval-hooks.sh); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
+        l7r_gate_core::record::bundle::today(),
+        l7r_shared::guards::feature_approval_hooks::overflow::FORM
     );
     let _ = writeln!(err, "export SPECIFY_FEATURE={name}");
     let _ = writeln!(err, "export SPECIFY_FEATURE_DIRECTORY=specs/{name}");

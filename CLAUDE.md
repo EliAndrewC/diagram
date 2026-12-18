@@ -67,7 +67,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - Feature work is a spec-kit feature (`/speckit-specify` -> plan -> tasks -> implement); a tweak is done directly. A number
   comes from `make claim SLUG=<slug>` (export both lines it prints).
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
-  approved by the asking. `make speckit-todo` lists what is open.
+  approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make speckit-todo` lists what is open.
 - A builder's brief is SIZED (one task, at most three jobs) and opens with `make builder-brief T= F= KIND=`'s block; a
   builder follows its brief and `scripts/container/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,

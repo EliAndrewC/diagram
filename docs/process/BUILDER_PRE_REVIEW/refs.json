@@ -114,7 +114,7 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/492-lane-builder-followups-3/arbiter.jsonl",
-    "specs/492-lane-builder-followups-3/tasks.md",
+    "specs/492-lane-builder-followups-3/tasks/01-t01-to-t16.md",
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [

@@ -66,6 +66,9 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
     assert!(a.join("specs/105-new-thing").is_dir());
     assert!(done.stderr.contains("export SPECIFY_FEATURE=105-new-thing\nexport SPECIFY_FEATURE_DIRECTORY=specs/105-new-thing\n"));
     assert!(done.stderr.contains("**Approved**: the GM, 20"));
+    assert!(done
+        .stderr
+        .contains("**Approved**: overflow of <predecessor's number>"));
     assert_eq!(
         std::fs::read_to_string(a.join(".specify/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/105-new-thing\"\n}\n"

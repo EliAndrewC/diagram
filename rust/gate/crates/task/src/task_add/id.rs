@@ -6,8 +6,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::layout::common_dir;
 use l7r_shared::py_text::SPACE_CLASS;
+#[cfg(test)]
+pub(super) use l7r_shared::speckit::tasks::RESERVED;
+use l7r_shared::speckit::tasks::{reserved, reserved_path};
 use l7r_shared::speckit::{archive, moved};
 
 use crate::read_strict;
@@ -128,7 +130,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
         .collect();
-    Ok((digits, reserved(d).into_iter().map(|(n, _)| n).collect()))
+    Ok((digits, reserved(d)))
 }
 
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's
@@ -148,32 +150,6 @@ const FILES: [&str; 4] = [
     "plan.md",
     "plan-done.md",
 ];
-
-// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
-// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
-pub(super) const RESERVED: &str = "task-ids.txt";
-
-// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
-// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
-// cannot answer for among them.
-fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
-    common_dir(d).map(|c| c.join(RESERVED))
-}
-
-// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
-fn reserved(d: &Path) -> Vec<(u128, String)> {
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    reserved_path(d)
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| {
-            let (f, t) = l.split_once(' ')?;
-            let n = t.strip_prefix('T')?.parse().ok()?;
-            (f == name).then(|| (n, l.to_owned()))
-        })
-        .collect()
-}
 
 // `tid` recorded as handed out for `d`'s feature, under the filing lock.
 pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {

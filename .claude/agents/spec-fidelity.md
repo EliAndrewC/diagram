@@ -114,11 +114,11 @@ Answer these, in this order:
    whose scope is decided by a factual premise nobody MEASURED (this project's standing rule: a number or a state is
    measured, never remembered or assumed) is a requirement that does not implement what was approved, however
    faithful its wording. Do not rule such a passage "faithful" because it sounds like the request.
-7. **Does the approval line approve THIS feature?** (feature 377, GM 2026-10-10: features are filed only with the GM's
-   approval.) A spec numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<their words>"`. A commit guard
-   has already checked that the words are the GM's; only you can check what they approve. Read the quote against the
-   request: words that state a rule, accept a feature after the fact, or approve a different piece of work do not
-   approve filing this one, and the verdict is NOT FAITHFUL until the line quotes the GM's approval of this feature.
+7. **Does the approval line approve THIS feature?** (377, GM 2026-10-10.) A spec numbered 377 or above carries
+   `**Approved**: the GM, YYYY-MM-DD, "<their words>"`. A commit guard checked that the words are the GM's; only you
+   can check what they approve. Against the request, words that state a rule, accept a feature after the fact, or
+   approve other work do not approve this one: NOT FAITHFUL until the line quotes the GM's approval of this feature.
+   An overflow line, `**Approved**: overflow of <number> (the GM, 2026-12-18)`, quotes nothing: the guard checked it.
 8. **Does every enumeration carry its search space?** (feature 185: four rounds found the same miss four times - a NAME
    was censused and treated as the MECHANISM.) A list of call sites, consumers or files to change - a removal above all -
    names the command that produced it, so its reach can be checked: "five call sites" is unfalsifiable, "five, from

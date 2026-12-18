@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{decide, is_new, judge, judge_staging, problem, standing, why};
+use super::{decide, form_problem, is_new, judge, judge_staging, problem, standing, why};
 use crate::protocol::{Answer, Event};
 use crate::session::Session;
 use crate::tool::ask;
@@ -123,7 +123,7 @@ fn every_reason_has_its_words() {
     // 477 T15: a feature closed only because its one open box was the GM review is not the pusher's to close again
     for kind in ["reopened-gm-box", "reopened-gm-box-unasked"] {
         let said = why(kind, "p");
-        assert!(said.contains("the GM's to tick") && !said.contains("finish its work"));
+        assert!(said.contains("the GM's to tick") && !said.contains("finish"));
     }
     // an unasked close check is kept in the kind for the guard log, not said
     assert_eq!(
@@ -244,6 +244,100 @@ fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
     assert!(run("git add -A", &at, &tr).is_empty());
 }
 
+const OVERFLOW: &str = "# x\n\n**Approved**: overflow of 477 (the GM, 2026-12-18)\n";
+
+// `repo` with a feature 477 of `n` tasks, half of them archived, its spec `spec_477`.
+fn overflowed(tag: &str, n: usize, spec_477: &str) -> (crate::tempdir::TempDir, String, String) {
+    let made = repo_with(tag, &[("477-long", spec_477)]);
+    let boxes = |from: usize, to: usize| -> String {
+        (from..=to).map(|i| format!("- [x] T{i:02} x\n")).collect()
+    };
+    let d = format!("{}/specs/477-long", made.1);
+    std::fs::write(format!("{d}/tasks.md"), boxes(n / 2 + 1, n)).unwrap();
+    std::fs::write(format!("{d}/tasks-done.md"), boxes(1, n / 2)).unwrap();
+    made
+}
+
+fn mapped(at: &str, line: &str) {
+    std::fs::write(format!("{at}/specs/task-map.tsv"), line).unwrap();
+}
+
+// RED FIRST (489 T53): the successor `make task-move` claimed is committed on its overflow line, the transcript never read.
+#[test]
+fn a_successor_the_move_claimed_needs_no_words_of_the_gm() {
+    let (_dir, at, tr) = overflowed("moved", 99, "# 477\n");
+    mapped(&at, "477 T9\t492 T01\t2026-12-18\n");
+    spec(&at, "492-long-3", OVERFLOW);
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Bash", "transcript_path": tr, "tool_input": {"command": "git add -A"}}),
+    };
+    let session = Session::from_input(&e.input);
+    assert!(judge(&e, &session, &at).is_empty());
+    assert_eq!(session.reads.get(), 0);
+    // a plain commit reads the map and the spec from the index
+    git(&at, &["add", "specs/492-long-3"]);
+    assert!(refused(
+        &run("git commit -m x", &at, &tr),
+        "is no successor"
+    ));
+    git(&at, &["add", "-A"]);
+    assert!(run("git commit -m x", &at, &tr).is_empty());
+    // the map names 492 alone: a number beside it, or the line naming another feature, is no successor
+    git(&at, &["commit", "-q", "-m", "two"]);
+    spec(&at, "493-long-4", OVERFLOW);
+    assert!(refused(
+        &run("git add -A", &at, &tr),
+        "specs/493-long-4/spec.md: is no successor"
+    ));
+    spec(&at, "493-long-4", &OVERFLOW.replace("477", "377"));
+    assert!(refused(&run("git add -A", &at, &tr), "is no successor"));
+}
+
+// RED FIRST (489 T53): so is the one claimed at the cap, which its predecessor's **Successors**: line names.
+#[test]
+fn a_successor_claimed_at_the_task_cap_needs_no_words_of_the_gm() {
+    let (_dir, at, tr) = overflowed("cap", 98, "# 477\n\n**Successors**: 489, 492\n");
+    spec(&at, "492-long-3", OVERFLOW);
+    assert!(refused(
+        &run("git add -A", &at, &tr),
+        "holds fewer than 99 tasks"
+    ));
+    // the 99th id handed out to another tree, which the cap counts too
+    std::fs::write(
+        format!("{at}/.git/task-ids.txt"),
+        "477-long T99\n490-other T5\nbad\n",
+    )
+    .unwrap();
+    assert!(run("git add -A", &at, &tr).is_empty());
+    // a feature claimed any other way still needs the GM's words, and they still approve one
+    spec(&at, "492-long-3", "# x\n");
+    assert!(refused(
+        &run("git add -A", &at, &tr),
+        "**Approved**: overflow of <predecessor's number> (the GM, 2026-12-18)"
+    ));
+    std::fs::remove_dir_all(format!("{at}/specs/492-long-3")).unwrap();
+    for feature in ["477", "999"] {
+        spec(&at, "499-new", &OVERFLOW.replace("477", feature));
+        assert!(refused(&run("git add -A", &at, &tr), "is no successor"));
+    }
+    spec(&at, "499-new", &format!("{}{OVERFLOW}", line(QUOTE)));
+    assert!(run("git add -A", &at, &tr).is_empty());
+}
+
+// The push's and the lint's reading: the line's form alone, and only as printed.
+#[test]
+fn the_overflow_line_is_well_formed_only_as_printed() {
+    assert_eq!(form_problem(OVERFLOW), "");
+    for bad in [
+        "**Approved**: overflow of 477\n",
+        "**Approved**: overflow of a long feature (the GM, 2026-12-18)\n",
+        "see **Approved**: overflow of 477 (the GM, 2026-12-18)\n",
+    ] {
+        assert_eq!(form_problem(bad), "no-line", "{bad}");
+    }
+}
+
 const CLOSED: (&str, &str) = (
     "300-closed",
     "# 300\n\n**Status**: Done 2026-10-01 - measured\n",
@@ -354,7 +448,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     commit(&at, "reviewed");
     // 477 T15: its one open box was a task, not the GM's, so the refusal still says to finish the work
     let got = run_push(&at, &tr);
-    assert!(refused(&got, "finish its work") && !refused(&got, "the GM's to tick"));
+    assert!(refused(&got, "finish the work and close") && !refused(&got, "the GM's to tick"));
     assert!(refused(&got, "305-pending/spec.md: closed before"));
     assert_eq!(
         run(
@@ -618,6 +712,9 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
         "431-quiet/spec.md: closed before only because its one open box"
     ));
     // 477 T15: its one open box is the GM's, so the advice is to tick or remove the task added, never to close it
-    assert!(refused(&got, "tick or remove the task it adds") && !refused(&got, "finish its work"));
+    assert!(
+        refused(&got, "tick or remove the task it adds")
+            && !refused(&got, "finish the work and close")
+    );
     assert!(!refused(&got, "Reopening a feature"));
 }

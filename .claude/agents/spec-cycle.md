@@ -23,7 +23,8 @@ carries:
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
-- for a new feature's first spec, its `**Approved**:` and `**Affects**:` lines verbatim.
+- for a new feature's first spec, its `**Approved**:` and `**Affects**:` lines verbatim (an overflow feature's, claimed by `make task-move` or at the
+  task cap: `**Approved**: overflow of <its predecessor's number> (the GM, 2026-12-18)`, 489 T53).
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 

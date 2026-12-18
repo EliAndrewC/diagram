@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `feature-approval-hooks.sh` + spec-lint check 6 | a `git add` or commit staging a NEW feature (377 on) whose `spec.md` lacks the GM's `**Approved**:` line, or quotes words the GM did not write in this session (feature 377; a gm-assistant request may quote his 10-18 standing words, 428); a `sync-with-main.sh done/push` landing a closed feature OPEN without one added (any number); the push re-checks the line's form | none - the GM's approval |
+
+## 2026-12-18: an overflow feature needs no new approval (489 T53)
+
+The GM, 2026-12-18 (`specs/489-lane-builder-followups-2/request.md`, "2026-12-18: overflow features need no new approval"), after approving 492 to 495 by hand: their four spec cycles had been refused at commit and 153 tasks waited about 4 hours for his answer. The overflow line and its evidence are in `rust/guard/shared/src/guards/feature_approval_hooks/overflow.rs`.

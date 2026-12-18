@@ -184,6 +184,27 @@ git -C "$FIX" checkout -q -- README.md
 run "ls specs"
 [ "$RC" -eq 0 ] && ok "a command that is no git add/commit passes untouched" || no "ls was refused" "(rc=$RC)"
 
+echo "3c. an overflow feature (489 T53): a successor claimed by the move or at the task cap needs no words of the GM"
+LONG="$FIX/specs/477-long"; mkdir -p "$LONG"
+printf '# 477\n' > "$LONG/spec.md"
+for i in $(seq 1 99); do printf -- '- [x] T%02d x\n' "$i"; done > "$LONG/tasks.md"
+printf '477 T9\t492 T01\t2026-12-18\n' > "$FIX/specs/task-map.tsv"
+git -C "$FIX" add -A >/dev/null 2>&1; git -C "$FIX" commit -qm long >/dev/null 2>&1
+spec 492-long-3 '**Approved**: overflow of 477 (the GM, 2026-12-18)'
+run "git add specs/492-long-3/spec.md"
+[ "$RC" -eq 0 ] && ok "a successor the task map names passes on its overflow line" || no "the move's successor was refused" "(rc=$RC) $OUT"
+rm -rf "$FIX/specs/492-long-3"
+spec 493-idea '**Approved**: overflow of 477 (the GM, 2026-12-18)'
+run "git add -A"
+[ "$RC" -eq 2 ] && seen OUT -q "493-idea/spec.md: is no successor" && ok "...and a feature claimed any other way is refused on the same line" || no "a feature no move claimed passed" "(rc=$RC) $OUT"
+sed -i '$d' "$LONG/tasks.md"; printf '\n**Successors**: 493\n' >> "$LONG/spec.md"
+run "git add -A"
+[ "$RC" -eq 2 ] && seen OUT -q "holds fewer than 99 tasks" && ok "...as is one named by a predecessor under the cap" || no "a successor of a feature under the cap passed" "(rc=$RC) $OUT"
+printf -- '- [x] T99 x\n' >> "$LONG/tasks.md"
+run "git add -A"
+[ "$RC" -eq 0 ] && ok "...but one its predecessor at the cap names on its Successors line passes" || no "the cap's successor was refused" "(rc=$RC) $OUT"
+rm -rf "$FIX/specs/493-idea"; git -C "$FIX" reset -q --hard HEAD
+
 echo "4. the refusal is recorded"
 spec 379-unrecorded ""
 run "git add -A"
@@ -272,7 +293,7 @@ git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 printf -- '- [ ] T02 new work\n' >> "$FIX/specs/303-gm-box-only/tasks.md"; commit "a task added"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "303-gm-box-only/spec.md: closed before" && seen OUT -q "closed before only because its one open box" && ok "477 T14: a close check the launcher never answers reads the GM-box feature closed, and a task added is refused" || no "an unanswered close check let a task into a closed feature" "(rc=$RC) $OUT"
-seen OUT -q "the GM's to tick" && ! seen OUT -q "finish its work" && ok "477 T15: ...and its advice is to tick or remove the task added, the GM box being the GM's, never to close it" || no "the GM-box reopen told the pusher to close what the GM ticks" "$OUT"
+seen OUT -q "the GM's to tick" && ! seen OUT -q "finish the work and close" && ok "477 T15: ...and its advice is to tick or remove the task added, the GM box being the GM's, never to close it" || no "the GM-box reopen told the pusher to close what the GM ticks" "$OUT"
 git -C "$FIX" reset -q --hard HEAD~1
 run "make quick"
 [ "$RC" -eq 0 ] && ok "a command that is neither a git add/commit nor a push passes untouched" || no "make quick was refused" "(rc=$RC)"

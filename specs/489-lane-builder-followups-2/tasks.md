@@ -74,8 +74,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: docs/tooling] specs/492-lane-builder-followups-3, 493-lane-builder-followups-4 and 494-lane-builder-followups-5, claimed by 489 T07's move before T51's fix, still lack the request/ parts their request.md indexes list: copy specs/489-lane-builder-followups-2/request/ (01-2026-12-16-close-out-a-long-lived.md, 02-2026-12-17-validation-off-promotion-and.md) into each as they are filed (2026-12-18; they stand only in the coordinator's tree, which T51's builder may not write)
       research: rendering
-- [ ] T53 [kind: mechanism/tooling] feature_approval_hooks.rs (rust/guard/shared/src/guards/feature_approval_hooks.rs) refuses an overflow feature's first spec unless the GM's words approving it are in the committing session's transcript; the GM, 2026-12-18 (request.md): his approval is required for new features but 'should not apply to overflow features, i.e. when we exceed 99 tasks in a feature and a new one is filed'. Pass a spec whose feature make task-move or the task cap claimed as a successor (specs/task-map.tsv, 489 D9) with an Approved form naming its predecessor in place of a quote, so a spec-cycle agent can commit it unattended; a new feature claimed any other way still needs his words (cost seen: 492-495, 2026-12-18 - four spec-cycles refused at commit, 153 tasks held about 4 h until he answered 489#0)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
