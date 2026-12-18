@@ -782,7 +782,7 @@ fn a_hung_build_with_no_record_says_none_written() {
 #[test]
 fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     // lane-147's review f203: with the counted slot held, the pre-warm's `free_now` takes a room slot (two room slots here, so one
-    // is spare beside it) - its start mark says `room`, step `prewarm`, never `wide`
+    // is spare beside it) - its start mark says `room` (or `room-2`, its place), step `prewarm`, never `wide`
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, "exit 0");
     let slots = scratch("prewarm-room");
@@ -799,7 +799,7 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     assert!(
         marks
             .iter()
-            .all(|(slot, step)| slot == "room" && step == "prewarm"),
+            .all(|(slot, step)| slot.starts_with("room") && step == "prewarm"),
         "{marks:?}"
     );
     drop(real);

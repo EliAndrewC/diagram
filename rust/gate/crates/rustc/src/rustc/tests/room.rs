@@ -69,15 +69,15 @@ fn the_room_is_read_from_the_environment() {
     let tree = scratch("room-tree");
     let none = |_: &str| None;
     let got = Room::of(&none).unwrap();
-    assert_eq!((got.extra, got.open()), (1, 1));
-    let set = |k: &str| (k == EXTRA).then(|| "2".to_owned());
-    assert_eq!(Room::of(&set).unwrap().extra, 2);
+    assert_eq!((got.extra, got.open()), (2, 2));
+    let set = |k: &str| (k == EXTRA).then(|| "1".to_owned());
+    assert_eq!(Room::of(&set).unwrap().extra, 1);
     let zero = |k: &str| (k == EXTRA).then(|| "0".to_owned());
     assert!(Room::of(&zero).is_none(), "0 is no room slot");
     let junk = |k: &str| (k == EXTRA).then(|| "x".to_owned());
     assert_eq!(
         Room::of(&junk).unwrap().extra,
-        1,
+        2,
         "no number is the default"
     );
     // and none under a holder's mark or with no wide slots: `with_room` leaves an off set off
@@ -86,6 +86,30 @@ fn the_room_is_read_from_the_environment() {
         .with_room(&none)
         .room
         .is_some());
+}
+
+// RED FIRST (489 T74): the room was one slot by default, so a fourth wide build waited. Two counted slots and the default room
+// take four at once, each room slot's hold marked by its place so the trial counts the fourth's; a fifth waits.
+#[test]
+fn a_fourth_wide_build_runs_by_default_and_marks_its_place() {
+    let dir = scratch("room-fourth");
+    // a ceiling: where a place is missing its take ends with no hold, and never waits on this test's own holds
+    let slots = Slots {
+        ceiling: std::time::Duration::from_secs(10),
+        ..quick(&dir, 2).with_room(&|_| None)
+    };
+    let held: Vec<_> = (0..4)
+        .map(|i| take(&slots, &format!("build {i}\n"), &mut quiet).hold)
+        .collect();
+    let marks: Vec<Option<&str>> = held
+        .iter()
+        .map(|h| h.as_ref().map(|h| h.mark_as("wide")))
+        .collect();
+    assert_eq!(
+        marks,
+        [Some("wide"), Some("wide"), Some("room"), Some("room-2")]
+    );
+    assert!(free_now(&slots, "a fifth\n").is_none());
 }
 
 #[test]

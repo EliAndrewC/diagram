@@ -1,0 +1,25 @@
+window 2026-12-17T21:00:00Z to 2026-12-18T15:05:00Z, 18.1 h; holds 5842, no end found 136
+takes by place {'room': 784, 'critical': 599, 'wide': 3497, 'small': 866, 'overflow': 96}
+waits: slot     total=28770 s, 1591 s an hour; n=666 median=20.8 p90=125.0 max=387.2
+waits: token    total=17080 s, 945 s an hour; n=1082 median=4.5 p90=39.5 max=279.7
+waits: neither  total=3161 s, 175 s an hour; n=34 median=70.3 p90=160.8 max=594.8
+wide builds, seconds from take to end
+  build        n=1374 median=7.9 p90=54.9 max=230.8
+  check        n=1104 median=1.9 p90=20.1 max=165.6
+  cover-build  n=125 median=88.9 p90=184.9 max=295.1
+  guard-cases  n=27 median=97.7 p90=263.0 max=278.3
+  lint         n=40 median=8.1 p90=96.3 max=142.1
+  prewarm      n=1229 median=6.3 p90=40.6 max=295.3
+  tool-build   n=439 median=20.3 p90=170.3 max=520.5
+  by wide builds already running at the take (test builds)
+    0: n=222 median=2.9 p90=27.7 max=161.8
+    1: n=366 median=7.7 p90=53.4 max=186.2
+    2: n=760 median=10.8 p90=63.8 max=220.2
+    3: n=25 median=32.6 p90=139.2 max=230.8
+memory: 6235 samples, limit 10.0 to 10.0 GiB, oom_kill counter 0 to 0
+  all            anon GiB n=6235 median=2.8 p90=4.3 max=6.0; every container n=6235 median=3.4 p90=5.2 max=7.1; rustc n=6235 median=3.0 p90=7.0 max=11.0
+  0 wide builds  anon GiB n=1764 median=0.7 p90=2.0 max=4.4; rustc n=1764 median=0.0 p90=0.0 max=8.0
+  1 wide builds  anon GiB n=1052 median=2.6 p90=3.6 max=5.1; rustc n=1052 median=2.0 p90=6.0 max=11.0
+  2 wide builds  anon GiB n=1922 median=3.0 p90=4.0 max=5.8; rustc n=1922 median=4.0 p90=7.0 max=10.0
+  3 wide builds  anon GiB n=1474 median=3.9 p90=4.9 max=6.0; rustc n=1474 median=5.0 p90=7.0 max=8.0
+  4 wide builds  anon GiB n=23 median=4.7 p90=5.2 max=5.7; rustc n=23 median=6.0 p90=8.0 max=8.0

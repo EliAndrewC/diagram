@@ -378,6 +378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T74 (why: 489 T56's replay found a fourth place for any build cuts the wait for a slot more than any ordering of the queue does)": {
+   "sha256": "29c6035ade29f85eac33a7bec73e37dfdbed859fee98b7509ef1403c1a256811",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "2167331719619fdb90bc513881a6c64ce79b5fe009885ea6c173a3247f7065c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2693,6 +2705,58 @@
      "summary": "The take-main merge not recognizing commits staging already holds is not fixed here but filed as T83, to land before T50",
      "class": "within",
      "why": "Nothing in the request asks this repair to change the lane's merge. The defect is named, filed and ordered rather than dropped, and the repair's goal of unblocking promotion is met without it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T74 (why: 489 T56's replay found a fourth place for any build cuts the wait for a slot more than any ordering of the queue does)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74-D1",
+     "summary": "EXTRA_DEFAULT goes from 1 to 2, so four wide builds run at once by default",
+     "class": "within",
+     "why": "The GM's go-ahead of 2026-12-18 on the slot-queuing order covers a fourth wide place on trial (T74)."
+    },
+    {
+     "id": "T74-D2",
+     "summary": "Tool builds, which took only the counted slots, take the room slots too",
+     "class": "within",
+     "why": "The figures he agreed to are for a fourth place that takes any build; leaving tool builds out would have been the narrowing."
+    },
+    {
+     "id": "T74-D3",
+     "summary": "No memory gate is added to the fourth place; memguard's kill line and the token pool stay as they are",
+     "class": "within",
+     "why": "His words ask for no gate. The task line points at one as where the place is set, and the plan says 477 T631 removed it. Memory is still measured: the before half's 6.0 GiB peak against the kill at about 9.3 GiB."
+    },
+    {
+     "id": "T74-D4",
+     "summary": "The place count stays a setting, L7R_BUILD_SLOTS_ROOM, with 1 as the way back",
+     "class": "within",
+     "why": "He asked that the number of places in the express lane be a setting, not hard coded; a way back is what a trial needs."
+    },
+    {
+     "id": "T74-D5",
+     "summary": "T74 lands the place and the before half; the after half is T81, which lands before T58",
+     "class": "within",
+     "why": "The after half needs the place live first. The trial stays whole across the two tasks, and T58 stays behind its result, as the order he approved has it."
+    },
+    {
+     "id": "T74-D6",
+     "summary": "The trial judges the slot wait and the compiler-token wait together, by thresholds labeled GUESS in the audit",
+     "class": "within",
+     "why": "He set no threshold. Counting the token wait keeps the trial from crediting a wait that only moved from slot to token."
+    },
+    {
+     "id": "T74-D7",
+     "summary": "A build in another tree takes the fourth place only once that tree carries this code",
+     "class": "within",
+     "why": "A matter of how the change reaches the trees, not a class of build left out."
     }
    ]
   }
