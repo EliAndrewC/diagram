@@ -274,6 +274,53 @@ fn a_subject_carries_its_own_task_alone() {
     assert!(!carries("x 483 T59", "483", "T59"));
 }
 
+// 490 T56: a session's commit ABOUT a task - its subject the task's possessive (72a9aae008, a8ab051d59, 2026-12-18) or its filing -
+// is no commit of the task's, so the review-ledger rows it writes refuse no close-out; the task's own commit, the same file in it,
+// is still refused.
+#[test]
+fn a_session_commit_about_a_task_is_not_the_task_s_own() {
+    let about = [
+        "490 T01's pre-brief format runs 1-3 on REVIEWER_CALIBRATION",
+        "490 T01\u{2019}s parked work, kept by a handout of its tree",
+        "490 T01 filed from the coordinator's tree",
+        "490 T01 filed",
+        "file-staged: 490 T01 filed",
+    ];
+    let own = [
+        "490 T01, T02: both",
+        "490 T01 repair r619: the verdict put back",
+        "490 T01 handed in by hand",
+        "490 T01 filedrop reworked",
+    ];
+    let wrong: Vec<&str> = (about.into_iter().filter(|s| carries(s, "490", "T01")))
+        .chain(own.into_iter().filter(|s| !carries(s, "490", "T01")))
+        .collect();
+    assert_eq!(wrong, Vec::<&str>::new());
+
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
+    let ledger = "docs/records/review-ledger/2026-12-37.md";
+    std::fs::create_dir_all(root.join("docs/records/review-ledger")).unwrap();
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
+    std::fs::write(root.join(ledger), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    std::fs::write(root.join(ledger), "b\n").unwrap();
+    git(
+        &root,
+        &["commit", "-qam", "375 T06's pre-brief format runs"],
+    );
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    std::fs::write(root.join(ledger), "c\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06: a ledger row"]);
+    let got = refusals(&root, &dir, "T06", "X_Y");
+    let ok = got.len() == 1 && got[0].starts_with(&format!("{ledger} is outside"));
+    assert!(ok, "{got:?}");
+}
+
 // 485 T29 (ask:t24-procedure-close's tooling fix (a)): a hand-in ref is read for the task's own commits, from where it left the
 // integration branches (`staging`, `develop`, `origin/main`), never its tip against its first parent - 485 T24's task branch stood
 // at its handout's base, a `take main` merge (a1a61ea2a2), whose diff from its first parent is main's whole merge (lane-486's

@@ -30,6 +30,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T56 (a session's commit about a task was read as the task's own at its close-out)": {
+   "sha256": "d992d4325cc6ddd8ab629764974d6b2de8db78c08246d5872104b35b316895cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "ec8349968519bbd5efb78debc287fbedfb081d1dda2de076a16e8d52c0707ac5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -249,6 +261,48 @@
      "summary": "make builder-checks running the checks crate's whole-tree source scans only where CRATE= names that crate is left out of this repair and filed as T55, landing before T06",
      "class": "within",
      "why": "Neither the request nor any requirement asks this repair to change the first tier, which every builder runs. The scan is not lost: the correctness tier ran it and refused the bad line, so no bad work passed the gate; the cost was a later catch. It is disclosed, filed and ordered rather than dropped, and T51's own defect is fixed here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T56 (a session's commit about a task was read as the task's own at its close-out)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-possessive",
+     "summary": "carries no longer takes a subject opening with the task's possessive, so a work commit titled that way is not read by its subject",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "485 D6 holds the TASK'S diff to scope; a session's record about the task is not its diff, and reading one refused a close-out for a file the task never touched. A subject alone cannot tell a possessive record from possessive work, the task line names this exclusion, the loss is stated, and handed-in work is still read from its hand-in ref while that ref stands."
+    },
+    {
+     "id": "T56-filed",
+     "summary": "carries no longer takes a subject whose task is followed by the whole word 'filed'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the possessive: 'T01 filed ...' reports a filing about the task, not the task's changes, so D6's 'the task's diff' does not cover it; the task line names filing commits, and the match is one whole word directly after the task."
+    },
+    {
+     "id": "T56-not-strict",
+     "summary": "The strict 'T01:' form is not taken; every other subject form is still read as the task's",
+     "class": "within",
+     "why": "Keeps the scope check's reach over the work forms found in the history; an unknown form is read and can only refuse. The task line offers the two ways as alternatives."
+    },
+    {
+     "id": "T56-file-staged",
+     "summary": "file-staged subjects need no change; a test holds that they are not read",
+     "class": "within",
+     "why": "The task line's exclusion already holds, and the test enforces it."
+    },
+    {
+     "id": "T56-take-too",
+     "summary": "The change reaches procedure-take as well as procedure-close, both asking commits_of",
+     "class": "within",
+     "why": "The same question, which commits are the task's own, asked by one function in both places."
     }
    ]
   }

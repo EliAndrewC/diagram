@@ -216,11 +216,19 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 }
 
 // Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>` and no digit or letter follows
-// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`).
+// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`), and it is no session's commit ABOUT the task (490 T56): its
+// possessive (`490 T01's pre-brief format runs ...`, 72a9aae008, whose review-ledger rows refused T01's close-out) or its filing
+// (`490 T01 filed from ...`; a `file-staged: ...` subject opens with no task). Any other form is read, so an odd one is refused,
+// never passed unread; a hand-in is read from its ref whatever its subject says ([`own_commits`]).
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
     subject
         .strip_prefix(&format!("{number} {task}"))
-        .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
+        .is_some_and(|rest| {
+            let word = rest.split_whitespace().next().unwrap_or_default();
+            let about = rest.starts_with(['\'', '\u{2019}'])
+                || word.trim_end_matches([':', ';']) == "filed";
+            !about && !rest.starts_with(|c: char| c.is_ascii_alphanumeric())
+        })
 }
 
 // The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds (485 T29).

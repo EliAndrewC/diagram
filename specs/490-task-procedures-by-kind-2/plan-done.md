@@ -171,3 +171,44 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: archived 2026-12-18 -->
+### T56 (a session's commit about a task was read as the task's own at its close-out)
+
+- **Approach**: `carries` (`rust/gate/crates/plan/src/plan/procedure/close/scope.rs`), which `commits_of` asks of every commit
+  subject for `make procedure-close` and `make procedure-take`, no longer takes two forms that speak about a task: its possessive
+  (`490 T01's pre-brief format runs ...`, either apostrophe) and its filing (`490 T01 filed ...`, `filed` a whole word).
+  - Observed 2026-12-18, method: `git show` of the two commits: 72a9aae008 and a8ab051d59 carry that possessive and add rows to
+    `docs/records/review-ledger/2026-12-37.md`, so T01's close-out was refused as out of scope and waived by an arbiter's ruling
+    (`ask:490-T01-close-scope`).
+  - A `file-staged: ...` subject opens with no task, so it was never read; the test now holds that.
+  - Chosen over the task line's other way, the form `T01:` alone: the history's work commits also take the forms `T01, T02:`,
+    `T01 repair r619:`, `T01 fix-up r524:` and `T01 handed in by hand` (`git log --all --no-merges` subjects, 2026-12-18), and
+    a strict form would drop them unread. What is not known to be about the task is still read, so a wrong guess refuses a
+    close-out rather than passing a change nobody checked.
+  - What it gives up: a work commit titled with a possessive (`485 T02's check-procedures gets its tool-registry row`) is not
+    read by its subject. One handed in is still read from its hand-in ref, whatever its subject, while that ref stands.
+- Red first (2026-12-18, `make rust-test CRATE=rust/gate/crates/plan ONLY="plan::procedure::close::scope"`): 13 passed, 1 failed
+  on the old code (`a_session_commit_about_a_task_is_not_the_task_s_own`, four subjects wrongly carried); the crate's 371 pass
+  after. The case also holds that T01's own commit of the same ledger file is refused still.
+
+### T56 Approach (checklist part A)
+
+1. **The goal, in the world.** A conversion's close-out is refused for its own changes, never for a session's records about it.
+2. **The constraints.** 485 plan D6 (the diff held to the opening check's scope) and T21 (a carried commit found by its subject).
+3. **Where each comes from.** O: 72a9aae008 and a8ab051d59, above; D6 and T21: 485's plan.
+4. **Do they describe the world here?** Yes: the subjects were read from this repository's history.
+5. **The order.** Before the next conversion's close-out; after nothing.
+6. **The exits.** Green: the red-first case and the crate's `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The red-first case passes; every subject the old tests carried or refused is ruled as before.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It breaks the close-out's scope check: a file the task never touched was refused as the task's.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
