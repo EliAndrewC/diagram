@@ -582,6 +582,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T93 (the fixed cost a builder pays per task, and what batching small tasks would save: a measurement)": {
+   "sha256": "6144951b593ef4d2874a998e74ac8becaae35c16659dfbbbbf74a90562813527",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "277858f764bdac40ebf43abeae1db8ab6ec294a2594157f9bf6a5e62a0d4123a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4282,6 +4294,46 @@
      "why": "Adopted on T86's count of reruns after a cut run, which the task line cites; the untimed saving is stated openly."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T93 (the fixed cost a builder pays per task, and what batching small tasks would save: a measurement)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "No rule for offering small tasks together is earned; the run list goes on as it is and no source is changed.",
+     "class": "within",
+     "why": "The task line ends in a rule 'or that none is earned', so a negative result is one of the two answers asked for. It is argued from the replay, its upper bound (every fixed step of later tasks saved whole) and the token cost, not from difficulty."
+    },
+    {
+     "id": "D2",
+     "summary": "What would reopen it: small tasks' fixed steps past 17 min, or half the small tasks with an open partner, both labeled GUESS.",
+     "class": "within",
+     "why": "Adds a reopening condition to the negative answer, changes nothing, and says plainly that no count sized either number."
+    },
+    {
+     "id": "Approach",
+     "summary": "Population is the 750 builder transcripts left since 2026-12-09; the fixed-cost shares are read on the 406 one-task builders; steps are booked by rule and the joining replayed.",
+     "class": "within",
+     "why": "The task line asks for builder sessions since 2026-12-09, by landed diff size, then a replay. One-task builders are where a per-task fixed cost can be read without sharing it between tasks."
+    },
+    {
+     "id": "Replay-definition",
+     "summary": "Small is at most 150 landed lines, open at once, sharing a crate, up to three a builder; other sizes shown side by side.",
+     "class": "within",
+     "why": "The task line names pairs or threes that shared a crate, were open at once and were small, and leaves the size of small open."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "The standing bundle (461 T225) put 3 of its 6 replayed groups past the context cap; not fixed here, not filed because 489 is at its cap with no successor named, handed to the session.",
+     "class": "within",
+     "why": "The task asks for a measurement and its answer, not a change to the handout. The finding is stated and handed on; filing waits on FR-002/FR-013's route at the cap, which is the session's to take."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5108,6 +5160,44 @@
      "summary": "The saving was not timed; week.py is run again a week after it is live, with a falsifier in the audit record",
      "class": "within",
      "why": "Adopted on T86's count of reruns after a cut run, which the task line cites; the untimed saving is stated openly."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "056c02a7d5946d4d05dbb9b08ab5af3759c61088f9e5a0530347f3d74476aae3",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "No rule for offering small tasks together is earned; the run list goes on as it is and no source is changed.",
+     "class": "within",
+     "why": "The task line ends in a rule 'or that none is earned', so a negative result is one of the two answers asked for. It is argued from the replay, its upper bound (every fixed step of later tasks saved whole) and the token cost, not from difficulty."
+    },
+    {
+     "id": "D2",
+     "summary": "What would reopen it: small tasks' fixed steps past 17 min, or half the small tasks with an open partner, both labeled GUESS.",
+     "class": "within",
+     "why": "Adds a reopening condition to the negative answer, changes nothing, and says plainly that no count sized either number."
+    },
+    {
+     "id": "Approach",
+     "summary": "Population is the 750 builder transcripts left since 2026-12-09; the fixed-cost shares are read on the 406 one-task builders; steps are booked by rule and the joining replayed.",
+     "class": "within",
+     "why": "The task line asks for builder sessions since 2026-12-09, by landed diff size, then a replay. One-task builders are where a per-task fixed cost can be read without sharing it between tasks."
+    },
+    {
+     "id": "Replay-definition",
+     "summary": "Small is at most 150 landed lines, open at once, sharing a crate, up to three a builder; other sizes shown side by side.",
+     "class": "within",
+     "why": "The task line names pairs or threes that shared a crate, were open at once and were small, and leaves the size of small open."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "The standing bundle (461 T225) put 3 of its 6 replayed groups past the context cap; not fixed here, not filed because 489 is at its cap with no successor named, handed to the session.",
+     "class": "within",
+     "why": "The task asks for a measurement and its answer, not a change to the handout. The finding is stated and handed on; filing waits on FR-002/FR-013's route at the cap, which is the session's to take."
     }
    ],
    "verdict": "CLEAR"
