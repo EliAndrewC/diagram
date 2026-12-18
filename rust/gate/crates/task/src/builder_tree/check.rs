@@ -24,13 +24,17 @@ pub(super) fn path_of(p: &Pool) -> PathBuf {
     p.layout.role_tree(builder_pool::CHECK)
 }
 
-// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held).
+// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held), or its
+// supervisor restarts it (486 T23: `l7r-lane/supervise-check.lock` held, `l7r_shared::lane_wake::check_restarting`).
 pub(super) fn busy(common: &Path) -> Option<String> {
     let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
     let free = l7r_shared::tool::flock(&f, "-n");
     if free {
         let _ = l7r_shared::tool::flock(&f, "-u");
-        return None;
+        // 486 T23: its supervisor holding its lock restarts it within the grace, so the tree is still the runner's
+        return l7r_shared::lane_wake::check_restarting(common).then(|| {
+            "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned()
+        });
     }
     Some("the correctness tier's runner lives - make lane-stop".to_owned())
 }

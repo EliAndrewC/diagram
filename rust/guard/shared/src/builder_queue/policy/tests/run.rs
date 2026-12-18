@@ -282,6 +282,20 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
     assert!(crate::tool::flock(&held, "-u"));
     drop(held);
+    assert_eq!(asked(), (all.clone(), Vec::new()));
+    // 486 T23: a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over as before
+    let sup = crate::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
+    let sup = sup.unwrap();
+    let (kept, passed) = asked();
+    assert_eq!(
+        (kept, passed),
+        (
+            vec!["462 T301".to_owned(), "461 T81".to_owned()],
+            vec!["462 T301".to_owned()]
+        )
+    );
+    assert!(crate::tool::flock(&sup, "-u"));
+    drop(sup);
     assert_eq!(asked(), (all, Vec::new()));
     // no run list standing: nothing asked, all kept
     let read = crate::lane_wake::Reading::new(common.clone());

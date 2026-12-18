@@ -198,6 +198,28 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }
 
+// 486 T23: a supervisor holding its lock (`l7r-lane/supervise-lane.lock`) with the runner's lock free is a restart within its
+// grace, said as one - never "the runner is not running".
+// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+#[test]
+fn a_runner_its_supervisor_restarts_is_said_restarting() {
+    let t = TempDir::new("heartbeat-restarting");
+    let (_, at) = repo(&t, 2);
+    let lanes = super::super::dir(t.path());
+    std::fs::create_dir_all(&lanes).unwrap();
+    let lock = std::fs::File::create(lanes.join("supervise-lane.lock")).unwrap();
+    assert!(crate::tool::flock(&lock, "-x"));
+    let s = stall(t.path(), at + 7300.0, 3600.0).unwrap();
+    assert!(crate::tool::flock(&lock, "-u"));
+    assert_eq!(
+        s.waits_on,
+        vec![
+            "staging 2 commit(s) ahead of develop".to_owned(),
+            "the runner is restarting under its supervisor".to_owned()
+        ]
+    );
+}
+
 // 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
 // written, the ceiling is said and a second call writes nothing.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.

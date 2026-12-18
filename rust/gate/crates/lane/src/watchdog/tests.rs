@@ -295,6 +295,66 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     assert!(zero, "{none:?}");
 }
 
+// RED FIRST (486 T23): the report names each runner restart and give-up the lane's log holds since the watch's last start - a
+// supervisor's (486 T12) or the tier's revive (470 T39) - the runner, the pid that died and why; one before the start, or none, is
+// said as none since it; and with no start recorded, no line.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+#[test]
+fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
+    let t = TempDir::new("lane-watchdog-restarts");
+    let common = t.path();
+    lane(common);
+    let at = |s: &str| {
+        let t = l7r_shared::iso::parse(s).unwrap();
+        json!({"utc": s, "t": t, "event": "start"})
+    };
+    let write = |file: &str, lines: &[Value]| {
+        let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
+        std::fs::write(l7r_shared::lane_wake::dir(common).join(file), text).unwrap();
+    };
+    let restart = |utc: &str, sup: &str, died: u32, why: &str| json!({"utc": utc, "event": "restart", "supervisor": sup, "died": died, "why": why, "n": 1, "outcome": "restarted"});
+    let log = [
+        restart("2026-12-17T09:00:00Z", "lane", 11, "before the watch"),
+        restart(
+            "2026-12-17T10:05:00Z",
+            "lane",
+            42,
+            "it was killed (no stop line), with work waiting (batch lane-9 open)",
+        ),
+        json!({"utc": "2026-12-17T10:06:00Z", "event": "restart", "tier": "check", "killed": 77, "outcome": "restarted"}),
+        json!({"utc": "2026-12-17T10:06:30Z", "event": "restart", "tier": "check", "killed": 77, "outcome": "held"}),
+        json!({"utc": "2026-12-17T10:07:00Z", "event": "gave-up", "tier": "check", "supervisor": "check", "died": 78, "why": "it stopped on error: x, with work waiting (2 change(s))"}),
+    ];
+    write(l7r_shared::lane_wake::FILE, &log);
+    let said = |now| super::judge::report(common, common, 600.0, now);
+    // no start recorded: no line
+    let now = l7r_shared::iso::parse("2026-12-17T11:00:00Z").unwrap();
+    let none = said(now);
+    assert!(!none.iter().any(|l| l.contains("restart")), "{none:?}");
+    write(
+        super::LOG,
+        &[at("2026-12-17T08:00:00Z"), at("2026-12-17T10:00:00Z")],
+    );
+    let lines = said(now);
+    let restarts: Vec<&String> = lines.iter().filter(|l| l.contains("restart")).collect();
+    assert_eq!(
+        restarts,
+        [
+            "watchdog: 4 runner restart line(s) since the watch's start at 2026-12-17T10:00:00Z - make lane shows the lane",
+            "  2026-12-17T10:05:00Z the lane's runner restarted (pid 42 died): it was killed (no stop line), with work waiting (batch lane-9 open)",
+            "  2026-12-17T10:06:00Z the correctness tier's runner restarted (pid 77 died)",
+            "  2026-12-17T10:06:30Z the correctness tier's runner restart held (pid 77 died)",
+            "  2026-12-17T10:07:00Z the correctness tier's runner not restarted again, its supervisor gave up (pid 78 died): it stopped on error: x, with work waiting (2 change(s))",
+        ]
+    );
+    // a later start: none since it
+    write(super::LOG, &[at("2026-12-17T10:30:00Z")]);
+    let later = said(now);
+    let head = "watchdog: 0 runner restart line(s) since the watch's start at 2026-12-17T10:30:00Z";
+    assert_eq!(later.last().map(String::as_str), Some(head));
+}
+
 // RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
 // moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
 // at a later check for the other condition.

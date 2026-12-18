@@ -10,7 +10,7 @@
 // its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`; the
 // pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and the
 // tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold their
-// locks; the passes lapsed now ([`crate::sched_pass::lapsed`], the ranking's one reading of the clock); the binary itself. A
+// locks, and the lane's supervisor its own (486 T23); the passes lapsed now ([`crate::sched_pass::lapsed`], the ranking's one reading of the clock); the binary itself. A
 // file is printed by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed
 // or renamed in it, so a check stats the paths the print holds and walks nothing.
 //
@@ -151,12 +151,14 @@ fn refs(common: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// Whether the lane's runner and the correctness tier's runner hold their locks.
-fn locks(common: &Path) -> [bool; 2] {
-    use crate::lane_wake::{lock_held, CHECK_LOCK, RUNNER_LOCK};
+// Whether the lane's runner and the correctness tier's runner hold their locks, and (486 T23) the lane's supervisor its own: a
+// runner it restarts is read as one living (`crate::lane_wake::runner_or_restart`).
+fn locks(common: &Path) -> [bool; 3] {
+    use crate::lane_wake::{lock_held, CHECK_LOCK, RUNNER_LOCK, SUPERVISE_LOCK};
     [
         lock_held(common, RUNNER_LOCK),
         lock_held(common, CHECK_LOCK),
+        lock_held(common, SUPERVISE_LOCK),
     ]
 }
 
@@ -176,7 +178,7 @@ pub struct Print {
     clone: PathBuf,
     exe: Option<Stat>,
     refs: Option<String>,
-    locks: [bool; 2],
+    locks: [bool; 3],
     lapsed: Vec<String>,
     paths: Vec<(PathBuf, Option<Stat>)>,
 }

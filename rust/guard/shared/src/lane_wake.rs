@@ -170,6 +170,38 @@ pub fn runner_lives(common: &Path) -> bool {
     lock_held(common, RUNNER_LOCK)
 }
 
+// GUARD_EDIT_OK: feature 486 T23 - adding an operation: a runner's supervisor read as restarting
+// A RUNNER ITS SUPERVISOR RESTARTS (486 T23, over 486 T12's supervisor): each runner runs under a supervisor holding
+// `supervise-<lane|check>.lock` in [`DIR`] (the lane crate's `runner::supervise::lock_path`) for its whole life; after its child
+// dies it waits `LANE_DEAD_GRACE_S` (30 s) and starts it again where work waits. So the supervisor's lock held with the runner's free
+// is a RESTART within that grace, not a dead runner: the stall line says so, and the readers that ask whether a runner will serve
+// (the Stop's phase-1 hold, the run list's picks, the tree's drop) read it as one living. A DECISION: the grace can also end in no
+// restart (a stop by design the supervisor reads late, no work waiting); for those 30 s it reads as a restart, the supervisor's
+// own end then freeing its lock.
+// The lane's runner's supervisor's lock, in [`DIR`].
+pub const SUPERVISE_LOCK: &str = "supervise-lane.lock";
+// The correctness tier's runner's supervisor's lock, in [`DIR`].
+pub const SUPERVISE_CHECK_LOCK: &str = "supervise-check.lock";
+
+// Whether the lane's runner is being restarted: its supervisor holds its lock and no runner holds the runner's.
+#[must_use]
+pub fn runner_restarting(common: &Path) -> bool {
+    !runner_lives(common) && lock_held(common, SUPERVISE_LOCK)
+}
+
+// Whether the correctness tier's runner is being restarted, as [`runner_restarting`] asks it of the tier's locks.
+#[must_use]
+pub fn check_restarting(common: &Path) -> bool {
+    !lock_held(common, CHECK_LOCK) && lock_held(common, SUPERVISE_CHECK_LOCK)
+}
+
+// Whether the lane's runner lives or its supervisor is restarting it: the reading of a reader that asks whether a runner will
+// serve the lane's work.
+#[must_use]
+pub fn runner_or_restart(common: &Path) -> bool {
+    runner_lives(common) || lock_held(common, SUPERVISE_LOCK)
+}
+
 // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator watchdog's lock, which the Stop reads as a wake source
 // The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
 // the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
@@ -239,7 +271,8 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
         return Some(format!("batch {} is open", b.id));
     }
     // GUARD_EDIT_OK: feature 477 T356 - a slow guard: whether the log holds a line asked of the rules' lines first
-    if !origin && (!r.lane_has_lines() || !runner_lives(common)) {
+    // GUARD_EDIT_OK: feature 486 T23 - a runner its supervisor restarts lives for this hold
+    if !origin && (!r.lane_has_lines() || !runner_or_restart(common)) {
         return None;
     }
     // 468 T129: a hand-in `origin/main` already holds by ancestry waits on nothing (461 T169's c464a1de97, landed 2026-11-29, held

@@ -278,7 +278,10 @@ pub fn runners<'a>(
     let common = read.common();
     let Some(run) = run
         .map(|s| &s.run)
-        .filter(|_| crate::tiers::run_dispatches(common) && crate::lane_wake::runner_lives(common))
+        // GUARD_EDIT_OK: feature 486 T23 - a runner its supervisor restarts takes its picks within the grace
+        .filter(|_| {
+            crate::tiers::run_dispatches(common) && crate::lane_wake::runner_or_restart(common)
+        })
     else {
         return (work, Vec::new());
     };

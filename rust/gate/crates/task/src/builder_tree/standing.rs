@@ -136,7 +136,7 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
 }
 
 // Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
-// lane's `runner::held`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
+// lane's `runner::held`) or its supervisor restarts it (486 T23, `l7r_shared::lane_wake::runner_restarting`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
 // lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
 // names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
 // lane crate builds on this one, so a dependency on it would be a cycle.
@@ -146,6 +146,12 @@ fn lane_busy(common: &Path) -> Option<String> {
     // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
     if l7r_shared::lane_wake::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop".to_owned());
+    }
+    // 486 T23: a supervisor holding its lock restarts the runner within its grace, and the restarted runner brings this tree
+    if l7r_shared::lane_wake::runner_restarting(common) {
+        return Some(
+            "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned(),
+        );
     }
     let mut batches: Vec<(String, bool)> = Vec::new();
     let text = std::fs::read_to_string(dir.join("lane.jsonl")).unwrap_or_default();

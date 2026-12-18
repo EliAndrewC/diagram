@@ -310,3 +310,35 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     git(t.path(), &["update-ref", "refs/heads/develop", &shas[1]]);
     assert_eq!(holds_at(&common, true), None);
 }
+
+// 486 T23: in phase 1 a waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
+// (`l7r-lane/supervise-lane.lock`) held, the runner's free - as while the runner lives: the restart serves it within the grace.
+#[test]
+fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
+    let t = TempDir::new("lane-holds-restart");
+    let shas = repo(&t, &["one"]);
+    let (common, coordinator) = checkout(&t);
+    knob(&coordinator, "clone");
+    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
+    lane(&common, &[json!({"event": "start"})]);
+    assert_eq!(holds(&common), None);
+    let lock = std::fs::File::create(dir(&common).join("supervise-lane.lock")).unwrap();
+    assert!(flock(&lock, "-x"));
+    let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
+    assert_eq!(holds(&common), Some(want));
+    assert!(super::runner_restarting(&common) && !super::runner_lives(&common));
+    assert!(super::runner_or_restart(&common));
+    // the correctness tier's supervisor is not the lane's
+    assert!(flock(&lock, "-u"));
+    let check = std::fs::File::create(dir(&common).join("supervise-check.lock")).unwrap();
+    assert!(flock(&check, "-x"));
+    assert_eq!(holds(&common), None);
+    assert!(super::check_restarting(&common) && !super::runner_restarting(&common));
+    assert!(flock(&check, "-u"));
+    // a runner living is not restarting, its supervisor's lock held or not
+    let runner = std::fs::File::create(dir(&common).join(RUNNER_LOCK)).unwrap();
+    assert!(flock(&runner, "-x") && flock(&lock, "-x"));
+    assert!(!super::runner_restarting(&common) && super::runner_or_restart(&common));
+    assert!(flock(&runner, "-u") && flock(&lock, "-u"));
+}

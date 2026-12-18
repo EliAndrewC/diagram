@@ -342,6 +342,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T23 (486 T12's left reader: a runner's supervisor read by the coordinator watchdog and the shared Stop rule)": {
+   "sha256": "8c3572a580c561be52c4764babc5f68680dc55652c3d40881c468f8a0adb5619",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "a6fe7b29d6721261a04740d3d3ab44c794f99ca65caf3194b35e090fb37306d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3024,6 +3036,76 @@
      "summary": "Done is measured as no 'before the ticks' left in rust/gate/crates/{land,lane} and rust/guard/shared but the kept old-words reader and its test, plus the red run's 7 failures green; exits green on the land, lane and task tests and make builder-checks.",
      "class": "within",
      "why": "Tests that only fail when the reworded wording is absent enforce what was asked. The search (O) was over rust/ and scripts/ for 'before the ticks'; the other tick wordings were found in passing and fixed, and none is stated left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T23 (486 T12's left reader: a runner's supervisor read by the coordinator watchdog and the shared Stop rule)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-shared-reading",
+     "summary": "One shared reading in l7r_shared::lane_wake (SUPERVISE_LOCK, SUPERVISE_CHECK_LOCK, runner_restarting, check_restarting, runner_or_restart); the lane crate's runner::supervise::lock_path takes the names from it",
+     "class": "within",
+     "why": "Implements the task's 'read l7r-lane/supervise-<lane|check>.lock as restarting' in one home every reader uses (request item 2, one code home per rule); the guard cannot reach a gate crate, so the shared crate is the only place both can read. Changes no behavior of D9's supervisor."
+    },
+    {
+     "id": "T23-stall-line",
+     "summary": "The heartbeat's stall line says 'the runner is restarting under its supervisor' in place of 'the runner is not running' during the grace",
+     "class": "within",
+     "why": "Exactly the task line's first reader; serves FR-010/D9's intent that a restart, not a death, is what the session sees in the window."
+    },
+    {
+     "id": "T23-stop-and-dispatch",
+     "summary": "The pool-idle Stop's phase-1 hold (holds_at_in) and run-dispatch's policy (policy/run.rs runners) read runner_or_restart",
+     "class": "within",
+     "why": "Both readers are named in the task line; reading 'restarting' as a live runner keeps a waiting hand-in held and the runner's picks out of the session's offers during the window D9 creates."
+    },
+    {
+     "id": "T23-kept-ranking",
+     "summary": "The kept ranking's print (policy/kept.rs locks) adds the supervisor's lock so a restart re-ranks",
+     "class": "within",
+     "why": "Part of run-dispatch's policy (builder_queue/policy) the task names; without it the ranking's freshness key misses the restart that changes run's answer. Adds no new behavior beyond making the named reader consistent."
+    },
+    {
+     "id": "T23-tree-drop",
+     "summary": "builder-tree-drop of the lane's tree (standing.rs lane_busy) and the tier's (check.rs busy) refuse during a restart, 'wait for it, then make lane-stop'",
+     "class": "within",
+     "why": "The task line's 'the tree state read no runner'; a refusal here is the existing busy refusal extended to the restart window so a tree is not dropped from under the runner D9 restarts - enforcement of FR-010's restart, not new reach."
+    },
+    {
+     "id": "T23-watchdog-report",
+     "summary": "make watchdog-report (judge.rs restarts) names every restart and gave-up line since the watch's last start line, with a count of 0 where none",
+     "class": "within",
+     "why": "Task line and D9: 'the coordinator watchdog restarts nothing: it may report a restart line it reads'. It reports, restarts nothing; including the gave-up line is the same mechanism's terminal line (FR-010's cap), not a new behavior or a narrowing."
+    },
+    {
+     "id": "T23-wait-unchanged",
+     "summary": "wake.rs wait_cli already reads the supervisor lock; no change",
+     "class": "within",
+     "why": "D9 already places that reading in the wait; nothing asked is left out."
+    },
+    {
+     "id": "T23-state-runner-started-left",
+     "summary": "The tree crate's state.rs runner_started (tripwire stand-down) keeps reading only the runner's lock",
+     "class": "within",
+     "why": "Stated reason: a run the dead runner started is reparented on its death so it never descends from the supervisor (the supervisor's lock would not change the descent answer), and an open batch already keeps the lane's run (batch_open). No wrong outcome is left, so this is a reader correctly left, not a defect carried and not a narrowing of 'the tree state' reading the task line asks for, which the drop refusal carries."
+    },
+    {
+     "id": "T23-runner-owns-left",
+     "summary": "builder_queue/repairs/runner.rs RUNNER_OWNS keeps reading runner_lives",
+     "class": "within",
+     "why": "A restarted runner's Recovery resumes the open batch but not the dead runner's fix-up head start (468 T248), so reading the runner as dead there is the correct outcome; not a defect, so leaving it is within."
+    },
+    {
+     "id": "T23-no-new-wording",
+     "summary": "guard-messages: no guard's own wording changes; the stall line's item is data in pool-idle's message",
+     "class": "within",
+     "why": "Bookkeeping of the change's reach; decides nothing the request or spec constrains."
     }
    ]
   }

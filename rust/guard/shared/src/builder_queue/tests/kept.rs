@@ -191,7 +191,12 @@ fn a_change_to_any_input_moves_the_print() {
     // a runner's lock held, then let go
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, t);
-    for lock in [crate::lane_wake::RUNNER_LOCK, crate::lane_wake::CHECK_LOCK] {
+    // 486 T23: a supervisor's lock too - a restarting runner is read as one living
+    for lock in [
+        crate::lane_wake::RUNNER_LOCK,
+        crate::lane_wake::CHECK_LOCK,
+        "supervise-lane.lock",
+    ] {
         let held = crate::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
             .unwrap()
             .unwrap();

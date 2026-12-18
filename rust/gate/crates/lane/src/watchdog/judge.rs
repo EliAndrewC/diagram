@@ -145,5 +145,62 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
             .map(|(k, n, c)| format!("  {k}: {c} of {n} correct")),
     );
     out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, a filing, or the owed dispatch made".to_owned());
+    out.extend(restarts(common, &all));
     out
+}
+
+// THE RUNNER RESTARTS SINCE THE WATCH'S START (486 T23): the lane's log's `restart` and `gave-up` lines - a supervisor's (486 T12,
+// `crate::runner::supervise`) or the correctness tier's revive (470 T39) - stamped at or after the last `start` line of the
+// watchdog's log `watch`: a head line counting them, then one a line - its time, the runner, restarted or given up, the pid that
+// died and why. None where the watch never started. A REPORT, NO WAKE: a restart owes the session nothing, a give-up wakes it by
+// the wait's own line (`wake.rs`'s `gave_up`); the watch's own lines never named either, so a restart within the grace was seen
+// only on the lane's log.
+fn restarts(common: &Path, watch: &[Value]) -> Vec<String> {
+    use crate::runner::supervise::{Which, GAVE_UP, RESTART};
+    let Some((utc, since)) = watch
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start")
+        .and_then(|l| Some((l["utc"].as_str()?.to_owned(), l["t"].as_f64()?)))
+    else {
+        return Vec::new();
+    };
+    let lane = crate::log::read(common);
+    let rows: Vec<String> = lane
+        .iter()
+        .filter(|l| l["event"] == RESTART || l["event"] == GAVE_UP)
+        .filter_map(|l| {
+            let at = l["utc"].as_str()?;
+            (l7r_shared::iso::parse(at)? >= since).then_some((at, l))
+        })
+        .map(|(at, l)| {
+            let which = if l["tier"] == crate::snapshot::TIER {
+                Which::Check
+            } else {
+                Which::Lane
+            };
+            let how = match (l["event"] == GAVE_UP, l["outcome"].as_str()) {
+                (true, _) => "not restarted again, its supervisor gave up".to_owned(),
+                (false, None | Some("restarted")) => "restarted".to_owned(),
+                (false, Some(o)) => format!("restart {o}"),
+            };
+            let died = l["died"].as_u64().or_else(|| l["killed"].as_u64());
+            let pid = died.map(|p| format!(" (pid {p} died)")).unwrap_or_default();
+            let why = l["why"]
+                .as_str()
+                .map(|w| format!(": {w}"))
+                .unwrap_or_default();
+            format!("  {at} {} {how}{pid}{why}", which.said())
+        })
+        .collect();
+    let tail = if rows.is_empty() {
+        ""
+    } else {
+        " - make lane shows the lane"
+    };
+    let head = format!(
+        "watchdog: {} runner restart line(s) since the watch's start at {utc}{tail}",
+        rows.len()
+    );
+    [head].into_iter().chain(rows).collect()
 }
