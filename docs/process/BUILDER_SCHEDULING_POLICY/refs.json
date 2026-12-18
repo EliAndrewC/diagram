@@ -161,6 +161,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
+    "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
     "specs/491-fast-tests/plan-done.md",
@@ -680,6 +681,10 @@
     {
       "file": "specs/477-lane-builder-followups/archive/tasks-done/563-T663-T712.md",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
       "file": "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
