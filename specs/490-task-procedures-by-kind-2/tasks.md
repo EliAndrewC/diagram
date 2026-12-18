@@ -55,3 +55,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T60 [kind: local/tooling] make queue-add amends an open entry's waits= only, so splitting a file out of a conversion's files= (the split 490 T02's opening check prescribes for rust/guard/src/guards/pool_idle_hooks.rs, 2026-12-18) needed a hand edit of queue.txt under COORDINATOR_EDIT_OK; let queue-add drop or add files= paths on an open entry, read back through the queue's parser
       research: rendering
+- [ ] T62 [kind: local/tooling] .claude/workflows/close-out.js builderRound (l.163-167) files a fix task with make task-add, which joins it to the run list to be worked at once (477 T464), then briefs it by hand - and the lane's runner briefs the same task first, so the hand brief is refused ('being briefed by the lane's runner') and the close-out stops at step 1 though the fix is being built: 490 T02's close-out, 2026-12-18 (490 T61). Let the round read 'being briefed by the lane's runner' as briefed and wait for that builder's hand-in, or file the fix task held from the run list
+      research: rendering
