@@ -52,18 +52,18 @@
   moved, 22 reviewers; the first overturn shares 0 of 18 rulings that say; `message-check`'s pass rate 0.840 to 0.388 from
   477 T96's 89 corrected ledger rows, the records moving, not the reader.
 
-## One decision.md and a checklist, or a rule a behavior (2026-12-16, 485 T138)
+## One decision.md and a checklist, or a rule a behavior (2026-12-16, 485 T138, moved to 490 T01)
 
 - **Weighed**: the old `decision.md`, its two measures and lines in prose, with a `self-assessment.md` checklist of six items,
   against a named rule for each behavior `calibration.rs` holds and a run of the command as its self-assessment.
-- **Taken**: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured` and `acts_on_nothing`, each cited
-  where the code holds it; the checklist's items folded into them (its figures from the records into `unread_said`, the
-  wording-only reader into `too_harsh`, every line a GUESS into each rule's line) and the run recorded under
-  `measurements/results/`.
+- **Taken**: a named rule for each behavior: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured`
+  and `acts_on_nothing`.
+- **Rejected**: the `decision.md` and its `self-assessment.md` checklist: a checklist item has no code site to cite and no
+  check reads it.
 - **Reopens**: a figure the command prints that no rule names, or a reviewer's reading acted on with no step declared here.
 - **Measurements**:
   - `measurements/results/2026-12-16T11-22-06Z/` (`measurements.jsonl` line 3, base `86f4b60e33`): 23 reviewers, none too
     harsh or too lenient, five under 20 runs (`process-format` new at 18); 0 of 47 capped-round rulings that say read
     `overturned`; 194 accepts silent, 469 `ask` rulings unread, 0 regression marks; 0.26 s. The landings trigger had counted 22
     `(make land)` ticks since line 2's base while more than 200 tasks were ticked on their promotion, so it was never owed
-    (why.md's `remeasured`; filed as 485 T160).
+    (why.md's `remeasured`; filed as 485 T160, moved to 490 T14).
