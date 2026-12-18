@@ -87,6 +87,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
     "rust/gate/crates/checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/checks/src/checks/process_idents/tests/later_run.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
