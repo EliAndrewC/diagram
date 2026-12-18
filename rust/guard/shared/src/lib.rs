@@ -39,8 +39,6 @@ pub mod html_text;
 pub mod iso;
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)
 pub mod lane_hold;
-// GUARD_EDIT_OK: feature 477 T750 - adding an operation, a recorded hold or pause read as a deliberate stop
-pub mod deliberate;
 // GUARD_EDIT_OK: feature 461 T63 - the lane's computed states, one reading the lane crate and the Stop rule share
 pub mod lane_log;
 // GUARD_EDIT_OK: feature 461 T20 - adding an operation, the lane's read mark (make lane-wait and the prompt hook)

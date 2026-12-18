@@ -12,7 +12,6 @@ cost: one read of a missing file at each coordinator prompt and Stop, each runne
 last-audited: never
 cadence-days: 30
 covers: STALE_S
-covers: REMIND_S
 ---
 
 461 T152 (`rust/guard/shared/src/lane_hold.rs`, `rust/gate/crates/lane/src/hold.rs`, `rust/guard/src/guards/pool_idle_hooks.rs`).
@@ -48,8 +47,3 @@ Decided and recorded, each with what was weighed:
 - `make land` AND `scripts/land-alone.sh` DO NOT READ THE HOLD. The hold exists FOR a landing by hand: a landing refused under
   it would refuse the landing it was placed to protect. The coordinator places it before and releases it after; the Stop rule
   catches one forgotten. Having the hand landing place and release it itself is filed, not built here.
-
-477 T750 (`rust/guard/shared/src/deliberate.rs`): a recorded hold is a deliberate stop - the lane's stall is not asked under it - and the
-stale-hold Stop is said ONCE a hold, its `LANE_HOLD_OK` escape retired. REMIND_S = 7200 s (the knob `DELIBERATE_STOP_REMIND_S`) is
-a GUESS: past it a hold nothing waits under is reminded once too, well past a hand landing's one gate run (0.3 to 28.5 minutes
-above). The falsifier above reads now as: a reminder for a hold still in use, or a forgotten hold left standing after its reminder.

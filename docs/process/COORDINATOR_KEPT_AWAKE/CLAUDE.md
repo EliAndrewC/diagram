@@ -13,9 +13,6 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
   are others'), nor the watchdog.
-- `deliberate_stop`: a recorded `make lane-hold` silences what it stopped: no Stop held over the lane's work or its
-  stall, no watchdog stall found, the heartbeat and frozen tier written owing nothing; the owed dispatch and owed list
-  still hold.
 
 **Escape**: a final-message line `LANE_WAIT_OK: <two words or more>` passes the Stop rules, recorded; over an owed
 dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.

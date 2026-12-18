@@ -78,7 +78,7 @@ fn excuses(why: &str) -> bool {
 #[cfg(test)]
 pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> Lane {
     let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
-    judge_lane_in(input, clone, proc, read.as_ref(), false)
+    judge_lane_in(input, clone, proc, read.as_ref())
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the lane rule asks the Stop's one reading of the lane (`read`, the clone's), parsed once a Stop
@@ -86,13 +86,11 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
-// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(super) fn judge_lane_in(
     input: &Value,
     clone: Option<&Path>,
     proc: &Path,
     read: Option<&lane_wake::Reading>,
-    held: bool,
 ) -> Lane {
     if !field(input, "agent_id").is_empty() {
         return Lane::Quiet;
@@ -122,12 +120,7 @@ pub(super) fn judge_lane_in(
             clone: clone.to_path_buf(),
         }
     };
-    // GUARD_EDIT_OK: feature 477 T750 - under a recorded hold (`held`) the lane resting is the hold working: no stall, no hold
-    // of the lane's work asked; the owed dispatch and the owed list's wake source still are (`COORDINATOR_KEPT_AWAKE.deliberate_stop`)
     let stall = || {
-        if held {
-            return None;
-        }
         lane_wake::heartbeat::stall_in(
             read,
             crate::shared::checks::now(),
@@ -169,10 +162,7 @@ pub(super) fn judge_lane_in(
     }
     // a lane-wait running passes the stall too: the wait writes its line each ceiling the stall lasts, and so wakes the session
     // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
-    match (
-        stall(),
-        (!held).then(|| lane_wake::holds_in(read)).flatten(),
-    ) {
+    match (stall(), lane_wake::holds_in(read)) {
         // GUARD_EDIT_OK: feature 477 T385 - a quiet lane with open owed items and no wake source holds the Stop
         (None, None) => unwoken(read, clone, transcript, &waiting, &watched),
         _ if waiting() => Lane::Quiet,
