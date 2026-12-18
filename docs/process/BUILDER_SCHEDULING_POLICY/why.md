@@ -60,5 +60,6 @@ remember them. So the order is one written record, every handout reads it, and a
   `mechanism` 2 and 8, `local` 1 and 2, `speed` 1 and 4 (its trend is the next cost found, which a deeper run would chase
   without end), `docs` 1 and 2. The cap counts the follow-ups under the kind of the task that shook them out. A task with no
   kind, or a tag that does not read, takes `run-follow-depth` 2 and `run-follow-cap` 10, the GM's defaults, GUESSes. Past a
-  cap the next follow-up is held as any filing and the run goes on with its list as it was, never stopped: one list, set by
-  `make pool-run`, which the session's handouts and the lane's runner both read. The run list itself is `POOL_TREES_KEPT_BUSY.run_list`'s.
+  cap the next follow-up is held as any filing and the run goes on with its list as it was, never stopped: the GM's cap
+  limits which follow-ups are worked, never the list he named. One list, set by `make pool-run`, which the session's handouts
+  and the lane's runner both read. The run list itself is `POOL_TREES_KEPT_BUSY.run_list`'s.

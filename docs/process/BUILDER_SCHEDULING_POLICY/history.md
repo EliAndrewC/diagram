@@ -141,8 +141,8 @@
 
 - **Weighed**: the next follow-up past the cap stopping the run, as 477 T344's line words it ("past which the run stops and
   says so"), against that follow-up held as any filing is and the run going on with its list.
-- **Taken**: held, the run going on (a plan review of 477 T344, the head of `pool_hold/run.rs`), in `follow_by_kind`: the
-  GM's cap limits which follow-ups are worked, never the list he named.
+- **Taken**: held, the run going on (a plan review of 477 T344, the head of `pool_hold/run.rs`), in `follow_by_kind` for the
+  reason why.md gives.
 - **Reopens**: a run whose listed tasks waited behind follow-ups held past its cap.
 
 ## The pick a brief departs from: the ranking's first, or the offer's (2026-12-16, 477 T602)
