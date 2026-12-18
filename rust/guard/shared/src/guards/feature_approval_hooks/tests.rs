@@ -1,6 +1,7 @@
 // The decider over a real tree and a fixture transcript (`tests/hooks/test-feature-approval-hooks.sh`, replayed through the shim, is the
 // verdict).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::json;
@@ -250,7 +251,10 @@ const OVERFLOW: &str = "# x\n\n**Approved**: overflow of 477 (the GM, 2026-12-18
 fn overflowed(tag: &str, n: usize, spec_477: &str) -> (crate::tempdir::TempDir, String, String) {
     let made = repo_with(tag, &[("477-long", spec_477)]);
     let boxes = |from: usize, to: usize| -> String {
-        (from..=to).map(|i| format!("- [x] T{i:02} x\n")).collect()
+        (from..=to).fold(String::new(), |mut folded, i| {
+            let _ = writeln!(folded, "- [x] T{i:02} x");
+            folded
+        })
     };
     let d = format!("{}/specs/477-long", made.1);
     std::fs::write(format!("{d}/tasks.md"), boxes(n / 2 + 1, n)).unwrap();
