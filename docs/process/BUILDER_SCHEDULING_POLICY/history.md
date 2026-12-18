@@ -13,7 +13,7 @@
 - **Weighed**: a departure from the pick passed silently, against refused naming the pick with an escape stating its ground.
 - **Taken**: `departure_refused` and its `SCHED_OK` escape, its ground recorded (461 T82, FR-011: the pick cannot be worked
   yet for a reason the tool cannot see); a re-brief of a held tree's tasks no departure, a decision of 461 T82
-  (its plan section's step 4, D4: it spends no free builder).
+  (the head of `builder_brief.rs` in the task crate, and 461 T82's plan section, step 4: it spends no free builder).
 - **Reopens**: a brief taken on `SCHED_OK` for more than 10% of the briefs in the span of the last 50 landed tasks (a
   GUESS), the order then too often wrong for the work.
 
