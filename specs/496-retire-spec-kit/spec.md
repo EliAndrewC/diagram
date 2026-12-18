@@ -201,18 +201,20 @@ that is). The GM sees the list before anything is deleted.
 - **SC-001** (FR-001, FR-007): every heading and numbered clause of the constitution, and every file US3 scenario 3's search gives,
   is covered by at least one inventory row or marked as holding no rule of ours, checked by a second reader who looks for a rule
   with no row.
-- **SC-002** (FR-002): the GM's answer to the list is dated and quoted in this feature's record, and the first commit that deletes
-  anything comes after it.
+- **SC-002** (FR-002): the list shown to the GM holds every inventory row ruled dropped or already enforced, the constitution's and
+  FR-007's, and names the change log; his answer to it is dated and quoted in this feature's record, and the first commit that
+  deletes anything comes after it.
 - **SC-003** (FR-004, FR-005): `constitution.md` is gone, and a search for "constitution" and for "Principle" or a bracketed "(N)" with a
   Roman numeral, each in any case, over tracked files finds only FR-005's exceptions and uses of the words that do not mean this
   document.
-- **SC-004** (FR-003): for every row ruled still wanted, the home it names holds the rule.
+- **SC-004** (FR-003, FR-007): for every row ruled still wanted, the home it names holds the rule at the landing that deletes the
+  file the rule came from.
 - **SC-005** (FR-006, FR-007, FR-009): `git ls-files .specify .claude/skills` lists no Spec Kit file, and no `.specify/` directory is
   needed by any tool: the gate, a claim, a trial's start and the source archive's search run in a tree without one.
 - **SC-006** (FR-010): for each ledger that hands out numbers - feature numbers, download ids and prefixes - a test in which the old
   path's taker and the new one run at once yields two different numbers.
-- **SC-007** (FR-011, FR-008): a search for "speckit", "spec-kit" and "spec kit" in any case over live files finds only FR-005's and
-  FR-011's exceptions.
+- **SC-007** (FR-011, FR-008): once the rename has landed, a search for "speckit", "spec-kit" and "spec kit" in any case over live
+  files, comments in code files among them, finds only FR-005's and FR-011's exceptions.
 - **SC-008** (FR-012): `make done` is green at each landing, and the open-feature list gives the same features before and after the
   rename.
 
