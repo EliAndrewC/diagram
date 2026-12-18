@@ -229,7 +229,7 @@ pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String
 
 // The directory under `clone/specs` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
 // `staging` holds none.
-fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
+pub(super) fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
     let names = super::super::facts::git_ok(clone, &["ls-tree", "--name-only", STAGING, "specs/"])?;
     names
         .lines()

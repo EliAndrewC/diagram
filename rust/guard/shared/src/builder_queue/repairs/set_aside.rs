@@ -124,6 +124,24 @@ impl<'a> Reader<'a> {
         ruled: Option<&str>,
         staged: bool,
     ) -> Option<String> {
+        let (trigger, made) = self.gates(key, tasks, ruled, staged).into_iter().next()?;
+        let state = made.map_or_else(
+            || "open, not yet made".to_owned(),
+            |(k, t)| format!("made, pending on {k} {t}: done where that task's hand-in lands"),
+        );
+        Some(format!("waits on the round arbiter's tooling fix {trigger} ({state}): its hand-in's ticks would be refused the same way until that fix lands"))
+    }
+
+    // GUARD_EDIT_OK: feature 489 T72 - adding an operation: the fixes a wait is on, each with its task, for the status line's count
+    // Each open tooling fix [`Self::waits`] holds that work for, by its trigger, with the task it is made and pending on (its feature's
+    // key and its id), none where it is not yet made.
+    pub(in crate::builder_queue) fn gates(
+        &mut self,
+        key: &str,
+        tasks: &[String],
+        ruled: Option<&str>,
+        staged: bool,
+    ) -> Vec<(String, Option<(String, String)>)> {
         let mut fixes = self.open_on_main(key);
         if staged && !fixes.is_empty() {
             if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
@@ -133,36 +151,39 @@ impl<'a> Reader<'a> {
         }
         // GUARD_EDIT_OK: feature 477 T352 - the done rows on develop and staging read only where a fix is open on main
         if fixes.is_empty() {
-            return None;
+            return Vec::new();
         }
         // GUARD_EDIT_OK: feature 486 T22 - the task a fix is pending on, read from its tracked pending row
         let pending = self.pending(key);
         let landed = self.landed(key);
         let cited = self.cited(key, tasks);
-        fixes.iter().find_map(|(trigger, _)| {
+        let gate = |(trigger, _): (String, String)| {
             // GUARD_EDIT_OK: feature 477 T643 - the fix's own work: its ruling's repair, or a task whose line cites it
-            if ruled == Some(trigger.as_str()) || cited.contains(trigger) {
+            if ruled == Some(trigger.as_str()) || cited.contains(&trigger) {
                 return None;
             }
             let made = pending
                 .iter()
-                .find(|(t, _)| t == trigger)
+                .find(|(t, _)| *t == trigger)
                 .and_then(|(_, named)| named.split_once(' '))
                 .map(|(k, t)| (k.to_owned(), t.to_owned()));
             // the repair of the task the fix is pending on carries it
-            if made.as_ref().is_some_and(|(k, t)| k == key && tasks.contains(t)) {
+            if made
+                .as_ref()
+                .is_some_and(|(k, t)| k == key && tasks.contains(t))
+            {
                 return None;
             }
             // GUARD_EDIT_OK: feature 477 T352 - the repair of the task a done row on develop or staging names carries the fix
-            if landed.iter().any(|(t, task)| t == trigger && tasks.contains(task)) {
+            if landed
+                .iter()
+                .any(|(t, task)| *t == trigger && tasks.contains(task))
+            {
                 return None;
             }
-            let state = made.map_or_else(
-                || "open, not yet made".to_owned(),
-                |(k, t)| format!("made, pending on {k} {t}: done where that task's hand-in lands"),
-            );
-            Some(format!("waits on the round arbiter's tooling fix {trigger} ({state}): its hand-in's ticks would be refused the same way until that fix lands"))
-        })
+            Some((trigger, made))
+        };
+        fixes.into_iter().filter_map(gate).collect()
     }
 
     // GUARD_EDIT_OK: feature 477 T643 - the fix a task builds, which passes the builder count as a repair does

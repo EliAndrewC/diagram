@@ -12,14 +12,16 @@
 //   active` ([`slots`]) - X the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count,
 //   `make builders-set`, lowered to the living sampler's stepped one, `L7R_BUILDERS` over both; the sampler's liveness from its
 //   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
-//   holds, a repair's the lane's runner briefed among them, whose holder wrote a line of the event log within 15 minutes - a
-//   dead builder's tree, still held, is none;
+//   holds whose holder wrote a line of the event log within 15 minutes - a dead builder's tree, still held, is none. A builder
+//   outside the count - a lane repair's, a batch fix-up's, a correctness-tier repair's - stands after them by its mark, `6 + 1LR /
+//   6 builders active` (489 T72, the GM's form); and the run list's tasks that will get a builder as one frees follow, `6 / 6
+//   builders active, 17 queued` (489 T72, `builder_queue::policy::queued`: held work and what waits on it left out);
 // - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
 //   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
-//   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
+//   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them, that phrase alone whatever the state (489 T72);
 // - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
 //   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
 //   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
@@ -33,7 +35,7 @@
 //   (489 T08, [`switched_off`]: an open batch is parked, never read as validating);
 // - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
 //   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
-//   queue's words and before a conflict's `stuck - ...` (`promotion: 5 queued (rebuilding tools since 3:24)`) - from the runner's
+//   queue's words (`promotion: 5 queued (rebuilding tools since 3:24)`), and never beside `stuck` (489 T72) - from the runner's
 //   own `rebuild` line to its `rebuilt`, `start` or `stop` line; and validation's likewise while any holder has the lane's tree's
 //   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
 //   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
@@ -115,7 +117,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
         )
     };
     [
-        slots(active(common), builder_queue::builders(Some(cwd))),
+        head(common, cwd),
         promotion(&lines, common, cwd),
         validation,
     ]
@@ -167,14 +169,19 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
-// The line's head (470 T150; 477 T417, the GM's form): `<active> / <n> builders active`, "builders" whatever the counts.
-fn slots(active: usize, n: usize) -> String {
-    format!("{active} / {n} builders active")
+// The line's head (470 T150; 477 T417, 489 T72, the GM's forms): `<active> / <n> builders active`, "builders" whatever the counts,
+// then `, <m> queued` where tasks of the run list wait for one.
+fn slots(active: &active::Active, n: usize, queued: usize) -> String {
+    format!("{active} / {n} builders active{}", waiting(queued))
 }
 
-// The builders working now under `common` (477 T417, [`active::count`]).
-fn active(common: &Path) -> usize {
-    active::count(common, Path::new("/proc"), std::time::SystemTime::now())
+// The head of the line under `common`, the slots read from `cwd`: the builders working now (477 T417, [`active::count`]) and the run
+// list's tasks queued for one (489 T72, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is.
+fn head(common: &Path, cwd: &Path) -> String {
+    let logs = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+    let active = active::count(&logs, Path::new("/proc"), std::time::SystemTime::now());
+    let queued = builder_queue::policy::queued::queued(&crate::wake::pool_tree(common), &logs);
+    slots(&active, builder_queue::builders(Some(cwd)), queued.len())
 }
 
 // The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).
@@ -231,8 +238,9 @@ fn tier_eject(v: &Value) -> bool {
 }
 
 // PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
-// taking of main in conflict ([`stuck`]) is said in the state's parentheses whatever the state: among a stuck snapshot's causes,
-// else after its state (`checking; stuck - main conflict: r4 queued`), else after the queue's words.
+// taking of main in conflict ([`stuck`]) is said in the parentheses whatever the state: among a stuck snapshot's causes, else in
+// place of its state and of a rebuild (489 T72; the GM 2026-12-18: "I do not need to see that something is both checking and stuck,
+// because it is known that it is not moving forward if it is stuck"), else after the queue's words.
 fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
     let mut repairs = stuck::Repairs::new(common);
     let conflict = repairs.conflict(lines, cwd);
@@ -255,8 +263,9 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
             if ejected && matches!(p, Promoting::Is("rechecking")) {
                 runs += 1;
             }
-            // the state's word, its run after it, then what it names: `stuck run #2 - develop red: r2 queued`
-            let (word, rest) = match (p, conflict) {
+            // a stuck promotion says what it is stuck on alone, never the state it was in (489 T72): the state's word and its run,
+            // then the causes - `stuck run #2 - develop red: r2 queued`, `stuck - main conflict: r4 queued`
+            let said = match (p, conflict) {
                 (Promoting::Stuck(owed), c) => {
                     let mut causes: Vec<String> = Vec::new();
                     for x in owed.iter().filter_map(|x| repairs.cause(x)).chain(c) {
@@ -264,43 +273,37 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
                             causes.push(x);
                         }
                     }
+                    let word = format!("stuck{}", run_no(runs));
                     if causes.is_empty() {
-                        ("stuck", String::new())
+                        word
                     } else {
-                        ("stuck", format!(" - {}", causes.join("; ")))
+                        format!("{word} - {}", causes.join("; "))
                     }
                 }
-                (Promoting::Is(s), Some(c)) => (s, format!("; stuck - {c}")),
-                (Promoting::Is(s), None) => (s, String::new()),
+                (Promoting::Is(_), Some(c)) => format!("stuck - {c}"),
+                (Promoting::Is(s), None) => {
+                    let rebuild = rebuilding.map(|r| format!("; {r}")).unwrap_or_default();
+                    format!("{s}{}{rebuild}", run_no(runs))
+                }
             };
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
-            let rebuild = rebuilding.map(|r| format!("; {r}")).unwrap_or_default();
-            return format!(
-                "{n} promoting{} ({word}{}{rest}{rebuild}){}",
-                since(v),
-                run_no(runs),
-                waiting(m)
-            );
+            return format!("{n} promoting{} ({said}){}", since(v), waiting(m));
         }
     }
     let queue = match staged_after(cwd, "develop") {
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} queued"),
     };
-    let said: Vec<String> = rebuilding
-        .into_iter()
-        .chain(conflict.map(|c| format!("stuck - {c}")))
-        .collect();
-    parenthesized(queue, &said)
+    let said = conflict.map(|c| format!("stuck - {c}")).or(rebuilding);
+    parenthesized(queue, said)
 }
 
-// `words` with `said` joined by `; ` in parentheses after it, or `words` alone where nothing is said.
-fn parenthesized(words: String, said: &[String]) -> String {
-    if said.is_empty() {
-        words
-    } else {
-        format!("{words} ({})", said.join("; "))
+// `words` with `said` in parentheses after it, or `words` alone where nothing is said.
+fn parenthesized(words: String, said: Option<String>) -> String {
+    match said {
+        Some(said) => format!("{words} ({said})"),
+        None => words,
     }
 }
 
@@ -412,7 +415,7 @@ fn validation(
     let rebuilding = rebuilding.or_else(|| {
         tree.map(|t| format!("rebuilding tools{}", since(&serde_json::json!({"utc": t}))))
     });
-    parenthesized(queue, &Vec::from_iter(rebuilding))
+    parenthesized(queue, rebuilding)
 }
 
 // What of an open batch runs at once, read from its lines in order.

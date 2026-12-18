@@ -726,6 +726,8 @@ mod unqueued;
 mod unpromoted;
 // 477 T344: the run list - only its work offered, in its order, its done line
 mod run;
+// 489 T72: the run list's tasks queued for a builder, the status line's count
+mod queued;
 // GUARD_EDIT_OK: feature 477 T539 - a tick-only task offered with the session's make tick, never a brief
 mod tick_only;
 // 477 T626: a [detection] task ranks first after an owed repair, above blocking

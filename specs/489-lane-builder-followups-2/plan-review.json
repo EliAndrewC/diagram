@@ -474,6 +474,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T72 (the GM 2026-12-18, three asks of the status line, `request.md`)": {
+   "sha256": "ca271aaf8701c16c580995a19365063330f510e2cae464930c9685620de7cb4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "0338c7fba903ef9e57cd6075b8837a681ab7b6776a64798556d3c8e9a097103f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3255,6 +3267,146 @@
      "why": "An evidence gap stated openly, not a change to what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 (the GM 2026-12-18, three asks of the status line, `request.md`)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "apart",
+     "summary": "Builders outside the count stand apart (`6 + 1LR / 6 builders active`), by the count's own reading; a repair given back to the session counts as any builder",
+     "class": "within",
+     "why": "The GM's own form, word for word; a repair inside the count is not one of the builders he asked to see apart."
+    },
+    {
+     "id": "marks",
+     "summary": "LR, FU and CR mark the three kinds outside the count; a `main r<n>` repair is LR whichever tier filed it",
+     "class": "within",
+     "why": "LR is the GM's. He asked whether other kinds sit in the numerator only, and the marks show them apart the same way. r622, the one he saw, reads LR."
+    },
+    {
+     "id": "queued-rule",
+     "summary": "A listed task counts when open, in no tree, not handed in, not held, needing a builder, and each task it waits on is ticked, under way or itself queued; one behind a held or unlisted task does not count",
+     "class": "within",
+     "why": "The GM's amendment on waits, condition by condition, the five-task chain included."
+    },
+    {
+     "id": "held-means",
+     "summary": "Held is a pool-hold, a reviewer's note, a ruling, a parked stage or an open GM question; work no builder takes (waits=session, a tick, a refused brief) is left out",
+     "class": "within",
+     "why": "He defined the count as tasks not held that will get a builder when one becomes available; none of these will."
+    },
+    {
+     "id": "not-holds",
+     "summary": "Passing waits (overlap with a held tree, a line not yet on develop, a lane batch, a day-after clause, a SCHED_OK pass, a tooling fix's wait) are not read as holds, so the count can stand above builder-next's offer",
+     "class": "within",
+     "why": "The GM counts what is not held and excludes what stands behind a held task. This rests on the block's statement that each of the six ends with no task or GM behind it, which the bundle does not let a reader check."
+    },
+    {
+     "id": "silent-at-zero",
+     "summary": "With no run list or nothing queued the line says nothing of a queued count",
+     "class": "within",
+     "why": "A display form for zero, the same as the line's other counts; every non-zero count is shown."
+    },
+    {
+     "id": "known-bound",
+     "summary": "A task left open to a rest, in a feature with no listed task, reads as handed in, so a listed task waiting on it counts as queued",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM counts a waiting task only if the task it waits on is on the run list, open and not held, or already being worked. This one is open, off the list and worked by nobody, so its waiter will get no builder and the count is wrong; the block's own rule says a task behind one off the list counts not at all. The only reason given is the cost of opening every feature that ever handed in. Cost is not impossibility, no request of his names a refresh cost, the cost is unmeasured, and as written the reading needs only the features of tasks a listed task waits on. Fix: read the rest for those waited-on tasks, so the waiter does not count unless that rest is itself queued or under way, with a test in policy/tests/queued.rs; and drop the bound from the section."
+    },
+    {
+     "id": "lane-phrase",
+     "summary": "A repair reads `r624 running` with no tree; a stuck promotion says `stuck - ...` alone, with no state and no rebuild beside it",
+     "class": "within",
+     "why": "The GM's own before and after forms. His words cover whatever runs in a builder, a task as well as a repair, and the block's `no tree named` is read that way."
+    },
+    {
+     "id": "stuck-run-number",
+     "summary": "A stuck snapshot keeps its `run #2`; a conflict said in place of a state drops that state's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He struck two things: which builder it runs in, and what the lane was doing when it became stuck. A run number is neither; it says which attempt is stuck, not a phase, and his example form carries none to remove. The block cites it as his separate ask (470 T130), which the bundle does not quote."
+    }
+   ],
+   "tasks": [
+    "T72"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T72 (the GM 2026-12-18, three asks of the status line, `request.md`)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "outside-apart",
+     "summary": "Builders outside the count shown as `6 + 1LR / 6 builders active`, read from the count's own runner_held_for; a repair given back to the session counts as any builder",
+     "class": "within",
+     "why": "The GM's own form; the numerator is the builders the limit bounds."
+    },
+    {
+     "id": "kind-marks",
+     "summary": "LR lane repair, FU batch fix-up, CR correctness-tier repair; a `main r<n>` repair is LR whichever tier filed it",
+     "class": "within",
+     "why": "LR is the GM's; he asked whether other kinds exist, and the task line asks a mark for each. r622, the case he saw, reads LR."
+    },
+    {
+     "id": "queued-rule",
+     "summary": "A listed, open, unheld, not-in-flight task a builder takes counts, where each task it waits on is ticked, under way or itself queued; behind a held or unlisted task it does not",
+     "class": "within",
+     "why": "The GM's definition and his amendment on sequential waits, clause by clause."
+    },
+    {
+     "id": "held-means",
+     "summary": "Held is a pool-hold, a reviewer's note, a ruling, a parked stage or an open GM question; work no builder takes (waits=session, a tick of other tasks, a refused brief) is left out",
+     "class": "within",
+     "why": "He asked for tasks not held that will get a builder when one becomes available; none of these will."
+    },
+    {
+     "id": "not-a-hold",
+     "summary": "An overlap, a line not yet on develop, a lane-batch wait, a day-after clause and a SCHED_OK pass do not drop a task, so the count can stand above builder-next's offer",
+     "class": "within",
+     "why": "He defined the count as tasks not currently held; each of these ends without a held task or a GM answer, and the difference from builder-next is stated."
+    },
+    {
+     "id": "tooling-fix-gate",
+     "summary": "A feature's open tooling fix is a wait on the task that builds it: held, it leaves the feature's tasks out",
+     "class": "within",
+     "why": "Applies his amendment: waiting on a held task is effectively held. Round 1's text had read this wait as no hold."
+    },
+    {
+     "id": "waits-any-feature",
+     "summary": "A wait on a task handed in, or left open to a rest, is read in whatever feature it names, listed or not",
+     "class": "within",
+     "why": "Removes round 1's known-bound, the NOT LEGITIMATE item: such a task no longer reads as handed in for want of a listed task in its feature."
+    },
+    {
+     "id": "silent-at-zero",
+     "summary": "With no run list or nothing queued, the line says nothing of the queue",
+     "class": "within",
+     "why": "His form shows a positive count; absence reads as none, as the line's other counts do."
+    },
+    {
+     "id": "lane-phrase",
+     "summary": "A repair reads `r624 running` with no tree; a stuck promotion says `stuck - ...` alone, no state and no rebuild",
+     "class": "within",
+     "why": "His stated form, `(stuck - main conflict: r624 running)`."
+    },
+    {
+     "id": "stuck-run-number",
+     "summary": "A stuck snapshot keeps its `run #2`; a conflict said in place of a state drops that state's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He struck the tree and the phase it was in when it stuck. The run number is which attempt, neither of those, and he did not ask for its removal; his own example, a main conflict, comes out exactly as he wrote it. The plan's 470 T130 quotation is outside the bundle and was not relied on."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3745,6 +3897,75 @@
      "summary": "make plan-delta bundling a section whose make decide review is still running, 3 of the 32, is filed as T94, to land before T89, instead of being fixed here.",
      "class": "within",
      "why": "It is neither of the two shapes the task line names but a separate cause the count turned up, with a mechanism of its own; it is stated with its cost, filed and ordered, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T72": {
+   "section_sha256": "0a920d1c05662a8acbda4c792c22a75f48b26be08b0f5ffe5f81ecba9582b5bc",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "outside-apart",
+     "summary": "Builders outside the count shown as `6 + 1LR / 6 builders active`, read from the count's own runner_held_for; a repair given back to the session counts as any builder",
+     "class": "within",
+     "why": "The GM's own form; the numerator is the builders the limit bounds."
+    },
+    {
+     "id": "kind-marks",
+     "summary": "LR lane repair, FU batch fix-up, CR correctness-tier repair; a `main r<n>` repair is LR whichever tier filed it",
+     "class": "within",
+     "why": "LR is the GM's; he asked whether other kinds exist, and the task line asks a mark for each. r622, the case he saw, reads LR."
+    },
+    {
+     "id": "queued-rule",
+     "summary": "A listed, open, unheld, not-in-flight task a builder takes counts, where each task it waits on is ticked, under way or itself queued; behind a held or unlisted task it does not",
+     "class": "within",
+     "why": "The GM's definition and his amendment on sequential waits, clause by clause."
+    },
+    {
+     "id": "held-means",
+     "summary": "Held is a pool-hold, a reviewer's note, a ruling, a parked stage or an open GM question; work no builder takes (waits=session, a tick of other tasks, a refused brief) is left out",
+     "class": "within",
+     "why": "He asked for tasks not held that will get a builder when one becomes available; none of these will."
+    },
+    {
+     "id": "not-a-hold",
+     "summary": "An overlap, a line not yet on develop, a lane-batch wait, a day-after clause and a SCHED_OK pass do not drop a task, so the count can stand above builder-next's offer",
+     "class": "within",
+     "why": "He defined the count as tasks not currently held; each of these ends without a held task or a GM answer, and the difference from builder-next is stated."
+    },
+    {
+     "id": "tooling-fix-gate",
+     "summary": "A feature's open tooling fix is a wait on the task that builds it: held, it leaves the feature's tasks out",
+     "class": "within",
+     "why": "Applies his amendment: waiting on a held task is effectively held. Round 1's text had read this wait as no hold."
+    },
+    {
+     "id": "waits-any-feature",
+     "summary": "A wait on a task handed in, or left open to a rest, is read in whatever feature it names, listed or not",
+     "class": "within",
+     "why": "Removes round 1's known-bound, the NOT LEGITIMATE item: such a task no longer reads as handed in for want of a listed task in its feature."
+    },
+    {
+     "id": "silent-at-zero",
+     "summary": "With no run list or nothing queued, the line says nothing of the queue",
+     "class": "within",
+     "why": "His form shows a positive count; absence reads as none, as the line's other counts do."
+    },
+    {
+     "id": "lane-phrase",
+     "summary": "A repair reads `r624 running` with no tree; a stuck promotion says `stuck - ...` alone, no state and no rebuild",
+     "class": "within",
+     "why": "His stated form, `(stuck - main conflict: r624 running)`."
+    },
+    {
+     "id": "stuck-run-number",
+     "summary": "A stuck snapshot keeps its `run #2`; a conflict said in place of a state drops that state's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He struck the tree and the phase it was in when it stuck. The run number is which attempt, neither of those, and he did not ask for its removal; his own example, a main conflict, comes out exactly as he wrote it. The plan's 470 T130 quotation is outside the bundle and was not relied on."
     }
    ],
    "verdict": "CLEAR"
