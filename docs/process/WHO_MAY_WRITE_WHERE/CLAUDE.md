@@ -4,8 +4,8 @@ Who may write where: a builder in its own pool tree, a spec agent commits its ow
 reset shell needs:
 
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
-  its task, Claude's scratch, `/tmp/l7r-check`, `/dev` and the common git directory's `l7r-handoffs/` and `l7r-reports/`; a
-  pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane runner's headless builder;
+  its task, any path opening `/tmp/claude-`, `/tmp/l7r-check`, `/dev` and the common git directory's `l7r-handoffs/` and
+  `l7r-reports/`; a pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane runner's headless builder;
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged in the coordinator's tree too.
 
@@ -14,7 +14,8 @@ reset shell needs:
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming `make ledger-owed ... COMMIT=`.
 
-**Escapes**, a reason of two words or more, recorded (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
+**Escapes**, a reason of two words and eight characters or more (a GUESS; less is refused), recorded
+(`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
 `BUILDER_CONFINE_OK="<reason>"` in the command, or the brief's line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write
 tools, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for the other two.
 

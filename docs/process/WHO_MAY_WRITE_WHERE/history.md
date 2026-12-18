@@ -27,7 +27,9 @@
   taking the path for a tree with uncommitted work while builders shared the coordinator's tree, and 1 of the 11 since builders moved to worktrees, the mistaken
   landing whose uncommitted work was its task's own code.
 - **Taken**: the guard, `builder_confined` (why.md; commit 56f48cd768); its replay of 2026-12-01's 260 builders' 4,753 writes
-  refused 6, none a write into the coordinator's tree, and the fixes it found cut the wrongly refused to 2.
+  refused 6, none a write into the coordinator's tree, and the fixes it found cut the wrongly refused to 2. The same commit
+  opened these places from the start: `/dev/`, and the common git directory's `l7r-handoffs/` and `l7r-reports/`, which a
+  builder's brief names.
 - **Reopens**: a builder's correct work refused, or a write landing outside its tree unrefused.
 
 ## The lane runner's headless builder: unseen, or confined (2026-12-02, 468 T92)
