@@ -108,6 +108,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T67 (the comment-only shortcut read a process-decision conversion as code; found on 490 T02's builder, 2026-12-18)": {
+   "sha256": "8a72df34343ebb4d1d65ea42b8693bc161ec991fa3b5ed6f8a990bb6bc9e630a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "66f1847cf68446e487fe7873a0d8bba9eca4549f8e727241aae5dded0e6459f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "120471bd0db07473a15b3849661da4b555bbda0b398e9263c44899d29d297098",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -615,6 +633,59 @@
      "summary": "Order and budget: one landing, before 490 T03's close-out",
      "class": "within",
      "why": "Matches the task line and the GM's order of improvements first, then the next trial; nothing here starts the rollout that waits for his go."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T67 (the comment-only shortcut read a process-decision conversion as code; found on 490 T02's builder, 2026-12-18)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "comments_only takes docs/process/<IDENT>/ident.json and refs.json as it takes a .md",
+     "class": "within",
+     "why": "The task line asks for exactly this, and it is an improvement found on trial 2 and made before trial 3's build, as the GM's 2026-12-18 words provide ('if you do see improvements, then go ahead and make the improvements')."
+    },
+    {
+     "id": "T67-2",
+     "summary": "Only those two names, only directly in a decision's own directory; every other .json stays code",
+     "class": "within",
+     "why": "The task line: 'any other .json still code'. The bound keeps the skip from reaching files nobody asked to skip."
+    },
+    {
+     "id": "T67-3",
+     "summary": "The skipped tests are left to the promotion; process-idents --delta still runs in builder-checks whatever the verdict",
+     "class": "within",
+     "why": "The task line names process-idents as the check that reads the two files, and the .md already has this treatment."
+    },
+    {
+     "id": "T67-4",
+     "summary": "Three real-tree tests of the checks crate (research_pointers, file_scale, stale_dirs) that meet the live files are reported and not run in the builder's tree",
+     "class": "within",
+     "why": "The task asked to read whether any test reads the live files and to say so; the plan says so and names them. They meet a .md the same way and the promotion runs them, so the .md treatment asked for is kept."
+    },
+    {
+     "id": "T67-5",
+     "summary": "builder-checks' printed line, the module header and the Makefile comment name the two files; the crate's CLAUDE.md row is left listing .md alone",
+     "class": "within",
+     "why": "The task line: 'No document changes: builder-checks says itself what it skipped'."
+    },
+    {
+     "id": "T67-6",
+     "summary": "Red-first cases: the two files read as comments, nine other paths still code, and the verdict over 490 T02's shape",
+     "class": "within",
+     "why": "The task line's red-first clause; the tests enforce what was asked."
+    },
+    {
+     "id": "T67-7",
+     "summary": "No wall time taken before and after; the saving stays the task line's GUESS, the result shown by the verdict on e9890fab70",
+     "class": "within",
+     "why": "Neither the request nor the task asks for a timing, and the plan states the absence and the guess plainly."
     }
    ]
   }

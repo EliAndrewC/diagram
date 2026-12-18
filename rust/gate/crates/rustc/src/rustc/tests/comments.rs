@@ -95,6 +95,30 @@ fn each_file_s_change_is_read_by_its_kind() {
 }
 
 #[test]
+fn a_process_decision_s_own_files_are_read_as_its_md_is() {
+    // 490 T67: 490 T02's builder (e9890fab70) changed comment lines, .md and these two, and ran every test of two crates
+    for name in ["ident.json", "refs.json"] {
+        let path = format!("docs/process/BUILDER_SCHEDULING_POLICY/{name}");
+        assert!(comments_only(&path, "{}", "{\"a\": 1}"), "{path}");
+        // new, then gone
+        assert!(comments_only(&path, "", "{}") && comments_only(&path, "{}", ""));
+    }
+    for path in [
+        "docs/process/claims-index.json",
+        "docs/process/ident.json",
+        "docs/process/NO_POLLING/calibration.json",
+        "docs/process/NO_POLLING/assessments/2026-12-15/run.json",
+        "docs/process/NO_POLLING/assessments/ident.json",
+        "docs/process//ident.json",
+        "docs/settings/X/ident.json",
+        "a/docs/process/X/refs.json",
+        "ident.json",
+    ] {
+        assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");
+    }
+}
+
+#[test]
 fn the_verdict_reads_the_tree_s_delta() {
     let dir = l7r_shared::tempdir::TempDir::new("485-t58-comments");
     let root = dir.path();
@@ -118,6 +142,21 @@ fn the_verdict_reads_the_tree_s_delta() {
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments");
     assert!(why.contains("the 3 changed file(s)"), "{why}");
+
+    // a conversion's shape (490 T02's e9890fab70): the decision's ident.json and refs.json beside them (490 T67)
+    let ident = root.join("docs/process/BUILDER_SCHEDULING_POLICY");
+    std::fs::create_dir_all(&ident).unwrap();
+    for name in ["ident.json", "refs.json", "why.md"] {
+        std::fs::write(ident.join(name), "{}\n").unwrap();
+    }
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "comments", "{why}");
+    assert!(why.contains("the 6 changed file(s)"), "{why}");
+    std::fs::write(root.join("docs/process/claims-index.json"), "{}\n").unwrap();
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "code");
+    assert!(why.contains("1 of 7 changed file(s)"), "{why}");
+    std::fs::remove_dir_all(root.join("docs")).unwrap();
 
     // code, past three files shortened; a file not text is code
     for (i, name) in ["a.rs", "b.rs", "d.rs"].iter().enumerate() {

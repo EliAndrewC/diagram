@@ -7,7 +7,9 @@
 //
 // - `comments`: every change is a comment - a `.rs` file the same once its comments are taken out, doc comments (`///`, `//!`,
 //   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell file's or a Makefile's
-//   changed lines each a `#` comment, a `.md` file's any line. No build, test or lint runs; the correctness tier's promotion runs
+//   changed lines each a `#` comment, a `.md` file's any line, a process decision's own `docs/process/<IDENT>/ident.json` or
+//   `refs.json` any line as its `.md` is (490 T67: check process-idents, which runs whatever this says, reads them; 490 T02's
+//   conversion of comment lines, .md and those two ran every test of two crates). No build, test or lint runs; the correctness tier's promotion runs
 //   them as always, so a doc line clippy refuses (lane-486's r530, `doc_lazy_continuation` on a `//!` line) is red there, not here
 //   (the plan review of 2026-12-15: the GM's words part no comment from another).
 // - `code`: anything else, so every check runs as before. A file it cannot read or a base it cannot find is `code` too: the answer
@@ -147,11 +149,21 @@ fn uncommented(text: &str) -> Vec<&str> {
     out
 }
 
+// Is `path` a process decision's own `ident.json` or `refs.json`, directly in its `docs/process/<IDENT>/` (490 T67)? No other .json.
+fn decision(path: &str) -> bool {
+    path.strip_prefix("docs/process/")
+        .and_then(|rest| rest.split_once('/'))
+        .is_some_and(|(ident, name)| {
+            !ident.is_empty() && (name == "ident.json" || name == "refs.json")
+        })
+}
+
 // Is the change of `path` from `old` to `new` comments alone (either side empty where the file is new or gone)?
 pub(super) fn comments_only(path: &str, old: &str, new: &str) -> bool {
     let ext = Path::new(path).extension().and_then(|e| e.to_str());
     match ext {
         Some("md") => true,
+        Some("json") => decision(path),
         Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
         _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
     }
@@ -186,7 +198,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     }
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments or .md lines - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines or a process decision's ident.json and refs.json - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).copied().collect();
     let more = if code.len() > 3 { " ..." } else { "" };
