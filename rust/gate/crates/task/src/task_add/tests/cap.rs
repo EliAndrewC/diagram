@@ -2,6 +2,7 @@
 // holds, and any task in a Closed feature, nothing written, naming the feature's successors or, with none, the GM's two routes.
 
 use l7r_gate_core::ci::fixtures::put;
+use std::fmt::Write as _;
 
 use super::{landed, quick_repo, words};
 use crate::tests::env_of;
@@ -13,14 +14,11 @@ fn feature_of(
     spec: &str,
 ) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = quick_repo(tag);
-    let boxes: String = (1..=n)
-        .map(|i| {
-            format!(
-                "- [{}] T{i:02} task {i}\n",
-                if i % 2 == 0 { "x" } else { " " }
-            )
-        })
-        .collect();
+    let mut boxes = String::new();
+    for i in 1..=n {
+        let mark = if i % 2 == 0 { "x" } else { " " };
+        let _ = writeln!(boxes, "- [{mark}] T{i:02} task {i}");
+    }
     put(&root, "specs/9001-x/tasks.md", &boxes);
     put(&root, "specs/9001-x/plan.md", "");
     put(&root, "specs/9001-x/spec.md", spec);
