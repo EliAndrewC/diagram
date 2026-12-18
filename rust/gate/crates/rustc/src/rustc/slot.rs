@@ -78,13 +78,14 @@
 // its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
 // so `around` and `around_small` wait out that lock first, holding nothing, by these knobs, and only then take a slot.
 //
-// THE ROOM SLOTS (feature 472 T11, a trial, `slot/room.rs`): past the count, `L7R_BUILD_SLOTS_ROOM` wide slots - two since 489 T74's
-// trial of a fourth wide build at once - taken only where every counted slot is held, by the shell's tool builds too, their start
-// marks `room` and `room-2`. No memory reading gates them since 477 T631: the token pool bounds the rustc.
+// THE ROOM SLOT (feature 472 T11, a trial, `slot/room.rs`): past the count, `L7R_BUILD_SLOTS_ROOM` wide slots (one) open only while
+// the containers' shared memory cap, as the sampler's fresh row reads it, leaves a wide build's 2.54 GiB plus 0.5; taken only where
+// every counted slot is held, its start mark `room`. 461 T249 found CPU, not memory, binding two slots; the shared cap is the room's
+// gate, never a fixed third.
 //
 // THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358, `slot/ahead.rs`): while a build waiting for a wide slot holds the `ahead`
 // file beside the slots - the coordinating session's own tool build, the GM's message waiting on its call - no other taker takes a
-// counted wide slot, so the next one freed is that build's; the lane and the room slots are not touched.
+// counted wide slot, so the next one freed is that build's; the lane and the room slot are not touched.
 //
 // THE TOKEN POOL (477 T700, `slot/pool.rs`; 477 T628's fixed -j a slot retired): every cargo a slot's take starts joins the
 // machine's one pool of compiler tokens through a jobserver fifo of its own, so a lone build takes every token and the rustc at
@@ -132,7 +133,7 @@ pub(super) const USE: &str = "slot-small";
 // own -j since 477 T628, `slot/jobs.rs`): at the peaks each of three ran about 15 rustc, so two fill the cores. Two at once was the measured state at two builders
 // (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
 // unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
-// and a fourth are the room slots (`slot/room.rs`, the trials of 472 T11 and 489 T74), never this count's.
+// opens with the shared cap's room alone (`slot/room.rs`, 472 T11's trial), never by this count.
 pub(super) const DEFAULT: usize = 2;
 // PROCESS: GUESS
 // THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
@@ -170,7 +171,8 @@ pub(super) struct Slots {
     // to hold slots on purpose (451 T355's `lint-wait.sh`). Its waits are the script's, not the machine's: the `slot-wait` and
     // `slot-small` lines say `"scratch": true` (`phase.rs`), and the readers book them to no category.
     pub(super) scratch: bool,
-    // The room slots past `count` (feature 472 T11, `room.rs`); none on the lane, a test's world or a run under a holder.
+    // The room slots past `count` (feature 472 T11, `room.rs`): open only while the containers' shared memory cap has a wide
+    // build's room; none on the lane, a test's world or a run under a holder.
     pub(super) room: Option<room::Room>,
     // The machine's token pool each cargo a take of these slots starts joins (477 T700, `pool.rs`); none on a test's world, a run
     // under a holder or at `L7R_BUILD_TOKENS=0`.
@@ -265,8 +267,8 @@ impl Slots {
 // (`take_every`, feature 470 T48).
 pub(super) struct Hold {
     _files: Vec<File>,
-    // The start mark's name of the room slot held (`room::place`, feature 472 T11); none for any other slot.
-    room: Option<&'static str>,
+    // Whether the slot held is a room slot past the count (feature 472 T11), which its start mark names `room`.
+    room: bool,
     // The call joined to the token pool (477 T700, `pool.rs`): its tokens and fifo, freed and removed with the hold.
     _pool: Option<pool::Joined>,
 }
@@ -275,7 +277,7 @@ impl Hold {
     fn of(file: File) -> Self {
         Self {
             _files: vec![file],
-            room: None,
+            room: false,
             _pool: None,
         }
     }
@@ -283,13 +285,17 @@ impl Hold {
     // Whether this is a room slot's hold (`room.rs`); the checks read it through `mark_as`.
     #[cfg(test)]
     pub(super) fn room(&self) -> bool {
-        self.room.is_some()
+        self.room
     }
 
-    // The start mark's `slot` for this hold: `room` (`room-2` past the first) for a room slot's, whichever path took it (the checks' wide take, the lane's
+    // The start mark's `slot` for this hold: `room` for a room slot's, whichever path took it (the checks' wide take, the lane's
     // overflow, the pre-warm - lane-147's review f203), so the trial counts every room take; else `plain`, the taker's own name.
     pub(super) fn mark_as<'a>(&self, plain: &'a str) -> &'a str {
-        self.room.unwrap_or(plain)
+        if self.room {
+            "room"
+        } else {
+            plain
+        }
     }
 }
 
@@ -333,8 +339,8 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
     slots.dir.join(format!("{}-{i}", slots.stem))
 }
 
-// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held
-// (feature 472 T11); none where every one is held; an error where there are no slots to ask. No counted wide
+// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held and the
+// shared cap has room (feature 472 T11); none where every one is held; an error where there are no slots to ask. No counted wide
 // slot while a build waits ahead (477 T358, `ahead.rs`).
 fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
     let counted = if ahead::waiting(slots) {
@@ -351,7 +357,7 @@ fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
         if let Some(file) = lock_at(slots, i, who)? {
             return Ok(Some(Hold {
                 _files: vec![file],
-                room: Some(room::place(i - slots.count)),
+                room: true,
                 _pool: None,
             }));
         }
@@ -534,7 +540,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
     let held = |files: Vec<File>| {
         (!files.is_empty()).then_some(Hold {
             _files: files,
-            room: None,
+            room: false,
             _pool: None,
         })
     };
@@ -774,7 +780,7 @@ pub(super) fn with_pool(hold: Option<Hold>, join: Option<pool::Joined>) -> Optio
         }),
         (None, Some(j)) => Some(Hold {
             _files: Vec::new(),
-            room: None,
+            room: false,
             _pool: Some(j),
         }),
     }

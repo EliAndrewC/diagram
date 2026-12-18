@@ -9,7 +9,7 @@
 // held no other taker takes a COUNTED wide slot: `first_free` and `spare` read none free, so a check's take waits, a pre-warm starts
 // nothing, and the next counted slot freed is the waiter's, which then lets `ahead` go. It adds no build to the machine - one
 // reordering of who takes the next slot - so the slots' memory budget is as it was. NOT ahead of the small lane, which a wide build
-// never takes, nor of a room slot (`room.rs`), which any build may take meanwhile - the waiter too since 489 T74, whichever frees first. A waiter that dies frees
+// never takes, nor of a room slot (`room.rs`), which the waiter does not take: those stay their takers'. A waiter that dies frees
 // the file with its lock, as a slot's holder does.
 
 use std::path::Path;

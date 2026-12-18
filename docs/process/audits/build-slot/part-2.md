@@ -85,17 +85,3 @@ first by them cuts the replayed wait 19%, by the kind alone 18%, by the true sec
 length cuts no more than one more ordinary place does (69% each, with memory and slowdown not charged). Left for more data:
 nothing is changed here. 489 T73 (say the run list is running dry) and T74 (a fourth place on trial) are filed, and T58's
 shortest-first is not earned by these figures.
-
-## The fourth wide place, on trial (489 T74)
-
-Opened 2026-12-18: `slot/room.rs`'s `EXTRA_DEFAULT` goes from 1 to 2, so two counted and two room slots run four wide builds at once,
-and `build-slot.sh`'s tool builds, which took the counted ones alone, take the room slots too. Earned by 489 T56's replay: a fourth
-place that takes any build cut the wait for a slot 69%, where shortest first cut 18 to 21%. The replay charged nothing for memory or
-for builds slowed by sharing, so the trial measures both. Before, measured 2026-12-17T21:00Z to 12-18T15:05Z by
-`docs/records/measurements/2026-12-18/489-t74-fourth-place/trial.py` (`results.md` beside it): 1,591 s an hour waiting for a slot and
-945 s for a compiler token, anonymous memory 6.0 GiB at its peak, test builds 7.9 s, coverage builds 88.9 s and tool builds 20.3 s at
-the median. There is no memory gate: 477 T631 dropped the reading, which bounded nothing, and the token pool holds the rustc at
-eight whatever the places. Left for more data: the after half is 489 T81's. Falsifier: an OOM kill, or anonymous memory over 8 GiB with
-four wide builds running; the slot and token waits together less than a quarter lower in hours as busy; or a kind's median build up
-by more than a quarter for more seconds than the waits saved. Any one sends it back to one room slot (`L7R_BUILD_SLOTS_ROOM=1` at
-once). The thresholds are GUESSes. Hold marks name the fourth place `room-2`.

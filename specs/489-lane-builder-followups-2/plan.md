@@ -200,3 +200,49 @@ amendment first.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T74 (why: 489 T56's replay found a fourth place for any build cuts the wait for a slot more than any ordering of the queue does)
+
+- **Approach**: `EXTRA_DEFAULT` in `rust/gate/crates/rustc/src/rustc/slot/room.rs` goes from 1 to 2, so two counted and two room slots
+  run four wide builds at once, and `scripts/hooks/lib/build-slot.sh`'s tool builds, which took the counted slots alone, take the room
+  slots too: the replay's fourth place takes any build. A hold in it is marked `room-2`. `L7R_BUILD_SLOTS_ROOM=1` is the way back.
+  No memory gate is added: the task line names the room slot's, which 477 T631 removed because the reading bounded nothing; the token
+  pool holds the compilers at eight whatever the places. The before half of the trial, measured 2026-12-17T21:00Z to 12-18T15:05Z,
+  method: the hold marks joined to the `Phase` lines, with the sampler's rows
+  (`docs/records/measurements/2026-12-18/489-t74-fourth-place/trial.py`): 28,770 s waiting for a slot, 17,080 s for a compiler token
+  with the slot held, anonymous memory 6.0 GiB at its peak. Red-first, observed 2026-12-18, method: the changed tests run on the old
+  code: 2 of the 6 tests of `rustc::tests::room` and the pre-warm's room test, and 4 of the 115 checks of `tests/hooks/test-l7r-gate.5.sh`.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the fourth wide place | n/a: tooling, no map drawn | n/a | none | n/a |
+
+### T74 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder's compile does not wait for a place while the machine has room for it.
+2. **The constraints.** T74's task line; memguard's kill line; the token pool's count and the coordinator's build waiting ahead stay as they are.
+3. **Where each comes from.** O: 489 T56's replay and this task's before half; G: the GM's queuing talk of 2026-12-18 in 489's `request.md`.
+4. **Do they describe the world here?** In part: the replay does not charge for memory or slowdown. The before half also shows waits for a
+   compiler token, which a fourth build may lengthen; that is why the trial judges the two waits together.
+5. **The order.** Before T81, the trial's after half. 489 T76, the lowered memory limit, checks these places against the lower limit.
+6. **The exits.** Green: the tests below and `make builder-checks CRATE=rust/gate/crates/rustc`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `a_fourth_wide_build_runs_by_default_and_marks_its_place`, `the_room_is_read_from_the_environment`, and the
+   suite's section 18: the third and fourth places taken by a tool build, none past a setting of 1, one taken behind a build waiting ahead. Whether the place earns its keep is T81's to say.
+10. **Before moving a constant.** `EXTRA_DEFAULT`, a GUESS setting: `room.rs`, `slot.rs`, `ahead.rs`, the crate's guide and the audit are restated with it.
+11. **Before fitting things into room.** Memory: the container's anonymous memory peaked at 6.0 GiB with three wide builds running, against memguard's kill at about 9.3 GiB, measured 2026-12-18 (the sampler's rows).
+12. **Before any fix.** Builders and the other trees waited 28,770 s for a slot in 18.1 h, measured 2026-12-18 (the before half).
+
+**Limits accepted**
+- The after half cannot be measured before this lands. The thresholds that end the trial are GUESSes, labeled in the audit.
+- A build in another tree takes the fourth place only once that tree carries this code.
+
+**Found and left?**
+- The trial's after half. Not fixed here: the place must be live for a working day first. Filed as T81; lands before T58.
+
+**Performance work?** Yes, the builders' loop, not the engine: at the most 69% of the slot wait, measured 2026-12-18 (489 T56's replay, which charges nothing for sharing).
+
+**Decided by a measurement?** Yes, left for more data: `docs/process/audits/build-slot/part-2.md`, "The fourth wide place, on trial
+(489 T74)", naming `docs/records/measurements/2026-12-18/489-t74-fourth-place/results.md`.
+

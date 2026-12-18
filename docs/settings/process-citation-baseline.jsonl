@@ -289,6 +289,7 @@
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"OVERFLOW","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot/mark.rs","name":"ROTATE_BYTES","kind":"rust","init":"4 << 20"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot/room.rs","name":"EXTRA_DEFAULT","kind":"rust","init":"1"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"BAR","kind":"rust","init":"0.1"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"RUNS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"CALIBRATE","kind":"rust","init":"15"}

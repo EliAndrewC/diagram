@@ -17,14 +17,10 @@
 # for when the waits in `make task-time` cost more than the memory: what would move the default is a tool build measured under 1.42.
 
 # THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
-# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (2; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
+# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
-#
-# THE ROOM SLOTS (489 T74, a trial; `slot/room.rs` says why): a tool build takes a room slot too, after the counted wide ones - until
-# then it waited for a counted one with the room slot free - since the replay that earned the fourth place let any build take it. A
-# build behind one waiting ahead may take one, as a check's does: `ahead` holds back the counted slots alone.
 #
 # THE TOKEN POOL (477 T707; `rust/gate/crates/rustc/src/rustc/slot/pool.rs`, 477 T700, says why): no slot has a fixed -j since the
 # pool, and these builds kept one (`L7R_BUILD_JOBS` 3, `L7R_BUILD_JOBS_SMALL`, `L7R_BUILD_JOBS_CRITICAL` 8), outside the pool's count.
@@ -40,8 +36,8 @@
 # BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports L7R_BUILD_SLOT_HELD where one was taken.
 # THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358): <ahead> non-empty - the caller's tree is the registry's coordinator
 # (`build_slot_ahead_of`) - holds the `ahead` file beside the slots from its first look until it holds a slot, so no other taker
-# takes a counted wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
-# call, finding `ahead` held, takes no counted wide slot until it has gone (a room slot it may, 489 T74; the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
+# takes a wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
+# call, finding `ahead` held, takes no wide slot until it has gone (the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
 # Where a second coordinator build holds it, this one waits behind it as any other call does.
 # ON THE CRITICAL PATH (477 T689, T707): <critical> non-empty takes the pool's reserved tokens too, as a run marked
 # `L7R_BUILD_CRITICAL` does (`slot/critical.rs`) - the develop tool refresh passes it, the lane's runner waiting on it under the tools
@@ -50,15 +46,12 @@ build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-2}
   # PROCESS: GUESS - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
-  # PROCESS: GUESS - the room slots past the count, `slot/room.rs`'s `EXTRA_DEFAULT` (489 T74)
-  local room=${L7R_BUILD_SLOTS_ROOM:-2} place
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   case $wide in ''|*[!0-9]*) wide=2 ;; esac
   case $small in ''|*[!0-9]*) small=2 ;; esac
-  case $room in ''|*[!0-9]*) room=2 ;; esac
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   [ "$wide" -eq 0 ] && return 0
   local mark=${L7R_BUILD_CRITICAL:-}
@@ -77,7 +70,7 @@ build_slot_take() {
     for ((i = 0; i < crit; i++)); do files+=("critical-$i"); done
   fi
   [ "${L7R_TOOL_BUILD_SLOT:-wide}" = small ] && for ((i = 0; i < small; i++)); do files+=("small-$i"); done
-  for ((i = 0; i < wide + room; i++)); do files+=("slot-$i"); done
+  for ((i = 0; i < wide; i++)); do files+=("slot-$i"); done
   began=${EPOCHREALTIME/[.,]/}
   while :; do
     # ahead of the wide slots (477 T358): the coordinator's build takes `ahead` where it can; any call not holding it, where another holds it, is behind
@@ -87,7 +80,7 @@ build_slot_take() {
     fi
     [ -z "$afd" ] && _build_slot_ahead_held "$dir" && behind=1
     for f in "${files[@]}"; do
-      [ -n "$behind" ] && [ "${f%%-*}" = slot ] && [ "${f#slot-}" -lt "$wide" ] && continue
+      [ -n "$behind" ] && [ "${f%%-*}" = slot ] && continue
       # (the group's redirection, not exec's: `exec {fd}<> f 2>/dev/null` would send the shell's stderr to /dev/null for good)
       if ! { exec {fd}<> "$dir/$f"; } 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
@@ -102,10 +95,7 @@ build_slot_take() {
         BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && BUILD_SLOT_KIND=small
         [ "${f%%-*}" = critical ] && BUILD_SLOT_KIND=critical
         export L7R_BUILD_SLOT_HELD=1
-        place=${f%%-*}
-        # a room slot's mark names its place, as slot.rs's `mark_as` does: `room`, and `room-2` for any past the first
-        if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
-        _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
+        _build_slot_mark "$dir" "${f%%-*}" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
         _build_slot_join "$dir" "$critical"
         return 0
@@ -341,7 +331,7 @@ build_slot_phase() {
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
 }
 
-# _build_slot_mark <dir> <place> <who> <tree> <name> <step>: THE HOLD'S START MARK (feature 470 T49) - one JSON line appended to
+# _build_slot_mark <dir> <file stem> <who> <tree> <name> <step>: THE HOLD'S START MARK (feature 470 T49) - one JSON line appended to
 # <dir>/holds.jsonl at the take, the line `rust/gate/crates/rustc/src/rustc/slot/mark.rs` writes for a check's cargo (its header says
 # why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases` for `tests/hooks/guard-cases.sh`,
 # whose Phase line closes it since 470 T78), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
@@ -350,7 +340,8 @@ build_slot_phase() {
 # (`_build_slot_make`), as the Phase writer reads it.
 _build_slot_mark() {
   local dir=$1 slot=wide file=$1/holds.jsonl size t0 us=${EPOCHREALTIME/[.,]/} make
-  case $2 in small|critical|room|room-2) slot=$2 ;; esac
+  [ "$2" = small ] && slot=small
+  [ "$2" = critical ] && slot=critical
   size=$(stat -c %s "$file" 2>/dev/null || echo 0)
   [ "$size" -ge 4194304 ] && mv -f "$file" "$dir/holds.1.jsonl" 2>/dev/null
   TZ=UTC printf -v t0 '%(%Y-%m-%dT%H:%M:%S)T.%03dZ' "$((us / 1000000))" "$(((us % 1000000) / 1000))"
