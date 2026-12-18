@@ -57,3 +57,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T61 [kind: docs/tooling] BUILDER_SCHEDULING_POLICY process-format fix round 1 of T02: /diagram/.git/l7r-close-out/490-T02-format1.md, the findings verdict-apply set aside: verdict-apply: BUILDER_SCHEDULING_POLICY - 8 applied, 3 set aside; committed 9855c8ba0c
       research: rendering
+- [ ] T62 [kind: local/tooling] .claude/workflows/close-out.js builderRound (l.163-167) files a fix task with make task-add, which joins it to the run list to be worked at once (477 T464), then briefs it by hand - and the lane's runner briefs the same task first, so the hand brief is refused ('being briefed by the lane's runner') and the close-out stops at step 1 though the fix is being built: 490 T02's close-out, 2026-12-18 (490 T61). Let the round read 'being briefed by the lane's runner' as briefed and wait for that builder's hand-in, or file the fix task held from the run list
+      research: rendering
