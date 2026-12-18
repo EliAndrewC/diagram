@@ -51,3 +51,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T23 [kind: docs/tooling] (waits: T21-T22 land) comments in code files drop Spec Kit's name (plan D8; spec FR-011, US5 scenario 1): every comment in rust/, scripts/, the Makefile, .gitignore and tests/ naming it reworded, the GM's quoted words and FR-011's exception left; no code line changes
       research: rendering
+- [ ] T24 [kind: docs/tooling] (waits: T01-T23 land) the closing searches over the whole tree (plan D9; spec SC-003, SC-005, SC-007, SC-008): SC-003's with FR-005's exceptions alone, each run and its result recorded, each hit named as one of the spec's exceptions or fixed here
+      research: rendering
