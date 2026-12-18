@@ -55,10 +55,16 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   the ref's slashes kept), a lane batch landed (`batch:`); `make owe WHEN=` with one of them starts one, a date starts none, and
   a broken form is refused naming the forms. At its ceiling, 90 minutes (GUESS, the no-poll guard's ceiling on a file wait), it
   gives up and says so, so a condition that never comes wakes the session once to arm it again or drop it. That it runs in the
-  background is `NO_POLLING.waiter_backgrounded`'s. Its limit: any other promise stays the owed list's and `unwoken_stop`'s. No
-  escape: a promise made without a waiter is caught only by `unwoken_stop`, once on the owed list.
+  background is `NO_POLLING.waiter_backgrounded`'s. A landing owes the lane nothing, so a step waiting on one and written only in
+  a reply wakes no one: the Stop holds a final message that puts the session's own step off until a named task lands (`once it
+  lands, I'll ...`, `I'm waiting on <feature> T<n>`) while that task is off `origin/main` and neither an open owed item nor a running
+  `make wait-for` reads its landing. Do instead: run the `make owe` the block names. `make owe` refuses a landing said in words
+  (`<feature> T<n> landed`), which nothing reads, naming the condition. `LANDING_OK: <reason>`, two words or more on a line of the
+  final message, recorded, is for a task named in passing whose landing the session acts on in nothing. An ejected hand-in has
+  not landed, though main's ancestry holds it. Its limits: a wait said another way, or of a task named with no feature, is not
+  read, and any other promise stays the owed list's and `unwoken_stop`'s.
 - **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks, every 60
-  s (GUESS), what the Stop rules hold a stop over - an owed item come due, a free tree with work offered
+  s (GUESS), what the Stop rules hold a stop over - an owed item come due by its date or its condition, a free tree with work offered
   (`POOL_TREES_KEPT_BUSY`'s pick), a dispatch the lane owes, open owed items with nothing running - and a builder tree held 10
   minutes (GUESS) with no live builder, which no Stop rule asks. It steps the lane-wait's own wait too, so the lane's lines need
   no second process. It wakes on a finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two

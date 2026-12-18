@@ -27,13 +27,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use super::promise::{boundary, detect, parts, promises, read, Hit, Part};
+use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part};
 use super::top_of;
 use crate::protocol::Reply;
 use crate::shared::log;
 // GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to shared::owed_due, which make lane-wait asks too
+#[cfg(test)]
 pub(crate) use crate::shared::owed_due::due;
-use crate::shared::owed_due::stamp;
+use crate::shared::owed_due::{due_or_held, stamp};
 use crate::shared::state::field;
 // GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's conditions, read in one place
 use crate::shared::wait_for;
@@ -96,7 +97,7 @@ pub(crate) fn now() -> u64 {
     set.unwrap_or_else(|| clock.map_or(0, |d| d.as_secs()))
 }
 
-fn dir(clone: &Path) -> PathBuf {
+pub(crate) fn dir(clone: &Path) -> PathBuf {
     crate::guards::event_log_hooks::common_git_dir(clone)
 }
 
@@ -181,7 +182,10 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
         // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due, the condition read last (a git run)
-        if field(row, "state") != "open" || now < last + hold || !due_or_held(clone, row, now) {
+        if field(row, "state") != "open"
+            || now < last + hold
+            || due_or_held(&dir(clone), row, now).is_none()
+        {
             continue;
         }
         if in_hand(briefs.get_or_insert_with(|| running(transcript)), i + 1) {
@@ -289,12 +293,6 @@ fn open_items(clone: &Path) -> Vec<String> {
         .collect()
 }
 
-// THE CONDITIONAL WAITER'S DUE (477 T397): an item is due by its date ([`due`]) or, where its `when` is a condition
-// (`wait_for::parse`), once that condition holds - the date read first, the condition (a git run) only where there is none.
-fn due_or_held(clone: &Path, row: &Value, now: u64) -> bool {
-    due(row, now) || wait_for::row_holds(&dir(clone), row).is_some()
-}
-
 // THE WAIT (477 T397, `make wait-for` and a conditional `make owe`): [`wait_for::wait`] on `cond` by the clock, said - exit 0 where
 // it holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 // where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
@@ -365,7 +363,7 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due
     let dated: Vec<&(usize, Value)> = open
         .iter()
-        .filter(|(_, r)| due_or_held(clone, r, now))
+        .filter(|(_, r)| due_or_held(&dir(clone), r, now).is_some())
         .collect();
     let briefs = if dated.is_empty() {
         Vec::new()
@@ -480,10 +478,12 @@ fn owe(clone: &Path, note: &str, when: &str) -> Reply {
     }
     // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
     // GUARD_EDIT_OK: 477 T397 - a WHEN= that is a condition is checked as written, then read at once and waited on
-    let cond = match wait_for::parse(when) {
-        Some(Err(e)) => return no(&format!("make owe: WHEN={e}")),
-        Some(Ok(c)) => Some(c),
-        None => None,
+    // GUARD_EDIT_OK: 489 T54 - a landing said in words, which nothing reads, is refused with its condition
+    let cond = match (wait_for::parse(when), landing::worded(when)) {
+        (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
+        (Some(Ok(c)), _) => Some(c),
+        (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads; with run_in_background: true:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
+        (None, None) => None,
     };
     // GUARD_EDIT_OK: 477 T397 closing half - a condition git cannot read (an unknown ref or commit) is refused, nothing written: its
     // item would never be due, with no date and a condition that never reads as holding

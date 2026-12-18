@@ -126,6 +126,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },
@@ -283,6 +287,8 @@
     "rust/guard/shared/src/wait_for.rs",
     "rust/guard/shared/src/wait_for/tests.rs",
     "rust/guard/src/guards/escalation_hooks/owed.rs",
+    "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
+    "rust/guard/src/guards/escalation_hooks/promise/landing/tests.rs",
     "rust/guard/src/guards/pool_idle_hooks.rs",
     "rust/guard/src/guards/pool_idle_hooks/again.rs",
     "rust/guard/src/guards/pool_idle_hooks/again/tests.rs",
@@ -328,6 +334,7 @@
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/486-one-writer-one-home/request.md",
+    "specs/489-lane-builder-followups-2/plan/17-t54-to-t57.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/493-lane-builder-followups-4/tasks/01-t01-to-t17.md"
@@ -351,10 +358,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "464 T67"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "464 T85"
     },
     {
@@ -364,14 +367,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "464 T170"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "468 T37"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "468 T45"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -498,6 +493,14 @@
       "name": "486 T12"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "489 T54"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "490 T54"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "docs/process/audits/lane-wake.md"
     },
@@ -520,6 +523,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "461 T64"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "464 T67"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "468 T37"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "468 T45"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -1093,6 +1108,14 @@
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/landing/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {

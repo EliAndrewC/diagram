@@ -426,6 +426,24 @@ UNDERWAY_OK:" '[]' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "UNDERWAY_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare escape passed" "(rc=$rc)"
 rm -f "$TR"
 
+echo "18. a STEP put off until a task LANDS is held until its landing is owed (489 T54: 2026-12-18's 35 minutes asleep past 490 T54's landing)"
+# GUARD_EDIT_OK: feature 489 T54 - new cases for the landing-wait rule
+: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
+wait54="I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out."
+rc=0; final_stop "$wait54" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "A STEP WAITS ON A LANDING" "$HOOK_ERR" && grep -qF 'make owe NOTE="<the step>" WHEN="landed:490 T54"' "$HOOK_ERR" && ok "a step waiting on a task's landing is held, its make owe named" || no "a landing's wait passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; out=$(owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
+[ "$rc" -eq 2 ] && seen out -qF 'WHEN="landed:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no "a landing in words was owed" "(rc=$rc) $out"
+out=$(export L7R_WAIT_FOR_CEILING_S=1 L7R_WAIT_FOR_POLL_S=1; owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54") || true
+rc=0; final_stop "$wait54" || rc=$?
+[ "$rc" -eq 0 ] && ok "...and once the landing is owed the Stop passes" || no "an owed landing was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "I'm waiting on 490 T51.
+LANDING_OK:" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "LANDING_OK WITH NO REASON" "$HOOK_ERR" && ok "LANDING_OK with no reason is held" || no "a bare LANDING_OK passed" "(rc=$rc)"
+rc=0; final_stop "I'm waiting on 490 T51.
+LANDING_OK: the runner goes on from it" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "LANDING_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the landing escape" "(rc=$rc)"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?

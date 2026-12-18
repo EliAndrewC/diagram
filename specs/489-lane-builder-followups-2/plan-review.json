@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T54 (the session slept past a landing its next step waited on, the step written only in its reply)": {
+   "sha256": "41c88760c89bc439ea75742822f73d4dacd35b8890ee9aa0a8db136563767f64",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "90c21a9a21c7b36420f866a9770d194226408cec366fd488e94351b8ddc19df7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2327,6 +2339,58 @@
      "why": "Order and verification only; nothing asked is left out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T54 (the session slept past a landing its next step waited on, the step written only in its reply)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-stop-rule",
+     "summary": "A new Stop rule holds a final message that puts the session's own step off until a named task lands, while that task has not landed and no open owed item or running make wait-for reads its landing",
+     "class": "within",
+     "why": "The task line asks that the Stop ask for a way to wait when a session-owed step names a task in flight; the rule's reach is that one case, and it prints the command that satisfies it."
+    },
+    {
+     "id": "D2-landing-ok",
+     "summary": "A line starting LANDING_OK: <reason> passes the rule and is recorded",
+     "class": "within",
+     "why": "The escape is explicit, needs a reason and is recorded as its neighbors' are; it exempts no class of case from the rule."
+    },
+    {
+     "id": "D3-words-refused",
+     "summary": "make owe refuses a landing written in words and names the landed: condition to use",
+     "class": "within",
+     "why": "The task line names WHEN= being free text as the cause; the refusal turns the unread form into the one that wakes the session."
+    },
+    {
+     "id": "D4-watchdog-held-open",
+     "summary": "The watchdog's owed finding also takes an item whose condition holds; make lane-wait's own step keeps the date alone",
+     "class": "within",
+     "why": "The task line asks for a wait the watchdog reads. Leaving lane-wait on dates drops no wake: the wait make owe starts wakes at the event and the idle watchdog backs it, and a third line would wake the session twice."
+    },
+    {
+     "id": "D5-in-flight",
+     "summary": "In flight is read as has not landed, so a task filed and not yet briefed counts; a landing git cannot read holds nothing",
+     "class": "within",
+     "why": "The reading is wider than the task line's words and covers the incident's own 13:29Z case. An unreadable landing gives the rule no fact to hold a message on."
+    },
+    {
+     "id": "D6-ejected",
+     "summary": "landed: no longer reads an ejected hand-in as landed, so the wait ends at the repair's landing",
+     "class": "within",
+     "why": "A wrong answer in the condition this task relies on, fixed in passing; without it the session would be woken by a landing that was taken back out."
+    },
+    {
+     "id": "D7-own-rule",
+     "summary": "A separate rule rather than widening the deferred one-off rule's verbs, which goes on leaving next steps unread",
+     "class": "within",
+     "why": "A choice of mechanism: the landing-bound next step the task asks about is held by the new rule, and the old rule accepts an item in words, which would not wake the session."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2608,6 +2672,56 @@
      "summary": "Lands before T58, in one landing, with the named tests and the crate's checks as its exit",
      "class": "within",
      "why": "Order and verification only; nothing asked is left out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T54": {
+   "section_sha256": "9d4bdbedf30e4cf633092f0158c548f8fdb189f3cb77a48ef3c20d8bbbf783ff",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-stop-rule",
+     "summary": "A new Stop rule holds a final message that puts the session's own step off until a named task lands, while that task has not landed and no open owed item or running make wait-for reads its landing",
+     "class": "within",
+     "why": "The task line asks that the Stop ask for a way to wait when a session-owed step names a task in flight; the rule's reach is that one case, and it prints the command that satisfies it."
+    },
+    {
+     "id": "D2-landing-ok",
+     "summary": "A line starting LANDING_OK: <reason> passes the rule and is recorded",
+     "class": "within",
+     "why": "The escape is explicit, needs a reason and is recorded as its neighbors' are; it exempts no class of case from the rule."
+    },
+    {
+     "id": "D3-words-refused",
+     "summary": "make owe refuses a landing written in words and names the landed: condition to use",
+     "class": "within",
+     "why": "The task line names WHEN= being free text as the cause; the refusal turns the unread form into the one that wakes the session."
+    },
+    {
+     "id": "D4-watchdog-held-open",
+     "summary": "The watchdog's owed finding also takes an item whose condition holds; make lane-wait's own step keeps the date alone",
+     "class": "within",
+     "why": "The task line asks for a wait the watchdog reads. Leaving lane-wait on dates drops no wake: the wait make owe starts wakes at the event and the idle watchdog backs it, and a third line would wake the session twice."
+    },
+    {
+     "id": "D5-in-flight",
+     "summary": "In flight is read as has not landed, so a task filed and not yet briefed counts; a landing git cannot read holds nothing",
+     "class": "within",
+     "why": "The reading is wider than the task line's words and covers the incident's own 13:29Z case. An unreadable landing gives the rule no fact to hold a message on."
+    },
+    {
+     "id": "D6-ejected",
+     "summary": "landed: no longer reads an ejected hand-in as landed, so the wait ends at the repair's landing",
+     "class": "within",
+     "why": "A wrong answer in the condition this task relies on, fixed in passing; without it the session would be woken by a landing that was taken back out."
+    },
+    {
+     "id": "D7-own-rule",
+     "summary": "A separate rule rather than widening the deferred one-off rule's verbs, which goes on leaving next steps unread",
+     "class": "within",
+     "why": "A choice of mechanism: the landing-bound next step the task asks about is held by the new rule, and the old rule accepts an item in words, which would not wake the session."
     }
    ],
    "verdict": "CLEAR"

@@ -378,3 +378,32 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     std::fs::write(&report, "STATE: main r521 moot\n").unwrap();
     assert_eq!(live.heal(at, &clean, &release).len(), 1);
 }
+
+// 489 T54: an owed item waiting on a landing (`landed:<feature> T<n>`) is due once the lane has landed the task, so an idle session
+// is woken for it; on 2026-12-18 this reader asked the dates alone.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
+    let t = TempDir::new("lane-watchdog-landing");
+    let common = t.path().join(".git");
+    let lane = l7r_shared::lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let write = |at: &std::path::Path, line: serde_json::Value| {
+        std::fs::write(at, format!("{line}\n")).unwrap();
+    };
+    let row = json!({"note": "resume the close-out", "when": "landed:490 T54", "state": "open"});
+    write(&common.join(l7r_shared::owed_due::FILE), row);
+    let live = Live {
+        common: &common,
+        events: t.path(),
+        transcript: None,
+    };
+    assert!(live.due(1e9).is_empty());
+    let done = json!({"event": "done", "handed_in": true, "detail": "490 T54", "commit": "dbb0911590", "utc": "2026-12-18T13:38:47Z"});
+    write(&common.join(l7r_shared::builder_queue::LOG), done);
+    let landed =
+        json!({"event": "landed", "batch": "lane-584", "landed": ["dbb0911590"], "ejected": []});
+    write(&lane.join(l7r_shared::lane_wake::FILE), landed);
+    let want = "#1 resume the close-out (when: landed:490 T54) - landed on origin/main: 490 T54 (dbb0911590)";
+    assert_eq!(live.due(1e9), vec![(1, want.to_owned())]);
+}

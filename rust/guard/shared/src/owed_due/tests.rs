@@ -51,3 +51,28 @@ fn the_open_due_items_by_their_line_numbers() {
     assert_eq!(super::open_ids(t.path()), vec![1, 4, 5]);
     assert!(super::open_ids(&t.path().join("none")).is_empty());
 }
+
+// 489 T54: the watchdog's reading - an item due by its date, its line alone, or by a condition that holds, its evidence said.
+#[test]
+fn the_held_items_by_date_or_by_a_condition_that_holds() {
+    let t = TempDir::new("owed-held-open");
+    let rows = [
+        json!({"note": "a", "when": "1970-01-01T00:10", "state": "open"}).to_string(),
+        json!({"note": "b", "when": "batch:lane-584", "state": "open"}).to_string(),
+        json!({"note": "c", "when": "batch:lane-585", "state": "open"}).to_string(),
+        json!({"note": "d", "when": "batch:lane-584", "state": "done"}).to_string(),
+    ];
+    std::fs::write(t.path().join(FILE), rows.join("\n") + "\n").unwrap();
+    let lane = crate::lane_wake::dir(t.path());
+    std::fs::create_dir_all(&lane).unwrap();
+    let landed = json!({"event": "landed", "batch": "lane-584", "utc": "2026-12-18T13:49:48Z", "landed": ["x"], "ejected": []});
+    std::fs::write(lane.join(crate::lane_wake::FILE), format!("{landed}\n")).unwrap();
+    let b = "#2 b (when: batch:lane-584) - batch lane-584 landed at 2026-12-18T13:49:48Z (1 landed, 0 ejected)";
+    let want = vec![
+        (1, "#1 a (when: 1970-01-01T00:10)".to_owned()),
+        (2, b.to_owned()),
+    ];
+    assert_eq!(super::held_open(t.path(), 600), want);
+    // the lane-wait's own step asks the dates alone
+    assert_eq!(due_open(t.path(), 600), want[..1]);
+}

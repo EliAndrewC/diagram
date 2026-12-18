@@ -1,3 +1,17 @@
+## A step waiting on a landing: the final message's words, or a wait on it (2026-12-18, 489 T54)
+
+- **Weighed**: the session's next step left in its final message, against that Stop held until the landing is waited on.
+- **Rejected**: left in words: 490 T54 landed at 13:49:48Z on 2026-12-18 and the session, its watchdog running, slept to the
+  GM's message at about 14:24Z; the landing owed the lane nothing and the step stood only in the messages of 13:29Z and 13:35Z.
+- **Taken**: the Stop's hold and `make owe`'s refusal of a landing in words, in `wait_for_conditions` (why.md). The words were
+  fitted to that day and replayed over the 1,531 final messages of 2026-12-11 to 12-18: 11 read, each a step of the session's.
+- **Weighed**: the watchdog waking on an owed item's date alone, against its condition too.
+- **Rejected**: the date alone, its reading until then: an item whose wait gave up at its ceiling was due to the Stop and the
+  prompt, and never to the watchdog.
+- **Taken**: both in the watchdog's idle finding; the lane-wait's own step keeps the date alone, since the wait `make owe`
+  starts wakes the session at the event and a second line there would wake it twice.
+- **Reopens**: a landing the session slept past with its step in its last message, or `LANDING_OK` past half the holds.
+
 ## The stall and the heartbeat (2026-11-28, 461 T107, T120; 2026-11-30, 464 T160, T170; 2026-12-04, 468 T145)
 
 - **Weighed**: the runners' lines alone, against a stall's line of the wait's own and the Stop held while `origin/main` has not
@@ -229,20 +243,3 @@
   session never woken to report or move on (468 T275).
 - **Taken**: the drained wake, once a drain (468 T275).
 - **Reopens**: a drain the session never heard of, or a wake for one it already knew.
-
-## Appended reds: a wake each, or held a window (2026-12-02, 468 T45)
-
-- **Weighed**: a wake for each red appended to a fix-up, against an unread one held a window for another.
-- **Rejected**: a wake each: after 468 T37's hold each attempt still woke the session twice at its gate's end, 7 to 23 s apart,
-  on lane-72 and lane-73 (2026-12-01) and lane-84 and lane-85 (2026-12-02), as `wake.rs`'s `SETTLE_S` records (468 T45).
-- **Taken**: `LANE_APPEND_SETTLE_S`, 30 s, a GUESS taking each pair as one, counted from the oldest held (468 T45).
-- **Reopens**: an appended red the session heard of too late to amend its repair, or a pair the window split.
-
-## A runner stopped on an error: the wait blind to it, or a wake (2026-11-29, 464 T67)
-
-- **Weighed**: the wait blind to a runner's stop whose owed line a prompt showed first, against waking on that stop.
-- **Rejected**: blind: a prompt moves the same mark, and the stop line tells the death, so nothing else would come; lane-24's
-  runner stopped at 21:45Z on 2026-11-29 and the wait blocked on (464 T67).
-- **Taken**: a runner stopped on an error wakes the wait (464 T67); an idle, a `make lane-stop` or a hold's end is the lane's
-  own stop, owing no act, and is quiet (`wake.rs`'s `error_stops`).
-- **Reopens**: a runner's error stop the session never heard of, or a wake for a stop it made itself.

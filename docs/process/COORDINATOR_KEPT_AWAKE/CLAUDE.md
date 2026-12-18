@@ -7,7 +7,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   agent or background task runs.
 - `owed_dispatch_stop`: held over an owed tier review or fix-up check undispatched, whatever runs.
 - `wait_for_conditions`: a promise to act at a stage is a background `make wait-for COND=` or `make owe WHEN=`, exiting
-  when it holds, even at once, or at 90 minutes (GUESS).
+  when it holds, even at once, or at 90 minutes (GUESS). A final message putting a step off until a named task lands
+  is held until `landed:<feature> T<n>` is waited on; `LANDING_OK: <why>` passes where no step of the session's waits.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session
   on a finding once idle a minute (GUESS), the lane's owed lines at once. `make watchdog-stop REASON=` stops it; no escape.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.

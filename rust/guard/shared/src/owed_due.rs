@@ -66,14 +66,56 @@ pub fn due(row: &Value, now: u64) -> bool {
 // names it - `#<id> <note> (when: <when>)`; none where the list cannot be read. A line that does not parse keeps its number.
 #[must_use]
 pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
+    open(common)
+        .into_iter()
+        .filter(|(_, r)| due(r, now))
+        .map(|(id, r)| (id, said(id, &r)))
+        .collect()
+}
+
+// The open items of the owed list under `common`, each with its id; none where the list cannot be read.
+fn open(common: &Path) -> Vec<(usize, Value)> {
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     text.lines()
         .enumerate()
         .filter_map(|(i, l)| Some((i + 1, serde_json::from_str::<Value>(l).ok()?)))
-        .filter(|(_, r)| field(r, "state") == "open" && due(r, now))
-        .map(|(id, r)| {
-            let line = format!("#{id} {} (when: {})", field(&r, "note"), field(&r, "when"));
-            (id, line)
+        .filter(|(_, r)| field(r, "state") == "open")
+        .collect()
+}
+
+// An item as its line.
+fn said(id: usize, r: &Value) -> String {
+    format!("#{id} {} (when: {})", field(r, "note"), field(r, "when"))
+}
+
+// GUARD_EDIT_OK: feature 489 T54 - a WHEN= condition that holds is due to the watchdog, as it is to the Stop and the prompt
+// THE CONDITIONAL WAITER'S DUE (477 T397; moved here from the escalation guard's `owed.rs` by 489 T54): an item is due by its date
+// ([`due`]), or where its `when` is a condition (`wait_for::parse`) once that holds - `Some` the evidence, "" for a date. The date
+// is read first, the condition (a git run) only where it has not come.
+#[must_use]
+pub fn due_or_held(common: &Path, row: &Value, now: u64) -> Option<String> {
+    if due(row, now) {
+        return Some(String::new());
+    }
+    crate::wait_for::row_holds(common, row)
+}
+
+// [`due_open`] with the items whose condition holds ([`due_or_held`]), their evidence said: what `make watchdog` wakes an idle
+// session on (489 T54). `make lane-wait`'s own step asks [`due_open`] alone: the wait `make owe` starts wakes the session at the
+// event, and this reading backs it where that wait gave up at its ceiling or died. WHY: the watchdog asked the dates alone, so an
+// item waiting on a landing was never due to it.
+#[must_use]
+pub fn held_open(common: &Path, now: u64) -> Vec<(usize, String)> {
+    open(common)
+        .into_iter()
+        .filter_map(|(id, r)| {
+            let mut line = said(id, &r);
+            let evidence = due_or_held(common, &r, now)?;
+            if !evidence.is_empty() {
+                line.push_str(" - ");
+                line.push_str(&evidence);
+            }
+            Some((id, line))
         })
         .collect()
 }
@@ -84,13 +126,7 @@ pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub fn open_ids(common: &Path) -> Vec<usize> {
-    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
-    text.lines()
-        .enumerate()
-        .filter_map(|(i, l)| Some((i + 1, serde_json::from_str::<Value>(l).ok()?)))
-        .filter(|(_, r)| field(r, "state") == "open")
-        .map(|(id, _)| id)
-        .collect()
+    open(common).into_iter().map(|(id, _)| id).collect()
 }
 
 #[cfg(test)]

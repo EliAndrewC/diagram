@@ -21,7 +21,7 @@
 // refused and stopped again is still the same turn, its promise still in view.
 //
 // NOT READ: the next step of the work in hand (`when T125 lands I'll restart the lane`, `I'll brief T129 next`), which the pool-idle
-// and lane-wait rules hold, and an offer that waits on the GM's word (`Say go and I'll file ...`, 461 T150). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs (file, tag,
+// and lane-wait rules hold - but a step waiting on a named task's landing is [`landing`]'s (489 T54) - and an offer that waits on the GM's word (`Say go and I'll file ...`, 461 T150). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs (file, tag,
 // add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 // `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to
 // 2026-11-28's final messages and read against 2026-11-26's and 27's (`l7r-guard --escalation promise-scan`); the escapes are a
@@ -549,12 +549,14 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     // GUARD_EDIT_OK: feature 461 T229 - a known defect deferred in the final message, held beside the promise
     // GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left, held until its remaining pieces are listed
     // GUARD_EDIT_OK: feature 489 T55 - work said to be under way with nothing of the session running, held beside the hour range
+    // GUARD_EDIT_OK: feature 489 T54 - a step put off until a task lands, held until its landing is owed
     let rules = [
         owed_rule,
         promise_rule,
         defer::rule,
         estimate::rule,
         underway::rule,
+        landing::rule,
     ];
     rules
         .iter()
@@ -568,6 +570,8 @@ mod defer;
 mod estimate;
 // GUARD_EDIT_OK: feature 489 T55 - the work-under-way rule's module
 mod underway;
+// GUARD_EDIT_OK: feature 489 T54 - the landing-wait rule's module
+pub(crate) mod landing;
 
 #[cfg(test)]
 mod tests;

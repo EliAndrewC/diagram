@@ -243,6 +243,7 @@
     "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/486-one-writer-one-home/request.md",
+    "specs/489-lane-builder-followups-2/plan/17-t54-to-t57.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
     "tests/hooks/test-no-poll-hooks.sh"

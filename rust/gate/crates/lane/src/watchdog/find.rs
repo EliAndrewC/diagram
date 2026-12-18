@@ -1,5 +1,5 @@
 // WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
-// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due (`l7r_shared::owed_due`), a
+// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_shared::owed_due::held_open`, 489 T54), a
 // free tree with work offered (`wake::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
@@ -156,7 +156,7 @@ pub struct Live<'a> {
 }
 
 impl Live<'_> {
-    // The owed list's open items due now.
+    // The owed list's open items due now, by date or by a condition that holds (489 T54: an item waiting on a landing).
     #[must_use]
     pub fn due(&self, now: f64) -> Vec<(usize, String)> {
         #[expect(
@@ -164,7 +164,7 @@ impl Live<'_> {
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        l7r_shared::owed_due::due_open(self.common, now as u64)
+        l7r_shared::owed_due::held_open(self.common, now as u64)
     }
 
     // The dispatch owed that neither the clone's event logs nor the session's transcript holds.

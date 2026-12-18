@@ -196,6 +196,26 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     assert!(holds(&common, &parse("landed:477 T5").unwrap().unwrap()).is_err());
 }
 
+// 489 T54: an ejected hand-in stays in main's ancestry beside its revert (461 T136, D21), so ancestry alone read a task ejected and
+// not yet repaired as landed; its repair's hand-in landing answers it.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn an_ejected_hand_in_main_holds_has_not_landed_until_its_repair_does() {
+    let t = TempDir::new("wait-for-ejected");
+    let (tree, common) = repo(&t);
+    let a = commit(&tree, &[], "490 T51: a");
+    let b = commit(&tree, &[], "490 T51: its repair");
+    set(&tree, "refs/remotes/origin/main", &a);
+    let pool = done_line(&a, "490 T51") + &done_line(&b, "490 T51");
+    std::fs::write(common.join(crate::builder_queue::LOG), pool).unwrap();
+    lane(&common, &[json!({"event": "eject", "change": a.clone()})]);
+    let cond = parse("landed:490 T51").unwrap().unwrap();
+    assert_eq!(holds(&common, &cond).unwrap(), None);
+    set(&tree, "refs/remotes/origin/main", &b);
+    let said = holds(&common, &cond).unwrap().unwrap();
+    assert!(said.contains(&b[..10]), "{said}");
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_ref_holds_at_or_past_its_commit_and_a_batch_by_its_landed_line() {

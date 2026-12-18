@@ -213,17 +213,24 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     }))
 }
 
-// The commits of the lane log's `landed` lines.
-fn landed_lines(common: &Path) -> Vec<Value> {
+// The lane log's lines that hold one of `tokens`.
+fn lane_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
     let log = crate::lane_wake::dir(common).join(crate::lane_wake::FILE);
-    crate::lane_log::lines_with(&log, &["\"landed\""])
+    crate::lane_log::lines_with(&log, tokens)
+}
+
+// The lane log's `landed` lines.
+fn landed_lines(common: &Path) -> Vec<Value> {
+    lane_lines(common, &["\"landed\""])
         .into_iter()
         .filter(|l| field(l, "event") == "landed")
         .collect()
 }
 
 // Each task's hand-in held by [`MAIN`] (ancestry) or listed by a `landed` line; a task with several hand-ins (a repair's) holds
-// where any one does.
+// where any one does. An ejected one (`lane_log::ejected`: main's ancestry keeps it beside its revert, 461 T136) has not landed
+// (489 T54).
+// GUARD_EDIT_OK: feature 489 T54 - an ejected hand-in is not read as landed
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
     let pool = crate::lane_log::lines_with(&common.join(crate::builder_queue::LOG), &["\"done\""]);
     let hand_ins = crate::lane_log::hand_ins(&pool);
@@ -233,12 +240,14 @@ fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<Strin
         .flatten()
         .filter_map(|v| v.as_str().map(str::to_owned))
         .collect();
+    let log = lane_lines(common, &["\"landed\"", "\"eject\""]);
     let mut said = Vec::new();
     for t in tasks {
         let commits: Vec<&str> = hand_ins
             .iter()
             .filter(|h| h.owned().iter().any(|(f, id)| f == feature && id == t))
             .map(|h| h.commit.as_str())
+            .filter(|c| !crate::lane_log::ejected(c, &log))
             .collect();
         let mut on = None;
         for c in commits {
