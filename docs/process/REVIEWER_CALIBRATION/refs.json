@@ -91,8 +91,9 @@
     "specs/479-process-idents/tasks-done.md",
     "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
     "specs/484-docs-dev-cleanup/moved.md",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks.md"
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/490-task-procedures-by-kind-2/queue.txt",
+    "specs/490-task-procedures-by-kind-2/tasks.md"
   ],
   "names": [
     {
@@ -207,6 +208,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     }
   ]

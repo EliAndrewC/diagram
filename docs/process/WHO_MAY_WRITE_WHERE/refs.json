@@ -97,8 +97,9 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/103-T50-T50.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/112-T169-T169.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks.md"
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/490-task-procedures-by-kind-2/queue.txt",
+    "specs/490-task-procedures-by-kind-2/tasks.md"
   ],
   "names": [
     {
@@ -349,6 +350,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     }
   ]

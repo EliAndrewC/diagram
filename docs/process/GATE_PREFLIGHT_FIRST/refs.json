@@ -129,6 +129,9 @@
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec.md",
+    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
+    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/492-lane-builder-followups-3/arbiter.jsonl",
     "tests/hooks/test-gate-write-hooks.sh"
   ],
   "names": [
@@ -632,6 +635,14 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
