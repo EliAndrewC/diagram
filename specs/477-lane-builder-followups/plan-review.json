@@ -7258,6 +7258,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T656 (the GM 2026-12-16 ~18:4xZ: paperwork dispatches committed in the coordinator's tree, so the session waited on it - a git lock collision and commits lost to a tree move that day)": {
+   "sha256": "f068fc3ebcd32daae12f4d1356b13e2703bcf96aaa11f6f459b67c067e494aba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
+  },
+  "### T656 Approach (checklist part A)": {
+   "sha256": "29bd1e62583834c3aaf323b78721f316fcbebfdfe25315f14a4b8f11d7937edd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-17",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -30592,6 +30604,64 @@
      "summary": "The block notes the builder's first tier runs the register delta check only under BUILDER_AUDIT_REGISTER=1, which is why the omission reached the batch gate, and leaves that as is",
      "class": "within",
      "why": "The batch gate caught the omission before anything landed, so no wrong outcome reached main; where the register check runs is not part of what T753 or the request asked to change, and leaving an existing tier arrangement unchanged narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-17",
+   "blocks": [
+    "### T656 (the GM 2026-12-16 ~18:4xZ: paperwork dispatches committed in the coordinator's tree, so the session waited on it - a git lock collision and commits lost to a tree move that day)",
+    "### T656 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T656-paperwork-tree",
+     "summary": "make paperwork-tree FOR=<dispatch>: a detached, cache-less worktree at staging's tip per dispatch, marked l7r-paperwork, refused outside the develop layout / without staging / for a bad name / where one stands; make paperwork-trees lists them; no pool registry entry, no pre-warm",
+     "class": "within",
+     "why": "The GM asked whether the orchestrator's filing work should always move forward immediately and whether a procedural change should make it so; a separate per-dispatch tree, quick to make, is that change, and the refusals only keep the target from making a tree in a wrong place."
+    },
+    {
+     "id": "T656-paperwork-tree-drop",
+     "summary": "make paperwork-tree-drop FOR= removes the tree, refused while it holds uncommitted paths, commits staging lacks by content, or a held filing's ref, unless REASON= is given",
+     "class": "within",
+     "why": "Removing the tree when the dispatch reports is part of the change; the refusals guard against the very loss of commits (2026-12-16) that motivated it, and are overridable with a reason. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T656-filing-door",
+     "summary": "file_staged.rs ground: a linked tree carrying the l7r-paperwork mark files by make file-staged and COMMITTED=1 as the coordinator's tree does; an unmarked hand tree under .worktrees/ is still refused",
+     "class": "within",
+     "why": "Lets the dispatch file from its own tree so the coordinator's tree is not shared; keeping the refusal for unmarked trees preserves behavior the GM did not ask to change and does not touch the paperwork case."
+    },
+    {
+     "id": "T656-launcher",
+     "summary": "l7r-gate.sh: in a marked tree, run the coordinator tree's own l7r-gate/l7r-rust build with L7R_GATE_STALE_OK and never build there; fall back to the tree's own build when none exists",
+     "class": "within",
+     "why": "Serves 'move forward immediately': without it each new tree builds the gate cold (minutes). A paperwork tree changes no code, so the coordinator's build is the right tool; the fallback means nothing is refused."
+    },
+    {
+     "id": "T656-briefs",
+     "summary": "spec-cycle.md and verdict-apply.md: TREE= may be a paperwork tree; in one, the dispatch files its commits with make file-staged COMMITTED=1 before replying so the session can drop the tree",
+     "class": "within",
+     "why": "Routes the paperwork dispatches to their own trees. The goal names spec-cycle, spec-amend, verdict-apply and close-out dispatches; the make target is dispatch-agnostic (FOR=<dispatch>), so any brief can name a tree. Nothing in the plan excludes a paperwork dispatch."
+    },
+    {
+     "id": "T656-guards-unchanged",
+     "summary": "builder_pool_hooks, clone_sync_hooks and main_tree_hooks admit a .worktrees/paperwork-* tree as built, with no edit (by reading the code, 2026-12-17)",
+     "class": "within",
+     "why": "A finding that no guard needs changing for the tree to be usable; it narrows nothing the GM asked for."
+    },
+    {
+     "id": "T656-left-T728",
+     "summary": "The coordinator guard's spec-refusal message still names the coordinator's tree, and main-session spec/code/other-writes rules do not reach a paperwork tree; filed as T728 in this feature",
+     "class": "within",
+     "why": "The GM's words ask for the orchestrator's filing work to move forward immediately; they ask nothing about guard messages or about extending main-session rules to new trees. Those are the session's own follow-up hygiene, carried whole as a filed task in the same feature rather than dropped, so nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T656-left-T729",
+     "summary": "The before/after measurement of the session's waits for its tree (the task line's, not the GM's words) is deferred to T729 because there is no 'after' until paperwork trees are in use",
+     "class": "within",
+     "why": "The measurement is the session's addition to the task line; request.md's quotation asks for no measurement. The deferral is also forced: an 'after' cannot be measured before the trees are used. It is filed, not dropped, so it narrows nothing the GM asked."
     }
    ]
   }

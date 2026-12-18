@@ -16,8 +16,10 @@ seeing a LOT of chatter in this session ... and also a lot of stuff about specs 
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
 carries:
 
-- `TREE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16,
-  and `<TREE>` below is that tree) and `FEATURE=<the number>` (its directory is the one `specs/<number>-*` names);
+- `TREE=<the tree>` (`<TREE>` below): the cycle's own paperwork tree, `make paperwork-tree FOR=spec-cycle-<feature>`'s printed
+  path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
+  (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
+  directory is the one `specs/<number>-*` names);
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
@@ -169,6 +171,10 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
+   - In a paperwork tree (its path under `/diagram/.worktrees/paperwork-`), file the cycle's commits before the reply:
+     `cd <TREE> && make file-staged COMMITTED=1`; a refusal or stop goes in the reply's clause, the tree left for the session (477
+     T656: the session drops the tree once you have replied, and `make paperwork-tree-drop` refuses a tree holding work `staging`
+     lacks).
 7. **Return ONE line** and stop, nothing before or after it. Its `later words` clause: `git -C <TREE> diff --quiet <START> --
    specs/<feature dir>/request.md specs/<feature dir>/request/` and `git -C <TREE> ls-files --others --exclude-standard --` on the
    same paths - both silent, `none`; else `request moved since <START>, the next amendment's`.

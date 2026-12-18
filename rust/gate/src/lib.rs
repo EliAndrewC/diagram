@@ -281,7 +281,7 @@ fn dispatch(args: &[String]) -> Reply {
             | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
             | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
             | "own-split" | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run"
-            | "prioritize"),
+            | "prioritize" | "paperwork-tree"),
         ) => task_verb(verb, &args[1..], &here()),
         // 486 T03: the tick, every form, through the land crate's door - at `staged` in the coordinator's tree filed onto `staging`
         Some("tick") => land_or_hand_in(&[vec!["--tick".to_owned()], args[1..].to_vec()].concat()),

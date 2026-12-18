@@ -152,3 +152,9 @@ paraphrased him on breaking up crates into smaller crates, words no request.md h
 ## 2026-12-17: a deliberate stop read as a stall (477 T750)
 
 The GM, ~16:2xZ, of the pool-idle Stop under the lane hold and pool pause of his wind-down: "the stop hook itself does not have a way to detect the difference between something that has been deliberately stopped for a reason and is currently stopped correctly, versus something that is not functioning"
+
+## 2026-12-16: paperwork dispatches get their own lightweight worktree (477 T656)
+
+> shouldn't the orchestrator's work be able to always move forward immediately if what we're doing is just, like, filing stuff ... Is this a procedural change that we should make?
+
+(the GM, 2026-12-16 ~18:4xZ, as 477 T656's task line quotes him - the words between are not recorded; copied from the task line by its builder for the plan review)

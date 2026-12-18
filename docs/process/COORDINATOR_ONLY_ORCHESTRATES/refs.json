@@ -275,6 +275,7 @@
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
     "rust/gate/crates/land/src/land/file_staged/tests.rs",
     "rust/gate/crates/land/src/land/file_staged/tests/committed.rs",
+    "rust/gate/crates/land/src/land/file_staged/tests/paperwork.rs",
     "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
     "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
     "rust/guard/guide/03-guards.md",
@@ -311,6 +312,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/archive/tasks-done/511-T695-T695.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/plan/116-t655-to-t656.md",
     "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/483-process-ident-format/arbiter.jsonl",
@@ -1562,6 +1564,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "rust/gate/crates/land/src/land/file_staged/tests/paperwork.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
       "file": "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
@@ -1784,6 +1790,10 @@
     {
       "file": "specs/477-lane-builder-followups/plan-review.json",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/plan/116-t655-to-t656.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
       "file": "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",

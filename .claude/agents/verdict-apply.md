@@ -18,7 +18,9 @@ the builder checks and the hand-in - though the verdict already quotes each brok
 scratchpad `closeout-cost.md`). The GM (2026-12-16): it "fits into our general approach for different types of tasks getting
 different processes". The prompt carries:
 
-- `TREE=<the tree>`: the coordinator's (`/diagram/.worktrees/coordinator`), or the task's HELD pool tree;
+- `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656: committed there as in the coordinator's
+  tree, then `cd <TREE> && make file-staged COMMITTED=1` before the reply), the coordinator's (`/diagram/.worktrees/coordinator`), or
+  the task's HELD pool tree;
 - `FEATURE=<the number>`, `TASK=T<n>` (the task whose close-out this is), `ROUND=<1 or 2, or 3 for new ground>`;
 - `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`);
 - `HELD=1` where the tree is a held pool tree.
