@@ -74,3 +74,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T51 [detection] [kind: local/tooling] make task-move copies the first successor's request.md into a further successor it claims (489 D9) but not its request/ parts, so the copy's index names parts that are not there: 492, 493 and 494's request.md each list request/01-2026-12-16-close-out-a-long-lived.md and the rest, absent from their directories (2026-12-18, 489 T07's move; rust/gate/crates/task/src/task_add/task_move.rs)
       research: rendering
+- [ ] GM review (make gm-reviewed F=489) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
