@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::pool_hold::run as pool_run;
+use std::fmt::Write as _;
 
 // The run list `tasks` set in the clone's common directory, follow-ups off.
 fn run(clone: &Path, tasks: &str) {
@@ -222,6 +223,10 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     let s = ranked(&clone, "").run.unwrap();
     assert_eq!(s.left, ["461 T95"]);
     assert!(s.done().is_none());
+    // a name whose feature neither the tree nor `staging` holds reads absent, so it is left too
+    run(&clone, "461 T09 9999 T01");
+    let s = ranked(&clone, "").run.unwrap();
+    assert_eq!(s.left, ["9999 T01"]);
 }
 
 // 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
@@ -498,7 +503,10 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     };
     // staging: twelve of 461's boxes ticked and archived
     let ticked: Vec<String> = (40..52).map(|n| format!("461 T{n}")).collect();
-    let done: String = (40..52).map(|n| format!("- [x] T{n} ticked\n")).collect();
+    let done: String = (40..52).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "- [x] T{n} ticked");
+        folded
+    });
     put(&clone.join("specs/461-landing-lane/tasks-done.md"), &done);
     git(&["add", "specs"]);
     git(&["commit", "-qm", "461's ticked boxes"]);

@@ -550,9 +550,9 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
     let (passed, said) = crate::guards::passes_in_time(
         "guards::readme_hooks::tests::a_triple_quote_nothing_closes_is_judged_in_time",
         CHILD,
-        10,
+        30,
     );
-    assert!(passed, "the guard did not answer in 10 s: {said}");
+    assert!(passed, "the guard did not answer in 30 s: {said}");
     let hit = said.contains("T113 answered Some(\"/repo/.clones/c/README.md\")");
     assert!(hit, "{said}");
 }

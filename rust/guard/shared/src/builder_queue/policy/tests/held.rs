@@ -293,6 +293,10 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
             .is_some_and(|w| w.contains("ask:x-stuck (open, not yet made)")),
         "{why:?}"
     );
+    // `staging` holding the fix open too: T1 still waits
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let all = names(&ranked(&clone, "").work);
+    assert!(!all.contains(&"9102 T1".to_owned()), "{all:?}");
     // T2's hand-in settled the fix on staging: T1's tick is refused no more there
     put(
         &clone.join("specs/9102-fixed/arbiter.jsonl"),

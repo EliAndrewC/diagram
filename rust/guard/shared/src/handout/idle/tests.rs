@@ -2,6 +2,7 @@
 // reader's words name it.
 // GUARD_EDIT_OK: feature 477 T698 - the held-idle trees' tests
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -151,7 +152,10 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
         json!({"utc": "2026-12-17T12:25:04Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"}),
         json!({"utc": "2026-12-17T12:26:00Z", "event": "knob"}),
     ];
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
     std::fs::write(&lane, text).unwrap();
     std::fs::write(
         common.join(crate::builder_queue::LOG),
@@ -202,7 +206,10 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     ];
     std::fs::write(
         &lane,
-        lines.iter().map(|l| format!("{l}\n")).collect::<String>(),
+        lines.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        }),
     )
     .unwrap();
     let read = crate::lane_wake::Reading::new(common);
