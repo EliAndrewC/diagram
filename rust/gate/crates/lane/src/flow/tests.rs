@@ -23,6 +23,7 @@ mod hand_in;
 mod held_idle;
 mod landing;
 mod merge_back;
+mod moved;
 mod promotion;
 mod repair;
 mod replay;
@@ -285,20 +286,26 @@ impl World {
     // the lane's `make land` runs it under `L7R_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh
     // done`, run by [`World::push`] where the landing ran it.
     pub fn land(&self) -> Reply {
+        self.land_as(FEATURE, "T01", SPEC)
+    }
+
+    // [`World::land`] of `feature`'s `task`, its spec directory `spec` (489 T36: a task moved into a successor).
+    pub fn land_as(&self, feature: &str, task: &str, spec: &str) -> Reply {
         let lane = self.lane();
         git(&lane, &["fetch", "-q", "origin"]);
         git(&lane, &["checkout", "-q", "--detach", "origin/main"]);
         git(&lane, &["merge", "-q", "--ff-only", DEVELOP]);
-        let args = [FEATURE.to_owned(), "T01".to_owned()];
+        let args = [feature.to_owned(), task.to_owned()];
+        let slug = spec.trim_start_matches("specs/");
         let vars = [
-            ("SPECIFY_FEATURE", "900-flow"),
-            ("SPECIFY_FEATURE_DIRECTORY", SPEC),
+            ("SPECIFY_FEATURE", slug),
+            ("SPECIFY_FEATURE_DIRECTORY", spec),
             ("L7R_LANE_BATCH", "lane-1"),
             ("L7R_LAND_ALONE", "1"),
             ("SYNC_BACKUP", "off"),
         ];
-        let note = "900 T01: the flow's work - landed by the lane, batch lane-1";
-        let said = l7r_gate_land::land::land_with(&args, &lane, note, &vars, &self.tools());
+        let note = format!("{feature} {task}: the flow's work - landed by the lane, batch lane-1");
+        let said = l7r_gate_land::land::land_with(&args, &lane, &note, &vars, &self.tools());
         let asked = std::fs::read_to_string(self.pushes()).unwrap_or_default();
         if asked.lines().any(|l| l == "done") {
             Self::push(&lane);

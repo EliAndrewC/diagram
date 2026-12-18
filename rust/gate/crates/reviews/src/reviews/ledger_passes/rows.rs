@@ -249,6 +249,14 @@ impl Records {
         let Some(feature) = group(&PLAN_FEATURE, text(p, "subject")) else {
             return Ok(false);
         };
+        // a moved task's record stands in its successor, under its new id (`make task-move`, 489 T36)
+        let (feature, task) = match group(&PLAN_TASK, text(p, "subject")) {
+            Some(task) => {
+                let (feature, task) = super::left::moved(repo, feature, task);
+                (feature, Some(task))
+            }
+            None => (feature, None),
+        };
         let path = repo.join("specs").join(&feature).join("plan-review.json");
         let rec = self.0.entry(path).or_insert_with_key(|path| {
             std::fs::read_to_string(path)
@@ -256,27 +264,33 @@ impl Records {
                 .filter(|_| path.is_file())
                 .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         });
-        rec.as_ref()
-            .map_or(Ok(false), |rec| held(p, repo, &feature, rec))
+        rec.as_ref().map_or(Ok(false), |rec| {
+            held(p, repo, &feature, task.as_deref(), rec)
+        })
     }
 }
 
-// The record `rec` of `feature` holds the pass's verdict, as [`in_the_record`] says.
-fn held(p: &Pass, repo: &Path, feature: &str, rec: &Value) -> Result<bool, String> {
-    let subject = text(p, "subject");
+// The record `rec` of `feature` holds the pass's verdict on `task` (none: on its plan's blocks), as [`in_the_record`] says.
+fn held(
+    p: &Pass,
+    repo: &Path,
+    feature: &str,
+    task: Option<&str>,
+    rec: &Value,
+) -> Result<bool, String> {
     let date = field(p, "date");
     let empty = Value::Object(serde_json::Map::new());
-    if let Some(task) = group(&PLAN_TASK, subject) {
+    if let Some(task) = task {
         let tasks = or_empty(get(rec, "tasks")?, &empty);
         // a closed task's entry may stand in the review's parts since the split (462 T545): read there where the live record has none
-        let entry = get(tasks, &task)?.cloned().unwrap_or_else(|| {
+        let entry = get(tasks, task)?.cloned().unwrap_or_else(|| {
             let d = repo.join("specs").join(feature);
             let parts = l7r_shared::speckit::archive::review(
                 &l7r_shared::speckit::archive::files(&d),
-                &task,
+                task,
             );
             parts["tasks"]
-                .get(&task)
+                .get(task)
                 .cloned()
                 .unwrap_or_else(|| Value::Object(serde_json::Map::new()))
         });

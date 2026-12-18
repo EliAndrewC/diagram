@@ -90,7 +90,7 @@ fn open(repo: &Path, feature: &str, task: &str) -> bool {
 // A plan review's `feature` (a directory's name) and `task` where the task stands now (489 T27, plan D10 (b)): the directory of the
 // feature the map moved it to and its id there, a review dispatched before the move naming its old slug; as named where nothing moved
 // it, or no one directory holds the number it moved to.
-fn moved(repo: &Path, feature: String, task: String) -> (String, String) {
+pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, String) {
     let Some((number, id)) = l7r_shared::speckit::moved::moved_to(repo, &feature, &task) else {
         return (feature, task);
     };

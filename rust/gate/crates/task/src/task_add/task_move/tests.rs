@@ -702,3 +702,42 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(after[0]["moved_from"]["feature"], "9001-x");
     assert_eq!(&after[1..], &repairs[1..]);
 }
+
+// 489 T36 (SC-003's clone): a round arbiter's tooling fix made before the move stands made in the successor its ruling is copied into,
+// the closing feature's directory gone - its done row named no moved task and stayed behind, so 489 and 490 read two fixes of 477
+// and 485 as open and the scheduler held 18 of their tasks. A fix pending on a task ticked in the closing feature is done there
+// too; one open at the move stays open.
+#[test]
+fn a_fix_made_before_the_move_stands_made_in_the_successor() {
+    use l7r_gate_reviews::reviews::closing::open_fixes;
+    let dir = TempDir::new("task-move-fixes");
+    let (root, d, _) = world(&dir);
+    let to = root.join("specs/9002-y-2");
+    let ruling = |t: &str| json!({"trigger": t, "why": "T02 is held", "tooling_fix": "mend it", "fix": "open"});
+    let rows = [
+        ruling("ask:made"),
+        json!({"fix_of": "ask:made", "status": "done", "note": "mended"}),
+        ruling("ask:ticked"),
+        json!({"fix_of": "ask:ticked", "status": "pending", "note": "mended", "task": "9001 T01"}),
+        ruling("ask:open"),
+        json!({"trigger": "ask:left", "why": "no task named", "tooling_fix": "mend it", "fix": "open"}),
+        json!({"fix_of": "ask:left", "status": "done"}),
+    ];
+    let lines: String = rows.iter().map(|v| format!("{v}\n")).collect();
+    put(&d.join("arbiter.jsonl"), &lines);
+    let open = |d: &Path| -> Vec<String> { open_fixes(d).into_iter().map(|(t, _)| t).collect() };
+    assert_eq!(open(&d), ["ask:open"]);
+    let s = Settings {
+        fill: 50,
+        cap: 100,
+        date: "2026-12-18".into(),
+        common: None,
+        open_repairs: Vec::new(),
+        claim: &|_: &str| Err("no further successor".to_owned()),
+    };
+    let out = run(&root, &d, &[to.clone()], &s).unwrap();
+    assert!((s.claim)("x").is_err());
+    std::fs::remove_dir_all(&d).unwrap();
+    assert_eq!(open(&to), ["ask:open"], "{out}");
+    assert!(!read(&to.join("arbiter.jsonl")).contains("ask:left"));
+}

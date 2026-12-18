@@ -87,6 +87,32 @@ fn a_filled_row_reads_the_agents_reply() {
     assert_eq!(session_of(&one(&pass("c", "", "", &json!({}))), &root), "");
 }
 
+// 489 T36: a review dispatched before its task moved (`make task-move`) names the old slug, its directory gone; its record answers from
+// the successor, under the new id. Red before the fix: the old slug's plan-review.json was read, so the pass read as recorded nowhere.
+#[test]
+fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
+    let (_d, env) = world("rows-moved", &[]);
+    let repo = env.cwd.clone();
+    let mut p = one(&pass(
+        "spec-fidelity",
+        "zz",
+        "MODE 4: PLAN REVIEW of feature 900-flow task T01",
+        &json!({}),
+    ));
+    p.insert("date".to_owned(), json!("2026-12-18"));
+    put(
+        &repo,
+        "specs/901-flow-2/plan-review.json",
+        r#"{"tasks": {"T02": {"reviewed": "2026-12-18"}}}"#,
+    );
+    put(
+        &repo,
+        "specs/task-map.tsv",
+        "900 T01\t901 T02\t2026-12-18\n",
+    );
+    assert!(in_the_record(&p, &repo).unwrap());
+}
+
 #[test]
 fn a_plan_reviews_record_answers_by_task_or_block() {
     let (_d, env) = world("rows-record", &[]);

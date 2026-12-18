@@ -5,7 +5,9 @@
 //   it) or as a plan unit's (`plan:477-lane-builder-followups#T241`) - is copied into the same file of each successor holding a task
 //   it names, its strings' bare references qualified as D6 qualifies a moved line's (a qualified one left as it is, the resolver's
 //   to follow, D10(b)) and a `moved_from` naming the closing feature and the old references it names. The old line stays as
-//   history (FR-008: no live reader opens the closed file for it).
+//   history (FR-008: no live reader opens the closed file for it). A RULING'S FIX ROWS GO WITH IT (489 T36): the `fix_of` rows of a
+//   copied ruling, which need name no moved task, are copied beside it, one pending on a task ticked in the closing feature as
+//   done - else a tooling fix made before the move read as open in the successor and held its every tick.
 // - THE OWED REPAIRS (D10(a)): each OPEN entry of the lane's `repairs.jsonl` (`l7r_shared::builder_queue::repairs::open`, read by the
 //   caller) of the closing feature naming a moved task is renamed in place - its `feature` the successor holding its first moved
 //   task, each task its new id (bare in that successor, `<feature>:T<n>` in another, a task left behind `<closing>:T<n>`) - with a
@@ -16,6 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_reviews::reviews::closing::landing;
 use l7r_shared::speckit::tasks::id_key;
 use serde_json::{json, Value};
 
@@ -84,6 +87,10 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
     for file in FILES {
         let text = std::fs::read_to_string(d.join(file)).unwrap_or_default();
         let mut into: BTreeMap<String, String> = BTreeMap::new();
+        // the fixes pending on a task ticked here: done, which the successor cannot read once this directory is gone
+        let ticked = landing::ticked_by_task(d);
+        // each ruling copied, to the successors it went to: its fix rows follow it (489 T36)
+        let mut rulings: BTreeMap<String, (BTreeSet<String>, Vec<String>)> = BTreeMap::new();
         // a line's row as `make gm-review` numbers it: each line that parses, from 0 (`builder_queue::gm`'s `rows`)
         let parsed = text
             .lines()
@@ -98,11 +105,30 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 .iter()
                 .flat_map(|s| named(s, &closing, &slug, moved))
                 .collect();
-            let olds: Vec<String> = keys.values().map(|t| format!("{closing} {t}")).collect();
-            let to: BTreeSet<&String> = keys.keys().map(|k| &moved[k].0).collect();
+            let mut olds: Vec<String> = keys.values().map(|t| format!("{closing} {t}")).collect();
+            let mut to: BTreeSet<String> = keys.keys().map(|k| moved[k].0.clone()).collect();
+            if let Some((homes, of)) = v["fix_of"].as_str().and_then(|t| rulings.get(t)) {
+                to.extend(homes.iter().cloned());
+                olds.extend(
+                    of.iter()
+                        .filter(|t| !olds.contains(t))
+                        .cloned()
+                        .collect::<Vec<_>>(),
+                );
+            }
+            if let Some(t) = v["trigger"].as_str().filter(|_| !to.is_empty()) {
+                rulings.insert(t.to_owned(), (to.clone(), olds.clone()));
+            }
+            let made = v["status"] == "pending"
+                && v["fix_of"]
+                    .as_str()
+                    .is_some_and(|t| ticked.iter().any(|d| d == t));
             for f in to {
                 let mut copy = qualified(&v, &closing, moved);
                 copy["moved_from"] = json!({"feature": slug, "tasks": olds});
+                if made {
+                    copy["status"] = json!("done");
+                }
                 // a GM question's copy names its old row, which a `waits=GM:<old>#<row>` reads it by (489 T27)
                 if file == "gm-review.jsonl" {
                     copy["moved_from"]["row"] = json!(row);

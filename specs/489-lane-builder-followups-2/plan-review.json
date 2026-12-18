@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T36 (SC-002 and SC-003 run end to end: T27 unit-tested its readers and ran neither)": {
+   "sha256": "0181603784ad65f07538a0568aece12526211385d005257b7104c1a95b317ef6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "14e20061bf5079d41c0914b85df84a9292aed9aeb1cf156c2ad656a5daa62326",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1800,6 +1812,64 @@
      "why": "How the repair is shown to work. It does not claim or relax T19's own done-measure (the runner under 400 MB over a batch), which stays owed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T36 (SC-002 and SC-003 run end to end: T27 unit-tested its readers and ran neither)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-D1",
+     "summary": "SC-002 is run as an in-process flow case (moved.rs): the real task_move::cli closes feature 900 into 901, arguments go through moved::resolve_args as the binary gives them, and the push's plan gate is asked in process; run with 900's directory removed and again with it kept.",
+     "class": "within",
+     "why": "It carries a task by its old reference through start, hand-in, promotion, landing and push with its review found, which is SC-002's outcome and the task line's; the directory-removed arm goes further than SC-002 and serves FR-008. The make targets themselves are run by old reference in SC-003's clone."
+    },
+    {
+     "id": "T36-D2",
+     "summary": "The tick is in the hand-in's commit in the flow case; in the clone the tick and decide targets resolved the old reference and refused only the task's unwritten plan section, and that is taken as shown.",
+     "class": "within",
+     "why": "SC-002 asks that no hold or guard refuse the task for the reference; a refusal for an unwritten section is what any unmoved task would get, so nothing asked is dropped."
+    },
+    {
+     "id": "T36-D3",
+     "summary": "Defect 1: Records::holds in ledger_passes/rows.rs reads a plan review's record through left.rs's moved, fixed red-first.",
+     "class": "within",
+     "why": "FR-005 asks every reader of a task reference to resolve an old one through the map, and SC-002 asks that the plan review be found; the wrong acted-on cell was a wrong outcome."
+    },
+    {
+     "id": "T36-D4",
+     "summary": "Defect 2: the move copies a ruling's fix_of rows with the ruling, and writes a fix pending on a task ticked in the closing feature as done.",
+     "class": "within",
+     "why": "FR-004 and D7 carry the rulings that bind an open task; without their fix rows finished fixes read as open and held 18 tasks, against SC-003's scheduling as before. A fix pending on a ticked task is finished, so done states what is true."
+    },
+    {
+     "id": "T36-D5",
+     "summary": "SC-003 is run once in a scratch clone with its own state, 477 and 485 moved by make task-move and both directories removed, comparing builder-next before and after and running the moved tasks' targets and task-add.",
+     "class": "within",
+     "why": "This is SC-003's scratch clone as the spec and the task line word it; the clauses about the state after the real moves belong to T07, which makes them."
+    },
+    {
+     "id": "T36-D6",
+     "summary": "What the real move will meet (485's stale parts refuse it, 490 takes no filing until it, the md-size baseline's row for the removed directories stops a successor's filing on staging) is left to T07 by a note under its box; in the clone the row was dropped by hand.",
+     "class": "within",
+     "why": "FR-007 and FR-008 are met at the real move, which is T07 in this same feature, so the work is placed and not dropped. The section says plainly that filings reached staging only with the row dropped."
+    },
+    {
+     "id": "T36-D7",
+     "summary": "The launchers' cache naming by a directory's last name alone, which let the clone's trees build into the real trees' caches, is filed as T39 and not fixed here.",
+     "class": "within",
+     "why": "Neither the request, SC-002 nor SC-003 asks for it; it is a separate tool's defect found in passing, and it is filed in this feature with a landing point."
+    },
+    {
+     "id": "T36-D8",
+     "summary": "T36 lands after T27 and before T07, in one landing.",
+     "class": "within",
+     "why": "It is the task line's own order, and it keeps defect 2 out of 489's and 490's records at the real move."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1943,6 +2013,62 @@
      "summary": "Found and left: an entry OPEN at the move that names no moved task (an arbiter's repair, or a ticked eject whose tasks are all ticked) is not renamed and would stay offered under the closed key; not fixed in T26, filed as T28, which lands before T07 (the move)",
      "class": "within",
      "why": "This case is outside T26's task line (entries left unrenamed because answered, superseded or landed), and is a defect against FR-008 that is filed and ordered to land before T07, so the feature's requirement still holds at the moves and the defect is not carried past the step it belongs to. It would be a NOT LEGITIMATE narrowing only if T28 did not land before T07; the plan states it does."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "0180a2cdc5d3e7900d92dc4bda324a0f826d970c2e1f5fcc29e4edbc9f9caffe",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T36-D1",
+     "summary": "SC-002 is run as an in-process flow case (moved.rs): the real task_move::cli closes feature 900 into 901, arguments go through moved::resolve_args as the binary gives them, and the push's plan gate is asked in process; run with 900's directory removed and again with it kept.",
+     "class": "within",
+     "why": "It carries a task by its old reference through start, hand-in, promotion, landing and push with its review found, which is SC-002's outcome and the task line's; the directory-removed arm goes further than SC-002 and serves FR-008. The make targets themselves are run by old reference in SC-003's clone."
+    },
+    {
+     "id": "T36-D2",
+     "summary": "The tick is in the hand-in's commit in the flow case; in the clone the tick and decide targets resolved the old reference and refused only the task's unwritten plan section, and that is taken as shown.",
+     "class": "within",
+     "why": "SC-002 asks that no hold or guard refuse the task for the reference; a refusal for an unwritten section is what any unmoved task would get, so nothing asked is dropped."
+    },
+    {
+     "id": "T36-D3",
+     "summary": "Defect 1: Records::holds in ledger_passes/rows.rs reads a plan review's record through left.rs's moved, fixed red-first.",
+     "class": "within",
+     "why": "FR-005 asks every reader of a task reference to resolve an old one through the map, and SC-002 asks that the plan review be found; the wrong acted-on cell was a wrong outcome."
+    },
+    {
+     "id": "T36-D4",
+     "summary": "Defect 2: the move copies a ruling's fix_of rows with the ruling, and writes a fix pending on a task ticked in the closing feature as done.",
+     "class": "within",
+     "why": "FR-004 and D7 carry the rulings that bind an open task; without their fix rows finished fixes read as open and held 18 tasks, against SC-003's scheduling as before. A fix pending on a ticked task is finished, so done states what is true."
+    },
+    {
+     "id": "T36-D5",
+     "summary": "SC-003 is run once in a scratch clone with its own state, 477 and 485 moved by make task-move and both directories removed, comparing builder-next before and after and running the moved tasks' targets and task-add.",
+     "class": "within",
+     "why": "This is SC-003's scratch clone as the spec and the task line word it; the clauses about the state after the real moves belong to T07, which makes them."
+    },
+    {
+     "id": "T36-D6",
+     "summary": "What the real move will meet (485's stale parts refuse it, 490 takes no filing until it, the md-size baseline's row for the removed directories stops a successor's filing on staging) is left to T07 by a note under its box; in the clone the row was dropped by hand.",
+     "class": "within",
+     "why": "FR-007 and FR-008 are met at the real move, which is T07 in this same feature, so the work is placed and not dropped. The section says plainly that filings reached staging only with the row dropped."
+    },
+    {
+     "id": "T36-D7",
+     "summary": "The launchers' cache naming by a directory's last name alone, which let the clone's trees build into the real trees' caches, is filed as T39 and not fixed here.",
+     "class": "within",
+     "why": "Neither the request, SC-002 nor SC-003 asks for it; it is a separate tool's defect found in passing, and it is filed in this feature with a landing point."
+    },
+    {
+     "id": "T36-D8",
+     "summary": "T36 lands after T27 and before T07, in one landing.",
+     "class": "within",
+     "why": "It is the task line's own order, and it keeps defect 2 out of 489's and 490's records at the real move."
     }
    ],
    "verdict": "CLEAR"
