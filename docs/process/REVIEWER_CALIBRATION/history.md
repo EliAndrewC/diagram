@@ -21,6 +21,7 @@
   being the builder's to name (479 T13's plan section).
 - **Taken**: the ledger reading, for the reason why.md's `too_harsh` gives.
 - **Rejected**: the `task` crate's wording check: it judges a task's commits, not a finding's fix.
+- **Reopens**: a `paperwork` finding whose `acted on` says fixed, read by hand, found to have changed what the work says.
 
 ## The overturn: every capped round's accept, or none until a ruling says (2026-12-07, 479 T13)
 
@@ -63,9 +64,8 @@
   against a named rule for each behavior `calibration.rs` holds and a run of the command as its self-assessment.
 - **Taken**: a named rule for each behavior: `one_ident`, `too_harsh`, `too_lenient`, `min_runs`, `unread_said`, `remeasured`
   and `acts_on_nothing`.
-- **Rejected**: the `decision.md` and its `self-assessment.md` checklist: the GM ruled on 2026-12-16 (request.md: "after making
-  all of these changes do 5 more process conversions with the new system and measure its token spend") that more idents be
-  converted to the new format, by the conversion procedure.
+- **Rejected**: the `decision.md` and its `self-assessment.md` checklist: the GM's ruling of 2026-12-16 (485 T138, moved to
+  490 T01) that five more idents be converted to the new format, by the conversion procedure.
 - **Reopens**: a figure the command prints that no rule names, or a reviewer's reading acted on with no step declared here.
 - **Measurements**:
   - `measurements/results/2026-12-16T11-22-06Z/` (`measurements.jsonl` line 3, base `86f4b60e33`): 23 reviewers, none too
@@ -79,4 +79,6 @@
 - **Weighed**: counting the `promoted onto develop` ticks by hand since the last `measurements.jsonl` line's base and running
   the command at 100 until 490 T14 lands, against waiting for 490 T14 or moving `since`.
 - **Taken**: the hand count, in `remeasured`, for the reason why.md gives.
+- **Rejected**: waiting for 490 T14: the measure goes unread until it lands; moving `since`: the trigger still counts only
+  `(make land)` subjects, so no `since` makes it owed.
 - **Reopens**: 490 T14 landing.
