@@ -101,6 +101,8 @@ feature's is (489 FR-001), and goes to 492's successor by the GM's routes (489 F
 
 ## Review history
 
+- 2026-12-18, round 1: FAITHFUL.
+
 ## Assumptions
 
 - The moved tasks' lines and plan sections carry their own detail (489 FR-004); this spec carries only what 492 is and how it
