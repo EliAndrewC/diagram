@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 30
 covers: TRIES
 ---
-`make lane-end` (`rust/gate/crates/lane/src/end/carry.rs`, 464 T69 (4)) carries the ended batch's fix-up commit onto `staging`
+`make lane-end` (`rust/gate/crates/lane_batch/src/fixup_carry.rs`, 464 T69 (4)) carries the ended batch's fix-up commit onto `staging`
 as a hand-in, moving `staging` by git's compare-and-swap; a swap is lost only when another writer moved `staging` in the span of
 one commit, and the commit is then carried onto the tip that stands and tried again. `TRIES` = 3 is a GUESS: no record states a
 number, and it is `HAND_IN_TRIES`' reading (`hand-in-tries.md`), the same swap in the same span. Weighed: no bound (a writer in a

@@ -1,0 +1,25 @@
+# What the lane, the builder pool and their builds did over a window (494 T35, split from `l7r_gate_measure`): each module a report.
+[package]
+name = "l7r_gate_measure_lane"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_gate_measure_time = { path = "../measure_time" }
+l7r_gate_tree = { path = "../tree" }
+l7r_shared = { path = "../../../guard/shared" }
+memchr = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true

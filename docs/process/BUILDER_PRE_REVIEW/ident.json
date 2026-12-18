@@ -14,14 +14,14 @@
       "value": 168,
       "date": "2026-12-09",
       "measurement": 1,
-      "at": "rust/gate/crates/measure/src/measure/pre_review.rs:HOURS"
+      "at": "rust/gate/crates/measure_session/src/measure/pre_review.rs:HOURS"
     },
     {
       "name": "LAST",
       "value": 60,
       "date": "2026-12-09",
       "measurement": 1,
-      "at": "rust/gate/crates/measure/src/measure/pre_review.rs:LAST"
+      "at": "rust/gate/crates/measure_session/src/measure/pre_review.rs:LAST"
     },
     {
       "name": "KINDS",
@@ -86,7 +86,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/measure/src/measure/pre_review.rs and pre_review/kinds.rs and the Makefile's pre-review-figures cite it: five_figures and follow_ups_by_kind"
+      "what": "rust/gate/crates/measure_session/src/measure/pre_review.rs and pre_review/kinds.rs and the Makefile's pre-review-figures cite it: five_figures and follow_ups_by_kind"
     },
     {
       "kind": "tool",
@@ -121,7 +121,7 @@
       "why": "kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused and make_task_add_s_own_filing_asks_every_box_its_kind assert kind_tagged - their rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/gate/crates/measure/src/measure/pre_review/tests.rs",
+      "tests": "rust/gate/crates/measure_session/src/measure/pre_review/tests.rs",
       "why": "the_five_figures_over_a_window_and_the_last_changes asserts five_figures and the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out follow_ups_by_kind - their rule comments wait on 485 T148; the usage, the helpers' cuts and a transcript's unreadable lines are plumbing"
     }
   ]

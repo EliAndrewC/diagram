@@ -1,0 +1,286 @@
+// The red step's decisions on descriptions held in memory (491 T03, plan D1, D4): no git, no `make`. Each test names the decision it
+// checks; the real-git tests of `runner::run::tests::snapshot::red` it stands in for are its map's rows (`specs/491-fast-tests/plan/
+// map-runner-run.tsv`).
+
+use super::*;
+use crate::run::fixup::head::Lint;
+
+fn on(i: usize, units: &[&str]) -> On {
+    vec![(i, units.iter().map(|u| (*u).to_owned()).collect())]
+}
+
+fn placed_on(o: On) -> Placement {
+    Placement {
+        placed: Some(o),
+        review: Vec::new(),
+    }
+}
+
+fn not_owed(at: Placement) -> Outcome {
+    Outcome::Fixup { owed: false, at }
+}
+
+// A scripted actor's walk: each action the decider asks, answered from `script` in order, and the step's end.
+fn walk(desc: &Desc, script: Vec<Outcome>) -> (Vec<Do>, Fin) {
+    let mut asked = Vec::new();
+    let mut script = script.into_iter();
+    let end = drive(desc, next, |a| {
+        asked.push(a);
+        Ok(script.next().unwrap())
+    })
+    .unwrap();
+    (asked, end)
+}
+
+fn red_of(verdict: Verdict, review: Vec<(Option<usize>, String)>) -> Redden {
+    Redden {
+        n: 1,
+        attempt: "/a/lane-1-1.log".to_owned(),
+        units: vec!["u".to_owned()],
+        one_pass: Vec::new(),
+        verdict,
+        review,
+        own: Vec::new(),
+        stray: Verdict::Unplaced,
+        lint: Lint::default(),
+    }
+}
+
+#[test]
+fn a_red_is_first_re_run_where_only_hooks_are_red() {
+    assert_eq!(next(&Desc::default(), &[]), Action::Do(Do::Flaky));
+}
+
+#[test]
+fn a_hooks_only_red_green_on_its_re_run_runs_the_candidate_again() {
+    let (asked, end) = walk(&Desc::default(), vec![Outcome::Flaky(true)]);
+    assert_eq!(asked, vec![Do::Flaky]);
+    assert_eq!(end, Fin::Again);
+}
+
+#[test]
+fn a_red_the_fix_up_s_own_delta_holds_reforms_the_candidate_without_it_and_runs_again() {
+    let (asked, end) = walk(
+        &Desc::default(),
+        vec![
+            Outcome::Flaky(false),
+            Outcome::Own(Some("f1".to_owned())),
+            Outcome::Reformed,
+        ],
+    );
+    assert_eq!(
+        asked,
+        vec![Do::Flaky, Do::OwnRed, Do::Reform("f1".to_owned())]
+    );
+    assert_eq!(end, Fin::Again);
+}
+
+#[test]
+fn a_red_staging_s_tip_no_longer_has_ends_the_batch_with_its_line_and_asks_no_fix_up() {
+    let (asked, end) = walk(
+        &Desc::default(),
+        vec![
+            Outcome::Flaky(false),
+            Outcome::Own(None),
+            Outcome::Recheck(Some("dropped".to_owned())),
+        ],
+    );
+    assert_eq!(asked, vec![Do::Flaky, Do::OwnRed, Do::Recheck]);
+    assert_eq!(end, Fin::Said("dropped".to_owned()));
+}
+
+#[test]
+fn no_re_check_where_the_fix_up_was_owed_while_the_gate_ran() {
+    let early = Desc { early: true };
+    assert_eq!(
+        next(&early, &[Outcome::Flaky(false), Outcome::Own(None)]),
+        Action::Do(Do::Fixup)
+    );
+}
+
+#[test]
+fn a_red_staging_s_tip_still_has_goes_on_to_the_fix_up() {
+    let outs = [
+        Outcome::Flaky(false),
+        Outcome::Own(None),
+        Outcome::Recheck(None),
+    ];
+    assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Fixup));
+}
+
+#[test]
+fn a_red_only_in_what_one_pass_fixes_waits_for_its_one_fix_up_with_the_batch_open() {
+    let outs = [Outcome::Fixup {
+        owed: true,
+        at: placed_on(on(0, &["cover"])),
+    }];
+    assert_eq!(next(&Desc::default(), &outs), Action::End(Fin::Wait));
+}
+
+#[test]
+fn a_red_the_fix_up_fixed_ends_the_batch_with_no_change_blamed() {
+    let outs = [
+        not_owed(placed_on(on(0, &["lint"]))),
+        Outcome::Unblamed(Some("fixed".to_owned())),
+    ];
+    assert_eq!(
+        next(&Desc::default(), &outs),
+        Action::End(Fin::Said("fixed".to_owned()))
+    );
+    assert_eq!(next(&Desc::default(), &outs[..1]), Action::Do(Do::Unblamed));
+}
+
+#[test]
+fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
+    let at = Placement {
+        placed: Some(on(1, &["test"])),
+        review: on(0, &["review"]),
+    };
+    let outs = [not_owed(at), Outcome::Unblamed(None)];
+    assert_eq!(
+        next(&Desc::default(), &outs),
+        Action::Do(Do::Eject(on(1, &["test"])))
+    );
+}
+
+#[test]
+fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
+    let at = Placement {
+        placed: None,
+        review: on(2, &["review"]),
+    };
+    let outs = [not_owed(at), Outcome::Unblamed(None)];
+    assert_eq!(
+        next(&Desc::default(), &outs),
+        Action::Do(Do::Eject(on(2, &["review"])))
+    );
+}
+
+#[test]
+fn a_red_placed_on_no_change_and_no_review_is_bisected() {
+    let outs = [not_owed(Placement::default()), Outcome::Unblamed(None)];
+    assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Bisect));
+}
+
+#[test]
+fn the_ejection_reads_the_red_as_the_fix_up_s_call_narrowed_it() {
+    // the fix-up's call narrows a red in both kinds to the changes holding one no fix-up answers (461 T165)
+    let outs = [
+        Outcome::Flaky(false),
+        Outcome::Own(None),
+        Outcome::Recheck(None),
+        not_owed(placed_on(on(3, &["test"]))),
+        Outcome::Unblamed(None),
+    ];
+    assert_eq!(
+        next(&Desc::default(), &outs),
+        Action::Do(Do::Eject(on(3, &["test"])))
+    );
+}
+
+#[test]
+fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
+    let out = Out {
+        gone: vec!["c1".to_owned()],
+        landed: vec!["c0".to_owned()],
+        end: None,
+        dropped: true,
+    };
+    let (asked, end) = walk(
+        &Desc::default(),
+        vec![
+            Outcome::Flaky(false),
+            Outcome::Own(None),
+            Outcome::Recheck(None),
+            not_owed(Placement::default()),
+            Outcome::Unblamed(None),
+            Outcome::Out(out.clone()),
+        ],
+    );
+    assert_eq!(
+        asked,
+        vec![
+            Do::Flaky,
+            Do::OwnRed,
+            Do::Recheck,
+            Do::Fixup,
+            Do::Unblamed,
+            Do::Bisect
+        ]
+    );
+    assert_eq!(end, Fin::Out(out));
+}
+
+#[test]
+fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
+    let r = red_of(
+        Verdict::Placed(on(1, &["t"])),
+        vec![
+            (Some(2), "b".to_owned()),
+            (None, "x".to_owned()),
+            (Some(0), "a".to_owned()),
+            (Some(2), "c".to_owned()),
+        ],
+    );
+    let at = placement_of(&r);
+    assert_eq!(at.placed, Some(on(1, &["t"])));
+    assert_eq!(
+        at.review,
+        vec![
+            (0, vec!["a".to_owned()]),
+            (2, vec!["b".to_owned(), "c".to_owned()])
+        ]
+    );
+    for verdict in [Verdict::Unplaced, Verdict::Candidates(vec![0, 1])] {
+        assert_eq!(placement_of(&red_of(verdict, Vec::new())).placed, None);
+    }
+}
+
+#[test]
+fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
+    let red = red_of(Verdict::Unplaced, Vec::new());
+    assert_eq!(prefix(&Attempt::Pushed), Prefix::Landed);
+    // a green gate whose push failed, or refused only on the ledger row before the push (461 T117): no red prefix
+    let failed = Attempt::PushFailed {
+        line: "l".to_owned(),
+        attempt: "a".to_owned(),
+    };
+    assert_eq!(prefix(&failed), Prefix::Green);
+    assert_eq!(prefix(&Attempt::Again), Prefix::Green);
+    assert_eq!(
+        prefix(&Attempt::Red(red_of(Verdict::Unplaced, Vec::new()))),
+        Prefix::Red(vec!["u".to_owned()])
+    );
+    // the gate lock's refusal (464 T88): gated again in the same tree
+    assert_eq!(prefix(&Attempt::Waited), Prefix::Gate);
+    // a first-pass hold, refusal or row on files no change holds says nothing of the red sought (464 T12)
+    let held = Attempt::Held {
+        waiting: vec![0],
+        rows: Vec::new(),
+        commands: Vec::new(),
+        attempt: "a".to_owned(),
+    };
+    assert_eq!(prefix(&held), Prefix::Alone);
+    assert_eq!(
+        prefix(&Attempt::Refused(red, on(0, &["row"]))),
+        Prefix::Alone
+    );
+    assert_eq!(prefix(&Attempt::Unowned(None)), Prefix::Alone);
+}
+
+#[test]
+fn a_prefix_inside_a_span_or_with_nothing_left_to_land_is_gated_alone_never_pushed() {
+    assert!(lands(false, false));
+    assert!(!lands(true, false));
+    assert!(!lands(false, true));
+    assert!(!lands(true, true));
+}
+
+#[test]
+fn the_first_red_prefix_is_a_red_merge_an_ejected_change_or_one_it_cannot_eject() {
+    assert_eq!(found(true, true), Found::Merge);
+    assert_eq!(found(true, false), Found::Merge);
+    assert_eq!(found(false, true), Found::Eject);
+    // an earlier ejection or its revert, or a change a green prefix landed
+    assert_eq!(found(false, false), Found::Cannot);
+}

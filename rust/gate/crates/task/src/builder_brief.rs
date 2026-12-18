@@ -28,7 +28,7 @@
 //
 // A BATCH'S FIX-UP (`KIND=fixup REPAIR=r<n>`, feature 461 T155; US4, FR-004 as amended 2026-11-28, the GM: "6 tasks landed, so
 // let's fix all the coverage issues all at once"): the brief of the ONE builder a batch red only in what one pass fixes is owed
-// (the lane's `runner/run/fixup.rs`; the entry as the queue reads it, `repairs::fixup`). Only with `REPAIR=`, the entry briefed
+// (the lane's `lane_batch/src/run/fixup.rs`; the entry as the queue reads it, `repairs::fixup`). Only with `REPAIR=`, the entry briefed
 // as filed: `T=` its tasks, every task of the batch (`<feature>:<task>` in a batch of several features), which hold the tree - a
 // DECISION, the record being silent on who holds it: no task is the fix-up's own, and the batch's tasks are what it works on. So
 // no task's line is read (another feature's is in no tasks.md of this one). Its tree is handed out AT `refs/l7r/batch/<id>`,

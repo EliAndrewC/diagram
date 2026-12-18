@@ -21,7 +21,7 @@ pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<String> {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
             continue;
         };
-        if (v["tier"] == crate::snapshot::TIER) != check || v["pid"].is_null() {
+        if (v["tier"] == crate::tier::TIER) != check || v["pid"].is_null() {
             continue;
         }
         return (v["event"] == "rebuild").then(|| format!("rebuilding tools{}", super::since(&v)));

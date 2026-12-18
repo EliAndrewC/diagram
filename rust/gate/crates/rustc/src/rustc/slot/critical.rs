@@ -7,7 +7,7 @@
 // build on the critical path takes: a cargo call whose run carries `L7R_BUILD_CRITICAL`, which the correctness tier's runner puts on the
 // `make`s of its checks alone (`lane`'s `snapshot::command`), the promotion the GM named, and the lane's runners strip from
 // everything else they start - the landing gate's makes too, which take the counted slots as before (its plan review: his words
-// name the promotion alone) (`runner::run::STRIPPED`: a builder they dispatch, a tool build), so no
+// name the promotion alone) (`lane_base::ask::STRIPPED`: a builder they dispatch, a tool build), so no
 // builder, pre-warm or tool rebuild takes it. A critical build waits on the critical slot and a free counted wide slot at once
 // (`slot.rs`'s `take_or`, the lane's overflow loop) and takes whichever frees first, so it never waits longer than before. Its
 // start mark says `critical` (`mark.rs`); a hold of a counted slot it took says `wide` as before.
@@ -38,7 +38,7 @@ use super::{ahead, try_lock, Slots, Try};
 pub(in crate::rustc) const WAIT: &str = "critical-wait";
 
 // Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and, since 477 T700,
-// the lane gate's makes (`lane`'s `runner::run::in_tree`); nothing else sets it.
+// the lane gate's makes (`lane_base::ask::in_tree`); nothing else sets it.
 pub const MARK: &str = "L7R_BUILD_CRITICAL";
 // How many critical slots there are beside the wide ones; `0` is none.
 pub(in crate::rustc) const COUNT: &str = "L7R_BUILD_SLOTS_CRITICAL";

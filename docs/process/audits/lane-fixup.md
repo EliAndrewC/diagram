@@ -5,7 +5,7 @@ for: a batch whose gate is red only in what one pass fixes - lines no test reach
 measured: unmeasured
 first-audit: the first ten batches that ask a fix-up - for each, the gate runs and the minutes from its fixup line to its landed line, beside what the same reds cost before it (one repair builder and one further gate a placed change); and the minutes from each fixup line to the next carry line, the fix-up builder's own time, which sets the bound
 measurement: none of the fix-up itself: no fix-up builder has run. What it answers, measured 2026-11-28 from l7r-lane/lane.jsonl: 29 gate runs had landed 15 changes, each placed red ejecting its change to a repair builder and a further gate of its own (the session's count, in specs/461-landing-lane/request.md); batch 461-6's one coverage gap ejected its change as repair r12
-command: make rust-test CRATE=rust/gate/crates/lane ONLY="fixup awaiting one_pass"
+command: make rust-test CRATE=rust/gate/crates/lane_batch ONLY="fixup awaiting one_pass"
 falsifier: batches that ask a fix-up landing in more gate runs, or more minutes, than the ejections they replace; or an awaiting line written for a batch whose fix-up builder was at work and inside its usual time
 threshold: more runs or minutes over the first ten such batches (GUESS); one awaiting line for a builder at work (it reopens the knob)
 cost: one more gate a batch red in both kinds (the other kind's change ejected first); the wait reads the lane's log each 5 s poll whether or not the runner lives (it read it only for a live runner before)
@@ -18,7 +18,7 @@ covers: landing refusal land/cheap.rs #9
 covers: REPAIRS_LOCK_S
 ---
 
-461 T120's build half (`rust/gate/crates/lane/src/runner/run/fixup.rs`, `rust/gate/crates/lane/src/wake.rs`,
+461 T120's build half (`rust/gate/crates/lane_batch/src/run/fixup.rs`, `rust/gate/crates/lane_watch/src/wake.rs`,
 `rust/guard/shared/src/lane_log.rs`). The GM, 2026-11-28: "I would have expected that we'd be doing something like "6 tasks landed,
 so let's fix all the coverage issues allat once"."
 
@@ -34,7 +34,7 @@ one line places on several changes (halved as before).
 
 ## The unbuilt ceiling (464 T158)
 
-FIXUP_UNBUILT_S (`LANE_FIXUP_UNBUILT_S`, 45 minutes, a GUESS; `rust/gate/crates/lane/src/runner/run/fixup/stuck.rs`): the live
+FIXUP_UNBUILT_S (`LANE_FIXUP_UNBUILT_S`, 45 minutes, a GUESS; `rust/gate/crates/lane_batch/src/run/fixup/stuck.rs`): the live
 runner's own line for a fix-up owed with no commit, counted from the later of the `fixup` line and the newest pool `brief` naming the
 repair, and said again each further ceiling. WHY: lane-43's r80 stopped at its builder's context cap ~13:30Z 2026-11-30 and the
 runner waited on its ref about 12 hours, writing nothing (the round arbiter's ruling `ask:lane-43-end`). Measured 2026-12-01 from

@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 14
 covers: DIFF_CAP
 ---
-A change's diff is cut at `DIFF_CAP` bytes (40,000) in the tier review's bundle (`rust/gate/crates/lane/src/review.rs`), the rest named
+A change's diff is cut at `DIFF_CAP` bytes (40,000) in the tier review's bundle (`rust/gate/crates/lane_dispatch/src/review.rs`), the rest named
 by its `git show`, so the one `spec-fidelity` agent that reviews a whole batch is not handed a single change large enough to crowd out
 the others. Weighed: no cap (one large change can take most of the agent's context, the batch's other changes read thinly); a cap per
 batch (the cut then falls on whichever changes come last, by order rather than size). Filed as 464 T18 by 464 T08's builder; written

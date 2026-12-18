@@ -1,11 +1,11 @@
 // A SUPERSEDED BATCH'S FIX-UP FOLDED INTO THE NEXT ONE (feature 468 T58; lane-72 to lane-83, 2026-12-01/02). The lane ends a batch
-// awaiting its fix-up as superseded once `origin/main` holds its changes (the lane's `runner/run/fixup/stuck.rs`), and that fix-up's
+// awaiting its fix-up as superseded once `origin/main` holds its changes (the lane's `lane_batch/src/run/fixup/stuck.rs`), and that fix-up's
 // work was then kept under the tasks' done refs for a carry by hand (468 T39). Its reds were still red on `develop`, so the next
 // batch's gate met them again and the lane asked a second fix-up for them: two builders wrote one fix, and each hand carry
 // (467 T44, 468 T57, 463 T125, 474 T34) stopped on 1 to 10 conflicts against the other's. Measured from `lane.jsonl`: r126 kept at
 // 04:40:12Z, r127 asked for the same lint and coverage units 13 s later; r124's, r126's, r127's and r128's units overlap.
 //
-// So the NEXT fix-up the lane asks takes the superseded one's reds (the lane's `runner/run/fixup/fold.rs`, one [`EVENT`] line a
+// So the NEXT fix-up the lane asks takes the superseded one's reds (the lane's `lane_batch/src/run/fixup/fold.rs`, one [`EVENT`] line a
 // fix-up folded, `repair` and `batch` the superseded one's, `into` the new repair, `into_batch` its batch), and a commit the folded
 // fix-up made is PARKED ([`park`]): moved off the done refs, which a carry spends, to [`KEPT`] under its batch - kept, never
 // carried, named to the new fix-up's builder as its head start. A folded fix-up handed in after the fold is parked the same way
@@ -20,7 +20,7 @@ use super::unfinished::git;
 
 // The lane log's event of a fix-up folded into the next one.
 pub const EVENT: &str = "folded";
-// Where a superseded batch's fix-up commit is kept, its batch after it - the name the lane's `end/carry.rs` keeps an ended batch's
+// Where a superseded batch's fix-up commit is kept, its batch after it - the name the lane's `lane_batch/src/fixup_carry.rs` keeps an ended batch's
 // fix-up under, so one listing finds both.
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
 

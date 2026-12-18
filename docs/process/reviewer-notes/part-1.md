@@ -25,7 +25,7 @@ Reading note (the session's, not his): in the second paragraph "because it was g
 It is still in the code, switched off: the HOURLY STEP-BACK of feature 383 (`specs/383-tooling-caches-and-hourly-step-back/`),
 suspended by his words of 2026-10-21 - "let's suspend but not remove the hourly step-back arbitur for now" (405 amendment 4,
 T43). `docs/settings/step-back.json` holds `"state": "off"`; `make step-back`, `make step-back-on` and `make step-back-off` are in the
-Makefile; the code is `rust/gate/crates/measure/src/measure/stepback_bundle.rs` (660 lines, builds the hour's bundle for the
+Makefile; the code is `rust/gate/crates/measure_session/src/measure/stepback_bundle.rs` (660 lines, builds the hour's bundle for the
 round arbiter) and `rust/gate/crates/reviews/src/reviews/checkpoint.rs` (554 lines, the hour coming due and the switch).
 Whether any of it is kept or removed is his to decide; nothing was changed.
 

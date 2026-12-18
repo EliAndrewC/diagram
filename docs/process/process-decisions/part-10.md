@@ -26,7 +26,7 @@ below, which holds it back) is carried when
 `make tier-review DO=record` records the reply: filed as a task tied to its commit under its change's feature (a trivial one -
 a prose title - folded into the next fix-up's list, 468 T152's rule), deferred to it, so it holds nothing and draws no fix-up.
 `scope`, `redo` and `interface` findings, `prose` while its guard reads tripped, and every gate red, stay fix-in-place (`tier_review::CARRIED`,
-`rust/gate/crates/lane/src/review.rs`'s `record`). Over 2026-11-28 04:10Z to 12-05 04:10Z, 93 findings were fixed in place
+`rust/gate/crates/lane_dispatch/src/review.rs`'s `record`). Over 2026-11-28 04:10Z to 12-05 04:10Z, 93 findings were fixed in place
 (edge 56, prose 23, scope 11, redo 2, interface 1) and 3 carried; a fix-up build took a median 14 min and 21 of 47 checked fix-ups
 drew new findings (the session's measurement, 2026-12-05, scratchpad `batches.csv`).
 

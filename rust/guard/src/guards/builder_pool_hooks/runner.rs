@@ -2,7 +2,7 @@
 //
 // THE LANE'S RUNNER IS STOPPED BY ITS OWN COMMAND (464 T89): at 01:27Z on 2026-11-30 the session ran `kill 1387051`, the lane's
 // runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its
-// group (the lane crate's `runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
+// group (the lane crate's `lane_runner/src/runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
 // kill writes the runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process -
 // the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1`, which ends each
 // runner's whole process group, the lane's then the correctness tier's (`lane.rs`'s `stop --now` arm), and writes their `stop`

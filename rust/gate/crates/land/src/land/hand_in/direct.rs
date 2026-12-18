@@ -7,7 +7,7 @@
 // the push's own) asked as for any tooling landing - not through the correctness tier.
 //
 // WHY: 469 T11's one test file (2026-12-01) fixed the hang that held the tier, and waited 2.5 h in the queue behind that same
-// tier; 468 T44's blocking-first order (`lane/src/snapshot/first.rs`) still runs the tier first. A BOOTSTRAP DEADLOCK - a fix whose
+// tier; 468 T44's blocking-first order (`lane_tier/src/snapshot/first.rs`) still runs the tier first. A BOOTSTRAP DEADLOCK - a fix whose
 // only way to land runs through the gate it repairs - closed by tooling, not by the session remembering the bypass.
 //
 // The commit STAYS on `staging` either way: landed, the tier meets main's copy of the same change when it takes main; refused (a

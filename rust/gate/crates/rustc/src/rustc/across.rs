@@ -2,7 +2,7 @@
 // there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests ... that
 // will be caught during the next landing"). The lane tells each attempt's `make land` its attempt (`L7R_LANE_ATTEMPT=<batch>-<n>`)
 // and a fix-up's attempt what its fix keeps (`L7R_KEPT_ACROSS=<sha> <batch>-<red attempt> <check,check>`, the lane's class table,
-// `lane`'s `runner/run/fixup/across.rs`, `docs/process/audits/fixup-kept-results.md`).
+// `lane_batch/src/run/fixup/across.rs`, `docs/process/audits/fixup-kept-results.md`).
 //
 // A crate green at an attempt - run green, or its kept key standing - is MARKED with that attempt beside its kept keys
 // (`rust-checks/<check>-<crate>.attempts`, the last [`KEEP`]). A check the fix-up's attempt is told to keep STANDS on its red

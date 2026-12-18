@@ -38,13 +38,21 @@ a new crate gets its row below and its own file.
 | [`claims`](crates/claims/CLAUDE.md) | `l7r-gate claims <command>`: what is owed, a check's reply, the triage | core, tree, plan, owed, reviews |
 | [`reviews`](crates/reviews/CLAUDE.md) | `reviews owed` | core, pool |
 | [`trials`](crates/trials/CLAUDE.md) | `measure model-trial`, `subagent-cache`, `depiction-replay`, `popup-rounds`, `work-budget` | core, owed, pool, tree |
-| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure figures`, `gatecost`, `runstats`, `guard-log` ... | core, tree, cohort, trials, reviews, pool, measure_time |
+| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure figures`, `gatecost`, `runstats`, `guard-log` ... | core, tree, cohort, trials, reviews, pool, measure_lane, measure_session, measure_time |
+| [`measure_lane`](crates/measure_lane/CLAUDE.md) | the lane's and the pool's reports of `measure` (494 T35): `census`, `check-changes`, `cover-builds`, `fixup-*`, `holders`, `pool-count`, `tier-counts`, `tree-idle`, re-exported by `measure` | core, tree, measure_time |
+| [`measure_session`](crates/measure_session/CLAUDE.md) | the sessions' and the reviews' reports of `measure` (494 T35): `event-log`, `reads`, `step-back`, the yields, `handover`, `guard-log`, re-exported by `measure` | core, tree, cohort, trials, reviews, measure_time |
 | [`measure_time`](crates/measure_time/CLAUDE.md) | the time half of `measure` (477 T703): `task-time`, `where-time`, `feature-report`, `sampler` and the event lines they read, re-exported by `measure` | core, tree, trials, reviews |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires | core, plan, cohort, owed, bundle, claims, reviews, pool |
 | [`ci`](crates/ci/CLAUDE.md) | the route and a gated push's conditions, the switches, the push's credential | core, tree, arbiter |
 | [`task`](crates/task/CLAUDE.md) | the task gate (`l7r-gate tick`, `task-add`), the builder trees, the hand-in (`builder_done.rs`) | core, plan, reviews, trials, claims |
 | [`land`](crates/land/CLAUDE.md) | `l7r-gate land`: the landing, its carry | core, cohort, plan, reviews, claims, task, arbiter, checks |
-| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane | core, task, tree, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23) |
+| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane's command line, status segment, hold, a batch ended by hand, the flow test | the six `lane_*`, core, land, reviews, task |
+| [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land, rustc, task |
+| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, checks, land, reviews, task |
+| [`lane_watch`](crates/lane_watch/CLAUDE.md) | the lane's wakes and its watchdog | lane_base, lane_dispatch, core, land, task |
+| [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land, reviews, rustc, task |
+| [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch step: formed, gated, attributed, fixed up, landed | lane_base, lane_dispatch, lane_tier, core, land, reviews, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task, tree |
+| [`lane_runner`](crates/lane_runner/CLAUDE.md) | the two detached runners and their supervisor | lane_base, lane_batch, lane_dispatch, lane_tier, core, task |
 | [`uncited`](crates/uncited/CLAUDE.md) | `record uncited <command>` | core, research, archive, downloads |
 | [`semantic`](crates/semantic/CLAUDE.md) | `record semantic build|find`, `record search` | core, research, archive |
 | [`record`](crates/record/CLAUDE.md) | `record <verb>`'s dispatch | core, downloads, bundle, owed, trials, pages, research, registry, archive, uncited, semantic |

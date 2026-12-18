@@ -4,7 +4,7 @@ title: the time reports skip a transcript last written before their window
 for: make task-time, make where-time and the task progress view read each transcript once and none that cannot hold a row of their window, printing the same report
 measured: 2026-11-28
 measurement: 462 T544: make task-time over 2026-11-27 02:00Z-14:29Z read 4,585,082,516 bytes of 7,138 files before and 1,626,899,295 bytes of 2,722 after (T536's read-count shim, every path); the report byte-identical on that window and on 2026-11-27T00:00Z-11-28T00:00Z, three before-and-after pairs each; system time 4.5-6.7 s to 1.8-3.8 s a call, wall time not resolved at load 6 to 78 on 22 cores
-command: make rust-test CRATE=rust/gate/crates/measure ONLY=transcripts_tests
+command: make rust-test CRATE=rust/gate/crates/measure_time ONLY=transcripts_tests
 falsifier: a report that differs with the skip off (SLACK_S raised past the window) on the same window - a row of the window in a transcript written before it
 threshold: one such difference (it reopens the slack)
 cost: one metadata call a transcript (microseconds, in make task-time's tool rows)

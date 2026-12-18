@@ -1,5 +1,5 @@
 // A BATCH'S FIX-UP HANDED IN (feature 461 T155; US4, FR-004 as amended 2026-11-28, the GM: "6 tasks landed, so let's fix all the
-// coverage issues all at once"): the end of the ONE builder a red batch is owed (the lane's `runner/run/fixup.rs`), briefed as
+// coverage issues all at once"): the end of the ONE builder a red batch is owed (the lane's `lane_batch/src/run/fixup.rs`), briefed as
 // `fixup` for the lane's entry (`make builder-brief KIND=fixup REPAIR=r<n>`; the kind and the entry read from its brief's line of
 // the pool's log, never named by the builder) in a tree handed out AT `refs/l7r/batch/<id>`, the batch as carried.
 //
@@ -17,7 +17,7 @@
 //    in `MSG`, which the gates are told as the commit's pending message, 461 T194) - is what the first pass's gates already ask
 //    over the fix-up's own delta (step 4). A refusal there is the builder's to report verbatim (an owed claim's round is
 //    the session's); a row that still reaches the batch's landing (a round in flight at the hand-in) is read by the lane as the
-//    fix-up's own and drops it (the lane's `runner/run/fixup.rs`), never ejecting a change for its fault. WHY not refused by path,
+//    fix-up's own and drops it (the lane's `lane_batch/src/run/fixup.rs`), never ejecting a change for its fault. WHY not refused by path,
 //    as T155 first did: every engine coverage gap then had a fix-up nobody could hand in;
 // 4. THE FIRST PASS IS ASKED, as of every hand-in (FR-002; the plan review of 2026-11-28 blocked a fix-up that asked none):
 //    over the fix-up's own delta, the work staged against the `fixup` line's base, in the pass's delta-wide form
@@ -31,7 +31,7 @@
 // A BATCH THE LANE ENDED AS SUPERSEDED (468 T39, [`ended`]) is asked before step 1: its entry is closed, and its fix-up's work is
 // committed and kept under the tasks' done refs for a carry, the tree released - never refused and left uncommitted in the tree.
 //
-// THE RUNNER IS STARTED by the caller, as after every hand-in that exits 0 (`l7r_gate_lane::runner::on_hand_in`, the binary's
+// THE RUNNER IS STARTED by the caller, as after every hand-in that exits 0 (`l7r_gate_lane_runner::runner::on_hand_in`, the binary's
 // `land_or_hand_in`): `wake::dead` is quiet for a batch awaiting its fix-up, so nothing else would take the commit where no
 // runner lives, and a start's resume runs a batch whose commit arrived (`fixup::waits`).
 
@@ -56,7 +56,7 @@ pub(super) fn is(f: &Found) -> bool {
     f.kind().as_deref() == Some(repairs::FIXUP)
 }
 
-// THE FIRST PASS OF A COMMIT THE LANE MAKES ITSELF (468 T209): the lane's lint head start (the lane's `runner/run/fixup/head.rs`),
+// THE FIRST PASS OF A COMMIT THE LANE MAKES ITSELF (468 T209): the lane's lint head start (the lane's `lane_batch/src/run/fixup/head.rs`),
 // its fixes uncommitted in `tree` over `base`, asked what step 4 asks of a fix-up's hand-in - the delta-wide part, `feature` the
 // repair's filing feature, `message` the commit's - so that an engine crate's head start the pass asks nothing of is taken whole as
 // the fix-up, as a builder's hand-in of the same fixes would be. Its tools are the tree's own (`scripts/` and its own build, no

@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-// The repairs' file, in the lane's directory (`l7r_gate_lane::repairs::FILE`).
+// The repairs' file, in the lane's directory (`l7r_gate_lane_base::repairs::FILE`).
 pub const FILE: &str = "repairs.jsonl";
 // The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`, whose list gained
 // `format` with 461 T120: a copy, since this crate cannot build on the lane's).
@@ -20,7 +20,7 @@ const STEPS: [&str; 6] = [
 ];
 // The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
 pub const INTEGRATE: &str = "integrate";
-// The kind of a red batch's one fix-up entry (the lane's `runner/run/fixup.rs`, `KIND`), and its brief's.
+// The kind of a red batch's one fix-up entry (the lane's `lane_batch/src/run/fixup.rs`, `KIND`), and its brief's.
 pub const FIXUP: &str = crate::builder_brief::FIXUP;
 // The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
 const NAMED: usize = 5;
@@ -34,11 +34,11 @@ pub const MAIN_KEY: &str = "main";
 // with no `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
 pub const WHY_DEVELOP: &str = "develop";
 // The `why` of a snapshot batch's repair of the stopping tier review findings its spent fix-up left on a commit no ejection takes
-// out (468 T157, the lane's `runner/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
+// out (468 T157, the lane's `lane_batch/src/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
 // merge's `why` `main` entry is, open until a done line answers it.
 pub const WHY_SPENT: &str = "spent";
 // GUARD_EDIT_OK: feature 477 T29 - a new operation, an ended batch's stopped fix-up carry offered as a repair
-// The `why` of an ended batch's fix-up whose carry onto `staging` stopped (477 T29, the lane's `end/carry.rs`): filed with no
+// The `why` of an ended batch's fix-up whose carry onto `staging` stopped (477 T29, the lane's `lane_batch/src/fixup_carry.rs`): filed with no
 // `eject` line and no task, its `ejected` the delta kept at its own ref (the entry's `attempt`), held under `main` as a red merge's
 // entry is and handed out at `staging` with that delta picked onto it, its conflict kept for the builder; open until answered.
 // WHY: lane-253's r298 was left to the session as a hand carry the coordinator may not make, costing a task and a builder (477 T28).

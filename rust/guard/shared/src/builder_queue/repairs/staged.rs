@@ -21,7 +21,7 @@
 //   only once the revert that ejected its failing change is on `develop` (T03's line): before, its fresh builder - branching from
 //   `develop` - would meet the failing change's lines still to come. The revert is the `revert` line whose `with` names the change
 //   (its `to`), set on the entry as [`Repair::revert`] by [`revert_of`]; [`waits`] asks `develop` for it, one git call an entry.
-// - `why` `hold` (464 T01, the lane's `runner/run/snapshot.rs`: a first-pass hold that ended batches past `HOLD_WAIT_S`, `batch`
+// - `why` `hold` (464 T01, the lane's `lane_batch/src/run/snapshot.rs`: a first-pass hold that ended batches past `HOLD_WAIT_S`, `batch`
 //   `hold-<the first batch it ended>`): filed with NO `eject` line by design - the held change failed nothing and stays in the chain,
 //   and an eject line would read it ejected (`lane_log::less_ejected`) - so rule 1 never offered it (464 T07). [`hold_open`] is its
 //   own rule: OPEN while no done line answers it and its held change (the entry's `ejected`) is not on `origin/main` as the clone

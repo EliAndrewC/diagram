@@ -6,7 +6,7 @@
 // asked the round arbiter (`ask:lane-280-stale-originals`, route (a): end the batch, never record the answer against content its
 // reader did not read). The listing now says so on its second line - the one a refusal's row keeps (`cohort`'s `push::heads`, its
 // first three lines) - with the files that differ from `develop`, which the lane's runner reads to end the batch (`lane`'s
-// `runner/run/unowned.rs`), and marks each such unit.
+// `lane_batch/src/run/unowned.rs`), and marks each such unit.
 //
 // A DECISION: `develop` alone is asked (the tip a snapshot batch is frozen from and re-forms on) - an answer at a tree's uncommitted
 // content, or any other revision, is not looked for. A unit of no question page (a write-up's) is marked, its file not named.

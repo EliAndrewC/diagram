@@ -40,10 +40,12 @@ const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/proc
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
-// The measure crates' modules, each `.rs` file directly in one of these: `measure` and its time half, a crate of its own since
-// 477 T703 (its modules kept under `src/measure/`).
-const MODULES: [&str; 2] = [
+// The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, its time half
+// (477 T703) and its lane and session reports (494 T35), their modules kept under `src/measure/`.
+const MODULES: [&str; 4] = [
     "rust/gate/crates/measure/src/measure",
+    "rust/gate/crates/measure_lane/src/measure",
+    "rust/gate/crates/measure_session/src/measure",
     "rust/gate/crates/measure_time/src/measure",
 ];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";

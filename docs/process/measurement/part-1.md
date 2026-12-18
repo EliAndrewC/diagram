@@ -39,7 +39,7 @@ Everything measured is built from a few units, each read by code named in the re
     that call is (`task_time/book.rs`'s module doc). It is the model's own time, thinking and writing the call.
   - In `l7r-gate measure turn-time`, a **turn** is an assistant reply that follows a tool result, timed from the tool result to the
     reply, with its context (the input tokens it read: cached, cache-written and fresh) and its output tokens
-    (`rust/gate/crates/measure/src/measure/turn_time.rs`).
+    (`rust/gate/crates/measure_session/src/measure/turn_time.rs`).
   - In the task time breakdown's turns and tokens table, the **turns** of a task are its **model calls**: its transcripts' distinct
     message ids (`task_time/turns.rs`).
 - **Tokens**: read from Claude Code's transcripts, per model call, each message id counted once (its first usage row; a message is

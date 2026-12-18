@@ -14,7 +14,7 @@ DO=bundle` / `DO=fixed COMMIT=`) names it (feature 464 T84; the GM 2026-11-30: "
 session"): before it, each review was six turns of the session's - the dispatch, its wake, the reply saved, the record, the
 ledger row, the commit. The line gives the prompt whole; paste it as it is:
 
-- `MODE review: TREE=<tree> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane/src/review.rs`,
+- `MODE review: TREE=<tree> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane_dispatch/src/review.rs`,
   `review_dispatch`);
 - `MODE check: TREE=<tree> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
 

@@ -19,7 +19,7 @@ use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::{self, Tree};
 use serde_json::Value;
 
-use super::carry::KEPT;
+use crate::fixup_carry::KEPT;
 use crate::log;
 
 // The words the `owed` line adds for the trees batch `id`'s fix-up holds, its `lines` the batch's: each freed, its work kept, or why

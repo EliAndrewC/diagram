@@ -38,6 +38,11 @@ modules, 83% of its lines, are one import cycle, opened by moving constants and 
 projected to peak at 0.63 GB, and a commit to compile 27.8 crates against 32.0, so the split is for memory, not rebuilds. Two halves
 would save 0.15 GB and no rebuild. l7r_guard parts by family, projected at 0.70 GB. The splits are filed as 494 T39, T40 and T41.
 
+The lane's and measure's splits, measured by 494 T35 (`docs/records/measurements/2026-12-18/494-t35-lane-measure-split/results.md`,
+2026-12-18): l7r_gate_lane (87.5k lines) into seven crates and l7r_gate_measure (33.2k) into three, cut by their module graphs. The
+largest test build peaks at 0.59 GB against 1.20, and measure's at 0.38 against 0.64. A commit recompiles 51.9k lines of them on
+average against 83.5k. The `l7r_gate` binary's own peak stays at 0.69 GB.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

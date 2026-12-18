@@ -1,0 +1,25 @@
+# What every lane crate reads (494 T35, split from `l7r_gate_lane` by its module graph): the lane's log, its repairs, the runners'
+# locks, a standing hold, a batch's lines and the arbiter's ruling. It depends on no other lane crate.
+[package]
+name = "l7r_gate_lane_base"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_land = { path = "../land" }
+l7r_gate_task = { path = "../task" }
+l7r_shared = { path = "../../../guard/shared" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true

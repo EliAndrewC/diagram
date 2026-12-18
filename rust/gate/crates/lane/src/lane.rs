@@ -11,13 +11,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
 use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
 use l7r_shared::task_refs::TASK_BRANCHES;
 
+use crate::git::{common_dir, git};
 use crate::hold;
 use crate::log::{self, HandInState, World};
 use crate::runner;
@@ -46,19 +46,19 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
         ["start"] => in_clone(&|c| {
             let exe = runner::runner_exe(c, exe);
-            let check = || runner::check::start(c, &exe, "setsid", runner::START_WAIT_S);
+            let check = || runner::check::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
             if let Some(h) = hold::standing(c) {
                 return both(
                     reply(hold::alone(&h, hold::now()), String::new(), 0),
                     &check(),
                 );
             }
-            let lane = runner::start(c, &exe, "setsid", runner::START_WAIT_S);
+            let lane = runner::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
             both(lane, &check())
         }),
         // both runners, the lane's first, then one closing line naming what became of each, printed last (464 T58, `stop.rs`)
-        ["stop"] => in_clone(&|c| stop::both(c, false, runner::STOP_WAIT_S)),
-        ["stop", "--now"] => in_clone(&|c| stop::both(c, true, runner::STOP_WAIT_S)),
+        ["stop"] => in_clone(&|c| stop::both(c, false, crate::locks::STOP_WAIT_S)),
+        ["stop", "--now"] => in_clone(&|c| stop::both(c, true, crate::locks::STOP_WAIT_S)),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // 477 T398: the coordinator watchdog, its stop with the session's reason, and the share of its wakes acted on
         ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env)),
@@ -76,7 +76,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                 cwd,
                 (reason.as_deref(), who.as_deref()),
                 wind_down,
-                runner::STOP_WAIT_S,
+                crate::locks::STOP_WAIT_S,
             )
         }),
         ["release"] => in_clone(&|c| {
@@ -87,7 +87,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                     c,
                     &runner::runner_exe(c, exe),
                     "setsid",
-                    runner::START_WAIT_S,
+                    crate::locks::START_WAIT_S,
                 )
             })
         }),
@@ -99,7 +99,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         // 477 T146: one change of an open batch asked ejected on the round arbiter's ruling, `make lane-eject BATCH= C= REASON=`
         ["eject"] => in_clone(&|c| {
             let (batch, change, reason) = (env("BATCH"), env("C"), env("REASON"));
-            crate::end::eject::eject(
+            crate::eject_ask::eject(
                 c,
                 cwd,
                 batch.as_deref(),
@@ -110,7 +110,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         // 477 T500: the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
         ["tier-carry"] => in_clone(&|c| {
             let (change, reason) = (env("C"), env("REASON"));
-            crate::end::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
+            crate::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
         }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
@@ -132,7 +132,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["--work", common] => runner::work_cli(Path::new(common), env),
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
         // 486 T12: a runner's supervisor, which starts it again where it dies with work waiting
-        ["--supervise", which, launcher, common] => match runner::supervise::Which::parse(which) {
+        ["--supervise", which, launcher, common] => match crate::supervised::Which::parse(which) {
             Some(w) => {
                 runner::supervise::supervise_cli(w, Path::new(launcher), Path::new(common), env)
             }
@@ -142,10 +142,10 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     }
 }
 
-// `lane moot` ([`moot`]), then the closed repair's clean pool tree freed (477 T582, `watchdog::heal::free_closed`): r521's b2
+// `lane moot` (`crate::moot::cli`), then the closed repair's clean pool tree freed (477 T582, `watchdog::heal::free_closed`): r521's b2
 // stayed held over 21 hours after its close.
 fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let closed = moot(c, cwd, env);
+    let closed = crate::moot::cli(c, cwd, env);
     match env("R").filter(|r| !r.trim().is_empty()) {
         Some(id) => crate::watchdog::heal::free_closed(
             c,
@@ -156,32 +156,6 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
         ),
         None => closed,
     }
-}
-
-// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=`, `BY=` and `RULING=` read from `env`, a ruling read from `cwd`'s tree and the coordinator's.
-fn moot(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let (id, reason) = (env("R"), env("REASON"));
-    let now = l7r_gate_core::record::repo::utc_now();
-    // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
-    if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
-        return crate::moot::moot_change(c, Some(&change), reason.as_deref(), &now);
-    }
-    // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
-    if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
-        return crate::moot::carried::moot_by(c, id.as_deref(), reason.as_deref(), &by, &now);
-    }
-    // 477 T532: `RULING=ask:<trigger>`, a repair the round arbiter ruled moot, closed on that ruling
-    if let Some(ruling) = env("RULING").filter(|r| !r.trim().is_empty()) {
-        return crate::moot::ruled::moot_ruled(
-            c,
-            cwd,
-            id.as_deref(),
-            reason.as_deref(),
-            &ruling,
-            &now,
-        );
-    }
-    crate::moot::moot(c, id.as_deref(), reason.as_deref(), &now)
 }
 
 // `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,
@@ -222,7 +196,7 @@ fn held_by(
         common: common.clone(),
         cwd: cwd.to_path_buf(),
         start: &start,
-        wait_s: runner::STOP_WAIT_S,
+        wait_s: crate::locks::STOP_WAIT_S,
         say: &say,
         placed: std::cell::RefCell::new(None),
     };
@@ -238,7 +212,7 @@ fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
                 c,
                 &runner::runner_exe(c, exe),
                 "setsid",
-                runner::START_WAIT_S,
+                crate::locks::START_WAIT_S,
             )
         },
     )
@@ -247,18 +221,6 @@ fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
 // A line of the hold's, on stderr.
 fn say(line: &str) {
     eprint!("{line}");
-}
-
-// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree: `Ok(None)` only on
-// git's own word that `cwd` is in no repository. Why (462 T643): it read any failed git as no repository, so under load `make lane`,
-// `lane-start`, `lane-release` and the hold's verbs said "is in no git repository" and did nothing, and a hand landing ran with no
-// hold; it now asks as the hand-in's starts do (`runner::clone_of`, 462 T641), each start through the retried spawn (462 T638).
-//
-// # Errors
-//
-// Git gave no answer within `runner::clone_of::WAIT_S`: what it last said.
-pub(crate) fn common_dir(cwd: &Path) -> Result<Option<PathBuf>, String> {
-    runner::clone_of::of(cwd)
 }
 
 // The clone git `found` ([`common_dir`]'s answer), else the verb's refusal: no repository, or a git that never answered.
@@ -307,14 +269,6 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// `git -C cwd args`'s stdout, where it succeeded.
-pub(crate) fn git(cwd: &Path, args: &[&str]) -> Option<String> {
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
-    done.ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-}
-
 // `make lane`: the lane as it stands, read from the clone `cwd` belongs to.
 fn status(cwd: &Path) -> Reply {
     let common = match clone_or(common_dir(cwd), cwd) {
@@ -327,7 +281,7 @@ fn status(cwd: &Path) -> Reply {
     let held = hold::status_line(&common, hold::now());
     // 489 T08: the validation switch off, said beside the hold - a deliberate stop, main not moving no stall
     let held = held + &crate::validation::status_line(&common, hold::now());
-    let built = runner::built_line(&common, &r.lane, r.name, r.tips.at(&r.tools));
+    let built = crate::built::built_line(&common, &r.lane, r.name, r.tips.at(&r.tools));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
     let check = runner::check::status(&common, &|b| {
         r.tips.at(&format!("refs/heads/{b}")).map(str::to_owned)
@@ -335,7 +289,7 @@ fn status(cwd: &Path) -> Reply {
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
     // the state the runner's step declines a batch in, where one stands (477 T314)
-    let tree = tree + &runner::run::declines::status_line(&r.lane);
+    let tree = tree + &crate::run::declines::status_line(&r.lane);
     // a task ticked over its ejected work while its repair reads open (477 T274: the queue's reading, not done or moot lines alone)
     let open: BTreeSet<String> = repairs.iter().map(|x| x.id.clone()).collect();
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);
@@ -384,7 +338,7 @@ impl Reading {
         let lane = log::read(common);
         // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the hand-in refs (the done refs and the task branches, 463
         // T156), the tools' branch and the correctness tier's two
-        let (name, rev) = runner::tools_ref(common);
+        let (name, rev) = crate::built::tools_ref(common);
         let tools = if rev.starts_with("refs/") {
             rev.to_owned()
         } else {

@@ -14,19 +14,19 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.five_figures"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
@@ -71,10 +71,10 @@
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/switches.json",
     "rust/gate/crates/core/src/change_kind.rs",
-    "rust/gate/crates/lane/src/runner/run/snapshot/red/tests.rs",
-    "rust/gate/crates/measure/CLAUDE.md",
-    "rust/gate/crates/measure/src/measure/pre_review.rs",
-    "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+    "rust/gate/crates/lane_batch/src/run/snapshot/red/tests.rs",
+    "rust/gate/crates/measure_session/CLAUDE.md",
+    "rust/gate/crates/measure_session/src/measure/pre_review.rs",
+    "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
     "rust/gate/crates/task/src/task_add/kind.rs",
     "rust/guard/shared/src/change_kind.rs",
     "rust/guard/shared/src/tiers.rs",
@@ -186,11 +186,11 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/gate/crates/measure/src/measure/pre_review.rs"
+      "name": "rust/gate/crates/measure_session/src/measure/pre_review.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/gate/crates/measure/src/measure/pre_review/tests.rs"
+      "name": "rust/gate/crates/measure_session/src/measure/pre_review/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -279,11 +279,11 @@
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review.rs",
       "rule": "BUILDER_PRE_REVIEW.five_figures"
     },
     {
-      "file": "rust/gate/crates/measure/src/measure/pre_review/kinds.rs",
+      "file": "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {

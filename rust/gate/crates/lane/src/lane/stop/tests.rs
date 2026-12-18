@@ -30,7 +30,7 @@ fn fake(common: &Path, lock: &str) {
         .status()
         .unwrap();
     let path = common.join(log::DIR).join(lock);
-    assert!(runner::within(5.0, || runner::holder_at(&path).is_some()));
+    assert!(crate::locks::within(5.0, || crate::locks::holder_at(&path).is_some()));
 }
 
 fn last_line(s: &str) -> &str {
@@ -41,8 +41,8 @@ fn last_line(s: &str) -> &str {
 fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_stop() {
     let dir = repo("lane-stop-last-line");
     let common = dir.path().join(".git");
-    fake(&common, runner::check::LOCK);
-    let tier = runner::check::holder(&common).unwrap();
+    fake(&common, crate::check_lock::LOCK);
+    let tier = crate::check_lock::holder(&common).unwrap();
     let why = format!(
         "error: lane: batch lane-31: make land's first pass refused {}",
         "x".repeat(100)
@@ -72,21 +72,21 @@ fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_sto
 fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     let dir = repo("lane-stop-both");
     let common = dir.path().join(".git");
-    fake(&common, runner::LOCK);
-    fake(&common, runner::check::LOCK);
+    fake(&common, crate::locks::LOCK);
+    fake(&common, crate::check_lock::LOCK);
     let (lane, tier) = (
-        runner::holder(&common).unwrap(),
-        runner::check::holder(&common).unwrap(),
+        crate::locks::holder(&common).unwrap(),
+        crate::check_lock::holder(&common).unwrap(),
     );
     let said = ask(&["stop", "--now"], dir.path());
-    assert!(!runner::held(&common));
+    assert!(!crate::locks::held(&common));
     assert_eq!(
         last_line(&said.stdout),
         format!("lane-stop: the lane's runner stopped (pid {lane}); the correctness tier's runner stopped (pid {tier})")
     );
     // the stand-ins read no stop request: asked without NOW=1, each is named as asked and left running, then ended here
-    fake(&common, runner::LOCK);
-    let lane = runner::holder(&common).unwrap();
+    fake(&common, crate::locks::LOCK);
+    let lane = crate::locks::holder(&common).unwrap();
     let asked = super::both(&common, false, 0.0);
     let _ = runner::stop(&common, true, 5.0);
     assert_eq!(

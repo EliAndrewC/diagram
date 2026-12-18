@@ -19,7 +19,7 @@ covers: QUEUED_S
 covers: AGAIN_S
 covers: MEMORY_S
 ---
-`rust/gate/crates/lane/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
+`rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
 transcript has been quiet `LANE_WATCHDOG_IDLE_S` (60 s, a GUESS), so it never wakes a session at work. Each wake is recorded, and
 `make watchdog-report` (`watchdog/judge.rs`) judges it correct where the session acted within `ACT_S` = 600 s

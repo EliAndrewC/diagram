@@ -1,7 +1,7 @@
 // THE LANE'S COMPUTED STATES, READ IN ONE PLACE (feature 461 T11's readers, moved here by 461 T63; plan D8, `data-model.md`): the
 // states of a hand-in and of a batch, COMPUTED from the pool log's `done` lines, the done refs, `origin/main` and the lane's log
 // (`l7r-lane/lane.jsonl` of the git common directory) - never typed into a file (the queue's rule, `crate::builder_queue`). The lane
-// crate (`rust/gate/crates/lane/src/log.rs`, which keeps the log's writer and re-exports these) and the Stop rule
+// crate (`rust/gate/crates/lane_base/src/log.rs`, which keeps the log's writer and re-exports these) and the Stop rule
 // (`crate::lane_wake::holds`, which the guard reaches where it reaches no gate crate) both read here, so a change to a batch's or
 // a hand-in's state moves the Stop rule with it. Until T63 the Stop rule held a parallel copy, which disagreed on one point (below).
 //
@@ -481,11 +481,11 @@ fn mentions(line: &Value, commit: &str) -> bool {
 }
 
 // The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (464 T09, the lane crate's
-// `runner::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
+// `lane_batch::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
 pub const REVIEW_FIELD: &str = "review";
 
 // The `stop` line's field, `true`, marking a stop that holds a change and not its batch (477 T244): a snapshot batch's change the
-// round arbiter holds (the lane crate's `runner::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
+// round arbiter holds (the lane crate's `lane_batch::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
 // candidate made or held out (468 T176) - such a stop reads [`BatchState::Gating`], never [`BatchState::Stopped`].
 pub const OPEN_FIELD: &str = "open";
 
@@ -550,16 +550,16 @@ pub fn state_of(lines: &[Value]) -> BatchState {
     let mut state = BatchState::Carrying;
     for l in lines {
         state = match l["event"].as_str().unwrap_or_default() {
-            // 461 T117: `again`, refused before the push on the ledger row, the set run again on main taken anew (`runner::run::again`)
+            // 461 T117: `again`, refused before the push on the ledger row, the set run again on main taken anew (`lane_batch::run::again`)
             // 464 T82: `taken`, a step took the batch the session held (its reply recorded, its fix-up arrived) - the attempt under
             // way, not still awaiting the session (lane-26 read `awaiting its tier review` through its attempt's gate, and its runner
             // was killed as idle)
             // 477 T242: `revert`, a snapshot batch's ejected change reverted on its candidate and the rest run again - after the round
-            // arbiter's `stop` line too (`runner::run::snapshot::red`), which held the change, not the batch: read stopped, its next
+            // arbiter's `stop` line too (`lane_batch::run::snapshot::red`), which held the change, not the batch: read stopped, its next
             // attempt's ledger ask was no longer the lane's (`left/lane.rs`) and refused it on the session's passes (lane-266,
             // lane-309, lane-354)
             "carry" | "eject" | "again" | "taken" | "revert" => BatchState::Gating(runs + 1),
-            // 461 T127: the set runs again whole as its next attempt (the lane crate's `runner::run::flaky`)
+            // 461 T127: the set runs again whole as its next attempt (the lane crate's `lane_batch::run::flaky`)
             "flaky" if l["again"] == true => BatchState::Gating(runs + 1),
             "run" if l["code"] == 0 => {
                 runs += 1;

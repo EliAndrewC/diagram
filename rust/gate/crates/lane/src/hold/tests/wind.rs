@@ -18,7 +18,7 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
     let common = dir.path().join(".git");
     let exe = fake_exe(dir.path());
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
-    let pid = runner::holder(&common).unwrap();
+    let pid = crate::locks::holder(&common).unwrap();
     let env = |k: &str| match k {
         "REASON" => Some("the GM's filesystem cutover".to_owned()),
         "WHO" => Some("the coordinator".to_owned()),
@@ -58,15 +58,16 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
         .is_none());
 }
 
-// A step or resume parked for the wind-down (`runner/run/park.rs`) ends the runner's loop as the hold itself does: its `stop` line
+// A step or resume parked for the wind-down (`lane_batch/src/run/park.rs`) ends the runner's loop as the hold itself does: its `stop` line
 // `why` `make lane-hold`, never an `error:` the supervisor would restart; any other error is still the step's error.
 #[test]
 fn a_parked_step_or_resume_ends_the_runner_as_the_hold_does() {
     use std::cell::Cell;
     use std::collections::BTreeSet;
 
-    use crate::runner::run::park::PARKED;
-    use crate::runner::{Run, HELD};
+    use crate::locks::HELD;
+    use crate::run::park::PARKED;
+    use crate::runner::Run;
 
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-hold-parked");
     let common = dir.path();

@@ -4,7 +4,7 @@ title: the runner's briefing lock and its wait
 for: a hand brief of a task the lane's runner is briefing is refused until the runner's dispatch line is written, so no second builder starts in the tree that brief takes
 measured: 2026-12-16
 measurement: the gap it closes, measured 2026-12-16 from builder-pool.log's brief lines and the builder's output file's stamp: the runner's brief of 485 T126 took b2 at 08:44:26Z, the session's hand brief logged its own at 08:44:28Z, and the runner's builder started ~08:44:47Z, its dispatch line written after. BRIEFING_WAIT_S 5 s (GUESS) is how long the runner waits for a briefing lock held by a hand brief's one look (`flock -n`, milliseconds), carrying no measurement of its own
-command: make rust-test CRATE=rust/gate/crates/task ONLY="builder_brief::tests::runner builder_brief::run_held"; make rust-test CRATE=rust/gate/crates/lane ONLY="dispatch::run"
+command: make rust-test CRATE=rust/gate/crates/task ONLY="builder_brief::tests::runner builder_brief::run_held"; make rust-test CRATE=rust/gate/crates/lane_dispatch ONLY="dispatch::run"
 falsifier: a run-list brief whose lock wait ran out (its brief taken unlocked), or a hand brief refused on a lock no live runner held
 threshold: one in thirty days (GUESS)
 cost: no wait in the ordinary case (the lock is free); at most BRIEFING_WAIT_S of the runner's sweep where a hand brief's look holds it

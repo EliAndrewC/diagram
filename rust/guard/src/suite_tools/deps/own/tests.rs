@@ -102,7 +102,7 @@ fn the_harness_selects_every_suite_and_a_stranger_none() {
         ROSTER.len()
     );
     for stranger in [
-        "rust/gate/crates/lane/src/runner/check.rs",
+        "rust/gate/crates/lane_runner/src/runner/check.rs",
         "rust/guard/src/guards.rs",
         "rust/guard/shared/src/tiers.rs",
         "Makefile",

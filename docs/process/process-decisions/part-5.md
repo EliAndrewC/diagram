@@ -16,7 +16,7 @@ of the five blocking hand-ins were themselves the carries of the batch before, s
 follows: the bootstrap deadlock 468 T44 was built against, and against the GM's words that file the route ("this is blocking
 EVERYTHING", 461 T232). What the supersession cost is answered by 468 T58's fold: the superseded fix-up's reds join the next fix-up
 the lane asks, and a commit its builder handed in is parked and named as that builder's head start
-(`rust/gate/crates/lane/src/runner/run/fixup/fold.rs`). The cost kept: the superseded builder's work is redone from that head start,
+(`rust/gate/crates/lane_batch/src/run/fixup/fold.rs`). The cost kept: the superseded builder's work is redone from that head start,
 and the batch's non-blocking changes reach main ungated by its `make done`, as the route's module doc already accepts. Declined:
 waiting for an open fix-up's arrival (the delay above); landing only up to the blocking commit (a commit no check ran alone,
 `snapshot/direct.rs`'s doc). Reopens if a superseded fix-up's reds are not answered by the next fix-up (the fold missing them), or

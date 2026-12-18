@@ -342,7 +342,7 @@ fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_
     .map(|l| format!("{l}\n"))
     .concat();
     std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
-    // staging moves on (another hand-in), then the lane's end carries the fix-up's delta onto its tip as `end::carry::put` does
+    // staging moves on (another hand-in), then the lane's end carries the fix-up's delta onto its tip as `lane_batch::fixup_carry::put` does
     commit(&root, "scripts/e.py", "v = 1\n");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     let base = format!("--merge-base={fix}^");

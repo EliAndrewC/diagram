@@ -1,5 +1,5 @@
 // A FIX-UP'S HEAD START (feature 468 T60): the superseded fix-ups the lane FOLDED into it (468 T58, the lane's
-// `runner/run/fixup/fold.rs`; the land crate's `land::folded`), each with the commit it was answered with, which the fix-up's builder
+// `lane_batch/src/run/fixup/fold.rs`; the land crate's `land::folded`), each with the commit it was answered with, which the fix-up's builder
 // takes first by `git cherry-pick -n <sha>`. Until T60 only the lane's `owed` line named it, so the session had to relay it by hand;
 // the brief (`make builder-brief KIND=fixup REPAIR=r<n>`) now prints it from these.
 //

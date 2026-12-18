@@ -11,7 +11,7 @@ Each slot taken writes one line to `holds.jsonl` beside the slot files at its ta
 five days at 2026-12-01's 4,000 holds, moved aside once to `holds.1.jsonl`; it costs disk, not time - one append a hold. What would
 move it: a census wanting a longer window than the two files hold.
 
-`make holder-peaks` (470 T50, `rust/gate/crates/measure/src/measure/holders/report.rs`) is T45's `holders.py` made a measure
+`make holder-peaks` (470 T50, `rust/gate/crates/measure_lane/src/measure/holders/report.rs`) is T45's `holders.py` made a measure
 subcommand, the census that reads each holder kind's memory against this entry's slots. Its `SHORTEST_S` (20 s: a holder shorter is
 left out, two samples at the most at the sampler's 10 s) and `BASE_S` (30 s: a holder's base is the lowest sample in that many seconds
 before it starts) are the script's own cut-offs, GUESS knobs of a measurement, not of the slots: they cost nothing at run time. What

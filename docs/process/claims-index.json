@@ -522,8 +522,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -586,8 +586,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -650,8 +650,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -714,8 +714,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -778,8 +778,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -842,8 +842,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -906,8 +906,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -970,8 +970,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -2631,12 +2631,12 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/dispatch/run.rs::after_verb#POOL_TREES_KEPT_BUSY": {
+ "rust/gate/crates/lane_dispatch/src/dispatch/run.rs::after_verb#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -2695,7 +2695,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/runner/run.rs::form#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_batch/src/run.rs::form#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
   "code": "bed2b6f819e71059",
@@ -2726,7 +2726,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
   "code": "82b6e5d89de05e95",
@@ -2757,7 +2757,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "DRIFTED"
  },
- "rust/gate/crates/lane/src/snapshot.rs::moved_to#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_tier/src/snapshot.rs::moved_to#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
   "code": "446ff0dc4322238b",
@@ -2788,7 +2788,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/snapshot/direct.rs::after#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_tier/src/snapshot/direct.rs::after#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
   "code": "d569a3a5ef602896",
@@ -2819,7 +2819,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/snapshot/promoted.rs::(file)#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_tier/src/snapshot/promoted.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
   "code": "f192e87604dab0ef",
@@ -2850,7 +2850,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "e459f0fa102a3777",
@@ -2885,7 +2885,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "6d53abb1a07d75a1",
@@ -2920,7 +2920,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/gate/crates/lane_watch/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "6d53abb1a07d75a1",
@@ -2955,7 +2955,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "934423200c8e613f",
@@ -2990,7 +2990,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/gate/crates/lane_watch/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "934423200c8e613f",
@@ -3025,12 +3025,12 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/gate/crates/lane_watch/src/watchdog.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -3089,7 +3089,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog.rs::stop#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/watchdog.rs::stop#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "97e376789be392f7",
@@ -3124,7 +3124,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog/find.rs::find#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/watchdog/find.rs::find#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "50f4eb5f08be3394",
@@ -3159,7 +3159,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane/src/watchdog/judge.rs::report#COORDINATOR_KEPT_AWAKE": {
+ "rust/gate/crates/lane_watch/src/watchdog/judge.rs::report#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "acd4e71bfa29835b",
@@ -5855,8 +5855,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -5919,8 +5919,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -6505,8 +6505,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -6600,8 +6600,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -6664,8 +6664,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -7131,8 +7131,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -7930,8 +7930,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -8831,8 +8831,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -8895,8 +8895,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -9027,8 +9027,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -9192,8 +9192,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -14075,8 +14075,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -14699,8 +14699,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -15258,8 +15258,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -15322,8 +15322,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
@@ -15386,8 +15386,8 @@
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
-    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
     "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",

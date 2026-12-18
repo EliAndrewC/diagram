@@ -17,8 +17,8 @@ covers: SPAWN_PAUSE_MS
 `l7r_shared::spawn` (feature 462 T638; `l7r_gate_core::spawn` its re-export since T640) starts a child again where its start failed with EINTR, EAGAIN, ENOMEM or EFAULT: errors
 of the system's state, not of the command, after which no child exists, so a second start repeats nothing. An error after the start
 (reading the child's output, waiting on it) is never retried - the child ran, and a `git commit` asked twice is not one asked once.
-The test fixture `ci::fixtures::git` and the lane's production git helpers (`lane.rs`, `moot.rs`, `review.rs`, `runner/run.rs`,
-`runner/check.rs`, `end/carry.rs`, `snapshot/direct.rs`) and the land crate's `unfinished::git` (its take of main, which the lane
+The test fixture `ci::fixtures::git` and the lane's production git helpers (`lane.rs`, `moot.rs`, `review.rs`, `lane_batch/src/run.rs`,
+`lane_runner/src/runner/check.rs`, `lane_batch/src/fixup_carry.rs`, `snapshot/direct.rs`) and the land crate's `unfinished::git` (its take of main, which the lane
 runs in process) start git through it.
 
 `SPAWN_TRIES` = 3 and `SPAWN_PAUSE_MS` = 50 are GUESSes: the one failure seen was a single start among thousands in a run, and the

@@ -286,7 +286,7 @@ fn an_edge_only_reply_carried_to_a_task_owes_no_fix_up_beside_an_unread_gate() {
 // it is read as before - taken where it follows the unread `beside` of its attempt.
 #[test]
 fn a_run_line_since_t215_took_the_beside_only_where_it_says_so() {
-    use crate::segment::gate_runs;
+    use crate::lines::gate_runs;
     let beside =
         |utc: &str| json!({"utc": utc, "event": "beside", "batch": "lane-9", "n": 1, "done": 0});
     let run = |utc: &str| json!({"utc": utc, "event": "run", "batch": "lane-9", "n": 1, "code": 0});

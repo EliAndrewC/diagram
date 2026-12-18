@@ -6,7 +6,7 @@
 // else it is refused before anything runs, naming the route: the work handed in by `make builder-done`, the lane started by
 // `make lane-start`. WHY a tree and not a variable: `L7R_LANE_BATCH` and `L7R_LAND_ALONE` are plain exports anyone can set, so
 // letting either through would be an unrecorded escape (as the red-gate tripwire's stand-down reads the tree too, `tree/src/state.rs`'s
-// `lane_run`). The lane's runner (`lane/src/runner/run.rs`, step 3) runs in that tree (`<clone>-land`, the tree D1 adopted as the lane's) and
+// `lane_run`). The lane's runner (`lane_batch/src/run.rs`, step 3) runs in that tree (`<clone>-land`, the tree D1 adopted as the lane's) and
 // passes unasked.
 //
 // THE ESCAPE, `LAND_HERE_OK="<reason>"`, for the lane's own failure (D11: on 2026-11-28 the coordinator landed by hand while the lane

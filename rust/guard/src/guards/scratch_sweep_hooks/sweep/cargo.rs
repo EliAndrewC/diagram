@@ -65,7 +65,7 @@ const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
 // `/tmp/l7r-hooks-suite-pair-hooks.sh-*/clone`), a `git clone -q . $T/clone` standing in the mirror (451 T79) and a review
 // snapshot's side. `tree` and `main-tree`, the model trial's checkouts until 451 T523, are no longer: each arm's checkout has a name
 // of its own (`trials/src/measure/model_trial/case.rs`, `arm_checkout`), proven dead by its dep-info once its case is deleted.
-// `land-head` (468 T243), the lane's head start beside a review (the lane crate's `runner/run/fixup/head.rs`, `SIDE`): its worktree
+// `land-head` (468 T243), the lane's head start beside a review (the lane crate's `lane_batch/src/run/fixup/head.rs`, `SIDE`): its worktree
 // is made anew and removed at each head start, so its tree is gone between them and the directory read dead and removed, and the
 // next head start's `make` built `l7r-gate` from nothing (the Makefile's goals line, `L7R_GATE_STALE_OK`, builds where no binary
 // is): lane-220's r264, 227 s of tool build after 178 s waiting for its wide slot, 405 of the head start's 476 s (2026-12-05

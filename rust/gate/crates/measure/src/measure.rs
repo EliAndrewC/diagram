@@ -5,38 +5,24 @@
 use std::path::Path;
 
 pub mod audit;
-pub mod census;
-pub mod check_changes;
-pub mod cover_builds;
 pub mod docs_audit;
-pub mod event_log;
-pub mod fix_yield;
-pub mod fixup_builders;
-pub mod fixup_prewarm;
-pub mod fixup_reruns;
-pub mod fresh_tally;
 pub mod gatecost;
-pub mod guard_log;
-pub mod handover;
-pub mod holders;
-pub mod hook_output;
 pub mod maps_moved;
-pub mod pool_count;
-pub mod pre_review;
 pub mod push_check_times;
-pub mod reads;
-pub mod review_yield;
 pub mod runstats;
 pub mod spec;
-pub mod stepback_bundle;
-pub mod tier_counts;
 pub mod tier_findings;
-pub mod tool_yield;
-pub mod tree_idle;
-pub mod turn_time;
-pub mod wave_report;
 pub mod work_budget_review;
 
+// The lane's and the pool's reports, and the sessions' and the reviews' (494 T35), each a crate of its own, named here for the same.
+pub use l7r_gate_measure_lane::measure::{
+    census, check_changes, cover_builds, fixup_builders, fixup_prewarm, fixup_reruns, holders,
+    pool_count, tier_counts, tree_idle,
+};
+pub use l7r_gate_measure_session::measure::{
+    event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review, reads,
+    review_yield, stepback_bundle, tool_yield, turn_time, wave_report,
+};
 // The time half (477 T703): task and gate time, its events and reports, and the sampler, a crate of their own (`l7r_gate_measure_time`)
 // so neither half's test build passes 1 GB of rustc memory; named here so `measure::task_time` and its kin read as before.
 pub use l7r_gate_measure_time::measure::{
@@ -256,5 +242,17 @@ mod tests {
         let got = cli(&["spent".to_owned(), path.display().to_string()], &dir);
         let (code, total) = (got.code, got.stdout.contains("\"total\":5"));
         assert_eq!((code, total), (0, true), "{got:?}");
+    }
+
+    #[test]
+    fn tree_idle_is_a_door_of_its_own() {
+        let root = std::path::Path::new("/nonexistent");
+        let said = cli(&["tree-idle".to_owned()], root);
+        assert_eq!(said.code, 2);
+        assert!(
+            said.stderr.starts_with("usage: l7r-gate measure tree-idle"),
+            "{}",
+            said.stderr
+        );
     }
 }

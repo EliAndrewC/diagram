@@ -1,6 +1,6 @@
 // THE LANE'S LINT HEAD START (feature 468 T73): before the lane asks a fix-up builder for a batch's lint or format reds, it runs
 // `make lint-fix` over those crates in the batch's own tree - clippy's machine fixes, then the format - and keeps what they changed as
-// ONE commit on the batch as carried, at [`KEPT`]`<batch>` (the lane crate's `runner/run/fixup/head.rs`), with one [`EVENT`] line on
+// ONE commit on the batch as carried, at [`KEPT`]`<batch>` (the lane crate's `lane_batch/src/run/fixup/head.rs`), with one [`EVENT`] line on
 // the lane's log. The fix-up's builder takes it first by `git cherry-pick -n <sha>` and is asked only for what is still red. WHY: the
 // GM ruled that builders do not lint (specs/462-efficiency-backlog/request.md lines 93 and 108), and every develop-to-main batch
 // from lane-84 to lane-93 went red on lint at attempt 1, each costing a fix-up builder 30 to 75 minutes.

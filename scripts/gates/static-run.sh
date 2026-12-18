@@ -27,7 +27,7 @@
 # (`l7r-gate measure event-log phase`, the one writer): step `static`, its label as `name`, its span and exit code, and for a red its
 # whole output kept in the common git directory as `log` (`l7r-static-failed/<utc>-<step index>-p<pid>.log`, the hook suites' form,
 # 451 T414) and its first STATIC_FINDINGS non-blank lines (a GUESS knob, 3) as `findings`. The lane's stream (468 T18,
-# `rust/gate/crates/lane/src/runner/run/stream.rs`) reads each red step's kept log as part of the attempt's output, each step its
+# `rust/gate/crates/lane_batch/src/run/stream.rs`) reads each red step's kept log as part of the attempt's output, each step its
 # own unit, so a cover red owes its fix-up within seconds while the tests still run. STATIC_FAILED_KEEP (a GUESS knob, 50) bounds
 # the kept logs, the oldest removed once a run before the fan-out; no reader but a person and the stream opens them.
 #

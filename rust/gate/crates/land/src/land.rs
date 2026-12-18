@@ -651,7 +651,7 @@ fn spawn_error(program: &str, e: &std::io::Error) -> String {
 
 // The first pass's refusals, a row each, joined for `Every refusal:` - each row's own further lines indented four spaces deeper than
 // the rows, so a reader tells a row from the lines of the one above it (461 T76): the lane's attribution reads a row a refusal
-// (`lane/src/attribute.rs`), and a tick's refusal over five lines, every line two spaces in, read as five rows, four naming no change
+// (`lane_base/src/attribute.rs`), and a tick's refusal over five lines, every line two spaces in, read as five rows, four naming no change
 // (batch 462-2's first pass, 2026-11-28), so the runner stopped with the batch open where the refusal named T278.
 fn rows(rows: &[String]) -> String {
     rows.iter()

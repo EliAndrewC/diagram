@@ -3,7 +3,7 @@
 // state>)`, from the snapshot's `owed` lines, the repair entry each names (`repairs.jsonl`), the take-main line, the pool's log
 // and the registry - files and refs alone, never `ps` or `/proc`. THE CAUSES, each with what clears it:
 //
-// - `main merge red` - the merge that took main into `staging` fails the checks (`snapshot/red.rs`'s `main_red`: its `integrate`
+// - `main merge red` - the merge that took main into `staging` fails the checks (`lane_tier/src/snapshot/red.rs`'s `main_red`: its `integrate`
 //   entry `why` `main`);
 // - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
 //   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
@@ -11,7 +11,7 @@
 // - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
 // - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
 //   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
-// - `develop red` - `develop` red alone, no change to blame (`snapshot/red.rs` step 4: its entry `why` `develop`);
+// - `develop red` - `develop` red alone, no change to blame (`lane_tier/src/snapshot/red.rs` step 4: its entry `why` `develop`);
 //
 //   each of these five CLEARED AUTOMATICALLY at `lane-dispatch=runner`: the repair is owed through the tier's repair builder
 //   (`dispatch::builder::tier::owe`), started headless by the tier's runner (468 T98, 468 T150), whose hand-in moves `staging`, and
@@ -19,7 +19,7 @@
 //   wakes the coordinator (`tier::wake`), and nothing more is automatic;
 // - `task ID clash` - the snapshot puts a task id on a second task line (464 T131, `snapshot::TAKEN`): NOTHING CLEARS IT
 //   AUTOMATICALLY - its owed line alerts the coordinator, who removes the second line and runs `make file-staged`;
-// - `can't eject` - the bisection ends on an earlier ejection or its revert (468 T76, `snapshot/red/stuck.rs`: its owed line's
+// - `can't eject` - the bisection ends on an earlier ejection or its revert (468 T76, `lane_tier/src/snapshot/red/stuck.rs`: its owed line's
 //   `stuck` or `sources`; not in the GM's four, kept so it is not read as no cause): the round arbiter is asked once; NOTHING
 //   CLEARS IT AUTOMATICALLY but a fix on `staging` whose snapshot runs green through it.
 //
@@ -113,7 +113,7 @@ impl<'a> Repairs<'a> {
 
     // The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads.
     pub(super) fn cause(&mut self, x: &Value) -> Option<String> {
-        if x["why"] == crate::snapshot::TAKEN {
+        if x["why"] == crate::tier::TAKEN {
             return Some("task ID clash: coordinator alerted".to_owned());
         }
         if x["stuck"].is_string() || x["sources"].is_array() {
@@ -122,7 +122,7 @@ impl<'a> Repairs<'a> {
         let repair = x["repair"].as_str()?;
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
-            w if w == crate::snapshot::DEVELOP_RED => "develop red",
+            w if w == crate::tier::DEVELOP_RED => "develop red",
             w if w == l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             NO_REVERT => "revert failed",
             w if w == l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP => {
@@ -142,7 +142,7 @@ impl<'a> Repairs<'a> {
             .filter(|l| l.contains("\"event\":\"take-main\""))
             .find_map(|l| serde_json::from_str::<Value>(l).ok())?;
         let main = v["main"].as_str().filter(|_| v["conflict"].is_array())?;
-        if crate::lane::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
+        if crate::git::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
             return None;
         }
         Some(match v["repair"].as_str() {

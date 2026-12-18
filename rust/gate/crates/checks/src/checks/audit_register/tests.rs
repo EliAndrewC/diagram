@@ -576,7 +576,7 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     let dir = base("tries");
     put(
         &dir,
-        "rust/gate/crates/lane/src/end/carry.rs",
+        "rust/gate/crates/lane_batch/src/fixup_carry.rs",
         "// a knob\nconst TRIES: usize = 3;\n",
     );
     let said = judged(&dir);
@@ -593,7 +593,8 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
         .chars()
         .skip(joined.chars().count().saturating_sub(600))
         .collect();
-    let named = tail.contains("numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs)");
+    let named =
+        tail.contains("numeric constant `TRIES` (rust/gate/crates/lane_batch/src/fixup_carry.rs)");
     assert!(named, "{tail}");
     assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
 }

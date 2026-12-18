@@ -54,23 +54,23 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run.rs",
+      "file": "rust/gate/crates/lane_batch/src/run.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/direct.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/promoted.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
@@ -143,23 +143,23 @@
     "rust/gate/crates/land/src/land/ticked.rs",
     "rust/gate/crates/land/src/land/ticks.rs",
     "rust/gate/crates/land/src/land/verbs.rs",
-    "rust/gate/crates/lane/src/runner/run.rs",
-    "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
-    "rust/gate/crates/lane/src/runner/run/tests.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/completes.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/landed.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/repaired.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/validation.rs",
-    "rust/gate/crates/lane/src/runner/run/tests/world.rs",
-    "rust/gate/crates/lane/src/snapshot.rs",
-    "rust/gate/crates/lane/src/snapshot/direct.rs",
-    "rust/gate/crates/lane/src/snapshot/promoted.rs",
-    "rust/gate/crates/lane/src/snapshot/tests/direct.rs",
-    "rust/gate/crates/lane/src/snapshot/tests/direct/carried.rs",
-    "rust/gate/crates/lane/src/snapshot/tests/direct/ticks.rs",
-    "rust/gate/crates/lane/src/snapshot/tests/promoted.rs",
+    "rust/gate/crates/lane_batch/src/run.rs",
+    "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
+    "rust/gate/crates/lane_batch/src/run/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/completes.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/landed.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/repaired.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/validation.rs",
+    "rust/gate/crates/lane_batch/src/run/tests/world.rs",
+    "rust/gate/crates/lane_tier/src/snapshot.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/ticked_tests.rs",
     "rust/gate/crates/task/src/builder_queue.rs",
@@ -386,315 +386,315 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/busy_gate.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/busy_gate.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/chain.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/chain.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/completes.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/completes.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/conflict.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/conflict.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/disk_floor.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/disk_floor.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/end_to_end.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/end_to_end.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/fixup.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/fixup/halved.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/halved.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/fixup/limits.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/limits.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/fixup/rows.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/rows.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/fixup/stuck.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/stuck.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/flaky.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/flaky.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/freeze.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/freeze.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/gate_wait.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/gate_wait.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/halving.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/halving.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/hold.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/hold.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/landed.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/landed.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/mixed.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/mixed.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/outrun.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/outrun.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/park.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/park.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/alone.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/alone.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/asked.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/asked.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/develop.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/develop.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/filings.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/filings.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/held_out.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/held_out.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/base.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/base.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/busy_gate.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/busy_gate.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/disk_floor.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/disk_floor.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/edges.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/edges.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/ejected.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/ejected.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/gm_cut.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/gm_cut.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/hunks.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/hunks.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/own.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/own.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/recheck.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/recheck.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/rides.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/rides.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/spec_cut.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/spec_cut.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/red/superseded.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/red/superseded.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/beside.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review/beside.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/busy_gate.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review/busy_gate.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/disk_floor.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review/disk_floor.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/first_pass.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review/first_pass.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review/spent.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review/spent.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/spec_taken.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/spec_taken.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/stale.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/stale.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/stalled.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/stalled.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/snapshot/unowned.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/unowned.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/stream.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/stream/head.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/head.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/stream/orphan.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/orphan.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/stream/reply.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/reply.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/stream/unbriefed.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/unbriefed.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/switch.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/switch.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/tree_lock.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/tree_lock.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/tripwire.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/tripwire.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/runner/run/tests/unowned.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/unowned.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/promoted.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/promoted.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/base_lint.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/carry.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/develop.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/direct.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/edges.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/first.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/hand_ins.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/hand_ins.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/joined.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/pin.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/pin.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/reported.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/reverts.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/review.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/review.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/settled.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/settled.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/stuck.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/taken.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane/src/snapshot/tests/waits.rs"
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -895,18 +895,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
       "name": "rust/gate/crates/land/src/land/ticks.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/lane/src/snapshot/direct.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/lane/src/snapshot/promoted.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
@@ -1231,71 +1219,71 @@
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run.rs",
+      "file": "rust/gate/crates/lane_batch/src/run.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/completes.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/completes.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/landed.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/landed.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/repaired.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/repaired.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/snapshot.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/snapshot/review.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/validation.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/validation.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/runner/run/tests/world.rs",
+      "file": "rust/gate/crates/lane_batch/src/run/tests/world.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/direct.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/promoted.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/tests/direct.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/tests/direct/carried.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/tests/direct/ticks.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane/src/snapshot/tests/promoted.rs",
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {

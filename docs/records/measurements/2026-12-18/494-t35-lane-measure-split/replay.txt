@@ -1,0 +1,13 @@
+lane_base	4732 lines
+lane_dispatch	15863 lines
+lane_watch	8678 lines
+lane_tier	9257 lines
+lane_batch	32418 lines
+lane_runner	6497 lines
+lane	10042 lines
+measure_lane	10188 lines
+measure_session	13811 lines
+measure	9226 lines
+436 commits: mean lines recompiled 83520 before, 51930 after; mean crates after 3.8; mean largest crate after 25328
+at most 20000 lines: 0 before, 121 after
+at most 40000 lines: 38 before, 141 after

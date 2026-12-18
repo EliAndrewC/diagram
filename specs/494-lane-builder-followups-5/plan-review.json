@@ -112,6 +112,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "68818632d4faa96a3d3af84da4f4420cf1f081c9ca67d6f0c7d02995485700f9",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "l7r_gate_lane cut into seven crates and l7r_gate_measure into three, by their measured module graphs, files moved and not rewritten",
+     "class": "within",
+     "why": "Answers the GM's 2026-12-17 question (why only in half, is two natural to the design, >40k each seems a lot): more pieces, placed by the measured graph."
+    },
+    {
+     "id": "lane_base",
+     "summary": "constants and small helpers that closed the 106-file import cycle move into lane_base, below every other lane crate",
+     "class": "within",
+     "why": "The cycle must be opened for any split along seams to exist; the task line asks for a small common crate. No value changes."
+    },
+    {
+     "id": "facade",
+     "summary": "no facade for the lane, each crate names the pieces it uses; measure re-exports its two new crates as it does measure_time; no generics cross a boundary",
+     "class": "within",
+     "why": "A choice of how the pieces are named by their users; takes nothing from the split asked for."
+    },
+    {
+     "id": "gate.rs",
+     "summary": "cfg(test) in three places replaced by a run-time answer (this process's own l7r-gate by file name, none elsewhere)",
+     "class": "within",
+     "why": "Its whole reach is mending what the cut broke: cfg(test) holds only in the crate under test. The binary's answers are unchanged and it was red first."
+    },
+    {
+     "id": "tests",
+     "summary": "tests that called upward are split between crates, each dropped half replaced by a new test",
+     "class": "within",
+     "why": "Forced by crate layering; the block states no test is dropped without its replacement."
+    },
+    {
+     "id": "layout_world",
+     "summary": "layout_world.rs merged to one file in core's testkit for the lane and measure crates, while measure_time and reviews keep their copies",
+     "class": "within",
+     "why": "The shared file follows from the split. The two kept copies are in crates this task does not cut, and a duplicate test helper is a difference and not a wrong outcome."
+    },
+    {
+     "id": "records",
+     "summary": "process decisions, audits, guides and comments name the new paths; a CLAUDE.md per crate; dispatch/run.rs cites its own ident",
+     "class": "within",
+     "why": "Keeps what names the moved files true after the move."
+    },
+    {
+     "id": "untested_by_design-13",
+     "summary": "13 tests of the tier's repair builder listed untested_by_design, having been brought under the check by the file move",
+     "class": "within",
+     "why": "States in the record a condition that stood before the move; no test is removed or weakened, and nothing the GM asked for in the split is reduced."
+    },
+    {
+     "id": "limit-lane_batch",
+     "summary": "lane_batch stays at 32.4k lines, one module tree moved whole; a finer cut was not tried",
+     "class": "within",
+     "why": "The GM set no size: he said >40k each seemed a lot and asked whether the piece count was natural to the design. The graph of all 106 files was measured, the largest crate is now under what he objected to, and the purpose is met by the figures (largest test build 0.59 GB against 1.20, an edit of the batch step 0.54 against 0.87). The limit is disclosed and closes no later cut."
+    },
+    {
+     "id": "limit-lane_base-rebuild",
+     "summary": "an edit of lane_base rebuilds every lane crate for the binary, nine rustc runs",
+     "class": "within",
+     "why": "Inherent in a common base crate; average recompiled lines per commit still fall, 51.9k against 83.5k."
+    },
+    {
+     "id": "limit-walls",
+     "summary": "walls taken under load 13 to 60, so the choice rests on peaks and the graph",
+     "class": "within",
+     "why": "A statement of what the measurement can carry; the before and after figures asked for are given on the measures that hold."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -181,6 +255,18 @@
   },
   "### T39 Approach (checklist part A)": {
    "sha256": "502d78065160bed524194c0392583797f76c8cd4f92146bb725a2655052a50d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (the GM found two halves of a crate still too large)": {
+   "sha256": "c0f4bec8611df24b3fe6234c3b8a7e204e4b5002df384e3a92acd46ec3a48f53",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "ee322e08f58841446494fbb4fa218d26488226ac71c6cd35d54a24b1505c16fe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -308,6 +394,82 @@
      "summary": "A cycle of 3 modules and 27,197 lines is left inside one piece, while Found and left says none.",
      "class": "within",
      "why": "The task is done when no cycle crosses the five pieces, and this one does not. It is below the 40k lines the GM questioned, is stated openly in the Approach, and is not a wrong outcome."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T35 (the GM found two halves of a crate still too large)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "l7r_gate_lane cut into seven crates and l7r_gate_measure into three, by their measured module graphs, files moved and not rewritten",
+     "class": "within",
+     "why": "Answers the GM's 2026-12-17 question (why only in half, is two natural to the design, >40k each seems a lot): more pieces, placed by the measured graph."
+    },
+    {
+     "id": "lane_base",
+     "summary": "constants and small helpers that closed the 106-file import cycle move into lane_base, below every other lane crate",
+     "class": "within",
+     "why": "The cycle must be opened for any split along seams to exist; the task line asks for a small common crate. No value changes."
+    },
+    {
+     "id": "facade",
+     "summary": "no facade for the lane, each crate names the pieces it uses; measure re-exports its two new crates as it does measure_time; no generics cross a boundary",
+     "class": "within",
+     "why": "A choice of how the pieces are named by their users; takes nothing from the split asked for."
+    },
+    {
+     "id": "gate.rs",
+     "summary": "cfg(test) in three places replaced by a run-time answer (this process's own l7r-gate by file name, none elsewhere)",
+     "class": "within",
+     "why": "Its whole reach is mending what the cut broke: cfg(test) holds only in the crate under test. The binary's answers are unchanged and it was red first."
+    },
+    {
+     "id": "tests",
+     "summary": "tests that called upward are split between crates, each dropped half replaced by a new test",
+     "class": "within",
+     "why": "Forced by crate layering; the block states no test is dropped without its replacement."
+    },
+    {
+     "id": "layout_world",
+     "summary": "layout_world.rs merged to one file in core's testkit for the lane and measure crates, while measure_time and reviews keep their copies",
+     "class": "within",
+     "why": "The shared file follows from the split. The two kept copies are in crates this task does not cut, and a duplicate test helper is a difference and not a wrong outcome."
+    },
+    {
+     "id": "records",
+     "summary": "process decisions, audits, guides and comments name the new paths; a CLAUDE.md per crate; dispatch/run.rs cites its own ident",
+     "class": "within",
+     "why": "Keeps what names the moved files true after the move."
+    },
+    {
+     "id": "untested_by_design-13",
+     "summary": "13 tests of the tier's repair builder listed untested_by_design, having been brought under the check by the file move",
+     "class": "within",
+     "why": "States in the record a condition that stood before the move; no test is removed or weakened, and nothing the GM asked for in the split is reduced."
+    },
+    {
+     "id": "limit-lane_batch",
+     "summary": "lane_batch stays at 32.4k lines, one module tree moved whole; a finer cut was not tried",
+     "class": "within",
+     "why": "The GM set no size: he said >40k each seemed a lot and asked whether the piece count was natural to the design. The graph of all 106 files was measured, the largest crate is now under what he objected to, and the purpose is met by the figures (largest test build 0.59 GB against 1.20, an edit of the batch step 0.54 against 0.87). The limit is disclosed and closes no later cut."
+    },
+    {
+     "id": "limit-lane_base-rebuild",
+     "summary": "an edit of lane_base rebuilds every lane crate for the binary, nine rustc runs",
+     "class": "within",
+     "why": "Inherent in a common base crate; average recompiled lines per commit still fall, 51.9k against 83.5k."
+    },
+    {
+     "id": "limit-walls",
+     "summary": "walls taken under load 13 to 60, so the choice rests on peaks and the graph",
+     "class": "within",
+     "why": "A statement of what the measurement can carry; the before and after figures asked for are given on the measures that hold."
     }
    ]
   }

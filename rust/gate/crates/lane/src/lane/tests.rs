@@ -450,7 +450,7 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
         &words(&["461", "T01"]),
         dir.path(),
         exe,
-        super::common_dir(dir.path()),
+        crate::git::common_dir(dir.path()),
         &land,
     );
     assert_eq!(said.stdout, "held: true\n");
@@ -483,11 +483,11 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     };
     l7r_shared::lane_hold::write(&common, &hold).unwrap();
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
-    let tier = crate::runner::check::holder(&common);
+    let tier = crate::check_lock::holder(&common);
     let _ = crate::runner::check::stop(&common, true, 5.0);
     let (code, out) = (said.code, said.stdout.as_str());
     assert_eq!((code, said.stderr.as_str()), (0, ""), "{out}");
-    assert!(!crate::runner::held(&common));
+    assert!(!crate::locks::held(&common));
     let pid = tier.unwrap();
     assert!(said.stdout.starts_with("lane: the lane is held ("));
     assert!(said.stdout.ends_with(&format!(
@@ -524,7 +524,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         )
     );
     assert_eq!(
-        super::clone_or(super::common_dir(cwd), cwd).unwrap(),
+        super::clone_or(crate::git::common_dir(cwd), cwd).unwrap(),
         cwd.join(".git")
     );
     // the hand landing: no landing started, nothing held
@@ -649,3 +649,27 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
         said.stdout
     );
 }
+
+// A batch awaiting its tier review reads so in `make lane` (464 T19), no hand-in of it listed as waiting (moved from the batch
+// step's end-to-end test, 494 T35).
+#[test]
+fn status_reads_a_batch_awaiting_its_tier_review_as_waiting() {
+    let dir = repo("lane-reviewing");
+    let common = dir.path().join(".git");
+    for (event, fields) in [
+        ("batch", json!({"batch": "lane-1", "changes": []})),
+        ("owed", json!({"batch": "lane-1", "review": "/b.md"})),
+    ] {
+        log::append(&common, "2026-11-30T05:00:01Z", event, &fields).unwrap();
+    }
+    let said = ask(&["status"], dir.path());
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    for line in [
+        "lane: batch lane-1 awaiting its tier review, 0 change(s)",
+        "lane: 0 hand-in(s) on the lane, 0 waiting",
+    ] {
+        assert!(said.stdout.contains(line), "{}", said.stdout);
+    }
+}
+
+mod builders_set;

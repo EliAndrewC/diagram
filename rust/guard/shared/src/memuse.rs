@@ -1,7 +1,7 @@
 // THE CONTAINERS' MEMORY IN USE (feature 470 T25): what a new pool tree's handout read before it handed one out, until 477 T631
 // retired that gate (a builder held adds 0.10 GiB on the mean, and a reading's next five minutes rose up to 6.02 GiB, so no line
 // on it bounds a handout: `docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`); the sampler still records
-// the reading as `mem_use` and the correctness tier's revive (the lane crate's `runner/check/revive.rs`) still waits under its
+// the reading as `mem_use` and the correctness tier's revive (the lane crate's `lane_runner/src/runner/check/revive.rs`) still waits under its
 // line. At 2026-12-02
 // about 01:40Z, six builders and the correctness tier's runner (1.6 GB) took the containers to 9.3 GB in use against their 10 GB
 // cap and the laptop's memguard killed the tier runner, halting promotion; the session set the builders to three by hand. The

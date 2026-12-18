@@ -98,7 +98,7 @@ impl World {
             git(&root, &["update-ref", r, "HEAD"]);
         }
         let common = root.join(".git");
-        let coordinator = crate::layout_world::coordinator_tree(&root);
+        let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(&root);
         let by = l7r_shared::tiers::By {
             why: "the flow test hands in onto staging",
             who: "t",
@@ -282,7 +282,7 @@ impl World {
         lane
     }
 
-    // The lane's snapshot batch lands `develop`'s tip (the lane's `runner/run/snapshot.rs`, steps 1 and 2): the candidate the lane's
+    // The lane's snapshot batch lands `develop`'s tip (the lane's `lane_batch/src/run/snapshot.rs`, steps 1 and 2): the candidate the lane's
     // tree brought to `origin/main` with `develop` merged in (a fast-forward, `develop` holding main), the real landing run there as
     // the lane's `make land` runs it under `L7R_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh
     // done`, run by [`World::push`] where the landing ran it.

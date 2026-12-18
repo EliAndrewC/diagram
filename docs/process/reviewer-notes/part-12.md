@@ -38,7 +38,7 @@ For the process reviewer, 2026-12-05 - how promotion finds a failing change (the
 The GM's words: `docs/gm-rulings/part-10.md`, "RN-077: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "it does seem good that we first try to".
 
 The session's correction, read from the code after he asked: the fallback is NOT linear. When the failure record does not place
-the red (`rust/gate/crates/lane/src/snapshot/red.rs` step 1), `rust/gate/crates/lane/src/bisect.rs` runs a BINARY search over
+the red (`rust/gate/crates/lane_tier/src/snapshot/red.rs` step 1), `rust/gate/crates/lane_base/src/bisect.rs` runs a BINARY search over
 the prefixes of the first-parent chain develop..S, oldest first - at most ceil(log2 n) prefix runs for n changes, `git bisect`'s
 reading (a red is monotone in the prefix; a flaky red breaks it). The session had described it as linear; the code is a
 bisection. The reviewer's question stands as he put it: is a bisection by prefix, one red found and ejected and the rest re-run,
@@ -54,8 +54,8 @@ The GM's words: `docs/gm-rulings/part-10.md`, "RN-078: His fifty-fourth message 
 The GM's words: `docs/gm-rulings/part-10.md`, "RN-079: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Well, I mean, if the thing that is broken".
 
 Today's behavior (read from the code 2026-12-05): each commit promotion ejects is ONE repair entry with its own builder, which
-the promotion runner starts itself (`rust/gate/crates/lane/src/dispatch/builder/tier.rs`); validation files each attribution
-group as its own repair (`runner/run/eject.rs` `file_groups`), but a batch's in-place reds go to ONE fix-up builder, so the two
+the promotion runner starts itself (`rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`); validation files each attribution
+group as its own repair (`lane_batch/src/run/eject.rs` `file_groups`), but a batch's in-place reds go to ONE fix-up builder, so the two
 stages differ; two repairs of the same red collapse into one (468 T141, "one repair a failure"). The session's account of why
 two, for the reviewer to weigh against his: (a) promotion finds the second bad commit only after ejecting the first, so the
 first repair has usually started; (b) a failing test is not always mechanical to fix - whether the test or the code is wrong
@@ -65,7 +65,7 @@ For one, his side: the repair's shape is the same ("keep iterating until the cor
 and context instead of two (token cost, which the GM ranks with throughput); and consistency with validation's single fix-up.
 Unmeasured: tokens and minutes per repair builder, and how often two ejections of one snapshot share a crate. The session's
 own lean: the GM's one builder, handing in one commit per ejected task (`make builder-done T=` takes several tasks, ALSO=),
-the second ejection appended to the running repair as the fix-up's late units are (`runner/run/fixup/late.rs`) - the
+the second ejection appended to the running repair as the fix-up's late units are (`lane_batch/src/run/fixup/late.rs`) - the
 reviewer's to measure and rule.
 
 DECIDED the same evening (the GM: "I actually would like you to make this change now before we move forward. You can let the
@@ -79,7 +79,7 @@ For the process reviewer, 2026-12-05 - validation's fix-up rounds, and A/B trial
 The GM's words: `docs/gm-rulings/part-10.md`, "RN-080: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay. Well, I feel like the rerun gate should".
 
 What the reviewer owes from it:
-- **One fix-up per batch, or several** (`runner/run/fixup.rs`, `Fix::spent`): which is better in practice. Kept at one for now.
+- **One fix-up per batch, or several** (`lane_batch/src/run/fixup.rs`, `Fix::spent`): which is better in practice. Kept at one for now.
 - **The fix-up's start**: today it starts at the gate's first one-pass red, and a review reply arriving later joins it (468
   T30); against waiting for both the gate and the review. Kept as is for now.
 - **A/B trials as a general tool**: a tunable or configurable choice run one way in a random share of executions and the other

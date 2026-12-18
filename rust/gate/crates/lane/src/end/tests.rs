@@ -35,7 +35,7 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
     commit(dir.path(), "rust/b.rs", "b\n");
     let b = git(dir.path(), &["rev-parse", "HEAD"]);
     git(dir.path(), &["update-ref", REF, &b]);
-    let coordinator = crate::layout_world::coordinator_tree(dir.path());
+    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T01", &a]);
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T02", &b]);
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
@@ -255,7 +255,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
 fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     let s = lane13("lane-end-live", false);
     // the lock held by this process's own open of it: end's open is another, refused it at once
-    let lock = l7r_shared::tool::flock_within(&crate::runner::lock_path(&s.common), 1.0)
+    let lock = l7r_shared::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
         .unwrap()
         .unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));

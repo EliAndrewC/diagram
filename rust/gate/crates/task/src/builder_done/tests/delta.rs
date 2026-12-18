@@ -30,7 +30,7 @@ fn held_on(
     (dir, root, e, tree)
 }
 
-const TIER: &str = "rust/gate/crates/lane/src/dispatch/builder/tier/tests.rs";
+const TIER: &str = "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs";
 
 #[test]
 fn an_item_inserted_under_another_s_doc_comment_is_refused() {

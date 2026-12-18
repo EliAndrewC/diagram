@@ -135,7 +135,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the preflight's list of files a run reads",
     ),
     (
-        "rust/gate/crates/measure/src/measure/review_yield.rs",
+        "rust/gate/crates/measure_session/src/measure/review_yield.rs",
         "the review yield: rows counted for what passes found",
     ),
     (
@@ -143,7 +143,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "a page session's passes, each given its row",
     ),
     (
-        "rust/gate/crates/measure/src/measure/tool_yield/records.rs",
+        "rust/gate/crates/measure_session/src/measure/tool_yield/records.rs",
         "the tool yield: rows counted",
     ),
     (

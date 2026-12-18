@@ -1,6 +1,5 @@
-# The landing lane (feature 461 phase 2, plan D2, D8, D15): `l7r-gate lane` - its command line (`lane.rs`) and its log with the
-# computed states of a hand-in and a batch (`log.rs`), T11; the runner, the batch, the attribution and the wake-up build on it
-# (T12-T22). It reads the carried rule from `task` (`builder_done::held_by`); `land` joins when the runner runs `make land` (T12).
+# The landing lane's command line (feature 461 phase 2, plan D2, D8, D15): `l7r-gate lane`, its status segment, its hold and a batch ended by
+# hand, over the six `lane_*` crates below it (494 T35).
 [package]
 name = "l7r_gate_lane"
 version = "0.1.0"
@@ -8,38 +7,36 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
-# `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35); `segment`'s script
-# tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there reran nothing)
+# `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
+# reran nothing)
 [package.metadata.l7r]
-reads = ["Makefile", ".claude/agents/tier-cycle.md", "scripts/statusline-segment"]
-# The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run -
-# 6 of 1,032 tests, 0.25 s against 169.4 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
-# outside them is refused by `make rust-test` until it is named here.
+reads = ["Makefile", "scripts/statusline-segment"]
+# The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
+# test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
-  "review::tests::the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn",
   "segment::tests::script::",
-  "tiers::tests::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
-  "tiers::tests::the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates",
-  "tiers::tests::the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows",
+  "lane::tests::builders_set::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
 ]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+l7r_gate_lane_base = { path = "../lane_base" }
+l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
+l7r_gate_lane_watch = { path = "../lane_watch" }
+l7r_gate_lane_tier = { path = "../lane_tier" }
+l7r_gate_lane_batch = { path = "../lane_batch" }
+l7r_gate_lane_runner = { path = "../lane_runner" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)
 l7r_gate_land = { path = "../land" }
-# the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
-l7r_gate_checks = { path = "../checks" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
-# `unit_tests_only`: a `test` unit is folded into a `cover` re-check only where a green cover answers for it (465 T23)
-l7r_gate_rustc = { path = "../rustc" }
 l7r_gate_task = { path = "../task" }
-# the lane's tree's gate lock, a killed runner's gate waited out before the tree is brought (464 T82)
-l7r_gate_tree = { path = "../tree" }
 l7r_shared = { path = "../../../guard/shared" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
+l7r_gate_checks = { path = "../checks" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

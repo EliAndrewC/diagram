@@ -20,7 +20,7 @@
 // A LANE BATCH CARRIES ONLY WHAT ITS BATCH LINE NAMED (461 T52, plan D14): under `L7R_LANE_BATCH` the done refs are still read live,
 // but a commit is carried only where the batch's `batch` line in `l7r-lane/lane.jsonl` (the git common directory) names its sha,
 // in full or shortened; the rest - a task's ref a later hand-in moved after the batch formed - are left, their refs kept, for a later
-// batch, and said. WHY: the lane carries the batch's shas itself before `make land` (its `runner/run.rs`), so the live read carried
+// batch, and said. WHY: the lane carries the batch's shas itself before `make land` (its `lane_batch/src/run.rs`), so the live read carried
 // the moved ref's NEW sha on top - a hand-in landed inside a batch that never named it, unbounded on a resumed batch. The line is
 // read here, not through the lane crate, which builds on this one's neighbor `task` (as the `tree` crate's T17 reads it). A batch no
 // line names, or one a `landed` line ended (the variable exported by hand, or no log), is no lane batch: the landing carries as

@@ -5,7 +5,7 @@ for: a batch red only in lint and format reds has its fix-up's attempt keep the 
 measured: unmeasured
 first-audit: the first ten fix-ups whose reds were all lint or format - for each, the fix-up attempt's wall seconds beside the fix-up attempts before 468 T19 (median 49 s, the forty-sixth entry's measurement, lane-54 to lane-69), the crates kept across it, and whether the next landing's gate went red in a kept crate's test or coverage
 measurement: none of the keep itself: none has run. What prices it (2026-12-01, a read agent over the run log and the lane-54 to lane-69 attempt logs, specs/449-rust-codebase/port-talk-gm-goal.md's forty-sixth entry): 8 of the 12 batches landed 06:20-14:20Z needed a fix-up, mostly for lint; a fix-up's attempt already reuses every crate the fix did not touch by its kept key (lane-69-2: 32 crates' lint kept, 3 re-linted), so what this saves is the touched crates' test and coverage runs alone
-command: make rust-test CRATE=rust/gate/crates/rustc ONLY="across::"; make rust-test CRATE=rust/gate/crates/lane ONLY="a_fix_up_keeps a_lint_only_fix_up a_coverage_fix_up"
+command: make rust-test CRATE=rust/gate/crates/rustc ONLY="across::"; make rust-test CRATE=rust/gate/crates/lane_batch ONLY="a_fix_up_keeps a_lint_only_fix_up a_coverage_fix_up"
 falsifier: a test or coverage red reaching main that a kept-across result hid - the next landing's gate red in a crate a fix-up kept, on a test the lint fix broke; or fix-up attempts no faster than before (the kept crates' runs were not what the attempt waited on)
 threshold: one such red in the first ten keeps reopens the lint row (GUESS); no faster in the median over those ten reopens the whole table (GUESS)
 cost: a lint fix that breaks a test or leaves a line no test reaches lands on main red there until the next landing's gate re-runs it (its key was never kept green); one small file of attempt marks a crate and check in the clone's .git/rust-checks/
@@ -16,7 +16,7 @@ covers: HOOKS_ATTEMPT_KEEP
 covers: KEEP
 ---
 
-468 T19 (`rust/gate/crates/lane/src/runner/run/fixup/across.rs`, `rust/gate/crates/rustc/src/rustc/across.rs`). The GM, 2026-12-01, `docs/gm-rulings.md`, "Fixing lint after green tests does not rerun the tests (2026-12-01)".
+468 T19 (`rust/gate/crates/lane_batch/src/run/fixup/across.rs`, `rust/gate/crates/rustc/src/rustc/across.rs`). The GM, 2026-12-01, `docs/gm-rulings.md`, "Fixing lint after green tests does not rerun the tests (2026-12-01)".
 
 THE CLASS TABLE, `KEEPS` and `REVIEW` (a GUESS table; nothing measured stands behind any row - the GM's judgment of the risk is the
 whole ground of the lint, format, test and coverage rows; the review row's is the escalation check's cut of 2026-12-06, which left it

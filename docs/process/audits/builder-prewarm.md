@@ -80,7 +80,7 @@ written into, which the link heal answers (above). Falsifier: a kill whose crate
 for a crate whose next build took under the bound); threshold one in thirty days. Covered here by 474 T40 (2026-12-02), after it
 reached main with no entry by the staged route.
 
-**Its measurement's knobs (468 T277).** `make fixup-prewarm` (`rust/gate/crates/measure/src/measure/fixup_prewarm.rs`) reads a
+**Its measurement's knobs (468 T277).** `make fixup-prewarm` (`rust/gate/crates/measure_lane/src/measure/fixup_prewarm.rs`) reads a
 lane fix-up's coverage pre-warm against its builder's coverage runs by 468 T235's and T257's hand method, with two constants of
 that method, not of the pre-warm: `PREWARM_LINE_S` (60 s), how far the pool log's `prewarm` line may stand from its brief (both
 are written by one handout, in the same second, so any slack wide of a second serves; a GUESS, a knob),

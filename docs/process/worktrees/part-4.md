@@ -78,7 +78,7 @@ revert on develop in minutes.
   set writes its own `knob` line on the lane's log, as `make tiers SET=` does. After either way the command names each runner
   that is not running, with `make lane-start`: the switch starts neither.
 
-**What is in flight at the switch lands, each way** (the lane crate's `runner/run/tests/switch.rs`, end to end on a scratch
+**What is in flight at the switch lands, each way** (the lane crate's `lane_batch/src/run/tests/switch.rs`, end to end on a scratch
 world). To `staged`: a tree handed out at `origin/main` hands in onto `staging`'s tip; a batch open at the switch is resumed and
 lands as an `origin` batch, and the lane lands every hand-in made at `origin` before it takes `develop`'s snapshot. Back to
 `origin`: a tree handed out at `develop` hands in onto `staging` all the same, since its work may rest on code main lacks (the

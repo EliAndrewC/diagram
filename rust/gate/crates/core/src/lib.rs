@@ -30,6 +30,7 @@ pub use l7r_shared::spawn;
 #[cfg(any(test, feature = "testkit"))]
 pub mod ci {
     pub mod fixtures;
+    pub mod layout_world;
 }
 
 // What a subcommand answered: the text for stdout and for stderr, and the exit code.

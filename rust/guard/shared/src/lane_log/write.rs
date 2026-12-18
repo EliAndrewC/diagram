@@ -91,10 +91,10 @@ pub const EVENTS: [&str; 53] = [
     // a snapshot batch's first pass refused on rows naming no change but naming files (468 T11): `batch`, `n`, `frozen`, `rows`,
     // `files`, `owners`, `attempt` - the batch ends and no batch forms again on `frozen`
     "unowned",
-    // a fix-up the lane ended superseded folded into the next one it asked (468 T58, the lane's `runner/run/fixup/fold.rs`):
+    // a fix-up the lane ended superseded folded into the next one it asked (468 T58, the lane's `lane_batch/src/run/fixup/fold.rs`):
     // `repair`, `batch` (the superseded one's), `into`, `into_batch`, `units` (added), `commit` (where it was handed in), `parked`
     "folded",
-    // the lane's lint head start for a fix-up it asked (468 T73, the lane's `runner/run/fixup/head.rs`): `repair`, `batch`, `commit`
+    // the lane's lint head start for a fix-up it asked (468 T73, the lane's `lane_batch/src/run/fixup/head.rs`): `repair`, `batch`, `commit`
     // (kept at `refs/l7r/fixup-lint/<batch>`), `base`, `crates` (those `make lint-fix` ran over), `failed`, `left` (past its cap)
     "linted",
     // a run of the develop branch layout's migration that wrote (463 T116, plan D6: "Each run writes a `layout` line on the lane's
@@ -107,25 +107,25 @@ pub const EVENTS: [&str; 53] = [
     // a hand-in the correctness tier holds short of its snapshot (470 T36, the lane's `snapshot/waits.rs`): `change`, `on` (the
     // ejected change its base held), `revert`, `repair`, `cut` (the commit the snapshot stops at)
     "waits",
-    // a killed correctness tier's runner seen by the lane's runner (470 T39, the lane's `runner/check/revive.rs`): `tier`, `killed`
+    // a killed correctness tier's runner seen by the lane's runner (470 T39, the lane's `lane_runner/src/runner/check/revive.rs`): `tier`, `killed`
     // (its pid), `outcome` (`restarted`, `held` past the memory line, `failed`), `why`; `pid` the new one; `used`, `max`, `from`, `line`
     "restart",
     // GUARD_EDIT_OK: feature 468 T157 - a new operation, a snapshot batch ended on its spent fix-up's stopping findings
     // a snapshot batch ended on stopping findings its spent fix-up left that no ejection takes out (468 T157, the lane's
-    // `runner/run/snapshot/spent.rs`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on `develop`
+    // `lane_batch/src/run/snapshot/spent.rs`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on `develop`
     "spent",
     // GUARD_EDIT_OK: feature 468 T164 - a new operation, a snapshot batch formed again without the changes an ordering hold names
     // a snapshot batch's first pass held changes on an ordering row alone - a tick refused while the round arbiter's tooling fix is
-    // open (468 T164, the lane's `runner/run/snapshot/out.rs`): `batch`, `held`, `built_on` (those whose pick stopped without them),
+    // open (468 T164, the lane's `lane_batch/src/run/snapshot/out.rs`): `batch`, `held`, `built_on` (those whose pick stopped without them),
     // `candidate` (the batch's new tip, on `origin/main`), `at` - the rest run in the same batch
     "held-out",
-    // a runner's ask of its tree's tools build begun (470 T134, the lane's `runner/built.rs`, `tool_moved_said`): `pid`, and `tier`
+    // a runner's ask of its tree's tools build begun (470 T134, the lane's `lane_batch/src/built.rs`, `tool_moved_said`): `pid`, and `tier`
     // for the correctness tier's - the status line reads `rebuilding tools since H:MM` until its `rebuilt`, `start` or `stop` line
     "rebuild",
     // that build ended (470 T134): `pid`, `tier` as above, `seconds`, `moved` (the runner goes on as the new build), `ok`
     "rebuilt",
     // GUARD_EDIT_OK: feature 477 T146 - a new operation, one change of an open batch asked ejected by hand on the arbiter's ruling
-    // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `end/eject.rs`, `make
+    // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `lane_batch/src/eject_ask.rs`, `make
     // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run
     "eject-asked",
     // GUARD_EDIT_OK: feature 477 T198 - a new operation, a promotion's ticks of the hand-ins it moved onto develop
@@ -133,12 +133,12 @@ pub const EVENTS: [&str; 53] = [
     // tip it stands at); it ticks nothing since 486 T06 (plan D3), a box ticking inside the hand-in that carries its work (486 T05)
     "promoted",
     // GUARD_EDIT_OK: feature 477 T314 - a new operation, the batch step's reason for forming no batch while hand-ins wait
-    // the batch step declined to form a batch with hand-ins waiting (477 T314, the lane's `runner/run/declines.rs`): `why`, `at` (the
+    // the batch step declined to form a batch with hand-ins waiting (477 T314, the lane's `lane_batch/src/run/declines.rs`): `why`, `at` (the
     // runner's clock) - once a state; `cleared` true and `at` where a standing state ends with no batch formed
     "declines",
     // GUARD_EDIT_OK: feature 477 T151 - a new operation, a snapshot batch waiting on develop for rows naming no change and no file
     // a snapshot batch's first pass refused on rows naming no change and no file of it, waiting on `develop` (477 T151, the lane's
-    // `runner/run/unowned/develop.rs`): `batch`, `n`, `frozen`, `rows`, `state` (`pending`, `refused`, `rebuilt`, `answered`),
+    // `lane_batch/src/run/unowned/develop.rs`): `batch`, `n`, `frozen`, `rows`, `state` (`pending`, `refused`, `rebuilt`, `answered`),
     // `attempt`; `develop` (the tip re-checked) on each re-check - no attempt of the batch runs while it stands
     "develop-wait",
     // GUARD_EDIT_OK: feature 477 T151 - a new operation, a waiting batch ended to re-form on the develop tip that answered its rows
@@ -147,7 +147,7 @@ pub const EVENTS: [&str; 53] = [
     "reformed",
     // GUARD_EDIT_OK: feature 477 T579 - a new operation, a stop on a stale snapshot read again at a restart
     // a snapshot batch's first pass refused on rows naming no change of it, a row beside naming one, `develop` not yet past its
-    // snapshot (477 T579, the lane's `runner/run/unowned/past.rs`): `batch`, `n`, `frozen`, `rows`, `attempt` - a resume whose
+    // snapshot (477 T579, the lane's `lane_batch/src/run/unowned/past.rs`): `batch`, `n`, `frozen`, `rows`, `attempt` - a resume whose
     // `develop` has moved past the snapshot since ends the batch, its snapshot never run again
     "stale-stop",
     // GUARD_EDIT_OK: feature 483 T55 - two new operations, a correctness tier snapshot held for its tier review and its hold's end
@@ -158,20 +158,20 @@ pub const EVENTS: [&str; 53] = [
     // and `repair` (a finding no ejection takes out, filed as one repair)
     "review-released",
     // GUARD_EDIT_OK: feature 477 T476 - a new operation, a said stalled taking's repair found held
-    // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `runner/run/snapshot/stalled.rs`): `repair`
+    // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `lane_batch/src/run/snapshot/stalled.rs`): `repair`
     // - its unheld spell ended, so found unheld again it is said again
     "stalled-held",
     // GUARD_EDIT_OK: feature 477 T500 - a new operation, the correctness tier carried past a commit on the arbiter's ruling
-    // the correctness tier carried past a commit on the round arbiter's ruling (477 T500, the lane's `end/tier_carry.rs`, `make
+    // the correctness tier carried past a commit on the round arbiter's ruling (477 T500, the lane's `lane_tier/src/tier_carry.rs`, `make
     // tier-carry`): `change`, `reason`, `ruling` - a snapshot a waiting hand-in would cut at or before it runs whole
     "carried-past",
     // GUARD_EDIT_OK: feature 486 T12 - a new operation, a runner's supervisor past its cap
     // a runner's supervisor gave up restarting it past `restart-max` restarts within `restart-window-s` (486 T12, the lane's
-    // `runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid), `restarts` (their
+    // `lane_runner/src/runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid), `restarts` (their
     // times), `why`, `line` - the lane's wait owes it once; its `restart` lines carry `supervisor`, `died`, `why`, `n`, `outcome`
     "gave-up",
     // GUARD_EDIT_OK: feature 477 T751 - a new operation, the wind-down's park of the batch in flight
-    // the lane's runner parked its batch in flight for a wind-down (477 T751, the lane's `runner/run/park.rs`): `batch` (where one is
+    // the lane's runner parked its batch in flight for a wind-down (477 T751, the lane's `lane_batch/src/run/park.rs`): `batch` (where one is
     // open), `before` (what it parked before: `a gate attempt`), `why` (`lane_hold::winding`'s words) - the batch stays open
     "park",
 ];

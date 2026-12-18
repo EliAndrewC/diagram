@@ -2,7 +2,7 @@
 // reaches the session at once"): the lane's last open batch awaiting its tier review or its fix-up's check - its last `owed` line
 // carrying the review's bundle (`lane_log::REVIEW_FIELD`) - whose reply is not yet recorded in the findings log. Read by
 // `pool-idle-hooks`' lane rule, which holds the coordinator's Stop until the session has dispatched it. WHY: the batch's gate now
-// runs beside the review (the lane crate's `runner::run::snapshot::review`), so the review is the batch's critical path - 5 to 18
+// runs beside the review (the lane crate's `lane_batch::run::snapshot::review`), so the review is the batch's critical path - 5 to 18
 // minutes a batch on lane-17 to lane-24 (observed 2026-11-29, T66) - and a turn that ends over it without the dispatch holds main.
 //
 // The reply is read the easier way (labeled): a `reviewed` line of the batch answers the review, a `fixed` or `voided` line under

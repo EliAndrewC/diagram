@@ -1,6 +1,6 @@
 // THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...`, `make lint-fix CRATE=<dir>`. The lane runs it in
 // a red develop-to-main batch's own tree, a crate a call, before it asks a fix-up builder for that batch's lint or format reds
-// (the lane crate's `runner/run/fixup/head.rs`), and commits what it changed as that builder's head start. WHY: every batch from
+// (the lane crate's `lane_batch/src/run/fixup/head.rs`), and commits what it changed as that builder's head start. WHY: every batch from
 // lane-84 to lane-93 went red on lint at attempt 1, each costing a fix-up builder 30 to 75 minutes, and the GM ruled that builders
 // do not lint (specs/462-efficiency-backlog/request.md lines 93 and 108) - so the mechanical part of the fix lives in the lane.
 //

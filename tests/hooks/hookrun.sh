@@ -98,7 +98,7 @@ stamp_tier() { [ -z "$TIER" ] || stamp_key "$@"; }   # <gitdir> <guard>.tier <ke
 # 2026-12-01: "if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't
 # think it's necessary to rerun the unit tests ... that will be caught during the next landing"). The lane tells each attempt's
 # `make land` its attempt (L7R_LANE_ATTEMPT=<batch>-<n>) and a fix-up's attempt what its fix keeps (L7R_KEPT_ACROSS=<sha>
-# <batch>-<red attempt> <check,check>, the lane's class table `KEEPS`, rust/gate/crates/lane/src/runner/run/fixup/across.rs). A suite
+# <batch>-<red attempt> <check,check>, the lane's class table `KEEPS`, rust/gate/crates/lane_batch/src/run/fixup/across.rs). A suite
 # green at an attempt - run green here, or held at a kept key by `make hooks-test` (`--mark`) - is MARKED `<attempt> <key>` in
 # `hooks-test/<guard>.attempts`, the last HOOKS_ATTEMPT_KEEP (8, a GUESS, as the crate checks' KEEP: a batch's attempts before its one
 # fix-up are few). A fix-up's attempt told to keep `hooks` stands on its red attempt's mark (`--across`): not run, held at the marked
@@ -359,7 +359,7 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 # fixture's); test-sync-with-main.sh sets the same for a run outside this runner (469 T11). Pinned hermetically in test-parts.2.sh.
 # NO SUITE STARTS THE REAL CLAUDE (feature 468 T158): a stub `claude` first on the suite's PATH, which appends its arguments to
 # `$WORK/$ID.claude-calls` and exits 0, and the test marker `L7R_TEST=1`, under which the lane's dispatch starts no `claude` the
-# environment does not name (`L7R_LANE_CLAUDE`; rust/gate/crates/lane/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
+# environment does not name (`L7R_LANE_CLAUDE`; rust/gate/crates/lane_dispatch/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
 # 468 T157's test started the real program for a tier-cycle review, spending tokens from a test.
 mkdir -p "$WORK/$ID.bin"; rm -f "$WORK/$ID.claude-calls"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> %s\nexit 0\n' "'$WORK/$ID.claude-calls'" > "$WORK/$ID.bin/claude"; chmod +x "$WORK/$ID.bin/claude"

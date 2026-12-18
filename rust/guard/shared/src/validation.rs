@@ -5,7 +5,7 @@
 // of the lane goes on:
 //
 // - the lane's runner forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair of its own (the lane
-//   crate's `runner::run::step`, `runner::work`'s resume, `moves::sweep`'s fix-up restart) - an open batch PARKED as it stands, its
+//   crate's `lane_batch::run::step`, `runner::work`'s resume, `moves::sweep`'s fix-up restart) - an open batch PARKED as it stands, its
 //   lines untouched, and resumed by the first runner to start, or the next step, once the switch is `on` again;
 // - the runner still runs, and still briefs and starts the run list's builders (`run-dispatch=runner`, its own thread), and the
 //   correctness tier, a runner of its own, still promotes `staging` to `develop`;

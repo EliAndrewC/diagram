@@ -1,6 +1,6 @@
 // A HOLD OF THE LANE'S TREE WITH NO BATCH FORMED (470 T156): validation reads `rebuilding tools since H:MM` while any holder has the
 // lane's tree's lock (`tree_lock`) and no batch is open - the lane runner forming a batch (it brings the tree to its base and builds
-// its tools before its `rebuild` line and its `batch` line, `runner::run`'s `step` and `outrun`), the lane's start resetting and
+// its tools before its `rebuild` line and its `batch` line, `lane_batch::run`'s `step` and `outrun`), the lane's start resetting and
 // building the tree, or the correctness tier's runner or start building or comparing the tree's tool. H:MM is the lock file's time,
 // written as its holder named itself. WHY: at ~01:30Z 2026-12-06 `make lane` said the tree was held by the lane's runner (pid 10431),
 // forming a batch, its build behind develop's and its restart on the new build owed, while the segment read a bare
@@ -20,7 +20,7 @@ use std::time::{Duration, SystemTime};
 use crate::tree_lock;
 
 // A hold younger than this reads as no hold (470 T161): the lane runner takes the tree's lock on every poll
-// (`runner::run`'s `step`, each [`crate::runner::POLL_S`]) before it knows there is a batch to form, lets go at once where there is
+// (`lane_batch::run`'s `step`, each [`crate::locks::POLL_S`]) before it knows there is a batch to form, lets go at once where there is
 // none, and under the staged setting renames the hold to its snapshot of develop first; the correctness tier's compare does the
 // same. A hold that has stood a whole poll is past such an ordinary step. GUESS knob: an idle step's hold was not measured; one
 // poll is the task line's own figure, and a real rebuild runs minutes, so the line says it at most a poll late.

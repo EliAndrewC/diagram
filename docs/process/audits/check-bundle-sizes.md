@@ -24,4 +24,4 @@ covers: CANON_CAP
 covers: WORDS_CAP
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/uncited/src/bundles.rs, claims/src/claims/{context,commands}.rs, bundle/src/record/bundle/check.rs, plan/src/plan/bundle.rs, record/src/record.rs, measure/src/measure/stepback_bundle/words.rs.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/uncited/src/bundles.rs, claims/src/claims/{context,commands}.rs, bundle/src/record/bundle/check.rs, plan/src/plan/bundle.rs, record/src/record.rs, measure_session/src/measure/stepback_bundle/words.rs.

@@ -22,21 +22,21 @@ const WHY_CHARS: usize = 80;
 // Both runners stopped (`now`: their groups ended at once; otherwise each asked to end after its batch or snapshot in flight,
 // waited for `wait_s`), each one's lines as before, then the closing line.
 pub(super) fn both(common: &Path, now: bool, wait_s: f64) -> Reply {
-    let lane_was = runner::holder(common);
+    let lane_was = crate::locks::holder(common);
     let lane = runner::stop(common, now, wait_s);
     let lane_said = outcome(
         lane_was,
-        runner::held(common),
+        crate::locks::held(common),
         now,
         "batch",
         &last_stop(common, false),
     );
-    let check_lock = runner::check::lock_path(common);
-    let check_was = runner::check::holder(common);
+    let check_lock = crate::check_lock::lock_path(common);
+    let check_was = crate::check_lock::holder(common);
     let check = runner::check::stop(common, now, wait_s);
     let check_said = outcome(
         check_was,
-        runner::held_at(&check_lock),
+        crate::locks::held_at(&check_lock),
         now,
         "snapshot",
         &last_stop(common, true),

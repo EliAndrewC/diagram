@@ -128,19 +128,19 @@ fn here() -> PathBuf {
 }
 
 // The task crate's verb `verb` from `cwd`; `make builder-next` first has the lane close each owed repair whose change origin/main
-// already holds (477 T115, `l7r_gate_lane::moves::before_next`), so it never names one.
+// already holds (477 T115, `l7r_gate_lane_dispatch::moves::before_next`), so it never names one.
 fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
     if verb == "builder-next" {
-        l7r_gate_lane::moves::before_next(cwd);
+        l7r_gate_lane_dispatch::moves::before_next(cwd);
     }
     // 477 T542: a filing in the coordinator's tree at `staged` committed alone and filed onto `staging` at once, by the lane crate
     let reply = if verb == "task-add" {
-        l7r_gate_lane::review::at_once::task_add(args, cwd)
+        l7r_gate_lane_dispatch::review::at_once::task_add(args, cwd)
     } else {
         l7r_gate_task::cli(verb, args, cwd)
     };
     // 477 T420: a run list set at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in does
-    l7r_gate_lane::dispatch::run::after_verb(verb, reply, cwd, &exe())
+    l7r_gate_lane::pool_run::after_verb(verb, reply, cwd, &exe())
 }
 
 // This binary, which the lane's start runs again as its runner (feature 461 T12).
@@ -161,9 +161,10 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     let staged = matches!(base, Ok(l7r_shared::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
     let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
-    let reply = l7r_gate_lane::runner::on_hand_in(args, done, serves, &here(), &exe());
+    let reply = l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, &here(), &exe());
     // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135)
-    let reply = l7r_gate_lane::runner::on_hand_in_check_tier(args, reply, staged, &here(), &exe());
+    let reply =
+        l7r_gate_lane_runner::runner::on_hand_in_check_tier(args, reply, staged, &here(), &exe());
     land::hand_in_lane_started(args, &here(), began, started);
     reply
 }

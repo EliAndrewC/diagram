@@ -11,9 +11,11 @@ use l7r_gate_core::Reply;
 use l7r_shared::lane_hold::{self, Hold};
 use serde_json::json;
 
-use super::{hold, now, queued, refusal, release, standing, status_line};
+use super::{hold, now, release, standing, status_line};
+use crate::locks::HELD;
 use crate::log;
-use crate::runner::{self, Run, HELD};
+use crate::runner::{self, Run};
+use l7r_gate_lane_base::hold::{queued, refusal};
 
 // 2026-11-28T19:00:00Z in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
@@ -173,7 +175,7 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     let common = dir.path().join(".git");
     let exe = fake_exe(dir.path());
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
-    let pid = runner::holder(&common).unwrap();
+    let pid = crate::locks::holder(&common).unwrap();
     // the stand-in reads no hold, as a runner inside its batch reads none: the hold says it ends after the batch
     let said = hold(&common, dir.path(), Some("a landing by hand"), None, 0.1);
     assert_eq!(said.code, 0);
@@ -190,13 +192,13 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     lane_hold::remove(&common).unwrap();
     // a runner that ends inside the wait - here one the test ends, as an idle runner's next tick does
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
-    let pid = runner::holder(&common).unwrap();
+    let pid = crate::locks::holder(&common).unwrap();
     // the kill waits for the hold to stand, then for the hold to have read the runner and its pid: counted from the start, 200 ms
     // could pass before `hold` reached the runner (its `tree_of` runs git first), and under the full gate's load it did - the hold
     // read no runner (check-168, 464 T77's repair; a 0 ms kill fails the same way every run)
     let said = std::thread::scope(|s| {
         s.spawn(|| {
-            assert!(runner::within(10.0, || standing(&common).is_some()));
+            assert!(crate::locks::within(10.0, || standing(&common).is_some()));
             std::thread::sleep(std::time::Duration::from_millis(500));
             let _ = std::process::Command::new("kill")
                 .args(["--", &format!("-{pid}")])
@@ -235,7 +237,7 @@ fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
         ", by the tree c: the hand landing of T101): this hand-in is committed and queued, and no runner is started - make lane-release starts it\n"
     ));
     assert_eq!(line.matches('\n').count(), 1);
-    assert!(!runner::held(&common));
+    assert!(!crate::locks::held(&common));
     // make lane-start: refused naming the hold and the release
     let refused = runner::start(&common, &exe, "setsid", 5.0);
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
@@ -243,7 +245,7 @@ fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
     assert!(refused.stderr.ends_with(
         "the hand landing of T101): no runner started - make lane-release lifts the hold, and starts the runner where hand-ins wait\n"
     ));
-    assert!(!runner::held(&common));
+    assert!(!crate::locks::held(&common));
     assert_eq!(
         refusal(&h, AT + 754.0),
         "lane: the lane is held (12 min, by the tree c: the hand landing of T101): no runner started - make lane-release lifts the hold, and starts the runner where hand-ins wait\n"
@@ -290,7 +292,7 @@ fn a_hold_placed_while_the_start_builds_gets_no_runner() {
         .contains("by w: placed meanwhile): no runner started"));
     // no runner came up behind the refusal
     std::thread::sleep(std::time::Duration::from_millis(300));
-    assert!(!runner::held(&common));
+    assert!(!crate::locks::held(&common));
 }
 
 #[expect(clippy::unnecessary_wraps, reason = "the loop's step seam is a Result")]
@@ -349,7 +351,7 @@ fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
         (0, "lane: the runner stopped (make lane-hold)\n")
     );
     assert_eq!(log::read(common).to_vec().len(), before);
-    assert!(!runner::lock_path(common).exists());
+    assert!(!crate::locks::lock_path(common).exists());
     // the resume's stand-in, which no loop above reached (a hold ends the runner before any resume): what it would have answered
     let open = log::batches(&log::read(common).to_vec());
     assert_eq!(resume(&open[0], &[]), Ok(()));
@@ -403,7 +405,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!((alone.code, alone.stderr.as_str()), (0, ""));
     assert!(alone.stdout.starts_with("lane: the lane is held ("));
     assert!(alone.stdout.contains("the lane's runner is not started"));
-    assert!(!runner::held(&common));
+    assert!(!crate::locks::held(&common));
     let freed = ask("release", &none);
     assert_eq!(freed.code, 0);
     assert_eq!(

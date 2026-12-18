@@ -10,7 +10,7 @@
 // its arbiter fixes, its ticks and its tick commit - one commit a feature, in the subject every reader of a landing's commit parses
 // the feature from (`task`'s `closing_split.rs`, `measure`'s `task_time/sized.rs`). Inside, a group's tasks
 // are plain ids; a task is qualified only where a line names it to a reader that must tell two features' `T01` apart - the first
-// pass's rows and the hold's clause, which the lane's attribution reads (`lane/src/attribute.rs`), and the landing's own lines.
+// pass's rows and the hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
 //
 // THE PUSH NAMES ONE FEATURE in `SPECIFY_FEATURE` and `L7R_LAND_TICKS` (one feature's by design: 451 T479, T432,
 // `shared::speckit::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task

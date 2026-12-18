@@ -3,7 +3,7 @@
 // the gate's first one-pass red, and since T20 each later red of the same attempt is appended to its repair entry with one `owed`
 // wake (`appended`). A builder that handed in before such a red was appended left it to no one: the commit arrived, the fix-up
 // counted spent, and the next attempt read that red by the rules before it - placed ejects, unplaced halves (the lane's
-// `runner/run/fixup.rs` module doc). Lane-72 and lane-73 (2026-12-01) had their cover-step reds appended 16 and 12 minutes after
+// `lane_batch/src/run/fixup.rs` module doc). Lane-72 and lane-73 (2026-12-01) had their cover-step reds appended 16 and 12 minutes after
 // the early fix-up was owed, well inside a fix-up builder's time to a hand-in.
 //
 // So the hand-in of a fix-up is held at its `ready` step (the lane takes the commit only once that attempt ends anyway, so the hold

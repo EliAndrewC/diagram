@@ -124,7 +124,7 @@ fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in
     let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));
     let err = fx.said().1;
-    // the lane's attribution reads this clause (`lane/src/attribute.rs`, `held_tasks`): 450's change waits, 449's is not named
+    // the lane's attribution reads this clause (`lane_base/src/attribute.rs`, `held_tasks`): 450's change waits, 449's is not named
     has(&err, "\n  held by T9 nine  <- the active task - and 450:T1 cannot land beside it (451 T101): T1 was never started in this clone (make task-start F=450 T=T1)");
     // ...and the group's own directory is asked by its own hold, never as another feature in progress (`parity.rs`)
     assert!(!err.contains("has a task IN PROGRESS"), "{err}");

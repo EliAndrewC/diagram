@@ -65,7 +65,7 @@ pub(crate) fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String
 
 // GUARD_EDIT_OK: feature 468 T248 (f285) - the UNBUILT `owed` line's `why`, read here and written by the lane's runner
 // The `why` of the lane runner's `owed` line for a fix-up owed past its ceiling with no commit (the lane crate's
-// `runner::run::fixup::stuck::UNBUILT`, which is this): it names the batch, never the repair, and gives the batch's head start back
+// `lane_batch::run::fixup::stuck::UNBUILT`, which is this): it names the batch, never the repair, and gives the batch's head start back
 // to the session ([`runner_owned_in`]).
 pub const FIXUP_UNBUILT: &str = "fixup-unbuilt";
 

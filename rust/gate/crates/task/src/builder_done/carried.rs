@@ -2,7 +2,7 @@
 // carried r299's 00a315b30e onto `staging` as bdebc2702d (its `owed` line said so), yet 477 T39's hand-in named 00a315b30e "its
 // batch lane-254 has ended, so none carries it" and owed `make repair-moot`, and the runner's routine moot left it to the session.
 // The lane's end commits the fix-up's DELTA on `staging`'s tip under a subject of its own and a new author's time (the lane crate's
-// `end::carry::put`), so the carried rule ([`super::held_by`]: author's time and subject) never meets the copy, and its patch-id
+// `lane_batch::fixup_carry::put`), so the carried rule ([`super::held_by`]: author's time and subject) never meets the copy, and its patch-id
 // differs too wherever `staging` moved in the fix-up's context (r299's 40e04f4db9 against its copy's 2fa34a4553).
 //
 // So the carry is read where the lane recorded it, in the copy's own subject: `lane-end: batch <id>'s fix-up <r> (<short sha>)

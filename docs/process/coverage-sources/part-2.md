@@ -34,7 +34,7 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `rust/gate/crates/ci/src/ci/gated.rs:57` | RN-117 |
 | `rust/gate/crates/measure_time/src/measure/task_time/models.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
 | `rust/gate/crates/measure_time/src/measure/task_time/turns.rs:1` | (c) a code comment citing the GM's message as the source of the code beside it |
-| `rust/gate/crates/measure/src/measure/tier_counts.rs:2` | (d) a module doc: figures for the GM and the reviewer |
+| `rust/gate/crates/measure_lane/src/measure/tier_counts.rs:2` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/measure/src/measure/tier_findings.rs:3` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/reviews/src/reviews/tier_review.rs:881` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/task/src/task_add/fold.rs:8` | RN-118 |

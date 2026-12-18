@@ -1,5 +1,5 @@
 // A SUPERSEDED BATCH'S FIX-UP HANDED IN (feature 468 T39; lane-72, repair r112, 2026-12-01): the lane's runner ends a batch awaiting
-// its fix-up as superseded once `origin/main` holds every change of it (the lane's `runner/run/fixup/stuck.rs`, 464 T158) - its
+// its fix-up as superseded once `origin/main` holds every change of it (the lane's `lane_batch/src/run/fixup/stuck.rs`, 464 T158) - its
 // ref deleted, its entry closed - and its fix-up's builder may still be at work in the tree (held for it since 468 T38). The
 // entry's step 1 then refused the hand-in ("that entry is no longer open") and left the work uncommitted in a pool tree, where no
 // hand commit is allowed, so the carry the batch's end names had no commit to carry. Here instead:

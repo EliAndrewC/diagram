@@ -21,7 +21,7 @@
 // (below), so both hold. The pool is still the one machine-wide count the task asks; only the fifo is per call.
 //
 // THE RESERVED TOKENS (`L7R_BUILD_TOKENS_RESERVED`): tokens `0..k` are taken only by a run marked `L7R_BUILD_CRITICAL` - the
-// correctness tier's checks and the lane gate's builds (`lane`'s `snapshot::command` and `runner::run::in_tree`) - so a promotion
+// correctness tier's checks and the lane gate's builds (`lane_tier::snapshot::command` and `lane_base::ask::in_tree`) - so a promotion
 // or a landing always has k to start on; every other call takes from `k..N`, and never fewer than one token.
 //
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on `token-want` for the wait, and no broker takes a

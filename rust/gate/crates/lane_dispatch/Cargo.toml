@@ -1,0 +1,35 @@
+# What the lane starts and settles (494 T35): the agents it dispatches, the run list's picks, the sweep's moves, a repair's moot and
+# the tier review's bundle.
+[package]
+name = "l7r_gate_lane_dispatch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time: `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35)
+[package.metadata.l7r]
+reads = [".claude/agents/tier-cycle.md"]
+# the tests that read it, run alone where only that moved (477 T246, `rustc/kept/readers.rs`)
+readers = [
+  "review::tests::the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn",
+]
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_lane_base = { path = "../lane_base" }
+l7r_gate_checks = { path = "../checks" }
+l7r_gate_land = { path = "../land" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_task = { path = "../task" }
+l7r_shared = { path = "../../../guard/shared" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true

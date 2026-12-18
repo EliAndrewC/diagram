@@ -98,7 +98,7 @@ pub fn read(common: &Path) -> Option<Hold> {
 // THE WIND-DOWN (477 T751): why the lane winds down under `common` - a hold placed with it (`make lane-hold WIND_DOWN=1`), or any
 // hold standing while the pool is paused (`make pool-pause`, [`crate::pool_hold::paused`]: the GM's run stopped) - none where no
 // hold stands or it is a plain hold with no pause. Under it the lane's runner parks its batch in flight at its next safe point (no
-// new gate attempt, no builder launched) rather than finishing it, as a plain hold lets it (the lane crate's `runner/run/park.rs`).
+// new gate attempt, no builder launched) rather than finishing it, as a plain hold lets it (the lane crate's `lane_batch/src/run/park.rs`).
 // The pause alone winds nothing down: the lane, unheld, still lands what the pool handed in.
 #[must_use]
 pub fn winding(common: &Path) -> Option<String> {

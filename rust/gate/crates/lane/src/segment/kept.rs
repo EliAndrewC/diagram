@@ -187,7 +187,7 @@ fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
 // not be put in place, so a blank redraw that waited for it can say why (470 T169).
 #[must_use]
 pub fn refresh(cwd: &Path) -> Reply {
-    let code = match crate::lane::common_dir(cwd) {
+    let code = match crate::git::common_dir(cwd) {
         Ok(Some(common)) => match made(&common, cwd) {
             Made::Kept => 0,
             Made::Locked => LOCKED,

@@ -1,0 +1,29 @@
+# The batch step (494 T35): a batch formed, gated, attributed, fixed up and landed.
+[package]
+name = "l7r_gate_lane_batch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_lane_base = { path = "../lane_base" }
+l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
+l7r_gate_lane_tier = { path = "../lane_tier" }
+l7r_gate_land = { path = "../land" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_task = { path = "../task" }
+l7r_gate_tree = { path = "../tree" }
+l7r_shared = { path = "../../../guard/shared" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true
