@@ -33,3 +33,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T08-T13 land) the constitution deleted (plan D5; spec FR-004, SC-003, SC-004): a rule added since the inventory's commits given its row first, the builder handing back with nothing deleted where such a rule would go until the GM has answered on it, every wanted row found in its home, .specify/memory/ deleted with docs_mechanism.rs's list and the house-style case that name it, then SC-003's search clean but for FR-005's exceptions and the files T16 deletes, each named in the record; deletes, so waits on the GM's answer to the list
       research: rendering
+- [ ] T15 [kind: docs/tooling] the live documents give our own route (plan D6; spec FR-008, US3 scenario 4): CLAUDE.md first, then every live document naming Spec Kit or a /speckit- command - the claim, request.md, the spec and its review, the plan sections, the tasks; only sentences that give a route or name Spec Kit change, each sentence stating a rule left; make speckit-todo keeps its name until T22; deletes no rule and no file
+      research: rendering
