@@ -25,9 +25,15 @@ struct Held {
     tree: PathBuf,
     report: PathBuf,
     cmd: String,
+    name: &'static str,
 }
 
 fn held(tag: &str, state: &str) -> Held {
+    held_as(tag, state, "477 T16", "")
+}
+
+// [`held`] dispatched under `name`, `first` run before its brief prints its block.
+fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
     let (t, common) = repo(tag);
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     run_list(&common, &["477 T16"], RUN);
@@ -43,7 +49,7 @@ fn held(tag: &str, state: &str) -> Held {
     )
     .unwrap();
     let cmd = format!(
-        "printf 'BUILDER-BRIEF 477 T16 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/l7r-reports/477-T16.md as x says\\n'",
+        "{first}printf 'BUILDER-BRIEF 477 T16 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/l7r-reports/477-T16.md as x says\\n'",
         tree.display()
     );
     let h = Held {
@@ -52,6 +58,7 @@ fn held(tag: &str, state: &str) -> Held {
         tree,
         report,
         cmd,
+        name,
     };
     dispatch(&h, "/a/1.log", "2026-12-14T08:01:00Z");
     h
@@ -67,9 +74,9 @@ fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     .unwrap();
 }
 
-// A dispatch line of 477 T16 under the run, its builder long gone (a pid no fake `/proc` holds).
+// A dispatch line of `h`'s name under the run, its builder long gone (a pid no fake `/proc` holds).
 fn dispatch(h: &Held, out: &str, at: &str) {
-    let mv = json!({"move": DISPATCHED, "task": "477 T16", "run": RUN, "pid": 4242, "agent_log": out, FIELD: h.tree.to_string_lossy(), "marker": "run-477-T16", "report": h.report.to_string_lossy(), "cmd": h.cmd});
+    let mv = json!({"move": DISPATCHED, "task": h.name, "run": RUN, "pid": 4242, "agent_log": out, FIELD: h.tree.to_string_lossy(), "marker": "run-477-T16", "report": h.report.to_string_lossy(), "cmd": h.cmd});
     log::append(&h.common, at, moves::MOVE, &mv).unwrap();
 }
 
@@ -246,4 +253,22 @@ fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_chang
         "it left no report or handoff: read the tree's changes (git status, git diff) first"
     ));
     assert!(woke(&h.common).is_empty());
+}
+
+// 489 T60: a repair's builder is briefed again under the repair's turn, so no path that filed it dispatches it meanwhile: the
+// brief fails where it can take the turn's lock itself.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_s_builder_is_briefed_again_under_its_turn() {
+    let h = held_as(
+        "t60-resume",
+        "477 T16; NOT met: plan review BLOCKED (round 2); nothing staged or committed",
+        "477 T16 (repair r9)",
+        "flock -n .git/l7r-lane/agents/briefing/repair-r9.lock true && exit 3; ",
+    );
+    let _ = swept(&h);
+    let d = moves_named(&h.common, DISPATCHED);
+    assert_eq!(d.len(), 2, "{d:?}");
+    assert_eq!(d[1]["resumes"], "/a/1.log");
+    assert!(super::super::one_path::turn(&h.common, "r9", 0.0).is_some());
 }

@@ -146,7 +146,9 @@
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/checks/src/checks/process_idents/history.rs",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
+    "rust/gate/crates/lane/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane/src/dispatch/run.rs",
+    "rust/gate/crates/lane/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/launch.rs",
     "rust/gate/crates/lane/src/dispatch/run/tests/resume.rs",
@@ -226,6 +228,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
@@ -1255,7 +1258,15 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "rust/gate/crates/lane/src/dispatch/builder/tier/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane/src/dispatch/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/dispatch/run/one_path/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
@@ -1585,6 +1596,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",

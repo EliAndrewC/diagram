@@ -259,6 +259,18 @@ pub fn next(
     let Some(program) = super::program(env, cfg!(test)) else {
         return Vec::new();
     };
+    // 489 T60: a lane repair is dispatched by one path - passed over while the path that filed it dispatches it, and once that has
+    // (`pick` was read before either); the next sweep's walk reads it as the runner's
+    let turn = repair_of(&name).map(|r| (r, one_path::turn(common, r, 0.0)));
+    if let Some((r, held)) = &turn {
+        if held.is_none()
+            || l7r_shared::builder_queue::repairs::runner_owned(common)
+                .iter()
+                .any(|o| o == r)
+        {
+            return Vec::new();
+        }
+    }
     let first = !refused_under(&log::read(common), &run.utc, &name);
     let refused = |u: launch::Unlaunched| {
         let why = u.why;
@@ -293,7 +305,8 @@ pub fn next(
 // The brief `cmd` of the run list's `name` run ([`brief_as`]) and its builder started in the block's tree as `program` on
 // [`prompt`], `then` (a RESUME line, [`resume`]) after it: the [`DISPATCHED`] move's fields but its `run` - its brief command kept
 // (`cmd`, 477 T522: the runner's brief of it again) - or why none started, at which step: a launch that started nothing tried
-// once more, then the tree the brief took released, but one its task held before the brief or a resume's ([`launch`], 477 T613).
+// once more, then the tree the brief took released, but one its task held before the brief, a resume's or one a live builder
+// works under this very hold ([`launch`], 477 T613, 489 T60).
 fn started(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -314,7 +327,10 @@ fn started(
     let sent = match go().or_else(|first| go().map_err(|second| (first, second))) {
         Ok(sent) => sent,
         Err((first, second)) => {
-            let kept = launch::kept(!then.is_empty(), before.contains(&tree));
+            let own = [&first, &second]
+                .iter()
+                .any(|u| launch::own_hold(common, &tree, u));
+            let kept = launch::kept(!then.is_empty(), before.contains(&tree), own);
             let at = (block.as_str(), tree.as_path());
             return Err(launch::unlaunched(common, env, at, (&first, &second), kept));
         }
@@ -888,6 +904,8 @@ pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply 
 
 // 477 T613: a launch that started no builder - its step, its one retry, its tree released
 pub mod launch;
+// 489 T60: one repair dispatched by one path, its turn
+pub mod one_path;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
 

@@ -14,7 +14,7 @@ use serde_json::json;
 use super::{handed, World, FEATURE, STAGING};
 
 // T01 handed in and ejected from `staging` by a revert: the repair the ejection filed.
-fn ejected(w: &World) -> String {
+pub(super) fn ejected(w: &World) -> String {
     w.review_t01();
     handed(&w.hand_in());
     let change = w.tip(STAGING);

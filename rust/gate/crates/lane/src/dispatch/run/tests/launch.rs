@@ -8,6 +8,7 @@
 use std::path::Path;
 
 use l7r_shared::lane_wake::take_unread;
+use serde_json::Value;
 
 use super::super::{next, REFUSED};
 use super::{moves_named, repo, run_list};
@@ -152,18 +153,22 @@ fn a_tree_its_task_held_before_the_brief_is_kept_and_said_so() {
 fn a_resume_s_tree_and_one_held_before_the_brief_are_kept_and_this_brief_s_released() {
     use super::super::launch::kept;
     assert_eq!(
-        kept(true, false),
+        kept(true, false, true),
         Some("a resume's tree holds its task's work")
     );
     assert_eq!(
-        kept(true, true),
+        kept(true, true, false),
         Some("a resume's tree holds its task's work")
     );
     assert_eq!(
-        kept(false, true),
+        kept(false, true, true),
         Some("its task held it before this brief")
     );
-    assert_eq!(kept(false, false), None);
+    assert_eq!(
+        kept(false, false, true),
+        Some("the live builder there works under this hold")
+    );
+    assert_eq!(kept(false, false, false), None);
 }
 
 // A release whose shell does not start is refused with the spawn's own error, the tree left held.
@@ -175,4 +180,81 @@ fn a_release_whose_shell_does_not_start_says_why() {
     let env = |k: &str| (k == SHELL).then(|| "/no/such/shell".to_owned());
     let why = release(&common, &env, "make builder-tree-release T=T147 F=485").unwrap_err();
     assert!(!why.is_empty());
+}
+
+// The run list's dispatch of `main r621` whose brief hands back `tree`, taken for it at `since` by another path while the brief
+// waited, with that path's builder started there meanwhile: the refused move, the release commands run and what was said.
+fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
+    let (t, common) = repo(tag);
+    let tree = t.path().join("b2");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    let program = stub.to_string_lossy().into_owned();
+    let cmd = [program.clone()];
+    let worker =
+        crate::dispatch::alone::start(&common, &tree, "check-3124-r621", &cmd, "").unwrap();
+    // the registry as the other path's take leaves it, set in place by the brief: not held before it
+    let taken = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "main".to_owned(),
+        tasks: vec!["r621".to_owned()],
+        since: since.to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[taken]).unwrap();
+    let registry = common.join(l7r_shared::builder_pool::FILE);
+    let aside = t.path().join("taken.json");
+    std::fs::rename(&registry, &aside).unwrap();
+    let shell = logging_shell(t.path());
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        SHELL => Some(shell.clone()),
+        _ => None,
+    };
+    run_list(&common, &["489 T60"], "2026-12-18T08:54:32Z");
+    let brief = format!(
+        "cp '{}' '{}'; printf 'BUILDER-BRIEF main r621 KIND=fix JOBS=1 TREE={}\\n'",
+        aside.display(),
+        registry.display(),
+        tree.display()
+    );
+    let pick = Some(("main r621 (repair r621)".to_owned(), brief));
+    let made = next(&common, &env, "2026-12-18T15:10:10Z", pick);
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Group(worker.pid),
+        l7r_shared::signal::SIGKILL,
+    );
+    let released = commands(t.path())
+        .into_iter()
+        .filter(|c| c.starts_with("make builder-tree-release"))
+        .collect();
+    (made.last().unwrap().clone(), released, take_unread(&common))
+}
+
+// RED FIRST (489 T60): a launch refused because a live builder works the tree under this very hold frees nothing - r621's second
+// dispatch (2026-12-18T15:10:33Z) released b2 under the builder the correctness tier had just started there.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_tree_held_by_the_builder_at_work_there_is_kept() {
+    let (mv, released, said) = doubled("t60-own-hold", "2026-12-18T15:10:18Z");
+    assert_eq!(mv["move"], REFUSED);
+    assert_eq!(mv["step"], "launch");
+    assert_eq!(released, Vec::<String>::new());
+    assert!(mv.get("released").is_none(), "{mv}");
+    assert!(
+        said[0].contains("kept: the live builder there works under this hold"),
+        "{}",
+        said[0]
+    );
+}
+
+// 477 T613's own case stands: the live builder was launched before this hold began (485 T147's b1, 477 T586's builder lingering
+// there past its hand-in), so the hold is this brief's alone and is released.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_tree_an_earlier_hold_s_builder_lingers_in_is_released() {
+    let (mv, released, _) = doubled("t60-lingering", "2999-01-01T00:00:00Z");
+    assert_eq!(mv["move"], REFUSED);
+    assert_eq!(released.len(), 1, "{released:?}");
+    assert!(mv["released"].is_string(), "{mv}");
 }

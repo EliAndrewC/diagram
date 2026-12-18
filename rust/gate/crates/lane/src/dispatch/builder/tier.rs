@@ -34,6 +34,7 @@ use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
 use crate::dispatch::reap::{answered, ran_out, Sweep, RAN_OUT, REAP};
+use crate::dispatch::run::one_path;
 use crate::dispatch::{DISPATCH, WOKE};
 use crate::log;
 use crate::moves;
@@ -90,6 +91,14 @@ pub fn owe(
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
     let (id, repair, mut line) = (text("id"), text("repair"), text("line"));
     let proc = Path::new("/proc");
+    // 489 T60: one repair, one path - its turn held to its line, and a builder the run list started on it left alone
+    let _turn = one_path::turn(common, &repair, one_path::WAIT_S);
+    if let Some(d) = one_path::at_work(common, proc, &repair) {
+        one_path::yielded(&mut v, &d);
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &v)?;
+        return Ok(None);
+    }
     match joined(common, proc, &repair) {
         // 468 T200: a joined repair whose builder hands in starts no second one - its line rides that builder's, waking no session
         Join::Rides(running) => {

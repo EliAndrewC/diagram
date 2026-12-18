@@ -75,6 +75,36 @@ fn the_run_list_s_launch_into_a_tree_the_fix_up_s_builder_works_is_refused() {
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
+fn a_fix_up_s_owed_line_whose_builder_already_works_names_it_and_claims_no_tree() {
+    let (t, common) = repo("t556-fixup-twice");
+    let tree = t.path().join("b6");
+    std::fs::create_dir_all(&tree).unwrap();
+    let program = stub(t.path());
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let (_, cmd) = r530(&tree);
+    let first = send(&common, &env, ("lane-486", "r530"), &cmd, &[]).unwrap();
+    let owed = owe(&common, &env, ("lane-486", "r530"), &cmd, "lane: r530").unwrap();
+    if let Some(b) = &owed {
+        kill(b.sent.pid);
+    }
+    kill(first.sent.pid);
+    assert_eq!(owed, None);
+    let said = take_unread(&common);
+    let head = format!(
+        "lane: r530 - the runner's brief took the pool tree {} but started no builder: a builder already works {}: pid {} (lane-486, launched ",
+        tree.display(),
+        tree.display(),
+        first.sent.pid
+    );
+    assert_eq!(said.len(), 1);
+    assert!(said[0].starts_with(&head), "{said:?}");
+    let last = log::read(&common).to_vec().pop().unwrap();
+    assert!(last.get(CLAIMED).is_none() && last.get("moved").is_none());
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
 fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     let (t, common) = repo("t556-run-first");
     let tree: PathBuf = t.path().join("b6");
@@ -95,7 +125,8 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     if let Ok(b) = &second {
         kill(b.sent.pid);
     }
-    // the fix-up's own line: unmoved, naming the live builder, the tree claimed for no hand brief (a third)
+    // the fix-up's own line: unmoved, naming the live builder, the tree claimed for no hand brief (a third), owing the session
+    // nothing - no second brief is run (489 T60), and the run list says its builder's end
     let owed = owe(&common, &env, ("lane-486", "r530"), &cmd, "lane: r530").unwrap();
     if let Some(b) = &owed {
         kill(b.sent.pid);
@@ -106,8 +137,8 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     assert_eq!(owed, None);
     let said = take_unread(&common);
     let head = format!(
-        "lane: r530 - the runner's brief took the pool tree {} but started no builder: a builder already works {}: pid {pid} (run-477-r530, launched ",
-        tree.display(),
+        "lane: r530 - the run list's builder run-477-r530 (pid {pid}, output {}) works it in {}, ",
+        first.last().unwrap()["agent_log"].as_str().unwrap(),
         tree.display()
     );
     assert_eq!(said.len(), 1);
@@ -115,6 +146,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     let last = log::read(&common).to_vec().pop().unwrap();
     let unclaimed = last.get(CLAIMED).is_none() && last.get("moved").is_none();
     assert!(unclaimed, "{last}");
+    assert_eq!(last[l7r_shared::lane_wake::INFO], true);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

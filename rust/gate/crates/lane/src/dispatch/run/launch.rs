@@ -8,6 +8,12 @@
 // ([`release`]), so the next sweep picks the task again; its lane line says so. A tree the task held before the brief (a fix-up
 // or a hand brief of it, 477 T556's r530) and a resume's (it holds the task's work, 477 T522) are kept, and said kept.
 //
+// AND ONE A LIVE BUILDER WORKS UNDER THIS VERY HOLD (489 T60, [`own_hold`]): another path took the tree for the same task while this
+// brief ran, so the hold is that builder's - on 2026-12-18 at 15:10:33Z r621's second dispatch, refused for the first's builder
+// (launched 15:10:33Z, the hold taken 15:10:18Z), freed b2 under it; its first edit was refused and the tree stood open to another
+// handout until it was held again by hand. A builder launched BEFORE the hold began is an earlier holder's, lingering past its
+// hand-in (485 T147's b1, above), and its tree is released as before.
+//
 // LABELS: the one retry at once, with no wait, is the task's own (the GM's words through 477 T613); the release's `RELEASE_OK`
 // ground is a DECISION (unmeasured): the builder `make builder-tree-release` reads as at work there is another task's, whose own
 // hold its hand-in already gave up; "taken by this brief" is read as no hold on that tree before the brief, a DECISION.
@@ -58,7 +64,7 @@ impl Unlaunched {
 #[must_use]
 pub fn said(tree: &Path, u: &Unstarted) -> String {
     match u {
-        Unstarted::Worked(w) => format!("refused: {w}"),
+        Unstarted::Worked(w, _) => format!("refused: {w}"),
         Unstarted::Failed(why) => format!(
             "its brief took the pool tree {} but the builder did not start ({why})",
             tree.display()
@@ -66,14 +72,28 @@ pub fn said(tree: &Path, u: &Unstarted) -> String {
     }
 }
 
-// Why the tree a launch that started nothing ran in is kept, where it is: a resume's (`resume`) holds its task's work, and one
-// its task held before the brief (`before`) is another launch's or a hand brief's; none where this brief took it.
+// Whether the launch `u` into `tree` was refused for a live builder that works there under the hold standing now in `common`'s pool:
+// launched no earlier than that hold began (both `utc` stamps of one form). A tree no task holds has no hold to keep.
 #[must_use]
-pub fn kept(resume: bool, before: bool) -> Option<&'static str> {
-    match (resume, before) {
-        (true, _) => Some("a resume's tree holds its task's work"),
-        (false, true) => Some("its task held it before this brief"),
-        (false, false) => None,
+pub fn own_hold(common: &Path, tree: &Path, u: &Unstarted) -> bool {
+    let Unstarted::Worked(_, at) = u else {
+        return false;
+    };
+    l7r_shared::builder_pool::read(common)
+        .iter()
+        .any(|t| t.tree == tree && !t.free() && *at >= t.since)
+}
+
+// Why the tree a launch that started nothing ran in is kept, where it is: a resume's (`resume`) holds its task's work, one its task
+// held before the brief (`before`) is another launch's or a hand brief's, and one a live builder works under this hold (`own`,
+// [`own_hold`]) is that builder's; none where this brief took it.
+#[must_use]
+pub fn kept(resume: bool, before: bool, own: bool) -> Option<&'static str> {
+    match (resume, before, own) {
+        (true, _, _) => Some("a resume's tree holds its task's work"),
+        (false, true, _) => Some("its task held it before this brief"),
+        (false, false, true) => Some("the live builder there works under this hold"),
+        (false, false, false) => None,
     }
 }
 

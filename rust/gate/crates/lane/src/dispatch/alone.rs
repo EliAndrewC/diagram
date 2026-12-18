@@ -32,8 +32,9 @@ pub const TRIES: u32 = 50;
 // Why a launch started no builder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unstarted {
-    // A live builder the runner launched already works the tree: which, in words.
-    Worked(String),
+    // A live builder the runner launched already works the tree: which, in words, and when it was launched (its record's `utc`,
+    // 489 T60: `super::run::launch` reads whose hold the tree's is by it).
+    Worked(String, String),
     // The start itself failed (`super::start_said`'s words).
     Failed(String),
 }
@@ -53,8 +54,8 @@ pub fn start(
 ) -> Result<Sent, Unstarted> {
     let _turn = l7r_gate_task::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
-    if let Some(w) = working(&file, Path::new("/proc"), tree) {
-        return Err(Unstarted::Worked(w));
+    if let Some((w, at)) = working(&file, Path::new("/proc"), tree) {
+        return Err(Unstarted::Worked(w, at));
     }
     let sent = super::start_fed(common, tree, marker, cmd, prompt).map_err(Unstarted::Failed)?;
     let now = l7r_gate_core::record::repo::utc_now();
@@ -68,17 +69,18 @@ pub fn start(
     Ok(sent)
 }
 
-// The words naming the last launch [`FILE`] at `file` records into `tree` whose builder still lives under `proc`; none where none
-// does.
+// The words naming the last launch [`FILE`] at `file` records into `tree` whose builder still lives under `proc`, and its `utc`;
+// none where none does.
 #[must_use]
-pub fn working(file: &Path, proc: &Path, tree: &Path) -> Option<String> {
+pub fn working(file: &Path, proc: &Path, tree: &Path) -> Option<(String, String)> {
     let l = launched::working(file, proc, tree)?;
-    Some(format!(
+    let said = format!(
         "a builder already works {}: pid {} ({}, launched {}, its output {}) - a second there is the double launch of 477 T556",
         tree.display(),
         l.pid,
         l.marker,
         l.utc,
         l.agent_log
-    ))
+    );
+    Some((said, l.utc))
 }

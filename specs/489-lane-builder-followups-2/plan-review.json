@@ -336,6 +336,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T60 (one repair dispatched by two paths, the second freeing the first's tree: r621, 2026-12-18)": {
+   "sha256": "775264dce9f8fa22ece642acab47f87ddb9e5050b54df2873a5d624b75ba7aa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "78adfb3df3402b8e8d0b5fda8e1f73b798a7a16cdf1fb50590c7127f1ad4341f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2461,6 +2473,60 @@
      "why": "A filed follow-up, not behavior built here. Trying the larger, cheaper saving first follows the GM's 2026-12-16 rule on big savings for little effort, and T58 stays to be decided after it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T60 (one repair dispatched by two paths, the second freeing the first's tree: r621, 2026-12-18)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-own-hold",
+     "summary": "A launch refused for a live builder keeps the tree only where that builder was launched no earlier than the tree's present hold began; a refusal for an earlier holder's lingering builder still releases it, though the task line says a Worked refusal keeps the tree.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither the GM's words nor the spec speaks to it; it narrows the task line only. That line's stated defect is the release of 'that builder's own hold', and every such case is kept. Applied literally, the rule would keep a tree for a task with no builder in it whenever an earlier holder's process lingers past its hand-in, the defect 477 T613 fixed, so the literal reading defeats the purpose that a hold and its builder go together."
+    },
+    {
+     "id": "T60-worked-time",
+     "summary": "Unstarted::Worked carries the launch's time so the hold's start can be compared with it.",
+     "class": "within",
+     "why": "The mechanism of the own-hold rule; changes nothing that was asked."
+    },
+    {
+     "id": "T60-one-path-turn",
+     "summary": "A repair has a turn, a flock held from before its brief to after its log line, taken by all four dispatching paths: the fix-up's owe_with, the tier's owe, the run list's next and its resume.",
+     "class": "within",
+     "why": "Carries 'one repair is dispatched by one path' and covers both paths of the r621 incident."
+    },
+    {
+     "id": "T60-sweep-skips",
+     "summary": "The sweep never waits: where the turn is held or the repair's owed line is already moved, it briefs nothing and writes nothing.",
+     "class": "within",
+     "why": "The other path is dispatching that repair, so yielding is what one path means."
+    },
+    {
+     "id": "T60-past-the-wait",
+     "summary": "The filing path waits at most WAIT_S (120 s, a GUESS knob) for the turn; past it, it goes on as before without the turn, with the launch's own refusal (477 T556) behind it. Not labeled as a departure by the plan.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Past the wait two paths may brief one repair, which narrows the task line's 'dispatched by one path'; the GM's words and the spec do not speak to it. Waiting without end on a holder that hangs would stall the filing path and leave the repair with no builder, against the purpose of one builder at work on it. The harm the task names stays closed past the wait: 477 T556 refuses the second launch in a worked tree, and the own-hold rule keeps the live builder's tree."
+    },
+    {
+     "id": "T60-owed-info",
+     "summary": "Where the run list's builder already works the repair, the filing path briefs nothing and its owed line names that builder at INFO.",
+     "class": "within",
+     "why": "How the yielded dispatch is reported; the builder's end is still reported by the run list."
+    },
+    {
+     "id": "T60-tests",
+     "summary": "Red-first cases for the kept tree and for both orders of the two paths, with the lingering builder's release and the repair's resume pinned beside them.",
+     "class": "within",
+     "why": "Verification that only enforces what the task asks."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2848,6 +2914,58 @@
      "summary": "A fourth place for wide builds is filed as T74 for a live trial, landing before T58, with memory and slowdown stated as not charged",
      "class": "within",
      "why": "A filed follow-up, not behavior built here. Trying the larger, cheaper saving first follows the GM's 2026-12-16 rule on big savings for little effort, and T58 stays to be decided after it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "b330239d8a483d67c4466d82c9a053df2ea5e33bbd96eb7ac3bbe6c82a3a4752",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T60-own-hold",
+     "summary": "A launch refused for a live builder keeps the tree only where that builder was launched no earlier than the tree's present hold began; a refusal for an earlier holder's lingering builder still releases it, though the task line says a Worked refusal keeps the tree.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither the GM's words nor the spec speaks to it; it narrows the task line only. That line's stated defect is the release of 'that builder's own hold', and every such case is kept. Applied literally, the rule would keep a tree for a task with no builder in it whenever an earlier holder's process lingers past its hand-in, the defect 477 T613 fixed, so the literal reading defeats the purpose that a hold and its builder go together."
+    },
+    {
+     "id": "T60-worked-time",
+     "summary": "Unstarted::Worked carries the launch's time so the hold's start can be compared with it.",
+     "class": "within",
+     "why": "The mechanism of the own-hold rule; changes nothing that was asked."
+    },
+    {
+     "id": "T60-one-path-turn",
+     "summary": "A repair has a turn, a flock held from before its brief to after its log line, taken by all four dispatching paths: the fix-up's owe_with, the tier's owe, the run list's next and its resume.",
+     "class": "within",
+     "why": "Carries 'one repair is dispatched by one path' and covers both paths of the r621 incident."
+    },
+    {
+     "id": "T60-sweep-skips",
+     "summary": "The sweep never waits: where the turn is held or the repair's owed line is already moved, it briefs nothing and writes nothing.",
+     "class": "within",
+     "why": "The other path is dispatching that repair, so yielding is what one path means."
+    },
+    {
+     "id": "T60-past-the-wait",
+     "summary": "The filing path waits at most WAIT_S (120 s, a GUESS knob) for the turn; past it, it goes on as before without the turn, with the launch's own refusal (477 T556) behind it. Not labeled as a departure by the plan.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Past the wait two paths may brief one repair, which narrows the task line's 'dispatched by one path'; the GM's words and the spec do not speak to it. Waiting without end on a holder that hangs would stall the filing path and leave the repair with no builder, against the purpose of one builder at work on it. The harm the task names stays closed past the wait: 477 T556 refuses the second launch in a worked tree, and the own-hold rule keeps the live builder's tree."
+    },
+    {
+     "id": "T60-owed-info",
+     "summary": "Where the run list's builder already works the repair, the filing path briefs nothing and its owed line names that builder at INFO.",
+     "class": "within",
+     "why": "How the yielded dispatch is reported; the builder's end is still reported by the run list."
+    },
+    {
+     "id": "T60-tests",
+     "summary": "Red-first cases for the kept tree and for both orders of the two paths, with the lingering builder's release and the repair's resume pinned beside them.",
+     "class": "within",
+     "why": "Verification that only enforces what the task asks."
     }
    ],
    "verdict": "CLEAR"

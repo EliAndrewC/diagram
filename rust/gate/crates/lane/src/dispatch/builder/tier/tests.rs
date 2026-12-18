@@ -11,7 +11,7 @@ use l7r_shared::lane_log::write::{file, Entry};
 use l7r_shared::lane_wake::take_unread;
 use l7r_shared::tempdir::TempDir;
 use l7r_shared::tiers::{set, By, LANE_DISPATCH};
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
 use crate::dispatch::builder::{CLAIMED, FIELD, SHELL};
@@ -539,4 +539,85 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     assert!(p.contains("- lane: red (crate_b/m.rs (why); "), "{p}");
     let cut = "bytes more cut; the whole line is the `owed` line of the lane's log";
     assert!(p.contains(cut), "{p}");
+}
+
+// The stand-in builder of a 489 T60 case: it lives until killed.
+fn living(dir: &Path) -> String {
+    let stub = dir.join("living");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    stub.to_string_lossy().into_owned()
+}
+
+// The run list of repair r1 set, and its pick: the name and the command the walk gives it.
+fn run_list_pick(common: &Path) -> Option<(String, String)> {
+    let names = [("468 T5".to_owned(), None)];
+    let at = "2026-12-18T08:54:32Z";
+    l7r_shared::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
+    let cmd = brief_of(common, "r1").unwrap();
+    Some(("468 T5 (repair r1)".to_owned(), cmd))
+}
+
+// A started builder's group killed (a pid its own spawn returned, fix.md's 468 T190).
+fn kill(pid: u32) {
+    let group = l7r_shared::signal::Target::Group(pid);
+    l7r_shared::signal::send(group, l7r_shared::signal::SIGKILL);
+}
+
+// RED FIRST (489 T60): the run list's pick of a repair, read before the correctness tier started its builder, is dispatched by
+// no second path - on 2026-12-18 at 15:10:18-33Z the two briefed r621 at once. Nothing briefed, nothing written.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_run_list_dispatches_no_repair_the_tier_has_started() {
+    use crate::dispatch::run::{next, one_path};
+    let (t, common) = repo("t60-tier-first");
+    let tree = t.path().join("b2");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let env = env_of(living(t.path()), shell(t.path(), &asked, &tree));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let pick = run_list_pick(&common);
+    let now = "2026-12-18T15:10:10Z";
+    // while the tier dispatches it, its turn held
+    let turn = one_path::turn(&common, "r1", 0.0).unwrap();
+    assert_eq!(next(&common, &env, now, pick.clone()), Vec::<Value>::new());
+    assert!(!asked.exists());
+    drop(turn);
+    // and once it has
+    let fields = json!({"id": "check-3124", "why": "check-red", "repair": "r1", "line": "lane: check-3124 red"});
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    std::fs::remove_file(&asked).unwrap();
+    let made = next(&common, &env, now, pick);
+    kill(built.sent.pid);
+    assert_eq!(made, Vec::<Value>::new());
+    assert!(!asked.exists());
+}
+
+// RED FIRST (489 T60): the other order - the run list's builder works the repair when the tier owes it, so the tier briefs
+// nothing and its line names that builder and wakes no session; its end is the run list's to say.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
+    use crate::dispatch::run::{next, DISPATCHED};
+    let (t, common) = repo("t60-run-first");
+    let tree = t.path().join("b2");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let env = env_of(living(t.path()), shell(t.path(), &asked, &tree));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let pick = run_list_pick(&common);
+    let first = next(&common, &env, "2026-12-18T15:10:10Z", pick);
+    assert_eq!(first[0]["move"], DISPATCHED, "{first:?}");
+    std::fs::remove_file(&asked).unwrap();
+    let pid = first[0]["pid"].as_u64().unwrap();
+    let fields = json!({"id": "check-3124", "why": "check-red", "repair": "r1", "line": "lane: check-3124 red"});
+    let owed = owe(&common, &env, &fields);
+    kill(u32::try_from(pid).unwrap());
+    assert_eq!(owed, Ok(None));
+    assert!(!asked.exists());
+    let last = log::read(&common).to_vec().pop().unwrap();
+    assert_eq!(last[l7r_shared::lane_wake::INFO], true, "{last}");
+    let line = last["line"].as_str().unwrap();
+    let want =
+        format!("lane: check-3124 red - the run list's builder run-468-r1 (pid {pid}, output ");
+    assert!(line.starts_with(&want), "{line}");
 }

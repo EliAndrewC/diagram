@@ -44,6 +44,7 @@ use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
 use super::alone::Unstarted;
+use super::run::one_path;
 use super::{Sent, DISPATCH, WOKE};
 use crate::log::{self, BatchState};
 use crate::moves;
@@ -296,7 +297,7 @@ pub fn send_as(
 #[must_use]
 pub fn unstarted(line: &str, tree: &Path, u: &Unstarted, what: &str) -> (String, Option<String>) {
     match u {
-        Unstarted::Worked(w) => (
+        Unstarted::Worked(w, _) => (
             format!("{line} - the runner's brief took the pool tree {} but started no builder: {w}", tree.display()),
             None,
         ),
@@ -344,6 +345,14 @@ pub fn owe_with(
         fields["line"] = json!(format!("{line} - no builder started: {why}; the runner briefs it once make lane-release lifts the hold"));
         fields[wound::WOUND] = json!(brief_cmd);
         fields[wound::LINE] = json!(line);
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &fields)?;
+        return Ok(None);
+    }
+    // 489 T60: one repair, one path - its turn held to its line, and a builder the run list started on it left alone
+    let _turn = one_path::turn(common, repair, one_path::WAIT_S);
+    if let Some(d) = one_path::at_work(common, Path::new("/proc"), repair) {
+        one_path::yielded(&mut fields, &d);
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
