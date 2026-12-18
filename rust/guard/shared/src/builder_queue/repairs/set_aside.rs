@@ -35,6 +35,7 @@ use super::{staged, Repair, FIXUP};
 use crate::builder_queue::policy::on_main::{DEVELOP, STAGING};
 use crate::pool_hold::{self, Held};
 // GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
+// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 use crate::sched_pass::{self, Pass};
 
 // GUARD_EDIT_OK: feature 486 T22 - a fix's pending task read from its tracked rows on staging and develop, the git-directory entry

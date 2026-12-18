@@ -220,6 +220,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // leading tags, or, for an unknown, `BENEFIT_OK="<reason>"`, written `[benefit: unknown, GUESS]` and recorded; else it is refused,
 // nothing written, naming the form. A field the title already carries is read by `value`, refused with its error unless it is
 // [`UNKNOWN`] (461 T227). A `BENEFIT=` on any other task is written too, as given.
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     use l7r_shared::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
     let refuse = |why: String| {

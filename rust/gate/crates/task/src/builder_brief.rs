@@ -828,6 +828,7 @@ pub(crate) fn hinted(
         }
         let _ = writeln!(notes, "builder-brief: {task}'s line names a new mechanism ({what}); briefed as one fix on SIZING_OK: {sizing_ok}");
     }
+    // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
     // the policy asked before the tree is taken, so a refused departure holds no tree (461 T82)
     // ...and no departure: no task's class or feature ranks it, and until it is answered no hand-in reaches staging whole (a
     // DECISION of 464 T03)

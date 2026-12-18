@@ -28,7 +28,8 @@ remember them. So the order is one written record, every handout reads it, and a
   default and the error said. The default ranks it too, as it ranks perf and bugfix.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
   slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
-  its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing). Under `PERF_OVER_BUGFIX_MIN`, 5
+  its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing, refusing it with none; for a benefit not known, `BENEFIT_OK="<why
+  unknown>"` files it `[benefit: unknown, GUESS]`, ranked as unestimated). Under `PERF_OVER_BUGFIX_MIN`, 5
   min/day (a GUESS), a performance task ranks just after class bugfix: a performance task saving 0.5 min/day once outranked a
   bugfix that refused every landing.
 - **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** The same bugfix that
@@ -39,7 +40,9 @@ remember them. So the order is one written record, every handout reads it, and a
 - **`departure_refused`: a departure is the GM's order broken, so it is refused unless it says why.** Its escape is for a pick
   that cannot be worked yet for a reason the tool cannot see - it waits on another task's landing, a tree its files hold, the
   GM's word - and the ground is logged on the brief's line of the pool's log. A ground under two words and eight characters
-  (`GUARD_ESCAPE_STATES_REASON`'s floor) refuses still. A re-brief of tasks a tree already holds spends no free builder. A pick
+  (`GUARD_ESCAPE_STATES_REASON`'s floor) refuses still. A re-brief of tasks a tree already holds spends no free builder. A close-out's fix round, briefed by the close-out
+  with `make builder-brief CLOSE_OUT=<the procedure task>` (one `KIND=fix` task whose line names a round of that task), is no
+  departure either: the close-out waits on its builder inside one turn, so a round queued behind the pick is a round never run. A pick
   that waits is quieted by one queue line, which the refusal names: one such pick was passed over 22 times with one ground on
   one morning. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features'
   forms: a start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held,

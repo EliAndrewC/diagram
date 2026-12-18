@@ -30,6 +30,7 @@ pub struct Passed {
 // holding no tree is offered again once that repair holds its tree. A task a process reviewer's note holds is passed over as a
 // hold too, said with its note (477 T283, [`crate::pool_hold::reviewer`]).
 // GUARD_EDIT_OK: feature 477 T18 - the pool's trees taken in, so a pass's state reads the owed repairs its line names
+// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,

@@ -235,6 +235,142 @@
     {
       "tests": "rust/guard/shared/src/tiers/tests.rs",
       "why": "every knob of make tiers read, set and refused, the knobs' plumbing; none asserts run-follow-depth or run-follow-cap's value under follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/alive.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/built.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs",
+      "why": "a_close_out_s_fix_round_is_briefed_past_the_pick_and_the_count_and_holds_its_tree asserts departure_refused's close-out boundary; the other, a malformed CLOSE_OUT= refused, is the close-out's own form - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/departs.rs",
+      "why": "each asserts departure_refused: a departure refused naming the pick, the queue line that quiets a pick that waits, a bundle asked member by member - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/develop.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/offered.rs",
+      "why": "both assert departure_refused's pick, make builder-next's one offer: a pick refused as built passed over, a run-list pick the runner takes no pick - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/owed.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs",
+      "why": "a repair's or fix-up's brief at its ref and base, the brief's; none asserts the departure test"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/runner.rs",
+      "why": "the runner's and a hand brief's hold of a tree, POOL_TREES_KEPT_BUSY's; none asserts the departure test"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/sources.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/traced.rs",
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/pool_hold/tests.rs",
+      "why": "make pool-hold's holds, pause and filing hold, POOL_TREES_KEPT_BUSY's; none asserts a SCHED_OK pass ended by CLEAR=1 (pass_kept)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests.rs",
+      "why": "make task-add's filing, ids and records, no rule of this ident's (it cites perf_by_benefit at the benefit field alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/benefit.rs",
+      "why": "both assert perf_by_benefit's filing: a performance task refused without its benefit and filed with it, a title's own field read and a malformed one refused - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/cap.rs",
+      "why": "the feature's task cap and successors, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/closed.rs",
+      "why": "a closed feature's filing, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/detection.rs",
+      "why": "a [detection] box tagged and held by no filing hold, the filing's; its rank is policy/tests/detection.rs's (rank_order)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/follow.rs",
+      "why": "a filing joining a follow run and its kind recorded, POOL_TREES_KEPT_BUSY.run_list's; the kind's depth and cap are change_kind's tests' (follow_by_kind)"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/in_flight.rs",
+      "why": "a filing's in-flight mark, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/kind.rs",
+      "why": "the kind tag's form, the filing's; its follow limits are change_kind's tests'"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/md_size.rs",
+      "why": "the plan stub at the md-size bar, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/one_writer.rs",
+      "why": "the archive left to its one writer, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/procedure.rs",
+      "why": "the procedure tag and a conversion's queue entry, the procedure's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/programs.rs",
+      "why": "quick's checks over a filing, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/regresses.rs",
+      "why": "the regresses tag's form, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/released.rs",
+      "why": "a released or held tree's filing onto staging, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/wrote.rs",
+      "why": "what a filing wrote, the filing's"
+    },
+    {
+      "tests": "rust/guard/shared/src/pool_hold/detection/tests.rs",
+      "why": "a detection filing's place in the run list and its record, POOL_TREES_KEPT_BUSY.run_list's; none asserts its kind's follow depth (follow_by_kind)"
     }
   ]
 }

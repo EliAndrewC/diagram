@@ -153,6 +153,17 @@
 - **Taken**: the one offer (`builder_brief/offered.rs`), in `departure_refused` for the reasons why.md gives.
 - **Reopens**: `make builder-next` and a brief's refusal naming different picks over one state.
 
+## A close-out's fix round: queued behind the pick, or briefed past it (2026-12-16, 485 T129)
+
+- **Weighed**: a close-out's fix round run at the run list's head by the lane's runner, with a wait the close-out holds in its
+  turn, against a close-out's brief passing the pick and the count as the runner's own brief passes the count (485 T129's
+  line); each of 485 T66's three fix rounds was refused on the pick, the builder count and the run list, each costing a
+  main-session resume.
+- **Taken**: `make builder-brief CLOSE_OUT=<the procedure task>` passes the departure test, in `departure_refused` for the
+  reason why.md gives; it holds to one `KIND=fix` task, no repair, whose line names a round of that procedure task
+  (`builder_brief/close_out.rs`).
+- **Reopens**: a `CLOSE_OUT=` brief taken for work that is no close-out's fix round.
+
 ## A gap found by hand: ordinary work, or a class first after an owed repair (2026-12-16, 477 T626)
 
 - **Weighed**: a task closing a gap the session found by hand filed as ordinary work and put first by hand, against a

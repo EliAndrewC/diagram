@@ -983,6 +983,7 @@ pool-resume:    ## [project] END THE POOL'S PAUSE (make pool-pause) and any run 
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool-resume
 # PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
 # PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+# PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pool-run: export POOL_RUN_TASKS = $(TASKS)
 pool-run: export POOL_RUN_REASON = $(REASON)
 pool-run: export POOL_RUN_CLEAR = $(CLEAR)

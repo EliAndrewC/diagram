@@ -31,6 +31,7 @@ pub fn filed(common: &Path) -> BTreeMap<String, String> {
     }
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 // The detection task `name` (`477 T626`) of the kind `kind` (its tag's word, none for no tag), filed at `utc`: its time recorded
 // (a name filed before keeps its first), and under a run list it joins the list after its prioritized head and the detection tasks filed before it - its kind and that
 // kind's follow depth recorded, none for no kind - never held. Its line for the filing's reply.

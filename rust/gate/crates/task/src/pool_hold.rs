@@ -59,6 +59,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     };
     if clear {
         let mut lifted = pool_hold::clear(&p.common, &names);
+        // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
         // 470 T158: a SCHED_OK's pass (l7r_shared::sched_pass, its own record) ends here too
         lifted.extend(
             l7r_shared::sched_pass::clear(&p.common, &names)

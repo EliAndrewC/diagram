@@ -109,6 +109,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
+<!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
 - THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/<feature>/queue.txt` holds one entry a
   line, in the order to hand out - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>]
   [note=...]` - a lane condition is `lane:<batch|repair>`, which ends on its own when that batch lands (468 T94) - written by `make queue-add` or a plain edit. `make queue` lists it with each state computed (landed, built, in

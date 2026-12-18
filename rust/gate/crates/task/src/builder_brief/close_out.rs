@@ -13,6 +13,7 @@
 // other brief of it is refused - the runner's ordinary brief of a run-list follow-up among them, which no session-scoped check
 // (`alive.rs`) sees. The close-out's own brief again (a restart) passes. A DECISION: no escape, as `run_held.rs` has none - the
 // close-out's report, or its stop, frees the tree.
+// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 
 use std::fmt::Write as _;
 use std::path::Path;
