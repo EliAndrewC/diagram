@@ -450,6 +450,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T90 (a leftover stub removed after a CLEAR asked a whole second review: 5 of 32 such passes, observed 2026-12-18, method: `again.py` below)": {
+   "sha256": "7ae8426b4f200ce2733a55e7a10c6cbb856ecc4a07148ff06a3603ee84d3a475",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "1b818339621284cb2d66f668b33e3c9e23eecc3845921f77534f0a67d4d9cdfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3120,6 +3132,46 @@
      "why": "The task's own expected figure and order; the plan states plainly that the saving is modeled."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T90 (a leftover stub removed after a CLEAR asked a whole second review: 5 of 32 such passes, observed 2026-12-18, method: `again.py` below)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A removed block owes no review where its verdict is CLEAR, its recorded text is byte for byte a block of its task's unfilled stub, and a written block under that task's heading stands in plan.md or plan-done.md; a BLOCKED stub, a text not found, a whole section removed and a bundle's block stay owed.",
+     "class": "within",
+     "why": "The GM asked on 2026-12-18 which reviews are still necessary and for them to cost less; the task line names the removed unfilled stub. FR-043 (375) asks a review of a block added or changed, and an unfilled template holds no decision. The written copy that must stand is a block of its own and still owes its own review, so nothing that could hold a decision passes unread."
+    },
+    {
+     "id": "D2",
+     "summary": "A written copy that takes the removed stub's key keeps its own CLEAR where its text is unchanged and what it replaced was a stub by D1's test; a written first copy replaced by the second stays owed.",
+     "class": "within",
+     "why": "FR-043 says a block whose text is unchanged since a CLEAR verdict keeps it; only the key moved. The task line names the removed second copy of a heading. The plan says plainly that none of the 32 had this shape."
+    },
+    {
+     "id": "D3",
+     "summary": "One reading, in the shared block judgment, for make plan-delta, the tick and the push; make decide's line on which edits keep a verdict names the rule.",
+     "class": "within",
+     "why": "It makes the cleared review stay cleared at every gate that asks for it, and adds no reach beyond D1 and D2."
+    },
+    {
+     "id": "D4",
+     "summary": "No other kind of change is cleared by a tool: 23 of the other 27 changed what a section says.",
+     "class": "within",
+     "why": "The task line asks for the changes a tool can judge and for the others to be counted before going further; the count was made and is given by kind. Those changes stay reviewed under FR-043 as before, so nothing asked is dropped."
+    },
+    {
+     "id": "Found and left (T94)",
+     "summary": "make plan-delta bundling a section whose make decide review is still running, 3 of the 32, is filed as T94, to land before T89, instead of being fixed here.",
+     "class": "within",
+     "why": "It is neither of the two shapes the task line names but a separate cause the count turned up, with a mechanism of its own; it is stated with its cost, filed and ordered, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3572,6 +3624,44 @@
      "id": "round:spec-fidelity|plan:489-lane-builder-followups-2#T61@3",
      "class": "within",
      "summary": "the round arbiter accepted T61's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T90": {
+   "section_sha256": "a35a773e24bed21c528c5b1d2c04dd324449c2bb85e43d2e063d108ef59fa49a",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A removed block owes no review where its verdict is CLEAR, its recorded text is byte for byte a block of its task's unfilled stub, and a written block under that task's heading stands in plan.md or plan-done.md; a BLOCKED stub, a text not found, a whole section removed and a bundle's block stay owed.",
+     "class": "within",
+     "why": "The GM asked on 2026-12-18 which reviews are still necessary and for them to cost less; the task line names the removed unfilled stub. FR-043 (375) asks a review of a block added or changed, and an unfilled template holds no decision. The written copy that must stand is a block of its own and still owes its own review, so nothing that could hold a decision passes unread."
+    },
+    {
+     "id": "D2",
+     "summary": "A written copy that takes the removed stub's key keeps its own CLEAR where its text is unchanged and what it replaced was a stub by D1's test; a written first copy replaced by the second stays owed.",
+     "class": "within",
+     "why": "FR-043 says a block whose text is unchanged since a CLEAR verdict keeps it; only the key moved. The task line names the removed second copy of a heading. The plan says plainly that none of the 32 had this shape."
+    },
+    {
+     "id": "D3",
+     "summary": "One reading, in the shared block judgment, for make plan-delta, the tick and the push; make decide's line on which edits keep a verdict names the rule.",
+     "class": "within",
+     "why": "It makes the cleared review stay cleared at every gate that asks for it, and adds no reach beyond D1 and D2."
+    },
+    {
+     "id": "D4",
+     "summary": "No other kind of change is cleared by a tool: 23 of the other 27 changed what a section says.",
+     "class": "within",
+     "why": "The task line asks for the changes a tool can judge and for the others to be counted before going further; the count was made and is given by kind. Those changes stay reviewed under FR-043 as before, so nothing asked is dropped."
+    },
+    {
+     "id": "Found and left (T94)",
+     "summary": "make plan-delta bundling a section whose make decide review is still running, 3 of the 32, is filed as T94, to land before T89, instead of being fixed here.",
+     "class": "within",
+     "why": "It is neither of the two shapes the task line names but a separate cause the count turned up, with a mechanism of its own; it is stated with its cost, filed and ordered, not dropped."
     }
    ],
    "verdict": "CLEAR"

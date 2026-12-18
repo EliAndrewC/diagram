@@ -1,0 +1,316 @@
+===== 0 ['477 T443'] mechanism/tooling 2026-12-13T09:53:35
+  REMOVED (removed) ### T443 Approach (checklist part A)#2 CLEAR 2262
+===== 1 ['477 T485'] mechanism/tooling 2026-12-13T15:27:31
+  CHANGED ### T485 Approach (checklist part A) CLEAR 424 -> 386
+     -  
+     + production
+     - (5 sites, 
+     + (the 4 above,
+     - "remaining("`) 
+     + "remaining("` outside the tests)
+     - <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the  
+     + no.
+     - task-lines.md 
+     + earlier.md
+===== 2 ['477 T487'] mechanism/tooling 2026-12-13T15:32:11
+  NEW ### T487 (r497, 2026-12-13: repair r497's builder (477 T440, tree b4) ended by about 14:15Z with nothing handed in and no report; 
+  NEW ### T487 Approach (checklist part A)
+===== 3 ['477 T476'] mechanism/tooling 2026-12-13T17:29:19
+  CHANGED ### T487 Approach (checklist part A) BLOCKED 453 -> 270
+     - 12. **Before any fix.** The session sees `watchdog: held tree(s) with no live builder - /diagram/.worktrees/b4 (held by 477 T440 since ...)` once, where it saw nothing. Decisions: - D1 the watchdog's  
+     + ... </persisted-output>
+  CHANGED ### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64 BLOCKED 361 -> 435
+     - it, 
+     + it with its builder started,
+     - or `RUNNER_DUE` 
+     + 
+     - read): 
+     + read; a repair merely `RUNNER_DUE` has no builder yet and is not held):
+     - moves it. 
+     + at work.
+     - state, open from 
+     + state while it was open, filed
+     - 11:22Z): 
+     + 11:22Z; it closed later):
+     - once 
+     + ONCE AN UNHELD SPELL:
+     - repair. 
+     + said repair found held is marked by one `stalled-held` line of the lane's log (a new event, `lane_log::write`'s list and 461's data-model.md), and found unheld again - its builder released the tree with the repair still open, as a handout at `staging` holding nothing to merge would - it is said again.
+  CHANGED ### T476 Approach (checklist part A) BLOCKED 501 -> 532
+     -  
+     + filed entry held by a pool tree: one `stalled-held` line, nothing said; released with the entry open: said again, once (round 3's case, pinned, not run against round 2's code). The
+     - ===== 
+     + ======
+===== 4 ['477 T502'] local/tooling 2026-12-13T20:13:16
+  CHANGED ### T502 (escalation-check KEPT 477#3, a required fix put to the GM, a CLEAR 271 -> 285
+     - GM's": 
+     + GM's", with the GM's words:
+     - any 
+     + an
+     - a fix the work cannot move on without (a round 
+     + an
+     - ruling, 
+     + ruling or to fix
+     - fixed - a frozen landing, a gate or tier red); the session carries it out as the ruling says; 
+     + fixed, naming which;
+     - (turns, tokens, usage) 
+     + 
+     - an 
+     + any
+     - general 
+     + 
+===== 5 ['477 T508'] local/tooling 2026-12-13T22:54:06
+  CHANGED ### T508 (spec-cycle stopped six times on 2026-12-13 for rulings its o CLEAR 266 -> 325
+     - `spec-fidelity.md` 
+     + The appended text itself tells the reviewer, in every mode
+     - "The drafter's open items") 
+     + MODE 3
+     - `spec-fidelity-verify.md` 
+     + MODE 4), to
+     - <n>:`. 
+     + <n>:` only where the GM's words are silent; `spec-fidelity.md` is left unchanged because it stands at its md-size baseline (24,094 bytes, `docs/settings/md-size-baseline.jsonl`; the first draft's section was refused by the hand-in at 25,247; observed 2026-12-13, method: the hand-in's md-size refusal and `wc -c`), and `spec-fidelity-verify.md` adds one line n
+     - task-lines.md 
+     + earlier.md
+===== 6 ['477 T532'] local/tooling 2026-12-14T19:18:23
+  CHANGED ### T532 (the round arbiter's ruling ask:r521-moot, 2026-12-14: r521 c CLEAR 277 -> 340
+     - `moot`. 
+     + `moot` standing alone (a hyphen part of a word, so neither `repair-moot` nor `ask:r521-moot` counts).
+     - world; both 
+     + world. Of the two
+     - 2026-12-14 (`ask:r521-moot`, `ask:r359-unbriefable`) pass 
+     + 2026-12-14, `ask:r521-moot` passes
+     -  
+     + (2 standalone `moot`s) and `ask:r359-unbriefable` (closed by `BY=`) does not, its `moot` only inside `repair-moot` and `mooted`
+     - `specs/*/arbiter.jsonl`)). 
+     + `specs/*/arbiter.jsonl`, matched as the code matches)).
+     - 5, 
+     + 5 (the word test red first too: `make repair-moot refuses r521` passed it until a hyphen counted as part of a word, the first plan review's aside),
+  CHANGED ### T532 Approach (checklist part A) CLEAR 323 -> 350
+     -  
+     + case); and the first plan review saw `repair-moot` inside `why` or `what` pass it too, so `moot` must stand alone (the word test's `make repair-moot refuses r521`
+===== 7 ['main r528'] untagged 2026-12-15T04:12:19
+  REMOVED (removed) ### T12 Approach (checklist part A) CLEAR 1589
+  REMOVED (removed) ### T12 repair r528 (origin/main 35564c9a4b would not merge into staging 0dabbdf281: T12 ejected on staging, kept and me CLEAR 1880
+  NEW ### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main
+  NEW ### T12 Approach (checklist part A, repair r528)
+===== 8 ['477 T547'] local/tooling 2026-12-15T05:37:28
+  REMOVED (removed) ### T547 (<why: the finding or measurement that files it>) CLEAR 307
+===== 9 ['477 T548'] local/tooling 2026-12-15T06:52:02
+  NO TEXT NOW T548 CLEAR
+  NEW the section of T548
+===== 10 ['477 T548'] local/tooling 2026-12-15T06:54:28
+  REMOVED (removed) ### T547 (<why: the finding or measurement that files it>) CLEAR 307
+===== 11 ['477 T578'] local/tooling 2026-12-15T18:26:16
+  CHANGED ### T578 (1ca33c1dc9, a sync-in merge's commit, carried specs/477-lane CLEAR 338 -> 395
+     -  
+     + A commit that takes the work-tree copy is left to `committed`'s work-tree read, as before (the plan review's aside, round 1): one naming paths skips the index read, and under `-a` a path the work tree changed again is skipped; `a_commit_reads_the_index` runs both, and an `-a` over a conflict in the work tree alone is still refused.
+     - task-lines.md 
+     + earlier.md
+===== 12 ['477 T578'] local/tooling 2026-12-15T18:27:36
+  CHANGED ### T578 Approach (checklist part A) CLEAR 230 -> 304
+     - none. 
+     + - A `git commit -i <paths>` (or `--include`) is read by the work tree alone, since a commit naming paths skips the index read; `-i` commits the other staged copies too, so one holding a conflict mended in the work tree alone would land (the plan review's aside, round 2, 2026-12-15). Not fixed here: a third case beyond the task line's three, and this section'
+     - rulings.md 
+     + earlier.md
+===== 13 ['485 T122'] local/tooling 2026-12-15T23:24:30
+  REMOVED (removed) ### T122 Approach (checklist part A)#2 CLEAR 2181
+===== 14 ['477 T577'] docs/tooling 2026-12-16T01:04:58
+  CHANGED ### T577 (the GM, 2026-12-15, on merge conflicts costing "a lot of tim CLEAR 224 -> 243
+     -  
+     + episodes,
+     - cost (66 of 93 messages, 43.9M 
+     + tokens (43.9M
+     - cache-read tokens), 
+     + cache-read, 66 of its 93 messages or 71%),
+     - 7 stops; 
+     + 4 episodes (7 stops);
+     - 3. 
+     + 3 - 32 in all, as an episode can have two causes (C2, C5, C7).
+  CHANGED ### T577 Approach (checklist part A) CLEAR 504 -> 506
+     - T591. 
+     + T589 (T588 first).
+     - T593. 
+     + T589.
+     - T590. 
+     + T588.
+     - T593. 
+     + T589.
+     - ==== 
+     + =====EARLIER
+===== 15 ['477 T577'] docs/tooling 2026-12-16T01:06:11
+  CHANGED ### T577 (the GM, 2026-12-15, on merge conflicts costing "a lot of tim CLEAR 245 -> 239
+     - 3 - 32 in all, as 
+     + 3,
+     - can have two causes (C2, C5, C7). 
+     + counted under each cause it had.
+     - request-index.md 
+     + earlier.md
+===== 16 ['485 T141'] mechanism/tooling 2026-12-16T07:14:35
+  CHANGED ### T141 Approach (checklist part A) CLEAR 241 -> 256
+     - 19,795 
+     + 19,972
+     - bytes after the one sentence, 
+     + bytes,
+     - -c). 
+     + -c): the base grew to 19,954 meanwhile, so the step was reworded to name the target in 18 more bytes.
+     - rulings.md 
+     + earlier.md
+===== 17 ['485 T131'] local/tooling 2026-12-16T08:58:32
+  CHANGED ### T131 (GUARD_MESSAGE_TERSE's 2026-12-15T23:31Z process-format bundl CLEAR 357 -> 222
+     - listed unbundled; the saved close-out workflow (`.claude/workflows/close-out.js`, 485 T133) passes `PREVIOUS=` the last run's verdict on runs 2 and 3. Measured 2026-12-16, bundle bytes (method: `make  
+     + li ... </persisted-output>
+  CHANGED ### T131 Approach (checklist part A) CLEAR 595 -> 624
+     -  
+     + Likewise, after the hand-in's base moved, `lane/src/snapshot/tests/edges.rs` 10 to 11 and two rows of 1 added for `task/src/builder_queue/tests/amend.rs` (POOL_TREES_KEPT_BUSY, TASK_TICK_BRANCH), observed 2026-12-16, method: `check process-idents` on the new base.
+     - request-index.md 
+     + earlier.md
+===== 18 ['477 T616'] local/tooling 2026-12-16T13:27:48
+  CHANGED ### T616 (staging stood 72 commits ahead of develop for about 12-14 ha CLEAR 249 -> 262
+     - (~19 
+     + (check-2690 ran 3 against its hand-ins' bound of 2, check-2897 3 against 1; ~19
+  CHANGED ### T616 Approach (checklist part A) CLEAR 290 -> 304
+     -  
+     + counted over each snapshot's changes (1,213 / 320; 837 / 223 = 3.75 unique),
+     - task-lines.md 
+     + earlier.md
+===== 19 ['485 T176'] local/tooling 2026-12-16T16:11:21
+  CHANGED ### T176 (485 T174 found a procedure line in tasks/04-t49-to-t59.md an CLEAR 282 -> 485
+     - bug, as 
+     + bug in
+     - approach says, 
+     + reader,
+     -  
+     + change to it. - **The hand-in's bug the removal met**: the first `make builder-done` stopped on "No such file or directory (os error 2)", the work put back uncommitted. The carry's `clean_boxes` (`rust/gate/crates/land/src/land/carry/resolve.rs`) reads every tasks.md and tasks part the picked commit names from the tree to restore bare boxes' lines, and a par
+     - changes. 
+     + (exit 2, "carry: No such file or directory (os error 2)"), green on the new (observed 2026-12-16, method: `make rust-test CRATE=rust/gate/crates/land ONLY=...`). The flow test's case (common.md's THE FLOW TEST, the change being the hand-in's): `flow/tests/hand_in.rs`'s `a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging`, 1 of 1 failing with the
+     -  
+     + | a removed tasks part carried | the carry test, red before, green after | none | none | none |
+  CHANGED ### T176 Approach (checklist part A) CLEAR 378 -> 388
+     - pinning test 
+     + pinning, carry and flow tests
+     - CRATE=rust/gate/crates/plan` 
+     + CRATE="rust/gate/crates/plan rust/gate/crates/land rust/gate/crates/lane"`
+     -  
+     + the hand-in carrying the removal,
+     - rulings.md 
+     + earlier.md
+===== 20 ['485 T176'] local/tooling 2026-12-16T20:49:27
+  CHANGED ### T176 repair r580 (lane-555's batch gate red on lint and coverage) CLEAR 415 -> 379
+     - the rest 
+     + `measure`'s
+     - the batch's other changes (477 
+     + 477
+     -  
+     + and `l7r_shared`'s and `task`'s with
+     - filing) 
+     + filing. - **477 T626's reds are not mended here**: staging ejected T626 (1a7acb772c) while this repair ran, its files gone from the hand-in's base (e8659bc4f1), so its lints (`pool_hold/detection.rs`'s `single_match_else`, `Work`'s fourth bool under `struct_excessive_bools`)
+     - are mended here, 
+     + its uncovered closure (`task_add.rs`'s `tag.map(|t| t.kind.word)` on
+     - repair being 
+     + detection branch, no detection filing in its test carrying a kind) go back with it to its own repair; this hand-in names them for
+     - batch's. 
+     + session.
+     - (`implicit_hasher`); `pool_hold/detection.rs`'s `match` on `r.place(name)` written as `if let ... else` (`single_match_else`); `builder_queue/policy.rs`'s `Work` carries `#[expect(clippy::struct_exces 
+     + (`implicit_hasher`).
+===== 21 ['485 T176'] local/tooling 2026-12-16T20:56:34
+  CHANGED ### T176 repair r580 (lane-555's batch gate red on lint and coverage) CLEAR 379 -> 303
+     - **477 T626's reds are not mended here**: staging ejected T626 (1a7acb772c) while this repair ran, its files gone from the hand-in's base (e8659bc4f1), so its lints (`pool_hold/detection.rs`'s `single_ 
+     + **Mended here, T176's own**:
+     - `read` 
+     + `refused` (`similar_names`), no behavior changed; `make builder-checks` with lint clean on `plan` (observed 2026-12-16). - **Not mended here, the base holding it**: while this repair ran, staging ejected T626
+     - `refused` (`similar_names`); `check_changes.rs`'s `report` 
+     + then took its repair r581 (7f00dd406c, the hand-in's base), which mended T626's reds
+     - `kind` made generic over 
+     + T620's `check_changes` lint and coverage beside them. This repair's own fixes of those lines (the same renames,
+     - map's 
+     + 
+     - (`implicit_hasher`). - **Coverage**: `check_changes.rs` 153 
+     + generics, a `ceil_log2` test) were met as a conflict at the hand-in and the base's text kept; nothing of `measure`, `l7r_shared` or `task`
+     - `ceil_log2`'s 0 for one change or none, now asserted for 0 to 5 (`check_changes/tests.rs`'s `ceil_log2_of_one_change_or_none_is_0`). 
+     + in this hand-in.
+     - counts are 
+     + count is
+===== 22 ['477 T706'] local/tooling 2026-12-17T08:28:44
+  NO TEXT NOW T706 CLEAR
+  NEW the section of T706
+===== 23 ['477 T730'] local/tooling 2026-12-17T13:39:40
+  NEW ### T730 (memguard killed the lane runner, l7r-gate lane --work, twice on 2026-12-17, each kill stalling the lane)
+  NEW ### T730 Approach (checklist part A)
+===== 24 ['489 T04'] mechanism/tooling 2026-12-17T21:46:39
+  CHANGED ### T04 Approach (checklist part A) CLEAR 394 -> 452
+     - `speckit::moved::tests` (4) 
+     + Measured 2026-12-17 (`make builder-checks CRATE="rust/guard/shared rust/gate/crates/task rust/gate/crates/reviews rust/guard"`): tests green - shared 1320, task 632, reviews 347, guard 1088 (1 ignored) -
+     - `builder_queue::tests::elsewhere` (2) green, 
+     + 
+     - three D5 walk tests green, each crate whole green with its coverage. 
+     + 31 crates built on them checked and tested clean; cover clean on task, reviews and guard; shared's cover red only on 5 lines this change never touched (`policy/closed.rs` 121, 154; `policy/run.rs` 147, 162; `repairs/set_aside.rs` 129), the base's known red, already filed as T13 (and 477 T752); every line this change wrote is reached.
+     - task-lines.md 
+     + earlier.md
+===== 25 ['489 T03'] docs/tooling 2026-12-17T22:09:30
+  REMOVED (removed) ### T03 (<why: the finding or measurement that files it>) CLEAR 306
+===== 26 ['489 T23'] local/tooling 2026-12-18T00:00:45
+  CHANGED ### T23 Approach (checklist part A) CLEAR 257 -> 324
+     - none 
+     + - A gate attempt already running when the switch is set off: the wait says no stall over it either, so a hang in that attempt goes unsaid until the switch is on again (the plan review's aside, unverified on the code). Not fixed here: outside the task line's parked batch, and the runner's handling of an attempt in flight is unread. Filed as T25; lands before 
+     - task-lines.md 
+     + earlier.md
+===== 27 ['477 T746'] local/tooling 2026-12-18T00:09:35
+  CHANGED ### T746 (make task-time booked the lane runner's headless run-list bu CLEAR 368 -> 382
+     - 65 
+     + 56
+     - 70 
+     + 57
+     - minutes. 
+     + minutes, the one left T720, built inside T718 (3376056f2c) with no builder of its own.
+  CHANGED ### T746 Approach (checklist part A) CLEAR 319 -> 334
+     - 65 
+     + 56
+     - 70 
+     + 57
+     - 52. 
+     + 52; the one left, T720, was built inside T718 (3376056f2c), no builder of its own.
+     -  
+     + 451
+     - request-index.md 
+     + earlier.md
+===== 28 ['489 T19'] local/tooling 2026-12-18T04:05:33
+  NEW ### T19 (477 T732's done-measure: its A/B on the live lane runner, which a builder's tree cannot run)
+  NEW ### T19 Approach (checklist part A)
+===== 29 ['490 T51'] local/tooling 2026-12-18T13:50:27
+  CHANGED ### T51 repair r619 (check-3113 red on checks' regex_scans: a regex sp CLEAR 163 -> 232
+     - none 
+     + - `make builder-checks` runs the checks crate's whole-tree source scans only where `CRATE=` names that crate, so T51's hand-in, which named the plan and task crates, met `regex_scans` first at the correctness tier: an ejection and this repair. Not fixed here: it changes the first tier every builder runs, a change with its own test and timing, and T51 waits o
+     - request-index 
+     + earlier
+===== 30 ['489 T62'] local/tooling 2026-12-18T15:57:46
+  CHANGED ### T62 Approach (checklist part A) CLEAR 429 -> 458
+     - | step | alone off: fixed 
+     + **Performance work?** Yes. A measurement of where the builders' loop spends time. It is not engine speed, so it has no performance-checklist answers. **Decided by a measurement?** Left for more data: no lever is adopted or declined here. The entry is `docs/process/audits/build-slot/part-2.md` ("The builders' tool builds"),
+     - pinned | fresh block vs HEAD | pool manifests moved | the last resort | |---|---|---|---|---| 
+     + it names `docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`. === earlier.md
+  REMOVED (removed) ### T62 Approach (checklist part A)#2 CLEAR 2181
+===== 31 ['489 T61'] local/tooling 2026-12-18T17:25:41
+  CHANGED ### T61 (a repeated check run over unmoved code says its greens) CLEAR 281 -> 334
+     -  
+     + 3. `unit_tests_only` reads a crate's code alone: a comment or a string naming `cfg(coverage)` made the lane's crate and the checks' own decline the rule. The guard and the `checks` crate hold tests a coverage build leaves out, so they still run whole.
+     - both). 
+     + both); `tests/kept.rs`' new case, its test failing on the old code.
+  CHANGED ### T61 Approach (checklist part A) CLEAR 357 -> 363
+     - `the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code` 
+     + `the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code`, `the_coverage_flag_is_a_test_run_s_alone`, `a_green_part_outside_a_repository_is_kept_nowhere`
+     - `the_coverage_flag_is_a_test_run_s_alone`. 
+     + `a_crate_whose_unit_tests_are_its_whole_cargo_test`.
+     - 15 
+     + 14
+     - 823 s: 2,743 
+     + 768 s (the guard's left out): 2,688
+     - task-lines.md 
+     + earlier.md
+
+kind	passes	k tokens	seconds
+a stub removed, nothing else	5	396	102
+a stub removed and text changed	1	87	24
+asked beside the first	3	640	481
+a follow-up filed	3	285	131
+figures, method or wording	7	768	296
+the work or its rule described anew	13	1307	522

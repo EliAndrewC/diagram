@@ -17,6 +17,7 @@ use super::sections::{
 
 mod scope;
 mod staged;
+mod stubs;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
@@ -195,11 +196,11 @@ pub(super) fn block_status_of(
             continue;
         }
         let moved = if have.contains_key(key) {
-            None
+            stubs::copy_below(&have, key, body, history)
         } else {
             moved_from(&have, key, body, history)
         };
-        let entry = have.get(key).or(moved.as_ref()).unwrap_or(&empty);
+        let entry = moved.as_ref().or(have.get(key)).unwrap_or(&empty);
         if text_of(entry, "sha256") != Some(block_digest(body).as_str())
             && entry.get("moved").is_none()
         {
@@ -270,6 +271,7 @@ pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String
 // Each recorded block plan.md no longer has and the archive does not hold, as `(removed) <key>`: an archived block is judged as a live
 // one is (feature 385 T65), and a re-dated heading is the same block (feature 444 T20, D4). The unfilled stub of a task
 // closed withdrawn or built inside another's is owed here and excused by the scope, [`in_scope`] (451 T359).
+// A stub removed beside its task's written section is owed by nobody ([`stubs`], 489 T90).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 fn removed_blocks(
     have: &Map<String, Value>,
@@ -297,6 +299,7 @@ fn removed_blocks(
         .chain(&done_blocks)
         .map(|(k, b, _)| (stem(k), below_heading(b)))
         .collect();
+    let kept: Vec<&(String, String, usize)> = now_blocks.iter().chain(&done_blocks).collect();
     for (key, entry) in have {
         let sha = text_of(entry, "sha256").unwrap_or("");
         if current.contains(key.as_str())
@@ -318,7 +321,9 @@ fn removed_blocks(
                 continue;
             }
         }
-        owed.push(format!("{REMOVED}{key}"));
+        if !stubs::removed_beside_its_section(key, entry, &kept, history) {
+            owed.push(format!("{REMOVED}{key}"));
+        }
     }
     owed
 }

@@ -41,7 +41,9 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   `**Wording only.**` decides nothing new, so it owes nothing, and a `**D<n> - ` line beside it undoes the declaration. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
   any change, unless it was moved unchanged to `plan-done.md` or a `plan/` part, or it was the unfilled stub of a task closed
-  withdrawn (`make task-withdraw`'s dated box) or built inside another's; a filled block removed is owed whatever its box says.
+  withdrawn (`make task-withdraw`'s dated box) or built inside another's, or it was an unfilled stub a CLEAR had read and a
+  block somebody wrote under its task's heading still stands: the template's words decide nothing, so a reviewer asked again
+  has nothing to rule on. A filled block removed is owed whatever its box says.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A

@@ -143,6 +143,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/checks/src/checks/process_idents/history.rs",
     "rust/gate/crates/claims/src/claims/process/tests.rs",

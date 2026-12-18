@@ -304,7 +304,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     // the dispatch says which later edits void the verdict it asks for (feature 451 T308)
     for said in [
         "decide: the verdict will stand for THIS text of the section.",
-        "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit;",
+        "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub removed;",
         "any other edit of the section VOIDS it and owes another round.",
         "An edit while the review runs gets its record refused.",
     ] {

@@ -1,40 +1,3 @@
-## The plan's decisions: as the author labels them, or as a reviewer finds them (2026-09-13, 243 D1, D2)
-
-- **Weighed**: the gate as the session proposed it and the GM approved it (2026-09-13, 243's `request.md`; no task or
-  gm-rulings entry records it), over the decisions the author marks as narrowing the spec, against a reviewer reading the
-  whole plan and finding them itself; the review keyed on the decisions alone, against the whole plan's digest.
-- **Rejected**: the author's labels: feature 239's plan framed its narrowing P2 as a question the spec left open, so a gate over
-  marked decisions would have passed it untouched (243 D1, research R1).
-- **Rejected**: keying on the decisions alone: a script would have to find them, which the reviewer's finding rules out (243 D2).
-- **Taken**: `reviewer_records` and `tick_held`, keyed on the whole plan, for the reasons why.md gives; the escape with a
-  reason (243 FR-008). The narrowing loop it answered was about a quarter of feature 239's 42 minutes (243's `request.md`).
-- **Reopens**: the escapes used as routine (landed tasks with a `PLAN_REVIEW_OK` escape above 10% of the last 50, the tasks
-  by main's tick commits, the escapes in their span by `make guard-log GUARD=plan-gate`, each escape taken as a task of its
-  own, so a bound), or a narrowing found landed in a block the gate let through; the share and the window a GUESS (483 T40).
-- **Measurements**:
-  - `measurements/results/2026-12-12T14-42-17Z/` - the plan gate's firings since 2026-11-28 by event and case, the suites'
-    5,947 fixture rows left out (483 T40): 56 `plan-review-stale`, 17 `plan-review-missing` and 1 `plan-review-blocked`
-    refusals, 72 `tier-review-red` refusals of the push at develop-to-main, 3 `plan-review-ok` escapes, all on 2026-11-28,
-    over 338 landed tasks; 0 escapes in the span of the last 50 landed tasks, so 0 of 50 (0%), under this entry's Reopens.
-    The same guard name logs the deferral form's 36 `defer-form-ok` escapes and 1 `approach-withdraw`, which are not this
-    decision's.
-
-## Where the gate holds: at the tick alone, or at the push too; a draft plan; a feature with no plan (2026-09-13, 243 D3 to D5)
-
-- **Weighed**: the tick alone, against the push as well.
-- **Rejected**: the tick alone: no hook refuses a hand edit of `tasks.md`, so the edit the tick command replaced walks around
-  it (243 D4, research R3).
-- **Taken**: `push_held` beside `review-gate.sh`.
-- **Weighed**: refusing every push of an unreviewed plan, against refusing only once a task is ticked.
-- **Rejected**: every push: it would refuse the milestone push of a plan still being written (243 D3).
-- **Taken**: a ticked task first, as `push_held` gives it.
-- **Weighed**: passing a feature with tasks and no `plan.md`, reviewing its `tasks.md` in the plan's place, or refusing it.
-- **Rejected**: passing it: skipping the plan would be the way around the gate (243 D5).
-- **Rejected**: reviewing `tasks.md`: every tick rewrites it, so its digest cannot key a review without normalizing away the
-  text a tick writes (243 D5).
-- **Taken**: refusing it, in `tick_held`; the cost, a short `plan.md` for a small feature.
-- **Reopens**: a ticked box that reaches main past both, or a draft plan's push refused.
-
 ## Older features: a number cutoff, an exemption once fully ticked, or held as any other (2026-09-13, 243's Out of scope)
 
 - **Weighed**: a feature-number cutoff, an exemption for a fully ticked feature, or no exemption.
@@ -254,3 +217,13 @@
 - **Taken**: any ruling, in `reviewer_records`; an hour's `change-route`, or a reply with no ruling, is none (commit
   94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
 - **Reopens**: a close-out passed on a `continue` whose ordered fixes were never made.
+
+## A leftover stub removed after a CLEAR: reviewed again, or cleared by the tool (2026-12-18, 489 T90)
+
+- **Weighed**: a `make task-add` stub removed beside its task's written section owed as any removal, against owed by nobody.
+- **Rejected**: owed: 5 of the 32 reviews asked again after a CLEAR were for that alone, each CLEAR, 0.4 M tokens
+  (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
+- **Rejected**: clearing more by tool: 23 of the other 27 changed what a section says, where only a reader can tell a
+  corrected figure from a changed decision; 3 were asked beside the first review and one mixed a stub with other text.
+- **Taken**: in `blocks_judged`, as why.md gives it: never a stub in a BLOCKED round, nor one whose reviewed text is not found.
+- **Reopens**: a decision removed with a stub ruled unfilled.

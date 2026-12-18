@@ -45,3 +45,7 @@ structural tasks were blocked 40% of the time, mechanism 22%, docs 10%, local 9%
 text alone. The batch review has not run since the knob went to `builder`; in its last two days it stopped 10 of 60 findings before
 main. No setting is changed here: the levers are filed as 489 T88, T89 (held for the GM's decision) and T90
 (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+
+The reviews asked again after a CLEAR (489 T90, 2026-12-18), 32 passes, all CLEAR: 5 were for a removed `make task-add` stub alone,
+and `make plan-delta` and the tick now owe none for it. The other 27 changed what a section says or were asked beside the first
+review, so no further change is cleared by a tool (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).

@@ -147,7 +147,7 @@ static DECISION_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bD\d+[a-z]?\b"));
 static FILLER: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\s|[,;.:]|\band\b)+"));
 static LANDS_OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Lands open\*\*:.*$"));
 static BARE_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?\b"));
-static REPEAT: LazyLock<Regex> = LazyLock::new(|| re(r"#\d+$"));
+pub(super) static REPEAT: LazyLock<Regex> = LazyLock::new(|| re(r"#\d+$"));
 static PARENTHETICAL: LazyLock<Regex> = LazyLock::new(|| re(r"\s*\([^()]*\)\s*$"));
 static DECISIONS_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#{3,4}\s+T\d+[a-z]?\s+Decisions\s*$"));

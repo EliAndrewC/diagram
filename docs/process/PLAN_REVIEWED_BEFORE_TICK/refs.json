@@ -298,6 +298,7 @@
     "rust/gate/crates/plan/src/plan/sections/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
     "rust/gate/crates/plan/src/plan/status/scope.rs",
+    "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
     "rust/gate/crates/plan/src/plan/status/tests.rs",
     "rust/gate/crates/plan/src/plan/task.rs",
     "rust/gate/crates/plan/src/plan/task/tests.rs",
@@ -378,6 +379,7 @@
     "specs/486-one-writer-one-home/plan-review.json",
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
+    "specs/489-lane-builder-followups-2/plan/29-t90-to-t92.md",
     "specs/489-lane-builder-followups-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/spec.md",
@@ -386,6 +388,10 @@
     "tests/hooks/cited-idents.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md"
+    },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "specs/464-develop-to-main-tier/spec.md"
@@ -529,6 +535,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "485 T31"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
+      "name": "483 T40"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1283,6 +1297,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
