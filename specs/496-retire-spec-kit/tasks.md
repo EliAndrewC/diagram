@@ -21,3 +21,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T08 [kind: docs/tooling] (waits: T07 lands) the session's, no builder's: the GM shown inventory/list.md (plan D3; spec FR-002, US1 scenarios 4 to 6) by make gm-question, his answer quoted with its date in request.md, the rows he changes changed, the wanted rows counted by unit; ticked only on a message of his that answers the list
       research: rendering
+- [ ] T09 [kind: docs/tooling] (waits: T08 lands) the homes, units a and b (plan D4; spec FR-003, US2 scenario 1): each wanted row of verification, workflow, code and guards written into its home with the GM's words and their date, the row marked with where it now stands; waits on the GM's answer to the list, which may change a ruling
+      research: rendering
