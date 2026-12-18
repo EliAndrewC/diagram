@@ -223,6 +223,7 @@ that is). The GM sees the list before anything is deleted.
 - 2026-12-18, round 1: CHANGES REQUIRED, 4 items (rules in all deleted files; shared state and ledgers; records excepted elsewhere;
   comments wait for split), applied.
 - 2026-12-18, round 2: CHANGES REQUIRED, 1 item (GM's quoted words in comments), applied.
+- 2026-12-18, round 3: FAITHFUL.
 
 ## Assumptions
 
