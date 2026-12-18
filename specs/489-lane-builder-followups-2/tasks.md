@@ -50,3 +50,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T35 [kind: local/tooling] a measure subcommand for a live process's per-thread reads and CPU (rust/gate/crates/measure/): per /proc/<pid>/task/<tid> rchar, syscr and utime+stime each second, beside a tight fd sampler and a child-command sampler, so the next measurement of the lane runner is one command; 489 T24 ran them inline (docs/records/measurements/2026-12-18/489-t24-runner-thread-io/results.md)
       research: rendering
+- [ ] T37 [kind: local/tooling] make builder-checks runs the audit register's delta check (l7r-gate check audit-register --delta) only on BUILDER_AUDIT_REGISTER=1, so a builder's new numeric constant with no covers: line reaches the batch gate: 477 T753's LEAK_AGE (rust/guard/src/guards/stall_watchdog_hooks/pass/leaked.rs) refused lane-572's landing (attempt log lane-572-1.log, push-checks sync-with-main), costing a repair r613; the check takes seconds - run it by default in the first tier, as spec-lint is
+      research: rendering

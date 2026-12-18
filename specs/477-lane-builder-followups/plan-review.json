@@ -7246,6 +7246,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T753 repair r613 (the batch gate lane-572 refused: LEAK_AGE has no audit entry)": {
+   "sha256": "51a6a44b1af278e1e57047b5ef7dbd14373a8b2cfa78fce327e123594c8908f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T753 Approach (checklist part A, repair r613)": {
+   "sha256": "f4e8d231256281018167c62fdc0f1ded8b4d3106b4e8a92f10ee9c8f03736825",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -30552,6 +30564,34 @@
      "summary": "pool_idle_hooks.rs drops the three imports (LazyLock, Value, enough) left unused by T750's move to lane.rs.",
      "class": "within",
      "why": "Removing dead imports the lint refuses; no behavior changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T753 Approach (checklist part A, repair r613)",
+    "### T753 repair r613 (the batch gate lane-572 refused: LEAK_AGE has no audit entry)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R613-D1 register LEAK_AGE by a covers: line, not AUDIT_ENTRY_OK",
+     "summary": "The gate's refusal is answered by adding covers: LEAK_AGE (and pass/leaked.rs in the file list) to the existing stall-watchdog entry docs/process/audits/session-idle-and-stall-waits.md, which already registers STALL_SECS, LIVE_SECS, GONE_S; the AUDIT_ENTRY_OK escape is not used",
+     "class": "within",
+     "why": "Registering every numeric constant a delta adds is the standing rule the gate enforces (451 T259); choosing the register entry over the escape is the stricter of the two routes the refusal itself names, and the entry chosen is the one that already holds the same watchdog's sibling bounds. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "R613-D2 LEAK_AGE recorded as a GUESS at 21,600 s, value and code unchanged",
+     "summary": "The entry's measurement line names LEAK_AGE 21,600 as a GUESS with the figures from the constant's own comment (past a Bash background run's 2 h cap and a gate run's 1,300 s; leaks found 20 h and 3 d 18 h old, observed 2026-12-17 by ps); no code changes, the entry's existing falsifier and threshold reused",
+     "class": "within",
+     "why": "The repair only records an existing bound already accepted in T753's round-2 CLEAR plan; it does not move, widen or drop any behavior. Labeling an unmeasured bound a GUESS with its observed basis is the honest registration, and each figure carries a one-shot label (date and method)."
+    },
+    {
+     "id": "R613-D3 Found and left: none (builder first tier's register check stays opt-in)",
+     "summary": "The block notes the builder's first tier runs the register delta check only under BUILDER_AUDIT_REGISTER=1, which is why the omission reached the batch gate, and leaves that as is",
+     "class": "within",
+     "why": "The batch gate caught the omission before anything landed, so no wrong outcome reached main; where the register check runs is not part of what T753 or the request asked to change, and leaving an existing tier arrangement unchanged narrows nothing asked."
     }
    ]
   }
