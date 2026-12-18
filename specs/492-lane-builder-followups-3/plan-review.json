@@ -1,26 +1,42 @@
 {
-  "feature": "492-lane-builder-followups-3",
-  "tasks": {},
-  "blocks": {
-    "### T05 (<why: the finding or measurement that files it>)": {
-      "sha256": "e6e8cfe526f30f4b15004e8fa893f613e04c5984bb201d7ec5474963169d3f12",
-      "verdict": "CLEAR",
-      "reviewed": "2026-12-09",
-      "declared": "spec-fidelity",
-      "moved_from": {
-        "task": "477 T31",
-        "sha256": "cef4d3e34a951d121ca35b17f84a573b993896ffd5b44ea46f73b7b7ff210318"
-      }
-    },
-    "### T05 Approach (checklist part A)": {
-      "sha256": "dcb24b18758900942f05b1c341395d8d18fe0373d86f55846e49ae3fcc7df0fc",
-      "verdict": "CLEAR",
-      "reviewed": "2026-12-09",
-      "declared": "spec-fidelity",
-      "moved_from": {
-        "task": "477 T31",
-        "sha256": "b42c2bbeadc6fa1a5636146dd9464d373637a6ee14dd7974db50def86c008e23"
-      }
-    }
+ "feature": "492-lane-builder-followups-3",
+ "tasks": {},
+ "blocks": {
+  "### T05 (<why: the finding or measurement that files it>)": {
+   "sha256": "e6e8cfe526f30f4b15004e8fa893f613e04c5984bb201d7ec5474963169d3f12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T31",
+    "sha256": "cef4d3e34a951d121ca35b17f84a573b993896ffd5b44ea46f73b7b7ff210318"
+   }
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "dcb24b18758900942f05b1c341395d8d18fe0373d86f55846e49ae3fcc7df0fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "moved_from": {
+    "task": "477 T31",
+    "sha256": "b42c2bbeadc6fa1a5636146dd9464d373637a6ee14dd7974db50def86c008e23"
+   }
+  },
+  "preamble": {
+   "sha256": "037456dd83cc9d6fd13e1b201ba44cff26a6e58f0d6042e052151cf00dbb3726",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
+  }
+ ]
 }
