@@ -55,3 +55,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T60 [kind: local/tooling] make queue-add amends an open entry's waits= only, so splitting a file out of a conversion's files= (the split 490 T02's opening check prescribes for rust/guard/src/guards/pool_idle_hooks.rs, 2026-12-18) needed a hand edit of queue.txt under COORDINATOR_EDIT_OK; let queue-add drop or add files= paths on an open entry, read back through the queue's parser
       research: rendering
+- [ ] T61 [kind: docs/tooling] BUILDER_SCHEDULING_POLICY process-format fix round 1 of T02: /diagram/.git/l7r-close-out/490-T02-format1.md, the findings verdict-apply set aside: verdict-apply: BUILDER_SCHEDULING_POLICY - 8 applied, 3 set aside; committed 9855c8ba0c
+      research: rendering
