@@ -161,3 +161,44 @@ fn a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging() {
     );
     assert_eq!(listed, "");
 }
+
+// 489 T85: a hand-in whose work first names an ident's rule in a test file - its older tests stating no rule, its `refs.json` as
+// the base held it - is refused, nothing committed; its tests stated, it goes on to `staging`. Red on the old code: 489 T60's
+// hand-in (96aa999967, 2026-12-18) regenerated the `refs.json` after the builder's checks had read it and judged nothing again,
+// so 13 unstated tests stopped every validation batch from lane-588.
+#[test]
+fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
+    let w = World::new("flow-hand-in-idents");
+    let own = "docs/process/FLOW_RULE";
+    let card = "the summary\n\n- `bites`: it bites.\n";
+    put(&w.root, &format!("{own}/CLAUDE.md"), card);
+    put(&w.root, &format!("{own}/why.md"), "Why.\n");
+    put(&w.root, &format!("{own}/ident.json"), "{}\n");
+    let tests = "rust/a/src/q/tests.rs";
+    let older = "#[test]\nfn an_older_case() {}\n";
+    put(&w.root, tests, older);
+    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the ident"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let was = w.tip(STAGING);
+    let new = "\n// Asserts FLOW_RULE.bites.\n#[test]\nfn a_new_case() {}\n";
+    put(&w.tree, tests, &format!("{older}{new}"));
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    assert!(
+        said.stderr.contains(&format!(
+            "{tests}: 1 test of the code citing FLOW_RULE names no rule of its card: an_older_case"
+        )),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.tip(STAGING), was);
+    // answered: the older test states its rule
+    let stated = format!("// Asserts FLOW_RULE.bites.\n{older}{new}");
+    put(&w.tree, tests, &stated);
+    handed(&w.hand_in());
+    let changed = w.changed(&w.tip(STAGING));
+    assert!(changed.contains(&tests.to_owned()), "{changed:?}");
+}

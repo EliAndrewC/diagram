@@ -510,6 +510,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T85 (the hand-in judged nothing it wrote: 489 T60's 13 unstated tests reached `develop`, lane-588, 2026-12-18)": {
+   "sha256": "fce99cee364e40983b728ea0413b8f4de797c7dfad0c510463c2cfdde60f0509",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "9ab7cdf13c0f58f1ecd7d84e63d354f47fa20732b4eef988980714c1aea414be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3512,6 +3524,53 @@
      "why": "The task asks for a better message, not a changed form."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T85 (the hand-in judged nothing it wrote: 489 T60's 13 unstated tests reached `develop`, lane-588, 2026-12-18)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tested_behaviors_stated finds an ident's citing code from the tree's scan, never from the stored refs.json",
+     "class": "within",
+     "why": "The task asks which check let the red by and to mend it; this is the cause the plan reproduced on T60's own delta, and it makes builder-checks refuse it."
+    },
+    {
+     "id": "D1-quiz",
+     "summary": "the decision quiz's bundles keep reading the stored refs.json",
+     "class": "within",
+     "why": "The bundles refuse nothing, so they could not have let the red by; the task asks nothing of them."
+    },
+    {
+     "id": "D2",
+     "summary": "the hand-in onto staging asks process-idents --delta after it writes refs.json, on the base the work goes onto",
+     "class": "within",
+     "why": "The task line asks in terms that the hand-in refuse this; staged is the level the plan says has no first pass. The measured seconds a hand-in are a cost, not a departure."
+    },
+    {
+     "id": "D2-new-ident",
+     "summary": "the same check also refuses a new ident with files missing, and the landing flow's fixture is made whole",
+     "class": "within",
+     "why": "It is the existing check's own rule applied at the place the task asks for it; the fixture is completed, not the check weakened."
+    },
+    {
+     "id": "D3",
+     "summary": "a problem of this rule is the delta's where it names a test file of the delta's code",
+     "class": "within",
+     "why": "It widens what is refused to the case where a citation is added or removed and the tests file is untouched, the same red by another route."
+    },
+    {
+     "id": "D4",
+     "summary": "a generated refs.json alone in the delta no longer makes the whole ident the delta's (narrows the 477 T292 rule)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hand-in itself writes refs.json wherever work names the ident, so with D2 the old reading would refuse every such hand-in for another task's standing red, against 477 T292's own purpose that another task's red is the landing's. It does not gut the request: T60's delta is still refused through the test file it changes (and D3 covers an untouched one), a problem naming refs.json itself still refuses, and so does any other file of the ident's directory in the delta."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4071,6 +4130,51 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "He struck the tree and the phase it was in when it stuck. The run number is which attempt, neither of those, and he did not ask for its removal; his own example, a main conflict, comes out exactly as he wrote it. The plan's 470 T130 quotation is outside the bundle and was not relied on."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "fe6ac891dd0520de33017e42c7e95d79532507d0189e56677c3f01513bde93c1",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tested_behaviors_stated finds an ident's citing code from the tree's scan, never from the stored refs.json",
+     "class": "within",
+     "why": "The task asks which check let the red by and to mend it; this is the cause the plan reproduced on T60's own delta, and it makes builder-checks refuse it."
+    },
+    {
+     "id": "D1-quiz",
+     "summary": "the decision quiz's bundles keep reading the stored refs.json",
+     "class": "within",
+     "why": "The bundles refuse nothing, so they could not have let the red by; the task asks nothing of them."
+    },
+    {
+     "id": "D2",
+     "summary": "the hand-in onto staging asks process-idents --delta after it writes refs.json, on the base the work goes onto",
+     "class": "within",
+     "why": "The task line asks in terms that the hand-in refuse this; staged is the level the plan says has no first pass. The measured seconds a hand-in are a cost, not a departure."
+    },
+    {
+     "id": "D2-new-ident",
+     "summary": "the same check also refuses a new ident with files missing, and the landing flow's fixture is made whole",
+     "class": "within",
+     "why": "It is the existing check's own rule applied at the place the task asks for it; the fixture is completed, not the check weakened."
+    },
+    {
+     "id": "D3",
+     "summary": "a problem of this rule is the delta's where it names a test file of the delta's code",
+     "class": "within",
+     "why": "It widens what is refused to the case where a citation is added or removed and the tests file is untouched, the same red by another route."
+    },
+    {
+     "id": "D4",
+     "summary": "a generated refs.json alone in the delta no longer makes the whole ident the delta's (narrows the 477 T292 rule)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hand-in itself writes refs.json wherever work names the ident, so with D2 the old reading would refuse every such hand-in for another task's standing red, against 477 T292's own purpose that another task's red is the landing's. It does not gut the request: T60's delta is still refused through the test file it changes (and D3 covers an untouched one), a problem naming refs.json itself still refuses, and so does any other file of the ident's directory in the delta."
     }
    ],
    "verdict": "CLEAR"

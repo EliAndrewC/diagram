@@ -9,8 +9,9 @@
 // tests standing unstated when the rule was made checked; it only shrinks - a file past its row is refused, and a row above what
 // is found is refused until lowered or taken out.
 //
-// The tests are found from `refs.json`'s code files (`decision_quiz`'s `citing`: its citations and its rules' files under `rust/`
-// or `scripts/`), by `l7r_gate_core::test_files` (485 T169, shared with a conversion's queue entry): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
+// The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its
+// rules' files under `rust/` or `scripts/`), never from the stored `refs.json`, which a builder's tree holds as its base had it
+// until the hand-in writes it again (489 T85: 489 T60's 13 unstated tests passed `make builder-checks` on it), by `l7r_gate_core::test_files` (485 T169, shared with a conversion's queue entry): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
 // and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeMap;
@@ -22,7 +23,6 @@ use fancy_regex::Regex;
 use l7r_gate_core::{comment_form, test_files};
 use serde_json::Value;
 
-use super::super::decision_quiz::bundles::citing;
 use super::format::rule;
 use super::place;
 
@@ -136,10 +136,10 @@ fn suite(rel: &str, text: &str, out: &mut Vec<Listed>) {
     close(&section, &mut cases, out);
 }
 
-// The tests of the code citing the ident at `dir`, in the order found.
-pub(super) fn listed(root: &Path, dir: &Path) -> Vec<Listed> {
+// The tests of `code`, the files citing an ident, in the order found.
+pub(super) fn listed(root: &Path, code: &[String]) -> Vec<Listed> {
     let mut out = Vec::new();
-    for rel in test_files::of(root, &citing(dir)) {
+    for rel in test_files::of(root, code) {
         let text = std::fs::read_to_string(root.join(&rel)).unwrap_or_default();
         if Path::new(&rel)
             .extension()
@@ -164,14 +164,20 @@ fn baseline(root: &Path, ident: &str) -> BTreeMap<String, u64> {
         .collect()
 }
 
-// `tested_behaviors_stated` of the new-layout ident `name` at `dir`, its `ident.json` `v`.
-pub(super) fn check(root: &Path, name: &str, dir: &Path, v: &Value, problems: &mut Vec<String>) {
+// `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`.
+pub(super) fn check(
+    root: &Path,
+    name: &str,
+    code: &[String],
+    v: &Value,
+    problems: &mut Vec<String>,
+) {
     let mut scratch = Vec::new();
     let rules: Vec<String> = super::rules::card(root, name, &mut scratch)
         .into_iter()
         .map(|(r, _)| format!("{name}.{r}"))
         .collect();
-    let tests = listed(root, dir);
+    let tests = listed(root, code);
     // the entries listed untested by design, each with whether it gives a why and whether it names a test found
     let json = format!("{}ident.json", place(name));
     let mut design: Vec<(String, bool, bool)> = Vec::new();

@@ -337,6 +337,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         reasons.extend(md_size::refusal(asked));
         // ...and the one Rust comment form over the lines the work wrote, seconds (477 T576)
         reasons.extend(comment_form::refusal(asked));
+        // ...and the process idents over the work and the refs.json the hand-in wrote, seconds (489 T85)
+        reasons.extend(process_idents::refusal(asked));
     }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
@@ -944,6 +946,7 @@ mod late;
 mod page;
 pub(super) mod plan;
 mod procedure;
+mod process_idents;
 mod record;
 use record::{record_refusal, RECORDS};
 mod md_size;

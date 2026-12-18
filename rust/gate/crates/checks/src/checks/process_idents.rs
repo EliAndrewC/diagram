@@ -254,7 +254,8 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 }
 
 // Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
-// own problems name it, not its file (`SOME_RULE's summary is empty`).
+// own problems name it, not its file (`SOME_RULE's summary is empty`). Its `refs.json` alone in the delta names only itself, not the
+// ident: the hand-in writes it wherever the work names the ident, so another task's red of that ident would be this work's (489 T85).
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
@@ -273,7 +274,7 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
         whole(f, path)
             || f.strip_prefix(&format!("{DIR}/"))
                 .and_then(|rest| rest.split_once('/'))
-                .is_some_and(|(id, _)| whole(id, word))
+                .is_some_and(|(id, file)| file != refs::FILE && whole(id, word))
     })
 }
 
@@ -281,12 +282,18 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // citation, a citation without its summary or the stale baseline row a removal leaves first met the lane's gate: on 2026-12-09 it
 // ejected 477 T241, T249 and T273 and left T283's for T291, each a red batch and a repair brief. The same judge runs, and only the
 // problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base, and the untracked) or an ident
-// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed.
+// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed. A `tested_behaviors_stated`
+// problem names the test file, not the code whose citation owes it, so it is read against the test files of the delta's files too
+// (489 T85): a citation added to a file, or taken out of one, is the delta's whichever test file it leaves unstated or unlisted.
 fn delta(root: &Path) -> Outcome {
     let files = super::file_scale::delta_files(root);
     let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
-    let (mine, rest): (Vec<&String>, Vec<&String>) =
-        verdict.problems.iter().partition(|p| named(p, &files));
+    let tests = l7r_gate_core::test_files::of(root, &files);
+    let stated = format::rule("tested_behaviors_stated");
+    let (mine, rest): (Vec<&String>, Vec<&String>) = verdict
+        .problems
+        .iter()
+        .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
     let counts = format!(
         "in the delta's {} file(s); {} elsewhere, the landing's",
         files.len(),

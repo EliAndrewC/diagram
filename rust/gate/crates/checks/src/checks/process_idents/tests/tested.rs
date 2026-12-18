@@ -187,7 +187,6 @@ fn an_ident_citing_no_code_owes_nothing() {
     new_ident(&root, ID);
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
-    assert!(listed(&root, &root.join(DIR).join(ID)).is_empty());
 }
 
 #[test]
@@ -227,21 +226,14 @@ fn the_tests_are_found_from_each_citing_file() {
     );
     // cited code with no test of its own, and a script
     put(&root, "scripts/w.sh", "echo w\n");
-    let citations: Vec<serde_json::Value> = [
+    let code = [
         "rust/guard/src/guards/x_hooks.rs",
         "rust/gate/crates/y/src/lib.rs",
         "rust/gate/crates/y/src/z.rs",
         "scripts/w.sh",
     ]
-    .iter()
-    .map(|f| serde_json::json!({"file": f, "citation": "c"}))
-    .collect();
-    put(
-        &root,
-        &format!("{DIR}/{ID}/refs.json"),
-        &serde_json::json!({"citations": citations, "rules": []}).to_string(),
-    );
-    let got: Vec<String> = listed(&root, &root.join(DIR).join(ID))
+    .map(str::to_owned);
+    let got: Vec<String> = listed(&root, &code)
         .iter()
         .map(|t| format!("{} {} [{}]", t.file, t.name, t.text.trim()))
         .collect();

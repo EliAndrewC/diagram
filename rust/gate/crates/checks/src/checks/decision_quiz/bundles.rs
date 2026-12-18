@@ -55,10 +55,18 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
     kinds
 }
 
+// Whether `file`, naming a rule of a decision, is code: under `rust/` or `scripts/` and no `.md`.
+pub(crate) fn code(file: &str) -> bool {
+    (file.starts_with("rust/") || file.starts_with("scripts/"))
+        && !Path::new(file)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+}
+
 // The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
 // question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
 // is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
-// The `process-format` bundle finds the decision's tests from them too (483 T44, `process_idents/tested.rs`).
+// For the quiz's bundles alone: the checked rule on a decision's tests reads the tree (489 T85, `process_idents/refs.rs`'s `code`).
 pub(crate) fn citing(dir: &Path) -> Vec<String> {
     let refs: Value = std::fs::read_to_string(dir.join("refs.json"))
         .ok()
@@ -71,18 +79,15 @@ pub(crate) fn citing(dir: &Path) -> Vec<String> {
             .cloned()
             .unwrap_or_default()
     };
-    let code = |f: &&str| {
-        (f.starts_with("rust/") || f.starts_with("scripts/"))
-            && !Path::new(f)
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("md"))
-    };
     let cited = list("citations")
         .into_iter()
         .filter_map(|c| c.get("file")?.as_str().map(str::to_owned));
-    let ruled = list("rules")
-        .into_iter()
-        .filter_map(|c| c.get("file")?.as_str().filter(code).map(str::to_owned));
+    let ruled = list("rules").into_iter().filter_map(|c| {
+        c.get("file")?
+            .as_str()
+            .filter(|f| code(f))
+            .map(str::to_owned)
+    });
     for f in cited.chain(ruled) {
         if !files.contains(&f) {
             files.push(f);

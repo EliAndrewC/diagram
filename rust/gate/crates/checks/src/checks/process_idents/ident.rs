@@ -115,7 +115,7 @@ pub(super) fn read(
                 super::refs::stale(root, &name, &scan, problems);
                 super::rules::check(root, &name, &scan, problems);
                 super::format::check(&name, &dir, &v, problems);
-                super::tested::check(root, &name, &dir, &v, problems);
+                super::tested::check(root, &name, &scan.code(&name), &v, problems);
                 super::measurement::check(root, &name, &dir, &v, problems);
             }
             checklist_file(&name, &v, &dir, problems);

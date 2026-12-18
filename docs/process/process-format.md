@@ -143,7 +143,7 @@ each says what breaks it.
   gives one, `why.md` says the boundary is unexplained rather than supplying one. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).
 - `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
-  `refs.json`'s code (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
+  its citing code as the tree stands, never the stored `refs.json` (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
   suite `tests/hooks/test-<guard>.sh`) or a suite's case - names the rule of the card it asserts, as `<IDENT>.<rule>`: a Rust
   test in its doc comment or a body comment, a suite case in a `#` comment of its numbered section. A test that states no
   rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>" or

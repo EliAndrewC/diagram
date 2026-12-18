@@ -16,6 +16,7 @@ use super::{handed, World, DEVELOP, STAGING};
 const PAGE: &str = "docs/generated/make-targets.html";
 // The ident the hand-in adds, and the `refs.json` `check process-idents` compares.
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
+const IDENT: &str = r#"{"label": "CONVENTION", "summary": "the summary", "triggers": [{"kind": "event", "case": "the first case that arises"}], "enforcement": [{"kind": "tool", "what": "make quick"}], "self_assessment": [{"kind": "tool", "what": "make quick"}]}"#;
 
 #[test]
 fn the_landing_moves_main_to_the_snapshot_and_writes_nothing_of_its_own() {
@@ -27,8 +28,22 @@ fn the_landing_moves_main_to_the_snapshot_and_writes_nothing_of_its_own() {
         "Makefile",
         "flow:   ## [tests] the flow's target\n\techo flow\n",
     );
-    put(&w.tree, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
-    put(&w.tree, "docs/process/FLOW_RULE/why.md", "Why.\n");
+    // the ident whole, as the hand-in asks of one the work adds (489 T85)
+    for (file, text) in [
+        ("CLAUDE.md", "the summary\n\nThe rule.\n"),
+        ("why.md", "Why.\n"),
+        ("ident.json", IDENT),
+        (
+            "history.md",
+            "## A choice (2026-12-08, 900 T01)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n",
+        ),
+        (
+            "measurements/results/2026-12-09T08-13-54Z/counts.tsv",
+            "blocked\t3\n",
+        ),
+    ] {
+        put(&w.tree, &format!("docs/process/FLOW_RULE/{file}"), text);
+    }
     put(&w.tree, "notes/rule.md", "the work under FLOW_RULE\n");
     handed(&w.hand_in_guarded("the flow's target added to the Makefile"));
     // the hand-in's one commit carries both records

@@ -1,6 +1,10 @@
 // `--delta` (477 T292, `make builder-checks`): the check's problems the tree's delta names, and no other - a new setting uncited, a
 // stale baseline row a removal leaves and an ident's own file changed refused at the builder; another task's red left to the landing.
 
+use std::path::Path;
+
+use super::super::DIR;
+use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
 use crate::checks::process_idents::settings::BASELINE;
 use crate::checks::tests::{based, commit, put, repo};
@@ -89,4 +93,108 @@ fn a_path_or_ident_is_named_only_whole() {
     assert!(named("SOME_RULE's summary is empty", &delta));
     assert!(named("docs/process/SOME_RULE/ has no history.md", &delta));
     assert!(!named("SOME_RULE_TWO's summary is empty", &delta));
+}
+
+// `NEW_RULE` with a card naming the rule `bites`, the code file `CODE` holding `code` and its module's test file `TESTS` holding
+// `tests`, its references written and all of it the base the delta is read against.
+fn at_base(root: &Path, code: &str, tests: &str) {
+    new_ident(root, "NEW_RULE");
+    put(
+        root,
+        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
+        "the rule's summary\n\n- `bites`: it bites.\n",
+    );
+    put(root, CODE, code);
+    put(root, TESTS, tests);
+    assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(root);
+    based(root);
+}
+
+const CODE: &str = "rust/gate/crates/y/src/q.rs";
+const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
+const OLDER: &str = "#[test]\nfn older() {}\n";
+const UNSTATED: &str = "1 test of the code citing NEW_RULE names no rule of its card: older";
+
+// RED FIRST (489 T85), 489 T60's shape: the delta's test file is the first of its kind to name the ident, and the stored
+// `refs.json`, which the hand-in alone regenerates, does not list it yet - its older tests are refused all the same.
+#[test]
+fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_again() {
+    let root = repo("pi-delta-first-citation");
+    at_base(&root, "fn q() {}\n", OLDER);
+    assert_eq!(run(&root, &["--delta"]).code, 0);
+    put(
+        &root,
+        TESTS,
+        &format!("{OLDER}\n// Asserts NEW_RULE.bites.\n#[test]\nfn newer() {{}}\n"),
+    );
+    let out = run(&root, &["--delta"]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(
+        out.stderr.contains(&format!("{TESTS}: {UNSTATED} - ")),
+        "{}",
+        out.stderr
+    );
+}
+
+// RED FIRST (489 T85): a citation added to a code file owes its module's tests, though the delta names no test file; one taken out
+// leaves the entry that listed them naming none.
+#[test]
+fn a_citation_added_or_taken_out_is_judged_on_the_tests_of_its_code() {
+    let root = repo("pi-delta-code-citation");
+    at_base(&root, "fn q() {}\n", OLDER);
+    let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
+    put(&root, CODE, &cites);
+    let out = run(&root, &["--delta"]);
+    assert!(
+        out.code == 1 && out.stderr.contains(&format!("{TESTS}: {UNSTATED} - ")),
+        "{}{}",
+        out.stdout,
+        out.stderr
+    );
+    // listed by design, and that the base: clean, until the citation is taken out
+    let path = root.join(format!("{DIR}/NEW_RULE/ident.json"));
+    let mut v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    v["untested_by_design"] = serde_json::json!([{"tests": TESTS, "why": "a seam"}]);
+    std::fs::write(&path, v.to_string()).unwrap();
+    commit(&root);
+    based(&root);
+    assert_eq!(run(&root, &["--delta"]).code, 0);
+    put(&root, CODE, "fn q() {}\n");
+    let out = run(&root, &["--delta"]);
+    assert!(
+        out.code == 1
+            && out.stderr.contains(&format!(
+                "the untested_by_design entry {TESTS} names no test of the code citing NEW_RULE"
+            )),
+        "{}{}",
+        out.stdout,
+        out.stderr
+    );
+}
+
+// RED FIRST (489 T85): another task's red of an ident is not the delta's where the delta holds that ident's generated `refs.json`
+// alone, as every hand-in naming the ident does; an ident's written file in the delta still takes it.
+#[test]
+fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
+    let root = repo("pi-delta-refs-alone");
+    let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
+    at_base(&root, &cites, OLDER);
+    put(&root, "docs/named.md", "under NEW_RULE\n");
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let out = run(&root, &["--delta"]);
+    assert_eq!(
+        (out.code, out.stdout.as_str()),
+        (0, "check-process-idents: no problem in the delta's 2 file(s); 1 elsewhere, the landing's\n"),
+        "{}",
+        out.stderr
+    );
+    put(&root, &format!("{DIR}/NEW_RULE/why.md"), "Why not.\n");
+    let out = run(&root, &["--delta"]);
+    assert!(
+        out.code == 1 && out.stderr.contains(UNSTATED),
+        "{}",
+        out.stderr
+    );
 }

@@ -24,6 +24,7 @@ use serde_json::{json, Value};
 
 use super::rules::Reference;
 use super::{cite, place, DIR};
+use crate::checks::decision_quiz::bundles::code;
 use crate::checks::{git_z, Outcome};
 
 mod refresh;
@@ -169,6 +170,25 @@ impl<'a> Scan<'a> {
         if let Some(files) = self.named_by.get_mut(name) {
             files.insert(file.to_owned());
         }
+    }
+
+    // The code files citing `name` as the tree stands, each once: each `PROCESS:` citation's file, then each code file naming a rule
+    // of it - what `refs.json`'s `citations` and `rules` hold once written again (489 T85: the stored lists are the hand-in's to
+    // write, so a check reading them in a builder's tree missed the citation the work had just added).
+    pub(super) fn code(&self, name: &str) -> Vec<String> {
+        let cited = self
+            .cited
+            .iter()
+            .filter(|c| c.names.iter().any(|n| n == name))
+            .map(|c| &c.path);
+        let ruled = self.rules(name).iter().map(|r| &r.file).filter(|f| code(f));
+        let mut files: Vec<String> = Vec::new();
+        for f in cited.chain(ruled) {
+            if !files.contains(f) {
+                files.push(f.clone());
+            }
+        }
+        files
     }
 
     // Every `name.<rule>` in the tree, its own directory's among them, sorted by file and rule.
