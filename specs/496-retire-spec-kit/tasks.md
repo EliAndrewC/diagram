@@ -49,3 +49,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T22 [kind: structural/tooling] (waits: T21 lands) the commands, make targets, scripts and log category renamed (plan D8; spec FR-011, SC-008): make open-features and l7r-gate open-features in place of speckit-todo, every caller, document and test fixture name with them, HELD files among them; the event log's category written feature step and old rows' words still read to the same column, tested; the open-feature list the same before and after
       research: rendering
+- [ ] T23 [kind: docs/tooling] (waits: T21-T22 land) comments in code files drop Spec Kit's name (plan D8; spec FR-011, US5 scenario 1): every comment in rust/, scripts/, the Makefile, .gitignore and tests/ naming it reworded, the GM's quoted words and FR-011's exception left; no code line changes
+      research: rendering
