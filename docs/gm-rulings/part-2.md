@@ -64,9 +64,8 @@ it tick when it reaches develop?"* And, leaving for work: *"I think we should lo
 subject to a more rigorous process review, as will all of our process decisions that are each represented by an ident. And I
 think the decision should probably be that we do indeed tick off tasks as they reach develop, rather than when they reach main."*
 His words in full: `specs/477-lane-builder-followups/request.md`, "2026-12-08 - a task's box ticks when it reaches develop". This
-is an interim ruling, pending that review. Applied: the ident `docs/process/TASK_TICK_BRANCH/` (477 T198). The correctness tier's
-promotion ticks the boxes on `develop` (`rust/gate/crates/lane/src/snapshot/promoted.rs`), and the develop-to-main batch's
-landing ticks none.
+is an interim ruling, pending that review. Applied: the ident `docs/process/TASK_TICK_BRANCH/` (477 T198). Since 486 T05-T07
+the hand-in ticks the box in the commit carrying the work, which reaches `develop` with it; the promotion and landing tick none.
 
 ## A modal's length is not held to 250 words (2026-10-09)
 

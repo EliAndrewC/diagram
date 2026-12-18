@@ -318,6 +318,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T24 (docs/gm-rulings/part-2.md's Applied: line still said the promotion ticks the boxes on develop)": {
+   "sha256": "2fd6d187d7c20cae6033a5328aedaba5e374a1791f35e106879b856c6c5808d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "a4e366d642a5a47ee2b129d29eac6e5d5b7c0648177bb0c74c60ce84cdce740e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2914,6 +2926,40 @@
      "summary": "no red-first run: no code path changes, the audit is a reading plus doc lines",
      "class": "within",
      "why": "Nothing in the request or spec asks a red-first for documentation; the tests that hold the behavior are the flow cases D1 assigns to T01-T16."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T24 (docs/gm-rulings/part-2.md's Applied: line still said the promotion ticks the boxes on develop)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T24-D1 restate, not split",
+     "summary": "The Applied: line's last sentence is restated within docs/gm-rulings/part-2.md (19,932 to 19,913 bytes, under the 20,000-byte bar) rather than the part being split.",
+     "class": "within",
+     "why": "The task line offers exactly these two options ('the part is split or the Applied: line restated within it'); choosing one is a means decision. Neither the GM's request nor FR-003/FR-007/D3 prescribes a split; the outcome the request needs - no document stating that promotion or landing writes the tick (request item 1, 'promotion and landing write nothing of their own'; FR-003, D3) - is carried either way."
+    },
+    {
+     "id": "T24-D2 content of the restated line",
+     "summary": "The new sentence says the hand-in ticks the box in the commit carrying the work, which reaches develop with it, and that promotion and landing tick none.",
+     "class": "within",
+     "why": "This states the GM's approved mechanism verbatim in substance ('a task's tick travels inside its own hand-in ... promotion and landing write nothing of their own'; 'A builder's commit that lands its work should include landing the tick') and matches D3 and FR-001/FR-003. It keeps the ruling's own 'reaches develop' timing (FR-006). No carve-out."
+    },
+    {
+     "id": "T24-D3 GM's quoted words untouched",
+     "summary": "Only the session's Applied: line changes; the GM's quotation in the ruling stays verbatim.",
+     "class": "within",
+     "why": "Keeps a verbatim quotation verbatim; alters nothing the GM said."
+    },
+    {
+     "id": "T24-D4 no red-first test",
+     "summary": "No failing test first: a docs restatement with no behavior; the old claim was read false against promoted.rs's header and TASK_TICK_BRANCH's idents.",
+     "class": "within",
+     "why": "The request asks for no test of this document's wording; the behavior it describes is enforced by FR-009's flow test and SC-002/SC-004 elsewhere. A prose correction carries nothing a test would check."
     }
    ]
   }
