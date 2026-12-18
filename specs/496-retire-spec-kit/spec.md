@@ -81,7 +81,8 @@ that is). The GM sees the list before anything is deleted.
 3. **Given** a rule ruled still wanted, **When** its row is read, **Then** it names the decision or document that owns the subject
    and will hold it.
 4. **Given** the inventory done, **When** the GM is shown the list, **Then** it gives every rule ruled dropped (US3 scenario 3's
-   among them), with why it no longer matters, and every rule ruled already enforced, with what enforces it, and says that the change log is not carried.
+   among them), with why it no longer matters, and every rule ruled already enforced, with what enforces it, and says
+   that the change log is not carried.
 5. **Given** the GM has not answered the list, **When** any task of this feature would delete a file or a rule, **Then** it waits;
    the moves of US4 and the rename of US5, which delete nothing, do not wait on it.
 6. **Given** the GM's answer changes a ruling, **When** the rulings are carried out, **Then** the row says what he said and is
@@ -141,8 +142,8 @@ that is). The GM sees the list before anything is deleted.
 **Acceptance Scenarios**:
 
 1. **Given** 494 T39 and T40 landed, **When** the rename lands, **Then** our modules, commands, make targets and scripts no longer
-   carry "speckit" in a name, nor their comments Spec Kit's name (FR-011's exception aside), `make speckit-todo` and the shared crate's `speckit` module among them, and each behaves as it did
-   before.
+   carry "speckit" in a name, `make speckit-todo` and the shared crate's `speckit` module among them, comments in code files no
+   longer name Spec Kit (FR-011's exception aside), and each behaves as it did before.
 2. **Given** 494 T39 or T40 still open, **When** this feature's tasks are offered, **Then** the rename, the comments in code files
    with it, is not, and the rest are, FR-008's live documents among them.
 
@@ -164,8 +165,8 @@ that is). The GM sees the list before anything is deleted.
   owns it; no longer matters, so dropped (the proposal; US1 scenarios 1 to 3).
 - **FR-002**: Nothing is deleted before the GM has seen the list of what would go. "Nothing" is read literally: Spec Kit's commands
   and files wait as the constitution does. The list gives the rules dropped and the rules deleted as already enforced, the
-  constitution's and FR-007's, and names the change log. That he has seen it is shown by a message of his that answers it; his approval of each row is not asked. (The proposal;
-  the list's extent and the evidence are choices; US1 scenarios 4 to 6, US3 scenario 3.)
+  constitution's and FR-007's, and names the change log. That he has seen it is shown by a message of his that
+  answers it; his approval of each row is not asked. (The proposal; the list's extent and the evidence are choices; US1 scenarios 4 to 6, US3 scenario 3.)
 - **FR-003**: A rule still wanted stands in its new home, with the GM's words it quotes, before the constitution is deleted or in the
   same landing (the proposal; US2 scenario 1).
 - **FR-004**: The constitution is deleted once its rulings are carried out, and its change log is carried nowhere; git history holds
@@ -189,8 +190,8 @@ that is). The GM sees the list before anything is deleted.
   writer of them follows; where that home is, and its name, are the plan's (the proposal; US4 scenarios 1 to 3).
 - **FR-010**: While trees on the old and the new code both run, the shared state has one lock and one ledger, so no feature
   number, download id or prefix is given twice and no row is lost; how is the plan's (a consequence of FR-009; US4 scenario 4).
-- **FR-011**: "speckit" is replaced in our code's names, its comments and make targets after 494 T39 and T40 land, with no behavior changed; the new
-  names are the plan's (the proposal; US5). Exception, for `spec-fidelity` to rule on: code that reads records written before the
+- **FR-011**: "speckit" is replaced in our code's names, its comments and make targets after 494 T39 and T40 land, with no
+  behavior changed; the new names are the plan's (the proposal; US5). Exception, for `spec-fidelity` to rule on: code that reads records written before the
   rename goes on recognizing the old name in them.
 - **FR-012**: At every landing of this feature, filing, claiming, specifying, planning, reviewing, building and ticking work as they do
   before it, on features already open as on new ones (a choice, resting on his "keep doing more or less what we are doing"; US4, US5).
