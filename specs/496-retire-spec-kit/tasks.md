@@ -7,3 +7,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
 ## Tasks
 - [ ] T01 [kind: docs/tooling] the inventory, unit a: constitution Principle VI and the Development Workflow (plan D1; spec FR-001, US1 scenarios 1 to 3): one row a rule in inventory/a-verify-and-workflow.md - where it stands, the rule in a line, its ruling (enforced, wanted or dropped) and the ground, the enforcing decision or check opened and the clause found there, a rule enforced in part as two rows, every heading and clause covered or marked as holding no rule; reads and writes rulings only, deletes nothing
       research: rendering
+- [ ] T02 [kind: docs/tooling] the inventory, unit b: constitution Principles X and XVIII and the Technical Standards, in inventory/b-code-and-guards.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
+      research: rendering
