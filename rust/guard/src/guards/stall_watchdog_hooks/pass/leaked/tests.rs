@@ -41,7 +41,11 @@ impl Proc {
             format!("{pid} ({comm}) S {parent} 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 {ticks}\n"),
         )
         .unwrap();
-        let words: String = argv.iter().map(|a| format!("{a}\0")).collect();
+        let words = argv
+            .iter()
+            .map(|a| format!("{a}\0"))
+            .collect::<Vec<_>>()
+            .concat();
         std::fs::write(dir.join("cmdline"), words).unwrap();
         std::os::unix::fs::symlink(cwd, dir.join("cwd")).unwrap();
     }

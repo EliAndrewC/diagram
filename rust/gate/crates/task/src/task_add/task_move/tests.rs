@@ -420,7 +420,10 @@ fn the_command_reads_its_successors_from_the_spec() {
     std::fs::create_dir_all(root.join("specs/9003-w/tasks.md")).unwrap();
     assert_ne!(cli(&["9001", "9003"]).code, 0);
     // a further successor to claim, through the tree's gate - which this fixture lacks, so the claim raises
-    let full: String = (1..=49).map(|n| format!("- [ ] T{n:02} t\n")).collect();
+    let full = (1..=49)
+        .map(|n| format!("- [ ] T{n:02} t\n"))
+        .collect::<Vec<_>>()
+        .concat();
     put(
         &root.join("specs/9006-v/tasks.md"),
         &format!("# Tasks\n\n{full}"),
@@ -623,7 +626,11 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         json!({"trigger": "ask:tier-9001-T03-stuck", "why": "and 9001 T05 too"}),
         json!({"fix_of": "ask:x", "task": "9001 T01", "note": "done work"}),
     ];
-    let lines: String = arbiter.iter().map(|v| format!("{v}\n")).collect();
+    let lines = arbiter
+        .iter()
+        .map(|v| format!("{v}\n"))
+        .collect::<Vec<_>>()
+        .concat();
     put(
         &d.join("arbiter.jsonl"),
         &format!("{lines}not json\n[\"T02\"]\n"),
@@ -639,7 +646,11 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         json!({"repair": "r3", "feature": "9005-z", "tasks": ["T02"]}),
         json!({"repair": "r4", "feature": "9001-x", "tasks": ["T01"]}),
     ];
-    let text: String = repairs.iter().map(|v| format!("{v}\n")).collect();
+    let text = repairs
+        .iter()
+        .map(|v| format!("{v}\n"))
+        .collect::<Vec<_>>()
+        .concat();
     put(&common.join("l7r-lane/repairs.jsonl"), &text);
     let claim = |slug: &str| {
         let p = root.join(format!("specs/9003-{slug}"));

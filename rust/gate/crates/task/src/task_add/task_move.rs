@@ -24,7 +24,7 @@
 // THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `speckit::withdrawn_box` reads, its line
 // otherwise kept. Nothing is staged or committed: the session files the move (`make file-staged`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -351,11 +351,11 @@ pub(crate) fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result
     let mut repaired = 0;
     if let Some(common) = &s.common {
         let path = common.join(l7r_shared::pool_hold::FILE);
-        let v = json_at(&path, Value::Null);
-        if !v.is_null() {
+        let holds = json_at(&path, Value::Null);
+        if !holds.is_null() {
             write_file(
                 &path,
-                format!("{}\n", renamed(&v, &m.closing, &m.moved)).as_bytes(),
+                format!("{}\n", renamed(&holds, &m.closing, &m.moved)).as_bytes(),
             )?;
         }
         l7r_shared::lane_log::write::edited(common, &mut |t: &str| {
@@ -480,11 +480,13 @@ fn reviewed(
 
 // Every copy of each moved box, in every file it stands in, ticked `Withdrawn <date>: moved to <new>` (D12).
 fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
-    let mut files: BTreeMap<&str, ()> = BTreeMap::new();
-    for b in found.copies.values().flatten() {
-        files.insert(&b.file, ());
-    }
-    for file in files.keys() {
+    let files: BTreeSet<&str> = found
+        .copies
+        .values()
+        .flatten()
+        .map(|b| b.file.as_str())
+        .collect();
+    for file in files {
         let path = d.join(file);
         // a file the gather read, so one gone since (a race with a hand edit) is written back empty
         let text = std::fs::read_to_string(&path).unwrap_or_default();

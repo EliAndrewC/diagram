@@ -338,10 +338,6 @@ fn a_push_that_fails_twice_is_one_integrate_entry_with_no_eject_line_and_the_bat
         .contains("push failed twice"));
 }
 
-// A first-pass hold of the task the `waits` file names first unless the landing's set also holds the one it names second (464 T12):
-// `waits-text` printed, the landing red - the hold a prefix meets that cuts off the task its change waits for.
-const WAITS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/waits\" ]; then a=$$(cut -d' ' -f1 \"$$c/waits\"); b=$$(cut -d' ' -f2 \"$$c/waits\"); case \" $(T) \" in *\" $$a \"*) case \" $(T) \" in *\" $$b \"*) ;; *) cat \"$$c/waits-text\"; exit 1;; esac;; esac; fi\n";
-
 // A candidate that cannot merge `origin/main` files its ONE `integrate` entry and ends its batch; the next poll forms no batch while
 // neither `develop` nor `origin/main` has moved (464 T11: a batch formed and ended on every poll), and forms one as soon as main moves.
 #[test]
