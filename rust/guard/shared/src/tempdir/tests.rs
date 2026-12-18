@@ -171,7 +171,8 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
             .status()
             .unwrap();
         assert!(sent.success());
-        let ended = (0..5000).find_map(|_| {
+        // the ending's ceiling 30 s: under the lane's coverage run at load 20 the instrumented child outlived 10 s (lane-570, r607)
+        let ended = (0..15000).find_map(|_| {
             std::thread::sleep(Duration::from_millis(2));
             child.0.try_wait().unwrap()
         });

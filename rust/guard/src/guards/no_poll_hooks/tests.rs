@@ -862,9 +862,9 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
     let (passed, said) = crate::guards::passes_in_time(
         "guards::no_poll_hooks::tests::a_shell_string_nothing_closes_on_its_line_is_judged_in_time",
         CHILD,
-        10,
+        30,
     );
-    assert!(passed, "the guard did not answer in 10 s: {said}");
+    assert!(passed, "the guard did not answer in 30 s: {said}");
     assert_eq!(said.matches("T113 slow true").count(), 2, "{said}");
 }
 

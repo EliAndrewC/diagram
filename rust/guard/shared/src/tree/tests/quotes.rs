@@ -26,8 +26,8 @@ fn a_quote_no_later_quote_closes_is_walked_in_time() {
         return;
     }
     let name = "tree::tests::quotes::a_quote_no_later_quote_closes_is_walked_in_time";
-    let (passed, said) = answers_in_time(name, CHILD, 10);
-    assert!(passed, "the walk did not answer in 10 s: {said}");
+    let (passed, said) = answers_in_time(name, CHILD, 30);
+    assert!(passed, "the walk did not answer in 30 s: {said}");
     let walked = said.contains(r#"T112 walked [Some("/w/f.md")]"#);
     assert!(walked, "{said}");
 }

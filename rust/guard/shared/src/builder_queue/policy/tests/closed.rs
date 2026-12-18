@@ -231,4 +231,15 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     staging();
     let (closed, _) = read();
     assert!(closed.is_empty(), "{closed:?}");
+    // no `staging` at all: no spec is read there, so no feature reads closed and nothing is named
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["update-ref", "-d", crate::builder_queue::facts::STAGING]),
+    )
+    .unwrap();
+    assert!(ran.status.success(), "{ran:?}");
+    let (no_staging, _) = read();
+    assert!(no_staging.is_empty(), "{no_staging:?}");
 }

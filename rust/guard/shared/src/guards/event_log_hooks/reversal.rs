@@ -190,8 +190,7 @@ pub(super) fn reversal(log: &Path, path: &Value, old: &Value, new: &Value) -> bo
 pub(super) fn has_rounds(root: &Path, path: &str) -> bool {
     let subject = crate::checks::rounds::subject_of_path(path);
     let state = crate::checks::state_path(&root.to_string_lossy())
-        .map(|p| crate::checks::load(&p))
-        .unwrap_or(Value::Null);
+        .map_or(Value::Null, |p| crate::checks::load(&p));
     let on = |d: &Value| {
         d.get("subjects")
             .and_then(Value::as_array)

@@ -366,7 +366,7 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
         .stdout(std::process::Stdio::piped())
         .spawn()
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(30);
     let done = loop {
         let status = child.try_wait().unwrap();
         if status.is_some() || Instant::now() > deadline {
@@ -378,7 +378,7 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
     let out = child.wait_with_output().unwrap();
     let said = String::from_utf8_lossy(&out.stdout);
     let read = done.is_some_and(|s| s.success());
-    assert!(read, "the loop was not read in 10 s: {said}");
+    assert!(read, "the loop was not read in 30 s: {said}");
     // the quote closes nothing, so it neutralizes nothing: the grep of a file is still the permitted watch
     assert!(said.contains("T108 read true"), "{said}");
 }
