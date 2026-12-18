@@ -209,3 +209,4 @@
 {"id": "RN-209", "source": "docs/process/reviewer-notes.md", "anchor": "How narrow the builders' overlap rule should be", "status": "UNCOVERED", "returns": []}
 {"id": "RN-210", "source": "docs/process/reviewer-notes.md", "anchor": "Where coverage runs in the pipeline: builders, promotion or validation only", "status": "UNCOVERED", "returns": []}
 {"id": "RN-211", "source": "docs/process/reviewer-notes.md", "anchor": "When the GM's words read as a requirement change", "status": "UNCOVERED", "returns": []}
+{"id": "RN-212", "source": "docs/process/reviewer-notes.md", "anchor": "Which kinds of task still earn the plan review and the validation review", "status": "UNCOVERED", "returns": []}
