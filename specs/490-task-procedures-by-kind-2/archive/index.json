@@ -62,6 +62,9 @@
       ],
       "T65": [
         "tasks-done/006-T65-T65.md"
+      ],
+      "T59": [
+        "tasks-done/007-T59-T59.md"
       ]
     }
   },
@@ -81,7 +84,8 @@
       "tasks-done/003-T58-T58.md",
       "tasks-done/004-T62-T62.md",
       "tasks-done/005-T02-T02.md",
-      "tasks-done/006-T65-T65.md"
+      "tasks-done/006-T65-T65.md",
+      "tasks-done/007-T59-T59.md"
     ]
   },
   "bound": 20000
