@@ -48,3 +48,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Also, it occurs to me that it would be nice for me to see the current number of, uh, I guess what we would call them queued tasks, which is to say tasks which are not currently held. So things that the scheduler is prioritizing that will get a builder when one becomes available. So this could be displayed as e.g. `6 / 6 builders active, 17 queued`.
 
 (the GM, 2026-12-18; folded into 489 T72)
+
+## 2026-12-18: the go-ahead on the slot-queuing order (T59, T73, T74 first; T58 held for T74)
+
+> Okay, that sounds good. So yes, please go ahead and go through the steps that you feel are optimal, because I agree based on the numbers that you have presented that that is the way that we should move forward. So please proceed with that.
+
+(the GM, 2026-12-18, on 489 T56's figures: the narrower overlap rule (T59) and the run list's dry line (T73), then a fourth wide place on trial (T74); 489 T58 held as the fallback, withdrawn if T74's place holds, its order-by-kind form alone if not)
