@@ -43,3 +43,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T19 [kind: local/tooling] (waits: T17-T18 land) the session's, no builder's: make tooling-home run on /diagram once main holds T17 and T18 (plan D7; spec US4 scenarios 3 and 4): the status listing before and after recorded, each name a link at the old path and the file itself at the new, one make claim PEEK=1 from a tree on the old code and one from the new giving the same next number; deletes nothing
       research: rendering
+- [ ] T20 [kind: structural/tooling] (waits: T16-T19 land) the old paths end (plan D7; spec SC-005): once every tree of git worktree list holds T18's commit, the fallback, the links and the old .gitignore lines removed, the session running the removal in /diagram; the gate, a claim, a trial's start and the source archive's search run in a tree with no .specify/
+      research: rendering
