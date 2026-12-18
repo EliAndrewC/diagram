@@ -36,6 +36,7 @@ fn hand<'a>(
 // The events of the lane's log under `common`, in order.
 fn events(common: &Path) -> Vec<String> {
     log::read(common)
+        .to_vec()
         .iter()
         .map(|v| v["event"].as_str().unwrap_or_default().to_owned())
         .collect()
@@ -101,7 +102,7 @@ fn a_hold_placed_by_hand_survives_the_hand_landing() {
     h.place("the hand landing of 461 T12");
     h.lift();
     assert_eq!(standing(&common), Some(mine));
-    assert!(log::read(&common).is_empty());
+    assert!(log::read(&common).to_vec().is_empty());
     assert!(
         said.borrow().starts_with("lane: a hold stands already ("),
         "{}",

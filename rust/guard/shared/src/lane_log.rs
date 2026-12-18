@@ -44,6 +44,7 @@ use std::path::Path;
 use serde_json::Value;
 
 pub mod kept; // GUARD_EDIT_OK: 477 T371 - a slow guard: the logs' lines a reader reads, kept by the logs' growth
+pub mod tail; // GUARD_EDIT_OK: 477 T733 - the logs read once, their appended bytes alone after
 pub mod write;
 
 // A JSON-lines file's objects: none for a missing file, and a line that does not parse - the torn last line of a killed writer -
@@ -52,7 +53,9 @@ pub mod write;
 pub fn lines_of(file: &Path) -> Vec<Value> {
     #[cfg(test)]
     PARSED.with_borrow_mut(|p| p.push(file.to_path_buf())); // GUARD_EDIT_OK: feature 470 T141 - a test build counts the parses
-    parse_lines(&std::fs::read_to_string(file).unwrap_or_default())
+                                                            // GUARD_EDIT_OK: 477 T733 - the runner's logs kept parsed, their appended bytes alone read after
+    tail::lines(file)
+        .unwrap_or_else(|| parse_lines(&std::fs::read_to_string(file).unwrap_or_default()))
 }
 
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: a JSON-lines file parsed in only the lines its reader can read
@@ -64,6 +67,9 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(test)]
     PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    if let Some(kept) = tail::lines_holding(file, tokens) {
+        return kept; // GUARD_EDIT_OK: 477 T733 - the runner's kept rows, filtered by the same tokens
+    }
     parse_lines(&kept_lines(
         &std::fs::read_to_string(file).unwrap_or_default(),
         tokens,

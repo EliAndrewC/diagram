@@ -504,7 +504,7 @@ fn evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Vec<Value>, Vec<Strin
 
 // The tasks the entry's changes hand in, as their done lines name them (`<feature> <tasks>`), once each.
 fn handed(common: &Path, r: &Repair) -> Vec<String> {
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let mut out: Vec<String> = Vec::new();
     for c in &r.changes {
         let detail = pool
@@ -563,7 +563,7 @@ fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
 // `folded::park`, T58's), the commit kept for a carry by hand. A repair already answered or never handed in parks nothing.
 fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &str) -> Reply {
     let id = entry["repair"].as_str().unwrap_or_default();
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     if l7r_shared::lane_log::mooted(&pool, id).is_some() {
         return refuse(
             format!("repair-moot: {id} is not open (answered moot already) - nothing to close\n"),
@@ -635,7 +635,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     if standing.is_empty() {
         return Vec::new();
     }
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let mut out = Vec::new();
     for entry in crate::repairs::read(common) {
         let id = entry["repair"].as_str().unwrap_or_default().to_owned();
@@ -815,7 +815,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
             1,
         );
     }
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     if change_mooted(&pool, &full) {
         return refuse(
             format!(

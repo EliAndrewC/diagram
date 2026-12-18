@@ -143,7 +143,7 @@ pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> boo
         return false;
     }
     let repair = lane[at]["repair"].as_str().unwrap_or_default();
-    let dones = crate::log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let dones = crate::log::pool(common);
     let answer = dones
         .iter()
         .rev()

@@ -692,7 +692,7 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
     assert_eq!(holder(&w.common), Some(child.id()));
     let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
     let why = format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &main[..10]);
-    let lines = crate::log::read(&w.common);
+    let lines = crate::log::read(&w.common).to_vec();
     let events: Vec<&str> = lines.iter().filter_map(|l| l["event"].as_str()).collect();
     // the batch neither carried nor run by the old build: left open, the new image's to resume
     assert_eq!(events, ["batch", "start", "rebuild", "rebuilt", "stop"]);
@@ -727,7 +727,7 @@ fn an_exec_that_fails_ends_the_runner_with_a_second_stop_line_saying_so_its_lock
     let launcher = w.land.join("scripts/gates/l7r-gate.sh");
     let said = format!("lane: {}: no such launcher", launcher.display());
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
-    let lines = crate::log::read(&w.common);
+    let lines = crate::log::read(&w.common).to_vec();
     assert_eq!(lines.len(), 6);
     assert_eq!(lines[5]["event"], "stop");
     assert_eq!(lines[5]["why"], json!(format!("error: {said}")));
@@ -748,7 +748,7 @@ fn a_stop_request_left_while_the_runner_found_its_tool_moved_ends_it_before_the_
     );
     assert_eq!(holder(&w.common), None);
     assert!(!super::stop_path(&w.common).exists());
-    assert!(crate::log::batches(&crate::log::read(&w.common))
+    assert!(crate::log::batches(&crate::log::read(&w.common).to_vec())
         .pop()
         .unwrap()
         .open());

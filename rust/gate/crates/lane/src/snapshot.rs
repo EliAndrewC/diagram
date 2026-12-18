@@ -138,8 +138,9 @@ pub(crate) fn line(common: &Path, event: &str, fields: &Value) -> Result<(), Str
 #[must_use]
 pub fn lines(common: &Path) -> Vec<Value> {
     log::read(common)
-        .into_iter()
+        .iter()
         .filter(|l| l["tier"] == TIER)
+        .cloned()
         .collect()
 }
 

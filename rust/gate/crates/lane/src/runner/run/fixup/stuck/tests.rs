@@ -38,7 +38,8 @@ fn batch(changes: &[&str], lines: Vec<Value>) -> Batch {
 }
 
 fn owed(common: &Path) -> Vec<Value> {
-    log::read(common)
+    crate::log::read(common)
+        .to_vec()
         .into_iter()
         .filter(|l| l["event"] == "owed")
         .collect()

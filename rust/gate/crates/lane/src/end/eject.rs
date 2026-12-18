@@ -130,7 +130,7 @@ fn asked(
     {
         return refuse(format!("lane: {short} of batch {id} is already asked ejected - make lane-start runs the batch and ejects it\n"), 1);
     }
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let (feature, tasks) = log::hand_ins(&pool)
         .into_iter()
         .find(|h| h.commit == sha)

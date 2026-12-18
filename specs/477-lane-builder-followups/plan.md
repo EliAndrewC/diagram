@@ -231,8 +231,8 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
   --include=*.rs` outside tests for writes - `lane_log::write::append` and the task crate's `builder_tree.rs` pool-log writer
   each open with `append(true)`, and no other non-test code writes, truncates or renames either log. A grown in-place rewrite
   keeping both hashed runs alike is the risk the `kept` index's `TAIL` GUESS already takes, labeled in `tail.rs`.
-- The live reading of the runner's counters (done item 9) is not a defect but the task's measurement after landing, filed as
-  489 T24 (the successor feature: 477 is at its task cap).
+- Not a defect: the live reading of the runner's counters (done item 9) is the task's measurement after landing, which 489
+  T24 takes (the successor feature: 477 is at its task cap).
 - Shared-crate readers outside the lane crate (`builder_queue::policy::on_main`, `wait_for`, `handout::idle`) still take a copy
   out of the kept rows when the runner calls them, cheaper than the parse they replaced (the timings above). Not a defect: 489
   T24's live counters say whether they matter against the task's bar.
@@ -241,3 +241,19 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 no performance checklist applies.
 
 **Decided by a measurement?** No: the approach is the one T730's record names, and the live figure is 489 T24's.
+
+### T733 repair r608 (check-3064 red: T751's new callers of `log::read` met T733's shared rows)
+
+- **Approach**: T733 changed the lane crate's `log::read` from `Vec<Value>` to `Arc<Rows>` (a slice of `Value` by `Deref`), and
+  T751 (50d5ce4753), landed on develop meanwhile, added three callers (observed 2026-12-17, method: the compiler's errors in
+  check-3064.log) written against the old `Vec`: `dispatch/builder/wound.rs` takes the last matching `owed` row by
+  `.into_iter().rev().find(..)`, and `hold/tests/wind.rs` takes the last row by `.pop()` three times. Each now borrows the shared
+  rows and clones the one row it keeps: `.iter().rev().find(..).cloned()` in `wound.rs`, `.last().cloned()` in `wind.rs`. The
+  rows a caller sees are the same, in the same order; no copy of the whole log is made, as T733 meant.
+- **Red first**: the snapshot check-3064 (bd530abc16 over e408249cbe) did not compile the lane crate - 1 error in the library
+  (E0308 at `wound.rs:66`, `Vec<&Value>` for `Vec<Value>`) and 4 in its test build (that one and 3 E0599, no `pop` on
+  `Arc<Rows>`, at `wind.rs:40`, `:53`, `:94`), `/diagram/.git/l7r-lane/attempts/check-3064.log`. With the fix the crate's 1,252
+  tests pass and its coverage is clean, measured 2026-12-17 (the test summary line of `make builder-checks
+  CRATE="rust/gate/crates/lane"`). The hooks-test reds of that run (check-tool-signals, rust-tooling, pipe-race) are the same
+  compile failure: `l7r-gate` was not built.
+- **Decided by a measurement?** No: a type mend of the files the compiler names.

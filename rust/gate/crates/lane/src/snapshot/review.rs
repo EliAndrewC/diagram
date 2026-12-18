@@ -215,7 +215,7 @@ fn red(
     if !stuck.is_empty() {
         return spent(t, snap, &stuck);
     }
-    let pool = log::lines_of(&t.common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(t.common);
     let hand_ins = log::hand_ins(&pool);
     for (c, units) in &on {
         super::red::one(t, snap, &hand_ins, c, units, snap.d)?;

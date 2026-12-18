@@ -214,7 +214,7 @@ fn red_in(e: &Value, span: (&str, &str)) -> bool {
 // ejection's own error.
 pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let lane = log::read(t.common);
-    let pool = log::lines_of(&t.common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(t.common);
     let hand_ins = log::hand_ins(&pool);
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();

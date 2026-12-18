@@ -67,7 +67,7 @@ impl Waiter {
     pub fn start(w: &Wait) -> Self {
         Self {
             since: None,
-            stops_before: error_stops(&lane_only(log::read(w.common))).len(),
+            stops_before: error_stops(&lane_only(&log::read(w.common))).len(),
             due_before: owed_due::due_open(w.common, secs((w.now)()))
                 .into_iter()
                 .map(|(id, _)| id)
@@ -120,7 +120,7 @@ impl Waiter {
             // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
             // 477 T104: the log whole, the correctness tier's lines kept, for the tier's freeze
             let full = log::read(w.common);
-            let all = lane_only(full.clone());
+            let all = lane_only(&full);
             // THE RUNNER STOPPED ON AN ERROR WHILE THIS WAIT RAN (464 T67): its own `owed` line may have been shown first at a prompt,
             // which moves the same mark, and its `stopped` field tells the death, so nothing else would come - lane-24's runner stopped
             // at 21:45Z on 2026-11-29 and the wait blocked on. Said as the wait's own line, never written: the log already holds the stop
@@ -155,7 +155,7 @@ impl Waiter {
                 // runner, whose lines wake this wait. A hold gone STALE over waiting work is said once ([`held_stale`]): the log and
                 // the hand-ins are read only past the bound
                 if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
-                    let lane = lane_only(log::read(w.common));
+                    let lane = lane_only(&log::read(w.common));
                     let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
                     if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
                         owe(

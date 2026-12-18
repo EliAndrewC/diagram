@@ -91,7 +91,7 @@ fn a_hold_is_recorded_with_its_reason_and_holder_and_a_second_one_is_refused() {
         )
     );
     // its line of the lane's log, the hold's own time, and no batch field
-    let lines = log::read(&common);
+    let lines = log::read(&common).to_vec();
     let last = lines.last().unwrap();
     assert_eq!(
         (&last["event"], &last["reason"], last["utc"].as_str()),
@@ -328,7 +328,7 @@ fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
     };
     assert_eq!(runner::work(&mut run).unwrap(), HELD);
     assert!((clock.get() - 1010.0).abs() < 1e-9);
-    let lines = log::read(common);
+    let lines = log::read(common).to_vec();
     let last = lines.last().unwrap();
     assert_eq!(
         (&last["event"], &last["why"], &last["pid"]),
@@ -342,16 +342,16 @@ fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
         &json!({"batch": "lane-3", "changes": ["fffffff6"]}),
     )
     .unwrap();
-    let before = log::read(common).len();
+    let before = log::read(common).to_vec().len();
     let left = runner::work_cli(common, &|_| Some("0.01".to_owned()));
     assert_eq!(
         (left.code, left.stdout.as_str()),
         (0, "lane: the runner stopped (make lane-hold)\n")
     );
-    assert_eq!(log::read(common).len(), before);
+    assert_eq!(log::read(common).to_vec().len(), before);
     assert!(!runner::lock_path(common).exists());
     // the resume's stand-in, which no loop above reached (a hold ends the runner before any resume): what it would have answered
-    let open = log::batches(&log::read(common));
+    let open = log::batches(&log::read(common).to_vec());
     assert_eq!(resume(&open[0], &[]), Ok(()));
 }
 
@@ -412,7 +412,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     );
     assert_eq!(standing(&common), None);
     assert_eq!(ask("release", &none).stdout, "lane: no hold stands\n");
-    let lines = log::read(&common);
+    let lines = log::read(&common).to_vec();
     let last = lines.last().unwrap();
     assert_eq!(
         (&last["event"], &last["reason"], last["held_since"].as_str()),

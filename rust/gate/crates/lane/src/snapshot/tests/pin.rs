@@ -62,7 +62,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     assert!(!holds(&w, &w.tip(STAGING), "bad2.txt"));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     // the hold the lane's next step reads, filing the ruling's repair
-    let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common));
+    let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common).to_vec());
     assert_eq!(awaited.len(), 1, "{awaited:?}");
     let batch = held["batch"].as_str().unwrap();
     assert_eq!(awaited[0].batch, batch);

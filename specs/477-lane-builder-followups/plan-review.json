@@ -7135,7 +7135,13 @@
    "declared": "spec-fidelity"
   },
   "### T733 Approach (checklist part A)": {
-   "sha256": "8c8fc39c96e326bcb3cb37409fbd891bb26b7ba872627b9da17df91c709c41f5",
+   "sha256": "56a7eb556dcaddf13abd3819c18ca410a3a0ad301c555fa31504a2e8d251546d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T733 repair r608 (check-3064 red: T751's new callers of `log::read` met T733's shared rows)": {
+   "sha256": "5e7b7a98ebea29aaf0f8beca9e6fb29d2bf302169f90f43b4d22e6971ce0e7ab",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -30166,6 +30172,84 @@
      "summary": "Order: after T730, beside T732; T734 builds on this reader. Exits: Green the shared and lane crates' tests; Red recorded and ruled through make arbiter-ask",
      "class": "within",
      "why": "Scheduling and exits decide nothing the task line left open about scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T733 Approach (checklist part A)",
+    "### T733 repair r608 (check-3064 red: T751's new callers of `log::read` met T733's shared rows)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only the two append-only logs (KEPT_LOGS) are kept and read by their appended bytes; every other file is read whole as before",
+     "class": "within",
+     "why": "The task's goal is that the runner stops re-reading its logs every poll; keeping the reader to those logs narrows nothing asked."
+    },
+    {
+     "id": "D2",
+     "summary": "Every reader's lines equal a whole-file read in order; a torn last line not kept, a non-JSON line skipped, a non-UTF-8 file reads as no lines",
+     "class": "within",
+     "why": "Preserves the existing readers' output; no behavior asked to change is kept or dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "A truncated, replaced (other inode), missing, or prefix/head-changed log is read afresh",
+     "class": "within",
+     "why": "Correctness guard of the tail reader, reusing lane_log::kept's rewrite test."
+    },
+    {
+     "id": "D4",
+     "summary": "A log rewritten in place, grown, with both hashed runs alike is served as appended (left, risk the kept index's TAIL GUESS already takes)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 2's CLEAR ruling: the reader keeps only the two logs, whose every non-test writer opens with append(true) (observed 2026-12-17 by the stated grep); the case no process produces is no wrong outcome, so leaving it does not defeat the task's purpose."
+    },
+    {
+     "id": "D5",
+     "summary": "Short-lived processes (a guard, make lane) gain no kept copy, so their peak memory does not rise",
+     "class": "within",
+     "why": "Keeps the change from costing memory elsewhere; serves the task's purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "The switch is off in the lane crate's test build (#[cfg(test)] no-op), since some lane tests hand-rewrite a log in place at its length",
+     "class": "within",
+     "why": "The tail reader is tested on its own in lane_log/tail/tests.rs; no production behavior is narrowed, and the rewriting test fakes something no process does."
+    },
+    {
+     "id": "D7",
+     "summary": "The task line's live done bar (per-thread /proc counters) is read after landing by 489 T24; Green here is the crates' tests and the red-first rchar test",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged in substance from round 2 (only reworded this round): the counters can only be read on a runner built from this commit, so reading them before landing is physically impossible; the measurement is not dropped but filed as 489 T24 since 477 is at its task cap."
+    },
+    {
+     "id": "D8",
+     "summary": "Shared-crate readers outside the lane crate (policy::on_main, wait_for, handout::idle) still copy out of the kept rows when the runner calls them",
+     "class": "within",
+     "why": "A difference from the ideal, not a wrong outcome; cheaper than the parse it replaced, and 489 T24's live counters judge whether it matters against the bar."
+    },
+    {
+     "id": "D9",
+     "summary": "HEAD is a new GUESS knob",
+     "class": "within",
+     "why": "A parameter of the reader the task builds; decides nothing the request settled."
+    },
+    {
+     "id": "D10",
+     "summary": "Performance task tagged [perf] on the gate's runner; no engine performance checklist applies",
+     "class": "within",
+     "why": "Classification only."
+    },
+    {
+     "id": "D11",
+     "summary": "Repair r608: T751's three new callers of log::read (wound.rs's reversed find, wind.rs's three pops) borrow the shared Arc<Rows> and clone the one row each keeps (.iter().rev().find(..).cloned(), .last().cloned())",
+     "class": "within",
+     "why": "A type mend the compiler names; the rows each caller sees are the same in the same order, no whole-log copy made, as T733 meant; nothing asked is narrowed."
     }
    ]
   }

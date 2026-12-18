@@ -37,7 +37,7 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
         "lane: the runner (pid {pid}) parks at its next safe point (make lane shows it; make lane-stop NOW=1 ends it at once)\n"
     )));
     assert!(lane_hold::read(&common).unwrap().wind_down);
-    let line = log::read(&common).pop().unwrap();
+    let line = log::read(&common).last().cloned().unwrap();
     assert_eq!(
         (&line["event"], &line["wind_down"]),
         (&json!("hold"), &json!(true))
@@ -50,7 +50,12 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
     // a plain hold, no runner: no wind-down said, and its log line carries no wind_down
     let plain = hold(&common, dir.path(), Some("a landing by hand"), None, 0.0);
     assert!(!plain.stdout.contains("winding down"), "{}", plain.stdout);
-    assert!(log::read(&common).pop().unwrap().get("wind_down").is_none());
+    assert!(log::read(&common)
+        .last()
+        .cloned()
+        .unwrap()
+        .get("wind_down")
+        .is_none());
 }
 
 // A step or resume parked for the wind-down (`runner/run/park.rs`) ends the runner's loop as the hold itself does: its `stop` line
@@ -91,7 +96,10 @@ fn a_parked_step_or_resume_ends_the_runner_as_the_hold_does() {
             moved: &|| None,
         };
         let out = crate::runner::work(&mut run);
-        (out, log::read(common).pop().unwrap()["why"].clone())
+        (
+            out,
+            log::read(common).last().cloned().unwrap()["why"].clone(),
+        )
     };
     let mut ok_resume = |_: &log::Batch, _: &[String]| Ok(());
     let (out, why) = ask(&mut ok_resume, &mut || parked().map(|()| true));

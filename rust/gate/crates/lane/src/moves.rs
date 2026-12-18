@@ -128,7 +128,7 @@ fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Valu
     for c in closed {
         let fields = json!({"move": MOOT, "repair": c.id, "batch": c.batch, "carried": c.carried, "said": c.said});
         if log::append(common, now, MOVE, &fields).is_ok() {
-            made.extend(log::read(common).pop());
+            made.extend(log::read(common).last().cloned());
         }
     }
     made

@@ -149,7 +149,7 @@ pub fn free_closed(
     if closed.code != 0 {
         return closed;
     }
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     for t in l7r_shared::builder_pool::read(common) {
         if t.free() || repair_of(&pool, &t).as_deref() != Some(repair) {
             continue;

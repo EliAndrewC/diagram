@@ -57,9 +57,10 @@ pub fn rewind(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value>
         if super::owe_with(common, env, (batch, repair), brief, Value::Object(m)).is_ok() {
             made.extend(
                 log::read(common)
-                    .into_iter()
+                    .iter()
                     .rev()
-                    .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair),
+                    .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
+                    .cloned(),
             );
         }
     }

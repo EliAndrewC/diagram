@@ -73,7 +73,7 @@ fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
         "{first:?}"
     );
     assert_eq!(sleeps.get(), 0);
-    let lane = log::read(&common);
+    let lane = log::read(&common).to_vec();
     let said = lane.iter().filter(|l| l["why"] == "heartbeat").count();
     assert_eq!(said, 1);
     // re-armed: quiet the rest of the second ceiling, said again at the third
@@ -145,6 +145,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     };
     let heartbeats = || {
         log::read(&common)
+            .to_vec()
             .iter()
             .filter(|l| l["why"] == "heartbeat")
             .count()
@@ -216,6 +217,7 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     assert_eq!(wait(&w).unwrap(), vec!["another line".to_owned()]);
     assert_eq!(sleeps.get(), 1);
     let said = log::read(&common)
+        .to_vec()
         .iter()
         .filter(|l| l["why"] == "heartbeat")
         .count();

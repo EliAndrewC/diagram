@@ -368,7 +368,7 @@ pub fn unserved_line(lane: &[serde_json::Value], hs: &[HandIn]) -> String {
 // nothing waiting walks no history.
 #[must_use]
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let all = log::hand_ins(&pool);
     if all.is_empty() {
         return all;
@@ -423,9 +423,10 @@ pub fn held_stale(
 // The lane's own lines of `all`: the correctness tier's (`"tier": "check"`, 461 T135) left out, so its runner's `start` and `stop`
 // lines are never read as the lane runner's death or restart. Its `owed` lines still wake the wait, read past the mark whole.
 #[must_use]
-pub fn lane_only(all: Vec<serde_json::Value>) -> Vec<serde_json::Value> {
-    all.into_iter()
+pub fn lane_only(all: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    all.iter()
         .filter(|l| l["tier"] != crate::snapshot::TIER)
+        .cloned()
         .collect()
 }
 

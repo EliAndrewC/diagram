@@ -84,7 +84,7 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
 
 impl Shape {
     fn lane(&self) -> Vec<Value> {
-        log::read(&self.common)
+        log::read(&self.common).to_vec()
     }
 
     fn end(&self, batch: Option<&str>, reason: Option<&str>) -> l7r_gate_core::Reply {

@@ -39,7 +39,7 @@ pub(super) fn blocking(
     s: &str,
 ) -> Option<(String, String)> {
     let chain = chain(tree, d, s);
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = crate::log::pool(common);
     let hand_ins = log::hand_ins(&pool);
     let lane = log::read(common);
     let spans = red::spans(&chain, &lane);
