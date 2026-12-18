@@ -1,5 +1,3 @@
-# REVIEWER_CALIBRATION measured again on its landings trigger (479 T39, 2026-12-07)
-
 The trigger: `make process-owed` printed `REVIEWER_CALIBRATION: 159 task(s) landed on origin/main since 2026-12-07, its trigger
 100 - measure it again`. `docs/process/REVIEWER_CALIBRATION/decision.md`'s "Its trigger" asks the measure run again and its line
 added to `measurements.jsonl`.

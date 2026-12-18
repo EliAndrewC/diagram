@@ -5,7 +5,8 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
 
 - `one_ident`: this ident alone records a reviewer's calibration; a reviewer's own decision points here for it.
 - `too_harsh`: a reviewer reads too harsh above `HARSH_WORDING` (0.25) of its findings fixed with no visible change, or above
-  `HARSH_OVERTURNED` (0.25) of its capped-round rulings whose `reviewer` field says `overturned`.
+  `HARSH_OVERTURNED` (0.25) of its capped-round rulings that carry a `reviewer` field being `overturned` (a ruling with no
+  field is in no share).
 - `too_lenient`: a reviewer reads too lenient above a `LENIENT_PASS` (0.9) pass rate with `LENIENT_REGRESSIONS` (1) or more
   `[regresses: <ref>]` marks naming a change a run it passed names.
 - `min_runs`: under `MIN_RUNS` (20) runs a reviewer reads `too few runs`, neither harsh nor lenient.
