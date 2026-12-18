@@ -80,8 +80,8 @@ that is). The GM sees the list before anything is deleted.
    it, and the inventory's author has opened that decision or check and found the rule there, not judged it by its title.
 3. **Given** a rule ruled still wanted, **When** its row is read, **Then** it names the decision or document that owns the subject
    and will hold it.
-4. **Given** the inventory done, **When** the GM is shown the list, **Then** it gives every rule ruled dropped, with why it no
-   longer matters, and every rule ruled already enforced, with what enforces it, and says that the change log is not carried.
+4. **Given** the inventory done, **When** the GM is shown the list, **Then** it gives every rule ruled dropped (US3 scenario 3's
+   among them), with why it no longer matters, and every rule ruled already enforced, with what enforces it, and says that the change log is not carried.
 5. **Given** the GM has not answered the list, **When** any task of this feature would delete a file or a rule, **Then** it waits;
    the moves of US4 and the rename of US5, which delete nothing, do not wait on it.
 6. **Given** the GM's answer changes a ruling, **When** the rulings are carried out, **Then** the row says what he said and is
@@ -108,9 +108,13 @@ that is). The GM sees the list before anything is deleted.
    with the code of ours that served only them: `l7r-gate speckit` (`rust/gate/crates/author/src/speckit.rs`) and its tests.
 2. **Given** a template under `.specify/templates/`, **When** it is ruled ours or unused, **Then** it is ours where anything outside
    Spec Kit's own commands and scripts reads it, by a search the task records, and unused otherwise.
-3. **Given** an unused template carrying rules this project wrote into it, **When** the inventory is made, **Then** those rules are
-   rows in it like the constitution's (a choice: `tasks-template.md` holds rules dated to the GM, such as the three research boxes
-   of 2026-08-27, and a grep of its name on 2026-12-18 found no reader but Spec Kit's `setup-tasks.sh`).
+3. **Given** any file this feature deletes - a skill, a script, an extension or its settings, a template - carrying a rule this
+   project wrote into it, **When** the inventory is made, **Then** that rule is a row in it like the constitution's, ruled and shown
+   to the GM with them. The search that finds them: each file to be deleted whose sha256 is not the one Spec Kit recorded at its
+   install (`.specify/integrations/claude.manifest.json` and `speckit.manifest.json`), or that they do not list, is read whole. Known
+   today: `speckit-specify/SKILL.md` (no feature branch, the claimed number, the request saved verbatim, the speed-feature and port
+   rules), `extensions.yml` (no feature branches), `setup-plan.sh` (never over an existing plan) and `tasks-template.md` (the three
+   research boxes).
 4. **Given** a live document that sends a reader to a `/speckit-` command, **When** it is read after the deletion, **Then** it gives
    the route this project uses: the claim, the GM's words, the spec and its review, the plan sections, the tasks.
 
@@ -123,20 +127,24 @@ that is). The GM sees the list before anything is deleted.
    that scanned them under `.specify/` scan them there.
 2. **Given** the plan template's Constitution Check, **When** the rulings are carried out, **Then** each of its lines follows the
    ruling of the rule it checks: kept and pointed at the new home, or deleted (a choice).
-3. **Given** the state kept under a `.specify/` and never committed - each tree's `feature.json`, and in the mirror the claim ledger,
-   the download ids, the sources ledger, the source archive, the page and model caches, with their locks - **When** the move lands,
-   **Then** it stands in the new home with nothing lost, downloaded again or committed.
-4. **Given** sessions and builders' trees on code from before the move, **When** one of them and one on the new code both claim a
-   feature number, **Then** they get different numbers: the two never hold separate locks or ledgers.
+3. **Given** the state kept under a `.specify/` and never committed, **When** the move lands, **Then** it stands in the new home with
+   nothing lost, downloaded again or committed: each tree's `feature.json`, and in the mirror everything
+   `git -C /diagram status --porcelain --ignored -- .specify` lists at the move - on 2026-12-18 `feature-numbers.jsonl`,
+   `download-ids.jsonl`, `prefixes.jsonl` and `sources-consulted.jsonl`, each with its `.lock`, `source-archive/` with its `.lock`
+   and `source-archive.unpushed`, `search-seen/`, `page-cache/` and `model-cache/`.
+4. **Given** sessions and builders' trees on code from before the move, **When** one of them and one on the new code both take a
+   number from the same shared ledger - a feature number, a download id, or a glossary, question or source number
+   (`prefixes.jsonl`) - **Then** they get different numbers: the two never hold separate locks or ledgers.
 
 ### User Story 5 - The name leaves our code (Priority: P2)
 
 **Acceptance Scenarios**:
 
 1. **Given** 494 T39 and T40 landed, **When** the rename lands, **Then** our modules, commands, make targets and scripts no longer
-   carry "speckit" in a name, `make speckit-todo` and the shared crate's `speckit` module among them, and each behaves as it did
+   carry "speckit" in a name, nor their comments Spec Kit's name (FR-011's exception aside), `make speckit-todo` and the shared crate's `speckit` module among them, and each behaves as it did
    before.
-2. **Given** 494 T39 or T40 still open, **When** this feature's tasks are offered, **Then** the rename is not, and the rest are.
+2. **Given** 494 T39 or T40 still open, **When** this feature's tasks are offered, **Then** the rename, the comments in code files
+   with it, is not, and the rest are, FR-008's live documents among them.
 
 ### Edge Cases
 
@@ -146,7 +154,8 @@ that is). The GM sees the list before anything is deleted.
 - The constitution amended, or a new citation of it written, while this feature is open: the inventory gains the row, and the search
   before the deletion (SC-003) finds the citation.
 - 494 T39 or T40 withdrawn instead of landed: the rename no longer waits on it.
-- Code that reads records written before the change, such as event-log rows naming a `speckit-plan` skill: FR-011's exception.
+- Code that reads records written before the change, such as the where-time reader of event-log rows in the category
+  "spec-kit step": FR-011's exception.
 
 ## Requirements
 
@@ -154,9 +163,9 @@ that is). The GM sees the list before anything is deleted.
   its ground: already enforced by a process decision or check, so deleted; still wanted, so moved to the decision or document that
   owns it; no longer matters, so dropped (the proposal; US1 scenarios 1 to 3).
 - **FR-002**: Nothing is deleted before the GM has seen the list of what would go. "Nothing" is read literally: Spec Kit's commands
-  and files wait as the constitution does. The list gives the rules dropped and the rules deleted as already enforced, and names the
-  change log. That he has seen it is shown by a message of his that answers it; his approval of each row is not asked. (The proposal;
-  the list's extent and the evidence are choices; US1 scenarios 4 to 6.)
+  and files wait as the constitution does. The list gives the rules dropped and the rules deleted as already enforced, the
+  constitution's and FR-007's, and names the change log. That he has seen it is shown by a message of his that answers it; his approval of each row is not asked. (The proposal;
+  the list's extent and the evidence are choices; US1 scenarios 4 to 6, US3 scenario 3.)
 - **FR-003**: A rule still wanted stands in its new home, with the GM's words it quotes, before the constitution is deleted or in the
   same landing (the proposal; US2 scenario 1).
 - **FR-004**: The constitution is deleted once its rulings are carried out, and its change log is carried nowhere; git history holds
@@ -164,20 +173,23 @@ that is). The GM sees the list before anything is deleted.
 - **FR-005**: Every citation of the constitution in a live file, in whatever form, is repointed to what now holds the rule, or removed
   where the rule was dropped (a choice; US2 scenarios 2 and 3). Exceptions, for `spec-fidelity` to rule on: the GM's quoted words and
   his source blocks, which are never edited, and the records of past work - `specs/`, `docs/records/`, a decision's `history.md` and
-  the captured commands in `tests/hooks/fixtures/` - which say what was so when written.
+  its `measurements/`, the captured commands in `tests/hooks/fixtures/`, and tracked captured output such as `.scratch/` - which say
+  what was so when written.
 - **FR-006**: Spec Kit's 14 commands, its scripts, extensions, integrations, workflows and their settings are deleted, with the code of
   ours that served only them (the proposal for the commands, scripts and extensions; the rest, Spec Kit's own files too, is this
   spec's reading; US3 scenario 1).
-- **FR-007**: A template nothing outside Spec Kit's commands and scripts reads is deleted with them; a rule of ours it carries is first
-  ruled in the inventory (choices; US3 scenarios 2 and 3).
+- **FR-007**: A template nothing outside Spec Kit's commands and scripts reads is deleted with them. A rule of ours in any file this
+  feature deletes - skill, script, extension, settings or template - is first a row in the inventory, found by US3 scenario 3's
+  search; one still wanted is moved as FR-003 says, before its file goes (choices; US3 scenarios 2 and 3).
 - **FR-008**: Live documents that direct a reader to Spec Kit's commands give the route this project uses instead, CLAUDE.md first (a
-  consequence of FR-006; his words: "our own custom instructions"; US3 scenario 4). Live documents and comments that only name it,
-  as in "a spec-kit feature", drop the name (a choice, from his "get rid of Spec Kit entirely").
+  consequence of FR-006; his words: "our own custom instructions"; US3 scenario 4). Live documents that only name it, as in
+  "a spec-kit feature", drop the name, and need not wait for the split; comments in code files drop it with FR-011, after the split
+  (a choice, from his "get rid of Spec Kit entirely").
 - **FR-009**: Our own templates and data files, tracked and untracked, move out of `.specify/` to a home of ours, and every reader and
   writer of them follows; where that home is, and its name, are the plan's (the proposal; US4 scenarios 1 to 3).
-- **FR-010**: While trees on the old and the new code both run, the shared state has one lock and one ledger, so no number is claimed
-  twice and no row is lost; how is the plan's (a consequence of FR-009; US4 scenario 4).
-- **FR-011**: "speckit" is replaced in our code's names and make targets after 494 T39 and T40 land, with no behavior changed; the new
+- **FR-010**: While trees on the old and the new code both run, the shared state has one lock and one ledger, so no feature
+  number, download id or prefix is given twice and no row is lost; how is the plan's (a consequence of FR-009; US4 scenario 4).
+- **FR-011**: "speckit" is replaced in our code's names, its comments and make targets after 494 T39 and T40 land, with no behavior changed; the new
   names are the plan's (the proposal; US5). Exception, for `spec-fidelity` to rule on: code that reads records written before the
   rename goes on recognizing the old name in them.
 - **FR-012**: At every landing of this feature, filing, claiming, specifying, planning, reviewing, building and ticking work as they do
@@ -185,8 +197,9 @@ that is). The GM sees the list before anything is deleted.
 
 ## Success Criteria
 
-- **SC-001** (FR-001): every heading and numbered clause of the constitution is covered by at least one inventory row, checked by a
-  second reader who looks for a rule with no row.
+- **SC-001** (FR-001, FR-007): every heading and numbered clause of the constitution, and every file US3 scenario 3's search gives,
+  is covered by at least one inventory row or marked as holding no rule of ours, checked by a second reader who looks for a rule
+  with no row.
 - **SC-002** (FR-002): the GM's answer to the list is dated and quoted in this feature's record, and the first commit that deletes
   anything comes after it.
 - **SC-003** (FR-004, FR-005): `constitution.md` is gone, and a search for "constitution" and for "Principle" or a bracketed "(N)" with a
@@ -195,13 +208,17 @@ that is). The GM sees the list before anything is deleted.
 - **SC-004** (FR-003): for every row ruled still wanted, the home it names holds the rule.
 - **SC-005** (FR-006, FR-007, FR-009): `git ls-files .specify .claude/skills` lists no Spec Kit file, and no `.specify/` directory is
   needed by any tool: the gate, a claim, a trial's start and the source archive's search run in a tree without one.
-- **SC-006** (FR-010): a test in which the old path's claim and the new one run at once yields two different numbers.
+- **SC-006** (FR-010): for each ledger that hands out numbers - feature numbers, download ids and prefixes - a test in which the old
+  path's taker and the new one run at once yields two different numbers.
 - **SC-007** (FR-011, FR-008): a search for "speckit", "spec-kit" and "spec kit" in any case over live files finds only FR-005's and
   FR-011's exceptions.
 - **SC-008** (FR-012): `make done` is green at each landing, and the open-feature list gives the same features before and after the
   rename.
 
 ## Review history
+
+- 2026-12-18, round 1: CHANGES REQUIRED, 4 items (rules in all deleted files; shared state and ledgers; records excepted elsewhere;
+  comments wait for split), applied.
 
 ## Assumptions
 
