@@ -82,3 +82,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Those designations are fine, thank you, and I will let you know if I want additional changes, though I think my main guideline is that I don't want to see the same information represented in two places. So, like, if we say that there's a fix-up running, then we shouldn't also say that there's a fix-up running elsewhere in the same status line or whatever. I don't remember offhand whether that would happen, but it's something that I don't want.
 
 (the GM, 2026-12-18, on 489 T72's marks LR, FU and CR)
+
+## 2026-12-18: the audit's answers - a filing checklist for no-code tasks, validation's review left off
+
+> Yes, I agree with that recommendation. Uh, I also agree that leaving it turned off for validation is good. Um, all of this should go to our process reviewer notes just to make sure that that's the kind of thing that they can, the process reviewer can periodically review in a more systemic way or whatever. And, um, yes, the checklist at filing replacing the plan review does seem like a good idea. I mean, you say the savings is small, but I don't know, 10 million tokens and a couple of hours over 10 days isn't nothing. Uh, I mean, I agree that it's not huge, but, uh every little bit helps. And I think in general that fits in with our general switch to using more checklists for things. I realize we haven't fully made that switch yet or anything, but this is a step in that direction as well.
+
+(the GM, 2026-12-18, answering 489#7 on 489 T82's audit; RN-212, 489 T89)
