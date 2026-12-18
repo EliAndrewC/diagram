@@ -209,6 +209,9 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
                     out.push(Piece::Sep(Sep::List));
                 }
                 piped = ch == '|';
+            } else if !piped && matches!(out.last(), Some(Piece::Pop | Piece::Group(false))) {
+                // a line's end right after a `)` or a `}` ends its list too (490 T73)
+                out.push(Piece::Sep(Sep::List));
             }
             i += 1;
         } else if ch == '(' {

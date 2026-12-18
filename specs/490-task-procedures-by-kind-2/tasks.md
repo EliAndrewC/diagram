@@ -53,5 +53,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T71 [kind: docs/tooling] WHO_MAY_WRITE_WHERE process-drift fix round of T03: /diagram/.git/l7r-close-out/490-T03-drift1.md, every DRIFTED, MISLABELED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident's text made to say what the code does or the disagreement filed and pointed to
       research: rendering
-- [ ] T73 [kind: docs/tooling] WHO_MAY_WRITE_WHERE process-drift fix round of T03: /diagram/.git/l7r-close-out/490-T03-drift1.md, every DRIFTED, MISLABELED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident's text made to say what the code does or the disagreement filed and pointed to
+- [ ] T75 [kind: local/tooling] rust/guard/shared/src/tree/unsure.rs over-reads a cd's failure through an if, a loop or a case (found by T73): 'cd <tree> && for f in a; do touch rel; done' and 'if ! cd <tree>; then exit 1; fi; touch rel' are placed where the shell stood too, so builder-confine refuses a safe write, against WHO_MAY_WRITE_WHERE.git_writes_placed ('a cd whose failure the command does not stop'); read a compound command's separators as its own, as T73 did a brace group's
+      research: rendering
+- [ ] T76 [kind: local/tooling] rust/guard/shared/src/tree/written.rs leaves out a directory a file tool names (found by T73): 'rm -r docs' or 'cp x docs/' in the coordinator's tree names no file, so coordinator_hooks.rs passes it, against COORDINATOR_ONLY_ORCHESTRATES.other_writes; builder-confine reads such a directory itself since T73 (builder_confine_hooks/stray.rs)
       research: rendering

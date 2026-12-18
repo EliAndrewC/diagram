@@ -173,13 +173,45 @@ fn the_escapes_pass_with_a_reason_and_the_bare_token_is_refused() {
     assert!(reason.is_empty(), "{reason:?}");
     let bare = w.bash("echo x > notes.txt  # BUILDER_CONFINE_OK");
     assert!(refusal(&bare).is_some_and(|t| t.contains("no reason")));
-    // the session's grant in the brief opens the Edit and Write tools
+    // the session's grant in the brief opens the Edit and Write tools, and a shell write that gives no reason of its own
     let g = world(
         "grant",
         &["T06"],
         "BUILDER_CONFINE_OK: the job edits the clone's notes\n",
     );
     assert!(g.write(&g.clone.join("notes.txt")).is_empty());
+    assert!(g.bash("echo x > notes.txt").is_empty());
+}
+
+// 490 T73: a directory a file tool names is written, where the command puts it and where a failed `cd` would have.
+// States `WHO_MAY_WRITE_WHERE.builder_confined` and `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+#[test]
+fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not() {
+    let w = world("dir", &["T06"], "");
+    for dir in [&w.clone, &w.tree] {
+        std::fs::create_dir_all(dir.join("rust")).unwrap();
+    }
+    let (tree, named) = (w.tree.display(), w.clone.join("rust"));
+    for cmd in [
+        "rm -r rust".to_owned(),
+        format!("cp {tree}/x.rs {}", named.display()),
+        format!("cd {tree}; rm -r rust"),
+    ] {
+        let said = w.bash(&cmd);
+        let names = refusal(&said).is_some_and(|t| t.contains(&named.display().to_string()));
+        assert!(names, "{cmd}");
+    }
+    for cmd in [
+        format!("cd {tree} && rm -r rust"),
+        // the directory a make or a Python program runs in is no file it names
+        format!("cd {tree}; make plan-section T=T06"),
+        "make -C rust x".to_owned(),
+        format!("cd {tree}; python3 - <<'PY'\nopen('x','w').write('y')\nPY"),
+        // bash refuses a redirect onto a directory
+        "echo x > rust".to_owned(),
+    ] {
+        assert!(w.bash(&cmd).is_empty(), "{cmd}");
+    }
 }
 
 // States `WHO_MAY_WRITE_WHERE.builder_confined`.

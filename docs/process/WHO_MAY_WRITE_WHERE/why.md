@@ -16,14 +16,20 @@ decisions that hold the rest.
   its template's closing `XXX`, is open where no git tree lies above it, since a fixture made there dirties no tree; one made
   inside a tree (`mktemp -p <tree>`) dirties that tree and is refused. The rest of the common git directory is written by the
   tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command
-  names, so they pass unseen. When it fires:
+  names, so they pass unseen. So does the place a `make` or a Python program runs in, which names no file, and a redirect onto a
+directory, which the shell refuses; a directory a file tool names (`rm -r`, a `cp` into it) is a write like a file. When it fires:
   write the same path in the builder's tree, which the refusal names, with `cd <tree> && <command>` in the same call. Its escape
-  is for a job that truly lies outside the tree; for the Edit and Write tools it stands in the brief, since they carry no
-  command and only the dispatching session can say the job lies outside.
+  is for a job that truly lies outside the tree. The Edit and Write tools carry no command, so theirs stands in the brief, as the
+  dispatching session's word that the job lies outside; that word covers the whole job, so a shell write under it passes with no
+  reason of its own.
 - **`git_writes_placed`: a git write is judged where git runs.** A `cd` that fails leaves the next git
   write in the builder's reset place, the coordinator's tree, where a stray commit is filed onward and blocks handouts. So a
   git write is placed where it changes the repository, and every write after a `cd` whose failure the command does not stop is
-  placed in the coordinator's tree as well. A git write here is one of these subcommands
+  placed in the coordinator's tree as well. A command stops a failure by an `exit` or `return` the failure reaches: `cd X || exit 1`,
+  or the `{ ...; exit 1; }` group after the `||`, unless a branch or a loop in the group may skip it; one in a `( ... )` leaves
+  that subshell alone and stops nothing. It reads no `if`, loop or `case` as a whole, so a write in one after `cd X &&`, or
+  after `if ! cd X; then exit 1; fi`, is placed in the coordinator's tree too though the command stops there: the safe write
+  is refused, a gap filed to be closed, and the sure `cd` below passes. A git write here is one of these subcommands
   (`rust/guard/shared/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
   `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `push`, `pull`, `clean`, `tag`, and a `branch`
   that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a

@@ -16,7 +16,8 @@
 // marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
 //
 // WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`shared::tree::written`, the coordinator
-// guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal), outside the places it may write:
+// guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal; and `stray.rs`, a directory a file
+// tool names, 490 T73), outside the places it may write:
 // its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
 // git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
 // common git directory's tooling state is written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes
@@ -27,9 +28,10 @@
 // `init` and the rest the walk reads) is judged at the place it changes, and every write after a `cd` whose failure the command
 // does not stop (`|| exit 1`) also where the shell stood before it - its reset place, the session's clone.
 //
-// The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
-// the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
-// session's grant, since only it can say a builder's job lies outside its tree.
+// The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and a
+// line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching session's grant, since only it can say a builder's job
+// lies outside its tree. The Edit and Write tools, which carry no command, have the brief's line alone; it opens the job's shell
+// writes too, with no token in the command.
 //
 // ITS PLAN READ BY `make plan-section` (472 T23, `plan.rs`): its Read, Grep or shell read of a plan file refused, `PLAN_READ_OK`
 // the escape.

@@ -18,7 +18,7 @@ reset shell needs:
 **Escapes**, a reason of two words and eight characters or more (a GUESS; less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
 `BUILDER_CONFINE_OK="<reason>"` in the command, or the brief's line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write
-tools, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for the other two.
+tools and the job's shell writes, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for the other two.
 
 **Held by the narrower idents:**
 

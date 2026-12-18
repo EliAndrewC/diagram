@@ -186,6 +186,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T73 (WHO_MAY_WRITE_WHERE's process-drift round 1: 3 DRIFTED of 16 claims, 490-T03-drift1.md, 2026-12-18)": {
+   "sha256": "c3e17ba2d89251b3c6cdc2e5010791763832164f3bd78c99b426d776af391b66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "0d867b74b8937f552d128bd984faf9b3932c7e1023503141397975eeb111e490",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1098,6 +1110,46 @@
      "summary": "make task-add writes files= as the ident's directory alone, so the ranking no longer holds a conversion back for each citing file.",
      "class": "within",
      "why": "The task line asks for the list written at filing to be replaced, and the scope is checked from the built set. It serves the GM's 2026-12-18 wish that the trials go first."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T73 (WHO_MAY_WRITE_WHERE's process-drift round 1: 3 DRIFTED of 16 claims, 490-T03-drift1.md, 2026-12-18)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T73-1",
+     "summary": "git_writes_placed keeps where the shell stands after success and after failure, with brace groups' own separators; the two other misreadings the same model corrects, and split.rs's dropped newline, are fixed with it",
+     "class": "within",
+     "why": "Settles a DRIFTED claim by bringing the guard to the ident's text; safe writes pass and a write a failed cd could place in the coordinator's tree is still caught. The extra readings are the same function's placement rule, not new reach."
+    },
+    {
+     "id": "T73-2",
+     "summary": "A directory a file tool names counts as a write, at the command's place and at a failed cd's fallback, so rm -r rust in the coordinator's tree is refused; a make or Python program's place and a redirect onto a directory still pass",
+     "class": "within",
+     "why": "Enforces builder_confined's existing rule. The case beyond the verdict's fallback place passes by the same filter and breaks the same rule, so it is enforcement, not a new one; what still passes is unchanged behavior."
+    },
+    {
+     "id": "T73-3",
+     "summary": "The third DRIFTED claim is settled in the text: card, why.md and the guard's header say the brief's BUILDER_CONFINE_OK line opens a granted builder's shell writes, with a test; the refusal's wording is unchanged",
+     "class": "within",
+     "why": "The task allows the ident's text to be made to say what the code does; nothing in the request rules otherwise, and the guard's behavior does not change."
+    },
+    {
+     "id": "T73-4",
+     "summary": "Compound commands after cd X && and `if ! cd X; then exit 1; fi` stay over-read; why.md says so; filed as T75, before T76",
+     "class": "within",
+     "why": "Not one of the round's three DRIFTED claims, all of which are settled; the text states the code's behavior and the remaining over-refusal is filed with an order, as the task line allows."
+    },
+    {
+     "id": "T73-5",
+     "summary": "written.rs leaving out a directory (the coordinator guard passes rm -r docs) is not fixed here; filed as T76, before T18",
+     "class": "within",
+     "why": "Another ident's rule, outside this ident's drift round; filed with its landing order rather than dropped."
     }
    ]
   }

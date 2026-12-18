@@ -49,6 +49,18 @@
 - **Taken**: where git runs, an unsure `cd` counted as failed (commit cebe51ab85): why.md's `git_writes_placed`.
 - **Reopens**: a builder's git write landing outside its tree unrefused, or a sure `cd` refused.
 
+## A failed `cd`'s doubt, and a directory a file tool names (2026-12-18, 490 T73)
+
+- **Weighed**: the rules' text narrowed to what the guard read, against the guard brought to the text, from the close-out's
+  three disagreements (490 T73's line): an `exit` in a group after `||` read as no stop, a directory a file tool names
+  passed, and the brief's line opening shell writes the card gave it only for the Edit and Write tools.
+- **Rejected**: the text narrowed for the first two: the first refuses a safe write, and the second passes `rm -r` of a
+  directory of the coordinator's tree.
+- **Taken**: the guard brought to the text for those two, `git_writes_placed` and `builder_confined` (why.md); for the third the
+  text brought to the guard, `builder_confined`'s escape. An `if`, a loop or a `case` after a `cd` is left over-read, filed as
+  490 T75.
+- **Reopens**: 490 T75's fix, or a builder's safe write refused after a `cd` whose failure the command stops.
+
 ## One who-may-write-where decision, or three (2026-12-07, 481 T06, T09, T10, T20)
 
 - **Weighed**: the make-only, builder-tree and coordinator-edit guards as three idents, as 481 T02's sort gave them, against one

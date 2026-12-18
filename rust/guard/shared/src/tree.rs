@@ -823,52 +823,50 @@ fn walk_text(
     let (mut stack, mut targets, mut cd_into_main) = (Vec::new(), Vec::new(), false);
     let (mut prev, mut unread) = (None::<String>, false);
     let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write (467 T02)
-    let mut unsure = unsure::Unsure::default(); // where else the shell may stand, a `cd` failed (477 T232)
+    let mut unsure = unsure::Unsure::at(start); // where else the shell may stand, a `cd` failed (477 T232)
     for piece in pieces {
         let (seg, piped) = match piece {
             // a substitution's segments are no upstream of its word's command: the segment before it is (451 T79)
             Piece::Push | Piece::SubPush => {
                 let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
                 let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
-                stack.push((eff.clone(), hint, feeds, dirs, unsure.clone()));
+                stack.push((eff.clone(), hint, feeds, dirs, unsure.enter()));
                 continue;
             }
             Piece::Pop | Piece::SubPop => {
                 if let Some((e, h, feeds, (pwd, oldpwd), u)) = stack.pop() {
                     (eff, hint, unsure) = (e, h, u);
                     moved(&mut env, pwd, oldpwd);
-                    if let Some(p) = feeds {
-                        prev = p;
+                    match feeds {
+                        Some(p) => prev = p,
+                        None => unsure.subshell(),
                     }
                 }
                 continue;
             }
-            Piece::Sep(sep) => {
-                unsure.sep(sep);
+            // a brace group runs in the shell itself: where it stands is the walk's as before (477 T549)
+            Piece::Sep(_) | Piece::Group(_) => {
+                unsure.parted(&piece);
                 continue;
             }
-            // a brace group runs in the shell itself: where it stands is the walk's as before (477 T549)
-            Piece::Group(_) => continue,
             Piece::Seg(s, piped) => (s, piped),
         };
         let upstream = prev.replace(seg.clone()).filter(|_| piped);
         let showing = shown.next().unwrap_or(&seg).clone();
         let toks = words(&seg);
         let elsewhere = unsure.places(eff.as_deref());
-        unsure.ran(toks.first().copied());
-        if matches!(toks.first(), Some(&"cd" | &"pushd" | &"popd")) {
-            unsure.cd(eff.clone());
-        }
         bind::read_where_it_stands(&seg, &mut env, home);
         let at = (&mut eff, &mut hint, &mut cd_into_main);
-        if cd_step(
+        let moves = cd_step(
             (&seg, &toks),
             &mut env,
             (home, main),
             at,
             &mut targets,
             &showing,
-        ) {
+        );
+        unsure.ran((&seg, &toks), eff.as_deref(), piped);
+        if moves {
             continue;
         }
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());

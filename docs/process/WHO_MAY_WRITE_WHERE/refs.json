@@ -128,6 +128,8 @@
     "specs/490-task-procedures-by-kind-2/archive/plan-done/011-T68-T68.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/011-T70-T70.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/012-T68-T74.md",
+    "specs/490-task-procedures-by-kind-2/plan-review.json",
+    "specs/490-task-procedures-by-kind-2/plan.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
@@ -185,6 +187,14 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "485 T140"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "490 T73"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "490 T75"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -411,6 +421,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
       "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",

@@ -10,21 +10,27 @@
 
 use std::path::Path;
 
+use crate::shared::spelled::program_of;
 use crate::shared::tree::walk_judged;
 use crate::shared::tree::written::git_args;
 
-// The places `cmd`, run where `dir` stands, writes beyond the files `written` names: each git write's place where git runs, and
-// every write's place had a `cd` before it failed (a directory there a git write's alone), each absolute and once.
+// The places `cmd`, run where `dir` stands, writes beyond the files `written` names: each git write's place where git runs, each
+// directory a file tool names (490 T73: `rm -r rust`, `cp x <clone>/rust` in the clone passed), and every write's place had a `cd`
+// before it failed, each absolute and once. Left out, where it is a directory: the place a make or a Python program runs in, which
+// is no file it names, and a redirect's target, which bash refuses.
 pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> Vec<String> {
     let walk = walk_judged(cmd, Some(dir).filter(|c| !c.is_empty()), "", home);
     let mut out: Vec<String> = Vec::new();
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
         let git = !t.redirect && git_args(&t.head).is_some();
-        let own = t.path.into_iter().filter(|_| git);
-        let others = t
-            .elsewhere
+        let runs = t.program.is_some() || program_of(&t.head) == "make";
+        let names_dirs = git || !(t.redirect || runs);
+        let is_dir = |p: &String| Path::new(p).is_dir();
+        let own = t
+            .path
             .into_iter()
-            .filter(|p| git || !Path::new(p).is_dir());
+            .filter(|p| names_dirs && (git || is_dir(p)));
+        let others = t.elsewhere.into_iter().filter(|p| names_dirs || !is_dir(p));
         for p in own.chain(others).filter(|p| p.starts_with('/')) {
             if !out.contains(&p) {
                 out.push(p);

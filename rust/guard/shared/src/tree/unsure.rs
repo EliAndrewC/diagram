@@ -4,55 +4,193 @@
 // skips the rest of its and-or list, but the next list (after `;`, a lone `&` or a line's end) runs. WHY: on 2026-12-08 at
 // 20:58:52Z 477 T226's builder ran `cd <scratch>/477-t226-exp && ... git init r && cd r` with no such directory, and its next lines'
 // `git add -A; git commit` ran in its reset shell, the session's clone, committing there: the walk had read every line in `r`.
-// A failure path ends at an `exit` or `return` after `||` (`cd X || exit 1`, `mkdir -p X && cd X || exit 1`); one through a
-// `{ ...; exit 1; }` group is still read as going on (its separators are the group's own), the rare over-reading.
+// So the places are kept apart by how the last command ended: after `&&` runs what its success leaves, after `||` what its
+// failure does, after a list's end both. A failure path ends at an `exit` or `return` (`cd X || exit 1`, `mkdir -p X && cd X ||
+// exit 1`), one inside a `{ ...; exit 1; }` group too (490 T73: its separators are the group's own), unless a branch or a loop in
+// the group may skip it. Over-read still (490 T75): an `if`, loop or `case` after `cd X &&`, whose own separators are read as
+// the list's, and `if ! cd X; then exit 1; fi`, whose exit is read as no failure path's.
 // GUARD_EDIT_OK: feature 477 T232 - a builder's git write after a cd that may fail is judged where the shell stood before it
 
-use super::split::Sep;
+use super::split::{Piece, Sep};
 use super::Target;
 
-// The walk's doubt about where the shell stands.
+// Where the shell may stand once a command ended: in success, and in failure.
 #[derive(Debug, Clone, Default)]
+struct Ends {
+    ok: Vec<String>,
+    failed: Vec<String>,
+}
+
+// A brace group still open: the doubt outside it, the separator it stands after, and whether a branch or a loop opened in it.
+#[derive(Debug, Clone)]
+struct Open {
+    ends: Ends,
+    sep: Sep,
+    branches: bool,
+}
+
+// What a command does to where the shell stands.
+enum Step<'a> {
+    // a `cd`, `pushd` or `popd` to a place, None where the walk cannot tell it
+    Moves(Option<&'a str>),
+    Leaves,
+    Other,
+}
+
+// The walk's doubt about where the shell stands.
+#[derive(Debug, Clone)]
 pub(super) struct Unsure {
-    // where the shell may stand had a `cd` of an earlier list failed
-    others: Vec<Option<String>>,
-    // where it stays if a `cd` of the list now running fails
-    failed: Vec<Option<String>>,
-    // whether the segment now runs after a `||`: on the failure path
-    after_or: bool,
+    // before the command now running, and the separator it stands after
+    ends: Ends,
+    sep: Sep,
+    // once the command now running ends, taken up at its separator: a pipe's later commands run where its first did
+    next: Option<Ends>,
+    groups: Vec<Open>,
+}
+
+// `places` with each of `more` it lacks.
+fn with(mut places: Vec<String>, more: &[String]) -> Vec<String> {
+    for p in more {
+        if !places.contains(p) {
+            places.push(p.clone());
+        }
+    }
+    places
 }
 
 impl Unsure {
-    // The places other than `eff` a segment may now run in, each once.
+    // The shell standing in one of `places`, no command run yet.
+    fn standing(places: Vec<String>) -> Self {
+        let ends = Ends {
+            ok: places,
+            failed: Vec::new(),
+        };
+        Self {
+            ends,
+            sep: Sep::List,
+            next: None,
+            groups: Vec::new(),
+        }
+    }
+
+    pub(super) fn at(start: Option<&str>) -> Self {
+        Self::standing(start.map(str::to_owned).into_iter().collect())
+    }
+
+    // Every place the command now running may run in.
+    fn here(&self) -> Vec<String> {
+        match self.sep {
+            Sep::And => self.ends.ok.clone(),
+            Sep::Or => self.ends.failed.clone(),
+            Sep::List => with(self.ends.failed.clone(), &self.ends.ok),
+        }
+    }
+
+    // The places other than `eff` the command now running may run in, each once.
     pub(super) fn places(&self, eff: Option<&str>) -> Vec<String> {
-        let on_failure = self.failed.iter().filter(|_| self.after_or);
-        let mut out: Vec<String> = Vec::new();
-        for p in self.others.iter().chain(on_failure).flatten() {
-            if Some(p.as_str()) != eff && !out.contains(p) {
-                out.push(p.clone());
-            }
+        let mut here = self.here();
+        here.retain(|p| Some(p.as_str()) != eff);
+        here
+    }
+
+    // A subshell opens: the doubt inside it from here on, the doubt outside given back for its end.
+    pub(super) fn enter(&mut self) -> Self {
+        let inside = Self::standing(self.here());
+        std::mem::replace(self, inside)
+    }
+
+    // The command now running ended, or was skipped by the `&&` or `||` it stands after.
+    fn ended(&mut self, with_ends: &Ends) {
+        let skipped = match self.sep {
+            Sep::And => (&[][..], &self.ends.failed[..]),
+            Sep::Or => (&self.ends.ok[..], &[][..]),
+            Sep::List => (&[][..], &[][..]),
+        };
+        self.next = Some(Ends {
+            ok: with(skipped.0.to_vec(), &with_ends.ok),
+            failed: with(skipped.1.to_vec(), &with_ends.failed),
+        });
+    }
+
+    fn step(&mut self, step: &Step) {
+        let here = self.here();
+        let ends = match step {
+            Step::Moves(to) => Ends {
+                ok: to.map(str::to_owned).into_iter().collect(),
+                failed: here,
+            },
+            Step::Leaves => Ends::default(),
+            Step::Other => Ends {
+                ok: here.clone(),
+                failed: here,
+            },
+        };
+        self.ended(&ends);
+    }
+
+    // A subshell ended: it moved the shell nowhere, and an `exit` in it left the subshell alone.
+    pub(super) fn subshell(&mut self) {
+        self.step(&Step::Other);
+    }
+
+    // The segment `seg` of words `toks` ran, the shell standing in `eff` after it, `piped` whether a pipe feeds it.
+    pub(super) fn ran(&mut self, (seg, toks): (&str, &[&str]), eff: Option<&str>, piped: bool) {
+        // `if x`, `then exit 1`, `for f in a`: what follows in the group may not run
+        let opens = seg.split_whitespace().next().unwrap_or_default();
+        let branch = (super::bind::KEYWORDS.contains(&opens) && opens != "!")
+            || matches!(opens, "for" | "case" | "select");
+        if let Some(g) = self.groups.last_mut() {
+            g.branches |= branch;
         }
-        out
+        let on_path = self.sep != Sep::List
+            || self
+                .groups
+                .last()
+                .is_some_and(|g| g.sep != Sep::List && !g.branches);
+        let step = match toks.first() {
+            // a pipe runs each of its commands in a subshell
+            _ if piped => Step::Other,
+            // a group's own redirects, after its close
+            _ if self.next.is_some() => return,
+            Some(&("cd" | "pushd" | "popd")) => Step::Moves(eff),
+            Some(&("exit" | "return")) if on_path => Step::Leaves,
+            _ => Step::Other,
+        };
+        self.step(&step);
     }
 
-    // A `cd` (or `pushd`, `popd`) from `before`: had it failed, the shell stays there, or wherever else it may stand.
-    pub(super) fn cd(&mut self, before: Option<String>) {
-        self.failed.push(before);
-        self.failed.append(&mut self.others);
-    }
-
-    // A segment whose first word is `head`: an `exit` or `return` on the failure path ends it.
-    pub(super) fn ran(&mut self, head: Option<&str>) {
-        if self.after_or && matches!(head, Some("exit" | "return")) {
-            self.failed.clear();
+    // A separator, or a brace group's opening or close.
+    pub(super) fn parted(&mut self, piece: &Piece) {
+        if let Piece::Sep(sep) = piece {
+            self.sep(*sep);
+        } else {
+            self.group(matches!(piece, Piece::Group(true)));
         }
     }
 
-    // A separator: the list ends at `;` or a line's end, and a `cd` of it that may have failed leaves its place standing.
-    pub(super) fn sep(&mut self, sep: Sep) {
-        self.after_or = sep == Sep::Or;
-        if sep == Sep::List {
-            self.others.append(&mut self.failed);
+    // A separator: the command before it has ended.
+    fn sep(&mut self, sep: Sep) {
+        if let Some(ends) = self.next.take() {
+            self.ends = ends;
+        }
+        self.sep = sep;
+    }
+
+    // A brace group's `{` (`opens`) or `}`: it runs in the shell itself, its separators its own.
+    fn group(&mut self, opens: bool) {
+        if opens {
+            let inner = Self::standing(self.here());
+            self.groups.push(Open {
+                ends: std::mem::replace(&mut self.ends, inner.ends),
+                sep: std::mem::replace(&mut self.sep, inner.sep),
+                branches: false,
+            });
+            self.next = None;
+        } else if let Some(open) = self.groups.pop() {
+            let last = self.next.take();
+            let inner = std::mem::replace(&mut self.ends, open.ends);
+            self.sep = open.sep;
+            self.ended(&last.unwrap_or(inner));
         }
     }
 }
@@ -128,5 +266,47 @@ mod tests {
         );
         // an `exit` that is no failure path's settles nothing
         assert_eq!(lands("cd /a && exit 1; touch g"), [at("/a/g", &["/s/g"])]);
+    }
+
+    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    #[test]
+    fn a_group_s_separators_are_its_own_and_its_exit_ends_the_failure_path() {
+        for after in ["; touch g", "\ntouch g", " > /l/log\ntouch g"] {
+            let cmd = format!("cd /a || {{ echo m; exit 1; }}{after}");
+            assert_eq!(lands(&cmd).pop(), Some(at("/a/g", &[])), "{cmd}");
+        }
+        // inside a group after `&&` the shell is where the `cd` went, inside one after `||` where it stood
+        assert_eq!(lands("cd /a && { echo m; touch f; }"), [at("/a/f", &[])]);
+        assert_eq!(
+            lands("cd /a || { echo m; touch e; exit 1; }"),
+            [at("/a/e", &["/s/e"])]
+        );
+        // a pipe's later commands run where its first does
+        assert_eq!(
+            lands("cd /a && make x | tee log").pop(),
+            Some(at("/a/log", &[]))
+        );
+    }
+
+    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    #[test]
+    fn a_failure_path_that_goes_on_or_may_not_exit_keeps_the_doubt() {
+        for cmd in [
+            // a group with no exit, one whose exit a branch holds, one whose exit an `&&` may skip, a subshell's own exit
+            "cd /a || { echo m; }; touch g",
+            "cd /a || {\nif x; then\nexit 1\nfi\n}\ntouch g",
+            "cd /a || { echo m && exit 1; }; touch g",
+            "cd /a || (echo m; exit 1)\ntouch g",
+            // an exit on no failure path: in a branch, in a function's body
+            "cd /a; if x; then\nexit 1\nfi\ntouch g",
+            "f() { exit 1; }; cd /a; touch g",
+            // a command after the failure path's own success, a `cd` inside a group
+            "cd /a || echo m && touch g",
+            "{ cd /a; }; touch g",
+            // a `}` that closes nothing
+            "cd /a; }; touch g",
+        ] {
+            assert_eq!(lands(cmd).pop(), Some(at("/a/g", &["/s/g"])), "{cmd}");
+        }
     }
 }
