@@ -62,3 +62,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Also, for what it's worth, in terms of the queued count, I do want things which are waiting on another task to be counted if the other task that they are waiting on is itself on the run list and open and not held, or if it's already being worked or whatever. Like, basically, if something is waiting on another task and that task is held, then I don't want the task to count because that task is itself effectively held. But if we have five tasks where they are all sequential, so each of them waits on the previous one, but all-- but the first one is queued, then I want the others to count as queued as well. Make sense?
 
 (the GM, 2026-12-18; 489 T72 amended, the memory limit's task filed)
+
+## 2026-12-18: the status line's lane phrase - no tree, no phase beside "stuck"
+
+> Another change for the status line is I don't need to see which builder something is running in and I do not need to see that something is both checking and stuck, because it is known that it is not moving forward if it is stuck. So, the specific thing that it was doing when it became stuck or whatever is not necessary to be seen or said.. So for instance, currently I see `(checking; stuck - main conflict: r624 running in b2)` and I would like that to instead say `(stuck - main conflict: r624 running)`
+
+(the GM, 2026-12-18; folded into 489 T72)
