@@ -11,8 +11,8 @@
 //    shas, where `make land`'s own carry (`carry_done`) would read the done refs afresh and take a hand-in that moved one after the
 //    batch formed; in the lane's linked tree the carry keeps the done refs (451 T404), and the lane deletes them after the push;
 //    one `carry` line;
-// 3. `make land F=<feature> T="<tasks>" NOTE="<the changes' subjects> - landed by the lane, batch <b>"` there - the gate, the ticks
-//    and the push are the landing's own; a set of SEVERAL features' changes (461 T101) is still ONE landing, one gate and one push:
+// 3. `make land F=<feature> T="<tasks>" NOTE="<the changes' subjects> - landed by the lane, batch <b>"` there - the gate and the
+//    push are the landing's own (it ticks nothing since 486 T07: a box ticks inside its hand-in); a set of SEVERAL features' changes (461 T101) is still ONE landing, one gate and one push:
 //    `F="<f1> <f2>"`, each task written with its feature, `T="<f1>:<task> <f2>:<task>"` ([`tokens`]), the first feature's spec the
 //    one the landing's Phase lines are filed under and the attribution reads; a first-pass row names a task as `T=` wrote it, so
 //    two features' tasks of one id are told apart - its output the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log` (D6 step 1,
@@ -73,7 +73,7 @@
 // THE SEAMS LEFT: a carry refused on the lane's own tree ([`CARRY_REFUSED`]) ends the step with an error after its line, and a `make` that cannot
 // start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review)
 // after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
-// next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE TICKS ([`TICKS`], after a green gate) stops it the same
+// next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE PUSH ([`BEFORE_PUSH`], after a green gate) stops it the same
 // way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`) - but the ledger row's, the batch's first,
 // is answered by the lane: the same set run again once on the tree brought to `origin/main`, carried anew ([`again`], 461 T117).
 //
@@ -560,7 +560,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         runs += 1;
         match land(l, id, &tree, &todo, (runs, b.halving.is_some()), None)? {
             Attempt::Pushed => b.pushed(&todo, runs),
-            // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does; A GATE
+            // THE LEDGER ROW'S REFUSAL BEFORE THE PUSH (461 T117): the set runs again, as a failed push's first time does; A GATE
             // THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again
             Attempt::Again | Attempt::Waited => {}
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
@@ -822,9 +822,19 @@ pub const CARRY_REFUSED: &str = "carry: refused - nothing carried";
 // from the attempt's output as the suites' and the first pass's lines are (461 T19).
 pub const PUSH_FAILED: &str = "land: the push failed (exit ";
 
-// The landing's own line for a refusal after a green gate, before anything is ticked (`land.rs`: the ledger refusal and the writer
-// refusal), read from the attempt's output as [`PUSH_FAILED`] is (461 T109; the round arbiter's ruling on `ask:lane-T301`).
-pub const TICKS: &str = "land: refused before the ticks - ";
+// The landing's own line for a refusal after a green gate, before the push (`land.rs` the ledger refusal, `land/ticks.rs` the writer
+// refusal), read from the attempt's output as [`PUSH_FAILED`] is (461 T109; the round arbiter's ruling on `ask:lane-T301`). Reworded
+// by 486 T21: a landing ticks nothing since 486 T07, so its old words ([`BEFORE_TICKS`]) said a tick that never came.
+pub const BEFORE_PUSH: &str = "land: refused before the push - ";
+
+// The same line as a landing built before 486 T21 words it, still read: the runner and the `make land` it runs in the lane's tree
+// are two builds, so a runner started on the new words may meet a landing's old ones (and a resumed batch's attempt the same).
+pub const BEFORE_TICKS: &str = "land: refused before the ticks - ";
+
+// Is `line` the landing's refusal before the push, in either wording?
+fn before_push(line: &str) -> bool {
+    line.contains(BEFORE_PUSH) || line.contains(BEFORE_TICKS)
+}
 
 // How an attempt ended (step 3).
 enum Attempt {
@@ -836,7 +846,7 @@ enum Attempt {
         commands: Vec<String>,
         attempt: String,
     },
-    // Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]), or a spec row
+    // Its gate green, refused before the push on the ledger row's refusal, the batch's first (461 T117, [`again`]), or a spec row
     // `staging` fixed taken onto the candidate (465 T11, [`spec_taken`]): the same set run again on the tree brought anew.
     Again,
     // Its `make done` refused by the tree's gate lock while another live gate held it (464 T88, [`gate_lock`]): that gate waited

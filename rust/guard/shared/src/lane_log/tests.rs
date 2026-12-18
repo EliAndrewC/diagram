@@ -164,7 +164,7 @@ fn a_batch_s_later_attempts_are_read_from_their_lines() {
     assert_eq!(states(&flaky), BatchState::Halving);
     flaky.push(ev("flaky", json!({"n": 1, "again": true})));
     assert_eq!(states(&flaky), BatchState::Gating(2));
-    // 461 T117: an `again` line (the ledger row's refusal before the ticks) gates the next attempt
+    // 461 T117: an `again` line (the ledger row's refusal before the push) gates the next attempt
     let mut again = lines[..3].to_vec();
     again.push(ev("again", json!({"n": 1, "why": "ledger"})));
     assert_eq!(states(&again), BatchState::Gating(2));

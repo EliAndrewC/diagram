@@ -62,7 +62,7 @@ pub const EVENTS: [&str; 53] = [
     "backup-push",
     // the batch step put off by another holder of the lane's tree's lock (461 T116): `holder`, once a holding, not once a poll
     "tree-held",
-    // a refusal before the ticks the lane answers itself (461 T117): the ledger row's, the set run again once on `origin/main` taken
+    // a refusal before the push the lane answers itself (461 T117): the ledger row's, the set run again once on `origin/main` taken
     // anew - `n`, `why` `ledger`, `line`, `attempt`; or a gate the tree's gate lock refused, its live holder waited out and the same
     // set run again (464 T88) - `n`, `why` `gate`, `pid` (the holder), `line`, `attempt`
     "again",

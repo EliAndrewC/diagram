@@ -240,7 +240,7 @@ fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
 fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
     let red = red_of(Verdict::Unplaced, Vec::new());
     assert_eq!(prefix(&Attempt::Pushed), Prefix::Landed);
-    // a green gate whose push failed, or refused only on the ledger row before the ticks (461 T117): no red prefix
+    // a green gate whose push failed, or refused only on the ledger row before the push (461 T117): no red prefix
     let failed = Attempt::PushFailed {
         line: "l".to_owned(),
         attempt: "a".to_owned(),

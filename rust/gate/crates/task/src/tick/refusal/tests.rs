@@ -162,7 +162,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     put(&root, "docs/records/measurements/a.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
-    assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands and ticks it), then tick");
+    assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick");
     // ...and passes once main holds it - an ancestor of origin/main
     git(&root, &["push", "-q", "origin", "HEAD:main"]);
     put(&root, "scripts/b.py", "y = 1\n");

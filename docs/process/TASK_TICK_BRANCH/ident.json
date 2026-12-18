@@ -183,7 +183,7 @@
     {"tests": "rust/gate/crates/land/src/land/tests.rs::the_stand_in_ledger_write_dirties_its_path", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/tests.rs::every_cheap_refusal_is_said_together_and_nothing_runs_long", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/tests.rs::a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/land/src/land/tests.rs::a_red_long_run_stops_before_the_ticks", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/land/src/land/tests.rs::a_red_long_run_stops_before_the_push", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/tests.rs::the_gate_is_told_the_landing_it_runs_for", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/tests.rs::the_landing_gate_lints_only_its_own_crates", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/tests.rs::a_push_that_merged_says_so", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},

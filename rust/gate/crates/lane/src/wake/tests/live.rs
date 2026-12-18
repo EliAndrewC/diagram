@@ -88,7 +88,7 @@ fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     );
 }
 
-// 461 T107 (its repair): a batch a stopped runner left open (461 T109: a refusal before the ticks after a green gate) lies silent
+// 461 T107 (its repair): a batch a stopped runner left open (461 T109: a refusal before the push after a green gate) lies silent
 // past the bound, and the next runner resumes it, writing no line of the batch until its carries end. The resume is no stall: the
 // silence counts from the runner's `start` line, a stall said before that start does not count as this one's, and a resume silent
 // past the bound is said.

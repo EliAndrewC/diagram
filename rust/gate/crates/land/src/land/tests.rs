@@ -563,7 +563,7 @@ fn a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing() 
 }
 
 #[test]
-fn a_red_long_run_stops_before_the_ticks() {
+fn a_red_long_run_stops_before_the_push() {
     let fx = fx("land-red");
     fx.answer(
         &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),

@@ -17,9 +17,9 @@
 //    `staging` took main before D was frozen), else a merge commit - kept at `refs/l7r/batch/<id>` ([`super::BATCH_REF`]) while the
 //    batch is open, deleted when it ends.
 // 2. GATE AND PUSH: `make land` over the batch's features and every change's tasks, in the candidate (the run's own `land`, T101's
-//    several-feature landing) - the first pass, `make done`, the ticks, the push: the route and its lock unchanged. No change is
+//    several-feature landing) - the first pass, `make done`, the push (no tick, 486 T07): the route and its lock unchanged. No change is
 //    carried: the candidate holds them all, and the landing's own carry (`carry_done`) finds each done commit already held.
-// 3. AFTER THE PUSH main is taken into `staging` in the lane's tree (`take_main`, plan D18), so the ticks and the batch's own commits
+// 3. AFTER THE PUSH main is taken into `staging` in the lane's tree (`take_main`, plan D18), so the batch's own commits
 //    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
 //
 // THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
@@ -492,7 +492,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             }
         };
         let out = match attempt {
-            // the ledger row's refusal before the ticks (461 T117, `again`): the candidate formed again on main taken anew; a gate
+            // the ledger row's refusal before the push (461 T117, `again`): the candidate formed again on main taken anew; a gate
             // the tree's lock refused, its holder waited out (464 T88): the candidate formed again and run
             Attempt::Again | Attempt::Waited => continue,
             Attempt::Pushed => red::Out {

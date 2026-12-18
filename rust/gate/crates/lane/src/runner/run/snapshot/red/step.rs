@@ -200,7 +200,7 @@ fn act(
 pub(in crate::runner::run) enum Prefix {
     // pushed: its changes landed, a green prefix
     Landed,
-    // a green prefix: a green gate whose push failed, or refused only on the ledger row before the ticks
+    // a green prefix: a green gate whose push failed, or refused only on the ledger row before the push
     Green,
     // red in these units: a red prefix unless the fix-up fixed them all
     Red(Vec<String>),

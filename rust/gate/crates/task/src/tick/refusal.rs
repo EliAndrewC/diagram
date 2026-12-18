@@ -396,7 +396,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
             .collect();
         off.sort_unstable();
         off.dedup();
-        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands and ticks it), then tick")));
+        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick")));
     };
     let mut last = &every[at];
     // a later run of the same files lands them, whichever task was active when it ran (T79's own reland was booked to T81)

@@ -21,11 +21,11 @@ impl Land {
     pub(super) fn push(&self, groups: &[Group]) -> Result<i32, String> {
         let (named, plain) = (groups::named(groups), groups::plain(groups));
         // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is pushed - the push would refuse its
-        // dirty clone. The words are the lane's to read (`runner/run.rs`'s `TICKS`)
+        // dirty clone. The words are the lane's to read (`runner/run.rs`'s `BEFORE_PUSH`)
         let writer = self.writer_refusal(&plain)?;
         if !writer.is_empty() {
             self.warn(&format!(
-                "land: refused before the ticks - nothing ticked, nothing pushed: {writer}"
+                "land: refused before the push - nothing pushed: {writer}"
             ));
             return Ok(2);
         }

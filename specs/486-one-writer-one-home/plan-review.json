@@ -330,6 +330,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T21 (wordings that still say a landing ticks after T07: the landing's refusal before the push and its lane readers, the sync script's held-feature line)": {
+   "sha256": "f5614ea7341f7b030dfd0e941a933a6e0c8dacb38ba786bba1d48fbde995be4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "8201f8ab73cceacb92f34ece9f56fefb68dd3f7c22abf6696720e0a88d5a809a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2960,6 +2972,58 @@
      "summary": "No failing test first: a docs restatement with no behavior; the old claim was read false against promoted.rs's header and TASK_TICK_BRANCH's idents.",
      "class": "within",
      "why": "The request asks for no test of this document's wording; the behavior it describes is enforced by FR-009's flow test and SC-002/SC-004 elsewhere. A prose correction carries nothing a test would check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T21 (wordings that still say a landing ticks after T07: the landing's refusal before the push and its lane readers, the sync script's held-feature line)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-words",
+     "summary": "The landing's refusal is reworded to 'land: refused before the push - nothing pushed: <why>', the lane's reader becomes BEFORE_PUSH (before_push) and its stop 'refused before the push at attempt <n>', writers and readers in one change.",
+     "class": "within",
+     "why": "Exactly what the task line asks (reword run.rs TICKS / again.rs 'before the ticks' with their readers in one change); the new words state what the refusal withholds since D3/FR-003 (a landing ticks nothing)."
+    },
+    {
+     "id": "T21-old-words-reader",
+     "summary": "The lane keeps reading the OLD 'before the ticks' line too (BEFORE_TICKS), pinned by a test, because the runner and the make land it runs are two builds and an old landing's line would otherwise read as a red and be halved or ejected.",
+     "class": "within",
+     "why": "Keeps the reworded reader correct across the build skew the change itself creates; it prints no tick wording, adds no behavior the request did not cover, and is the 'with their readers' clause done safely. Not a narrowing: every printed line is still reworded."
+    },
+    {
+     "id": "T21-hold-line-kept",
+     "summary": "The first pass's hold line 'refused before anything ran - nothing landed, nothing ticked' is left as it is.",
+     "class": "within",
+     "why": "The task's object is wordings that say a landing ticks; this line says nothing was ticked, which is true after T07 and names no tick the landing makes, so it is outside what was asked rather than carved out of it. Changing it would be a wording difference, not a defect (constitution XIV)."
+    },
+    {
+     "id": "T21-records-history",
+     "summary": "Records under docs/records/measurements/ quoting the old words, and the task header's past-tense 'a landing settled it in a tick commit of its own on main', stay.",
+     "class": "within",
+     "why": "Historical records and past-tense history do not claim a landing ticks now; the task asks for current wordings that still say a landing ticks. Rewriting a record would falsify it."
+    },
+    {
+     "id": "T21-settled-gone",
+     "summary": "The task line's closing/landing.rs Settled::said item needs no change: 486 T16 removed Settled whole.",
+     "class": "within",
+     "why": "The item is discharged by a landed task, not dropped; nothing of it remains to reword."
+    },
+    {
+     "id": "T21-passing-fixes",
+     "summary": "Beyond the task line's named sites, the sync script's held-feature line is reworded to the hand-in mechanism, and tick/refusal.rs ('lands and ticks it'), run.rs step 3, snapshot.rs steps 2-3, phase.rs push/end lines and the 'before the ticks' comments and test names in land, lane and l7r_shared::lane_log are reworded.",
+     "class": "within",
+     "why": "Each is a wording that still says a landing ticks after T07, which is the task's own title; fixing them here is the task, not an addition."
+    },
+    {
+     "id": "T21-done-measure",
+     "summary": "Done is measured as no 'before the ticks' left in rust/gate/crates/{land,lane} and rust/guard/shared but the kept old-words reader and its test, plus the red run's 7 failures green; exits green on the land, lane and task tests and make builder-checks.",
+     "class": "within",
+     "why": "Tests that only fail when the reworded wording is absent enforce what was asked. The search (O) was over rust/ and scripts/ for 'before the ticks'; the other tick wordings were found in passing and fixed, and none is stated left."
     }
    ]
   }

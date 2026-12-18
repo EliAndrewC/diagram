@@ -478,12 +478,12 @@ impl Land {
             for g in groups {
                 // the passes the claims round made beside the gate (405 T52, D27), filed onto staging, never main (486 T09)
                 self.file_owed_rows(&g.d, &g.tasks)?;
-                // ...AND A PASS THAT WRITE COULD NOT TAKE IS REFUSED HERE, BEFORE THE TICKS (451 T413): the push's ledger row met it
+                // ...AND A PASS THAT WRITE COULD NOT TAKE IS REFUSED HERE, BEFORE THE PUSH (451 T413): the push's ledger row met it
                 // after the gate, on a check dispatched while the gate ran and traced to no task this landing lands
                 let owed = self.ledger_refusal(&g.d, &g.tasks);
                 if !owed.is_empty() {
                     self.warn(&format!(
-                        "land: refused before the ticks - nothing ticked, nothing pushed: {owed}"
+                        "land: refused before the push - nothing pushed: {owed}"
                     ));
                     return Ok(2);
                 }

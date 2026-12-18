@@ -310,7 +310,7 @@ impl Land {
         if !stale.is_empty() {
             stops.push(stale);
         }
-        // ANOTHER WRITER'S CHANGES, NAMED (451 T242), with an open builder handoff naming the clone; asked again before the ticks -
+        // ANOTHER WRITER'S CHANGES, NAMED (451 T242), with an open builder handoff naming the clone; asked again before the push -
         // but not at hand-in, where the tree is the builder's own (461 D4's right column, as the mark's hold and the tripwire below)
         if base.is_none() {
             let writer = self.writer_refusal(&super::groups::plain(groups))?;

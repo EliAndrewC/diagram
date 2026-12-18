@@ -3,10 +3,10 @@
 // [`super::stream`]), and a red attempt's refusal read for the road it takes.
 
 use super::{
-    again, attribute, change_of, disk_floor, fixup, gate_lock, git, in_tree, json, log,
-    log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked, unowned,
+    again, attribute, before_push, change_of, disk_floor, fixup, gate_lock, git, in_tree, json,
+    log, log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked, unowned,
     Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS,
-    PUSH_FAILED, TICKS,
+    PUSH_FAILED,
 };
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -309,10 +309,10 @@ pub(super) fn read_refusal(
             attempt: at,
         });
     }
-    // A REFUSAL BEFORE THE TICKS IS BOOKKEEPING (461 T109, T117; the round arbiter's ruling on `ask:lane-T301`): its gate ran green, so
+    // A REFUSAL BEFORE THE PUSH IS BOOKKEEPING (461 T109, T117; the round arbiter's ruling on `ask:lane-T301`): its gate ran green, so
     // it is no change's red - never halved, ejected or pinned; the ledger row's is run again once on main taken anew, any other stops
     // the runner with the batch open ([`again`])
-    if let Some(line) = output.lines().find(|x| x.contains(TICKS)) {
+    if let Some(line) = output.lines().find(|x| before_push(x)) {
         return again::before_ticks(l, id, n, line.trim(), &at);
     }
     // A FIRST-PASS ROW NAMING ITS CHANGE IS ROUTED, NOT RED (461 T109; the round arbiter's ruling on `ask:lane-T301`, batch 462-10's

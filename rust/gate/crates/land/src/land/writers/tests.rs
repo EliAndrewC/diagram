@@ -51,8 +51,8 @@ fn a_writer_arriving_during_the_gate_ticks_nothing() {
 }
 
 #[test]
-fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_ticks() {
-    // the push step itself, a writer's file there since the wait found the tree clean: refused before anything is ticked
+fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_push() {
+    // the push step itself, a writer's file there since the wait found the tree clean: refused before the push
     let fx = fx("writers-push-step");
     put(&fx.root, "foreign.rs", "x");
     let d = fx.root.join("specs/449-x");
@@ -61,7 +61,7 @@ fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_ticks() {
             .push(&[super::super::Group::one(&d, &["T1".to_owned()])]),
         Ok(2)
     );
-    has(&fx.said().1, "land: refused before the ticks - nothing ticked, nothing pushed: uncommitted changes in the clone, not this landing's: ?? foreign.rs");
+    has(&fx.said().1, "land: refused before the push - nothing pushed: uncommitted changes in the clone, not this landing's: ?? foreign.rs");
     let (status, staged, tasks, subjects) = left(&fx);
     assert_eq!(status, "?? foreign.rs");
     assert_eq!(staged, "");

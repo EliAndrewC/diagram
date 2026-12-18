@@ -14,9 +14,9 @@
 //   machinery's guard suites, a landing cohort run alone, the records and maps they regenerated committed, the work-budget review;
 // - `cohort`: `make cohort-landing`, beside the gate or after it - NESTED in the `gate` line's span, never past it;
 // - `claims`: the wait for the claims round and the ledger rows its passes owe;
-// - `push`: the ticks, their commit, the one push carrying both, a failed push's revert;
-// - `end`: the landing from its arguments read to its verdict - written THE MOMENT THE PUSH WENT OUT (exit 0, or 3 with the ticks
-//   standing), `landed` true and its code the push's, so no later stop leaves a pushed landing reading unlanded (T06's plan review,
+// - `push`: the one push (a landing ticks nothing since 486 T07);
+// - `end`: the landing from its arguments read to its verdict - written THE MOMENT THE PUSH WENT OUT (exit 0, or 3 with other
+//   sessions' edits merged), `landed` true and its code the push's, so no later stop leaves a pushed landing reading unlanded (T06's plan review,
 //   T06-stop-after-push); else at the landing's exit, `landed` false;
 // - `after-push`: the push's tail, after the `end` - the fresh block's start and the work-budget view; a raise there is its own
 //   line's code, the landing's `end` standing.

@@ -541,7 +541,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
     let mut state = BatchState::Carrying;
     for l in lines {
         state = match l["event"].as_str().unwrap_or_default() {
-            // 461 T117: `again`, refused before the ticks on the ledger row, the set run again on main taken anew (`runner::run::again`)
+            // 461 T117: `again`, refused before the push on the ledger row, the set run again on main taken anew (`runner::run::again`)
             // 464 T82: `taken`, a step took the batch the session held (its reply recorded, its fix-up arrived) - the attempt under
             // way, not still awaiting the session (lane-26 read `awaiting its tier review` through its attempt's gate, and its runner
             // was killed as idle)

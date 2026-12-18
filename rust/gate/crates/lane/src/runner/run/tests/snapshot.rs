@@ -420,15 +420,15 @@ fn a_snapshot_batch_red_only_in_a_flaky_suite_runs_again_and_lands() {
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
-// The ledger row's refusal before the ticks met by a snapshot batch (461 T117): its candidate formed again on `origin/main` taken
+// The ledger row's refusal before the push met by a snapshot batch (461 T117): its candidate formed again on `origin/main` taken
 // anew and run once more, and landed - nothing ejected.
 #[test]
-fn a_snapshot_batch_refused_once_on_its_ledger_row_before_the_ticks_runs_again_and_lands() {
+fn a_snapshot_batch_refused_once_on_its_ledger_row_before_the_push_runs_again_and_lands() {
     let w = world("lane-snapshot-ticks");
     w.staged();
     let one = w.on_develop("T01", "a.txt", "a\n");
     let ticks = "gate green (the whole suite and every pool map)
-land: refused before the ticks - nothing ticked, nothing pushed: review passes with no ledger row - make ledger-owed WRITE=\"<where you recorded what you did>\"
+land: refused before the push - nothing pushed: review passes with no ledger row - make ledger-owed WRITE=\"<where you recorded what you did>\"
 ";
     std::fs::write(w.common.join("refuse"), ticks).unwrap();
     std::fs::write(w.common.join("refuse-once"), "").unwrap();

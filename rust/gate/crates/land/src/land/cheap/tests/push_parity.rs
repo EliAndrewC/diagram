@@ -137,18 +137,15 @@ fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
 }
 
 // THE CASE OF 2026-11-26/27 (a): a pass made while the gate ran that the landing's last write does not take (traced to no task it
-// lands) was met by the push's ledger row after the gate. Asked again after that write, it refuses before the ticks, naming the cure.
+// lands) was met by the push's ledger row after the gate. Asked again after that write, it refuses before the push, naming the cure.
 #[test]
-fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_ticks() {
+fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_push() {
     let fx = fx("parity-ledger");
     *fx.answers.ledger_seq.borrow_mut() = vec![String::new(), "| ? | owed |\n".to_owned()];
     let d = fx.root.join("specs/449-x");
     assert_eq!(fx.land.land(&d, &tasks(&["T1"]), NOTE), Ok(2));
     let err = fx.said().1;
-    has(
-        &err,
-        "land: refused before the ticks - nothing ticked, nothing pushed",
-    );
+    has(&err, "land: refused before the push - nothing pushed");
     has(&err, "make ledger-owed WRITE=");
     assert!(!fx.subjects().contains("T1 ticked"));
     assert!(!fx.log().contains("sync-with-main.sh done"));
