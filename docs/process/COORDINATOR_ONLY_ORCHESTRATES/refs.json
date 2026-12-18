@@ -312,8 +312,8 @@
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/archive/tasks-done/511-T695-T695.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/561-T473-T570.md",
     "specs/477-lane-builder-followups/plan-review.json",
-    "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/483-process-ident-format/arbiter.jsonl",
     "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
@@ -366,15 +366,14 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/031-T47-T47.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/032-T53-T53.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/103-T50-T50.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/request.md",
-    "specs/485-task-procedures-by-kind/tasks.md",
-    "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
-    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "specs/486-one-writer-one-home/spec.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
     "specs/493-lane-builder-followups-4/tasks.md",
     "specs/495-task-procedures-by-kind-3/tasks.md",
     "tests/hooks/test-coordinator-hooks.sh"
@@ -1795,12 +1794,12 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "specs/477-lane-builder-followups/plan-review.json",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+      "file": "specs/477-lane-builder-followups/archive/tasks-done/561-T473-T570.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
-      "file": "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+      "file": "specs/477-lane-builder-followups/plan-review.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
       "file": "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",

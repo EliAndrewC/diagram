@@ -218,10 +218,9 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/095-T143-T143.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/109-T150-T150.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks.md",
-    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "specs/486-one-writer-one-home/archive/plan-done/007-T07-T07.md",
     "specs/486-one-writer-one-home/archive/plan-done/019-T14-T14.md",
     "specs/486-one-writer-one-home/archive/plan-done/024-T24-T24.md",
@@ -234,7 +233,7 @@
     "specs/486-one-writer-one-home/spec.md",
     "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
     "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
@@ -1394,27 +1393,23 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {

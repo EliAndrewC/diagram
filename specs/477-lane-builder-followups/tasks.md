@@ -16,55 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
-- `tasks/01-t31-to-t368.md`
-- `tasks/02-t369.md`
-- `tasks/03-t370-to-t406.md`
-- `tasks/04-t421-to-t469.md`
-- `tasks/05-t468-to-t476.md`
-- `tasks/06-t477-to-t490.md`
-- `tasks/07-t492.md`
-- `tasks/08-t493-to-t509.md`
-- `tasks/09-t514-to-t569.md`
-- `tasks/10-t570.md`
-- `tasks/11-t567-to-t612.md`
-- `tasks/13-t620-to-t623.md`
-- `tasks/16-t630-to-t633.md`
-- `tasks/19-t640.md`
-- `tasks/24-t641-to-t658.md`
-- `tasks/25-t659-to-t662.md`
-- `tasks/26-t663-to-t684.md`
-- `tasks/27-t682-to-t683.md`
-- `tasks/28-t685-to-t701.md`
-- `tasks/29-t705.md`
-- `tasks/30-t703-to-t724.md`
-- `tasks/31-t723.md`
-- `tasks/32-t731-to-t744.md`
-- `tasks/33-t743.md`
-<!-- the open tasks' parts end here: a task below it was filed since the last split -->
-
-- [x] T747 [kind: local/tooling] a session's own subagents have no stuck check, and the status line showed one as running 18 h after it completed (the GM, 2026-12-17 ~15:0xZ: 'I see that you have a spec amend subagent running ... running since yesterday afternoon, according to the status line ... Do we have anything that, like, checks for stuck subagents?' - ListAgents had it completed 18 h ago, only the T698 builder running): (1) find what draws that agent entry (the project's status segment, usage_cap.py's statusline, or Claude Code's own panel) and, if ours, drop an agent once its transcript records its end; (2) a stuck check for a session's in-process agents, as the runner has for its headless builders (transcript silent past a bound -> a line naming it, its last tool and minutes silent), surfaced by the watchdog; tested Withdrawn 2026-12-18: moved to 489 T44
-      research: rendering
-- [x] T739 [kind: structural/tooling] split l7r_gate_lane (83k lines, test harness 1.23 GB peak rustc, 477 T664) for compile memory - left by T703, which split measure alone: lane's modules are one dependency cycle (lane, runner, dispatch, snapshot, review, moot, moves, end, wake, watchdog, hold, segment, tiers, tripwire each reach runner or lane::git/cli, non-test code; e.g. dispatch -> runner::start/on_hand_in/work_cli, snapshot -> runner::run::ask_in, review -> runner::run::snapshot::review, end -> runner::run::fixup::of_ended, wake -> runner::supervise::held; tests call lane::cli), only attribute, batch, detection, halve, log, repairs, tree_lock (~5k) outside it; a cut needs the shared items moved below runner (runner/run/snapshot 5.2k, fixup 2.7k, supervise 1.3k, lane::git, common_dir) first, a design of its own Withdrawn 2026-12-18: moved to 489 T45
-      research: rendering
-- [x] T748 [kind: local/tooling] lane's coverage red at the base, found by 477 T703's make builder-checks CRATE=rust/gate/crates/lane on 2026-12-17: rust/gate/crates/lane/src/end/fixup_tree.rs line 136 (scratch's spawn-error map_err) and end/fixup_tree/tests.rs lines 60, 86, 113, 139 (the never closures' unreachable!() bodies) reached by no test (477 T636's code); and a test comment in lane/src/attribute/tests.rs still names rust/gate/crates/measure/src/measure/ for a module T703 moved to measure_time Withdrawn 2026-12-18: moved to 489 T46
-      research: rendering
-- [x] T749 [kind: local/tooling] an express lane for short checks: a check that compiles little or nothing (one test, an already-built test binary, a no-compile check) never queues behind a long compile (the GM, 2026-12-17 ~15:4xZ: 'this is like the express lane at the grocery store ... a 0.1-second test does not need to wait nine minutes on a really slow compile'; the builder sample: slot waits at least 33% of ten builders' 716 min, T716's 0.10 s red test took 560 s, four checks hit the 590-600 s ceiling): a check whose test binary is current runs without taking a compile token, and short compiles (one crate's incremental rebuild under a size estimate) draw from a small reserved express share of T700's token pool that the long builds (cover, full builder-checks, pre-warm) may not take; measured as builders' slot-wait minutes and the p50/p90 of a single-test check's wall time before and after; tested Withdrawn 2026-12-18: moved to 489 T47
-      research: rendering
-- [x] T738 [kind: local/tooling] the runner's refused launch (477 T693's double launch) leaves the pool tree held for its task with no builder and no run-ended line, so 477 T698's held-idle rule counts it against the builder count until a hand re-brief (b1 held for 477 T698 on 2026-12-17 ~13:42Z, the runner's brief failed): the refused launch releases the hold or re-briefs it at once (rust/gate/crates/lane dispatch/run.rs, dispatch/alone.rs) Withdrawn 2026-12-18: moved to 489 T48
-      research: rendering
-- [x] T754 [kind: local/tooling] rust/Cargo.toml: keep l7r_shared at opt-level 2 by [profile.dev.package.l7r_shared] (as T691 kept the map crates, r595 l7r_guard), then measure the correctness tier's snapshot test seconds and minutes before/after (rust/guard/shared, rust/guard, rust/gate/crates/checks lines over 3 s; checks' 8 -> 27 s rise read as contention, untested) - 477 T735 measured warm test runs s2 vs HEAD: l7r_shared 6 s wall / 19 s user against 20-24 / 55-58, l7r_guard 6 / 18 against 19-24 / 36-43, checks unchanged 13-15 user; cost a clean build of the three about +100 s wall / +700 CPU-s, warm edits unchanged (docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md) Withdrawn 2026-12-18: moved to 489 T49
-      research: rendering
-- [x] T757 [kind: local/tooling] the take-main merge runs git's rename detection over specs/*/archive/, where main and staging number their own parts: in repair r606 (origin/main f01d6c6a9a into staging 9d666a2ce7) about 40 of staging's 477 archive parts were renumbered (plan-done/469-T691-T691.md to 468, 506-T735 to 540, 477-T630-T691 to 511, tasks-done 548 to 579), and carry/sections/archived.rs then found no part holding '### T691 repair r595' under its own name; the archive side should be taken by part name (no renames) or settled before the merge Withdrawn 2026-12-18: moved to 489 T50
-      research: rendering
-- [x] T756 [kind: local/tooling] flaky: rust/gate/crates/lane/src/dispatch/builder/tests.rs's the_builder_launch_carries_the_prompt_cache_s_flags failed once in 1229 (2026-12-17 ~19:40Z, 477 T745's builder-checks, green on rerun): its second send() into pool-t5 refused 'a builder already works ... pid 1529421 (lane-9)' - the first send's fake builder not yet gone when alone::start checks agent::lives (tests.rs:616); wait for the first launch's pid to end before the second send Withdrawn 2026-12-18: moved to 492 T01
-      research: rendering
-- [x] T758 [detection] [kind: local/tooling] the status line's builders active still misses a session's in-process builder between make runs (477 T745 left it): rust/gate/crates/lane/src/segment/active.rs counts a held tree by its task's line, a line naming it as clone (make runs' Phase lines) or a process whose cwd is in it, but an in-process builder's tool lines may be filed under the session's own task and its claude process works in the session's tree, so b1 (477 T698) at ~14:55Z 2026-12-17 may still read as idle for up to LIVE_S (900 s, GUESS) between its make runs; give an in-process builder a sign the refresh can read by tree (a heartbeat written by the event-log hook keyed by the builder's tree from its brief, or its lines carrying the tree), flow or unit test of the case Withdrawn 2026-12-18: moved to 492 T02
-      research: rendering
-- [x] T728 [kind: local/tooling] coordinator_hooks.rs's spec refusal still names TREE=<the coordinator's tree> for the spec-cycle dispatch (rust/guard/src/guards/coordinator_hooks.rs refusal(), Rule::Spec): name make paperwork-tree FOR=spec-cycle-<feature> and its printed path as the TREE (477 T656 built the tree, make file-staged's door, and spec-cycle.md's filing step), its message-check owed; and hold the main session's spec, code and other-writes rules in a paperwork tree (.worktrees/paperwork-*, marked l7r-paperwork) as in its own tree - today a main-session Edit there matches no rule Withdrawn 2026-12-18: moved to 492 T03
-      research: rendering
-- [x] T729 [kind: local/tooling] 477 T656's measurement, owed once paperwork trees are in use: the session's waits for its own tree before and after (spec-cycle, spec-amend, verdict-apply and close-out dispatches committing in /diagram/.worktrees/coordinator vs in make paperwork-tree's trees; the clone_lock waits and git index.lock collisions of 2026-12-16 the before), the make time of a paperwork tree (git worktree add of the full checkout), and whether the session's drop after each report (make paperwork-tree-drop FOR=) is kept or wants a Stop-hook of its own; the close-out workflow (.claude/workflows/close-out.js) passed a paperwork tree as its tree arg Withdrawn 2026-12-18: moved to 492 T04
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

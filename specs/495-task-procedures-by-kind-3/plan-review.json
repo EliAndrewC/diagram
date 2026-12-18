@@ -1,5 +1,22 @@
 {
-  "feature": "495-task-procedures-by-kind-3",
-  "tasks": {},
-  "blocks": {}
+ "feature": "495-task-procedures-by-kind-3",
+ "tasks": {},
+ "blocks": {
+  "preamble": {
+   "sha256": "366f150a02d83674619bdda7b8790e3ab60a6e6f4e85628dca65a3e9fc9aff93",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
+  }
+ ]
 }
