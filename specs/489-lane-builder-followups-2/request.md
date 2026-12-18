@@ -42,3 +42,23 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Are there other types of builders that count against the numerator but not the denominator?
 
 (the GM, 2026-12-18; 489 T72)
+
+## 2026-12-18: the status line's queued count
+
+> Also, it occurs to me that it would be nice for me to see the current number of, uh, I guess what we would call them queued tasks, which is to say tasks which are not currently held. So things that the scheduler is prioritizing that will get a builder when one becomes available. So this could be displayed as e.g. `6 / 6 builders active, 17 queued`.
+
+(the GM, 2026-12-18; folded into 489 T72)
+
+## 2026-12-18: the go-ahead on the slot-queuing order (T59, T73, T74 first; T58 held for T74)
+
+> Okay, that sounds good. So yes, please go ahead and go through the steps that you feel are optimal, because I agree based on the numbers that you have presented that that is the way that we should move forward. So please proceed with that.
+
+(the GM, 2026-12-18, on 489 T56's figures: the narrower overlap rule (T59) and the run list's dry line (T73), then a fourth wide place on trial (T74); 489 T58 held as the fallback, withdrawn if T74's place holds, its order-by-kind form alone if not)
+
+## 2026-12-18: the container's memory limit lowered from time to time; the queued count's waits
+
+> Something that I'm probably going to want to do from time to time is lower the amount of RAM that your session has access to. Now, I don't know that this is something that is going to need more tooling on your part, but it might be, because you'll probably get a message about it when it happens. But then also, I know that you are, in general, monitoring how much RAM you have available, so that if I start another container which is in the same container group, then that other container might end up using RAM that you end up contending with. And so you, I think, already detect that and then back off the number of builders that you have available. So, that same thing might happen if your maximum RAM is lowered from 10 gigs to 8 gigs, because I'm doing something on the host machine, like having a committee meeting where I need to do a screen share or something, so that I want your work to continue, but then have it not interfere with what I am doing on the host. Does that seem like something that requires an extra task for you to be made aware of it? Uh, I guess if nothing else, you should probably update your project documentation to be aware that this is something that will happen from time to time, so that you know what to do when you get one of these messages or something. I don't know. What do you think?
+
+> Also, for what it's worth, in terms of the queued count, I do want things which are waiting on another task to be counted if the other task that they are waiting on is itself on the run list and open and not held, or if it's already being worked or whatever. Like, basically, if something is waiting on another task and that task is held, then I don't want the task to count because that task is itself effectively held. But if we have five tasks where they are all sequential, so each of them waits on the previous one, but all-- but the first one is queued, then I want the others to count as queued as well. Make sense?
+
+(the GM, 2026-12-18; 489 T72 amended, the memory limit's task filed)
