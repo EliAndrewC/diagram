@@ -210,7 +210,9 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/108-T170-T170.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks.md"
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/494-lane-builder-followups-5/tasks.md"
   ],
   "names": [
     {
@@ -713,6 +715,14 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     }
   ]

@@ -134,6 +134,8 @@
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
+    "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
+    "specs/495-task-procedures-by-kind-3/tasks.md",
     "tests/hooks/test-finished-run-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],

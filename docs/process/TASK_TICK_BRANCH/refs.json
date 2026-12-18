@@ -232,7 +232,11 @@
     "specs/486-one-writer-one-home/plan.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec.md",
-    "specs/486-one-writer-one-home/spec/01-user-scenarios.md"
+    "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
+    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
+    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
+    "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
   "names": [
     {
@@ -1407,6 +1411,22 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     }
   ]
