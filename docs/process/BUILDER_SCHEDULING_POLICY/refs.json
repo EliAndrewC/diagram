@@ -150,12 +150,14 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/reviewer-notes/part-16.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/review-ledger/2026-12-38.md",
     "rust/gate/crates/task/src/builder_brief.rs",
     "rust/gate/crates/task/src/builder_brief/close_out.rs",
     "rust/gate/crates/task/src/builder_brief/departure.rs",
@@ -804,6 +806,38 @@
     {
       "file": "Makefile",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
     },
     {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
