@@ -23,3 +23,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T09 [kind: docs/tooling] (waits: T08 lands) the homes, units a and b (plan D4; spec FR-003, US2 scenario 1): each wanted row of verification, workflow, code and guards written into its home with the GM's words and their date, the row marked with where it now stands; waits on the GM's answer to the list, which may change a ruling
       research: rendering
+- [ ] T10 [kind: docs/tooling] (waits: T08 lands) the homes, unit c (plan D4; spec FR-003): each wanted row of research and placement written into its home as T09's are; waits on the GM's answer to the list
+      research: rendering
