@@ -57,3 +57,10 @@ T732, BUILT (2026-12-17): `runner/arena.rs` caps the runner's malloc arenas at `
 `mallopt` parameter) before the sweep's thread starts, and calls `malloc_trim(0)` after each step and each sweep. Its test counted 10
 arenas in a child run with no cap and at most 2 with it, measured 2026-12-17 (`malloc_info`). Its falsifier is the live A/B
 (489 T19): the runner's VmHWM over a batch above 400 MB (GUESS, T730's), or a step or sweep slowed by the shared arenas' locks.
+
+T732'S A/B, THE FALSIFIER FIRED (489 T19, 2026-12-18; `docs/records/measurements/2026-12-18/489-t19-runner-arena-ab/results.md`):
+the live runner, exec'd at 03:43:01Z onto `bce8f27ad7` (T732 and T733's tail reader both), reached VmHWM 1,091,468 kB within
+9 minutes, over batch lane-571's red attempt and fix-up r611. That is 2.7 times the 400 MB bar, against T730's 1,145,612 kB.
+The trim does give memory back between steps: 178 to 187 MB resident there, against T730's 832 to 884 MB held for hours. But
+one step still climbs to 0.9 to 1.1 GB (876 MB until 03:52:15Z, 910,852 kB at 04:01:53Z), most of it in the main arena's
+`[heap]` (416,788 kB, against T730's 57,840). Kept: T732 stays. The peak inside a step is filed as 489 T29.

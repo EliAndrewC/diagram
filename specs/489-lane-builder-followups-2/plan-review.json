@@ -162,6 +162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T19 (477 T732's done-measure: its A/B on the live lane runner, which a builder's tree cannot run)": {
+   "sha256": "e702fbbdf6d12f8a1a60c1aeff9b041f9b6951f9fbec3c8c74e4d98c61400251",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "423a16e14e9f08913aec945750d2eab63fe6bbcfd17025f4cc18b7aa1ee43aaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1234,6 +1246,104 @@
      "why": "Sequencing and exit procedure; decides nothing the spec left open about what is delivered."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T19 (477 T732's done-measure: its A/B on the live lane runner, which a builder's tree cannot run)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-no-source",
+     "summary": "No source change: T19 is a measurement of the live lane runner (pid 1093757) after it exec'd onto bce8f27ad7, which holds T732 and T733, using T730's rss-sample.sh and smaps method unchanged.",
+     "class": "within",
+     "why": "The task line asks for exactly this: T732's A/B on the live runner, sampled by T730's rss-sample.sh after T732 lands. Reusing T730's method keeps the A/B comparable. Nothing in request.md or the spec asks for code here."
+    },
+    {
+     "id": "T19-window",
+     "summary": "The sampling window ran about 13 minutes (03:51:50Z to 04:04:30Z) over lane-571's red attempt and its fix-up r611, where the task line says 'over one batch'.",
+     "class": "within",
+     "why": "VmHWM only rises after an exec. A shorter window can therefore only understate the peak, so it could flip a green result but never a red one. The block reports red, at 1,091,468 kB against a 400 MB bar, and the rest of the batch cannot bring that under. The shortfall does not change what was asked or what was found."
+    },
+    {
+     "id": "T19-red-exit",
+     "summary": "The bar is reported as not met (VmHWM about 2.7 times the 400 MB bar). On red, the plan records what failed in results.md and the lane-runner audit entry and sets the task down. Any claim that the bar cannot be met goes through make arbiter-ask.",
+     "class": "within",
+     "why": "The block does not move the 400 MB bar or redefine done. It states plainly that the bar is not met and makes no claim that the bar cannot be met. Under the task line's own done condition, the plan's red exit sets T19 down rather than ticking it. Ticking T19 as done on this red result would be a different decision, and this verdict does not cover it."
+    },
+    {
+     "id": "T19-T732-kept",
+     "summary": "T732 (capped arenas, malloc_trim) is kept although its falsifier fired.",
+     "class": "within",
+     "why": "Keeping T732 keeps a measured improvement. Between steps the runner's resident set fell from 832-884 MB (T730, measured 2026-12-17) to 178,120-186,944 kB (measured 2026-12-18), so the hours-long hold T730 saw is gone. Keeping a working change produces no wrong outcome. The defect that remains is the in-step peak, and it is handled under T19-T29. The GM's words do not ask for T732 to be reverted."
+    },
+    {
+     "id": "T19-arena-max",
+     "summary": "ARENA_MAX stays at its knob; no constant moved.",
+     "class": "within",
+     "why": "The measurement gives no reason to move the constant, and nothing in request.md or the task line asks for it to move."
+    },
+    {
+     "id": "T19-T29",
+     "summary": "The runner's peak inside one step (VmHWM 1,091,468 kB, 876,124 kB resident in the step) is found and left: filed as T29, ordered to land before T24, because finding what allocates it needs a code-side count and the container has no ptrace or perf.",
+     "class": "within",
+     "why": "A memguard kill of the runner would be a wrong outcome, so this is a defect. But T19's task line asks only for a measurement and never asked for a fix. The defect is not dropped: it is filed with an explicit order ahead of later work. From the bundle alone I cannot confirm that T29 exists in tasks.md. The verdict assumes it was filed as the block states."
+    },
+    {
+     "id": "T19-perf-class",
+     "summary": "T19 is classed as performance work under 451 FR-013 (a measurement of the runner's memory, no engine speed).",
+     "class": "within",
+     "why": "FR-013 counts measurement work as performance work for ordering. On 2026-12-16 the GM asked that measurement tasks rank right after showstoppers ('measurement tasks are often how we determine which fixes it is that will actually do a lot of good'). A measurement of the runner's resident set is such a task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T19 (477 T732's done-measure: its A/B on the live lane runner, which a builder's tree cannot run)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-D1 measurement only",
+     "summary": "No source changes: T19 is carried out as a measurement of the live runner (pid 1093757) after its exec onto bce8f27ad7, which holds T732 and T733's tail reader, with T730's rss-sample.sh and an smaps read reused unchanged.",
+     "class": "within",
+     "why": "request.md holds no clause on the runner's memory or its bar. T19 reaches 489 through the 2026-12-16 move of 477's open tasks, and its kind falls under the 2026-12-16 amendment that ranks measurement tasks right after showstoppers. The task line (the session's build, not the GM's words) asks for exactly this A/B, and item 4 checks that the sampled image holds T732. Nothing in the GM's words is narrowed."
+    },
+    {
+     "id": "T19-D2 window",
+     "summary": "The sample runs 03:51:50Z to 04:04:30Z over lane-571's red attempt and its fix-up r611, not a whole batch; VmHWM counts from the exec at 03:43:01Z.",
+     "class": "within",
+     "why": "A shorter window can only decide red, never green. The red result does not hang on where the 1,091,468 kB high-water mark fell (it counts from the exec, before sampling began): the in-window samples themselves reach 876,124 kB and 910,852 kB resident, both over the 400 MB bar (the plan's own GUESS, after T730), during the batch's steps. No green result is claimed, so nothing is narrowed."
+    },
+    {
+     "id": "T19-D3 red exit",
+     "summary": "The bar is not met (VmHWM about 2.7 times the 400 MB bar). The result is recorded as red in results.md and the lane-runner audit entry, under the plan's red exit 'what failed recorded and the task set down'. The plan does not claim the bar is met.",
+     "class": "within",
+     "why": "Nothing in request.md is narrowed, and the task line's done criterion ('done when it holds under 400 MB') stays as written: the plan reports it unmet and does not redefine done as 'measured'. This CLEAR covers the red exit as written (recorded, task set down), not T19's box ticked as met. Ticking it as done on a red result would redefine the done-measure and need its own ruling."
+    },
+    {
+     "id": "T19-D4 T732 kept, ARENA_MAX unmoved",
+     "summary": "T732's falsifier fired, but T732 (arena cap plus malloc_trim) is kept and ARENA_MAX stays at its knob, because the trim measurably frees memory between steps: VmRSS between steps of 178,120 to 186,944 kB after 03:52:15Z (measured 2026-12-18), against T730's 832 to 884 MB.",
+     "class": "within",
+     "why": "Neither request.md nor the task line asks for T732 to be reverted when the bar is missed. Keeping a change that measurably improves the steady state, and recording that its falsifier fired, leaves nothing asked for undone. It is a consequence decision the spec leaves open, not a narrowing."
+    },
+    {
+     "id": "T19-D5 peak-in-step defect left to T29",
+     "summary": "The runner's remaining peak inside one step (VmHWM 1,091,468 kB, 876,124 kB resident in a step), which can still let memguard kill the runner, is not fixed in T19. The plan states it is filed as T29, ordered to land before T24, because finding what allocates it needs a code-side count (no ptrace or perf in the container).",
+     "class": "within",
+     "why": "This is a real defect (a wrong outcome: memguard can pick the runner over a rustc), and the defect-left rule does not bite. T19 was asked to measure, not fix. Neither request.md nor the task line gives T19 the fix. The plan names the defect, records it, and orders its fix (T29 before T24) rather than dropping it. T29's own line is not in this bundle; this ruling takes the plan's statement that it is filed."
+    },
+    {
+     "id": "T19-D6 performance class",
+     "summary": "T19 is classed as performance work under 451 FR-013, as a measurement of the runner's memory.",
+     "class": "within",
+     "why": "451 FR-013 counts measurement work as performance work for scheduling, and the GM's 2026-12-16 amendment ranks measurement tasks right after showstoppers. A measurement of the runner's memory, whose peak decides memguard's kills of the lane, falls inside that."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1283,6 +1393,56 @@
      "summary": "Lands before the session switches validation off; done when builder-checks on rust/guard/shared and rust/gate/crates/lane are green with the 7 new tests (red-first on the old code, 2026-12-17).",
      "class": "within",
      "why": "The GM: 'immediately implement something ... then ... make use of that in order to do this in an officially supported way' - build the switch first, then use it. The tests only fail when the requested behavior is absent: enforcement of the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "e783d923bfced73bd343e487f5e9a57f90477054e61029fecdeb7733879e18dd",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T19-no-source",
+     "summary": "No source change: T19 is a measurement of the live lane runner (pid 1093757) after it exec'd onto bce8f27ad7, which holds T732 and T733, using T730's rss-sample.sh and smaps method unchanged.",
+     "class": "within",
+     "why": "The task line asks for exactly this: T732's A/B on the live runner, sampled by T730's rss-sample.sh after T732 lands. Reusing T730's method keeps the A/B comparable. Nothing in request.md or the spec asks for code here."
+    },
+    {
+     "id": "T19-window",
+     "summary": "The sampling window ran about 13 minutes (03:51:50Z to 04:04:30Z) over lane-571's red attempt and its fix-up r611, where the task line says 'over one batch'.",
+     "class": "within",
+     "why": "VmHWM only rises after an exec. A shorter window can therefore only understate the peak, so it could flip a green result but never a red one. The block reports red, at 1,091,468 kB against a 400 MB bar, and the rest of the batch cannot bring that under. The shortfall does not change what was asked or what was found."
+    },
+    {
+     "id": "T19-red-exit",
+     "summary": "The bar is reported as not met (VmHWM about 2.7 times the 400 MB bar). On red, the plan records what failed in results.md and the lane-runner audit entry and sets the task down. Any claim that the bar cannot be met goes through make arbiter-ask.",
+     "class": "within",
+     "why": "The block does not move the 400 MB bar or redefine done. It states plainly that the bar is not met and makes no claim that the bar cannot be met. Under the task line's own done condition, the plan's red exit sets T19 down rather than ticking it. Ticking T19 as done on this red result would be a different decision, and this verdict does not cover it."
+    },
+    {
+     "id": "T19-T732-kept",
+     "summary": "T732 (capped arenas, malloc_trim) is kept although its falsifier fired.",
+     "class": "within",
+     "why": "Keeping T732 keeps a measured improvement. Between steps the runner's resident set fell from 832-884 MB (T730, measured 2026-12-17) to 178,120-186,944 kB (measured 2026-12-18), so the hours-long hold T730 saw is gone. Keeping a working change produces no wrong outcome. The defect that remains is the in-step peak, and it is handled under T19-T29. The GM's words do not ask for T732 to be reverted."
+    },
+    {
+     "id": "T19-arena-max",
+     "summary": "ARENA_MAX stays at its knob; no constant moved.",
+     "class": "within",
+     "why": "The measurement gives no reason to move the constant, and nothing in request.md or the task line asks for it to move."
+    },
+    {
+     "id": "T19-T29",
+     "summary": "The runner's peak inside one step (VmHWM 1,091,468 kB, 876,124 kB resident in the step) is found and left: filed as T29, ordered to land before T24, because finding what allocates it needs a code-side count and the container has no ptrace or perf.",
+     "class": "within",
+     "why": "A memguard kill of the runner would be a wrong outcome, so this is a defect. But T19's task line asks only for a measurement and never asked for a fix. The defect is not dropped: it is filed with an explicit order ahead of later work. From the bundle alone I cannot confirm that T29 exists in tasks.md. The verdict assumes it was filed as the block states."
+    },
+    {
+     "id": "T19-perf-class",
+     "summary": "T19 is classed as performance work under 451 FR-013 (a measurement of the runner's memory, no engine speed).",
+     "class": "within",
+     "why": "FR-013 counts measurement work as performance work for ordering. On 2026-12-16 the GM asked that measurement tasks rank right after showstoppers ('measurement tasks are often how we determine which fixes it is that will actually do a lot of good'). A measurement of the runner's resident set is such a task."
     }
    ],
    "verdict": "CLEAR"
