@@ -15,7 +15,6 @@
 // comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
 // safe side.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -30,11 +29,6 @@ static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s
 // An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
 static MOD_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"));
-
-// A module declaration that names its file: the path and the module's name captured.
-static PATH_MOD: LazyLock<Regex> = LazyLock::new(|| {
-    re(r#"(?m)^\s*#\[path\s*=\s*"([^"]+)"\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;"#)
-});
 
 // The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
 // from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
@@ -51,13 +45,13 @@ pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<S
             continue;
         }
         let src = manifest.parent().unwrap_or(Path::new(".")).join("src");
-        let (files, sources): (Vec<PathBuf>, Vec<Source>) = modules_in(&src)
-            .into_iter()
-            .map(|(file, module)| {
-                let source = Source::read(&file, &module);
-                (file, source)
-            })
-            .unzip();
+        let mut files = Vec::new();
+        super::super::rust_sources(&src, &mut files);
+        files.sort();
+        let sources: Vec<Source> = files
+            .iter()
+            .map(|file| Source::read(file, &module_of(file, &src)))
+            .collect();
         for (file, source) in files.iter().zip(&sources) {
             let shown = file
                 .strip_prefix(root)
@@ -87,34 +81,8 @@ pub(super) fn module_of(file: &Path, src: &Path) -> String {
     parts[..keep].join("::")
 }
 
-// Every source file under a crate's `src/`, in order, with its module path: a file a `#[path]` declaration loads is the module that
-// declaration names (`warm.rs`'s `#[path = "warm_tests.rs"] mod tests;` is `warm::tests`, as libtest names it), never its own file
-// name's - 12 of `measure_time`'s and `diffrun`'s test files are such (489 T80).
-pub(super) fn modules_in(src: &Path) -> Vec<(PathBuf, String)> {
-    let mut files = Vec::new();
-    super::super::rust_sources(src, &mut files);
-    files.sort();
-    let mut loaded: BTreeMap<PathBuf, String> = BTreeMap::new();
-    for file in &files {
-        let text = std::fs::read_to_string(file).unwrap_or_default();
-        for caps in PATH_MOD.captures_iter(&text).flatten() {
-            let at = file.with_file_name(&caps[1]);
-            loaded.insert(at, joined(&module_of(file, src), &caps[2]));
-        }
-    }
-    files
-        .into_iter()
-        .map(|file| {
-            let module = loaded
-                .remove(&file)
-                .unwrap_or_else(|| module_of(&file, src));
-            (file, module)
-        })
-        .collect()
-}
-
 // Is `path` (a test's, a helper's or a module's own `<module>::`) under a reader's name?
-pub(in super::super) fn named(readers: &[String], path: &str) -> bool {
+fn named(readers: &[String], path: &str) -> bool {
     readers.iter().any(|r| path.starts_with(r.as_str()))
 }
 
@@ -196,13 +164,12 @@ impl Source {
         self.fns.iter().rev().find(|f| f.start <= i && i <= f.end)
     }
 
-    // Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it, an attribute of several
-    // lines too (489 T80: 7 tests under a long `#[expect(` were none, so no change ever reached them)?
+    // Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it?
     pub(super) fn is_test(&self, at: usize) -> bool {
-        self.code[..at]
+        self.lines[..at]
             .iter()
             .rev()
-            .take_while(|l| !l.trim_end().ends_with(['{', '}', ';']))
+            .take_while(|l| l.trim_start().starts_with("#[") || l.trim_start().starts_with("//"))
             .any(|l| l.trim() == "#[test]")
     }
 

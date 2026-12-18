@@ -38,7 +38,6 @@ mod named;
 mod only;
 mod phase;
 mod prewarm;
-mod reaching;
 mod run;
 mod runlock;
 mod side;
@@ -970,15 +969,18 @@ fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock:
         cover_next: args.iter().any(|a| a == kept::part::FLAG),
         ..here()
     };
-    // a run filtered to the tests a change reaches, each crate's run over its own world (477 T326, 489 T80, `reaching.rs`)
-    let part = |only: Vec<String>| World {
-        only,
-        own: None,
-        ..here()
+    // a `test --dependents` run: each crate built on the named ones runs the tests reaching their change, its own world filtered to
+    // them (477 T326, `dependents.rs`'s `tested`)
+    let reply = if cmd == "test" && args.iter().any(|a| a == dependents::FLAG) {
+        let part = |only: Vec<String>| World {
+            only,
+            own: None,
+            ..here()
+        };
+        dependents::tested(&world, args, &part, &|w, a| locked_dispatch(w, a, taker))
+    } else {
+        locked_dispatch(&world, args, taker)
     };
-    let then = |w: &World, a: &[String]| locked_dispatch(w, a, taker);
-    let reply = reaching::routed(&world, cmd, args, &part, &then)
-        .unwrap_or_else(|| locked_dispatch(&world, args, taker));
     crate::stamp::record_for(
         &world.root,
         USAGE_LOG_TOOL,
