@@ -15,3 +15,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T05 [kind: docs/tooling] the inventory, unit e: constitution Principles I to V, VII to IX, XI and XVII, in inventory/e-writing-and-pool.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
+- [ ] T06 [kind: docs/tooling] the inventory, unit f: the rules of ours in the files this feature deletes (plan D2; spec FR-007, US3 scenarios 2 and 3): the sha256 search run again and each file it gives read whole, a row for each rule of ours in inventory/f-spec-kit-files.md; each template ruled ours or unused by a recorded search; deletes nothing
+      research: rendering
