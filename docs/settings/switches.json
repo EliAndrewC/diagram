@@ -90,9 +90,9 @@
     "utc": "2026-12-17T00:00:00Z"
   },
   "validation": {
-    "state": "off",
-    "why": "the GM 2026-12-17: 'we want to keep the validation turned off, but we probably do want to be promoting things to develop' - until the queuing talk (489 T08)",
+    "state": "on",
+    "why": "the GM 2026-12-18: turn the validation queue back on - less competing for RAM, CPU and disk, and overnight validation shakes out follow-ups",
     "who": "Eli Courtwright",
-    "utc": "2026-12-17T22:34:38Z"
+    "utc": "2026-12-18T03:41:32Z"
   }
 }
