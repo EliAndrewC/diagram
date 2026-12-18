@@ -320,6 +320,45 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }
 
+// A WHOLE TEST RUN IS LEFT ONLY TO A COVERAGE RUN THAT COMES (489 T61): `--cover-next` lets the test step leave a crate's whole run to
+// the coverage after it, so a recipe passing it with no coverage step behind would end green on tests nobody ran - 489 T69 turned
+// `make builder-checks`' coverage off by default while the flag was being added. The real recipes over a gate that notes its calls.
+#[test]
+fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
+    let dir = repo("lane-cover-next");
+    let root = dir.path();
+    let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
+    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
+    std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
+    let noting = format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display());
+    std::fs::write(&stub, noting).unwrap();
+    std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    for (target, cover, left) in [
+        ("builder-checks", "", false),
+        ("builder-checks", "BUILDER_COVER=0", false),
+        ("builder-checks", "BUILDER_COVER=1", true),
+        ("crate-checks", "", true),
+    ] {
+        let _ = std::fs::remove_file(&seen);
+        let mut make = std::process::Command::new("make");
+        make.args([target, "CRATE=rust/x"]).current_dir(root);
+        make.args(Some(cover).filter(|c| !c.is_empty()));
+        for name in ["MAKEFLAGS", "MFLAGS", "MAKELEVEL", "BUILDER_COVER"] {
+            make.env_remove(name);
+        }
+        let ran = make.output().unwrap();
+        let err = String::from_utf8_lossy(&ran.stderr);
+        assert_eq!(ran.status.code(), Some(0), "{target} {cover}: {err}");
+        let calls = std::fs::read_to_string(&seen).unwrap();
+        let at = |words: &str| calls.lines().position(|l| l.starts_with(words));
+        let told = at("rust test --cover-next --crate rust/x");
+        assert_eq!(told.is_some(), left, "{target} {cover}: {calls}");
+        assert!(left || at("rust test --crate rust/x").is_some(), "{calls}");
+        assert!(told.is_none() || at("rust cover") > told, "{calls}");
+    }
+}
+
 // 483 T55 (its plan review, rounds 1 and 2): `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past
 // `origin/main` holds a commit, no merge, whose message carries a `Decisions:` list - a hand-in past the builder's tier, owed its
 // review at the develop-to-main batch - whatever paths it touches; a filing (no list) holds nothing, and once main holds develop's

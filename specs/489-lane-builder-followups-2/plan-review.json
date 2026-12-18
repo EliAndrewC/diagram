@@ -390,6 +390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T61 (a repeated check run over unmoved code says its greens)": {
+   "sha256": "7ec2c87752477b2ccc00096137a56aceb94a0dfd59364c8a5c745212430a626f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "round-arbiter"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "303fd7ccee509f04dae9ae43aba3db9db5bbe95cd69f478cf927cfca857e5e63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -2759,6 +2771,117 @@
      "why": "A matter of how the change reaches the trees, not a class of build left out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T61 (a repeated check run over unmoved code says its greens)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-1",
+     "summary": "A green filtered run keeps its own green, keyed on the crate's test key and the filter's words, and the same words over unmoved inputs stand before any build is asked; a red keeps nothing.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-16 words that tests and compilation are what slows iteration and come first; it skips only a repeat of the same run on the same inputs."
+    },
+    {
+     "id": "T61-2",
+     "summary": "A filtered green is never kept as the whole crate's green, where the task line reads as keeping it when the filter covered the crates changed.",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; his request asks for faster tests, not fewer. The saving the line wanted for a filtered run followed by builder-checks is reached by T61-3."
+    },
+    {
+     "id": "T61-3",
+     "summary": "test --cover-next, passed by builder-checks and crate-checks, leaves a crate's whole run to the coverage run that follows when a filtered run was green on this very code; only for crates whose tests are unit tests alone, never on a fresh run, no crate green kept until coverage is clean.",
+     "class": "within",
+     "why": "Every test of the crate still runs once, in the coverage run, and a red before it leaves the checks red, so the duplicate run is removed and no check is dropped."
+    },
+    {
+     "id": "T61-4",
+     "summary": "BUILDER_COVER=0 runs the whole crate as before.",
+     "class": "within",
+     "why": "With no coverage run to follow, the whole run is what runs every test; behavior is unchanged."
+    },
+    {
+     "id": "T61-5",
+     "summary": "The rest of the 13,179 s of reruns (dependents, coverage, or steps a killed first run had not done) stays; the plan claims 2,743 s.",
+     "class": "within",
+     "why": "That time is first-time work, not a repeat, so skipping it would drop checks; the GM said the speed work is guided and stopped by measurement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T61 (a repeated check run over unmoved code says its greens)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-1",
+     "summary": "A green filtered run keeps its own green, keyed on the crate's test key and the filter's words, and never stands as the crate's green",
+     "class": "within",
+     "why": "It is what the task line asks (keep a filtered run's green over unmoved sources, say the earlier green instead of compiling) and serves the GM's 2026-12-16 'test speed the primary focus'; keeping it apart from the crate's green gives up no test."
+    },
+    {
+     "id": "T61-2",
+     "summary": "--cover-next: a crate with a green filtered run on this very code leaves its whole run to the coverage run that follows; only for unit-tests-only crates, never on a fresh run, no crate green kept until the coverage is clean",
+     "class": "within",
+     "why": "Removes the duplicate run while every test still runs before the checks are green; the conditions keep the checks doing their job and withhold nothing the GM asked for."
+    },
+    {
+     "id": "T61-3",
+     "summary": "unit_tests_only reads a crate's code alone, so a comment or string naming cfg(coverage) no longer declines the rule",
+     "class": "within",
+     "why": "Widens the saving to crates wrongly declined, by correcting a misreading; a fix as we go, dropping no test."
+    },
+    {
+     "id": "T61-4",
+     "summary": "The guard and the checks crate, whose tests a coverage build leaves out, still run whole; the saving is restated without the guard's runs (14 whole runs, 2,688 s)",
+     "class": "within",
+     "why": "Standing on the coverage there would end green with tests not run; the GM asked for faster checks 'while still accomplishing the same thing'. An unmoved crate's whole green still stands on its key, so the repeat is still saved."
+    },
+    {
+     "id": "T61-5",
+     "summary": "BUILDER_COVER=0 runs the whole crate as before",
+     "class": "within",
+     "why": "No coverage follows there to run the tests, so the whole run is owed."
+    },
+    {
+     "id": "T61-6",
+     "summary": "First-time work in the second run (dependents, coverage, steps left when a run was killed) stays",
+     "class": "within",
+     "why": "It is not a repeat of anything, so the ask about reruns over unedited code does not reach it."
+    },
+    {
+     "id": "T61-7",
+     "summary": "Added cases: a green part outside a repository is kept nowhere; a crate whose unit tests are its whole cargo test",
+     "class": "within",
+     "why": "Tests that enforce the requested behavior; with no repository there is no key for a green to stand on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T61 (a repeated check run over unmoved code says its greens)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:489-lane-builder-followups-2#T61@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T61's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T61"
+   ]
   }
  ],
  "tasks": {
@@ -3198,6 +3321,19 @@
      "summary": "Red-first cases for the kept tree and for both orders of the two paths, with the lingering builder's release and the repair's resume pinned beside them.",
      "class": "within",
      "why": "Verification that only enforces what the task asks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T61": {
+   "section_sha256": "4302b50859407dd378d8b2b5842a123de80645623cf8b6ef07519e718a9474cf",
+   "reviewed": "2026-12-18",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:489-lane-builder-followups-2#T61@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T61's section as it stands"
     }
    ],
    "verdict": "CLEAR"

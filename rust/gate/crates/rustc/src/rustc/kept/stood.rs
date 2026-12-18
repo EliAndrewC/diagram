@@ -66,15 +66,20 @@ pub(super) fn keep_line(
 
 // A stand's line: `cmd` of the crate shown `shown` unchanged, and when the green it stands on was kept.
 pub(in crate::rustc) fn line(cmd: &str, shown: &str, kept: Option<u64>) -> String {
-    let when = kept.map_or_else(
+    let when = when(kept);
+    format!("rust-checks: {cmd} unchanged on {shown} - its last green result stands ({when})\n")
+}
+
+// When a green was kept, as a stand's line says it.
+pub(super) fn when(kept: Option<u64>) -> String {
+    kept.map_or_else(
         || "kept at an unrecorded time".to_owned(),
         |at| {
             let (year, month, day, hour, min, sec) = l7r_shared::log::civil(at);
             let ago = ago(now().saturating_sub(at));
             format!("kept {year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z, {ago}")
         },
-    );
-    format!("rust-checks: {cmd} unchanged on {shown} - its last green result stands ({when})\n")
+    )
 }
 
 // An age in its largest whole unit, seconds to two minutes, minutes to two hours, hours to two days, then days.
