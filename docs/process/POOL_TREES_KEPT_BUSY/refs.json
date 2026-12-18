@@ -120,6 +120,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -1171,6 +1172,10 @@
     {
       "file": "Makefile",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
