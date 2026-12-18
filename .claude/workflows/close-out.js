@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun? (a step or a list)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -137,13 +137,18 @@ const judged = async (type, step, bundle, name, todo, phase) => {
 // (Workflow({scriptPath, resumeFromRunId}): the longest unchanged run of calls is taken from its cache) replayed T136's stop. The
 // stop names the step; a resume given it as `rerun` adds a line to that step's prompt alone, so it and every call after it run
 // live. A step that stops again on its rerun is named `<step> #<n>`, a prompt no earlier run sent.
-const rerunOf = step => {
-  const m = String(A.rerun || '').match(/^(.*?)(?: #(\d+))?$/)
-  return m && m[1] === step ? Number(m[2] || 1) : 0
-}
+// A RUN THAT STOPS TWICE NAMES BOTH (490 T77): `rerun` is one step or a list of them, each step's prompt carrying its own entry alone,
+// so the resume takes the first stop's good rerun from the cache - held as one, 490 T03's second resume (2026-12-18) would have
+// sent the first stop's old prompt again and replayed its refusal. The stop prints the whole list to pass.
+const RERUNS = [].concat(A.rerun || []).map(entry => {
+  const m = String(entry).match(/^(.*?)(?: #(\d+))?$/)
+  return { entry, step: m ? m[1] : '', n: m ? Number(m[2] || 1) : 0 }
+})
+const rerunAt = step => RERUNS.find(r => r.step === step)
 let stoppedStep = ''
 const run = async (step, body, phase) => {
-  const again = rerunOf(step) ? `\nRERUN: ${A.rerun} (485 T157)` : ''
+  const listed = rerunAt(step)
+  const again = listed ? `\nRERUN: ${listed.entry} (485 T157)` : ''
   const prompt = `${HEAD} ${step}\nTREE=${TREE}\n${body}${again}`
   const opts = { label: `runner ${step}`, phase, schema: RUN }
   const r = await typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
@@ -153,8 +158,10 @@ const run = async (step, body, phase) => {
 const fallbackLine = () => (fellBack.size ? `${[...fellBack].sort().join(' ')} (general-purpose)` : 'none')
 const rerunLine = () => {
   if (!stoppedStep) return ''
-  const n = rerunOf(stoppedStep)
-  return `; after the fix, resume with Workflow({scriptPath, resumeFromRunId}) and args rerun: '${n ? `${stoppedStep} #${n + 1}` : stoppedStep}'`
+  const listed = rerunAt(stoppedStep)
+  const next = listed ? `${stoppedStep} #${listed.n + 1}` : stoppedStep
+  const all = (listed ? RERUNS.map(r => (r === listed ? next : r.entry)) : [...RERUNS.map(r => r.entry), next]).map(e => `'${e}'`)
+  return `; after the fix, resume with Workflow({scriptPath, resumeFromRunId}) and args rerun: ${all.length > 1 ? `[${all.join(', ')}]` : all[0]}`
 }
 const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}${rerunLine()}`
 const failed = r => !r || !r.ok
@@ -179,6 +186,8 @@ const fixes = []
 // ("no tree handed out", builder_tree/memuse.rs, retired by 477 T631; the count's and the process slots' refusals say it too), and its own words say to wait for a running compile to end and ask again - so the
 // task is filed once and its brief asked again, each ask after a wait on one running compile (none running, no wait), at most BRIEF_ASKS times;
 // T136's round 2 (T152) was refused so and the close-out stopped, the session briefing it by hand. Any other refusal stops.
+// A ROUND IS FILED ONCE (490 T77): a filing whose brief is refused stops at its brief, so the resume keeps the filing's cached reply, the
+// task's id in it, and asks that task's brief alone; named at the filing, the rerun filed 490 T03's round twice (T71, then T73).
 // PROCESS: GUESS
 // GUESS knob: the asks of a brief refused for a tree - each waits up to 170 s on a compile, so about half an hour at most.
 const BRIEF_ASKS = 10
@@ -191,22 +200,29 @@ const NO_TREE = /no tree handed out/
 const INSIDE = `THE CLOSE-OUT WORKFLOW SENT YOU (485 T156): you have no Agent tool, so the close-out runs your plan review and your hand-in. Work to your plan section and \`make decide\`, run \`make plan-delta F=${F}\`, write your report (COMMIT: handed in by the close-out) and end, your final message STOP_OK="the close-out workflow dispatches the plan review (485 T156)" and then exactly:
 PLAN REVIEW OWED
 MSG: <your commit's subject, no double quote>
+GUARD: <only where you changed a guard file: the guard-edit reason the hand-in's GUARD= takes, no double quote; else leave the line out>
 DISPATCH:
 <the review dispatch make plan-delta printed, whole>
 Where plan-delta owes no review, hand in yourself as your brief says.`
+// THE HAND-IN CARRIES THE GUARD REASON (490 T77): `make builder-done` refuses a guard file's change with no GUARD=, and 490 T73's reason
+// stood in its report alone, so the round stopped at its hand-in. The builder returns it as its GUARD: line, read before its DISPATCH.
+// Both its lines go into a shell's double quotes, so what would end or run something inside them is cut.
+const quotable = s => s.replace(/[`"$\\]/g, '').trim()
 const builderRound = async (step, verdict, what, title = what) => {
   let block
   let tree = TREE
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling CLOSE_OUT=${T} TITLE="${ID} ${step} of ${T}: ${verdict}, ${title.replace(/[`"$\\]/g, '')}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
-    const id = filed && (filed.ok ? filed.line : filed.text)
-    for (let ask = 1; filed && !filed.ok && id && NO_TREE.test(filed.line) && ask <= BRIEF_ASKS; ask++) {
-      log(`close-out: ${step}'s brief of ${id} refused for a tree - waiting on a compile, ask ${ask} of ${BRIEF_ASKS} (485 T156)`)
+    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling CLOSE_OUT=${T} TITLE="${ID} ${step} of ${T}: ${verdict}, ${quotable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
+    const asksBrief = ask => id && failed(filed) && (NO_TREE.test(filed.line) || (ask === 1 && rerunAt(`${step} brief`)))
+    for (let ask = 1; asksBrief(ask) && ask <= BRIEF_ASKS; ask++) {
+      log(`close-out: ${step}'s brief of ${id} was refused (${filed.line}) - asked again, ${ask} of ${BRIEF_ASKS} (485 T156, 490 T77)`)
       filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; make builder-brief T=${id} F=${F} KIND=fix CLOSE_OUT=${T}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
     }
     const takes = id ? `; ${id} is held from the run list: make builder-brief T=${id} F=${F} KIND=fix CLOSE_OUT=${T} takes it` : ''
+    if (failed(filed) && id) stoppedStep = `${step} brief`
     if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}${takes}` }
     fixes.push(filed.line)
     tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
@@ -217,13 +233,16 @@ const builderRound = async (step, verdict, what, title = what) => {
   const owed = !HELD && b && /^PLAN REVIEW OWED$/m.test(b)
   if (!b || (!done.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
   if (owed) {
-    const msg = ((b.match(/^MSG: (.+)$/m) || [])[1] || '').trim()
-    const dispatch = (b.split(/^DISPATCH:[ \t]*$/m)[1] || '').trim()
+    const [head, after] = b.split(/^DISPATCH:[ \t]*$/m)
+    const lineOf = name => quotable((head.match(new RegExp(`^${name}: (.+)$`, 'm')) || [])[1] || '')
+    const msg = lineOf('MSG')
+    const guard = lineOf('GUARD').replace(/^none\b.*$/i, '')
+    const dispatch = (after || '').trim()
     if (!msg || !dispatch || !tree) return { stop: `${step}'s builder: PLAN REVIEW OWED without its MSG:, DISPATCH: or the brief's TREE=` }
     const review = await agent(dispatch, { agentType: 'spec-fidelity', label: `plan review ${step}`, phase: 'Format' })
     const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
     if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }
-    const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fixes[fixes.length - 1]} F=${F} MSG="${msg}"\nReturn its line opening "handed in" in line.`, 'Format')
+    const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fixes[fixes.length - 1]} F=${F} MSG="${msg}"${guard ? ` GUARD="${guard}"` : ''}\nReturn its line opening "handed in" in line.`, 'Format')
     if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
   }
   if (!HELD) {

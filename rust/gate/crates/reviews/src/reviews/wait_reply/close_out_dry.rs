@@ -445,6 +445,94 @@ fn a_resume_reruns_the_step_that_stopped() {
     assert!(result.contains("rerun: 'record #3'"), "{result}");
 }
 
+// RED FIRST (490 T77): a resume past two stops names both steps - `rerun` held one, so 490 T03's second resume (2026-12-18) would have
+// replayed the first stop's cached refusal. Each step's prompt carries its own entry alone, the one its earlier resume sent, so
+// that step's good reply is still taken from the cache; the stop prints the whole list to pass
+#[test]
+fn a_resume_past_two_stops_reruns_both_steps() {
+    let refused = json!([{"ok": false, "line": "refused - x"}]);
+    let scene = json!({"runner": {"record": refused}});
+    let (result, _) = scene_run(&json!({"rerun": "triage1 bundle"}), "", &scene);
+    let both = "rerun: ['triage1 bundle', 'record']";
+    assert!(result.contains(both), "{result}");
+    let list = json!({"rerun": ["triage1 bundle", "record"]});
+    let (result, calls) = scene_run(&list, "", &json!({}));
+    ends(&result, "; fallback none");
+    for step in ["triage1 bundle", "record"] {
+        let sent = prompt_of(&calls, &format!("runner {step}"));
+        let own = format!("\nRERUN: {step} (485 T157)");
+        assert!(sent.ends_with(&own), "{sent}");
+    }
+    // a listed step stopped again takes its next number in its own place
+    let (result, _) = scene_run(&list, "", &scene);
+    let next = "rerun: ['triage1 bundle', 'record #2']";
+    assert!(result.contains(next), "{result}");
+}
+
+// RED FIRST (490 T77): a fix round filed whose brief is refused is resumed at its brief - the stop named the filing step, whose
+// rerun filed 490 T03's round a second time (T71, then T73)
+#[test]
+fn a_resume_past_a_refused_brief_briefs_the_task_already_filed() {
+    const BRIEF_STEP: &str = "process-format fix round 1 brief";
+    let no = json!({"ok": false, "line": "builder-brief: refused - T999: its line is on staging, not yet on develop", "text": "T999"});
+    let (result, _) = round("", "", &json!([no]));
+    stopped_on(&result, &format!("rerun: '{BRIEF_STEP}'"));
+
+    // the resume: the filing step replayed from the cache, its prompt unchanged, then the brief alone asked
+    let resumed = |brief: Value| {
+        let scene = json!({"apply": [1], "runner": {FILE: [no], BRIEF_STEP: [brief]}});
+        scene_run(&json!({"rerun": BRIEF_STEP}), "", &scene)
+    };
+    let (result, calls) = resumed(json!({"line": "T999", "prompt": BRIEF}));
+    ends(&result, "; fallback none");
+    let filing = prompt_of(&calls, &format!("runner {FILE}"));
+    assert!(!filing.contains("RERUN:"), "{filing}");
+    let asked = prompt_of(&calls, ASK);
+    let ok = asked.contains("make builder-brief T=T999 F=485 KIND=fix CLOSE_OUT=T136")
+        && asked.contains("RERUN:")
+        && !asked.contains("task-add");
+    assert!(ok, "{asked}");
+    // refused again, the next resume asks the brief afresh
+    let (result, _) = resumed(no.clone());
+    stopped_on(&result, &format!("rerun: '{BRIEF_STEP} #2'"));
+
+    // a filing that failed gave no id, so the filing is what reruns
+    let none = json!([{"ok": false, "line": "task-add: refused", "text": "no id printed"}]);
+    let (result, _) = round("", "", &none);
+    stopped_on(&result, &format!("rerun: '{FILE}'"));
+}
+
+// RED FIRST (490 T77): a fix that changes a guard file is handed in with the builder's reason - 490 T73's was refused for want of
+// GUARD=, its reason in its report alone; neither line may close the command's quotes or run a command of its own
+#[test]
+fn a_fix_round_s_hand_in_passes_the_builder_s_guard_reason() {
+    let filed = json!([{"line": "T999", "prompt": BRIEF}]);
+    let hand_in = |said: &str| {
+        let (result, calls) = round(said, "CLEAR - 1 decision", &filed);
+        ends(&result, "; fallback none");
+        let told = prompt_of(&calls, "builder process-format fix round 1");
+        assert!(told.contains("\nGUARD: "), "{told}");
+        prompt_of(&calls, "runner process-format fix round 1 hand-in")
+    };
+    let guarded = OWED.replace(
+        "\nDISPATCH:",
+        "\nGUARD: the `cd` \"doubt\" of $X\nDISPATCH:",
+    );
+    let cmd = hand_in(&guarded);
+    let want = "MSG=\"485 T999: the set-aside findings fixed\" GUARD=\"the cd doubt of X\"\n";
+    assert!(cmd.contains(want), "{cmd}");
+    let ticked = OWED.replace("findings fixed", "`findings` fixed");
+    let cmd = hand_in(&ticked);
+    assert!(cmd.contains("the set-aside findings fixed\"\n"), "{cmd}");
+    // no guard file changed, no GUARD=: the line left out, `none`, or words of the dispatch alone
+    let none = OWED.replace("\nDISPATCH:", "\nGUARD: none\nDISPATCH:");
+    let after = format!("{OWED}\nGUARD: a line of the dispatch");
+    for said in [OWED, &none, &after] {
+        let cmd = hand_in(said);
+        assert!(!cmd.contains("GUARD="), "{cmd}");
+    }
+}
+
 // 490 T65: what trial 2's close-out (490 T02, 2026-12-18) and trial 1's (T01) were given and said, as their runs' journals hold it
 const COPIED: &str = "claims-bundle KIND=process: 33 claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`";
 const CLAIMS: &str = "/tmp/l7r-check/process-claims";

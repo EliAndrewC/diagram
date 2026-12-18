@@ -210,6 +210,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T77 (conversion trial 3's close-out: a hand-in with no guard reason, a resume that held one step, a fix round filed twice)": {
+   "sha256": "9774ab9fafdee2fcb3da62295b3e104fac878139249a865e3df9110476cc2844",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "bcac9e86c7b7c33e26dbb54fdc475be71b61fb3f4ab22f08b380bda3cb334127",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1214,6 +1226,52 @@
      "summary": "spanning.rs listed in PLAN_REVIEWED_BEFORE_TICK's untested_by_design with its sibling test files' reason",
      "class": "within",
      "why": "A listing of a test file that does not test the plan review; as stated it changes no gate's behavior and drops no requested check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T77 (conversion trial 3's close-out: a hand-in with no guard reason, a resume that held one step, a fix round filed twice)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The fix round's builder returns a GUARD: line before DISPATCH: and the hand-in passes it as GUARD=; a missing or 'none' line passes nothing, and the script writes no reason of its own",
+     "class": "within",
+     "why": "Task line (1) as written; builder-done's refusal of an unexplained guard change stands."
+    },
+    {
+     "id": "D2",
+     "summary": "Quotes, backticks, $ and backslashes are cut from the MSG: and GUARD: lines",
+     "class": "within",
+     "why": "Needed to pass the lines safely inside a shell's double quotes; the cut already used for the filed title. Takes nothing asked away."
+    },
+    {
+     "id": "D3",
+     "summary": "rerun is one step or a list; each step's prompt carries its own entry alone, and the stop prints the whole list to pass",
+     "class": "within",
+     "why": "Task line (2) as written; earlier restarted steps keep their prompts and so their cached replies."
+    },
+    {
+     "id": "D4",
+     "summary": "A round filed but refused its brief stops at '<step> brief'; the resume reuses the filed id and asks for the brief alone; a filing with no id still stops at the filing",
+     "class": "within",
+     "why": "Task line (3) as written: brief the task already filed."
+    },
+    {
+     "id": "D5",
+     "summary": "Filing and brief stay one runner call in a round that goes well; a fresh run with no resumeFromRunId files its own round as before",
+     "class": "within",
+     "why": "The task line asks about a resume only; a fresh run is not one."
+    },
+    {
+     "id": "D6",
+     "summary": "Proof is the red-first dry-run cases pinning the prompts; the Workflow tool's own cache is not exercised and that is stated",
+     "class": "within",
+     "why": "The task line asks for red-first by the dry-run cases; the limit is declared, not hidden."
     }
    ]
   }
