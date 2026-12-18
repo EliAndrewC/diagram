@@ -88,7 +88,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
     "docs/records/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
-    "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+    "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/end/eject/tests.rs",
