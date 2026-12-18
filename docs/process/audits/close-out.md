@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 14
 covers: .claude/workflows/close-out.js
 covers: .claude/agents/close-out-runner.md
-covers: standing orders of .claude/workflows/close-out.js: the task taken in first; process-format under its stopping rule, each fix round the verdict-apply step and its set-aside findings a filed builder's; the third run's findings sorted new ground or old, old to the round arbiter; no decision quiz; the triage, process-drift and one drift fix round, then the arbiter; each judge sent its bundle by path, a reply that judged nothing asked for once more and then a stop; a card's size alone owed no builder; make procedure-close and the tick, the ledger rows by SUBJECT=, the figures, make file-staged COMMITTED=1; a one-line return
+covers: standing orders of .claude/workflows/close-out.js: the task taken in first; process-format under its stopping rule, each fix round the verdict-apply step and its set-aside findings a filed builder's; the third run's findings sorted new ground or old, old to the round arbiter; no decision quiz; the triage, process-drift and one drift fix round, then the arbiter; make procedure-close and the tick, the ledger rows by SUBJECT=, the figures, make file-staged COMMITTED=1; a one-line return
 ---
 
 485 T133. The GM, 2026-12-16 (`specs/485-task-procedures-by-kind/request.md`): "scripting the close-out sequence since making

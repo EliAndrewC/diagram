@@ -13,8 +13,7 @@ use serde_json::{json, Value};
 // Agent tool does for a type the session lacks. `scene` (485 T156) scripts the rest, each list's replies taken in turn: `apply`
 // verdict-apply's counts, `format` process-format's (485 T163), `arbiter` the round arbiter's replies, `builder` and `review`
 // the builder's and the plan review's replies (else `handed in` and `CLEAR`), `runner` a step's replies by its step name, each
-// over the clean one; `formatted`, `triage` and `drift` (490 T65) process-format's, the triage's and process-drift's replies, each
-// over a judged one, and `applied` verdict-apply's reply lines.
+// over the clean one.
 const HARNESS: &str = r"
 const fs = require('fs')
 const [file, argsJson, failType, sceneJson] = process.argv.slice(1)
@@ -34,11 +33,9 @@ const agent = async (prompt, opts) => {
     const over = next((scene.runner || {})[step], {})
     return { label: opts.label, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over }
   }
-  if (as === 'process-format') return { label: opts.label, verdict: 'v', count: scene.format ? next(scene.format, 0) : formats++ === 0 ? 1 : 0, text: 'process-format: X - 0 finding(s)', ...next(scene.formatted, {}) }
-  if (as === 'claims-triage') return { label: opts.label, verdict: 'NONE', count: 0, text: 'NONE', ...next(scene.triage, {}) }
-  if (as === 'process-drift') return { label: opts.label, verdict: 'v', count: 0, text: 'VERDICT k IN-STEP - ok', ...next(scene.drift, {}) }
+  if (as === 'process-format') return { label: opts.label, verdict: 'v', count: scene.format ? next(scene.format, 0) : formats++ === 0 ? 1 : 0, text: 't' }
   if (as === 'round-arbiter' && scene.arbiter) return { label: opts.label, ...next(scene.arbiter, {}) }
-  if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: next(scene.applied, 't') }
+  if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: 't' }
   if (as === 'builder') return next(scene.builder, 'STATE: handed in to the lane')
   if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
   return { label: opts.label, verdict: 'v', count: 0, text: 't' }
@@ -441,155 +438,4 @@ fn a_resume_reruns_the_step_that_stopped() {
     assert!(result.contains("rerun: 'record #2'"), "{result}");
     let (result, _) = scene_run(&json!({"rerun": "record #2"}), "", &scene);
     assert!(result.contains("rerun: 'record #3'"), "{result}");
-}
-
-// 490 T65: what trial 2's close-out (490 T02, 2026-12-18) and trial 1's (T01) were given and said, as their runs' journals hold it
-const COPIED: &str = "claims-bundle KIND=process: 33 claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`";
-const CLAIMS: &str = "/tmp/l7r-check/process-claims";
-const SIZE_ALONE: &str = "verdict-apply: BUILDER_SCHEDULING_POLICY - 1 applied, 1 set aside; committed 49fb70dc62; set aside: terse_card at docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md (every cut its FIX names is made, but the card is 1741 bytes from 1789, not the about 250 fewer asked, since the longer rank_order wording took most of it back; a further cut needs a passage the FIX does not name)";
-
-fn no_bundle() -> Value {
-    json!({"verdict": "process-drift: NO BUNDLE NAMED - 0 of 33 claims judged", "count": -1, "text": "process-drift: NO BUNDLE NAMED - 0 of 33 claims judged\n\nThe dispatch names no bundle, so I stopped, as my contract says to."})
-}
-
-fn of_type(calls: &[Value], t: &str) -> usize {
-    calls.iter().filter(|c| c["type"] == t).count()
-}
-
-// RED FIRST (490 T65, item 2): each judge of a bundle is sent the path the runner returned, never the command's copied line, whose
-// `BUNDLE=<dir>` is a placeholder; a step with no path stops before its judge
-#[test]
-fn a_judge_is_sent_its_bundle_by_the_path_the_step_holds() {
-    let scene = json!({"format": [0], "runner": {
-        "format1 bundle": [{"prompt": COPIED, "path": "/c/l7r-process-format/1"}],
-        "triage1 bundle": [{"line": "BUNDLE", "prompt": COPIED, "path": format!("{CLAIMS}/MANIFEST.md")}],
-        "drift1 bundle": [{"line": "BUNDLE", "prompt": COPIED, "path": CLAIMS}],
-    }});
-    let (result, calls) = scene_run(&json!({}), "", &scene);
-    ends(&result, "; fallback none");
-    let manifest = format!("{CLAIMS}/MANIFEST.md");
-    for (label, path) in [
-        ("process-format format1", "/c/l7r-process-format/1/X.md"),
-        ("claims-triage triage1", manifest.as_str()),
-        ("process-drift drift1", manifest.as_str()),
-    ] {
-        let sent = prompt_of(&calls, label);
-        let ok = sent.contains(path) && !sent.contains("<dir>");
-        assert!(ok, "{label}: {sent}");
-    }
-    // the record takes the directory, whichever of the two the runner returned
-    let record = prompt_of(&calls, "runner triage1 record");
-    let dir = format!("BUNDLE={CLAIMS} REPLY=");
-    assert!(record.contains(&dir), "{record}");
-
-    let scene =
-        json!({"runner": {"drift1 bundle": [{"line": "BUNDLE", "prompt": COPIED, "path": ""}]}});
-    let (result, calls) = scene_run(&json!({}), "", &scene);
-    let ok = result.contains("STOPPED at step 4") && result.contains("rerun: 'drift1 bundle'");
-    assert!(ok, "{result}");
-    assert_eq!(of_type(&calls, "process-drift"), 0);
-}
-
-// RED FIRST (490 T65, item 2): the round arbiter's dispatch names the MANIFEST `make arbiter-ask` wrote, and one with no path stops
-#[test]
-fn the_arbiter_is_sent_its_manifest_by_path() {
-    let asked = |path: &str| {
-        let scene = json!({
-            "format": [1, 1, 1],
-            "runner": {
-                "format3 sort": [{"text": "terse_card at CLAUDE.md: \"x\" (first seen in run 1)"}],
-                "X-format ask": [{"line": "ask:X-format", "prompt": COPIED, "path": path}],
-            },
-            "arbiter": [{"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"}],
-        });
-        scene_run(&json!({}), "", &scene)
-    };
-    let (result, calls) = asked("/tmp/l7r-check/arbiter-ask-x");
-    ends(&result, "; fallback none");
-    let sent = prompt_of(&calls, "round-arbiter X-format");
-    let ok = sent.contains("/tmp/l7r-check/arbiter-ask-x/MANIFEST.md") && !sent.contains("<dir>");
-    assert!(ok, "{sent}");
-    let (result, calls) = asked("");
-    stopped_on(&result, "rerun: 'X-format ask'");
-    assert_eq!(of_type(&calls, "round-arbiter"), 0);
-}
-
-// RED FIRST (490 T65, item 3): a judge that says it was given no bundle judged nothing - trial 2's count was -1 and went to a fix
-// round, trial 1's was 0 and passed as clean - so it is asked once more with the path, then the close-out stops, nothing recorded or
-// filed
-#[test]
-fn a_judge_that_judged_nothing_is_asked_once_more_then_the_close_out_stops() {
-    let bundle = json!([{"line": "BUNDLE", "prompt": COPIED, "path": CLAIMS}]);
-    let trial_1 = json!({"verdict": "process-drift: no bundle named - 0 claims judged", "count": 0, "text": "process-drift: no bundle named - 0 claims judged"});
-    for said in [no_bundle(), trial_1] {
-        let scene = json!({"runner": {"drift1 bundle": bundle}, "drift": [said, said]});
-        let (result, calls) = scene_run(&json!({}), "", &scene);
-        let ok = result.contains("STOPPED at step 4")
-            && result.contains("judged nothing")
-            && result.contains("rerun: 'drift1 bundle'");
-        assert!(ok, "{result}");
-        assert_eq!(of_type(&calls, "process-drift"), 2);
-        assert_eq!(of_type(&calls, "builder"), 0);
-        assert!(prompt_of(&calls, "runner drift1 record").is_empty());
-        assert!(prompt_of(&calls, "runner process-drift fix round file").is_empty());
-        // answered on the second ask, the close-out goes on
-        let scene = json!({"runner": {"drift1 bundle": bundle}, "drift": [said]});
-        let (result, calls) = scene_run(&json!({}), "", &scene);
-        ends(&result, "; fallback none");
-        assert_eq!(of_type(&calls, "process-drift"), 2);
-    }
-    // the triage's and the format run's the same
-    let none = json!({"verdict": "NO BUNDLE", "count": 0, "text": "NO BUNDLE: the dispatch named no bundle directory"});
-    let scene = json!({"runner": {"triage1 bundle": bundle}, "triage": [none, none]});
-    let (result, calls) = scene_run(&json!({}), "", &scene);
-    let ok = result.contains("STOPPED at step 3") && result.contains("rerun: 'triage1 bundle'");
-    assert!(ok, "{result}");
-    assert!(prompt_of(&calls, "runner triage1 record").is_empty());
-    let scene = json!({"format": [0, 0], "formatted": [none, none]});
-    let (result, calls) = scene_run(&json!({}), "", &scene);
-    stopped_on(&result, "judged nothing");
-    assert!(prompt_of(&calls, "runner format1 verdict").is_empty());
-}
-
-// RED FIRST (490 T65, item 4): trial 2's one set-aside finding was a card's size alone, every cut its FIX names made - no builder is
-// owed; a finding beside it is, and its builder is sent that one alone; a list the count does not match is sent whole
-#[test]
-fn a_leftover_that_is_a_size_alone_owes_no_builder() {
-    let run = |count: i64, text: &str| {
-        let filed = json!([{"line": "T999", "prompt": BRIEF}]);
-        let scene = json!({"apply": [count], "applied": [text], "runner": {FILE: filed}});
-        scene_run(&json!({}), "", &scene)
-    };
-    let (result, calls) = run(1, SIZE_ALONE);
-    ends(&result, "; fallback none");
-    assert_eq!(of_type(&calls, "builder"), 0);
-    assert!(prompt_of(&calls, &format!("runner {FILE}")).is_empty());
-
-    let other = "reasons_sourced at docs/process/X/why.md (its source is not in the verdict)";
-    let (_, calls) = run(2, &format!("{SIZE_ALONE}, {other}"));
-    assert_eq!(of_type(&calls, "builder"), 1);
-    let sent = prompt_of(&calls, "builder process-format fix round 1");
-    let ok = sent.contains(other) && !sent.contains("terse_card");
-    assert!(ok, "{sent}");
-
-    // a terse_card whose cuts are not made, and a count past the list, are the builder's
-    let rationale = "verdict-apply: X - 0 applied, 1 set aside; committed a1; set aside: terse_card at docs/process/X/CLAUDE.md (the reason on the card is in no source the verdict names)";
-    assert_eq!(of_type(&run(1, rationale).1, "builder"), 1);
-    assert_eq!(of_type(&run(2, SIZE_ALONE).1, "builder"), 1);
-}
-
-// RED FIRST (490 T65): what the drift step owes a fix round is read from the reply's VERDICT lines - a MISLABELED claim (trial 2 had
-// one) was in no count the judge was asked for, so a reply whose one finding it was passed as clean
-#[test]
-fn a_mislabeled_claim_alone_owes_the_drift_fix_round() {
-    let bundle = json!([{"line": "BUNDLE", "path": CLAIMS}]);
-    let filed = json!([{"line": "T999", "prompt": BRIEF}]);
-    let key = "a.md::The rules behind a brief#X";
-    let found = json!({"verdict": "process-drift: 2 claims - IN-STEP 1, MISLABELED 1", "count": 0, "text": format!("process-drift: 2 claims - IN-STEP 1, MISLABELED 1\n\nVERDICT {key} IN-STEP - says so\nVERDICT {key}@2 MISLABELED - should be GUESS")});
-    let scene = json!({"drift": [found], "runner": {"drift1 bundle": bundle, "process-drift fix round file": filed}});
-    let (result, calls) = scene_run(&json!({}), "", &scene);
-    ends(&result, "; fallback none");
-    assert_eq!(of_type(&calls, "builder"), 1);
-    let sent = prompt_of(&calls, "builder process-drift fix round");
-    assert!(sent.contains("MISLABELED"), "{sent}");
 }

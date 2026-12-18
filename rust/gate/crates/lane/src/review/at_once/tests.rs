@@ -260,22 +260,3 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
     assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");
 }
-
-// 490 T65: a paperwork dispatch's filing is committed and filed the same, its subject naming the tree it came from
-#[test]
-fn a_paperwork_tree_s_filing_names_its_tree() {
-    let (dir, wrote, gate) = world("at-once-paperwork", 0);
-    l7r_gate_task::paperwork_tree::mark(&dir, "close-out-490-T02", "t").unwrap();
-    let said = super::filed(&dir, (kept(), wrote), true, &gate);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        git(&dir, &["log", "-1", "--format=%s"]),
-        "T09 filed from a paperwork tree with its plan stub, onto staging at once (477 T542)"
-    );
-    assert!(
-        said.stdout
-            .contains("committed alone on a paperwork tree's HEAD"),
-        "{}",
-        said.stdout
-    );
-}

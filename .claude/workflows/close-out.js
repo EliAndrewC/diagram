@@ -27,7 +27,7 @@ const REPLY = {
   properties: {
     label: { type: 'string', description: 'the step label you were given' },
     verdict: { type: 'string', description: 'your reply\'s count or ruling line, exactly as your contract writes it' },
-    count: { type: 'integer', description: 'process-format: its findings; process-drift: DRIFTED, MISLABELED and CANNOT-TELL; claims-triage: TOUCHES lines; verdict-apply: findings set aside, or -1 refused; round-arbiter: 1 for accept, 0 otherwise' },
+    count: { type: 'integer', description: 'process-format: its findings; process-drift: DRIFTED plus CANNOT-TELL; claims-triage: TOUCHES lines; verdict-apply: findings set aside, or -1 refused; round-arbiter: 1 for accept, 0 otherwise' },
     text: { type: 'string', description: 'your whole reply, exactly as you would have written it' },
   },
   required: ['label', 'verdict', 'count', 'text'],
@@ -96,42 +96,6 @@ const judge = {
   'process-drift': judgeOf('process-drift', (p, o) => agent(p, { agentType: 'process-drift', ...o })),
   'round-arbiter': judgeOf('round-arbiter', (p, o) => agent(p, { agentType: 'round-arbiter', ...o })),
 }
-// A JUDGE IS SENT ITS BUNDLE BY PATH, AND A REPLY THAT JUDGED NOTHING IS NO VERDICT (490 T65): the prompt is built here from the
-// path the bundle step returned, never from the line the command printed - `make claims-bundle`'s ends `BUNDLE=<dir>`, a placeholder,
-// and process-drift was sent that line alone on 490 T01 and T02 (2026-12-18). Both replied that no bundle was named: T02's count
-// of -1 was recorded and sent to a fix round as findings, T01's 0 passed as clean. So a reply lacking the line its record command
-// reads (JUDGED) is asked for once more, then stops the close-out with nothing recorded or filed, the bundle step named to rerun.
-const JUDGED = {
-  'process-format': /^\W*process-format: .+ finding/m,
-  'claims-triage': /^(TOUCHES \S|NONE\s*$)/m,
-  'process-drift': /^\s*VERDICT \S/m,
-}
-// the bundle file named `name` at `path`, the file itself or its directory; '' where `path` is no absolute path
-const fileAt = (path, name) => {
-  const p = String(path || '').trim().replace(/\/+$/, '')
-  return !p.startsWith('/') ? '' : p.endsWith('.md') ? p : `${p}/${name}`
-}
-const dirAt = path => fileAt(path, 'x.md').replace(/\/[^/]+$/, '')
-const unnamed = (step, r) => {
-  stoppedStep = step
-  return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
-}
-const judged = async (type, step, bundle, name, todo, phase) => {
-  const file = fileAt(bundle.path, name)
-  if (!file) return unnamed(`${step} bundle`, bundle)
-  const body = `Read the bundle ${file} and ${todo}, as your contract says.`
-  let reply = await judge[type](step, body, phase)
-  if (reply && !JUDGED[type].test(reply.text)) {
-    log(`close-out: ${type} ${step} judged nothing (${reply.verdict}) - asked once more (490 T65)`)
-    reply = await judge[type](step, `${body}\nASKED AGAIN: your last reply judged nothing ("${reply.verdict}"). The bundle is the file named above.`, phase)
-  }
-  if (!reply) return { stop: `${type} ${step} gave no reply` }
-  if (!JUDGED[type].test(reply.text)) {
-    stoppedStep = `${step} bundle`
-    return { stop: `${type} ${step} judged nothing, asked twice: ${reply.verdict}` }
-  }
-  return { reply }
-}
 // A RESUME RERUNS THE STEP THAT STOPPED (485 T157): a failed step returns ok: false, a result the Workflow tool keeps, so a resume
 // (Workflow({scriptPath, resumeFromRunId}): the longest unchanged run of calls is taken from its cache) replayed T136's stop. The
 // stop names the step; a resume given it as `rerun` adds a line to that step's prompt alone, so it and every call after it run
@@ -193,13 +157,13 @@ MSG: <your commit's subject, no double quote>
 DISPATCH:
 <the review dispatch make plan-delta printed, whole>
 Where plan-delta owes no review, hand in yourself as your brief says.`
-const builderRound = async (step, verdict, what, title = what) => {
+const builderRound = async (step, verdict, what) => {
   let block
   let tree = TREE
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling CLOSE_OUT=${T} TITLE="${ID} ${step} of ${T}: ${verdict}, ${title.replace(/[`"$\\]/g, '')}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling CLOSE_OUT=${T} TITLE="${ID} ${step} of ${T}: ${verdict}, ${what}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
     const id = filed && (filed.ok ? filed.line : filed.text)
     for (let ask = 1; filed && !filed.ok && id && NO_TREE.test(filed.line) && ask <= BRIEF_ASKS; ask++) {
       log(`close-out: ${step}'s brief of ${id} refused for a tree - waiting on a compile, ask ${ask} of ${BRIEF_ASKS} (485 T156)`)
@@ -232,24 +196,6 @@ const builderRound = async (step, verdict, what, title = what) => {
   return {}
 }
 
-// What verdict-apply leaves to a builder. A SIZE ALONE OWES NONE (490 T65): a terse_card whose every named cut is made and whose card
-// is still over the size has no fix left that the verdict names - 490 T02's round 2 filed a builder for a card 240 bytes over - so
-// the next process-format run reads the card as it stands. The item is read in the words verdict-apply.md sets. A list whose items
-// are not `count` many is not understood, so all of it goes to the builder. The filed title names each rule and file, never a
-// reason, whose backticks a shell would run.
-const SIZE_ALONE = /^terse_card at [^(]*\(every cut its FIX names is made\b.*?\b\d[\d,.]* ?(bytes|KB)\b/is
-const applied = async (ap, step, file) => {
-  if (ap.count === 0) return {}
-  if (ap.count < 0) return builderRound(step, file, `every BROKEN finding (verdict-apply refused: ${ap.verdict})`)
-  const items = (ap.text.split(/;\s*set aside:\s*/)[1] || '').split(/(?<=\)),\s+(?=\w+ at )/).map(i => i.trim()).filter(Boolean)
-  const lead = 'the findings verdict-apply set aside: '
-  if (items.length !== ap.count) return builderRound(step, file, `${lead}${ap.verdict}`)
-  const owed = items.filter(i => !SIZE_ALONE.test(i))
-  if (owed.length < items.length) log(`close-out: ${step} - a card's size alone is left, no builder owed for it (490 T65)`)
-  if (!owed.length) return {}
-  return builderRound(step, file, `${lead}${owed.join(', ')}`, `${lead}${owed.map(i => i.split(' (')[0]).join(', ')}`)
-}
-
 // The round arbiter on findings past the stopping rule; its ruling file is the record's evidence. The file holds the reply's one
 // JSON object alone (485 T163): the agent records its ruling itself and its reply goes on after the object (`Recorded: make
 // arbiter-ruled ...`, 485 T137's), and make procedure-close reads a FORMAT= ruling only as JSON whole - else its text whole.
@@ -258,11 +204,9 @@ const rulingOf = text => {
   return parses(text.trim()) || text.split('\n').map(l => parses(l.trim())).find(Boolean) || text
 }
 const arbiter = async (subject, why, phaseName) => {
-  const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${why}" F=${F}\nReturn the MANIFEST's path it printed in path, the trigger id in line.`, phaseName)
+  const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${why}" F=${F}\nReturn the round-arbiter dispatch it printed in prompt, the trigger id in line.`, phaseName)
   if (failed(ask)) return { stop: said(ask) }
-  const manifest = fileAt(ask.path, 'MANIFEST.md')
-  if (!manifest) return unnamed(`${subject} ask`, ask)
-  const r = await judge['round-arbiter'](subject, `Read the bundle ${manifest} and rule on ${ask.line}, as your contract says.`, phaseName)
+  const r = await judge['round-arbiter'](subject, ask.prompt, phaseName)
   if (!r) return { stop: 'the round arbiter gave no reply' }
   const file = `${OUT}/${F}-${T}-${subject}-ruling.md`
   const w = await run(`${subject} ruling`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${rulingOf(r.text)}\nTEXT>>>`, phaseName)
@@ -283,14 +227,13 @@ let firstBundle = ''
 let base = ''
 let classed = false
 for (; runNo <= 3; runNo++) {
-  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the bundle's directory in path.`, 'Format')
+  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the dispatch line it printed in prompt, the bundle's directory in path.`, 'Format')
   if (failed(b)) return stopped(1, said(b))
   if (!firstBundle) firstBundle = b.path
   // the third run's sort reads the fix rounds' added lines against the tree as this close-out found it (a resume: as run `run` found it)
   if (!base) base = take.text.trim()
-  const fv = await judged('process-format', `format${runNo}`, b, `${ID}.md`, 'rule the ident in it', 'Format')
-  if (fv.stop) return stopped(1, fv.stop)
-  const v = fv.reply
+  const v = await judge['process-format'](`format${runNo}`, b.prompt, 'Format')
+  if (!v) return stopped(1, `process-format run ${runNo} gave no reply`)
   const file = verdictFile(runNo)
   const w = await run(`format${runNo} verdict`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${v.text}\nTEXT>>>`, 'Format')
   if (failed(w)) return stopped(1, said(w))
@@ -298,8 +241,11 @@ for (; runNo <= 3; runNo++) {
   if (runNo < 3) {
     const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Format')
     if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
-    const br = await applied(ap, `process-format fix round ${runNo}`, file)
-    if (br.stop) return stopped(1, br.stop, file)
+    if (ap.count !== 0) {
+      const what = ap.count < 0 ? `every BROKEN finding (verdict-apply refused: ${ap.verdict})` : `the findings verdict-apply set aside: ${ap.verdict}`
+      const br = await builderRound(`process-format fix round ${runNo}`, file, what)
+      if (br.stop) return stopped(1, br.stop, file)
+    }
     continue
   }
   // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter)
@@ -308,8 +254,10 @@ for (; runNo <= 3; runNo++) {
   if (sort.count > 0) {
     const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD ? ' HELD=1' : ''}`, 'Format')
     if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
-    const br = await applied(ap, 'process-format new ground', sort.path)
-    if (br.stop) return stopped(1, br.stop, sort.path)
+    if (ap.count !== 0) {
+      const br = await builderRound('process-format new ground', sort.path, `the findings verdict-apply set aside: ${ap.verdict}`)
+      if (br.stop) return stopped(1, br.stop, sort.path)
+    }
   }
   if (sort.text.trim()) {
     const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
@@ -335,7 +283,7 @@ phase('Claims')
 let triage = ''
 let drift = 'none owed'
 for (let pass = 1; pass <= 2; pass++) {
-  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 'Claims')
+  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path, its dispatch line in prompt and "BUNDLE" in line.`, 'Claims')
   if (failed(tb)) return stopped(3, said(tb))
   // 490 T54: the runner may return the command's whole none-owed line in place of the word `NONE`, here and at the drift bundle
   const owedNone = `${tb.line || ''} ${tb.text || ''}`
@@ -345,31 +293,28 @@ for (let pass = 1; pass <= 2; pass++) {
     triage = (owedNone.match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
     if (!triage) return stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`)
   } else {
-    const tv = await judged('claims-triage', `triage${pass}`, tb, 'MANIFEST.md', 'triage every claim in it', 'Claims')
-    if (tv.stop) return stopped(3, tv.stop)
-    const t = tv.reply
+    const t = await judge['claims-triage'](`triage${pass}`, tb.prompt, 'Claims')
+    if (!t) return stopped(3, 'claims-triage gave no reply')
     triage = `${OUT}/${F}-${T}-triage${pass}.md`
-    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
+    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${tb.path} REPLY=${triage}`, 'Claims')
     if (failed(r)) return stopped(3, said(r), triage)
   }
-  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
+  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, its MANIFEST dispatch line in prompt, line "BUNDLE".`, 'Claims')
   if (failed(cb)) return stopped(4, said(cb), triage)
   if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
-  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims')
-  if (dv.stop) return stopped(4, dv.stop, triage)
-  const d = dv.reply
+  const d = await judge['process-drift'](`drift${pass}`, cb.prompt, 'Claims')
+  if (!d) return stopped(4, 'process-drift gave no reply', triage)
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
-  const r = await run(`drift${pass} record`, `Write this text to ${dfile}, verbatim:\n<<<TEXT\n${d.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}`, 'Claims')
+  const r = await run(`drift${pass} record`, `Write this text to ${dfile}, verbatim:\n<<<TEXT\n${d.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${cb.path} REPLY=${dfile}`, 'Claims')
   if (failed(r)) return stopped(4, said(r), dfile)
   drift = d.verdict
-  // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
-  if (!/^\s*VERDICT .* (DRIFTED|MISLABELED|CANNOT-TELL) - /m.test(d.text)) break
+  if (d.count === 0) break
   if (pass === 1) {
-    const br = await builderRound('process-drift fix round', dfile, 'every DRIFTED, MISLABELED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident\'s text made to say what the code does or the disagreement filed and pointed to')
+    const br = await builderRound('process-drift fix round', dfile, 'every DRIFTED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident\'s text made to say what the code does or the disagreement filed and pointed to')
     if (br.stop) return stopped(4, br.stop, dfile)
     continue
   }
-  const ar = await arbiter(`${ID}-drift`, `the second run's DRIFTED, MISLABELED and CANNOT-TELL claims, after one drift fix round: ${d.verdict} (${dfile})`, 'Claims')
+  const ar = await arbiter(`${ID}-drift`, `the second run's DRIFTED and CANNOT-TELL claims, after one drift fix round: ${d.verdict} (${dfile})`, 'Claims')
   if (ar.stop) return stopped(4, ar.stop, dfile)
   if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file)
   ruled = ruled || ar.trigger

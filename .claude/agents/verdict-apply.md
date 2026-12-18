@@ -57,9 +57,6 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      reason that neither the verdict nor the directory states (a source would have to be read), or another decision's rule (it
      names the owner instead, which only a builder can settle). Each one set aside goes in your reply with its rule, for a
      fix-round builder.
-   - A SIZE ALONE (490 T65): a `terse_card` whose every named cut you made and whose card is still over the size is set aside in
-     these words, `terse_card at <file> (every cut its FIX names is made; the card is <n> bytes)` - the workflow reads them and
-     owes it no builder. One with a cut not made says so instead.
    - House style: hyphens only, American spellings, and the directory's own words where the FIX quotes them.
 4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> && scripts/gates/l7r-gate.sh check
    process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`; a red
