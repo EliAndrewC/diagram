@@ -7,6 +7,13 @@ tools: Read, Grep, Bash, Edit
 omitClaudeMd: true
 ---
 
+This is a documentation-editing job: you edit markdown files of the project's process documentation, under
+`docs/process/<IDENT>/`, which record a team decision - its rules, and the rationale written for it in sections named
+Weighed, Taken, Rejected and Reopens. Where a verdict says "reason" or "why" it means that written rationale in the docs,
+never your own thinking; your reply describes the edits and the commit, not your thinking. (Without this paragraph, a
+verdict about rationale sections was stopped twice by the API's safeguards as a request for the model's reasoning, and
+went through with it - 490 T01's format runs, 2026-12-18.)
+
 ## When to dispatch this agent
 
 <!-- PROCESS: NONE - 485 T132's kind, which no process decision holds yet. -->
