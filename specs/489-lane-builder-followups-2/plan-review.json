@@ -438,6 +438,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T79 (489 T70's measurement: the reach selector gave up on 143 of 275 replayed changes)": {
+   "sha256": "e6202a0c97de02a200c0116a897fc46753b036b42c9adf481d7bd0065512bb11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "b182c4eaac6d88b59f7b15760a869becac840ac42996159d1210f7398f1dc7d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3054,6 +3066,58 @@
      "summary": "Done is the next batch carrying the commit passing rust-changed; green is builder-checks over task, rustc and lane",
      "class": "within",
      "why": "It checks the crate that was red as well as the two T61 changed, so it verifies the requested work lands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T79 (489 T70's measurement: the reach selector gave up on 143 of 275 replayed changes)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-use",
+     "summary": "Every line of a multi-line use, to its semicolon, changes nothing, as its first line already did",
+     "class": "within",
+     "why": "The task's own words, serving the GM's ask not to rerun tests a change should not require (2026-12-18)."
+    },
+    {
+     "id": "T79-attribute",
+     "summary": "An attribute is read to its closing bracket: above a use it changes nothing, above an item it is that item's, above a field or variant it is the holding type's",
+     "class": "within",
+     "why": "The task's own forms; an attribute spanning lines is the same form read whole."
+    },
+    {
+     "id": "T79-macro-block",
+     "summary": "Past the task's words: an attribute above a macro's block takes the one item the block declares; a block declaring several still names nothing",
+     "class": "within",
+     "why": "Widens the fix to the same give-up for the same purpose and cuts nothing asked; the ambiguous case still runs every dependent."
+    },
+    {
+     "id": "T79-impl-unnamed",
+     "summary": "An attribute above an impl stays unnamed, so every dependent runs whole",
+     "class": "within",
+     "why": "Not a form the task lists; it can change which methods exist, so running the dependents is what the GM's ask requires there, and the replay still lands under the task's 8."
+    },
+    {
+     "id": "T79-field-type",
+     "summary": "The item pattern refuses a word after ' or *, so a field typed &'static str is named by its struct",
+     "class": "within",
+     "why": "A wrong answer of the same function fixed as it was found; it serves the naming the task asks for."
+    },
+    {
+     "id": "T79-macro-red",
+     "summary": "The macro block's case was not run red on the old code; the replay's 31 changes stand as its red",
+     "class": "within",
+     "why": "Disclosed, and it drops nothing the request or spec asks; the old code's failure on the form is shown by the replay."
+    },
+    {
+     "id": "T79-exit",
+     "summary": "Done at 8 or fewer unnamed on the replay (1 measured), landing before T80; the saving is T70's model, no seconds measured here",
+     "class": "within",
+     "why": "The task's own expected figure and order; the plan states plainly that the saving is modeled."
     }
    ]
   }
