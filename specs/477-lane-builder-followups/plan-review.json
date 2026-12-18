@@ -7270,6 +7270,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-17",
    "declared": "spec-fidelity"
+  },
+  "### T656 repair r617 (the correctness tier's snapshot check-3094 red in rust-changed: three new make targets neither named as measurements nor ruled out)": {
+   "sha256": "15e23e394b5a3c8ecf5332478a4b3fa0b28f6f3b50ec02d0dcc2d9e015ceb63b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T656 Approach (checklist part A, repair r617)": {
+   "sha256": "c389380c5d1ab1cf8b2d010434849f3b74324359a1bd6e9150c6e1d578f614ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -30662,6 +30674,34 @@
      "summary": "The before/after measurement of the session's waits for its tree (the task line's, not the GM's words) is deferred to T729 because there is no 'after' until paperwork trees are in use",
      "class": "within",
      "why": "The measurement is the session's addition to the task line; request.md's quotation asks for no measurement. The deferral is also forced: an 'after' cannot be measured before the trees are used. It is filed, not dropped, so it narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T656 Approach (checklist part A, repair r617)",
+    "### T656 repair r617 (the correctness tier's snapshot check-3094 red in rust-changed: three new make targets neither named as measurements nor ruled out)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r617-D1",
+     "summary": "paperwork-tree, paperwork-tree-drop and paperwork-trees are each ruled out as measurements, with a reason of their own, in docs/records/measurement-ruled-out.jsonl rather than added to NAMED and measurement.md",
+     "class": "within",
+     "why": "The targets make, remove and list worktrees, and report no figure of the project's or the engine's work. Ruling a target out with its reason is one of the two ways the existing check is satisfied; the check is not weakened, and nothing the GM asked for about paperwork worktrees (2026-12-16) is reduced."
+    },
+    {
+     "id": "r617-D2",
+     "summary": "No code changes: T656's commit is otherwise handed in again as it was",
+     "class": "within",
+     "why": "The blocks give the missing rows as the only cause of the red, with the failing test named and passing once the rows are in. The whole of T656's work, judged CLEAR on 2026-12-17, is landed again with nothing dropped."
+    },
+    {
+     "id": "r617-D3",
+     "summary": "Exits: done when the named test passes, red before and green after; on red, the failure is recorded and the task set down, a claim that it cannot be done going to make arbiter-ask",
+     "class": "within",
+     "why": "It sets how the repair is proven and where a failure goes. It excuses no case from the request."
     }
    ]
   }

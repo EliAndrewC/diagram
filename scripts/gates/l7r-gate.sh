@@ -74,7 +74,24 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
-# THE TOOLS FROM DEVELOP (feature 464 T62; `../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
+# A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656; `rust/gate/crates/task/src/paperwork_tree.rs`): a tree `make
+# paperwork-tree` made - its own git directory holding the mark `l7r-paperwork` - has no build cache by design ("no cargo target,
+# seconds to make"), so its `l7r-gate` and `l7r-rust` are the coordinator's tree's own build, run as it stands and never built here
+# (a cold build is minutes); the tree's commands are filings and spec tools, which the coordinator's build runs there today. Where that
+# build is missing, the tree's own make builds as any tree's. `L7R_GATE_TARGETS` (the per-tree targets' directory) is the test seam.
+if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -f "$TREE/.git" ]; then
+  IFS= read -r paper < "$TREE/.git"; paper=${paper#gitdir: }
+  case $paper in /*) ;; *) paper=$TREE/$paper ;; esac
+  if [ -e "$paper/l7r-paperwork" ]; then
+    . "$HERE/../hooks/lib/tool-source.sh"
+    tools_common_of "$TREE"; [ -n "$TOOLS_COMMON" ] && tools_coordinator "$TOOLS_COMMON"
+    paper=${L7R_GATE_TARGETS:-$real/.cache/l7r-cargo-target}/${TOOLS_COORD##*/}
+    if [ -n "${TOOLS_COORD:-}" ] && [ -x "$paper/tool/${BIN##*/}" ]; then
+      TARGET=$paper; BIN=$paper/tool/${BIN##*/}; L7R_GATE_STALE_OK=1
+    fi
+  fi
+fi
+# THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
 # its query, spawn and exec; with PRINT_FRESH that query waits for the refresh). A builder's, check or lane tree's own make, a
