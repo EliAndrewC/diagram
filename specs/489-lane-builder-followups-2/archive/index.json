@@ -68,6 +68,15 @@
       ],
       "T05": [
         "tasks-done/008-T05-T05.md"
+      ],
+      "T05a": [
+        "tasks-done/009-T05a-T05c.md"
+      ],
+      "T05b": [
+        "tasks-done/009-T05a-T05c.md"
+      ],
+      "T05c": [
+        "tasks-done/009-T05a-T05c.md"
       ]
     }
   },
@@ -90,7 +99,8 @@
       "tasks-done/005-T20-T20.md",
       "tasks-done/006-T17-T23.md",
       "tasks-done/007-T22-T22.md",
-      "tasks-done/008-T05-T05.md"
+      "tasks-done/008-T05-T05.md",
+      "tasks-done/009-T05a-T05c.md"
     ]
   },
   "bound": 20000
