@@ -79,6 +79,7 @@
     "docs/generated/make-targets.html",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/reviewer-calibration.md",
+    "docs/process/claims-index.json",
     "docs/process/process-idents/part-2.md",
     "docs/records/measurements/2026-12-08/484-t01-inventory/appended-md.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
@@ -233,6 +234,30 @@
     },
     {
       "file": "Makefile",
+      "rule": "REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWER_CALIBRATION.min_runs"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWER_CALIBRATION.one_ident"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWER_CALIBRATION.remeasured"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.unread_said"
     },
     {
