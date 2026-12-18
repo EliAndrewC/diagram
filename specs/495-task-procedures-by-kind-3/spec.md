@@ -114,6 +114,7 @@ to 495's successor by the GM's routes (489 FR-013). This feature builds none of 
 ## Review history
 
 - 2026-12-18, round 1: CHANGES REQUIRED, 1 item (no move hold on 495), applied.
+- 2026-12-18, round 2: FAITHFUL.
 
 ## Assumptions
 
