@@ -128,5 +128,61 @@ pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
     follow(&moves(root), &from).unwrap_or(from)
 }
 
+// The number a feature argument names: `477` of `477`, `477-slug` or `specs/477-slug/`; none where it opens with no digit.
+fn number(feature: &str) -> Option<&str> {
+    let name = feature.trim().trim_end_matches('/').rsplit('/').next()?;
+    let end = name.bytes().take_while(u8::is_ascii_digit).count();
+    (end > 0).then(|| &name[..end])
+}
+
+// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now (489 T06, plan D10 (b)): `477-T5`
+// as `489-T7` where the map under `root` moved it; any other name as written.
+#[must_use]
+pub fn resolve_name(root: &Path, name: &str) -> String {
+    match name.rsplit_once('-') {
+        Some((f, t)) if number(f) == Some(f) && crate::builder_queue::is_task(t) => {
+            let (f, t) = resolve(root, f, t);
+            format!("{f}-{t}")
+        }
+        _ => name.to_owned(),
+    }
+}
+
+// MAKE'S ARGUMENTS RESOLVED (489 T06, plan D10 (b)): a feature argument (`F=`, `477` or its slug) and a task list (`T=`, commas or
+// spaces between, another feature's task as `<feature>:T<n>`) read where each task stands now by the map under `root` - the
+// feature of the first task, every other task bare where it shares that feature and `<feature>:T<n>` where it does not (the
+// hand-in's form, `lane_log::own`). `None` where nothing moved, or where the arguments are not a feature and task ids alone
+// (`T=D10`, a step or a heading, a repair `r<n>`): the command then reads them as written.
+#[must_use]
+pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, String)> {
+    let given = number(feature)?;
+    let words: Vec<&str> = tasks
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let mut moved = false;
+    let mut now = Vec::new();
+    for w in &words {
+        let (f, t) = w.split_once(':').unwrap_or((given, w));
+        if number(f) != Some(f) || !crate::builder_queue::is_task(t) {
+            return None;
+        }
+        let r = resolve(root, f, t);
+        moved |= r.0 != f || r.1 != t;
+        now.push(r);
+    }
+    let lead = now.first()?.0.clone();
+    let joined: Vec<String> = now
+        .into_iter()
+        .map(|(f, t)| if f == lead { t } else { format!("{f}:{t}") })
+        .collect();
+    moved.then(|| {
+        (
+            lead,
+            joined.join(if tasks.contains(',') { "," } else { " " }),
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests;

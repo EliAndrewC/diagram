@@ -73,3 +73,31 @@ fn the_map_is_read_once_a_process_and_an_absent_one_moves_nothing() {
     assert!(read(&worse).is_err());
     assert_eq!(resolve(&worse, "477", "T241"), r("477", "T241"));
 }
+
+// 489 T06 (plan D10 (b)): make's feature and task arguments read where each task stands now - a slug's number, a moved task's new
+// feature leading, another feature's task qualified, the separator kept; nothing moved, or a word no task id, reads as written.
+#[test]
+fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
+    let dir = TempDir::new("moved-args");
+    std::fs::create_dir_all(dir.join("specs")).unwrap();
+    std::fs::write(dir.join(MAP), MAP_TEXT).unwrap();
+    let args = |f: &str, t: &str| resolve_args(&dir, f, t);
+    let pair = |f: &str, t: &str| Some((f.to_owned(), t.to_owned()));
+    assert_eq!(
+        args("477-lane-builder-followups", "T241"),
+        pair("491", "T2")
+    );
+    assert_eq!(args("specs/485-x/", "T9a"), pair("490", "T1"));
+    assert_eq!(args("477", "T241 T5"), pair("491", "T2 477:T5"));
+    assert_eq!(args("477", "T5,485:T9a"), pair("477", "T5,490:T1"));
+    assert_eq!(args("462", "T1,477:T241"), pair("462", "T1,491:T2"));
+    assert_eq!(args("477", "T5 T6"), None);
+    assert_eq!(args("477", "D10"), None);
+    assert_eq!(args("477", "x:T241"), None);
+    assert_eq!(args("main", "T241"), None);
+    assert_eq!(args("477", ""), None);
+    assert_eq!(resolve_name(&dir, "477-T241"), "491-T2");
+    assert_eq!(resolve_name(&dir, "477-T5"), "477-T5");
+    assert_eq!(resolve_name(&dir, "main-r12"), "main-r12");
+    assert_eq!(resolve_name(&dir, "T241"), "T241");
+}

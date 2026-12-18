@@ -21,6 +21,7 @@ pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
 pub mod layout;
+pub mod moved_args;
 
 // `l7r-gate content-ids <path>...`: `<path> <id>` for each file (a tree's code ids, T062; in process since T247 deleted `codeid.py`).
 fn content_ids(paths: &[String], root: &Path) -> Reply {
@@ -212,6 +213,24 @@ fn pool_cli(args: &[String]) -> Reply {
 // The command line. `--version` is the one subcommand until the first port lands; an unknown one is refused by name, so a recipe that names a tool not yet ported fails rather than passes.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
+    cli_at(args, &top())
+}
+
+// [`cli`] with the task map read under `root` (489 T06): a task named by its reference before a move (`make task-move`) run as
+// the task it moved to, the reply saying so.
+fn cli_at(args: &[String], root: &Path) -> Reply {
+    match moved_args::resolved(args, root) {
+        Some((now, said)) => {
+            let mut reply = dispatch(&now);
+            reply.stderr.insert_str(0, &said);
+            reply
+        }
+        None => dispatch(args),
+    }
+}
+
+// The command line `args`, each subcommand run ([`cli`]'s, its task arguments already resolved).
+fn dispatch(args: &[String]) -> Reply {
     // the state rule's close check (477 T07): a feature whose only open box is the GM review reads closed only where it passes
     l7r_shared::speckit::ask_close_check(close_owed);
     match args.first().map(String::as_str) {

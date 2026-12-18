@@ -151,3 +151,25 @@ fn read_passes_over_a_task_branch_a_worktree_stands_on() {
     git(&tree, &["checkout", "-q", "--detach"]);
     assert_eq!(read_names(&clone), ["463-T6", "463-T7", "451-T5"]);
 }
+
+// 489 T06 (plan D10 (b)): a task branch or done ref naming a moved task's old reference reads as the task it moved to, by the
+// map under the repository read (`speckit::moved`), so the carry, the lane's wake and `builder-done` find the moved task; an
+// unmoved task reads as written.
+#[test]
+fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
+    let tmp = TempDir::new("task-refs-moved");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(clone.join("specs")).unwrap();
+    std::fs::write(
+        clone.join(crate::speckit::moved::MAP),
+        "477 T5\t489 T7\t2026-12-17\n",
+    )
+    .unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["commit", "-q", "--allow-empty", "-m", "a"]);
+    let a = git(&clone, &["rev-parse", "HEAD"]);
+    git(&clone, &["update-ref", &format!("{DONE_REFS}477-T5"), &a]);
+    git(&clone, &["branch", &branch_of("477", &["T5", "T6"]), &a]);
+    let names: Vec<String> = read(&clone).unwrap().into_iter().map(|r| r.name).collect();
+    assert_eq!(names, ["489-T7", "477-T6", "489-T7"]);
+}

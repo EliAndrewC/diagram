@@ -140,10 +140,11 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
             (!checked_out(parts.next().unwrap_or(""))).then_some((refname, commit))
         })
         .flat_map(|(refname, commit)| {
+            // 489 T06 (plan D10 (b)): a name read where its task stands now, a moved task's old reference as its new
             names(refname).into_iter().map(|name| TaskRef {
                 refname: refname.to_owned(),
                 commit: commit.to_owned(),
-                name,
+                name: crate::speckit::moved::resolve_name(dir, &name),
             })
         })
         .collect())

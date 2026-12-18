@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T06 (489 plan step 2d: the readers T03 listed moved onto the resolver, D10 (b))": {
+   "sha256": "b4691e2992af09a597a5be25d14971197e9c1538a02f55ff86662f15c91d16a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "916d4e023b9bc3116545c323f1ba8f6973669be89086d8d54626cd4c3a1783c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1168,6 +1180,58 @@
      "summary": "Other features' waits= naming a moved task left to T06's resolver (D10(b)); a further successor's hold until its spec is FAITHFUL left to T07 (D9, D11)",
      "class": "within",
      "why": "Assignment to the tasks D10(b) and D11 already give this work, not a drop: FR-005 still binds every queue reader to resolve through the map, and D11(e) still lifts a further successor's tasks only on a FAITHFUL spec."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T06 (489 plan step 2d: the readers T03 listed moved onto the resolver, D10 (b))",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-1 resolve where parsed",
+     "summary": "speckit::moved gains resolve_args (feature number/slug and a task list, commas/spaces, <feature>:T<n> qualified) and resolve_name (<feature>-<task> ref names), both over resolve; old references resolved where the (feature, task) pair is parsed, before any directory lookup.",
+     "class": "within",
+     "why": "D10 (b) verbatim: a reference from outside the state is resolved by moved::resolve where its pair is parsed, before any directory is looked up. Two thin entry points over the one resolver add no scope and drop none."
+    },
+    {
+     "id": "T06-2 one argument read in the gate binary",
+     "summary": "rust/gate/src/moved_args.rs, asked by l7r_gate::cli before dispatch, resolves make's F=/T= for the tick, task-start, task-unstart, task-withdraw, task-tag, builder-brief, builder-tree take, the hand-in and plan section/decide; the reply's first stderr line says what it read.",
+     "class": "within",
+     "why": "Serves FR-005 (make's targets, the tick, the plan gate) and D10 (b) (make's arguments) at the single place those arguments are parsed. The stderr line reports the resolution and changes no outcome; it is part of running the moved task, not new behavior beyond the request. The verb list's search space is stated (T03's groups read against the verbs, 2026-12-17); any verb FR-005 names that it misses (file-staged, the push's plan gate, plan-verdict) is still owed by FR-005 and is caught by SC-002/SC-003, which the plan places in T27 before the moves (T06-4)."
+    },
+    {
+     "id": "T06-3 task_refs::read",
+     "summary": "A task branch's or done ref's name is read where its task stands now, so the carry, the lane's wake and builder-done's found refs name the moved task; names() keeps its form and takes no root.",
+     "class": "within",
+     "why": "D10 (b) names a task branch and a done or base ref; D10's list names task_refs.rs's branch and ref names. Red-first figure carries date and method."
+    },
+    {
+     "id": "T06-4a state-held references to T27",
+     "summary": "References that reach live work from state rather than make's arguments (arbiter and plan triggers, closing/landing task_of, builder_queue/gm.rs GM:<f>#<row>, untick, cited, stalls, builder_stop_hooks, whose, the policy's key_of, event logs under both slugs) are not resolved in T06 but in T27, filed and landing before T07 (the moves).",
+     "class": "within",
+     "why": "A split of D10 (b)'s seven sources between two tasks of the same feature, not a narrowing of FR-005/FR-008 or D10: no old reference exists until T07 runs the moves (D11 (d)), so the spec is met in full if T27 lands before T07. The block's 'Approach' premise of 'two forms' is not the whole of D10 (b) - its own Found-and-left names the rest - and this decision rests on the stated ordering 'Filed as T27; lands before T07': T07 started with T27 unlanded would carry a known gap into the moves and would be a narrowing NOT LEGITIMATE."
+    },
+    {
+     "id": "T06-4b SC-002 end to end to T27",
+     "summary": "SC-002 (a test feature's moved task started, handed in, ticked and pushed by its old reference) is not proven in T06; it goes to T27 before T07.",
+     "class": "within",
+     "why": "SC-002 is still owed by the feature and is a test of readers that T06 and T27 together supply (the push and plan gate read state-held records); proving it after the state-held readers exist and before the moves keeps it ahead of any live old reference. Rests on the same T27-before-T07 ordering."
+    },
+    {
+     "id": "T06-4c SC-003 scratch clone to T27",
+     "summary": "SC-003's scratch clone with 477's and 485's directories removed - D10's 'the test that the list is whole' - is not run in T06; it goes to T27 before T07.",
+     "class": "within",
+     "why": "The completeness test is meaningful only once every reader in the list is moved, which is after T27; run before T07 it still guards the moves as D10 intends. Until it runs, T06's claim that every caller behind its verbs reads the new reference is unproven - which is why the ordering T27 before T07 is load-bearing and is recorded here."
+    },
+    {
+     "id": "T06-5 exits and order",
+     "summary": "Order after T03/T04/T05, before T07; green on the four named cases and make builder-checks over rust/guard/shared and rust/gate; red recorded and set down, an impossibility claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit procedure; decides nothing the spec left open about what is delivered."
     }
    ]
   }
