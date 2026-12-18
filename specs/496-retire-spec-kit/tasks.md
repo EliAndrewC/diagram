@@ -47,3 +47,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T21 [kind: structural/tooling] the shared module speckit renamed features with its users (plan D8, D9; spec FR-011, US5): waits on 494 T39 and 494 T40, both landed, by its queue entry's waits 494:T39 and 494:T40; names alone change (HELD files), every crate's tests green with no test's expectation changed but for a name
       research: rendering
+- [ ] T22 [kind: structural/tooling] (waits: T21 lands) the commands, make targets, scripts and log category renamed (plan D8; spec FR-011, SC-008): make open-features and l7r-gate open-features in place of speckit-todo, every caller, document and test fixture name with them, HELD files among them; the event log's category written feature step and old rows' words still read to the same column, tested; the open-feature list the same before and after
+      research: rendering
