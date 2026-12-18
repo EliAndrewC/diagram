@@ -79,6 +79,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T14-09-31Z/answers-reader.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T14-37-41Z/answers-reader.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/count.jsonl",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
@@ -349,6 +350,34 @@
     },
     {
       "file": ".claude/agents/spec-cycle.md",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.coordinator"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
