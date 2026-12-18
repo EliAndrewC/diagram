@@ -143,7 +143,7 @@ that is). The GM sees the list before anything is deleted.
 
 1. **Given** 494 T39 and T40 landed, **When** the rename lands, **Then** our modules, commands, make targets and scripts no longer
    carry "speckit" in a name, `make speckit-todo` and the shared crate's `speckit` module among them, comments in code files no
-   longer name Spec Kit (FR-011's exception aside), and each behaves as it did before.
+   longer name Spec Kit (FR-005's and FR-011's exceptions aside), and each behaves as it did before.
 2. **Given** 494 T39 or T40 still open, **When** this feature's tasks are offered, **Then** the rename, the comments in code files
    with it, is not, and the rest are, FR-008's live documents among them.
 
@@ -191,8 +191,8 @@ that is). The GM sees the list before anything is deleted.
 - **FR-010**: While trees on the old and the new code both run, the shared state has one lock and one ledger, so no feature
   number, download id or prefix is given twice and no row is lost; how is the plan's (a consequence of FR-009; US4 scenario 4).
 - **FR-011**: "speckit" is replaced in our code's names, its comments and make targets after 494 T39 and T40 land, with no
-  behavior changed; the new names are the plan's (the proposal; US5). Exception, for `spec-fidelity` to rule on: code that reads records written before the
-  rename goes on recognizing the old name in them.
+  behavior changed; the new names are the plan's (the proposal; US5). Exceptions: FR-005's, the GM's quoted words among them; and,
+  for `spec-fidelity` to rule on, code that reads records written before the rename, which goes on recognizing the old name in them.
 - **FR-012**: At every landing of this feature, filing, claiming, specifying, planning, reviewing, building and ticking work as they do
   before it, on features already open as on new ones (a choice, resting on his "keep doing more or less what we are doing"; US4, US5).
 
@@ -222,6 +222,7 @@ that is). The GM sees the list before anything is deleted.
 
 - 2026-12-18, round 1: CHANGES REQUIRED, 4 items (rules in all deleted files; shared state and ledgers; records excepted elsewhere;
   comments wait for split), applied.
+- 2026-12-18, round 2: CHANGES REQUIRED, 1 item (GM's quoted words in comments), applied.
 
 ## Assumptions
 
