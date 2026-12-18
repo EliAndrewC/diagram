@@ -1,0 +1,86 @@
+{
+  "feature": "493-lane-builder-followups-4",
+  "tasks": {},
+  "blocks": {
+    "### T03 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)": {
+      "sha256": "82326851a4b33d0507d4c965c60c0d7389942938b82741d57ef99b3ab6e5aa87",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-14",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T522",
+        "sha256": "422f437dfe24479755b7b2aee6d8fb0695f007056aba130d249386ceec7be33f"
+      }
+    },
+    "### T03 Approach (checklist part A)": {
+      "sha256": "e5da1318ebdc280a8724ddab5ccca53469cee20d6e084d4a2b8157acb9a3447b",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-14",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T522",
+        "sha256": "6f9e0db322b46aa1ae928782a28bc319a1ede2805a9a894005faf4e1938c6c7a"
+      }
+    },
+    "### T16 (477 T569's evidence: the coordinator watchdog woke the session on lane-508's plan-gate refusal it had already said - its wakes at 13:27:37Z, 13:28:18Z, 13:33:59Z and 13:52:01Z 2026-12-15, method: `/diagram/.git/l7r-lane/watchdog.jsonl` and `lane.jsonl` lines 27523-27593 read 2026-12-15)": {
+      "sha256": "6829642df3ffd3e17ef04f6f632abae3d3375b06545b02e0f0ab68a35906aab1",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-15",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T570",
+        "sha256": "8e6bd99206cfb651ccc80a558bfac716033dddfcd72495047dcc246422c98233"
+      }
+    },
+    "### T16 Approach (checklist part A)": {
+      "sha256": "4c761faa0b0b5253c47fc0b577f5506b92cc470356a19a1b13d569d477305f3d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-15",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T570",
+        "sha256": "4c761faa0b0b5253c47fc0b577f5506b92cc470356a19a1b13d569d477305f3d"
+      }
+    },
+    "### T34 (the GM, 2026-12-16 ~15:1xZ: \"what actually is making it take that long?\" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)": {
+      "sha256": "9ca6e6df39190527ec4f5dfee6e315fa4602d6efee7551003bc63d5ad2a6cd32",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-16",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T622",
+        "sha256": "6da9fb71d4ebab88dc687d10673b161e8e3ff2b31a9a88f7fcdfaaa9c0f52301"
+      }
+    },
+    "### T34 Approach (checklist part A)": {
+      "sha256": "48ad4b117023d5f6f3272005ba4829fadd17894eaf303413c12bf3d2ea5ca3ad",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-16",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T622",
+        "sha256": "cf25d679b9d601eee1b95e3570d5c527ae2d2b233226563913acb0620fef86c1"
+      }
+    },
+    "### T36 (make queue 37-46 s and make builder-next 76 s, measured 2026-12-16 at load ~36)": {
+      "sha256": "99cd65b1953f463b8250e727cab25364482e4764fe718e09943ac14ce7212d8c",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-17",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T640",
+        "sha256": "938809860bac61758ec8593b20d4278a526b94666c18be4d50285a957be64ce7"
+      }
+    },
+    "### T36 Approach (checklist part A)": {
+      "sha256": "973a16a37fa30d0cb320f1a2df131c6f5ad2d8f52e0a39a1e61cf6bcdfecd9fd",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-17",
+      "declared": "spec-fidelity",
+      "moved_from": {
+        "task": "477 T640",
+        "sha256": "0f490f75a219b4edbbda56cbdb20d3c6c7722bd0869fd9184389a9eaf126575f"
+      }
+    }
+  }
+}

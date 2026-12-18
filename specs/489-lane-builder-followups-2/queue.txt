@@ -8,3 +8,5 @@ T05 fix crates=rust/gate/crates/task files=- waits=T04
 T06 fix crates=- files=- waits=T03,T05
 T07 fix crates=- files=- waits=T06,T26,T27,T36,session
 T03 fix crates=- files=-
+T42 fix crates=- files=- note=built inside 477 T424 (262bfe9789); tick it with 477 T424's landing, never brief it; waits on 477 T424 dropped: done at the move
+T43 fix crates=- files=- waits=492:T41 note=not built (its two stray archive parts stand on develop, 2026-12-13); briefed by the runner once 492 T41 records that ruling
