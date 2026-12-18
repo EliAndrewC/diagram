@@ -112,7 +112,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
 - THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/<feature>/queue.txt` holds one entry a
   line, in the order to hand out - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>]
-  [note=...]` - a lane condition is `lane:<batch|repair>`, which ends on its own when that batch lands (468 T94) - written by `make queue-add` or a plain edit. `make queue` lists it with each state computed (landed, built, in
+  [note=...]` - a lane condition is `lane:<batch|repair>`, which ends on its own when that batch lands (468 T94) - written by `make queue-add`, which on an open entry's own tasks and kind amends its line: `WAITS=` adds waits, `FILES="+<path> -<path>"` adds and drops paths (490 T60). `make queue` lists it with each state computed (landed, built, in
   flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and
   files overlap no task holding a tree, with its exact `make builder-brief` command and each entry passed over. Paste that command whole: its `ENTRY=<k>` is
   logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE

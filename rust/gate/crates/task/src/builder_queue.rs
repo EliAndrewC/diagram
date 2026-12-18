@@ -11,7 +11,8 @@
 //   parser before it is written, refused for a task with no box in the feature's `tasks.md` (the clone's, or at `staged`
 //   `staging`'s as the ranking reads it, 477 T163) and outside the clone (the queue
 //   every command reads is the clone's file, whatever tree asks). With `WAITS=` on an entry already open - its own tasks and
-//   kind - it adds those waits to that line in place (`open.rs`, 477 T604), since the coordinator guard refuses a plain edit.
+//   kind - it adds those waits to that line in place (`open.rs`, 477 T604), and with `FILES="+<path> -<path>"` adds and drops
+//   paths of its `files=` (490 T60), since the coordinator guard refuses a plain edit.
 // - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_shared::builder_queue::policy`'s
 //   `ranked` over every queue, lane repair and unlisted task of the clone, `F=` its preferred feature, split by `policy::handout`
 //   as the pool-idle Stop guard splits it): the READY entry, repair or - since 461 T178, FR-012's builder tier queuing nothing -
@@ -41,8 +42,8 @@ use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 // `dir` as a reader names it: its path under the clone.
@@ -801,10 +802,14 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         Err(why) => return no(why),
     }
     let path = dir.join(l7r_shared::names::QUEUE_FILE);
-    if let Some((text, said)) = open::amended(p, &dir, &at, &entry) {
-        return written(&dir, &at, &text, said); // 477 T604: WAITS= on an open entry
+    // 477 T604, 490 T60: WAITS= or signed FILES= on an open entry
+    match open::amended(p, &dir, &at, &entry) {
+        Some(Ok((text, said))) => return written(&dir, &at, &text, said),
+        Some(Err(why)) => return no(why),
+        None => {}
     }
-    if let Some(why) = open::already_open(p, &dir, &at, &entry) {
+    let refusal = open::already_open(p, &dir, &at, &entry).or_else(|| open::unopened(&at, &entry));
+    if let Some(why) = refusal {
         return no(why);
     }
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());

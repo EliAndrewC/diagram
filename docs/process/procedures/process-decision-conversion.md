@@ -28,7 +28,7 @@ the default, re-filing it without the tag, with no escape.
     past the declared scope later is refused at the close-out's record (`make procedure-close`, plan D6).
   - `make task-add PROCEDURE=process-decision-conversion` writes that queue entry when it files the task (485 T18): `files=`
     the ident's directory, each tracked file a `git grep` finds citing it and their tests; filed outside the coordinator's
-    tree, it prints the `make queue-add` to run there. A wider scope is mended on its line before the first brief.
+    tree, it prints the `make queue-add` to run there; its `FILES="-<path> +<path>"` mends a wrong scope before the brief.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 

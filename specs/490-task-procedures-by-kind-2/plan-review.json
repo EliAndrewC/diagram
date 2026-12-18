@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T60 (make queue-add cannot change an open entry's files=: 490 T02's split on 2026-12-18 took a hand edit of queue.txt)": {
+   "sha256": "b363fb796c425b038ffbcdcb87b6f782d08129a32800d3b1e2b41071498bfd15",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "dc82a0fdba273b9f11737421232439e2d48589e805a80a17334633ade980302e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -738,6 +750,58 @@
      "summary": "Both tasks go in one commit, now, done when the next batch carrying it passes rust-changed",
      "class": "within",
      "why": "How the repair lands, not what was asked; nothing in the request bears on it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T60 (make queue-add cannot change an open entry's files=: 490 T02's split on 2026-12-18 took a hand edit of queue.txt)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-D1",
+     "summary": "Signed paths in FILES= (-path drops, +path adds) amend an open entry's files= in place, combinable with WAITS=; the line's other fields stay as written",
+     "class": "within",
+     "why": "The task line asks exactly for dropping or adding files= paths on an open entry through queue-add."
+    },
+    {
+     "id": "T60-D2",
+     "summary": "The whole amended queue is read back through the queue's own parser before it is written",
+     "class": "within",
+     "why": "The task line's own clause: read back through the queue's parser."
+    },
+    {
+     "id": "T60-D3",
+     "summary": "Only an entry of the same tasks and kind, neither landed nor built, is amended",
+     "class": "within",
+     "why": "This spells out the task line's open entry; a landed or built entry is not open."
+    },
+    {
+     "id": "T60-D4",
+     "summary": "The sign is required: unsigned paths on an open entry are refused, the refusal naming both amendments, also beside WAITS= where they were silently ignored",
+     "class": "within",
+     "why": "Both drop and add stay available; a bare list is ambiguous between a replacement and an addition, and a second line of an open entry was already refused (477 T64/T67). Saying so where input was silently dropped takes nothing asked for away."
+    },
+    {
+     "id": "T60-D5",
+     "summary": "Refused with the queue untouched: a drop of a path the line does not hold, signed and unsigned paths mixed, and a signed path with no open entry",
+     "class": "within",
+     "why": "Input validation of the new command itself, each a request it cannot carry out as written; the last replaces a malformed files=-path line. It reaches no other command or agent."
+    },
+    {
+     "id": "T60-D6",
+     "summary": "Usage text, queue header, target help, builder-brief.md and the conversion procedure name the command in place of a plain edit",
+     "class": "within",
+     "why": "Serves the task's purpose, that the split is done through make and not by a hand edit."
+    },
+    {
+     "id": "T60-D7",
+     "summary": "The coordinator guard's refusal of a plain edit of the queue is left unchanged",
+     "class": "within",
+     "why": "The task asks for a make route in place of the escape, not for a change to the guard."
     }
    ]
   }
