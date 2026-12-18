@@ -95,6 +95,7 @@ feature builds none of the move or the cap.
 ## Review history
 
 - 2026-12-18, round 1: FAITHFUL.
+- 2026-12-18, round 2: FAITHFUL (plan part 07, T16's deferral of T19 given its order, 0d35e7fed9).
 
 ## Assumptions
 
