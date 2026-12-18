@@ -68,7 +68,6 @@ kind that changes source stops at the FIRST TIER's checks.
   and a changed guard's own suite (below). No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate whole at the end (451 T435).
-  Nothing edited since a green run, do not run it again (489 T61).
   NOT `make closing-checks`, `make static` or `make hooks-test`: the full gate runs once over the batch in the lane's tree (`make
   land`). A BUILDER AIMS AT 100% COVERAGE AND NEVER RUNS IT (489 T69; the GM 2026-12-18: "builders are instructed to write unit
   tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled"): best effort,

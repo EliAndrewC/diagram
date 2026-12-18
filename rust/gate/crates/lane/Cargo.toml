@@ -20,7 +20,6 @@ readers = [
   "segment::tests::script::",
   "tiers::tests::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
   "tiers::tests::the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates",
-  "tiers::tests::the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows",
 ]
 
 [dependencies]

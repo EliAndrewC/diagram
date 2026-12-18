@@ -4,8 +4,8 @@
 // tests whose path holds it. While a builder iterates it runs the tests its change reaches: the land crate's `land::carry` is 39 of
 // its 155 tests, 0.54 to 0.92 s of wall against 1.68 to 9.16 s whole, measured 2026-11-27 (the record's section 3).
 //
-// A FILTERED RUN IS NO CRATE'S GREEN: it keeps its own result alone, under its words (489 T61, `kept/part.rs`; neither the run's key
-// nor the test binary's passed line is written), so the run after it - a `make builder-checks`, a `make rust-test` without `ONLY=`, a
+// A FILTERED RUN IS NO CRATE'S GREEN: it keeps no result (`answer` skips `keep_green`, so neither the run's key nor the test
+// binary's passed line is written), so the run after it - a `make builder-checks`, a `make rust-test` without `ONLY=`, a
 // `test-counters` sharing the binary - still runs the whole crate and never reads "unchanged - its last green result stands" from
 // it. It may READ one: where the whole crate's green stands on this code, its filtered part passed too, and nothing runs. Its
 // `test` Phase line carries `"only"`, the words, so a reader can tell a part from the crate's run. `make builder-checks` stays the

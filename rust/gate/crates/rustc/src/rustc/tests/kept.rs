@@ -431,11 +431,6 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
         ),
         ("// a\n//\n//     let x = 1;\npub fn f() {}\n", true),
         ("#[cfg(not(coverage))]\nfn f() {}\n", false),
-        // the attribute named in a comment or a string is no code that reads it (489 T61: the lane and this crate)
-        (
-            "// never under `#[cfg(not(coverage))]`\npub const A: &str = \"cfg(coverage)\";\n",
-            true,
-        ),
     ] {
         std::fs::write(dir.join("src/lib.rs"), text).unwrap();
         assert_eq!(super::super::unit_tests_only(&a), alone, "{text}");

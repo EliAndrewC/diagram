@@ -16,7 +16,6 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
-pub(super) mod part;
 mod reach;
 mod readers;
 mod run_key;
@@ -757,9 +756,6 @@ pub(super) struct Verdict {
     pub(super) told: Told,
     // Where the key stands, when the green it stands on was kept (477 T91, `kept/stood.rs`): none where its line names no time.
     pub(super) stood: Option<u64>,
-    // Whether it stands on a filtered run's own green, or leaves its whole run to the coverage after it (489 T61, `kept/part.rs`).
-    part: bool,
-    pub(super) left: bool,
     // Its binaries' key without the declared reads, for a crate naming its readers (477 T122, `kept/readers.rs`).
     whole: readers::Whole,
     // The readers to run alone: the binaries passed whole and only the declared reads moved since. None runs the whole crate.
@@ -801,8 +797,6 @@ impl Verdict {
             built: false,
             told: Told::wide(),
             stood: None,
-            part: false,
-            left: false,
             whole: readers::Whole::default(),
             readers: Vec::new(),
         };
@@ -815,15 +809,6 @@ impl Verdict {
             .and_then(|key| line_of(&verdict.kept, key))
         {
             verdict.stood = time_of(line);
-            return (verdict, true);
-        }
-        let part = k
-            .filter(|_| cmd == "test")
-            .zip(verdict.key.as_deref())
-            .and_then(|(k, key)| part::stands(world, manifest, k, key));
-        if let Some(line) = part {
-            verdict.stood = time_of(&line);
-            (verdict.part, verdict.left) = (!world.only.is_empty(), world.only.is_empty());
             return (verdict, true);
         }
         if cmd.starts_with("test") {
@@ -916,9 +901,8 @@ pub fn unit_tests_only(manifest: &Path) -> bool {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let targets = ["tests", "examples", "benches"];
     let declared = ["[[test]]", "[[example]]", "[[bench]]"];
-    // the premise a coverage pass rests on, held where it could break: code reading the coverage build's own cfg - code alone, its
-    // comments and strings blanked: a comment naming the attribute cost the lane's crate and this one the rule (489 T61)
-    let sources = blanked(&rust_text(&dir.join("src")));
+    let sources = rust_text(&dir.join("src"));
+    // the premise a coverage pass rests on, held where it could break: code reading the coverage build's own cfg
     !targets.iter().any(|t| dir.join(t).exists())
         && !declared.iter().any(|d| text.contains(d))
         && !BIN_TEST.is_match(&bin_text(dir, &text)).unwrap_or(true)

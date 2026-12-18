@@ -1,7 +1,7 @@
 // A run's words read (moved out of `rustc.rs` for the 1,000-line bar, 477 T281): the commands, and each flag with the command it
 // belongs to.
 
-use super::{changed, dependents, kept, lint, only};
+use super::{changed, dependents, lint, only};
 
 pub(super) const COMMANDS: [&str; 10] = [
     "lint",
@@ -48,26 +48,9 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's, and a `test` run's
             // of their tests reaching the change (477 T326)
             dependents::FLAG if cmd == "check" || cmd == "test" => {}
-            // a `test` run's where a coverage run over the same crates follows it (489 T61, `kept/part.rs`)
-            kept::part::FLAG if cmd == "test" => {}
             _ => return None,
         }
     }
     // a filter with no crate is refused, its message `only::uncrated`'s (feature 451 T435)
     only::uncrated(args).is_none().then_some((cmd, named, flag))
-}
-
-// What to do about a red check.
-pub(super) fn fix_for(cmd: &str) -> &'static str {
-    match cmd {
-        "lint" => "fix what clippy names (an exception is `#[expect(lint, reason = \"...\")]`)",
-        "format" => "run `make format CRATE=<dir>` (or `FILE=<path>`, one file alone; bare `make format` rewrites every crate); where it names an assert's message on a line of its own, bind the values to locals first so the assert fits one line",
-        "test" => "fix the failing test cargo names",
-        "cover" => "test the lines llvm-cov names, from the crate's tests; a crate whose build, tests or report failed says its own fix on its line above",
-        "dead" => "delete the pub fn it names, or call it",
-        "hamlet" => "fix the stage or the spec the driver names above",
-        "test-no-counters" => "fix the test whose result hangs on the counters",
-        "check" => "a crate built on the one you changed no longer compiles: fix the call the compiler names, in that crate, in this task (477 T281)",
-        _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",
-    }
 }

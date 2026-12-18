@@ -60,7 +60,7 @@ use run::{
     tests_tmp, Ran,
 };
 pub use slot::critical::MARK as BUILD_CRITICAL;
-use words::{fix_for, parse, COMMANDS};
+use words::{parse, COMMANDS};
 
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "rust_checks";
@@ -103,8 +103,6 @@ pub struct World {
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188; `make static LINT_OWN=`, 462 T581;
     // `changed.rs`): only the crates whose own files changed since its merge base with HEAD are tested or linted; none for every other run.
     own: Option<String>,
-    // Whether a coverage run over the same crates follows a `test` run (`--cover-next`, 489 T61, `kept/part.rs`).
-    cover_next: bool,
     // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
     tmpfs: tmpfs::Tmpfs,
 }
@@ -475,6 +473,20 @@ fn cover_ran((got, why): &(cover::Missed, String)) -> Ran {
     }
 }
 
+fn fix_for(cmd: &str) -> &'static str {
+    match cmd {
+        "lint" => "fix what clippy names (an exception is `#[expect(lint, reason = \"...\")]`)",
+        "format" => "run `make format CRATE=<dir>` (or `FILE=<path>`, one file alone; bare `make format` rewrites every crate); where it names an assert's message on a line of its own, bind the values to locals first so the assert fits one line",
+        "test" => "fix the failing test cargo names",
+        "cover" => "test the lines llvm-cov names, from the crate's tests; a crate whose build, tests or report failed says its own fix on its line above",
+        "dead" => "delete the pub fn it names, or call it",
+        "hamlet" => "fix the stage or the spec the driver names above",
+        "test-no-counters" => "fix the test whose result hangs on the counters",
+        "check" => "a crate built on the one you changed no longer compiles: fix the call the compiler names, in that crate, in this task (477 T281)",
+        _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",
+    }
+}
+
 // A crate's directory as the checks name it, from the tree's root.
 fn shown(world: &World, manifest: &Path) -> String {
     let dir = manifest.parent().unwrap_or(&world.root);
@@ -485,7 +497,7 @@ fn shown(world: &World, manifest: &Path) -> String {
 }
 
 // A green result kept: `make format` rewrites the files its key was read from, so only a check's is; a coverage pass keeps the crate's
-// tests' too where they are all its `cargo test` runs (T111); a filtered test run keeps its own alone (451 T435, 489 T61).
+// tests' too where they are all its `cargo test` runs (T111); a filtered test run keeps none (451 T435).
 fn keep_green(
     world: &World,
     cmd: &str,
@@ -494,12 +506,9 @@ fn keep_green(
     inputs: Option<&Kept>,
     formatting_check: bool,
 ) {
-    if cmd == "format" && !formatting_check {
+    // a filtered run is a part of the crate's tests: no green kept, so the next whole run runs it (`only.rs`, 451 T435)
+    if (cmd == "format" && !formatting_check) || !world.only.is_empty() {
         return;
-    }
-    // a filtered run is a part of the crate's tests: kept as that part's green, never the crate's (`kept/part.rs`)
-    if !world.only.is_empty() {
-        return verdict.keep_part(world, manifest, inputs);
     }
     verdict.keep();
     if let Some(k) = inputs.filter(|_| cmd == "cover" && unit_tests_only(manifest)) {
@@ -651,7 +660,7 @@ fn answer_wide(
             }
         }
     };
-    let (mut bad, mut apart, mut left) = (0, 0, 0);
+    let (mut bad, mut apart) = (0, 0);
     // every crate's kept result asked first, so the coverage the rest owe is built together (T105) and run side by side (T108)
     let asked: Vec<(&PathBuf, Option<(Verdict, bool)>)> = found
         .iter()
@@ -683,12 +692,8 @@ fn answer_wide(
             continue;
         }
         if stands {
-            stdout.push_str(&verdict.line(world, cmd, &shown));
-            if verdict.left {
-                left += 1;
-            } else {
-                across::mark(world, cmd, manifest, inputs.as_ref());
-            }
+            stdout.push_str(&kept::stood::line(cmd, &shown, verdict.stood));
+            across::mark(world, cmd, manifest, inputs.as_ref());
             continue;
         }
         stdout.push_str(&kept::readers_said(world, cmd, &shown, &verdict.readers));
@@ -723,7 +728,7 @@ fn answer_wide(
             across::mark(world, cmd, manifest, inputs.as_ref());
         }
     }
-    summed(world, cmd, (found.len() - left, bad, apart), stdout, stderr)
+    summed(world, cmd, (found.len(), bad, apart), stdout, stderr)
 }
 
 // The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
@@ -832,7 +837,6 @@ fn world_here(make: String) -> World {
         root,
         only: Vec::new(),
         own: None,
-        cover_next: false,
     }
 }
 
@@ -966,7 +970,6 @@ fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock:
     let world = World {
         only: only::of(args),
         own: changed::of(args),
-        cover_next: args.iter().any(|a| a == kept::part::FLAG),
         ..here()
     };
     // a `test --dependents` run: each crate built on the named ones runs the tests reaching their change, its own world filtered to
