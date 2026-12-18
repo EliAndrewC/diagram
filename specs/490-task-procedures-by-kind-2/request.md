@@ -11,3 +11,9 @@ On 477's 600+ tasks (99 open) and 485's 179 (87 open), and files of megabytes so
 > I mean, I do understand what you're saying about trying to make a more systemic fix, but I'm just concerned that, like, if we end up splitting up the large files or archiving things off, but it's still part of the feature that our sub-agents might end up loading in, then it's just kind of a rake to step on or a pit to fall in, or whatever. You know? It's, it's a foot gun, potentially. That's my concern. What do you think?
 
 (the GM, 2026-12-16 ~16:5xZ)
+
+## 2026-12-18: the conversion trials go first, and the rollout waits for his go
+
+> Yeah, that sounds good. I mean, I still want you to stop and wait for my go-ahead before running, like, a big rollout. And in all likelihood, I will wait on doing the rollout until the other queued tasks are done, although I guess we would probably think about whether the rollout should come before or after the spec kit decommission, since I could see the argument for that either way. And if you do trial three and it just kind of goes well and you don't see any obvious ways of improving it, then yeah, go ahead and present me its numbers in terms of, like, what it spent its time and tokens on and turns, and then I'll decide whether to proceed. And if you do see improvements, then go ahead and make the improvements and then do trial four and so on. And I will look at the final thing before giving the go-ahead. And I want you to prioritize the trial in the sense that, um, since I think it's more or less just, like, one to two builders at a time, that if you give them the highest priority, then that will make sure that the trial can proceed without really significantly impacting our other work. Does that make sense? If that sounds good, then please proceed with it. Otherwise, we can talk more.
+
+(the GM, 2026-12-18, on trials 2 to 5 of the process-decision conversions)
