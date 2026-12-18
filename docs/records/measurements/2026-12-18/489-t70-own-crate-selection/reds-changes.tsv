@@ -1,0 +1,96 @@
+B	2026-12-14T11:02 477 T518	b26f248b43	rust/gate/crates/lane	snapshot::tests::direct::fixes::a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending
+B	2026-12-14T15:13 477 T515	d22b14fe14	rust/guard/shared	lane_wake::stop_tests::a_stop_forms_the_lane_batches_once
+B	2026-12-15T03:27 477 T538	0dabbdf281	rust/gate/crates/lane	runner::check::revive::tests::a_death_a_live_tier_supervisor_watches_is_left_to_it
+B	2026-12-15T05:56 485 T23	d46d1b8e90	rust/gate/crates/plan	plan::procedure::close::scope::tests::the_scope_by_path_comment_lines_and_citation
+B	2026-12-16T00:30 485 T80	ece11ad619	rust/gate/crates/task	tick::tests::procedure::plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded
+B	2026-12-16T05:34 485 T132	3f06ce1d97	rust/gate/crates/reviews	checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+B	2026-12-16T05:34 485 T132	3f06ce1d97	rust/gate/crates/checks	checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+B	2026-12-16T06:56 485 T141	6221b6f5c0	rust/gate/crates/checks	reviews::wait_reply::close_out_dry::a_close_out_in_a_session_lacking_its_types_runs_them_as_general_purpose
+B	2026-12-16T15:58 485 T176	99c4a56508	rust/gate/crates/land	land::long_runs::tests::a_member_that_ignores_term_is_killed_with_the_cohort,land::long_runs::tests::a_member_the_first_term_missed_is_ended_with_the_cohort
+B	2026-12-16T18:01 477 T646	a692e92f25	rust/gate/crates/lane	runner::run::tests::stream::a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused
+B	2026-12-16T18:01 477 T646	a692e92f25	rust/gate/crates/lane	runner::run::tests::stream::a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused
+B	2026-12-16T21:22 477 T644	f29c6a7212	rust/gate/crates/lane	runner::run::tests::snapshot::red::a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_deleted,runner::run::tests::snapshot::red::a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_merged_as_one_when_main_is_taken,runner::run::tests::snapshot::red::edges::a_row_naming_two_changes_ejects_the_first_and_passes_by_the_second_reverted_with_it,runner::run::tests::snapshot::red::edges::a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter,runner::run::tests::snapshot::red::rebuilt::a_rebuilt_candidate_that_cannot_take_the_fix_up_again_records_its_drop,runner::run::tests::snapshot::red::rebuilt::a_second_rebuilding_ejection_after_a_drop_does_not_pick_the_fix_up_again
+B	2026-12-16T21:47 477 T644	f29c6a7212	rust/gate/crates/lane	runner::run::tests::snapshot::red::a_placed_red_holds_its_change_out_fixed_on_top_and_main_is_taken_into_staging_clean
+B	2026-12-17T03:51 477 T665	f6bed887b7	rust/gate/crates/task	builder_done::tests::a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held,builder_done::tests::unread::a_commit_whose_head_cannot_be_read_is_refused_never_kept_as_nothing,tests::the_lane_is_a_subcommand
+B	2026-12-17T06:13 477 T697	721d4c3c16	rust/gate/crates/ci	tiers::tests::the_record_is_shown_a_knob_a_pair_of_lines
+B	2026-12-17T06:13 477 T697	721d4c3c16	rust/gate/crates/tree	tiers::tests::the_record_is_shown_a_knob_a_pair_of_lines
+B	2026-12-17T06:38 477 T706	a042cfd219	rust/gate/crates/rustc	rustc::tests::critical_wait::a_critical_build_that_waits_holds_the_wait_mark_until_it_holds_a_slot
+B	2026-12-17T06:39 477 T700	4f0020e880	rust/gate/crates/rustc	rustc::tests::slot::a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_writes_none,rustc::tests::slot::a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not
+B	2026-12-17T10:33 477 T649	75f5af0a12	rust/gate/crates/checks	checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+B	2026-12-17T10:33 477 T649	75f5af0a12	rust/gate/crates/claims	checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+B	2026-12-17T10:34 477 T649	75f5af0a12	rust/gate/crates/measure	checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+B	2026-12-17T10:34 477 T649	75f5af0a12	rust/gate/crates/task	checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+B	2026-12-17T12:12 477 T726	36ddc19b59	rust/guard/shared	guards::event_log_hooks::tests::ended::a_hand_in_sweeps_the_reversals_of_builders_that_ended
+B	2026-12-17T19:39 477 T745	e1b25cb85f	rust/gate/crates/lane	dispatch::builder::tests::the_builder_launch_carries_the_prompt_cache_s_flags
+B	2026-12-17T22:39 489 T05	856b4447b3	rust/gate/crates/task	task_add::task_move::tests::the_command_reads_its_successors_from_the_spec
+B	2026-12-17T23:11 477 T733	bd530abc16	rust/gate/crates/lane	runner::run::tests::stream::a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused
+B	2026-12-18T01:39 486 T21	6ec4411024	rust/gate/crates/lane	dispatch::builder::tests::the_builder_launch_carries_the_prompt_cache_s_flags
+B	2026-12-18T14:19 489 T53	2f0351be5b	rust/guard/shared	guards::feature_approval_hooks::tests::a_feature_one_gm_box_from_done_stays_settled
+B	2026-12-18T15:31 489 T57	1b72bd4567	rust/gate/crates/rustc	rustc::tests::slot::a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not
+T	check-32	429c76bdb3		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-72	5da5233007		tool::tests::a_flock_that_cannot_be_started_is_an_error_not_a_lock_held
+T	check-82	bad6402afc		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-103	206828378e		speckit_todo::tests::the_single_answers_come_first_in_mains_order
+T	check-158	9d6c801212		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-166	64fd702bd7		plan::sections::digests::tests::the_digests_reach_nothing_outside_their_hashed_sources,rustc::kept::code::tests::reach::the_views_reach_nothing_outside_their_hashed_sources
+T	check-168	1dacc8e125		hold::tests::a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch
+T	check-189	d002ce4fce		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-192	5519118fe3		land::tests::a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing,land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back
+T	check-193	2b6fd26321		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-195	4ebc2e7783		land::tests::a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing,land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back
+T	check-266	bc9b5655b5		reviews::tier_review::tests::a_fix_up_checked_under_its_short_name_and_voided_under_its_full_one_answers_nothing_and_its_own_findings_are_moot
+T	lane-39	a3b544d839		plan::tests::tier::a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green
+T	lane-39	7dde64a441		plan::tests::tier::a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green
+T	lane-41	c6aeed6c54		plan::tests::tier::a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green
+T	check-294	7f2e81e8ee		plan::tests::tier::a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green
+T	check-332	d6ff075203		checks::research_pointers::tests::every_pointer_in_the_repository_resolves_to_a_fragment
+T	check-335	95ee6d77e2		land::eject_revert::tests::no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state
+T	check-349	1fabe2a911		land::eject_revert::tests::no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state
+T	lane-50	ed71f57c09		arbiter::bundle::sections::tests::the_capped_round_cause,rustc::tests::target_lock::a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait
+T	check-558	d896e36e8b		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-560	5c3b19f4d1		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-635	2ac488afb6		measure::sampler::tests::stale::a_start_replaces_a_running_sampler_whose_program_was_deleted
+T	check-678	33a5ad4927		builder_tree::layout::trees::tests::a_move_whose_registry_and_log_cannot_be_written_says_so_and_fails
+T	check-690	91ff6a3542		rustc::tests::slot::a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all
+T	check-712	159bf5ca1c		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-847	dd8f741b14		checks::documents::item_labels::every_claim_on_a_tagged_item_holds_its_tag
+T	check-929	0b58b1d39e		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-965	d6fdb0167c		rustc::tests::prewarm_stranded::a_sweep_skips_an_unmarked_or_unreadable_entry_reads_each_build_s_own_target_and_says_when_no_record_could_be_written
+T	check-966	f16299c8cd		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-1005	be90658877		guards::scratch_sweep_hooks::sweep::leftovers::tests::a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit
+T	check-1023	4ac4ad7987		task_start::tests::a_task_that_is_not_performance_work_waits_for_an_open_one
+T	check-1074	19d1a26a4a		dispatch::builder::tier::tests::nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runner
+T	check-1211	a0f337f65c		builder_queue::tests::an_open_repair_entry_is_named_where_the_policy_ranks_it_first
+T	check-1333	9584140389		segment::tests::tree_hold::a_hold_younger_than_a_poll_reads_the_queue_words_alone
+T	check-1365	e6eedbc7b2		rustc::tests::prewarm::a_red_coverage_build_is_left_to_the_builder_s_coverage_run_and_what_is_left_counts_it
+T	lane-240	59eab56814		runner::run::tests::stream::at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name
+T	check-1522	bdebc2702d		land::eject_revert::tests::a_foreign_path_no_stacked_revert_touches_is_named_against_the_change
+T	check-1626	3590c2e0ec		checks::research_pointers::tests::every_pointer_in_the_repository_resolves_to_a_fragment
+T	check-1647	763f877977		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-1672	6ff7443f44		checks::research_pointers::tests::every_pointer_in_the_repository_resolves_to_a_fragment
+T	check-1791	c9cec661a6		checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+T	check-1885	8c2cad05c0		checks::documents::md_links::every_relative_md_link_under_docs_and_pool_resolves
+T	check-1908	8cc6db6840		checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+T	check-1924	9ab3fc95c0		checks::research_pointers::tests::every_pointer_in_the_repository_resolves_to_a_fragment
+T	check-1978	bf31f5bab6		reviews::agent_sync::tests::every_agent_file_carries_its_sources_as_they_are
+T	check-2048	c64a5a9c1f		land::long_runs::tests::a_member_the_first_term_missed_is_ended_with_the_cohort
+T	check-2153	6359fb87d8		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error,checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+T	check-2225	d559805ad2		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-2409	e066f0e6d2		checks::process_coverage::tests::the_real_notes_and_ledger_pass
+T	check-2411	f1c9310451		checks::process_coverage::tests::the_real_notes_and_ledger_pass
+T	check-2433	5ccae65601		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error,checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-2440	a7d8471b44		checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+T	check-2612	574a2b7170		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-2670	36d0bb24ec		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	lane-484	ac2bf52ba0		runner::check::revive::tests::a_death_a_live_tier_supervisor_watches_is_left_to_it
+T	check-2729	7f7cffb03c		guards::pool_idle_hooks::starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts
+T	check-2843	2b8e649c57		land::file_staged::tests::one_writer::the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_its_own,land::file_staged::tests::plan::a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit,land::file_staged::tests::plan::a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit,land::file_staged::tests::the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_path_still_refuses,land::file_staged::tests::tick::a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved
+T	check-2864	0d9189d4f6		reviews::wait_reply::tests::the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line
+T	check-2896	545570d56e		runner::run::tests::fixup::a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_then_asks_the_fix_up,runner::run::tests::fixup::halved::a_halving_ejects_no_change_red_only_in_its_own_one_pass_reds_and_hands_them_to_the_fix_up,runner::run::tests::fixup::halved::a_one_pass_red_on_no_change_is_bisected_alone_and_the_placed_ones_reach_the_fix_up
+T	check-2908	710bbed14a		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error
+T	check-2917	5281b7df85		checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+T	check-2999	2e8852a1c7		stop_budget::the_stop_s_guards_together_take_under_the_budget
+T	check-3035	f9f6f87844		rustc::tests::pool::a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join
+T	check-3076	ab8204f693		dispatch::builder::tests::the_builder_launch_carries_the_prompt_cache_s_flags
+T	check-3094	3ed37cb86d		checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module
+T	check-3113	527c5c8866		checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error

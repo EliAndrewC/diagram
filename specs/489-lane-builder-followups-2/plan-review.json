@@ -348,6 +348,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T70 (the GM, 2026-12-18, 489#4: the changed crate's own tests all run where the dependents' are selected)": {
+   "sha256": "83543428bd283a88bc7e97684809ac2ffdb384faa95cebd2f1e2f94a9b1f9829",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "5e671112e23bf85a0d64b9d13a8d75c3afec86e9e9e1f0c013e91d86ab522eac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2525,6 +2537,46 @@
      "summary": "Red-first cases for the kept tree and for both orders of the two paths, with the lingering builder's release and the repair's resume pinned beside them.",
      "class": "within",
      "why": "Verification that only enforces what the task asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T70 (the GM, 2026-12-18, 489#4: the changed crate's own tests all run where the dependents' are selected)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-1",
+     "summary": "T70 is the measurement only, no source changed; the build half is filed as T79 then T80, T80 landing before T61",
+     "class": "within",
+     "why": "The GM asked to 'file test selection within a crate' and to proceed; T70's line says measure first. The selection itself is carried by filed, ordered tasks, not dropped, and measuring first is how he asks levers to be chosen (2026-12-16)."
+    },
+    {
+     "id": "T70-2",
+     "summary": "The saving and the missed reds come from replaying the engine's own selector over past commits with kept per-test times, no selected run timed",
+     "class": "within",
+     "why": "A method for the measurement, stated as modeled; it answers both questions the task line asks and limits nothing he asked for."
+    },
+    {
+     "id": "T70-3",
+     "summary": "T79 (name lines inside a use and attributes above a use or field) goes before T80 (selection inside the changed crate, a changed helper followed to its callers)",
+     "class": "within",
+     "why": "The order serves the request: most changes otherwise run whole. Following a helper to its callers reaches further toward 'don't rerun them all every time' than the task line's whole-crate fallback."
+    },
+    {
+     "id": "T70-4",
+     "summary": "No lever adopted or declined here; the entry in declined-test-run-levers.md is left for more data",
+     "class": "within",
+     "why": "Nothing asked for is declined; both levers are filed as tasks."
+    },
+    {
+     "id": "T70-5",
+     "summary": "Exits: green is the record with its levers filed; red sets the task down, and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Process for the task; it lets no session drop the ask on its own."
     }
    ]
   }

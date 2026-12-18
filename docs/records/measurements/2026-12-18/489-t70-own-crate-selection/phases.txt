@@ -1,0 +1,47 @@
+('pool', 'builder-checks', 'only'): runs 1524, 7013 s, red 5
+('other', 'check-tier', 'whole'): runs 236, 5849 s, red 8
+('pool', 'builder-checks', 'whole'): runs 343, 5769 s, red 4
+('pool', 'rust-test', 'only'): runs 141, 317 s, red 66
+('pool', 'crate-checks', 'whole'): runs 4, 186 s, red 0
+('other', 'land', 'whole'): runs 9, 8 s, red 0
+
+('builder-checks', ('rust/gate/crates/lane',)): runs 38, 1758 s, red 2
+('builder-checks', ('rust/guard/shared',)): runs 35, 986 s, red 1
+('builder-checks', ('rust/gate/crates/task',)): runs 35, 852 s, red 1
+('builder-checks', ('rust/guard',)): runs 23, 641 s, red 0
+('builder-checks', ('rust/gate/crates/land',)): runs 12, 502 s, red 0
+('builder-checks', ('rust/gate/crates/checks',)): runs 13, 313 s, red 0
+('builder-checks', ('rust/gate',)): runs 21, 131 s, red 0
+('builder-checks', ('rust/gate/crates/reviews',)): runs 10, 96 s, red 0
+('builder-checks', ('rust/gate/crates/rustc',)): runs 5, 79 s, red 0
+('crate-checks', ('rust/gate/crates/lane',)): runs 1, 76 s, red 0
+('crate-checks', ('rust/guard/shared',)): runs 2, 74 s, red 0
+('builder-checks', ('rust/gate/crates/registry',)): runs 5, 56 s, red 0
+('builder-checks', ('rust/gate/crates/plan',)): runs 17, 48 s, red 0
+('crate-checks', ('rust/guard',)): runs 1, 36 s, red 0
+('builder-checks', ('rust/gate/crates/owed',)): runs 5, 34 s, red 0
+('builder-checks', ('rust/gate/crates/record',)): runs 5, 29 s, red 0
+('builder-checks', ('rust/browser',)): runs 5, 25 s, red 0
+('builder-checks', ('rust/gate/crates/measure_time',)): runs 8, 24 s, red 0
+('builder-checks', ('rust/gate/crates/claims',)): runs 7, 22 s, red 0
+('builder-checks', ('rust/gate/crates/trials',)): runs 5, 22 s, red 0
+('builder-checks', ('rust/gate/crates/tree',)): runs 5, 21 s, red 0
+('builder-checks', ('rust/gate/crates/measure',)): runs 5, 16 s, red 0
+('builder-checks', ('rust/gate/crates/pages',)): runs 5, 16 s, red 0
+('builder-checks', ('rust/gate/crates/bundle',)): runs 5, 14 s, red 0
+('builder-checks', ('rust/gate/crates/arbiter',)): runs 8, 12 s, red 0
+('builder-checks', ('rust/gate/crates/archive',)): runs 5, 9 s, red 0
+('builder-checks', ('rust/gate/crates/diffrun',)): runs 5, 8 s, red 0
+('builder-checks', ('rust/embed',)): runs 5, 8 s, red 0
+('builder-checks', ('rust/gate/crates/pool',)): runs 5, 7 s, red 0
+('builder-checks', ('rust/gate/crates/cohort',)): runs 6, 7 s, red 0
+('builder-checks', ('rust/gate/crates/semantic',)): runs 5, 6 s, red 0
+('builder-checks', ('rust/gate/crates/core',)): runs 8, 6 s, red 0
+('builder-checks', ('rust/gate/crates/uncited',)): runs 5, 6 s, red 0
+('builder-checks', ('rust/gate/crates/research',)): runs 5, 5 s, red 0
+('builder-checks', ('rust/gate/crates/author',)): runs 6, 3 s, red 0
+('builder-checks', ('rust/gate/crates/downloads',)): runs 5, 3 s, red 0
+('builder-checks', ('rust/gate/crates/ci',)): runs 6, 3 s, red 0
+
+Counter({'/diagram/.worktrees/b6': 581, '/diagram/.worktrees/b3': 543, '/diagram/.worktrees/b1': 372, '/diagram/.worktrees/check': 236, '/diagram/.worktrees/b4': 196, '/diagram/.worktrees/b9': 142, '/diagram/.worktrees/b5': 89, '/diagram/.worktrees/b7': 56, '/diagram/.worktrees/b2': 23, '/diagram/.worktrees/b8': 10, '/diagram/.worktrees/land': 9})
+Counter({'ev': 2257, 'src': 2257, 'step': 2257, 't0': 2257, 't1': 2257, 't': 2257, 'code': 2257, 'make': 2257, 'clone': 2257, 'crates': 2257, 'sid': 2257, 'task': 2010, 'only': 1665, 'fallback': 238, 'alive': 218, 'failed': 83})

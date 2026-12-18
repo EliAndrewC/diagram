@@ -13,3 +13,12 @@ cadence-days: 30
 ---
 
 Declined 2026-11-26 (`docs/process/process-decisions.md`, "Declined so far").
+
+## Test selection inside a changed crate (489 T70, measured 2026-12-18)
+
+Not declined: left for T79 and T80 to build. `docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`: over
+18.3 h the builders' whole-crate test runs took 5,769 s. Running only the tests a change reaches, worded as T70's line has it, saves a
+modeled 302 s, because the selector gives up on a line inside a `use` of several lines or an attribute above one. With those named
+(T79) and a changed test helper followed to its callers (T80), it saves 1,219 s in the changed crates and 315 s in the untouched
+ones. The four failing tests it would not have run, of 38 in builders' reds, were already filed as intermittent. Falsifier: a timed
+selected run that saves under half of what the model says, or a real red in a changed crate that selection let through to the tier.
