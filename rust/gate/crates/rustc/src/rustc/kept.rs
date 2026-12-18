@@ -24,10 +24,12 @@ pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
-pub(super) use reach::{changed_lines, reached};
+pub(super) use reach::{changed_lines, own as own_reached, reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
-pub(super) use readers::{blanked, declared_readers, readers_refused, readers_said};
+pub(super) use readers::{
+    blanked, declared_readers, named as reads_the_tree, readers_refused, readers_said,
+};
 pub(super) use run_key::Covered;
 use run_key::{keyed, run_key};
 use stood::{keep_line, kept_lines, line_of, now, time_of};
@@ -913,16 +915,21 @@ impl Verdict {
 #[must_use]
 pub fn unit_tests_only(manifest: &Path) -> bool {
     let dir = manifest.parent().unwrap_or(Path::new("."));
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let targets = ["tests", "examples", "benches"];
-    let declared = ["[[test]]", "[[example]]", "[[bench]]"];
     // the premise a coverage pass rests on, held where it could break: code reading the coverage build's own cfg - code alone, its
     // comments and strings blanked: a comment naming the attribute cost the lane's crate and this one the rule (489 T61)
     let sources = blanked(&rust_text(&dir.join("src")));
+    library_tests_only(manifest) && !COVERAGE_CFG.is_match(&sources).unwrap_or(true)
+}
+
+// Does the crate hold its tests in its library alone: no test, example or bench target, and no binary holding a test?
+pub(super) fn library_tests_only(manifest: &Path) -> bool {
+    let dir = manifest.parent().unwrap_or(Path::new("."));
+    let text = std::fs::read_to_string(manifest).unwrap_or_default();
+    let targets = ["tests", "examples", "benches"];
+    let declared = ["[[test]]", "[[example]]", "[[bench]]"];
     !targets.iter().any(|t| dir.join(t).exists())
         && !declared.iter().any(|d| text.contains(d))
         && !BIN_TEST.is_match(&bin_text(dir, &text)).unwrap_or(true)
-        && !COVERAGE_CFG.is_match(&sources).unwrap_or(true)
 }
 
 // The text of the crate's binaries: `src/main.rs`, every file under `src/bin/`, and each `[[bin]]`'s `path`.

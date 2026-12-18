@@ -150,56 +150,7 @@ amendment first.
 - `plan/30-t93-to-t94.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T80 (489 T70's build half: `make builder-checks` runs the tests a change reaches in the changed crates too)
-
-- **Approach**: `l7r-gate rust test --reaching` (`rust/gate/crates/rustc/src/rustc/reaching.rs`) takes the place of the whole-crate
-  `test` step in `make builder-checks`; red-first, figures measured 2026-12-18.
-  - **What runs**: each named crate's tests that reach the delta since develop's merge base, by 477 T326's selector with the crate's
-    test modules read too, and its declared readers. The crates run side by side in one run, as before.
-  - **The crate runs whole** where its manifest, `build.rs`, `tests/` or a data file changed, where a changed line cannot be named, or
-    where every test is picked.
-  - **Whole past the task's words**: a file it compiles in; a workspace manifest; such a change in a crate it builds from; a declared
-    read that moved where the crate names no readers; a test outside its library. The selector can follow none of these.
-  - **A crate with no test picked is compiled**: the dependents' compile leaves out the named crates, so nothing else would build it.
-  - **`BUILDER_COVER=1`** keeps `test --cover-next`: its coverage run is every test.
-  - **Four selector defects fixed beside it**, each of which left tests unrun in the dependents' step too. A test under an attribute
-    of several lines was not seen as a test (7 of those T70 recorded as run). A test file named by `#[path]` was given its file's
-    name, not its module's (12 files, observed 2026-12-18, method: a search for `#[path` under `rust/`). A macro's line under a finished one-line item took that item's name. A bare crate name
-    (`CRATE=rustc`) was not resolved in the `--dependents` step.
-  - **What it still misses** is the selector's list in `kept/reach.rs`: a function passed by name uncalled, one called from a
-    `static`, a trait's function the language calls. The correctness tier runs each changed crate whole (`make rust-changed`) before
-    develop moves.
-  - **Red on the old code**: 9 of the first 9 cases of `tests/reaching.rs`, then 2 of 2 for the long attribute and the coverage cfg,
-    measured 2026-12-18 (`make rust-test ONLY="rustc::tests::reaching"`). The `#[path]` and macro fixes were never run red alone.
-  - **What it costs**: about 2.1 s a call over a plain run with every green standing, 4 alternated pairs at a load of 58 to 61 (0.8 to
-    0.9 s plain, 2.7 to 3.3 s selected), measured 2026-12-18. Over T70's 254 calls that is about 535 s against the 1,219 s modeled, so the
-    net is nearer 680 s in 18.3 h, about 15 minutes a day and not the task line's 27, measured 2026-12-18 (T70's `analysis.txt` and those pairs).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T80 Approach (checklist part A)
-
-1. **The goal, in the world.** A builder waits for the tests its change can break, not for every test of the crate.
-2. **The constraints.** The selector errs toward running more; the correctness tier still runs each changed crate whole.
-3. **Where each comes from.** O: `docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`.
-4. **Do they describe the world here?** Yes: the selector's test names were compared with T70's recorded runs of seven crates, which is
-   how the unseen tests were found, measured 2026-12-18 (a probe over every crate).
-5. **The order.** After T79, which named the lines this selects by.
-6. **The exits.** Green: the cases pass and the crates' checks are clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/rustc rust/gate/crates/task"` green through the new step, 176 of `rustc`'s 402 tests picked, measured 2026-12-18 (that run).
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** Changed crates' whole runs took 4,193 s in 18.3 h, measured 2026-12-18 (T70's `phases.py`).
-
-**Found and left?** none
-
-**Performance work?** yes - the builders' loop, not engine speed: T70 models 1,219 s saved in 18.3 h, measured 2026-12-18 (`analyze.py` over a replay). The added cost is above. The saving itself was not timed.
-
-**Decided by a measurement?** no - T70's measurement filed it; the timing here checks the build.
-
+<!-- plan-archive: T80 to T80 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
 ### T95 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

@@ -77,7 +77,7 @@ fn a_filtered_run_reaches_each_binary_and_keeps_no_green_so_the_next_whole_run_r
         ]
     );
     assert!(done.stdout.contains("rust-checks: test ONLY \"carry\" on rust/a: 2 ran, 0 filtered out - a part, not kept as the crate's green\n"), "{}", done.stdout);
-    assert!(done.stdout.ends_with("rust-checks: test clean on 1 crate(s)\nrust-checks: ONLY \"carry\" ran a part of each crate's tests, NOT kept as its green - `make builder-checks` runs the whole crate\n"), "{}", done.stdout);
+    assert!(done.stdout.ends_with("rust-checks: test clean on 1 crate(s)\nrust-checks: ONLY \"carry\" ran a part of each crate's tests, NOT kept as its green - the correctness tier runs each changed crate whole\n"), "{}", done.stdout);
     assert!(!kept(&root, "test-a") && !kept(&root, "binary-a"));
     // the whole run after it runs every binary again, unfiltered, and keeps its green
     let world = only(world, &[]);

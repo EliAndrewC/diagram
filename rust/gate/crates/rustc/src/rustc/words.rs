@@ -1,7 +1,7 @@
 // A run's words read (moved out of `rustc.rs` for the 1,000-line bar, 477 T281): the commands, and each flag with the command it
 // belongs to.
 
-use super::{changed, dependents, kept, lint, only};
+use super::{changed, dependents, kept, lint, only, reaching};
 
 pub(super) const COMMANDS: [&str; 10] = [
     "lint",
@@ -48,6 +48,8 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's, and a `test` run's
             // of their tests reaching the change (477 T326)
             dependents::FLAG if cmd == "check" || cmd == "test" => {}
+            // a `test` run of the named crates' tests that reach their change (489 T80, `reaching.rs`)
+            reaching::FLAG if cmd == "test" => {}
             // a `test` run's where a coverage run over the same crates follows it (489 T61, `kept/part.rs`)
             kept::part::FLAG if cmd == "test" => {}
             _ => return None,
@@ -67,7 +69,7 @@ pub(super) fn fix_for(cmd: &str) -> &'static str {
         "dead" => "delete the pub fn it names, or call it",
         "hamlet" => "fix the stage or the spec the driver names above",
         "test-no-counters" => "fix the test whose result hangs on the counters",
-        "check" => "a crate built on the one you changed no longer compiles: fix the call the compiler names, in that crate, in this task (477 T281)",
+        "check" => "a crate you changed, or one built on it, no longer compiles: fix the line the compiler names, in this task (477 T281)",
         _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",
     }
 }

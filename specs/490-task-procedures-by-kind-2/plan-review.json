@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T65 repair r628 (batch check-3163 red in rust-changed on 489 T80's change; 4d5fe4a4b9 and 85bc2e5b89 ejected)": {
+   "sha256": "e30d8dbad641954b58df0afb76e707bb5542ebc7db1ae5dabef3045787adbc87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T65 repair r628 Approach (checklist part A)": {
+   "sha256": "43a0701c965ae4aeef383d7a1d6e2b93cb34af9ccc87b9968d47346f4becfe1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -686,6 +698,46 @@
      "summary": "No wall time taken before and after; the saving stays the task line's GUESS, the result shown by the verdict on e9890fab70",
      "class": "within",
      "why": "Neither the request nor the task asks for a timing, and the plan states the absence and the guess plainly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T65 repair r628 (batch check-3163 red in rust-changed on 489 T80's change; 4d5fe4a4b9 and 85bc2e5b89 ejected)",
+    "### T65 repair r628 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r628-1",
+     "summary": "The #[path] module scan in kept/readers.rs ends on its first regex error (map_while(Result::ok)) instead of flatten",
+     "class": "within",
+     "why": "Fixes a possible hang the standing regex_scans check names; takes nothing from the request or from T65's four faults."
+    },
+    {
+     "id": "r628-2",
+     "summary": "The lane test of the first tier's recipes asks for --reaching exactly where no coverage run follows, and its absence where one does",
+     "class": "within",
+     "why": "Brings the test to 489 T80's replaced recipe and keeps its rule, that --cover-next is passed only with a coverage step behind it; no check is weakened."
+    },
+    {
+     "id": "r628-3",
+     "summary": "The rest of both ejected commits is restored as it was, with no behavior of either task changed",
+     "class": "within",
+     "why": "T65's work lands whole; nothing is cut from its line."
+    },
+    {
+     "id": "r628-4",
+     "summary": "The archived copies of T65's and 489 T80's boxes and sections are dropped; the open ones stand until the hand-in's tick",
+     "class": "within",
+     "why": "Record keeping after an eject: the tasks are open again, so one copy of each stands."
+    },
+    {
+     "id": "r628-5",
+     "summary": "Both tasks go in one commit, now, done when the next batch carrying it passes rust-changed",
+     "class": "within",
+     "why": "How the repair lands, not what was asked; nothing in the request bears on it."
     }
    ]
   }

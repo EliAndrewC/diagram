@@ -158,6 +158,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/review-ledger/2026-12-38.md",
+    "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
     "rust/gate/crates/task/src/builder_brief/close_out.rs",

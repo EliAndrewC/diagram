@@ -322,7 +322,9 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
 
 // A WHOLE TEST RUN IS LEFT ONLY TO A COVERAGE RUN THAT COMES (489 T61): `--cover-next` lets the test step leave a crate's whole run to
 // the coverage after it, so a recipe passing it with no coverage step behind would end green on tests nobody ran - 489 T69 turned
-// `make builder-checks`' coverage off by default while the flag was being added. The real recipes over a gate that notes its calls.
+// `make builder-checks`' coverage off by default while the flag was being added. With no coverage behind it the first tier runs the
+// tests the change reaches (`--reaching`, 489 T80), the correctness tier each changed crate whole. The real recipes over a gate that
+// notes its calls.
 #[test]
 fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
     let dir = repo("lane-cover-next");
@@ -354,7 +356,8 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
         let at = |words: &str| calls.lines().position(|l| l.starts_with(words));
         let told = at("rust test --cover-next --crate rust/x");
         assert_eq!(told.is_some(), left, "{target} {cover}: {calls}");
-        assert!(left || at("rust test --crate rust/x").is_some(), "{calls}");
+        let reaching = at("rust test --reaching --crate rust/x");
+        assert_eq!(reaching.is_none(), left, "{target} {cover}: {calls}");
         assert!(told.is_none() || at("rust cover") > told, "{calls}");
     }
 }
