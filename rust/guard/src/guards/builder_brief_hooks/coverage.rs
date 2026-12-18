@@ -1,9 +1,8 @@
 // A NOTE THAT ASKS A BUILDER FOR COVERAGE (477 T71): on 2026-12-07 the session's notes under four 479 closing halves' blocks (T09,
 // T15, T10, T13) asked their builders to "prove 100% coverage", each from its compacted summary, and one builder spent its run on
 // it - against the GM's ruling of 2026-11-26 that a builder runs no coverage (`scripts/container/builder/common.md`, TWO TIERS;
-// `docs/process/process-decisions.md`, "REVERSED the same night"). The landing tier measures it. Since 477 T678 a builder's
-// `make builder-checks` covers its own crates, so a separate coverage ask in the notes is still held: the run it asks is already in
-// the first tier.
+// `docs/process/process-decisions.md`, "REVERSED the same night"). The landing tier measures it. 477 T678 had `make
+// builder-checks` cover a builder's own crates from 2026-12-17; 489 T69 turned that off by default again (the GM 2026-12-18).
 //
 // Read: only the session's notes - every line outside the block, above its marker and after its `REPORT to` line, the block's last
 // (477 T75: T71 read only the lines after REPORT, so an ask above the marker reached its builder). The block itself names coverage

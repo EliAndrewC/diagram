@@ -360,6 +360,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T69 (the GM 2026-12-18, 489#4: 477 T678 misread his \"a more limited form of coverage\")": {
+   "sha256": "f83f535f6e6e4822e82e73f1f330f01e793bf2f417d3510bbc991b0af8a96b60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "90bcb2141a3f739282fbf19a81635b930d879b4ad59d576350799fe2ccaea475",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2577,6 +2589,58 @@
      "summary": "Exits: green is the record with its levers filed; red sets the task down, and a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Process for the task; it lets no session drop the ask on its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T69 (the GM 2026-12-18, 489#4: 477 T678 misread his \"a more limited form of coverage\")",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-1",
+     "summary": "make builder-checks runs no coverage unless BUILDER_COVER=1; unset or any other value prints one line naming the landing tier",
+     "class": "within",
+     "why": "The GM: 'we do want to turn the builder coverage hook back off by default now'. 'By default' leaves an explicit opt-in."
+    },
+    {
+     "id": "T69-2",
+     "summary": "The opt-in keeps 477 T678's coverage step as it was, after every check above it is green",
+     "class": "within",
+     "why": "He asked for the default to change, not for the step's removal; nothing runs it unasked."
+    },
+    {
+     "id": "T69-3",
+     "summary": "common.md, builder-brief.md and the brief's CHECKS line return to the earlier rule: aim at full coverage, never run it",
+     "class": "within",
+     "why": "His words: builders are instructed to write unit tests with the intention of achieving 100% coverage, 'but we do not actually run our tests with coverage enabled'."
+    },
+    {
+     "id": "T69-4",
+     "summary": "The builder-brief guard refuses a brief's coverage ask again, with the text reviewed before 477 T678",
+     "class": "within",
+     "why": "Restores what the misreading changed and enforces exactly the thing asked, that builders do not run coverage; no reach beyond that is stated."
+    },
+    {
+     "id": "T69-5",
+     "summary": "Process decision part-2 gains a dated REVERSED paragraph with his words, the amendment kept for its figures; 477 T678's archived task says it is reversed",
+     "class": "within",
+     "why": "Records his ruling over the change he did not intend; the 2026-12-16 request has every procedure change update its process decision."
+    },
+    {
+     "id": "T69-6",
+     "summary": "Promotion left unchanged because its correctness tier holds no coverage step; the landing tier's coverage left as it is",
+     "class": "within",
+     "why": "He wants no coverage at the promotion tier, which is the stated state, and wants coverage kept before main."
+    },
+    {
+     "id": "T69-7",
+     "summary": "Three recipe cases plus the brief and guard tests pin the default off and the opt-in on",
+     "class": "within",
+     "why": "Tests that enforce the requested default."
     }
    ]
   }

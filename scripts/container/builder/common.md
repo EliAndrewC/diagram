@@ -69,10 +69,10 @@ kind that changes source stops at the FIRST TIER's checks.
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate whole at the end (451 T435).
   NOT `make closing-checks`, `make static` or `make hooks-test`: the full gate runs once over the batch in the lane's tree (`make
-  land`). A BUILDER COVERS ITS OWN CRATES ONLY (477 T678, the GM 2026-12-17: "a more limited form of coverage"; 451 T381's no
-  coverage amended): `make builder-checks` ends, every check before it green, with `rust cover` over the crates CRATE= names -
-  28 of 35 first-attempt lane reds 2026-12-14..17 were coverage in a crate the batch changed (477 T672). No other coverage run
-  but a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`).
+  land`). A BUILDER AIMS AT 100% COVERAGE AND NEVER RUNS IT (489 T69; the GM 2026-12-18: "builders are instructed to write unit
+  tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled"): best effort,
+  every line you add driven by a test you wrote; the landing tier alone measures it. `BUILDER_COVER=1` is the opt-in no brief
+  names; a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`) run theirs.
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, so wait on it with `timeout 170 tail --pid=<pid> -f /dev/null`, repeated until it ends (its pid

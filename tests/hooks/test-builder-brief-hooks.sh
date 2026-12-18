@@ -60,17 +60,17 @@ expect_block '' "$BRIEF"$'\n'"BUILDER_BRIEF_OK:" 'BUILDER_BRIEF_OK with no reaso
 expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"T240 is handed in, not landed: build on their commits." 'make builder-done carries staging'"'"'s tip forward itself'
 # --- blocked (477 T71): a note under the block, after its REPORT line, that asks its builder for a coverage run
 COV="$M KIND=closing-half JOBS=1 TREE=$T"$'\n'"CHECKS, first tier only: coverage: the landing tier's (a batch gate's coverage repair: \`make crate-checks\`)."$'\n'"REPORT to x.md"
-expect_block builder "$COV"$'\n'"From your summary: prove 100% coverage of the new module." 'the landing tier covers the batch'
+expect_block builder "$COV"$'\n'"From your summary: prove 100% coverage of the new module." 'the landing tier measures it'
 expect_allow builder "$COV"
 expect_allow builder "$COV"$'\n'"The CHECKS line names \`make crate-checks\` for a coverage repair."
 expect_allow builder "$COV"$'\n'"Prove 100% coverage."$'\n'"COVERAGE_ASK_OK: the GM asked this run"
 # --- blocked (477 T75): the same ask written above the block's marker
-expect_block builder "From your summary: prove 100% coverage of the new module."$'\n'"$COV" 'the landing tier covers the batch'
+expect_block builder "From your summary: prove 100% coverage of the new module."$'\n'"$COV" 'the landing tier measures it'
 # --- allowed (477 T94): a check's name holding the word, and a note telling what the guard refuses
 expect_allow builder "$COV"$'\n'"Its siblings, check-process-coverage and check-process-idents, say nothing to check there."
 expect_allow builder "$COV"$'\n'"The guard refuses a note in a builder brief that asks the builder to run coverage."
 # --- blocked (477 T97): a genuine ask told in the third person, no refusal named in its sentence
-expect_block builder "$COV"$'\n'"The GM asks the builder to run coverage before the hand-in." 'the landing tier covers the batch'
+expect_block builder "$COV"$'\n'"The GM asks the builder to run coverage before the hand-in." 'the landing tier measures it'
 # --- blocked (451 T353): a builder's brief written by hand - the block's STOP POINT line, no marker - into the coordinator's tree, or naming no tree
 expect_block '' "Fix 451 T240 in $K, the coordinator's tree."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
 expect_block general-purpose "Build 451 T237."$'\n'"  STOP POINT: stop at the plan review." 'a STOP POINT line and no BUILDER-BRIEF line'
@@ -127,6 +127,14 @@ printf '{"utc": "2026-12-16T08:44:47Z", "tree": "%s", "pid": %s, "marker": "run-
 expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only." "builder run-451-T334 (pid $SP, launched 2026-12-16T08:44:47Z) works in $T"
 kill "$SP"; wait "$SP" 2>/dev/null
 expect_allow builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."
+
+# --- the rule the refusal states, in the recipe (489 T69): make builder-checks runs no coverage unless BUILDER_COVER=1 asks it, and
+# each expansion is whole shell (a comma in $(if)'s first branch once let the other branch's words through)
+R="$(cd "$(dirname "$0")/../.." && pwd)"
+for c in ":0" "BUILDER_COVER=0:0" "BUILDER_COVER=1:1"; do
+  said=$(env -u MAKEFLAGS -u MAKELEVEL -u BUILDER_COVER make -s -n -C "$R" builder-checks CRATE=rust/guard ${c%:*} 2>&1)
+  if [ "$(grep -c 'rust cover' <<< "$said")" = "${c#*:}" ] && bash -n <<< "$said" 2>/dev/null; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: builder-checks ${c%:*}: expected ${c#*:} coverage step(s), whole shell"; fi
+done
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
