@@ -98,6 +98,39 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-amend.md::Draft (the first message)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->",
+  "code": "c18f8482967283d7",
+  "note": "commits its own feature's paths by pathspec",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-amend.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -210,6 +243,105 @@
   },
   "research": "4d42d27224ae4704",
   "triaged": "2026-12-16",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-cycle.md::The loop#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->",
+  "code": "9ee514d7b1443ba0",
+  "note": "plan-review.json committed by pathspec under its own feature",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-cycle.md::The loop#WHO_MAY_WRITE_WHERE@2": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->",
+  "code": "9ee514d7b1443ba0",
+  "note": "ledger rows committed by make ledger-owed COMMIT=, never by git",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-cycle.md::The loop#WHO_MAY_WRITE_WHERE@3": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->",
+  "code": "9ee514d7b1443ba0",
+  "note": "task line committed by pathspec under its own feature",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-cycle.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -5056,6 +5188,39 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "CANNOT-TELL"
  },
+ "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool",
+  "code": "140c4d2869bc4f58",
+  "note": "commits only the rows it wrote, the others' rows left in the tree",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/rustc/src/rustc/alive.rs::AFTER#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
@@ -5518,6 +5683,70 @@
    }
   },
   "research": "2a1faedc3527a657",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_brief.rs::block#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
+  "code": "5185f0e3d37e29ab",
+  "note": "the brief's tree line says work only there",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_brief.rs::block#WHO_MAY_WRITE_WHERE@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees",
+  "code": "5185f0e3d37e29ab",
+  "note": "the brief says make or remove no worktree",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/builder_brief.rs::hinted#BUILDER_SCHEDULING_POLICY": {
@@ -9091,6 +9320,71 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/tree/git.rs::GIT_WRITES#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
+  "code": "7d7aff778beb8d27",
+  "note": "the 17 subcommands are those why.md lists",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/tree/unsure.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
+  "code": "ce057938f0cc13e1",
+  "note": "`g.branches |= branch` is never cleared when the branch closes, so in `cd X || { if y; then echo m; fi; exit 1; }` the unconditional `exit` is not read as `Step::Leaves` and the next line is still placed where the shell stood, where why.md has such a group stop the failure \"unless a branch or a loop in the group may skip it\" (a closed `if` cannot skip it); fix: code; effect: a builder's safe write after such a group is refused",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
@@ -9485,6 +9779,103 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
+ "rust/guard/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
+  "code": "d0bb78c325e301b4",
+  "note": "the refusal's last line gives the brief line `BUILDER_CONFINE_OK: <reason>` \"for the Edit and Write tools\" alone, where CLAUDE.md gives it \"for the Edit and Write tools and the job's shell writes\", as `confine`'s `b.granted` check does; fix: code; effect: a builder refused on a shell write is told the brief's grant does not cover it, though no write is judged wrongly",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
+  "code": "33c0615ff55be502",
+  "note": "git writes, named directories and failed-cd places all judged; only a make or Python run place and a redirect onto a directory left out, as why.md says",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/builder_pool_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees",
+  "code": "29084165528d4b38",
+  "note": "pointer rule, cited after BUILDER_TREES_FROM_POOL",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
@@ -9580,6 +9971,39 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/coordinator_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator",
+  "code": "d6f8273d38112010",
+  "note": "pointer rule, cited after COORDINATOR_ONLY_ORCHESTRATES",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/coordinator_hooks.rs::PERMIT_SECONDS#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -12942,6 +13366,39 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
+  "code": "d1d920e73ea928d0",
+  "note": "pointer rule, cited after EVERYTHING_RUNS_THROUGH_MAKE",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -14436,6 +14893,72 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature",
+  "code": "3d66030a62db31f8",
+  "note": "both agents held to the message's feature, else the one the paths name",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool",
+  "code": "3d66030a62db31f8",
+  "note": "ledger refused to both agents, make ledger-owed COMMIT= named to spec-cycle alone",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
