@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T55 (why: 2026-12-18 14:26Z, the coordinator ended a turn on `I'm checking that now and will report the figures once it closes` with nothing running, and the GM caught it)": {
+   "sha256": "15798e82157370a33e5d77aaa468672e5bbd54366cd320325c2edbb7859ba4cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "eaded0aecc80529578c36dc8a714058f48e6f4d512eb52c20e4be517f0ef69c9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2054,6 +2066,78 @@
      "summary": "The reservation-file reader moves to l7r_shared, one copy for gate and guard",
      "class": "within",
      "why": "Needed by the count in T53-2; no change of behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T55 (why: 2026-12-18 14:26Z, the coordinator ended a turn on `I'm checking that now and will report the figures once it closes` with nothing running, and the GM caught it)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-D1",
+     "summary": "A new Stop rule in promise/underway.rs, beside the rules that read the session's own words, not in pool_idle_hooks",
+     "class": "within",
+     "why": "The task line asks for a Stop refusal on the final message and says pool_idle_hooks judges the lane and the builders, not that message."
+    },
+    {
+     "id": "T55-D2",
+     "summary": "Two shapes are read, the session its own subject: I'm <a verb of work> ... now, and I'll report ... once <X>",
+     "class": "within",
+     "why": "These are the two shapes the task line itself gives for 'says work is under way'. The session as subject is in both of its examples and in the incident's sentence."
+    },
+    {
+     "id": "T55-D3",
+     "summary": "A shell that only watches (make watchdog, make lane-wait) does not count as work running",
+     "class": "within",
+     "why": "Judged separately. Watchdog: the task line names the incident as having 'only an idle watchdog', so it must not count. lane-wait: the plan describes it as a shell that only watches, the same kind, doing none of the promised work; a session truly waiting on the lane has the owed wake, one of the three ways out. The replay reports no correct message held for either."
+    },
+    {
+     "id": "T55-D4",
+     "summary": "An open owed item passes the Stop only where the promising line names it, by #id or three significant words shared",
+     "class": "within",
+     "why": "The task line's 'no owed wake names it', given a mechanical reading that owed::unheld already uses."
+    },
+    {
+     "id": "T55-D5",
+     "summary": "UNDERWAY_OK: <reason> escapes the refusal and is recorded",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A way past the refusal that the task line does not name. The rule reads prose and the replay found it misreading one sentence, so with no way out a misreading would hold a turn that promised nothing, which is not what the refusal is for. It must be written with a reason and is recorded, so it cannot pass a promise silently."
+    },
+    {
+     "id": "T55-D6",
+     "summary": "Any agent or task at work passes the Stop, whether or not it does the promised work",
+     "class": "within",
+     "why": "The task line's own condition: 'no agent or background task of the session runs'."
+    },
+    {
+     "id": "T55-D7",
+     "summary": "A payload with no background_tasks field is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The refusal's condition is that nothing runs, and such a payload does not say what runs, so the condition cannot be decided there. An empty list is still judged, which is the incident's case."
+    },
+    {
+     "id": "T55-D8",
+     "summary": "'I'm still waiting on 490 T54' is not read; its missing wake is left to T54",
+     "class": "within",
+     "why": "The task line refuses a message that says work is under way; this one says the session is waiting, not working."
+    },
+    {
+     "id": "T55-D9",
+     "summary": "Built beside T54, not after it, with make owe as the registration that stands today",
+     "class": "within",
+     "why": "Order only; the task line's 'register its wake' is already possible by make owe."
+    },
+    {
+     "id": "T55-D10",
+     "summary": "The replay was not run again after the one misreading it found was closed and pinned by a test",
+     "class": "within",
+     "why": "Stated openly and it removes nothing asked for: the fix only lets a misread sentence pass, and a test pins it."
     }
    ]
   }

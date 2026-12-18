@@ -405,6 +405,27 @@ for s in "The gate took 2 to 3 hours until it finished." "Each landing runs 1 to
 done
 rm -f "$TR"
 
+echo "17. a final message that says work is under way is held while nothing of the session runs (489 T55: 2026-12-18 14:26Z, only an idle watchdog)"
+: > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
+listed_stop() { # listed_stop <last assistant message> <background_tasks json>
+  jq -nc '{"session_id":"t1","transcript_path":$ARGS.positional[0],"last_assistant_message":$ARGS.positional[1],"background_tasks":($ARGS.positional[2]|fromjson)}' --args -- "$TR" "$1" "$2" \
+    | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" )
+}
+UNDERWAY="I'm checking that now and will report the figures once it closes."
+rc=0; listed_stop "$UNDERWAY" '[]' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "WORK SAID TO BE UNDER WAY, NOTHING RUNNING" "$HOOK_ERR" && grep -q "once it closes" "$HOOK_ERR" && ok "work said to be under way with nothing running is held, its line quoted" || no "a promise of work passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; listed_stop "$UNDERWAY" '[{"id":"b1","type":"shell","command":"make watchdog"}]' || rc=$?
+[ "$rc" -eq 2 ] && ok "...and with only a watchdog running" || no "a watchdog passed it" "(rc=$rc)"
+rc=0; listed_stop "$UNDERWAY" '[{"id":"a1","type":"subagent"}]' || rc=$?
+[ "$rc" -eq 0 ] && ok "...and with an agent running, it passes" || no "work that runs was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; listed_stop "$UNDERWAY
+UNDERWAY_OK: a cron of this session wakes it" '[]' || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "UNDERWAY_OK" "$GUARD_LOG_ROOT" && ok "UNDERWAY_OK with a reason passes, recorded" || no "the escape" "(rc=$rc)"
+rc=0; listed_stop "$UNDERWAY
+UNDERWAY_OK:" '[]' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "UNDERWAY_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare escape passed" "(rc=$rc)"
+rm -f "$TR"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?
