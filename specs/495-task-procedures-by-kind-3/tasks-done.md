@@ -1,0 +1,4 @@
+# 495-task-procedures-by-kind-3 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T11 (moved from 485 T107) [kind: local/tooling] the run list's follow cap is said to stop the run where the code goes on: rust/guard/shared/src/pool_hold/run/tests.rs past_the_cap_the_next_follow_up_stops_the_run_and_is_held asserts 'held as it is filed, the run goes on with its list', and the Makefile's pool-run help says 'at most run-follow-cap joined before the run stops' - rename the test (e.g. past_the_cap_the_next_follow_up_is_held_and_the_run_goes_on) and reword the help to match POOL_TREES_KEPT_BUSY.run_list (found by 485 T65's process-format run 2, outside a conversion's comment-only scope) Withdrawn 2026-12-18: already built by 490 T57 (ffe0876d42), landed in lane-591: the test renamed, the pool-run help reworded
+      research: rendering
