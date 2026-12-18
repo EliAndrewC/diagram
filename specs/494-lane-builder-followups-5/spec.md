@@ -91,6 +91,7 @@ goes to 494's successor by the GM's routes (489 FR-013).
 ## Review history
 
 - 2026-12-18, round 1: CHANGES REQUIRED, 2 items (Input names copied request parts; bare-id census names both hits), applied.
+- 2026-12-18, round 2: FAITHFUL.
 
 ## Assumptions
 
