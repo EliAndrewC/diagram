@@ -743,18 +743,6 @@ fn filing(text: &str) -> bool {
         })
 }
 
-// A tick refused for an open tooling fix alone (`reviews`' `closing::fix_hold`, feature 379's ordering guard), after its tasks.
-const ORDERING: &str = ": tick: refused - the round arbiter's tooling fix is open";
-
-// Whether a first-pass row is an ORDERING wait (468 T164): its tasks' tick refused for the round arbiter's tooling fix alone, open
-// and not yet on main - no judgment of the change's code, which a builder handed it could only hand in again, and which clears once
-// the fix lands. Lane-170 (2026-12-05 04:05Z) ejected 463 T151 on such a row, its revert failed, and none of its 24 changes landed.
-fn ordering(text: &str) -> bool {
-    text.split_once('\n')
-        .map_or(text, |(head, _)| head)
-        .contains(ORDERING)
-}
-
 // The commands a filing row names in backquotes (`make feature-report F=358 WRITE=1`, `make claims-checked`), each once.
 fn filed(row: &str, out: &mut Vec<String>) {
     for cmd in row.split('`').skip(1).step_by(2) {
@@ -887,14 +875,15 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     if !unnamed.is_empty() {
         return Refusal::Unnamed(unnamed);
     }
-    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected; and an
-    // ORDERING WAIT the same (468 T164) - a snapshot batch holds each kind out alike, the rest landing past it (468 T176)
+    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected - a
+    // snapshot batch holds it out, the rest landing past it (468 T176). 468 T164's ORDERING WAIT (a tick refused for an open arbiter
+    // fix alone) went with 486 T20: a lane batch's landing asks no tick check (486 T07), so it writes no such row
     for (i, change) in changes.iter().enumerate() {
         let naming: Vec<&(&Red, &String)> = rows
             .iter()
             .filter(|(r, _)| touches(r, change, changes))
             .collect();
-        if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t) || ordering(t)) {
+        if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t)) {
             continue;
         }
         waiting.insert(i);

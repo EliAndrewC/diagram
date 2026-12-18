@@ -176,10 +176,10 @@ pub fn checks_of(
     Ok(out)
 }
 
-// The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch` ([`checks_of`]'s), and the land's of a task its
-// tick finds no open box for in `dir` but the lane batch's snapshot holds open (477 T200): that one's [`refusal::refusal`] is asked with
-// `tasks_text` set to the snapshot's tasks.md, where its line is - [`checks_of`] asks none where the tick refused.
-pub fn pass_ask<'a>(
+// The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch` ([`checks_of`]'s, which asks none where the
+// tick refused). 477 T200's second caller, the land's ask of a task open only in the lane batch's snapshot with `Ask::tasks_text`
+// set, went with 486 T07: a lane batch asks no tick check (486 T20 took the field out).
+fn pass_ask<'a>(
     (root, dir, task, note): (&'a Path, &'a Path, &'a str, &'a str),
     env: Env<'a>,
     (tasks, batch): (&[String], &[Ticked]),

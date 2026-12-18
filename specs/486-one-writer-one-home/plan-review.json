@@ -354,6 +354,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T20 (dead readers of the landing's tick checks after T07)": {
+   "sha256": "386b98ba8f2bd124a85079d9687d6f8abd1aad469f88cb4bcfd6408567fe9285",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "8355eafd6eb4f6dd1323473f4c08c2d7ae142b6776327a5a4254bd79b08abc31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3106,6 +3118,52 @@
      "summary": "guard-messages: no guard's own wording changes; the stall line's item is data in pool-idle's message",
      "class": "within",
      "why": "Bookkeeping of the change's reach; decides nothing the request or spec constrains."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T20 (dead readers of the landing's tick checks after T07)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "attribute.rs ORDERING and ordering() (468 T164), the reader of a first-pass 'tick: refused - the round arbiter's tooling fix is open' row, are removed; such a row, if met, is routed to its changes (Refusal::Named) as any refusal is; red-first test over lane-170's rows; the filing wait (462 T636) kept",
+     "class": "within",
+     "why": "D3 removes the first pass's tick checks under L7R_LANE_BATCH (landed in T07) and FR-003 says landing writes no tick; a reader of a row that no landing writes goes with the writer. The behavior change only reaches a row nothing writes any more, and 462 T636's wait, which the constraints keep, is kept."
+    },
+    {
+     "id": "T20-2",
+     "summary": "runner/run/tests/snapshot/held_out.rs's three hold-out cases re-pointed from the tick row to a claims filing row, so 468 T164/T176's snapshot hold-out is still driven end to end by a row the landing writes",
+     "class": "within",
+     "why": "Keeps the hold-out's coverage that the block's constraints name as kept, through a row the landing still prints; it narrows nothing asked and does what GM item 3 asks: a test that goes through a real caller."
+    },
+    {
+     "id": "T20-3",
+     "summary": "task crate Ask::tasks_text (477 T200), its read in refusal.rs (the land's snapshot-line refusal) and their tests removed; tick.rs pass_ask made private, doc rewritten; search space stated (grep -rn tasks_text rust, 2026-12-17: set in tests alone)",
+     "class": "within",
+     "why": "The field is set by no caller since T07 took the land's tick checks out (D3), so the refusal it fed already cannot fire; removing it is removing a reader of a landing tick check, inside D3/FR-003. The enumeration names its search space."
+    },
+    {
+     "id": "T20-4",
+     "summary": "The removed tests' untested_by_design rows dropped from docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json and TASK_TICK_BRANCH/ident.json as check-process-idents asks; snapshot.rs comments that named an ordering wait reworded",
+     "class": "within",
+     "why": "Bookkeeping that follows from T20-1 and T20-3; it keeps the decisions' records true to the code and changes no rule."
+    },
+    {
+     "id": "T20-5",
+     "summary": "Found and left: attribute.rs filing() CLOSING arm (462 T636), a second reader of a closing-tick row the lane batch's landing no longer writes (close_owed runs inside the skipped checks_of), filed as T27 inside this feature, landing before T28",
+     "class": "within",
+     "why": "Dead code whose reading misleads but gives no wrong outcome is not a defect (constitution XIV v2.36.0), and it is not dropped: it is filed inside 486 under the same D3/FR-003 cleanup with its own test to re-point. T20's task line names ORDERING and tasks_text only, so leaving it to T27 is not narrowing T20's scope."
+    },
+    {
+     "id": "T20-6",
+     "summary": "Found and left: runner/run/snapshot/pending.rs (477 T196), a live hold that keeps a change out before the gate for an arbiter fix pending elsewhere, a hold for a tick refusal the lane batch no longer asks; whether it still guards anything is left as a mechanism decision, filed as T28 inside this feature after T27",
+     "class": "within",
+     "why": "Unlike T20-5, this is a live hold, not a dead reader, and taking it out changes behavior. FR-011 and SC-009 (a hand-in waiting on a fix is not held at develop by it) are where it touches the spec. The block claims no wrong outcome from the hold, and neither does anything in this bundle; it defers the mechanism question to T28 within 486 and does not settle it. Whether the hold still guards anything, or holds good work in a way SC-009 forbids, is a premise for T28 to measure, not one this review settles either way. Deferring it to a named task in the same feature narrows nothing the GM or the spec asked for."
     }
    ]
   }
