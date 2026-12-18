@@ -147,6 +147,7 @@ order, since each such filing also joins the pool's standing run list.
 
 - 2026-12-18, round 1: CHANGES REQUIRED, 3 items (the constitution's opening unassigned; T14's search before T16; the legacy pool's
   notes in no task), applied, with the `request.md` wording.
+- 2026-12-18, round 2: FAITHFUL.
 
 ## Task sections
 
