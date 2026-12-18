@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T70 (the first process-format run over T03's citation run, 2026-12-18: two BROKEN findings verdict-apply set aside)": {
+   "sha256": "99abde8c074c33bdc1f3a1aaa3d08218941c88af2f33e9a890aa74f37011efc7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "c6ddf44766c336662b74abcb8b1423c90916d5c56925e5a9e45d424c0cd1fbf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -802,6 +814,40 @@
      "summary": "The coordinator guard's refusal of a plain edit of the queue is left unchanged",
      "class": "within",
      "why": "The task asks for a make route in place of the escape, not for a change to the guard."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T70 (the first process-format run over T03's citation run, 2026-12-18: two BROKEN findings verdict-apply set aside)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-1",
+     "summary": "Fix both findings in the two texts (history.md, why.md) with no code change; the guard's behavior stays as it is",
+     "class": "within",
+     "why": "The task line names findings against two texts, history_on_change and rules_testable; correcting the texts to what the code does answers both and leaves no requested behavior out."
+    },
+    {
+     "id": "T70-2",
+     "summary": "Correct the existing history entry's Taken and Rejected bullets for commit 56f48cd768 and add no entry for a later change",
+     "class": "within",
+     "why": "The plan records that this one commit alone moved the code that knows the mktemp place, with its search stated, so the correction covers the finding and no change goes unrecorded."
+    },
+    {
+     "id": "T70-3",
+     "summary": "why.md states what spec_commits_own_feature does with a message naming no feature and with a commit over several features or none, read from the guard's code",
+     "class": "within",
+     "why": "It covers both cases the finding is said to name, in full."
+    },
+    {
+     "id": "T70-4",
+     "summary": "No new test: existing named tests pin the behavior; done is process-refs and the first tier's text checks clean, then T03's next format run",
+     "class": "within",
+     "why": "Text only, behavior unchanged; the process-format reviewer still judges the result (FR-009, FR-010)."
     }
    ]
   }

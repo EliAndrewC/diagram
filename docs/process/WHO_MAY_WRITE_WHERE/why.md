@@ -35,8 +35,11 @@ decisions that hold the rest.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
   commit in the coordinator's tree, where cycles run side by side; a plain `git commit` takes everything staged, so one
   cycle's commit could sweep in what another had just staged. Its paths are asked of git - the staged ones, the tracked
-  changes under `-a`, a pathspec's changed paths - and each must lie under the feature the message opens with (`<feature>:` or
-  `<feature> <task>:`), or, with no message, the one feature the paths name. It holds these two agents alone, the ones that
+  changes under `-a`, a pathspec's changed paths - and each must lie under the feature the message opens with: its leading
+  digits before a colon or a space, as in `<feature>:` or `<feature> <task>:`. A message opening with no feature is judged as a
+  commit with no inline message (`-F`, or none given) is: by the one feature the carried paths name. Where they name several, or
+  none, no path is the agent's own and the commit is refused, the refusal asking for a message that opens with the feature; a
+  commit that carries nothing passes. It holds these two agents alone, the ones that
   commit side by side in one tree; every other session's and agent's commit passes this rule. Instead:
   `git -C <tree> commit -m '<message>' -- specs/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
   for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK`, for
