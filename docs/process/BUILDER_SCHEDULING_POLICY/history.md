@@ -13,7 +13,7 @@
 - **Weighed**: a departure from the pick passed silently, against refused naming the pick with an escape stating its ground.
 - **Taken**: `departure_refused` and its `SCHED_OK` escape, its ground recorded (461 T82, FR-011: the pick cannot be worked
   yet for a reason the tool cannot see); a re-brief of a held tree's tasks no departure, a decision of 461 T82
-  (the head of `builder_brief.rs` in the task crate, and 461 T82's plan section, step 4: it spends no free builder).
+  (the head of `builder_brief.rs` in the task crate, and 461 T82's plan section, step 4).
 - **Reopens**: a brief taken on `SCHED_OK` for more than 10% of the briefs in the span of the last 50 landed tasks (a
   GUESS), the order then too often wrong for the work.
 
@@ -137,13 +137,20 @@
 - **Reopens**: a kind's measured follow-ups a landed change at a check-in of `BUILDER_PRE_REVIEW` more than twice or under
   half its expected rate (a GUESS), its numbers then read again.
 
+## A follow-up past the run's cap: the run stopped, or held alone (2026-12-10, 477 T344)
+
+- **Weighed**: the next follow-up past the cap stopping the run, as 477 T344's line words it ("past which the run stops and
+  says so"), against that follow-up held as any filing is and the run going on with its list.
+- **Taken**: held, the run going on (a plan review of 477 T344, the head of `pool_hold/run.rs`), in `follow_by_kind`: the
+  GM's cap limits which follow-ups are worked, never the list he named.
+- **Reopens**: a run whose listed tasks waited behind follow-ups held past its cap.
+
 ## The pick a brief departs from: the ranking's first, or the offer's (2026-12-16, 477 T602)
 
 - **Weighed**: `make builder-brief`'s departure test reading the ranking's first piece of work, against the one offer `make
   builder-next` and the watchdog read; at ~04:3xZ builder-next offered one task while the brief refused it for another (477
   T602's line).
-- **Taken**: the one offer (`builder_brief/offered.rs`): a run-list pick the lane's runner takes is no pick a session's
-  brief departs from, and a pick the brief refuses as built is passed over (`departure_refused`).
+- **Taken**: the one offer (`builder_brief/offered.rs`), in `departure_refused` for the reasons why.md gives.
 - **Reopens**: `make builder-next` and a brief's refusal naming different picks over one state.
 
 ## A gap found by hand: ordinary work, or a class first after an owed repair (2026-12-16, 477 T626)
@@ -173,9 +180,8 @@
 ## One feature ahead of the classes: a form, a class line or a priority (2026-12-16, 491 T01)
 
 - **Weighed**: the GM's words of 2026-12-16 in 491's request (491 T01's line), making faster tests the primary focus ahead of
-  other priorities, read by `491 all`, which ranks below every class, by `[perf]` filings alone, which rank by
-  benefit among other features' estimates and under `PERF_OVER_BUGFIX_MIN` after class bugfix, or by `make prioritize`, which
-  puts one task first, ahead of `[detection]` and `[blocking]` too.
+  other priorities, read by `491 all`, by `[perf]` filings alone, or by `make prioritize`, which puts one task first, ahead of
+  `[detection]` and `[blocking]` too.
 - **Taken**: a feature form, `<key> first`, keyed by the feature's number as `all`, `floor` and `share` are (491 plan D12):
   every task of the feature ranks after an owed repair, `[detection]` and `[blocking]`, ahead of every class line and every
   other form, its own tasks by benefit as class perf's (`rank_order`); the record gains `491 first` with his words.
