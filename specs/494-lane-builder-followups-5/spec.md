@@ -11,9 +11,9 @@
 **Approved**: the GM, 2026-12-18, "yes I approve the creation of these new features"
 
 **Input**: `request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks" (cited here
-as "the request"), whole. 494's `request.md` is a copy of 489's index (489 plan D9) and its parts were not copied, so the section
-is read where it stands, in `specs/489-lane-builder-followups-2/request/01-2026-12-16-close-out-a-long-lived.md`. Its quotation
-speaks of "this feature" (477). Three things here are not the GM's words, and are written as the choices they are: 494 as a
+as "the request"), whole. 494's `request.md` is a copy of 489's index (489 plan D9), and its parts were copied beside it by hand
+(bd84098a54), byte-identical to 489's, so the section is read in
+`specs/494-lane-builder-followups-5/request/01-2026-12-16-close-out-a-long-lived.md`. Its quotation speaks of "this feature" (477). Three things here are not the GM's words, and are written as the choices they are: 494 as a
 further successor of 477, claimed by 489's move once 489, 492 and 493 were filled (489 FR-011, plan D9; the session's ruling of
 2026-12-16 that 489's spec records); the fill of at most 50 tasks a successor, which left 38 here (489 FR-011, the session's
 number, a GUESS); and this spec as a container for the tasks it holds, adding no requirement of its own to any of them (the
@@ -67,8 +67,9 @@ goes to 494's successor by the GM's routes (489 FR-013).
 - A reference in a moved line or section to another 477 task (`477 T676` in 494 T07, "477 T631's after" in 494 T01), whether
   that task went to 489, 492, 493 or here, or stayed done in 477: 489's to resolve (489 FR-005, FR-008 and its Edge Cases).
 - A bare `FR-`, `SC-` or `US` id in moved material: none cites 477's spec by a bare id (observed 2026-12-18, method: a grep of
-  494's `tasks.md` and `plan.md` for `FR-`, `SC-` and `US<n>`; the only hits are `451 FR-013` in the plan template), so this
-  spec's ids name its own requirements alone.
+  494's `tasks.md` and `plan.md` for `FR-`, `SC-` and `US<n>`; every hit carries its feature's number - `451 FR-013` in the
+  plan template and `375 FR-044` in the plan-archive comments - so none cites 477's spec by a bare id), so this spec's ids name
+  its own requirements alone.
 - 494 reaching 99 tasks while every open task is being worked or scheduled: the GM's exception, 489 FR-013, applies as to any
   feature.
 
@@ -88,6 +89,8 @@ goes to 494's successor by the GM's routes (489 FR-013).
 - **SC-003** (FR-003): 494's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 494.
 
 ## Review history
+
+- 2026-12-18, round 1: CHANGES REQUIRED, 2 items (Input names copied request parts; bare-id census names both hits), applied.
 
 ## Assumptions
 
