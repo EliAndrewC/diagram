@@ -41,3 +41,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T18 [kind: structural/tooling] (waits: T17 lands) our own tracked files and each tree's pointer move (plan D7; spec FR-009, US4 scenarios 1 and 3): the templates ruled ours and affects.json moved by git mv to .tooling/, .specify/affects.json and each moved template left a tracked link, feature.json written at the new path with a link at the old, every reader and scan asking T17's function, with the lines plan D7 names for the same landing; deletes nothing
       research: rendering
+- [ ] T19 [kind: local/tooling] (waits: T17-T18 land) the session's, no builder's: make tooling-home run on /diagram once main holds T17 and T18 (plan D7; spec US4 scenarios 3 and 4): the status listing before and after recorded, each name a link at the old path and the file itself at the new, one make claim PEEK=1 from a tree on the old code and one from the new giving the same next number; deletes nothing
+      research: rendering
