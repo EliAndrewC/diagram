@@ -64,6 +64,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T70 [perf] [kind: structural/tooling] [benefit: 60 min/day, GUESS: builders ran 13,285 s of tests in 18 h, 2026-12-17 21:00Z..12-18 15:16Z] test selection within a changed crate (the GM 2026-12-18, 489#4): make builder-checks runs every test of each crate CRATE= names, while for the crates built on them it runs only the tests reaching a changed item (477 T326) - run within the changed crate too only the tests that reach, by name, a function or item the delta changed (the whole crate where the delta touches a test helper, a build script or the manifest); measure first: of 2,012 builder test runs 2026-12-17 21:00Z..12-18 15:16Z (13,285 s), lane 3,797 s, land 1,661, guard 1,466 - the seconds selection would have saved, and the reds it would have missed that the landing tier then caught
       research: rendering
+- [ ] T71 [kind: local/tooling] make file-staged's request.md rollover (477 T411) moves sections into request/NN-*.md but leaves the reviewer notes' pointer lines naming request.md, so the next filing stops on the notes (process_coverage/notes.rs: the id line marks no block): 2026-12-18, RN-208..211's pointers into 489's request.md, rolled at 3de0312b0e, stopped the lane's sync of b6 and 489 T58's brief. Let the rollover rewrite every pointer naming a heading it moved, or let a pointer find its heading in the request's parts
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
