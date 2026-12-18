@@ -606,3 +606,60 @@ fn a_pointer_that_finds_no_words_is_refused_with_its_fix() {
         &format!("{MOVED_TO}, \"RN-001: His first message\", holds no line with \"First concern: builders\""),
     );
 }
+
+// 489 T71: a line after an id line that opens as a pointer and does not parse is refused by its malformed part and the line's form,
+// never by the id line, which stands where it should (2026-12-18, RN-211's pointer without its closing period).
+#[test]
+fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
+    let good = pointed(NOTES_TEXT);
+    for (tag, from, to, why) in [
+        (
+            "pc-ptr-period",
+            "builders\".",
+            "builders\"",
+            "does not end with a quote and a period",
+        ),
+        (
+            "pc-ptr-tick",
+            "words: `docs",
+            "words: docs",
+            "no backtick opens the file's path",
+        ),
+    ] {
+        let notes = good.replace(from, to);
+        assert_ne!(notes, good);
+        let root = tree(tag, &notes, &plain());
+        put(&root, MOVED_TO, MOVED);
+        let out = run(&root);
+        refused(&out, &format!("{NOTES}:10: the line after RN-001's id line opens as a pointer to the GM's words but does not parse: "));
+        refused(&out, why);
+        refused(&out, "write it as The GM's words: `<path from the root>`, \"<the heading's text>\", from \"<the words' opening>\".");
+        refused(&out, "1 problem(s)");
+    }
+}
+
+// In a section holding nothing else, its id line right after the heading, the same line passed as the section's own text.
+#[test]
+fn a_malformed_pointer_under_a_heading_s_id_line_is_refused() {
+    let notes = NOTES_TEXT.replace(
+        "<!-- item: RN-002 -->\n\n",
+        "<!-- item: RN-002 -->\nThe GM's words: `docs/x.md`, \"H\", from \"w\"\n\n",
+    );
+    let out = run(&tree("pc-ptr-section", &notes, &plain()));
+    refused(
+        &out,
+        &format!("{NOTES}:20: the line after RN-002's id line opens as a pointer"),
+    );
+    refused(&out, "1 problem(s)");
+}
+
+// Prose that opens the same way away from an id line is the session's text.
+#[test]
+fn a_line_opening_as_a_pointer_away_from_an_id_line_is_text() {
+    let notes = NOTES_TEXT.replace(
+        "The session's note after it",
+        "The GM's words: as above. The session's note after it",
+    );
+    let out = run(&tree("pc-ptr-prose", &notes, &plain()));
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}

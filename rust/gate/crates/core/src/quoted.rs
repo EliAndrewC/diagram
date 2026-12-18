@@ -41,14 +41,48 @@ pub struct Pointer<'a> {
     pub opening: &'a str,
 }
 
+// The form a pointer line is written in, for a refusal's fix.
+pub const FORM: &str = "The GM's words: `<path from the root>`, \"<the heading's text>\", from \"<the words' opening>\".";
+
 // The pointer a line writes, where it is one.
 #[must_use]
 pub fn pointer(line: &str) -> Option<Pointer<'_>> {
-    let rest = line.trim().strip_prefix(POINTER)?;
-    let (path, rest) = rest.split_once("`, \"")?;
-    let (heading, opening) = rest.rsplit_once("\", from \"")?;
-    let opening = opening.strip_suffix("\".")?;
-    (!path.is_empty() && !opening.is_empty()).then_some(Pointer {
+    parse(line)?.ok()
+}
+
+// What is malformed in a line that opens as a pointer and is none (489 T71); none for a pointer and for any other line.
+#[must_use]
+pub fn malformed(line: &str) -> Option<&'static str> {
+    parse(line)?.err()
+}
+
+// A line opening `The GM's words:` read part by part: the pointer, or the first part that is not in its form.
+fn parse(line: &str) -> Option<Result<Pointer<'_>, &'static str>> {
+    let line = line.trim();
+    line.starts_with(POINTER.trim_end_matches([' ', '`']))
+        .then(|| parts(line))
+}
+
+fn parts(line: &str) -> Result<Pointer<'_>, &'static str> {
+    let rest = line
+        .strip_prefix(POINTER)
+        .ok_or("no backtick opens the file's path one space after the colon")?;
+    let (path, rest) = rest
+        .split_once("`, \"")
+        .ok_or("the file's path is not followed by a backtick, a comma, a space and the quote that opens the heading")?;
+    if path.is_empty() {
+        return Err("the file's path is empty");
+    }
+    let (heading, opening) = rest
+        .rsplit_once("\", from \"")
+        .ok_or("the heading is not followed by its closing quote, a comma and `from` with the quote that opens the words")?;
+    let opening = opening.strip_suffix("\".").ok_or(
+        "the words' opening does not end with a quote and a period, the line's last two characters",
+    )?;
+    if opening.is_empty() {
+        return Err("the words' opening is empty");
+    }
+    Ok(Pointer {
         path,
         heading,
         opening,
@@ -178,7 +212,7 @@ pub fn block(words: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{block, flat, pointer, words, Pointer};
+    use super::{block, flat, malformed, pointer, words, Pointer};
 
     #[test]
     fn each_lines_marks_go_and_the_whitespace_closes_up() {
@@ -201,15 +235,36 @@ mod tests {
                 opening: "So the",
             })
         );
-        for line in [
-            "the GM's words: `a`, \"h\", from \"o\".",
-            "The GM's words: `a`, \"h\", from \"o\"",
-            "The GM's words: `a` \"h\", from \"o\".",
-            "The GM's words: `a`, \"h\" from \"o\".",
-            "The GM's words: ``, \"h\", from \"o\".",
-            "The GM's words: `a`, \"h\", from \"\".",
+        assert_eq!(malformed(AT), None);
+        assert_eq!(
+            pointer(super::FORM).map(|p| p.heading),
+            Some("<the heading's text>")
+        );
+        let lower = "the GM's words: `a`, \"h\", from \"o\".";
+        assert_eq!((pointer(lower), malformed(lower)), (None, None));
+    }
+
+    #[test]
+    fn a_malformed_pointer_says_which_part() {
+        for (line, why) in [
+            ("The GM's words: a, \"h\", from \"o\".", "no backtick opens"),
+            (
+                "The GM's words: `a` \"h\", from \"o\".",
+                "path is not followed by",
+            ),
+            ("The GM's words: ``, \"h\", from \"o\".", "path is empty"),
+            (
+                "The GM's words: `a`, \"h\" from \"o\".",
+                "heading is not followed by",
+            ),
+            (
+                "The GM's words: `a`, \"h\", from \"o\"",
+                "does not end with a quote and a period",
+            ),
+            ("The GM's words: `a`, \"h\", from \"\".", "opening is empty"),
         ] {
             assert_eq!(pointer(line), None, "{line}");
+            assert!(malformed(line).unwrap().contains(why), "{line}");
         }
     }
 

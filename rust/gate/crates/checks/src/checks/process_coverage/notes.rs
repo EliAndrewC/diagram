@@ -7,7 +7,8 @@
 //
 // A POINTER LINE (484 T53, `l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to their home: it
 // is read as that block, its words the ones it finds (so a concern quoted from them stands in the item's words as before), and a
-// pointer that finds none is refused with its fix.
+// pointer that finds none is refused with its fix. A line after an id line that opens as a pointer and does not parse (489 T71)
+// is read as a block too, and refused by its malformed part: the id line before it stands where it should.
 
 use std::collections::BTreeMap;
 
@@ -28,6 +29,8 @@ enum Kind {
     Heading(usize),
     // A pointer to the GM's words, read as the block it points to.
     Pointer,
+    // The line after an id line, opening as a pointer but not in its form.
+    Malformed,
     Text,
 }
 
@@ -77,6 +80,9 @@ fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
             Kind::Id
         } else if l7r_gate_core::quoted::pointer(line).is_some() {
             Kind::Pointer
+        } else if let Some(why) = malformed_after_id(lines, at, out.last()) {
+            problems.push(format!("{file}:{}: {why}", at + 1));
+            Kind::Malformed
         } else {
             level(line).map_or(Kind::Text, Kind::Heading)
         };
@@ -88,6 +94,16 @@ fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
     out
 }
 
+// The refusal of line `at` where it follows an id line (`before` the kind of the line above) and opens as a pointer it does not write.
+fn malformed_after_id(lines: &[&str], at: usize, before: Option<&Kind>) -> Option<String> {
+    if before != Some(&Kind::Id) {
+        return None;
+    }
+    let why = l7r_gate_core::quoted::malformed(lines[at])?;
+    let id = id_of(lines[at - 1]).unwrap_or_default();
+    Some(format!("the line after {id}'s id line opens as a pointer to the GM's words but does not parse: {why} - write it as {}", l7r_gate_core::quoted::FORM))
+}
+
 fn unclosed(file: &str, at: usize) -> String {
     format!("{file}:{}: a GM block opened here is not closed before the next opening or the file's end - write <!-- END SOURCE --> on the line after its last quoted line, outside his words", at + 1)
 }
@@ -96,9 +112,9 @@ fn unclosed(file: &str, at: usize) -> String {
 // coverage-checked` compares a concern by too (479 T26).
 pub(super) use l7r_gate_core::quoted::flat;
 
-// A GM block or a pointer standing for one.
+// A GM block or a pointer standing for one, a malformed one too.
 fn is_block(kind: Kind) -> bool {
-    matches!(kind, Kind::Open | Kind::Pointer)
+    matches!(kind, Kind::Open | Kind::Pointer | Kind::Malformed)
 }
 
 // The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path

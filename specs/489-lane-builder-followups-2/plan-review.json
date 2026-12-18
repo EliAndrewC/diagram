@@ -498,6 +498,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T71 (a malformed pointer line in the reviewer notes is refused by its malformed part, not by its id line)": {
+   "sha256": "a57f25208e1470656d326afff89c22865e25bac605add7779457fc3a8d63a848",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "7ad593d5634a8ec01815343a81560d90c7c1bba22f217fcd96cfa2fb0d9ddf9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3458,6 +3470,46 @@
      "summary": "The 'acted on' and 'author missed?' cells of a reply-written row are left as they are, and not filed",
      "class": "within",
      "why": "The line cites them as evidence, and the remedy it asks for is the ids, the kinds and the CLEAR count. With CLEAR passes out, the remaining plan-review rows are failing passes a builder must answer before handing in, so 'applied or filed' is a fair reading of them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T71 (a malformed pointer line in the reviewer notes is refused by its malformed part, not by its id line)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One parser serves `pointer` and `malformed`; the first part out of form is named, and FORM is the line's form, tested as a pointer",
+     "class": "within",
+     "why": "The task asks that the malformed part be said and the line's form printed; naming the first fault does that, and the missing closing period is among the parts named."
+    },
+    {
+     "id": "D2",
+     "summary": "A line right after an id line that opens `The GM's words:` and does not parse is refused at its own line, and counts as a block so the id line's message and 'holds no GM block' do not stand beside it",
+     "class": "within",
+     "why": "This is the task's ask: the misleading id-line message is replaced by the right one. The line is still refused, so nothing passes by counting as a block."
+    },
+    {
+     "id": "D3",
+     "summary": "Such a line under a heading's own id line, in a section with no other block, is now refused where it passed silently",
+     "class": "within",
+     "why": "The task covers any line after an id line that opens as a pointer and does not parse; this is one of those cases, not an added rule."
+    },
+    {
+     "id": "D4",
+     "summary": "A line opening so anywhere but after an id line is not judged",
+     "class": "within",
+     "why": "The task's own scope is the line after an id line; nothing asked is left out."
+    },
+    {
+     "id": "D5",
+     "summary": "The pointer's form stands: every line that parsed still parses",
+     "class": "within",
+     "why": "The task asks for a better message, not a changed form."
     }
    ]
   }
