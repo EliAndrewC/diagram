@@ -284,6 +284,108 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::.PHONY#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "34feaae793115f26",
+  "note": "SCHED_OK is passed to the brief and its ground logged",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#BUILDER_SCHEDULING_POLICY@2": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "2a45f0555c2132f9",
+  "note": "the citation is at Makefile line 986, but the bundle prints only lines 917-936 (builder-brief); need the target at 986",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "CANNOT-TELL"
+ },
+ "Makefile::.PHONY#BUILDER_SCHEDULING_POLICY@3": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
+  "code": "2a45f0555c2132f9",
+  "note": "the citation is at Makefile line 999, but the bundle prints only lines 917-936 (builder-brief); need the target at 999",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "CANNOT-TELL"
+ },
  "Makefile::.PHONY#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -1107,6 +1209,40 @@
   },
   "research": "f190cc9d4d5ccab9",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::task-start#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "8b0fb19b6d20e10a",
+  "note": "refused below the class pick, SCHED_OK the escape",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
  "Makefile::tick#PLAN_REVIEWED_BEFORE_TICK": {
@@ -4790,6 +4926,108 @@
   "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task/src/builder_brief.rs::hinted#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "ee593f5285ac8e63",
+  "note": "departure asked before the tree is taken; owed repairs and close-out rounds exempt as decided",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_brief/close_out.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "c5b607ae024b45ad",
+  "note": "one KIND=fix task whose line names a round of the procedure task is no departure",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_brief/departure.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "9eebce3bfe1b6e95",
+  "note": "refuses naming the pick's command and the line that quiets it; a re-brief of a held tree passes",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task/src/builder_queue.rs::dispatch#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -4918,6 +5156,40 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task/src/builder_queue.rs::run#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "9ef1dd8492788681",
+  "note": "lists the standing passes over an hour",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task/src/builder_queue.rs::said#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
@@ -4948,6 +5220,142 @@
   },
   "research": "1b2c77882f01d198",
   "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/task/src/pool_hold.rs::run#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "7b6be45a618ea8e2",
+  "note": "CLEAR=1 ends a pass, which is said as no hold",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/pool_hold/run.rs::kinded#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "72622a5d5bba1851",
+  "note": "own :<n>, else the kind's depth, else the default",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/task_add.rs::benefit#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit",
+  "code": "e2b6d851df105d95",
+  "note": "a performance filing without BENEFIT= is refused; BENEFIT_OK files unknown, GUESS",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/task_start.rs::perf_first#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "44c3342dfe453ae6",
+  "note": "held to the class pick alone, naming its start command",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/tick.rs::cli_with#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -5596,6 +6004,74 @@
   "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record",
+  "code": "90d4ac7d59528929",
+  "note": "note= required; absent, classless and malformed records read as decided",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order",
+  "code": "90d4ac7d59528929",
+  "note": "the ranking code is right, but two comments state a retired order: line 68 \"a repair no longer first of all (step 5)\" and line 872 \"a repair ranks by its task's class and feature\", where CLAUDE.md ranks \"an owed repair or fix-up\" first; fix: code (the two comments); effect: none",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/builder_queue/policy.rs::tick_command#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
@@ -5627,6 +6103,108 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/builder_queue/policy/benefit.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit",
+  "code": "bb27e7f515dd9470",
+  "note": "larger first, unestimated last, the line at 5.0 min/day",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/bundle.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY",
+  "code": "02dfa091d25e386b",
+  "note": "no rule of the decision covers bundling small related tasks; ident.json itself calls it \"a behavior no card rule names, filed as 485 T164\"; should be GUESS until a rule is decided, then that rule",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "MISLABELED"
+ },
+ "rust/guard/shared/src/builder_queue/policy/departure.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
+  "code": "fbddad202a73cddd",
+  "note": "asked() (line 37) reads a measurement from the task's line alone, where why.md also counts \"a queue entry briefed KIND=measurement\" and policy.rs entries() ranks it so; fix: code; effect: a KIND=measurement entry whose line does not read as one is refused as a departure when another measurement is the pick, though both rank in the same class",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/builder_queue/policy/on_main.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
@@ -5656,6 +6234,74 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/passed.rs::held_over#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "4d1f84a61c0a8f35",
+  "note": "a pass stands while its pick's state is the same; lapsed and ticked ones end",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/ranked.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
+  "code": "4131976198674368",
+  "note": "the one reader, with the run list or priority applied",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/builder_queue/policy/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -5721,6 +6367,210 @@
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/stopped.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking",
+  "code": "edefcfd8a3dbdf17",
+  "note": "a stop word within 3 words of lane, runner, landing or a batch's name",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/remember.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "c52fcbf983795617",
+  "note": "remember() (line 39) still records a pass and the header says each pick a SCHED_OK line names is kept, where CLAUDE.md says \"nothing records a pass now\"; the state and Waits readers are in step; fix: code; effect: none if remember() has no live caller (its callers are not in the bundle), else picks are still set aside for up to 4 h",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/shared/src/builder_queue/repairs/set_aside.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "515030fd4104513e",
+  "note": "a repair's pass stands while its state is the same, apart from the hold",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/change_kind.rs::KINDS#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "7694b7a6abb8a260",
+  "note": "structural's 3 and 12 match, but the bundle cuts the array at line 62; need the mechanism, local, speed and docs entries",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/guard/shared/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "9d8d4ca000a74fad",
+  "note": "follow depth by kind, one level less each step",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "9d8d4ca000a74fad",
+  "note": "line 40 says follow-ups join \"before the next stops it\", where why.md says past a cap the next is held and the run goes on, \"never stopped\"; fix: code (the comment); effect: none",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
  },
  "rust/guard/shared/src/checks/arbiter.rs::CASCADE_MIN#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
@@ -6649,6 +7499,40 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/guards/set_down_hooks.rs::Pick#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
+  "code": "ff1af4cfaf457e75",
+  "note": "the class pick is read from the one ranking",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
@@ -7248,6 +8132,74 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/pool_hold/detection.rs::detected#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "037263de5179dbe5",
+  "note": "line 75 gives a detection task with no kind depth 0 (map_or(0, ...)), where why.md says \"A task with no kind ... takes run-follow-depth 2\"; fix: code; effect: under FOLLOW=1 an untagged detection task's follow-ups are held instead of joining the run",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/shared/src/pool_hold/run.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "c6d08a4fcf424d45",
+  "note": "joined() is right, but the cap field's comment (line 58) says \"before the next one stops the run\", where why.md says the run is \"never stopped\"; fix: code (the comment); effect: none",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/pool_hold/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -7379,6 +8331,40 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/sched_pass.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
+  "code": "3a36cb454d546af8",
+  "note": "the 4 h lapse and 1 h listing match, but the header (lines 2-3) says each pick a Stop's SCHED_OK line names is kept here and record() still writes it, where why.md says \"No Stop records a pass now\"; fix: code (the header, and record() if uncalled); effect: none from this file alone",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -7441,6 +8427,74 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/tiers.rs::RUN_FOLLOW_CAP#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "5ad7050ed20dc0e2",
+  "note": "the no-kind cap, 10, the next one held",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/tiers.rs::RUN_FOLLOW_DEPTH#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
+  "code": "e41c62b5e1f8a680",
+  "note": "the no-kind depth, 2, a task's own :<n> over it",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -11826,47 +12880,6 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`",
-  "code": "977d7bba24f9a168",
-  "note": "a POOL_IDLE_OK over a pick is held and recorded undecided (l.633-635); with no pick it passes and is recorded; a reason under the floor is always held (l.546); only SCHED_OK and the walk's waits= or pool-hold clear a pick; the token must start its line",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "verdict": "IN-STEP"
- },
  "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -12174,47 +13187,6 @@
    }
   },
   "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/src/guards/pool_idle_hooks/full.rs::(file)#POOL_TREES_KEPT_BUSY": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
-  "code": "26d347659fe9227f",
-  "note": "passes at the count before asking any pick, which why.md now records (\"At the builder count it passes before asking any pick ... filed to be weighed\"); also passes past a measurement's share and on a SCHED_OK naming a refusal with no release since, then walks the handout's own decision",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
@@ -13095,6 +14067,74 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->",
+  "code": "319cf27b31b6f380",
+  "note": "builder-next and builder-done name the policy's one pick",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY@2": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->",
+  "code": "319cf27b31b6f380",
+  "note": "says the brief refuses a departure, and to record why a pick waits",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {

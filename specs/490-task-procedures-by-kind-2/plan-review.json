@@ -574,6 +574,19 @@
      "docs/records/review-ledger/2026-12-37.md"
     ]
    }
+  },
+  "T02": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-18T18:59:42Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/490-T02-format3.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md",
+    "ruled": "ask:490-T02-close-scope",
+    "waived": [
+     "docs/process/reviewer-notes/part-17.md"
+    ]
+   }
   }
  }
 }
