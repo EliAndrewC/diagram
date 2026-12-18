@@ -25,3 +25,5 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T08 lands) the homes, unit c (plan D4; spec FR-003): each wanted row of research and placement written into its home as T09's are; waits on the GM's answer to the list
       research: rendering
+- [ ] T11 [kind: docs/tooling] (waits: T08 lands) the homes, units d, e and f (plan D4; spec FR-003, FR-007): each wanted row of defects, fidelity, writing, pool data and Spec Kit's files written into its home as T09's are; waits on the GM's answer to the list
+      research: rendering
