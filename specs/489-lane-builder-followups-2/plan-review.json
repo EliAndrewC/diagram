@@ -284,7 +284,7 @@
    "declared": "spec-fidelity"
   },
   "### T55 Approach (checklist part A)": {
-   "sha256": "eaded0aecc80529578c36dc8a714058f48e6f4d512eb52c20e4be517f0ef69c9",
+   "sha256": "8425ee7fbb3c687a5b2068dd98892490462ed4ec033ace7cd2a68636207b38d8",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -369,6 +369,12 @@
   },
   "### T69 Approach (checklist part A)": {
    "sha256": "90bcb2141a3f739282fbf19a81635b930d879b4ad59d576350799fe2ccaea475",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T55 repair r624 (the correctness tier could not take origin/main d765ab5d43 into staging 19841a49da: main's copies of commits staging already holds)": {
+   "sha256": "5172193d6232605f99c789b689a65d82949177c1c9d65d24b4f6b244e6fbae00",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -2641,6 +2647,52 @@
      "summary": "Three recipe cases plus the brief and guard tests pin the default off and the opt-in on",
      "class": "within",
      "why": "Tests that enforce the requested default."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T55 Approach (checklist part A)",
+    "### T55 repair r624 (the correctness tier could not take origin/main d765ab5d43 into staging 19841a49da: main's copies of commits staging already holds)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-r624-D1",
+     "summary": "Every path the merge touched takes staging's side; main is recorded as a parent and no source file changes",
+     "class": "within",
+     "why": "The GM asked that work be promoted and validation turned back on (2026-12-18). The plan states that main's 12 commits all stand on staging, with the one differing ledger row held there too, so no requested work is dropped."
+    },
+    {
+     "id": "T55-r624-D2",
+     "summary": "The three named conflicts (promise.rs rule list, pass_kept wording, 490's queue.txt) keep staging's later versions",
+     "class": "within",
+     "why": "As described, staging's copies hold main's underway::rule plus T54's rule, and the later wording and narrowing of 490 T02; nothing asked for is removed."
+    },
+    {
+     "id": "T55-r624-D3",
+     "summary": "Clean-merged results that reopened 490 T58, doubled T59 and T60 and renumbered 489 archive parts are undone by staging's side",
+     "class": "within",
+     "why": "Keeps each task once and finished work finished, in line with the feature's moved-once task accounting."
+    },
+    {
+     "id": "T55-r624-D4",
+     "summary": "No red-first test; the red is the merge's stop",
+     "class": "within",
+     "why": "The repair changes no behavior, so it has no new behavior to test; nothing in the request is narrowed."
+    },
+    {
+     "id": "T55-r624-D5",
+     "summary": "Done is measured by no unmerged path, no source difference from staging, builder-checks and the escalation-hooks suite, with no Rust test run",
+     "class": "within",
+     "why": "The source equals staging's. The GM's progressive pipeline (2026-12-18) leaves the fuller checks to the later tiers."
+    },
+    {
+     "id": "T55-r624-D6",
+     "summary": "The take-main merge not recognizing commits staging already holds is not fixed here but filed as T83, to land before T50",
+     "class": "within",
+     "why": "Nothing in the request asks this repair to change the lane's merge. The defect is named, filed and ordered rather than dropped, and the repair's goal of unblocking promotion is met without it."
     }
    ]
   }
