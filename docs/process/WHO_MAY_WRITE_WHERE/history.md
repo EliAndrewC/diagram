@@ -45,9 +45,7 @@
 - **Weighed**: judging a git write by the files it names, against judging it where git runs, from a builder's repro whose `cd`
   failed so that its `git add` and `git commit` ran three times in the coordinator's tree, the commits blocking every handout
   once filed (477 T232's line, ask:handouts-blocked-stray-test-commits).
-- **Taken**: where git runs, and every write after a `cd` whose failure the command does not stop placed in the coordinator's
-  tree too (commit cebe51ab85), the message naming `git -C <path>` and `mkdir -p X && cd X || exit 1` as 477 T232's line asks:
-  `git_writes_placed` (why.md).
+- **Taken**: where git runs, an unsure `cd` counted as failed (commit cebe51ab85): why.md's `git_writes_placed`.
 - **Reopens**: a builder's git write landing outside its tree unrefused, or a sure `cd` refused.
 
 ## One who-may-write-where decision, or three (2026-12-07, 481 T06, T09, T10, T20)
@@ -61,11 +59,10 @@
 
 ## The old root CLAUDE.md's rows: which decision each covers (2026-12-07, 481 T16)
 
-- **Weighed**: sending each row of the old root `CLAUDE.md`'s guard table to the idents of the decision it covers, or to the
-  feature's archive where it covers none (481 T16's line).
-- **Taken**: the make-only and builder-tree rows to this ident beside their narrower ones, and the builder-confine and
-  spec-commit rows, whose guards cited no ident, to this ident alone, as a builder writing only in its tree and a spec cycle
-  committing only in its own feature are who may write where.
+- **Weighed**: the rules of the builder-confine and spec-commit guards, which cited no ident when 481 T16 sorted the old root
+  `CLAUDE.md`'s guard table, under this ident, against an ident of their own for either.
+- **Taken**: this ident, as a builder writing only in its tree and a spec cycle committing only in its own feature are who may
+  write where.
 - **Reopens**: either guard's rules claimed by a narrower ident of their own.
 
 ## The guards' rows: kept here, or pointed to their narrower idents (2026-12-16, 485 T140)
@@ -73,8 +70,7 @@
 - **Weighed**: keeping the three guard rows 481 T06, T09 and T10 moved here, of which the coordinator row
   recorded its rules a second time beside its narrower ident (485 T50's line), against card rules pointing to the narrower
   idents and the rules of the two guards no narrower ident holds written here.
-- **Rejected**: keeping the rows: a rule recorded twice drifts in one copy, as this ident's coordinator row had, still naming
-  the letters (a) to (g) its narrower ident had replaced by named rules.
+- **Rejected**: keeping the rows: the coordinator row recorded its narrower ident's rules a second time (485 T50's line).
 - **Taken**: the pointers `make_only`, `pool_trees` and `coordinator`, cited at each guard's file after its owner, and
   `builder_confined`, `git_writes_placed`, `spec_commits_own_feature` and `ledger_by_tool` as this ident's own.
 - **Reopens**: a narrower ident made for either guard, which takes its rules from this card.

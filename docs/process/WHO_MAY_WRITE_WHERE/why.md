@@ -18,9 +18,8 @@ decisions that hold the rest.
   tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command
   names, so they pass unseen. When it fires:
   write the same path in the builder's tree, which the refusal names, with `cd <tree> && <command>` in the same call. Its escape
-  is for a job that truly lies outside the tree: `BUILDER_CONFINE_OK="<reason>"` in the Bash command, or for the Edit
-  and Write tools, which carry no command, the dispatching session's brief line `BUILDER_CONFINE_OK: <reason>`, since only that
-  session can say the job lies outside.
+  is for a job that truly lies outside the tree; for the Edit and Write tools it stands in the brief, since they carry no
+  command and only the dispatching session can say the job lies outside.
 - **`git_writes_placed`: a git write is judged where git runs.** A `cd` that fails leaves the next git
   write in the builder's reset place, the coordinator's tree, where a stray commit is filed onward and blocks handouts. So a
   git write is placed where it changes the repository, and every write after a `cd` whose failure the command does not stop is
@@ -40,7 +39,7 @@ decisions that hold the rest.
   `<feature> <task>:`), or, with no message, the one feature the paths name. It holds these two agents alone, the ones that
   commit side by side in one tree; every other session's and agent's commit passes this rule. Instead:
   `git -C <tree> commit -m '<message>' -- specs/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
-  for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK="<reason>"`, for
+  for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK`, for
   the one case the guard's refusal gives, `ledger_by_tool`'s: ledger rows already written without `COMMIT=`, all of them the
   cycle's own. No case is recorded for a path outside the feature, where the pathspec commit above is the way.
 - **`ledger_by_tool`: the review ledger is committed by its tool, not by git.** Two cycles side by side append rows to the one
