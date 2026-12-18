@@ -53,3 +53,9 @@ review, so no further change is cleared by a tool (`docs/records/measurements/20
 The filing checklist (489 T89, 2026-12-18, the GM's yes to T82's answer): a measurement task, and a task landing no code, answers four
 questions in its plan section in place of the plan review, the first three asked by `make task-add` as it is filed. Decided on T82's 73 passes over such tasks: 9.5 M tokens and 1.68 h for 4
 blocks, each answered in text (`docs/process/PLAN_REVIEWED_BEFORE_TICK/`, its `blocks_judged`).
+
+What a builder leaves undone without saying (489 T92, 2026-12-18), over 40 of the 424 code tasks landed since the batch review went
+off: 5 of 40 tasks (95% interval 5.5 to 26.1%) and 8 of 112 parts were left out with the report and the commit silent. The plan
+section or a test file explained 7 of the 8, the plan review had named 6, and the one cost found was a duplicate task. Adopted: one
+`NOT BUILT` line in the report format, filed as 494 T42. Left for more data: a gate at the hand-in, until that line has run. The batch
+review stays off, as the GM settled on 2026-12-18 (`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`).

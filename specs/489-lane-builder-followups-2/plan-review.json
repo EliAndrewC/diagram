@@ -594,6 +594,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T92 (the GM, 2026-12-18, 489#8: what a builder leaves undone without saying)": {
+   "sha256": "bfb13aacd139b91c57fb8164b7e37585f8ce60546567de4c7693df47b9005ecf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "7ead84682c03e06e076633e6feabb283e72e3da143574c7eaa8f512843a50cae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4334,6 +4346,121 @@
      "why": "The task asks for a measurement and its answer, not a change to the handout. The finding is stated and handed on; filing waits on FR-002/FR-013's route at the cap, which is the session's to take."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T92 (the GM, 2026-12-18, 489#8: what a builder leaves undone without saying)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 sample",
+     "summary": "40 code tasks drawn at random from the 424 landed since 2026-12-09 14:00Z; the draw held no structural or docs task, and this is disclosed",
+     "class": "within",
+     "why": "The task line asks for a random sample of 40 code tasks since 2026-12-09; kinds absent from a random draw are a disclosed limit, not a restriction."
+    },
+    {
+     "id": "D2 sampler mends",
+     "summary": "the draw that dropped 'repair' subjects thrown away unread; one drawn task that had not landed replaced by one random draw",
+     "class": "within",
+     "why": "Both bring the sample back to what the line defines: landed code tasks, at random."
+    },
+    {
+     "id": "D3 evidence and reader",
+     "summary": "line, diff stat, commit body and report first, then plan section, stored review or code where those did not settle a part; one reader ruled by hand",
+     "class": "within",
+     "why": "Cheap evidence first is the line's own order, and the single reader is disclosed."
+    },
+    {
+     "id": "D4 fifth class",
+     "summary": "7 parts explained only outside the report and commit are put in a class of their own and left out of the unsaid rate, which is given as 1 of 112 parts and 1 of 40 tasks",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line names four rulings and sets them against the landed diff and the hand-in's report and commit body. By that test the 7 are left out unsaid: 8 of 112 parts, in 5 of 40 tasks. The section itself calls 5 of 40 reports silent. The by-kind rate covers 1 of the 8 and the later cost 5 of the 8. Nothing made the line's definition impossible, no words in the bundle imply the carve-out, and it excludes the only parts with a recorded cost (477 T626's 4, a duplicate task). Give 8 of 112 and 5 of 40 as the unsaid rate, by kind, with each part's cost and whether the plan review named it; 'explained elsewhere, 7 of the 8' may stand as a breakdown under it."
+    },
+    {
+     "id": "D5 no gate",
+     "summary": "declined: no gate at the hand-in, on the ground of 1 task in 40",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The section's goal is whether a check is worth adding, and the decline is decided on D4's carved-out figure while the same section reports 5 of 40 silent, one costing a duplicate task, and a checklist that would probably have shown all 8. Decide it again on 5 of 40 and 8 of 112, in the section and in review-tier.md's entry. Declining may still be the answer; its basis may not be 1 in 40."
+    },
+    {
+     "id": "D6 batch review stays off",
+     "summary": "validation's batch review not turned back on",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'I also agree that leaving it turned off for validation is good.'"
+    },
+    {
+     "id": "D7 checklist answer",
+     "summary": "whether a hand-in checklist would have caught the parts is answered as a judgment from reading, none tried",
+     "class": "within",
+     "why": "The line asks whether it would have caught them; the answer covers all 8 and says what it rests on."
+    },
+    {
+     "id": "D8 lever filed",
+     "summary": "no source changed; the silent reports filed as 494 T42, landing before 489 T89, because 489 is at its cap",
+     "class": "within",
+     "why": "The task is a measurement, and filing in a successor at the cap is the GM's own rule (2026-12-16)."
+    }
+   ],
+   "tasks": [
+    "T92"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T92 (the GM, 2026-12-18, 489#8: what a builder leaves undone without saying)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 sample and population",
+     "summary": "40 code tasks drawn at random from the 424 in 497 landed commits since 2026-12-09 14:00Z; the dropped 'repair' subjects were restored by a fresh draw and one unlanded task replaced by a random draw",
+     "class": "within",
+     "why": "The task line asks for a random sample of 40 code tasks landed since 2026-12-09. Both sampler faults were mended toward that population, and the block says so."
+    },
+    {
+     "id": "D2 evidence order",
+     "summary": "line, diff stat, commit body and report first; then the plan section, stored review or code at the commit where those do not settle a part",
+     "class": "within",
+     "why": "The line asks for cheap evidence first and a transcript only where needed. Settling a part from cheaper stored records serves that."
+    },
+    {
+     "id": "D3 one reader, kinds not drawn",
+     "summary": "one reader ruled the parts by hand; no structural or docs task was drawn, and the record says both",
+     "class": "within",
+     "why": "The line names no second reader and no stratified draw. The rates are given for the kinds drawn and the limit is stated."
+    },
+    {
+     "id": "D4 the unsaid rate",
+     "summary": "every part silent in the report and the commit body counts as left out unsaid: 8 of 112 parts, 5 of 40 tasks, by kind; what the plan or a test file explained is given as a detail of those 8",
+     "class": "within",
+     "why": "This is the line's own test with its four rulings. The earlier fifth class, which took 7 parts out of the rate, is gone. The counts by ruling, by kind and by task sum to 112 and 40."
+    },
+    {
+     "id": "D5 a NOT BUILT line adopted, the gate left for more data",
+     "summary": "one NOT BUILT line in the report format is filed as 494 T42; a gate that refuses a hand-in waits until that line has run and the silent parts are counted again",
+     "class": "within",
+     "why": "The line asks whether a checklist at the hand-in would have caught the parts, and the block answers: probably all 8, by judgment. It does not ask for a gate to be built. The gate is now left open on the full 5 of 40 and the one cost found, not declined on 1 in 40."
+    },
+    {
+     "id": "D6 batch review stays off",
+     "summary": "validation's batch review is not turned back on",
+     "class": "within",
+     "why": "The GM, 2026-12-18, in request.md: 'I also agree that leaving it turned off for validation is good.'"
+    },
+    {
+     "id": "D7 no source changed",
+     "summary": "the finding is not fixed here; it is filed as 494 T42, landing before 489 T89, since 489 is at its task cap",
+     "class": "within",
+     "why": "The task is a measurement, and filing in another feature at the cap is the GM's rule of 2026-12-16."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5198,6 +5325,56 @@
      "summary": "The standing bundle (461 T225) put 3 of its 6 replayed groups past the context cap; not fixed here, not filed because 489 is at its cap with no successor named, handed to the session.",
      "class": "within",
      "why": "The task asks for a measurement and its answer, not a change to the handout. The finding is stated and handed on; filing waits on FR-002/FR-013's route at the cap, which is the session's to take."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "47530501e29f64a6631ab7aabc726c63d3a606bbbe19c43044863d48d2d92cdd",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 sample and population",
+     "summary": "40 code tasks drawn at random from the 424 in 497 landed commits since 2026-12-09 14:00Z; the dropped 'repair' subjects were restored by a fresh draw and one unlanded task replaced by a random draw",
+     "class": "within",
+     "why": "The task line asks for a random sample of 40 code tasks landed since 2026-12-09. Both sampler faults were mended toward that population, and the block says so."
+    },
+    {
+     "id": "D2 evidence order",
+     "summary": "line, diff stat, commit body and report first; then the plan section, stored review or code at the commit where those do not settle a part",
+     "class": "within",
+     "why": "The line asks for cheap evidence first and a transcript only where needed. Settling a part from cheaper stored records serves that."
+    },
+    {
+     "id": "D3 one reader, kinds not drawn",
+     "summary": "one reader ruled the parts by hand; no structural or docs task was drawn, and the record says both",
+     "class": "within",
+     "why": "The line names no second reader and no stratified draw. The rates are given for the kinds drawn and the limit is stated."
+    },
+    {
+     "id": "D4 the unsaid rate",
+     "summary": "every part silent in the report and the commit body counts as left out unsaid: 8 of 112 parts, 5 of 40 tasks, by kind; what the plan or a test file explained is given as a detail of those 8",
+     "class": "within",
+     "why": "This is the line's own test with its four rulings. The earlier fifth class, which took 7 parts out of the rate, is gone. The counts by ruling, by kind and by task sum to 112 and 40."
+    },
+    {
+     "id": "D5 a NOT BUILT line adopted, the gate left for more data",
+     "summary": "one NOT BUILT line in the report format is filed as 494 T42; a gate that refuses a hand-in waits until that line has run and the silent parts are counted again",
+     "class": "within",
+     "why": "The line asks whether a checklist at the hand-in would have caught the parts, and the block answers: probably all 8, by judgment. It does not ask for a gate to be built. The gate is now left open on the full 5 of 40 and the one cost found, not declined on 1 in 40."
+    },
+    {
+     "id": "D6 batch review stays off",
+     "summary": "validation's batch review is not turned back on",
+     "class": "within",
+     "why": "The GM, 2026-12-18, in request.md: 'I also agree that leaving it turned off for validation is good.'"
+    },
+    {
+     "id": "D7 no source changed",
+     "summary": "the finding is not fixed here; it is filed as 494 T42, landing before 489 T89, since 489 is at its task cap",
+     "class": "within",
+     "why": "The task is a measurement, and filing in another feature at the cap is the GM's rule of 2026-12-16."
     }
    ],
    "verdict": "CLEAR"

@@ -1,0 +1,112 @@
+477-T576	built	units.rs and more.rs read the plain form
+477-T576	plan-only	settings.rs, found.rs and stamp.rs: no change needed, said in the plan section and its review, not in the report
+477-T576	filed	the sweep of the workspace: T580
+477-T576	built	a check refuses a new old-form comment
+477-T576	built	clippy's doc lints moot
+477-T619	built	the replay skips a filing staging holds
+477-T619	built	the clone moved onto staging's tip, or said not to be
+477-T619	built	the test
+483-T49	built	the wording-only check asked at the hand-in
+483-T49	built	over the tree's changed paths
+477-T443	built	a notes part merged by item as a set
+477-T534	built	units an ACCEPT closed recorded at the queue's end
+477-T534	plan-only	units a continue closed: not recorded, on purpose; the commit says ACCEPTs alone, the plan section why; the first report was overwritten by its repair's
+477-T335	built	the decision: an input-fingerprinted cache
+477-T335	filed	the ranking path where an input moved, still 1.35 s: T339
+477-T335	unsaid	the count path, 0.3-1.1 s, with the lane rule's 0.15-0.5 s unexplained
+477-T370	built	builder-status timed and cut
+477-T370	built	scratch-sweep timed and cut with a build running
+477-T370	filed	scratch-sweep with no build running: T434
+486-T26	built	a held-back filing returned as a stop
+485-T102	built	a procedure host's close-out row counts as its verdict
+485-T102	built	the test
+485-T19	built	a procedure task's repair owes its close-out, not its stub section
+477-T446	built	wake on a repair or question owed the session
+477-T446	built	wake on the list wholly on develop
+477-T446	built	wake on the list wholly on main
+477-T446	built	wake on a stall nothing is working
+477-T446	filed	wakes a landed task before and after: T421
+477-T588	built	make task-add writes its box and section alone
+477-T588	built	make tick writes its box alone
+477-T588	built	the writer onto staging alone rolls over and archives
+477-T284	built	the commit guards timed
+477-T284	built	the two slow ones cut
+483-T12	built	only the other fields compared
+483-T12	built	nothing else reads the committed field
+483-T12	built	the field marked derived and unchecked, its removal left to T09 in the report
+483-T12	built	the two tests
+485-T70	built	line 742 reached
+483-T14	built	one standards file of named rules
+483-T14	built	the mechanical standards checked
+483-T14	built	the judged ones given an agent
+483-T14	built	its verdicts in the ledger
+483-T14	dropped	the wave over 106 idents: left to the session and the GM's grant
+483-T14	built	a why.md paragraph names its rule
+483-T14	built	a limit stands beside its rule
+477-T519	built	prioritize lifts the hold
+477-T606	built	the red line names the check and its refusal
+477-T606	built	the test
+477-T469	built	a repair's own ejected commit no longer holds it
+477-T575	built	the index matches HEAD after a filing
+477-T575	built	the test
+477-T308	built	file-staged splits a request.md past the bar
+489-T05	built	open tasks carried in run-list order
+489-T05	built	renumbered by next_id
+489-T05	built	line, section, review record, queue entry, place and holds moved
+489-T05	built	every part file read, a duplicate box once
+489-T05	built	the fill and the cap
+489-T05	built	further successors claimed
+489-T05	built	the old box ticked as moved
+489-T05	built	SC-005's test
+489-T05	plan-only	SC-002's reader half: T06's line holds it, said in the test file's header, not in the report
+477-T746	built	headless builders attributed by their brief
+477-T746	built	their phases booked
+477-T746	built	the test
+477-T396	built	the brief names the feature the reds trace to
+477-T578	built	the guard reads the index at a commit
+477-T578	filed	a commit -i naming paths: T585
+477-T578	built	the test
+477-T508	built	a drafter's open items go to the round's reviewer
+477-T508	built	only an item no reviewer can rule stops the cycle
+477-T467	built	an already reverted eject is settled
+485-T20	built	an empty triage writes a reply procedure-close takes
+477-T288	built	every event and tool kind timed by guard
+477-T288	filed	the reason for each guard over 100 ms, three not traced: T301, T303
+477-T288	built	the whole-transcript reads cut
+477-T288	filed	the guards still over the bar: T300 to T303
+477-T288	built	medians before and after
+485-T15	built	the parts ruled records
+477-T310	built	plan-delta no longer refuses for sectionless tasks
+477-T358	built	the coordinator's build takes the next wide slot
+485-T09	built	the test no longer races the clock
+477-T637	built	a stuck state wakes once
+477-T637	built	again when it changes, or hourly
+477-T637	built	the test
+477-T477	built	a refused task carried into the next list
+485-T65	built	the conversion
+485-T65	built	the rule sites cited
+485-T65	dropped	the close-out: left to the session
+485-T65	built	minutes, sites, duplicates and procedure changes measured
+485-T65	dropped	tokens: said not read
+485-T65	dropped	the figures set beside the trials': left to the session
+477-T527	built	the handoff rolls over by session
+477-T290	built	the switch
+477-T290	built	the process decision
+477-T290	built	its self-assessment
+477-T290	filed	the two check-ins: T304, T305
+485-T24	built	the sites listed and cited
+485-T24	built	the duplicates noted
+485-T24	built	minutes and sites measured
+485-T24	dropped	tokens: said not measurable from inside the run
+485-T24	built	the procedure changes written
+485-T24	dropped	the results to the GM: left to the session
+477-T626	built	DETECTION=1 tags the line
+477-T626	built	no filing hold holds it
+477-T626	built	ranked first after an owed repair
+477-T626	built	make lane lists each with its age
+477-T626	dropped	the morning summary: no tool writes it, said
+477-T626	built	the tests
+477-T626	plan-only	a file for each plan section: T589 holds it, said in the plan section alone
+477-T626	plan-only	plan-review.json by task: the same
+477-T626	plan-only	queue.txt by task: the same
+477-T626	plan-only	task ids two trees cannot both pick: the same
