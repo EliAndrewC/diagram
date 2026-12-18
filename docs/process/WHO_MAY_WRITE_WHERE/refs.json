@@ -96,10 +96,11 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/114-T169-T169.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/103-T50-T50.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/112-T169-T169.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/tasks.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks.md"
+    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
   ],
   "names": [
     {
@@ -349,11 +350,11 @@
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     }
   ]
