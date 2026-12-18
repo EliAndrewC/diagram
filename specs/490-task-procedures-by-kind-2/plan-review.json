@@ -8,7 +8,7 @@
    "declared": "spec-fidelity"
   },
   "### T51 Approach (checklist part A)": {
-   "sha256": "2a10105a884c66c473f1e021323b494b59d252d889ac3e59a0676698e9a1d394",
+   "sha256": "0fd9cac8b1e9780508c61702ea049be93e4d00c53e4eee3d10eeb52132a9bb9d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -21,6 +21,12 @@
   },
   "### T54 Approach (checklist part A)": {
    "sha256": "6124b30f432f738f7d0d783c373eb7fc6c6df2c005be050bf0262d60750ec698",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)": {
+   "sha256": "c3d9ad185d0b3ff44cc670d43c073a3e8d6a186ce4caecb8a6101bdc181a5d49",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
@@ -182,6 +188,67 @@
      "summary": "A resume replaying the stopped run's cached reply reads it as none owed and goes on",
      "class": "within",
      "why": "A consequence of T54-1; it clears the replayed stop the task line names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T51 Approach (checklist part A)",
+    "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-r619-1",
+     "summary": "The split of a WORDS: line ends on its first regex error (map_while(Result::ok)) instead of skipping errors with flatten()",
+     "class": "within",
+     "why": "Repairs a possible endless loop in the close-out's own reader, in the form the standing check asks for; it takes nothing from FR-001 or FR-005. Text after an error would go unclassed, but the block states the step limit is already lifted, so no line classes otherwise than before."
+    },
+    {
+     "id": "T51-r619-2",
+     "summary": "T51's reviewed work goes back on staging otherwise unchanged",
+     "class": "within",
+     "why": "No scope is added or dropped; the work was judged CLEAR in round 2, the two-passage classing fix (T53) included."
+    },
+    {
+     "id": "T51-r619-3",
+     "summary": "The check that went red is the red-first case; no new test is added and the check is not loosened",
+     "class": "within",
+     "why": "The standing check names the exact site and fails on the old code, so it enforces the repair; no exemption is taken from it."
+    },
+    {
+     "id": "T51-r619-4",
+     "summary": "The Approach is restated for the repair: goal, order, exits, and done when the checks crate's tests pass",
+     "class": "within",
+     "why": "It covers the repair only; the earlier goal and the refusals the check gave before stand in the work returned unchanged. A red exit is recorded and a cannot-be-done claim goes to the arbiter, so nothing is quietly dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-r619-1",
+     "summary": "The WORDS: line split ends on its first error (map_while(Result::ok)) instead of skipping errors with flatten",
+     "class": "within",
+     "why": "Repairs T51's own line to the form the existing check asks; unchanged from the text judged CLEAR. JOINED already has its step limit lifted, so the block states no line classes otherwise. Nothing asked for is dropped."
+    },
+    {
+     "id": "T51-r619-2",
+     "summary": "T51's work is otherwise put back on staging unchanged, with the test that went red as the red-first case",
+     "class": "within",
+     "why": "Restores reviewed work whole; the existing test that failed (526 passed, 1 failed) is the red case and passes after (527 passed). Unchanged from the text judged CLEAR."
+    },
+    {
+     "id": "T51-r619-3",
+     "summary": "make builder-checks running the checks crate's whole-tree source scans only where CRATE= names that crate is left out of this repair and filed as T55, landing before T06",
+     "class": "within",
+     "why": "Neither the request nor any requirement asks this repair to change the first tier, which every builder runs. The scan is not lost: the correctness tier ran it and refused the bad line, so no bad work passed the gate; the cost was a later catch. It is disclosed, filed and ordered rather than dropped, and T51's own defect is fixed here."
     }
    ]
   }

@@ -14,8 +14,7 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   was fixed, by its words (`fix`, `fixed`, `rewritten`, `reworded`, `amended`, `applied`, `relabeled`, `corrected`,
   `redrawn`). An overturn is read from the round ruling's `reviewer` field alone, `upheld` or `overturned`, which the round
   arbiter's ruling form asks of a capped round's `accept` (ROUND_ARBITER_RULES_AT_TRIPWIRE's). A ruling's reviewer is its `unit`'s word before `|`, else
-  its `trigger`'s after `round:`. The overturn share is over the capped-round rulings that carry a `reviewer` field; a ruling
-  with no field is in no share. `HARSH_WORDING` and `HARSH_OVERTURNED`, each 0.25, are GUESSes no measurement sized. Past
+  its `trigger`'s after `round:`. `HARSH_WORDING` and `HARSH_OVERTURNED`, each 0.25, are GUESSes no measurement sized. Past
   either the reviewer's reading is `too harsh` (`too harsh and too lenient` where `too_lenient` holds too), and nothing more
   happens (`acts_on_nothing`).
 - **`too_lenient`: a high pass rate while what it passed regresses.** A run is one (date, check, subject, wall) of the ledger,

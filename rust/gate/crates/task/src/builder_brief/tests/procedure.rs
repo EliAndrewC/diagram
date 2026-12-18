@@ -391,7 +391,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     let held = |r: &l7r_gate_core::Reply| {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
-        assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
+        assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
     };
     // no bundle at all, as T39 met it
     held(&ask());
@@ -535,6 +535,99 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
         "{}",
         said.stdout
     );
+    drop(dir);
+}
+
+// RED FIRST (490 T51): the stopping rule ends a third run whose findings all fall on text a fix wrote or a file new to the bundle
+// by fixing them with no further run (`new_ground_fixed`), and the opening check took only a 0-finding reply or a ruling, so 490
+// T01's `REVIEWER_CALIBRATION` (runs of 8, 5 and 3 findings) needed an arbiter ask. Such a verdict, saved beside its bundle or by
+// the close-out, passes once each finding's file has a commit written after the bundle; a fix uncommitted or on another file, a
+// finding on text an earlier run saw, a second run's and one not on the newest bundle do not.
+#[test]
+fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
+    let (dir, root) = world("brief-procedure-format-new-ground");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    converted(&root);
+    let common = super::common_of(&root);
+    let why = "docs/process/NO_POLLING/why.md";
+    let bundled = |run: &str, text: &str| {
+        let body = format!("BUNDLE: x\n\n### {why}\n\n````text\n{text}\n````\n");
+        put(
+            &common,
+            &format!("l7r-process-format/{run}/NO_POLLING.md"),
+            &body,
+        );
+    };
+    let verdict = |run: &str, words: &str| {
+        let bundle = common.join(format!("l7r-process-format/{run}/NO_POLLING.md"));
+        format!("BUNDLE: {}\nprocess-format: NO_POLLING - 1 finding(s)\nterse_card: HOLDS\ndecisions_weighed: BROKEN\nAT: {why}, line 2\nWORDS: \"{words}\"\nWHY: w\nFIX: f\n", bundle.display())
+    };
+    let beside = |run: &str, text: &str| {
+        put(
+            &common,
+            &format!("l7r-process-format/{run}/NO_POLLING-verdict.md"),
+            text,
+        );
+    };
+    let commit = |rel: &str, text: &str, date: &str| {
+        put(&root, rel, text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "a format fix", "--date", date]);
+    };
+    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let held = |case: &str| {
+        let r = ask();
+        assert_eq!(r.code, 2, "{case}: {}", r.stdout);
+        assert!(
+            r.stderr.contains("no process-format run on it has passed"),
+            "{case}: {}",
+            r.stderr
+        );
+    };
+    let (first, second, third) = ("20990101T000000Z", "20990102T000000Z", "20990103T000000Z");
+    bundled(first, "# why");
+    bundled(second, "# why");
+    beside(second, &verdict(second, "A fix wrote this."));
+    commit(why, "# why\nSettled.\n", "2099-01-02T12:00:00Z");
+    held("a second run's, its fix committed");
+    bundled(third, "# why\nA fix wrote this.");
+    beside(third, &verdict(third, "A fix wrote this."));
+    held("the fix before the bundle alone");
+    commit(
+        "docs/process/NO_POLLING/CLAUDE.md",
+        "# card again\n",
+        "2099-01-03T12:00:00Z",
+    );
+    held("a later commit on another file");
+    put(&root, why, "# why\nSettled, uncommitted.\n");
+    held("the fix uncommitted");
+    commit(why, "# why\nSettled again.\n", "2099-01-03T12:00:00Z");
+    beside(third, &verdict(third, "# why"));
+    held("a finding on text an earlier run saw");
+    bundled("20990104T000000Z", "# why");
+    beside(third, &verdict(third, "A fix wrote this."));
+    held("a newer bundle unjudged");
+    std::fs::remove_dir_all(common.join("l7r-process-format/20990104T000000Z")).unwrap();
+    // a run directory whose name is no UTC time dates no fix
+    bundled("by-hand", "# why\nA fix wrote this.");
+    beside("by-hand", &verdict("by-hand", "Another fix."));
+    held("a run with no time");
+    std::fs::remove_dir_all(common.join("l7r-process-format/by-hand")).unwrap();
+    assert!(pool_of(&root).is_empty());
+    // the close-out's copy passes as the one beside the bundle does
+    let saved = common.join(format!("l7r-process-format/{third}/NO_POLLING-verdict.md"));
+    std::fs::remove_file(&saved).unwrap();
+    held("its verdict saved nowhere");
+    put(
+        &common,
+        "l7r-close-out/485-T39-format3.md",
+        &verdict(third, "A fix wrote this."),
+    );
+    let closed = ask();
+    assert_eq!(closed.code, 0, "{}", closed.stderr);
     drop(dir);
 }
 
