@@ -9,8 +9,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   no wake.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
 - `pause_silences`: under `make pool-pause` no pick is offered, the hold rule holds nothing and each filing is held.
-- `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held but the
-  session's tooling or bug filings and `FOLLOW`'s joins.
+- `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a
+  close-out's fix round for its own brief, but the session's other tooling or bug filings and `FOLLOW`'s joins.
 - `runner_dispatches`: at `run-dispatch` = `runner` the lane's runner briefs the run list.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 

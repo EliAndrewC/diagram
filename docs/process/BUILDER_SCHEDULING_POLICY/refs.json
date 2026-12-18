@@ -207,6 +207,7 @@
     "specs/489-lane-builder-followups-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/003-T61-T61.md",
+    "specs/490-task-procedures-by-kind-2/archive/plan-done/005-T62-T62.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/001-T01-T57.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/002-T61-T61.md",
     "specs/490-task-procedures-by-kind-2/plan-review.json",
@@ -561,6 +562,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task/src/task_add/tests/cap.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task/src/task_add/tests/close_out.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
