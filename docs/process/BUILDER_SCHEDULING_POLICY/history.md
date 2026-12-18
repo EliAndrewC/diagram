@@ -12,7 +12,8 @@
   words of 2026-11-27 behind it as naming no performance work, against his standing performance-first rule.
 - **Weighed**: a departure from the pick passed silently, against refused naming the pick with an escape stating its ground.
 - **Taken**: `departure_refused` and its `SCHED_OK` escape, its ground recorded (461 T82, FR-011: the pick cannot be worked
-  yet for a reason the tool cannot see); a re-brief of a held tree's tasks no departure, a decision of 461 T82.
+  yet for a reason the tool cannot see); a re-brief of a held tree's tasks no departure, a decision of 461 T82
+  (its plan section's step 4, D4: it spends no free builder).
 - **Reopens**: a brief taken on `SCHED_OK` for more than 10% of the briefs in the span of the last 50 landed tasks (a
   GUESS), the order then too often wrong for the work.
 
@@ -47,7 +48,8 @@
   the pick for every later brief; 461 T157, the GM's to approve, stood first 08:59Z-12:05Z and was passed on `SCHED_OK` 22
   times with one ground (461 T201's line).
 - **Taken**: the queue line named in `departure_refused`'s refusal.
-- **Reopens**: one pick passed on `SCHED_OK` with one ground more than three times in the span of the last 50 landed tasks.
+- **Reopens**: passes on `SCHED_OK` with one ground over one pick in more than 6% of the last 50 landed tasks, each pass
+  taken as a task (a bound from above; a GUESS).
 
 ## Performance work: level within its class, or ranked by its benefit (2026-11-30, 461 T220)
 
@@ -98,7 +100,7 @@
   in 468 T163's line and his amendment to 470 T133 counting a `SCHED_OK` pass naming why as a recorded decision (470 T158's
   line).
 - **Taken**: `pass_kept`, in `sched-pass.json` of its own, never said as a hold (470 T158), for the reasons why.md gives.
-- **Reopens**: Stop `SCHED_OK` lines in the span of more than half of the last 50 landed tasks, a bound from above (each line
+- **Reopens**: Stop `SCHED_OK` lines in the span of more than half of the last 50 landed tasks, a bound from above (a GUESS) (each line
   taken as a task of its own).
 
 ## A pass over a repair holding no tree, and one naming it in other words (2026-12-06, 477 T18, T19)
@@ -133,7 +135,7 @@
   change_kind.rs`'s `KINDS`), filed under this ident as 477 T348's line names it; the cap counted under the shaking-out
   task's kind as the pre-review figures roll a follow-up up (477 T360).
 - **Reopens**: a kind's measured follow-ups a landed change at a check-in of `BUILDER_PRE_REVIEW` more than twice or under
-  half its expected rate, its numbers then read again.
+  half its expected rate (a GUESS), its numbers then read again.
 
 ## The pick a brief departs from: the ranking's first, or the offer's (2026-12-16, 477 T602)
 
@@ -144,7 +146,17 @@
   brief departs from, and a pick the brief refuses as built is passed over (`departure_refused`).
 - **Reopens**: `make builder-next` and a brief's refusal naming different picks over one state.
 
-## One row, or a rule a behavior (2026-12-16, 485 T139)
+## A gap found by hand: ordinary work, or a class first after an owed repair (2026-12-16, 477 T626)
+
+- **Weighed**: a task closing a gap the session found by hand filed as ordinary work and put first by hand, against a
+  `[detection]` tag (`make task-add DETECTION=1`) ranked first after an owed repair, above `[blocking]`, from the GM's words
+  of 2026-12-16 in 477's request, its section on a gap found by hand; that day's such tasks (477 T597, T606, T611, T613, T614, T617, T625)
+  were each put first by hand, and several sat held as filed or behind the stall they detect (477 T626's line).
+- **Taken**: `[detection]` in `rank_order`, first after an owed repair and above `[blocking]`, never a record line (the head
+  of `builder_queue/policy.rs`), for the reason why.md gives.
+- **Reopens**: a `[detection]` task found held as filed or ranked behind the stall it detects.
+
+## One row, or a rule a behavior (2026-12-16, 490 T02, filed as 485 T139)
 
 - **Weighed**: the decision as 481 T09 moved it - a sentence on the pick and the pool-idle guard's table row, label
   `CONVENTION` as quoting no ruling - against a named rule for each behavior the ranking, the departure, the pass and the run
@@ -160,14 +172,17 @@
 
 ## One feature ahead of the classes: a form, a class line or a priority (2026-12-16, 491 T01)
 
-- **Weighed**: the GM's words of 2026-12-16 in 491's request ("that should be our primary focus at the moment", "even at the
-  expense of other priorities") read by `491 all`, which ranks below every class, by `[perf]` filings alone, which rank by
+- **Weighed**: the GM's words of 2026-12-16 in 491's request (491 T01's line), making faster tests the primary focus ahead of
+  other priorities, read by `491 all`, which ranks below every class, by `[perf]` filings alone, which rank by
   benefit among other features' estimates and under `PERF_OVER_BUGFIX_MIN` after class bugfix, or by `make prioritize`, which
   puts one task first, ahead of `[detection]` and `[blocking]` too.
 - **Taken**: a feature form, `<key> first`, keyed by the feature's number as `all`, `floor` and `share` are (491 plan D12):
   every task of the feature ranks after an owed repair, `[detection]` and `[blocking]`, ahead of every class line and every
   other form, its own tasks by benefit as class perf's (`rank_order`); the record gains `491 first` with his words.
 - **Rejected**: a class line: a class is membership by a task's tag, and the rank is the feature's whatever its tasks' tags.
+- **Rejected**: `491 all`: `all` ranks below every class.
+- **Rejected**: `[perf]` filings alone: a `[perf]` filing ranks by benefit among other features' estimates, one under
+  `PERF_OVER_BUGFIX_MIN` after class bugfix.
 - **Reopens**: the measurement class (477 T649), which ranks ahead of the form when it lands; the GM's word that test speed is
   no longer the primary focus, which removes the line.
 
@@ -178,17 +193,15 @@
 - **Taken**: dropped; `one_ranking` names the watchdog's pick wake in the Stop's place, and `pass_kept` reads a recorded pass
   only, one already kept standing to its end.
 - **Rejected**: retiring the pass record (`sched_pass`, its skip, `pass_kept`) in the same task: a change to the ranking's
-  reading beyond the Stop's own, filed as 477 T686.
+  reading beyond the Stop's own, filed as 477 T686, now 494 T25.
 - **Reopens**: a writer of a pass again, which makes `pass_kept` a live rule.
 
 ## Measurement right after the showstoppers: a class line or a tag (2026-12-17, 477 T649)
 
-- **Weighed**: the GM's words of 2026-12-16 in 489's request ("I would want measurement tasks to happen as the next priority
-  down, even in advance of other bug fixes or tooling tasks or process improvements") read by a tag outside the record, as
+- **Weighed**: the GM's words of 2026-12-16 in 489's request (477 T649's line), measurement next after the showstoppers, ahead
+  of other bugfix, tooling and process work, read by a tag outside the record, as
   `[blocking]` and `[detection]` are, or by a record line, `class measurement`.
-- **Taken**: a record line, as 477 T649's task line asks (only his words set it), its place fixed: a measurement - a box
-  tagged `[measurement]` or `[measure]`, a line the brief reads as a measurement, a queue entry briefed KIND=measurement -
-  ranks after `[blocking]` and ahead of a `<key> first` feature and every other class (`rank_order`); the line is refused
-  anywhere but first among the class lines, so the file's order never says another; the default (the file absent or malformed) ranks it there too.
+- **Taken**: a record line, as 477 T649's task line asks (only his words set it), in `rank_order` for the reasons why.md
+  gives.
 - **Rejected**: a tag outside the record: the record would not say the class stands, and `class none` could not drop it.
 - **Reopens**: the GM's word that measurement no longer ranks there, which removes the line.

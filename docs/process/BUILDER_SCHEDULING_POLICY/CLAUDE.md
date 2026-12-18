@@ -13,7 +13,8 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `departure_refused`: `make builder-brief` refuses work below the pick, `make task-start` work below the class pick, naming
   the pick and its command.
 - `pass_kept`: a recorded `SCHED_OK` pass passes its pick over until the pick changes, `make pool-hold CLEAR=1` or 4 hours;
-  no Stop records one.
+  a pass naming an owed repair ends when that repair holds a tree; one naming a held tree, when that tree frees; no Stop
+  records one.
 - `follow_by_kind`: under `make pool-run FOLLOW=1` a task's kind sets its follow depth and cap, `run-follow-depth` and
   `run-follow-cap` with no kind, its own `:<n>` over either.
 

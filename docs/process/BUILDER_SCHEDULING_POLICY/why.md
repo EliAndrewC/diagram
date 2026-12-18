@@ -8,24 +8,22 @@ remember them. So the order is one written record, every handout reads it, and a
   feature its form never drops his standing performance-first rule; `class none` alone ranks no class. A malformed file ranks
   as the default and every reader says its errors, so a broken record never hands out by an order nobody wrote. It sets the
   order alone: whether a task is open, waits or overlaps a held tree is `POOL_TREES_KEPT_BUSY.ready_entry`'s.
-- **`one_ranking`: two orders cannot disagree where there is one.** Before it, performance first, the caller's own queue, the
-  name order of the queues and repairs first were each a rule kept by one path, and the session's turn-end offer and `make builder-next`
-  could name different work. Each became a form of the one ranking. It covers the handout paths named; which pick a path
+- **`one_ranking`: two orders cannot disagree where there is one.** It covers the handout paths named; which pick a path
   serves where the handout refuses the first (the builder count, the memory line) is the handout's own, not the ranking's.
 - **`rank_order`: what blocks everything outranks what waits on it.** An owed repair or fix-up is its batch's critical path: a
-  fix-up the lane owed was refused as departing from a `[blocking]` pick and passed only by an escape, so it ranks above every
-  class, `[blocking]` too, keeping its own class beside. `[blocking]` - a defect that breaks the lane, a runner, a guard's
+  fix-up the lane owed was refused as departing from a performance pick and passed only by an escape, so it ranks above every
+  class, `[blocking]` too, keeping its own class beside. `[detection]` - a task closing a gap the session found by hand - ranks
+  first after an owed repair, above `[blocking]`, since the GM put such a task at the front at once: one day's such tasks were each put first by hand, and several sat held as filed or
+  behind the stall they detect; no record line names or moves it. `[blocking]` - a defect that breaks the lane, a runner, a guard's
   named escape or the tools every session runs - ranks above the classes, since such a defect filed as an ordinary bugfix
   waited in the queue until the GM asked; the record cannot name or move it. A class outranks every feature form, since the GM
   put his classes first whatever their feature. A floor not yet met ranks before `all`, since an `all` feature would otherwise
   starve it, which his floor of one builder rules out; the record is silent where both stand, and the guarantee is the
   stronger word. A queue's
   own order never lifts an entry above a class. A feature `first` ranks its every task after the showstoppers and above the
-  classes, since the GM made faster tests "our primary focus at the moment" and no other line could: `all` ranks below every
-  class, and a `[perf]` filing ranks by benefit among other features' estimates, one under `PERF_OVER_BUGFIX_MIN` after class
-  bugfix. Its own tasks rank by benefit, as class perf's do. A measurement ranks right after the showstoppers, ahead of that
-  form and every other class, since the GM wants measurement tasks "as the next priority down, even in advance of other bug
-  fixes or tooling tasks or process improvements": a measurement is how the work that does the most good is found. Its place is
+  classes, since the GM made faster tests the primary focus. Its own tasks rank by benefit, as class perf's do. A measurement
+  ranks right after the showstoppers, ahead of that form and every other class, since the GM put measurement next after the
+  showstoppers, ahead of other bugfix, tooling and process work: a measurement is how the work that does the most good is found. Its place is
   fixed, so its line must be the file's first class line; the default ranks it too, as it ranks perf and bugfix.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** The class put every performance task level, so builder
   slots went to passes saving under a minute a run while lane stalls costing 30 to 60 minutes each waited. A task's line carries
@@ -44,7 +42,9 @@ remember them. So the order is one written record, every handout reads it, and a
   that waits is quieted by one queue line, which the refusal names: one such pick was passed over 22 times with one ground on
   one morning. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features'
   forms: a start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held,
-  performance first, stays the class's.
+  performance first, stays the class's. The pick is `make builder-next`'s one offer: a run-list pick the lane's runner takes
+  is not one, and a pick the brief refuses as built is passed over, because the brief and builder-next once named different
+  picks over one state.
 - **`pass_kept`: a pass that satisfied one turn alone was asked again at every turn.** One morning a held turn-end named two
   picks that could not be worked at alternate turns, each a forced turn, so a pass stands while its pick's state reads the
   same. No Stop records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept
@@ -59,4 +59,5 @@ remember them. So the order is one written record, every handout reads it, and a
   `mechanism` 2 and 8, `local` 1 and 2, `speed` 1 and 4 (its trend is the next cost found, which a deeper run would chase
   without end), `docs` 1 and 2. The cap counts the follow-ups under the kind of the task that shook them out. A task with no
   kind, or a tag that does not read, takes `run-follow-depth` 2 and `run-follow-cap` 10, the GM's defaults, GUESSes. Past a
-  cap the next follow-up is held as any filing. The run list itself is `POOL_TREES_KEPT_BUSY.run_list`'s.
+  cap the next follow-up is held as any filing and the run goes on with its list as it was, never stopped: one list, set by
+  `make pool-run`, which the session's handouts and the lane's runner both read. The run list itself is `POOL_TREES_KEPT_BUSY.run_list`'s.
