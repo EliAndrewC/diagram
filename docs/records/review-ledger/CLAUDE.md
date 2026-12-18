@@ -12,5 +12,6 @@ THE TWO TABLES: the rows of 2026-08-26 to 2026-10-01 are the table before featur
 classified once, as data, in `docs/records/review-ledger-r0.json`. From feature 294 on, a pass is a row of the MEASURED table
 (`## Review checks, measured (feature 294 on)`, repeated in each month file), totaled by `make review-census`: the CHECK, one row
 per finding with its CLASS (`geometric`, `judgment`, `paperwork`, `nothing`), author missed? (`yes`, `no`, `-`), and WALL and
-TOKENS from `make review-cost AGENT=<id>`, never typed. A commit staging a month file is refused while a row is short of a cell
+TOKENS from `make review-cost AGENT=<id>`, never typed. Since 489 T88 a plan review's SUBJECT names each task it judged with its
+kind (`task T88 (489 T88, local/tooling)`); the CLEAR rows before it that say `judgment` are counted as `nothing`. A commit staging a month file is refused while a row is short of a cell
 (`l7r-gate reviews ledger-lint`, the ledger guard).

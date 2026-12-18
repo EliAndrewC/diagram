@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::ledger::{measured_rows, COLUMNS};
+use l7r_shared::ledger::{cell, clean, measured_rows, COLUMNS};
 use l7r_shared::py_text::{py_float_of, split};
 use l7r_shared::pyjson::py_str;
 use serde_json::Value;
@@ -145,6 +145,22 @@ pub fn finding_key(cells: &[String]) -> Vec<&str> {
         .collect()
 }
 
+// How a row written from its agent's own reply opens its `acted on` cell (`ledger_passes/rows.rs`'s `filled_row`).
+pub const FILLED: &str = "applied or filed as";
+
+// A ROW'S CLASS AS ITS READERS COUNT IT (489 T88): the cell's, but `nothing` for a row written from its reply ([`FILLED`]) whose
+// verdict is clean. WHY: until T88 the writer gave a CLEAR the class `judgment`, so `make review-yield` read 815 of 830 spec-fidelity
+// passes since 2026-12-08 as a finding acted on, and the census and the calibration counted the same rows as findings. A row a
+// session wrote by hand keeps its class: it records a finding on a CLEAR pass on purpose (one row a finding).
+#[must_use]
+pub fn class_of(cells: &[String]) -> &str {
+    if cell(cells, "acted on").starts_with(FILLED) && clean(cell(cells, "verdict")) {
+        "nothing"
+    } else {
+        cell(cells, "class")
+    }
+}
+
 // `tally(r0, ledger_text)`: the old rows' data, then the measured table's rows. A measured row is one finding; its run is counted
 // once per (date, check, subject, wall).
 //
@@ -186,7 +202,7 @@ pub fn tally(r0: &Value, ledger_text: &str) -> Result<Tally, String> {
         }
         // the cells in `COLUMNS`' order: date, check, subject, verdict, finding, class, author missed?, acted on, wall, tokens
         let t = out.of(cells[1].clone());
-        if let Some(class) = CLASSES.iter().find(|c| **c == cells[5]) {
+        if let Some(class) = CLASSES.iter().find(|c| **c == class_of(cells)) {
             add(t, class, 1.0);
         }
         add(t, "author_missed", f64::from(u8::from(cells[6] == "yes")));

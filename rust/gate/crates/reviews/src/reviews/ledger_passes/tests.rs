@@ -329,9 +329,52 @@ fn a_plan_review_that_recorded_itself_gets_its_row() {
     let (_d, env) = world("plan", &log);
     let got = cli(&args(&[&L[..], &["--write-plan-reviews"]].concat()), &env);
     assert_eq!(got.stdout, "ledger-owed: 2 plan review row(s) written\n");
-    assert!(ledger(&env).contains("| CLEAR | CLEAR recorded for T5 | judgment | - | applied or filed as the plan-verdict record (make plan-verdict) records |"));
+    assert!(ledger(&env).contains("| CLEAR | CLEAR recorded for T5 | nothing | - | applied or filed as the plan-verdict record (make plan-verdict) records |"));
     let again = cli(&args(&[&L[..], &["--write-plan-reviews"]].concat()), &env);
     assert_eq!(again.stdout, "ledger-owed: 0 plan review row(s) written\n");
+}
+
+// 489 T88: a plan review's row names every task it judged, each with its kind, read off its bundle's name in the whole prompt (the
+// logged subject is cut at 100 characters and names no task of a block review); a CLEAR is no finding, a BLOCKED one.
+#[test]
+fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
+    let one = "MODE 4: PLAN REVIEW of one task's section - feature 449-long-enough-to-be-cut-short-at-eighty, task T8 (a";
+    let blocks = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 449-long-enough-to-be-cut-short-at-eighty's plan";
+    let plan = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 449-long-enough-to-be-cut-short-at-eighty's plan";
+    let log = [
+        pass("spec-fidelity", "b1", blocks, &json!({})),
+        pass("spec-fidelity", "b2", one, &json!({"wall": "6 s"})),
+        pass("spec-fidelity", "b3", plan, &json!({"wall": "7 s"})),
+    ];
+    let (d, env) = world("plan-kinds", &log);
+    let feature = "specs/449-long-enough-to-be-cut-short-at-eighty";
+    put(
+        &env.cwd,
+        &format!("{feature}/tasks.md"),
+        "- [x] T5 [kind: local/tooling] a fix\n- [x] T07 no tag\n- [x] T8 [kind: docs/map] a page\n",
+    );
+    let sub = d.join("home/.claude/projects/p/s/subagents");
+    let said = |name: &str, subject: &str, bundle: &str, reply: &str| {
+        let prompt = format!(
+            "{subject}, on its bundle: read /tmp/l7r-check/plan-449-long-enough-to-be-cut-short-at-eighty-{bundle}/MANIFEST.md and"
+        );
+        put(&sub, name, &transcript(&json!(prompt), reply));
+    };
+    let (clear, blocked) = ("CLEAR recorded for 2", "BLOCKED recorded for T8");
+    said("agent-b1.jsonl", blocks, "blocks-T07-T5-0a1b2c3d", clear);
+    said("agent-b2.jsonl", one, "T8-0a1b2c3d", blocked);
+    said("agent-b3.jsonl", plan, "blocks-plan-0a1b2c3d", clear);
+    let got = cli(&args(&[&L[..], &["--write-plan-reviews"]].concat()), &env);
+    assert_eq!(got.stdout, "ledger-owed: 3 plan review row(s) written\n");
+    let rows = ledger(&env);
+    let named = "MODE 4: PLAN REVIEW - feature 449-long-enough-to-be-cut-short-at-eighty";
+    for want in [
+        format!("| {named}, task T07 (449 T07, untagged); feature 449-long-enough-to-be-cut-short-at-eighty, task T5 (449 T5, local/tooling) | CLEAR | CLEAR recorded for 2 | nothing |"),
+        format!("| {named}, task T8 (449 T8, docs/map) | BLOCKED | BLOCKED recorded for T8 | judgment |"),
+        format!("| {named}, no task's section | CLEAR | CLEAR recorded for 2 | nothing |"),
+    ] {
+        assert!(rows.contains(&want), "{want}\n{rows}");
+    }
 }
 
 // 451 T105: a hand write (`make ledger-owed WRITE=`, `--by-hand`) refuses a recorded plan review's row as the landing's own, every push

@@ -6,15 +6,18 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::change_kind;
 use l7r_shared::checks::reply::reply_of;
 use l7r_shared::guards::event_log_hooks::verdict_of;
 use l7r_shared::ledger::cost::transcript;
 use l7r_shared::py_text::py_lines;
 use l7r_shared::py_text::{strip, SPACE_CLASS};
+use l7r_shared::speckit::tasks::id_key;
 use serde_json::Value;
 
 use super::{field, required, row_of, text, Pass};
 use crate::record::bundle::head;
+use crate::reviews::census::FILLED;
 
 fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -34,14 +37,11 @@ static PLAN_RECORDED: LazyLock<Regex> = LazyLock::new(|| {
 const PLAN_WHERE: &str = "the plan-verdict record (make plan-verdict)";
 static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"feature (\d{3}-[\w-]+)"));
 static PLAN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\btask (T\d+[a-z]?)\b"));
-const CLEAN: [&str; 6] = [
-    "clean",
-    "PASS",
-    "IN-STEP",
-    "FAITHFUL",
-    "INTRO-OK",
-    "NO-INTRO-NEEDED",
-];
+// The bundle a plan review's prompt names (`plan`'s `bundle.rs`): `plan-<feature>-T88-<8 hex>` of one task's section,
+// `plan-<feature>-blocks-T09-T23-<8 hex>` of changed blocks, `...-blocks-plan-<8 hex>` where no block is a task's.
+static PLAN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"/plan-\d{3}-[\w-]+?-(?:blocks-)?(T\d+[a-z]?(?:-T\d+[a-z]?)*|plan)-[0-9a-f]{8}/")
+});
 
 fn group(pattern: &Regex, text: &str) -> Option<String> {
     pattern
@@ -144,6 +144,50 @@ pub fn session_of(p: &Pass, root: &Path) -> String {
     .unwrap_or_default()
 }
 
+// A PLAN REVIEW'S ROW NAMES ITS TASKS AND THEIR KINDS (489 T88): its feature and each task it judged, with the kind its task line is
+// tagged (`untagged` where it has none); none for any other pass, or where the prompt names neither a bundle nor a task. WHY: the cell
+// was the logged subject cut at 80 characters, which named its task in 2 of 751 rows, so what the reviews catch by kind of task had
+// to be read from the agents' transcripts (489 T82). The tasks are read off the bundle's name in the whole prompt, a block review's
+// subject naming none, else from the subject. FORM: `feature <dir>, task <id>` is what the landing's `rows_filed.rs` reads a row's
+// task by, `<number> <id>` what the calibration ties a `[regresses: ]` mark to.
+//
+// # Errors
+//
+// Where the transcript's first lines made the Python raise (`trace::prompt_in`).
+fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option<String>, String> {
+    let subject = text(p, "subject");
+    if !text(p, "check").starts_with("spec-fidelity") {
+        return Ok(None);
+    }
+    let asked = format!("{subject}\n{}", super::trace::prompt_in(transcript)?);
+    let ids = group(&PLAN_BUNDLE, &asked).or_else(|| group(&PLAN_TASK, &asked));
+    let (Some(feature), Some(ids)) = (group(&PLAN_FEATURE, &asked), ids) else {
+        return Ok(None);
+    };
+    if !asked.contains(PLAN_REVIEW) {
+        return Ok(None);
+    }
+    if ids == "plan" {
+        return Ok(Some(format!(
+            "{PLAN_REVIEW} - feature {feature}, no task's section"
+        )));
+    }
+    let named: Vec<String> = ids
+        .split('-')
+        .map(|id| {
+            // where the task stands now (`make task-move`, 489 T36): its line, and so its kind, moved with it
+            let (home, task) = super::left::moved(repo, feature.clone(), id.to_owned());
+            let number = home.split('-').next().unwrap_or_default();
+            let kind = change_kind::lines(repo, number)
+                .get(&id_key(&task))
+                .and_then(|line| change_kind::of(line)?.ok())
+                .map_or_else(|| "untagged".to_owned(), |tag| tag.written());
+            format!("feature {home}, task {task} ({number} {task}, {kind})")
+        })
+        .collect();
+    Ok(Some(format!("{PLAN_REVIEW} - {}", named.join("; "))))
+}
+
 // The row a headless page session's pass gets at the session's end, from the record alone: its verdict and first line from the
 // agent's own reply, `nothing` where the reply is clean, and the acted-on cell naming where the session recorded what it applied or
 // filed (`filled_row`). Page sessions wrote no ledger rows - 124 passes of 343's and 368's sessions were owed at landing
@@ -151,10 +195,11 @@ pub fn session_of(p: &Pass, root: &Path) -> String {
 //
 // # Errors
 //
-// Where the pass has no check, wall or tokens (the Python's `KeyError`).
-pub fn filled_row(p: &Pass, place: &str, root: &Path) -> Result<String, String> {
+// Where the pass has no check, wall or tokens (the Python's `KeyError`), or `plan_place` raises.
+pub fn filled_row(p: &Pass, place: &str, root: &Path, repo: &Path) -> Result<String, String> {
     // a check-wave unit's reply and place from its run's journal (451 T151), a hand-dispatched agent's from its transcript
     let hand = transcript_of(p, root);
+    let reviewed = plan_place(p, hand.as_deref(), repo)?;
     let wave = hand
         .is_none()
         .then(|| wave_transcript(p, root))
@@ -186,10 +231,11 @@ pub fn filled_row(p: &Pass, place: &str, root: &Path) -> Result<String, String> 
         l7r_shared::guards::house_style_hooks::americanize(first)
     };
     let subject = text(p, "subject");
-    let place_cell = label
+    let place_cell = reviewed
+        .or(label)
         .or_else(|| group(&BUNDLE, subject))
         .unwrap_or_else(|| head(if subject.is_empty() { "?" } else { subject }, 80).to_owned());
-    let clean = CLEAN.contains(&verdict.as_str());
+    let clean = l7r_shared::ledger::clean(&verdict);
     let cells = [
         field(p, "date").unwrap_or("?").to_owned(),
         required(p, "check")?.to_owned(),
@@ -198,7 +244,7 @@ pub fn filled_row(p: &Pass, place: &str, root: &Path) -> Result<String, String> 
         head(&first, 110).to_owned(),
         if clean { "nothing" } else { "judgment" }.to_owned(),
         "-".to_owned(),
-        format!("applied or filed as {place} records"),
+        format!("{FILLED} {place} records"),
         required(p, "wall")?.to_owned(),
         required(p, "tokens")?.to_owned(),
     ];
@@ -316,7 +362,7 @@ pub fn plan_review_rows(owed: &[Pass], root: &Path, repo: &Path) -> Result<Vec<S
     let mut out = Vec::new();
     for p in owed {
         if recorded_plan_review(p, root, repo)? {
-            out.push(filled_row(p, PLAN_WHERE, root)?);
+            out.push(filled_row(p, PLAN_WHERE, root, repo)?);
         }
     }
     Ok(out)

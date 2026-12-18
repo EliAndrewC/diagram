@@ -602,7 +602,7 @@ fn write_owed(
     // did; each kept with the month file it went to (484 T04), which the commit takes
     let mut written = Vec::new();
     for p in &mine {
-        let row = rows::filled_row(p, o.write, transcripts)?;
+        let row = rows::filled_row(p, o.write, transcripts, repo)?;
         let file = write_row(ledger, &row)?;
         written.push((file, row));
     }

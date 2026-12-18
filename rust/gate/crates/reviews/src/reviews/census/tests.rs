@@ -181,3 +181,19 @@ fn a_pass_written_twice_counts_its_finding_once() {
     let t = tally(&json!([]), &text).unwrap();
     assert!(report(&t).ends_with("\nspec-fidelity | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0"));
 }
+
+// 489 T88: a CLEAR row written from its reply before T88 says class `judgment`, yet found nothing; a hand-written row's class stands.
+#[test]
+fn a_clear_row_written_as_judgment_is_counted_as_nothing() {
+    let row = |subject: &str, acted: &str| {
+        format!("| 2026-12-10 | spec-fidelity | {subject} | CLEAR | words | judgment | - | {acted} | 9 s | 1k in (0k cached) / 1k out |\n")
+    };
+    let text = format!(
+        "{HEAD}{}{}",
+        row("a", "applied or filed as x records"),
+        row("b", "fixed: a note")
+    );
+    let got = report(&tally(&json!([]), &text).unwrap());
+    let want = "spec-fidelity | 2 | 0 | 0 | 1 | 0 | 1 |";
+    assert!(got.contains(want), "{got}");
+}

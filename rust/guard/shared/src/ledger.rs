@@ -98,6 +98,14 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
+// Whether a row's verdict says its pass found nothing. The one list of those words (489 T88): the gate's row writer kept its own,
+// which lacked CLEAR, so 2,214 CLEAR rows were written as findings.
+// GUARD_EDIT_OK: feature 489 T88 - adding an operation, the clean verdicts' list read by the ledger's row writer and its counts
+#[must_use]
+pub fn clean(verdict: &str) -> bool {
+    hit(&CLEAN, verdict)
+}
+
 // A whole row's cell under `column`; "" for a column the table does not have.
 #[must_use]
 pub fn cell<'a>(cells: &'a [String], column: &str) -> &'a str {
@@ -117,7 +125,7 @@ pub fn disposed(cells: &[String]) -> Option<bool> {
         return Some(none(acted) && none(cell(cells, "finding")));
     }
     if acted.to_lowercase() == "nothing" {
-        return Some(none(cell(cells, "finding")) || hit(&CLEAN, cell(cells, "verdict")));
+        return Some(none(cell(cells, "finding")) || clean(cell(cells, "verdict")));
     }
     hit(&DISPOSED, acted).then_some(true)
 }

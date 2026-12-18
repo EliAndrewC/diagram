@@ -47,18 +47,31 @@ fn a_filled_row_reads_the_agents_reply() {
         &one(&pass("c", "r", &"s".repeat(90), &json!({}))),
         "here",
         &root,
+        &root,
     )
     .unwrap();
     assert!(row.starts_with(&format!(
         "| 2026-11-01 | c | {} | see reply | the caption sits wrong | judgment |",
         "s".repeat(80)
     )));
-    let row = filled_row(&one(&pass("c", "long", "", &json!({}))), "here", &root).unwrap();
+    let row = filled_row(
+        &one(&pass("c", "long", "", &json!({}))),
+        "here",
+        &root,
+        &root,
+    )
+    .unwrap();
     assert!(row.contains(&format!(
         "| ? | see reply | {} | judgment |",
         "y".repeat(110)
     )));
-    let row = filled_row(&one(&pass("c", "dash", "", &json!({}))), "here", &root).unwrap();
+    let row = filled_row(
+        &one(&pass("c", "dash", "", &json!({}))),
+        "here",
+        &root,
+        &root,
+    )
+    .unwrap();
     assert!(row.contains("| see reply | - |"));
     // the reply's first line in the house style, a quotation held (feature 449 T242): the ledger is Markdown, so straight quotes hold too
     let brit = format!("behavio{}", "ur");
@@ -70,14 +83,20 @@ fn a_filled_row_reads_the_agents_reply() {
             &format!("the {brit} \u{2013} off, \u{201c}{brit}\u{201d} and \"{brit}\" held\n"),
         ),
     );
-    let row = filled_row(&one(&pass("c", "brit", "", &json!({}))), "here", &root).unwrap();
+    let row = filled_row(
+        &one(&pass("c", "brit", "", &json!({}))),
+        "here",
+        &root,
+        &root,
+    )
+    .unwrap();
     let want = format!(
         "| see reply | the behavior - off, \u{201c}{brit}\u{201d} and \"{brit}\" held | judgment |"
     );
     assert!(row.contains(&want));
     let mut p = one(&pass("c", "", "", &json!({})));
     p.remove("check");
-    assert!(filled_row(&p, "here", &root)
+    assert!(filled_row(&p, "here", &root, &root)
         .unwrap_err()
         .contains("KeyError"));
     assert_eq!(
@@ -85,6 +104,22 @@ fn a_filled_row_reads_the_agents_reply() {
         "s"
     );
     assert_eq!(session_of(&one(&pass("c", "", "", &json!({}))), &root), "");
+}
+
+// 489 T88: only a plan review's row takes its tasks' cell: another spec-fidelity pass naming a feature and a task, and a plan review
+// naming no task and no bundle, keep the subject's head.
+#[test]
+fn a_pass_that_is_no_task_s_plan_review_keeps_its_subject() {
+    let (_d, env) = world("rows-no-plan", &[]);
+    let root = Path::new(&env.home).join(".claude/projects");
+    for subject in [
+        "MODE 2 of feature 449-x, task T6",
+        "MODE 4: PLAN REVIEW of feature 449-x blocks",
+    ] {
+        let p = one(&pass("spec-fidelity", "", subject, &json!({})));
+        let row = filled_row(&p, "here", &root, &env.cwd).unwrap();
+        assert!(row.contains(&format!("| {subject} |")), "{row}");
+    }
 }
 
 // 489 T36: a review dispatched before its task moved (`make task-move`) names the old slug, its directory gone; its record answers from
@@ -218,10 +253,16 @@ fn a_wave_unit_s_text_result_is_its_reply() {
     let p = one(&pass("c", "w9", "subj", &json!({})));
     let session = session_of(&p, &root);
     assert_eq!(session, "s9");
-    let row = filled_row(&p, "here", &root).unwrap();
+    let row = filled_row(&p, "here", &root, &root).unwrap();
     let starts = row.starts_with("| 2026-11-01 | c | subj | PASS | PASS - all fine | nothing |");
     assert!(starts, "{row}");
-    let none = filled_row(&one(&pass("c", "w8", "subj", &json!({}))), "here", &root).unwrap();
+    let none = filled_row(
+        &one(&pass("c", "w8", "subj", &json!({}))),
+        "here",
+        &root,
+        &root,
+    )
+    .unwrap();
     let empty = none.contains("| subj | see reply | - | judgment |");
     assert!(empty, "{none}");
     // a structured result with no `text`: the result itself is the reply, its label the place
@@ -236,7 +277,13 @@ fn a_wave_unit_s_text_result_is_its_reply() {
         "p/s9/subagents/workflows/wf_x/agent-w7.jsonl",
         &transcript(&json!("go"), ""),
     );
-    let seven = filled_row(&one(&pass("c", "w7", "subj", &json!({}))), "here", &root).unwrap();
+    let seven = filled_row(
+        &one(&pass("c", "w7", "subj", &json!({}))),
+        "here",
+        &root,
+        &root,
+    )
+    .unwrap();
     let whole =
         seven.contains("| unit-7 | PASS | {\"label\":\"unit-7\",\"verdict\":\"PASS\"} | nothing |");
     assert!(whole, "{seven}");

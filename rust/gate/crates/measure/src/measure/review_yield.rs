@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_reviews::reviews::census::finding_key;
+use l7r_gate_reviews::reviews::census::{class_of, finding_key};
 use serde_json::{json, Map, Value};
 
 use super::reply;
@@ -74,8 +74,9 @@ fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
+// A row that records a finding; a CLEAR pass's row written from its reply records none (489 T88, `census::class_of`).
 fn has_finding(c: &[String]) -> bool {
-    !["nothing", "-", ""].contains(&c[5].to_lowercase().as_str())
+    !["nothing", "-", ""].contains(&class_of(c).to_lowercase().as_str())
         && !c[4].starts_with("- ")
         && c[4] != "-"
         && !c[4].is_empty()

@@ -155,3 +155,29 @@ fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
         (Some(2), Some(2))
     );
 }
+
+// 489 T88: of 830 spec-fidelity passes since 2026-12-08 815 read as a finding acted on, the 657 CLEAR ones written with class
+// `judgment` among them. A CLEAR row written from its reply is no finding, a BLOCKED one is, and a finding a session recorded by
+// hand on a CLEAR pass (its own `acted on` words) stands.
+#[test]
+fn a_clear_pass_written_from_its_reply_is_no_finding() {
+    let row = |verdict: &str, acted: &str, wall: u32| {
+        format!("| 2026-12-10 | spec-fidelity | plan T1 | {verdict} | words | judgment | - | {acted} | {wall} s | 9k in (1k cached) / 1.0k out |\n")
+    };
+    let filled = "applied or filed as the plan-verdict record records";
+    let text = [
+        row("CLEAR", filled, 10),
+        row("BLOCKED", filled, 20),
+        row("CLEAR", "fixed: two counts", 30),
+    ]
+    .concat();
+    let s = check(&table(&rows(&text, "2026-09-26")), "spec-fidelity").clone();
+    assert_eq!(
+        (
+            s["passes"].as_i64(),
+            s["with a finding"].as_i64(),
+            s["acted on"].as_i64()
+        ),
+        (Some(3), Some(2), Some(2))
+    );
+}

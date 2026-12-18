@@ -170,10 +170,10 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     );
     // the plan review's ledger row carried by the hand-in: the old slug's pass read as this task's own
     let ledger = w.ledger_at(&tip);
-    // as the plan review's own row, its record found where the move carried it (`rows.rs`'s `Records`)
-    let row = ledger
-        .lines()
-        .find(|l| l.contains("feature 900-flow, task T01"));
+    // as the plan review's own row, its record found where the move carried it (`rows.rs`'s `Records`), and naming the task where it
+    // stands now, with its kind (489 T88, `rows.rs`'s `plan_place`)
+    let named = format!("feature 901-flow-2, task {task} (901 {task}, mechanism/tooling)");
+    let row = ledger.lines().find(|l| l.contains(&named));
     let recorded = "the plan-verdict record (make plan-verdict)";
     assert!(row.is_some_and(|r| r.contains(recorded)), "{ledger}");
     // promoted, landed and pushed (the push's ledger check inside `land_as`)

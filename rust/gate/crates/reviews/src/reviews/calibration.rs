@@ -18,7 +18,8 @@
 // THE READERS (the builder's choices, each pinned by `calibration/tests.rs`):
 // - A RUN is the census's (`census::tally`): its rows of one (date, check, subject, wall), each finding read once
 //   (`census::finding_key`). A run PASSES when every row of it is class `nothing`: the verdict cell's words differ by check
-//   (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...), the class column is the one every row carries.
+//   (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...), the class column is the one every row carries, read by `census::class_of` (489 T88:
+//   a CLEAR row the writer classed `judgment` before T88 is `nothing`).
 // - A FIX WITH NO VISIBLE CHANGE is a `paperwork` finding (the ledger's class for a wording or record finding, against `geometric`
 //   and `judgment`) whose `acted on` says it was fixed (`FIXED`'s words). The `task` crate's wording check judges a task's commits,
 //   not a finding's fix, so it is not this reader. The ledger's written line `applied or filed as ...` cannot say fixed or filed:
@@ -41,7 +42,7 @@ use l7r_gate_core::regresses::{self, Target};
 use l7r_shared::ledger::{measured_rows, COLUMNS};
 use serde_json::{json, Value};
 
-use super::census::finding_key;
+use super::census::{class_of, finding_key, FILLED};
 use super::ledger::raised;
 use super::{py_path, reply};
 use crate::record::args::{parse, Spec};
@@ -71,8 +72,6 @@ static FIXED: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
-// The ledger's written `acted on` line, which cannot say fixed or filed.
-const EITHER: &str = "applied or filed as";
 
 // One reviewer's figures.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -172,7 +171,7 @@ pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
     if class != "paperwork" {
         return None;
     }
-    if acted.trim_start().starts_with(EITHER) {
+    if acted.trim_start().starts_with(FILLED) {
         return Some(None);
     }
     Some(Some(FIXED.is_match(acted).unwrap_or(false)))
@@ -191,7 +190,7 @@ fn ledger(text: &str, by: &mut BTreeMap<String, Figures>) -> Vec<Run> {
         if cells.len() != COLUMNS.len() || !seen.insert(finding_key(cells)) {
             continue;
         }
-        let (check, class) = (cells[1].clone(), cells[5].as_str());
+        let (check, class) = (cells[1].clone(), class_of(cells));
         let f = by.entry(check.clone()).or_default();
         let key = [
             cells[0].clone(),
@@ -436,7 +435,7 @@ pub fn report(c: &Calibration) -> String {
          - an arbiter overturn of {} capped-round accept(s) whose ruling's `reviewer` says neither upheld nor overturned (every ruling before 479 T29): counted in no overturn share\n\
          - the ledger's rows above its measured table (feature 294 on): no class a row, so not read\n\
          - {} arbiter ask ruling(s) not read: an ask names no reviewer in a field\n\
-         - a wording-only fix's `cannot tell`: a paperwork finding whose acted-on reads `{EITHER} ...`, fixed or filed\n\
+         - a wording-only fix's `cannot tell`: a paperwork finding whose acted-on reads `{FILLED} ...`, fixed or filed\n\
          - the seeded-flaw test's record (479 T14) is not read (plan D25)\n\n\
          Regression marks read: {}\n",
         c.silent, c.asks, c.marks

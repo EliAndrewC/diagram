@@ -486,6 +486,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T88 (489 T82: the review ledger cannot say what a review caught)": {
+   "sha256": "ab913d5361ae1ab4c6b279a7d77199c4e9545778b6d7f1341e2d44f47a2a50f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "c0cf81b484e43337eb3362ee54dde4ecbe4ccf86a0c87d4ac04b698f2b4c99f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3405,6 +3417,47 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "He struck the tree and the phase it was in when it stuck. The run number is which attempt, neither of those, and he did not ask for its removal; his own example, a main conflict, comes out exactly as he wrote it. The plan's 470 T130 quotation is outside the bundle and was not relied on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T88 (489 T82: the review ledger cannot say what a review caught)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "A plan review's row names its feature and each task with its kind, read from the bundle's name; 'untagged' where the task line has no kind, 'no task's section' where the blocks are no task's, a moved task named where it stands now",
+     "class": "within",
+     "why": "The task's line asks for the ids and kinds in the row where make ledger-owed makes it, which serves the GM's question how catches vary by type and category of task; the fallbacks say so where there is no kind or task to name."
+    },
+    {
+     "id": "T88-2",
+     "summary": "The writer asks the shared ledger's one list of clean verdicts, so a CLEAR pass is written as no finding",
+     "class": "within",
+     "why": "Asked directly: count a CLEAR pass as no finding."
+    },
+    {
+     "id": "T88-3",
+     "summary": "Rows already written are not rewritten; the shared class_of reads a reply-written row with a clean verdict as nothing, for review-yield, review-census and reviewer-calibration",
+     "class": "within",
+     "why": "The CLEAR count is corrected for old rows as well as new in every reader of it. The line asks for ids and kinds where the row is made, so it asks no backfill of them."
+    },
+    {
+     "id": "T88-4",
+     "summary": "A row a session wrote by hand keeps its class on a CLEAR pass (90 rows, none since 2026-12-08)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says a CLEAR pass is no finding without exception. Such a row records a note the review raised and the session acted on, so reading it as nothing would erase a real catch and defeat the purpose the GM stated, to see how often a reviewer catches an actual problem. The miscount the line reports is of reply-written rows, all of which are corrected, and no hand row falls in the period it names."
+    },
+    {
+     "id": "T88-5",
+     "summary": "The 'acted on' and 'author missed?' cells of a reply-written row are left as they are, and not filed",
+     "class": "within",
+     "why": "The line cites them as evidence, and the remedy it asks for is the ids, the kinds and the CLEAR count. With CLEAR passes out, the remaining plan-review rows are failing passes a builder must answer before handing in, so 'applied or filed' is a fair reading of them."
     }
    ]
   }

@@ -422,3 +422,17 @@ fn the_command_line() {
     assert_eq!(gone.code, 1);
     assert!(gone.stderr.contains("review-ledger"));
 }
+
+// 489 T88: a CLEAR row written from its reply before T88 carries class `judgment`; its run passed all the same.
+#[test]
+fn a_clear_row_written_as_judgment_is_a_run_passed() {
+    let d = dir("calibration-clear");
+    let line = "| 2026-12-10 | spec-fidelity | plan | CLEAR | words | judgment | - | applied or filed as x records | 9 s | 1k in (0k cached) / 1k out |\n";
+    put(
+        &d,
+        "docs/records/review-ledger/2026-12.md",
+        &format!("# ledger\n\n{HEAD}{line}"),
+    );
+    let spec = read(&d).unwrap().by["spec-fidelity"].clone();
+    assert_eq!((spec.runs, spec.passes, spec.findings), (1, 1, 0));
+}

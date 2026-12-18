@@ -162,8 +162,13 @@ fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
         }
     }
     hits.sort();
+    prompt_in(hits.last().map(PathBuf::as_path))
+}
+
+// The prompt a transcript opens with, its first user message whole; "" where there is none.
+pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
     let no_get = |v: &Value| format!("AttributeError: {v} has no attribute 'get'");
-    for d in lines_of(hits.last().map(PathBuf::as_path))? {
+    for d in lines_of(transcript)? {
         let rec = d.as_object().ok_or_else(|| no_get(&d))?;
         if rec.get("type").and_then(Value::as_str) != Some("user") {
             continue;
