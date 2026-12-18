@@ -51,10 +51,10 @@ by the bytes of their sections (measured 2026-12-18, `awk` over the headings); t
 | T05 | I to V; VII to IX; XI; XVII | 14,945 | `inventory/e-writing-and-pool.md` |
 | T06 | rules of ours in Spec Kit's files (D2) | 250,539 | `inventory/f-spec-kit-files.md` |
 
-Each unit writes only its own file under this feature's directory, so the six run side by side. A file past the 20,000-byte bar is
+Each unit writes only its own file under this feature's directory, so they run side by side. A file past the 20,000-byte bar is
 split by section. A row holds: id (`VI-07`), where the rule stands, the rule in a line, the ruling (`enforced`, `wanted` or
 `dropped`), the ground, and any GM words it quotes with their date. `enforced` names the decision or check opened and the clause
-found there; a rule enforced in part is two rows. `wanted` names the home: the decision or document that owns the subject, or, where
+found there; a rule enforced in part is split, a row for each part. `wanted` names the home: the decision or document that owns the subject, or, where
 none does, the one `CONCERN_FITS_EXISTING_IDENT` and `CONCERN_NEEDS_OWN_IDENT` give. A heading or clause with no rule is listed as
 holding none (SC-001). Each file records the constitution's commit it read.
 
