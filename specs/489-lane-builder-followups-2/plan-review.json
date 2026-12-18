@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T57 (why: builds arrived at the express lane with its one place held, and the GM gave the go-ahead for a second, 489#2)": {
+   "sha256": "93a2d26915b697a8cd4d24800695ac633b47a7284724833f03b7d5af7974d4d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "0015f7b71bc54e0d1dccd724e477e74cc5bfd54977709e134f89dcb45f93d6a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2263,6 +2275,58 @@
      "why": "Its earlier text is the unfilled template, placeholders only; it carried no decision, and the filled block of the same heading stands."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T57 (why: builds arrived at the express lane with its one place held, and the GM gave the go-ahead for a second, 489#2)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The express lane's default width goes from 1 to 2 (SMALL_DEFAULT), not 3",
+     "class": "within",
+     "why": "The task's own change, and it serves the GM's 2026-12-16 asks to get compilation under control and to take big savings for little effort first. Nothing asked is reduced; the task line records that a width of 3 saves about nothing more."
+    },
+    {
+     "id": "D2",
+     "summary": "The shell's copy of the default in build-slot.sh moves with the Rust one, the setting-is-no-number case included",
+     "class": "within",
+     "why": "The same change in the second place the default lives, so a tool build sees the same lane."
+    },
+    {
+     "id": "D3",
+     "summary": "L7R_BUILD_SLOTS_SMALL stays the environment setting",
+     "class": "within",
+     "why": "The task line asks it. The plan attributes it to the GM's words in request.md, the queuing talk of 2026-12-18, but the bundled request.md holds no such section: the citation is unsupported there, though the decision narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "slot.rs's header, the build-slot audit's threshold and process-decisions part 4 are restated with the new width and figures",
+     "class": "within",
+     "why": "The task line asks the header; the GM's 2026-12-16 rule has a procedure change land with its process decision updated."
+    },
+    {
+     "id": "D5",
+     "summary": "Adopted on a replay of arrivals and the observed memory peak; a lane two wide was not itself run",
+     "class": "within",
+     "why": "The task line names the replay as its evidence, and the plan states the limit openly. No request asks for a live trial first."
+    },
+    {
+     "id": "D6",
+     "summary": "The thresholds that would move the width again are labeled guesses left to the process reviewer (RN-208)",
+     "class": "within",
+     "why": "The task line leaves the tuning to the process reviewer."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before T58, in one landing, with the named tests and the crate's checks as its exit",
+     "class": "within",
+     "why": "Order and verification only; nothing asked is left out."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2494,6 +2558,56 @@
      "summary": "proof: the existing whole-move test with a two-part request, red first, request::full of both equal; a second test that the failure names the part",
      "class": "within",
      "why": "Verification of the requested copy and nothing beyond it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "5855fd9c71423a9ebbc5d5e016ffb6814bb1133ceb7e95c8f9c312e53d5a8db3",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The express lane's default width goes from 1 to 2 (SMALL_DEFAULT), not 3",
+     "class": "within",
+     "why": "The task's own change, and it serves the GM's 2026-12-16 asks to get compilation under control and to take big savings for little effort first. Nothing asked is reduced; the task line records that a width of 3 saves about nothing more."
+    },
+    {
+     "id": "D2",
+     "summary": "The shell's copy of the default in build-slot.sh moves with the Rust one, the setting-is-no-number case included",
+     "class": "within",
+     "why": "The same change in the second place the default lives, so a tool build sees the same lane."
+    },
+    {
+     "id": "D3",
+     "summary": "L7R_BUILD_SLOTS_SMALL stays the environment setting",
+     "class": "within",
+     "why": "The task line asks it. The plan attributes it to the GM's words in request.md, the queuing talk of 2026-12-18, but the bundled request.md holds no such section: the citation is unsupported there, though the decision narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "slot.rs's header, the build-slot audit's threshold and process-decisions part 4 are restated with the new width and figures",
+     "class": "within",
+     "why": "The task line asks the header; the GM's 2026-12-16 rule has a procedure change land with its process decision updated."
+    },
+    {
+     "id": "D5",
+     "summary": "Adopted on a replay of arrivals and the observed memory peak; a lane two wide was not itself run",
+     "class": "within",
+     "why": "The task line names the replay as its evidence, and the plan states the limit openly. No request asks for a live trial first."
+    },
+    {
+     "id": "D6",
+     "summary": "The thresholds that would move the width again are labeled guesses left to the process reviewer (RN-208)",
+     "class": "within",
+     "why": "The task line leaves the tuning to the process reviewer."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before T58, in one landing, with the named tests and the crate's checks as its exit",
+     "class": "within",
+     "why": "Order and verification only; nothing asked is left out."
     }
    ],
    "verdict": "CLEAR"

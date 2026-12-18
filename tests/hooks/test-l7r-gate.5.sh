@@ -85,6 +85,13 @@ L7R_TOOL_BUILD_SLOT=small gate x > /dev/null
 is "knob small: the lane taken" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
 fresh; hold small-0
 L7R_TOOL_BUILD_SLOT=small gate x > /dev/null
+is "knob small, one lane place held: the second taken, no wide slot (489 T57)" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+has "knob small, one lane place held: small-1 signed" "tree (pid " "$(cat "$SLOTS/small-1" 2>/dev/null)"
+fresh
+L7R_BUILD_SLOTS_SMALL=many L7R_TOOL_BUILD_SLOT=small gate x > /dev/null
+is "knob small, the lane's width no number: its default, two" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+release; fresh; hold small-0 small-1
+L7R_TOOL_BUILD_SLOT=small gate x > /dev/null
 is "knob small, lane held: a free wide slot taken" "mark=1 small-0:held slot-0:held slot-1:free" "$(last "$CALLS")"
 release
 

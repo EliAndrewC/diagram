@@ -284,7 +284,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"MUTEX_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SERIAL","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"DEFAULT","kind":"rust","init":"2"}
-{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"SMALL_DEFAULT","kind":"rust","init":"1"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"CEILING_S","kind":"rust","init":"900"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"NOTICE","kind":"rust","init":"Duration::from_secs(60)"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
@@ -498,7 +497,6 @@
 {"file":"scripts/hooks/l7r-hook","name":"L7R_GUARD_HOOK","kind":"knob","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_CEILING","kind":"default","init":"900"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS","kind":"default","init":"2"}
-{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS_SMALL","kind":"default","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_HELD","kind":"knob","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_POLL","kind":"default","init":"0.5"}
 {"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_WAIT_SECS","kind":"default","init":"1800"}

@@ -83,7 +83,8 @@ phase ran).
 
 The small lane (451 T347, 2026-11-26; the same audit). A test build the checks can tell compiles its crate alone - its
 dependencies' files and their times unmoved since the same build last passed in that target directory - takes a lane of its
-own, `L7R_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds), and
+own, `L7R_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds; 2 since
+489 T57, 2026-12-18, on the GM's go-ahead, the audit's part 2), and
 never a wide slot: with both wide slots held it waited 60 s before and 1 to 2 ms after
 (`docs/records/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
 build slot` minutes with the lane live are not yet read.

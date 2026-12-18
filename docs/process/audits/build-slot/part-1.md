@@ -10,8 +10,8 @@ edit waited 57.3, 18.2, 2.5 and 34.9 s for a wide slot for compiles of 2.3 to 4.
 fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of `rust/mode_a`), two rustc at
 once; a wide slot's own kind of build is 2.0 GiB a tree at three at once and a dozen rustc.
 
-**A lane one wide, not a skip.** A build told to be of that class (below) takes one of `L7R_BUILD_SLOTS_SMALL` places - files
-`small-<i>` beside the `slot-<i>` - and never a wide slot, so it waits only behind another of its kind. The width is 1, a GUESS
+**A lane one wide, not a skip** (two wide since 489 T57: [part-2.md](part-2.md); below, the first width's reasons)**.** A build told to be of that class (below) takes one of `L7R_BUILD_SLOTS_SMALL` places - files
+`small-<i>` beside the `slot-<i>` - and never a wide slot, so it waits only behind another of its kind. The width was 1, a GUESS
 knob (`SMALL_DEFAULT`): the budget is 1.4 GiB of sessions and two wide builds at 2.0 against a 7 GiB margin (itself a GUESS
 knob, `L7R_MEM_MARGIN_GIB`), which leaves 1.6 - one build at the class's ceiling, not two (2.8). A lane also bounds a WRONG
 telling, as no slot at all would not: at the worst three large builds at once, 3 x 2.0 + 1.4 = 7.4 GiB of the container's 10.
@@ -52,14 +52,14 @@ content as committed) was not told alone either, and the run after that wide bui
 with a `slot-small` build running (`make sampler-report` over the window of the `slot-small` lines); a `slot-small` build seen
 with more than two rustc at once, or a lint pass with more `clippy-driver` than its crate has targets - its library, its
 tests, a binary: three at the most in this workspace, counted 2026-11-27 (a wrong telling); lane waits (`slot-small` spans) summing past the wide waits the lane saved
-in a `make task-time` window (the lane too narrow: widen it only with the wide holders measured under 1.76 GiB each at their NO-WIDE p90s, 472 T15's restatement on 470 T45's room).
+in a `make task-time` window (the lane too narrow: the width's own condition is part 2's, 489 T57).
 
 **The lint in the lane (451 T355, `rust/gate/crates/rustc/src/rustc/lint.rs`).** Until 2026-11-27 every clippy pass took a wide
 slot whatever it compiled. Measured that day (`docs/records/measurements/2026-11-27/lint-memory/results.md`, T347's sampler with
 `clippy-driver` counted and each pass read from the live `cargo clippy`'s words): a pass that compiles one crate alone is 0.08
 to 0.37 GiB anonymous after a body edit (1 to 8 s) and 0.66 GiB at the most (every source of `rust/mode_a`, 17 s), one to three
 `clippy-driver` at once - the library, then its tests and its binary - and no link: under the test build's class at every
-point, so it takes the SAME lane under the same budget, in a test build's place and never beside one (the lane is one wide).
+point, so it takes the SAME lane under the same budget, in a test build's place and never beside one (the lane was one wide).
 The telling is the test build's kind and not the test build's own: after a dependency's body edit and a green test build, whose
 key then stood, the lint compiled the dependency again (clippy's check units have their own fingerprints), and the `--lib` pass
 compiled the dependencies again straight after the `--all-targets` pass had. So EACH PASS keeps a key of its own, named by its
@@ -94,7 +94,7 @@ coverage build 7.3, a test run 4.1, a lint pass 1.2 - the lint alone (a coverage
 lint passes take a wide slot only while another is spare and are no holder the measurement counted; left as they are.
 
 **Memory.** A pass told wide compiles its moved dependencies' check units too. The one measured figure, 0.30 GiB after a `core`
-edit, is under the 0.66 GiB at the most of a pass alone and the lane's 1.42 GiB class, so the lane's width (1) and budget stand.
+edit, is under the 0.66 GiB at the most of a pass alone and the lane's 1.42 GiB class, so the lane's width (then 1) and budget stood.
 A COLD pass (a target directory with no check units, which a pool tree's pre-warm normally fills first) was measured by 461 T261
 (`docs/records/measurements/2026-11-30/lint-cold/results.md`, one run each, an empty target directory, the lane taken with no wait): 0.58
 GiB anonymous at the most for `rust/guard` and 0.38 for `rust/gate` (all 31 of its workspace crates checked), 11-12 compilers at

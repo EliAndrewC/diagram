@@ -333,12 +333,12 @@ fn both_builds_of_a_test_run_take_the_lane_they_were_told() {
 fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     let home = Path::new("/home/x");
     let plain = Slots::small(&|_| None, home);
-    assert_eq!((plain.count, plain.stem, plain.knob), (1, "small", SMALL));
+    assert_eq!((plain.count, plain.stem, plain.knob), (2, "small", SMALL));
     assert_eq!(plain.dir, home.join(".cache/l7r-build-slots"));
     let set = |k: &str| (k == SMALL).then(|| "3".to_owned());
     assert_eq!(Slots::small(&set, home).count, 3);
     let words = |k: &str| (k == SMALL).then(|| "many".to_owned());
-    assert_eq!(Slots::small(&words, home).count, 1);
+    assert_eq!(Slots::small(&words, home).count, 2);
     let zero = |k: &str| (k == SMALL).then(|| "0".to_owned());
     assert_eq!(Slots::small(&zero, home).count, 0);
     // no wide slots, or a run under a holder: no lane either

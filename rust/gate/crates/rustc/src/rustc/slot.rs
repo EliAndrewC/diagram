@@ -28,23 +28,28 @@
 // four runs of `rust/gate/crates/reviews` waited 57.3, 18.2, 2.5 and 34.9 s for a slot for compiles of 2.3 to 4.0 s. Measured
 // 2026-11-26 (`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its
 // dependencies fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of the largest crate),
-// two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. The budget - restated on 470 T45's measured
-// base (2026-12-01..02, `docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`): 4.5 GiB under the bursts, not the 1.4 GiB
-// of sessions first assumed, against memguard's kill at about 9.3 GiB, so 4.8 GiB of room; two wide builds at their measured
-// p90s (1.18-1.90 GiB) leave about 1.0 - room for one such build after a body edit (0.64), not two, and at every holder's ceiling
-// (2.0 + 2.0 + 1.42 = 5.4) the room is passed by 0.6, which T45 measured and left (the slot count stays). So a build
-// the tool can tell is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide
-// (files `small-<i>` beside the `slot-<i>`), and never a place in the wide queue: it waits only behind another of its kind (and,
+// two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. So a build the
+// tool can tell is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide
+// (files `small-<i>` beside the `slot-<i>`), and never a place in the wide queue: it waits only behind others of its kind (and,
 // since T425, below, takes a wide slot only where one is free). A lane, not a skip:
-// it bounds a wrong telling at one more large build, which no slot at all would not. A build the telling cannot vouch for takes a
+// it bounds wrong tellings at one more large build a place, which no slot at all would not. A build the telling cannot vouch for takes a
 // wide slot as before, and so does every build where the lane is `0`; with no wide slots (`L7R_BUILD_SLOTS=0`, a run under a
 // holder) there is no lane either. A wait in the lane is a `slot-wait` line like any other; each build that took the lane writes a
 // `slot-small` line, its span the wait for it, which the readers book to no category, so it is there to count.
 //
+// THE LANE IS TWO WIDE (489 T57, the GM's go-ahead of 2026-12-18; one wide until then). Measured 2026-12-17T21:00Z to 12-18T15:05Z
+// (`docs/records/measurements/2026-12-18/489-t57-lane-width/results.md`): 162 of 905 lane takers (18%) arrived with the
+// lane held, and a replay of their arrivals saves about 1.4k s of the 1.57k s they waited at two places and about 170 s more at
+// three (13 takers found two held). ITS MEMORY PRICE: the container's anonymous memory peaked at 5.91 GiB with two lane-class
+// builds in service at once, in whatever slots, both counted wide slots held among those samples, and at 6.03 in the whole window,
+// against memguard's kill at about 9.3 GiB. The price before it, a sum of ceilings over 470 T45's base (4.5 + 2 x 2.0 + 2 x 1.42 =
+// 11.3 GiB), refused the second place, and was never approached: holders do not peak together, and since the token pool (below) a
+// second place adds a cargo call and no rustc past the pool's count.
+//
 // THE LINT IN THE LANE (feature 451 T355, `lint.rs`). A clippy pass that compiles one crate alone is under that class - 0.08-0.37
 // GiB anonymous after a body edit, 0.66 GiB at the most, one to three `clippy-driver` at once, no link, measured 2026-11-27
 // (`docs/records/measurements/2026-11-27/lint-memory/results.md`) - so each pass told so by its own key takes the same lane, in a test
-// build's place and never beside one: the lane's width and budget are as they were. Since 461 T258 every pass takes it, told
+// build's place: a pass adds no place of its own. Since 461 T258 every pass takes it, told
 // alone or not: a pass told wide ran 1.2 threads mean (3 at most, 0.30 GiB) and lint held 125.7 of 789.0 wide-held minutes in 7 h
 // (461 T249, corrected by 461 T259, 979c462f30; `docs/records/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
 // build 7.4, a coverage build 7.3, a test run 4.1; a coverage run, 2.8, takes no slot, 461 T259; the tool build unmeasured), so the lint alone moved.
@@ -58,8 +63,7 @@
 // that instant, and never a place in the wide queue: with the lane and every wide slot held it waits on both at once - one loop,
 // the lane first and then the wide slots at each look (`take_or`), the lane's ceiling, notice and poll, no thread and no blocking
 // lock - and takes whichever frees first. Its `slot-small` line says which: code 0 the lane, 2 a wide slot (`OVERFLOW`), 1 none;
-// the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other. A lane two wide was
-// priced and left: 4.5 + 4.0 + 2 x 1.42 = 11.3 GiB against the 9.3 kill (restated on 470 T45's base; first priced at 8.2 of 7).
+// the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other.
 //
 // THE WORKSPACE COVERAGE BUILD (feature 470 T48, T76, `cover.rs`): the one holder past a wide slot's 2.0 GiB, 4.85-5.23 GiB at
 // cargo's -j 22 (470 T45), runs at a -j of its own (10) and under T48 took every wide slot in order (`take_every`, `around_every`),
@@ -131,13 +135,12 @@ pub(super) const USE: &str = "slot-small";
 // unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
 // opens with the shared cap's room alone (`slot/room.rs`, 472 T11's trial), never by this count.
 pub(super) const DEFAULT: usize = 2;
-// THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds at their p90s is about 1.0 GiB
-// on 470 T45's measured base (the module's words), a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body
-// edit: one after a body edit fits, two do not.
-// What would widen it: every wide holder kind's NO-WIDE p90 under 1.76 GiB in a `make holder-peaks` day with the lane's waits past
-// 60 s a task landed (472 T15: on 2026-12-02..03 the lane waited 64.5 s a task, but the wide p90s reached 3.23-3.29 GiB, so it
-// stays one; `docs/process/audits/build-slot.md`).
-pub(super) const SMALL_DEFAULT: usize = 1;
+// PROCESS: GUESS
+// THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
+// module's figures (489 T57). What would move it (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two
+// `slot-small` builds running, to three where takers finding both places held reach the 18% that earned the second
+// (`docs/process/audits/build-slot/part-2.md`).
+pub(super) const SMALL_DEFAULT: usize = 2;
 // THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot - since 477 T628 only where
 // no holder is a live compile of another process (`hung.rs`), so a full pool of live compiles is waited out. Fifteen minutes outlasts the
 // longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter
