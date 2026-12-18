@@ -33,6 +33,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         dir: dir.to_path_buf(),
         count,
         from,
+        cgroup: None,
     }
 }
 

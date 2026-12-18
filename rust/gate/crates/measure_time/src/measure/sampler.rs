@@ -79,9 +79,9 @@ pub const EVERY_S: u64 = 10;
 pub const MAX_H: u64 = 12;
 // The size past which a sampler ends and the next start begins a new file (the module's note has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
-// The anonymous memory, in GiB, a sample is counted over unless `L7R_MEM_MARGIN_GIB` says otherwise. GUESS: 3 GiB under the
-// 10 GiB limit, the margin the two- and three-builder runs of 2026-11-26 were read against (peaks 6.3 and 6.4 GiB); a knob.
-pub const MARGIN_GIB: f64 = 7.0;
+// THE MARGIN, the anonymous memory a sample is counted over in the report, is the sample's own limit less 3 GiB
+// (`l7r_shared::mem_limit::margin`, 489 T76; a fixed 7.0 GiB before, which a limit lowered to 8 left 1 GiB under it), unless
+// `L7R_MEM_MARGIN_GIB` sets one.
 
 const USAGE: &str = "usage: l7r-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
 
@@ -101,8 +101,10 @@ pub struct Env {
     pub max_bytes: u64,
     // The machine's cores.
     pub cores: usize,
-    // The margin a sample is counted over, GiB.
-    pub margin_gib: f64,
+    // The margin a sample is counted over, GiB, where the knob sets one; none: the sample's limit less the headroom.
+    pub margin_gib: Option<f64>,
+    // The build slots' directory, where the live memory limit is written each sample (`l7r_shared::mem_limit`).
+    pub slots: PathBuf,
     // The detached sampler's program and arguments.
     pub worker: Vec<String>,
     // The tenths of a second a start waits for its sampler to name itself.
@@ -133,7 +135,8 @@ impl Env {
             max_s: var("L7R_SAMPLE_MAX_H").parse().unwrap_or(MAX_H) * 3600,
             max_bytes: MAX_BYTES,
             cores: std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
-            margin_gib: var("L7R_MEM_MARGIN_GIB").parse().unwrap_or(MARGIN_GIB),
+            margin_gib: var("L7R_MEM_MARGIN_GIB").parse().ok(),
+            slots: slots_dir(&var("L7R_BUILD_SLOT_DIR"), &var("HOME")),
             worker: [
                 "setsid",
                 &exe.to_string_lossy(),
@@ -168,6 +171,15 @@ impl Env {
 
     fn samples(&self) -> PathBuf {
         self.common.join(DIR).join(FILE)
+    }
+}
+
+// The build slots' directory as the slots' readers have it (the rustc crate's `slot.rs`): `given` where set, else the home's cache.
+fn slots_dir(given: &str, home: &str) -> PathBuf {
+    if given.trim().is_empty() {
+        Path::new(home).join(".cache/l7r-build-slots")
+    } else {
+        PathBuf::from(given)
     }
 }
 
@@ -596,6 +608,10 @@ pub fn work(
         );
         // the step asked first: it puts the sample's build-slot reading on the row (461 T244)
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
+        // the limit as the adjuster reads it, for the build slots (489 T76)
+        if let Some(limit) = adjuster.limit.now() {
+            l7r_shared::mem_limit::write(&env.slots, limit);
+        }
         append(&env.samples(), &row.to_string());
         if let Some(said) = said {
             append(&dir.join(LOG), &said);

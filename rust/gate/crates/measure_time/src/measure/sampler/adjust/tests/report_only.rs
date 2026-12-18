@@ -87,6 +87,7 @@ fn slow(at: u64) -> Seen {
         held: 5,
         slot: Some(26.0),
         pids: Some((100, 2048)),
+        mem: None,
     }
 }
 

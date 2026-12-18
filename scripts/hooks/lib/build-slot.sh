@@ -34,6 +34,11 @@
 # ceiling with none; under a holder's mark the holder's own, inherited; `L7R_BUILD_TOKENS=0` cargo's own -j. `build_slot_drop` stops
 # the broker, frees every token and puts back what the caller had, so the tool it then execs starts no cargo on the build's fifo.
 
+# A LOWERED MEMORY LIMIT (489 T76; `rust/guard/shared/src/mem_limit.rs` says why and holds the same figures): the wide slots are
+# counted at each look, and the tokens as the build joins the pool, against the live limit - the lower of `memory.max` under
+# `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
+# slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit.
+
 # build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
 # `tool-build`) the ones its Phase line will name, so a reader joins the two. Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
@@ -67,7 +72,7 @@ build_slot_take() {
     echo "l7r-tools: no build slot to take (cannot make $dir) - this tool build runs without one (feature 461 T207)" >&2
     _build_slot_join "$dir" "$critical"; return 0
   fi
-  local files=() crit=0 wfd=
+  local files=() crit=0 wfd= open
   # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
   # mark - takes `critical-<i>` first, then a counted wide slot, whichever frees first, as its cargo builds do
   if [ -n "${mark//[[:space:]]/}" ]; then
@@ -82,12 +87,18 @@ build_slot_take() {
   while :; do
     # ahead of the wide slots (477 T358): the coordinator's build takes `ahead` where it can; any call not holding it, where another holds it, is behind
     behind=
+    # the wide and room slots open at this look: under a limit that lowers the count, the counted ones left and no room slot (489 T76)
+    open=$((wide + room))
+    if [ -z "${L7R_BUILD_SLOTS:-}" ]; then
+      _build_slot_limit "$dir"; now=$(_build_slot_wide "$wide"); [ "$now" -lt "$wide" ] && open=$now
+    fi
     if [ -n "$ahead" ] && [ -z "$afd" ] && { exec {afd}<> "$dir/ahead"; } 2>/dev/null; then
       if flock -n "$afd" 2>/dev/null; then printf '%s\n' "$who" > "$dir/ahead"; else exec {afd}>&-; afd=; fi
     fi
     [ -z "$afd" ] && _build_slot_ahead_held "$dir" && behind=1
     for f in "${files[@]}"; do
       [ -n "$behind" ] && [ "${f%%-*}" = slot ] && [ "${f#slot-}" -lt "$wide" ] && continue
+      [ "${f%%-*}" = slot ] && [ "${f#slot-}" -ge "$open" ] && continue
       # (the group's redirection, not exec's: `exec {fd}<> f 2>/dev/null` would send the shell's stderr to /dev/null for good)
       if ! { exec {fd}<> "$dir/$f"; } 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
@@ -224,6 +235,7 @@ _build_slot_join() {
   # PROCESS: GUESS - the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`
   case $reserved in ''|*[!0-9]*) reserved=2 ;; esac
   [ "$count" -eq 0 ] && return 0
+  [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); }
   [ "$reserved" -gt $((count - 1)) ] && reserved=$((count - 1))
   from=$reserved; [ -n "$critical" ] && from=0
   _build_slot_token "$dir" "$from" "$count"; rc=$?
@@ -268,6 +280,33 @@ _build_slot_join() {
   # launcher's pid read before the fork: a background command's words are expanded in the child, where $BASHPID is its own)
   _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" < /dev/null > /dev/null 2>&1 &
   BUILD_SLOT_BROKER=$! BUILD_SLOT_FIFO=$fifo
+}
+
+# _build_slot_limit <dir>: the live memory limit in MiB in _BUILD_SLOT_LIMIT, empty where there is none (`mem_limit.rs`' `live`)
+_build_slot_limit() {
+  local own= sampled= at now
+  { read -r own < "${L7R_MEM_CGROUP:-/sys/fs/cgroup}/memory.max"; } 2>/dev/null
+  if at=$(stat -c %Y "$1/mem-limit" 2>/dev/null); then
+    printf -v now '%(%s)T' -1
+    # PROCESS: GUESS - `mem_limit.rs`' `FRESH_S`
+    [ $((now - at)) -le 60 ] && { read -r sampled < "$1/mem-limit"; } 2>/dev/null
+  fi
+  case $own in *[!0-9]*) own= ;; esac
+  case $sampled in *[!0-9]*) sampled= ;; esac
+  [ -n "$sampled" ] && { [ -z "$own" ] || [ "$sampled" -lt "$own" ]; } && own=$sampled
+  _BUILD_SLOT_LIMIT=${own:+$((own / 1048576))}
+}
+
+# _build_slot_wide <count>, _build_slot_tokens <count>: the wide slots and the tokens at _BUILD_SLOT_LIMIT, <count> at the full one
+# (`mem_limit.rs`' `wide` and `tokens`, its `HEADROOM_MIB` 3072, `TWO_WIDE_MIB` 6052, `BASE_MIB` 3922 and `RUSTC_MIB` 241)
+_build_slot_wide() {
+  if [ -n "$_BUILD_SLOT_LIMIT" ] && [ "$1" -gt 1 ] && [ $((_BUILD_SLOT_LIMIT - 3072)) -lt 6052 ]; then echo 1; else echo "$1"; fi
+}
+_build_slot_tokens() {
+  local n=$1
+  [ -n "$_BUILD_SLOT_LIMIT" ] && n=$(((_BUILD_SLOT_LIMIT - 3072 - 3922) / 241))
+  [ "$n" -lt 1 ] && n=1
+  if [ "$n" -lt "$1" ]; then echo "$n"; else echo "$1"; fi
 }
 
 # _build_slot_token <dir> <from> <count>: a token free at this instant taken, its descriptor in _BUILD_SLOT_TOKEN - 0; 1 where every

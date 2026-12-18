@@ -11,7 +11,7 @@ use super::{two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::slot::room::{Room, EXTRA};
-use crate::rustc::slot::{around, around_small, free_now, spare, take, Slots, SMALL};
+use crate::rustc::slot::{around, around_small, free_now, pool, spare, take, Slots, COUNT, SMALL};
 
 // `count` quick slots under `dir` with one room slot.
 pub(super) fn roomy(dir: &Path, count: usize) -> Slots {
@@ -194,4 +194,46 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     assert!(plain.as_ref().is_some_and(|h| !h.room()));
     assert_eq!(marked(&dir)[1].0, "overflow");
     drop(hold);
+}
+
+// RED FIRST (489 T76): under a memory limit lowered to 8 GiB the old slots still gave two wide builds and the room slots' more, and
+// the pool eight tokens. Read at each look, so a raised limit gives them back to a run already started.
+#[test]
+fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raised() {
+    let dir = scratch("limit-slots");
+    let cg = scratch("limit-cgroup");
+    let limit =
+        |gib: u64| std::fs::write(cg.join("memory.max"), format!("{}\n", gib << 30)).unwrap();
+    let none = |_: &str| None;
+    let pool = pool::Pool::of(&none, &dir, false);
+    let slots = Slots {
+        pool,
+        // both trials' places (489 T74)
+        room: Some(Room { extra: 2 }),
+        ..at_once(roomy(&dir, 2))
+    }
+    .with_limit(&none, &cg);
+    limit(8);
+    let one = take(&slots, "one\n", &mut quiet);
+    assert!(one.hold.is_some());
+    assert!(!spare(&slots));
+    assert!(take(&slots, "two\n", &mut quiet).hold.is_none());
+    let tokens = slots.pool.clone().unwrap();
+    // two of the four are the critical path's
+    let held = [tokens.take_free(), tokens.take_free()];
+    assert!(held.iter().all(Option::is_some));
+    assert!(tokens.take_free().is_none());
+    limit(10);
+    let more = [tokens.take_free(), tokens.take_free()];
+    assert!(more.iter().all(Option::is_some));
+    let patient = Slots {
+        ceiling: std::time::Duration::from_secs(10),
+        ..slots
+    };
+    let two = take(&patient, "two\n", &mut quiet);
+    assert!(two.hold.is_some());
+    // a count set by hand stands whatever the limit
+    let set = |k: &str| (k == COUNT || k == pool::TOKENS).then(|| "2".to_owned());
+    let by_hand = patient.with_limit(&set, &cg);
+    assert!(by_hand.cgroup.is_none() && by_hand.pool.unwrap().cgroup.is_none());
 }

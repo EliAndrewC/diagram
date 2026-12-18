@@ -27,6 +27,10 @@
 //   and the compiles that fill the cap are bounded by the build slots' fixed -j (477 T628), never by the count
 //   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). A memory step a record still owes is given back
 //   at once, as a reading reported only gives its own back.
+// - DOWN ONE AT ONCE ON A LOWERED LIMIT (489 T76, `limit.rs`; the GM 2026-12-18, who lowers the containers' 10 GiB to 8 for a screen
+//   share): while the limit is under the 10 GiB every count was measured at, one step is owed to memory, taken with no gap waited;
+//   a further one each gap while the memory in use is over the limit less 3 GiB. The first is given back once the limit is whole
+//   again, a further one once use has stayed under that margin for [`MEM_UP_S`]. At the whole limit T631's rule above stands.
 // - DOWN ONE, too, at once, while the container's process slots (463 T108; the sample's `pids`) are past
 //   `l7r_shared::pids::DOWN_FRAC` of `pids.max`: at 2026-12-01 17:24Z they reached the 2,048 limit, five hook suites failed to
 //   fork and the correctness tier deadlocked for 77 minutes. Unread or unlimited is no reading, never short.
@@ -59,6 +63,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use l7r_shared::builder_auto;
+use l7r_shared::mem_limit;
+use l7r_shared::memuse::gib;
 use l7r_shared::pids::{self, Slots};
 
 // Another container's CPU, cores, past which it is busy. GUESS (461 T231's line): a build uses many cores, a session at rest a
@@ -94,6 +100,10 @@ pub const SLOT_UP_S: u64 = 600;
 // The seconds the process slots must stay at or under `l7r_shared::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
 // T108, as the shared cap's room's was, 461 T257): a check run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
+// PROCESS: GUESS
+// The seconds the memory in use must stay within the lowered limit's margin before a further memory step is given back. GUESS
+// (489 T76): as the process slots'.
+pub const MEM_UP_S: u64 = 600;
 // The bytes of the samples file's end a re-run reads its history from (470 T61): a row is about 1.6 KB, so the longest window's
 // 121 rows at ten seconds are about 200 KB.
 const SEED_BYTES: u64 = 1 << 20;
@@ -111,6 +121,8 @@ pub struct Seen {
     pub slot: Option<f64>,
     // The container's process slots: `(pids.current, pids.max)`; none where unread or unlimited (463 T108).
     pub pids: Option<(u64, u64)>,
+    // The memory in use and the limit it is held to: `(used, limit)`; none where either is unread (489 T76).
+    pub mem: Option<(u64, u64)>,
 }
 
 impl Seen {
@@ -125,6 +137,19 @@ impl Seen {
     // Whether the process slots are past `l7r_shared::pids::DOWN_FRAC` of their limit (unread: never).
     fn pids_short(&self) -> bool {
         self.slots().is_some_and(|s| s.over(pids::DOWN_FRAC))
+    }
+
+    // Whether the memory limit is lowered (unread: never).
+    fn lowered(&self) -> bool {
+        self.mem.is_some_and(|(_, limit)| limit < mem_limit::FULL)
+    }
+
+    // Whether the memory in use is over a lowered limit's margin.
+    fn mem_over(&self) -> bool {
+        self.lowered()
+            && self
+                .mem
+                .is_some_and(|(used, limit)| used > mem_limit::margin(limit))
     }
 }
 
@@ -148,6 +173,9 @@ pub fn seen(row: &Value, at: u64) -> Seen {
     let pids = row["pids"]["current"]
         .as_u64()
         .zip(row["pids"]["max"].as_u64());
+    let mem = row["mem_use"]["used"]
+        .as_u64()
+        .zip(row.as_object().and_then(mem_limit::of_row));
     Seen {
         at,
         host300,
@@ -155,6 +183,7 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         held,
         slot,
         pids,
+        mem,
     }
 }
 
@@ -167,8 +196,7 @@ pub enum Reason {
     Host,
     // The pool trees' build-slot waits.
     Slot,
-    // The shared cap's room or the handout's memory reading (470 T61): no reading steps on it since 477 T631, a step a record owes
-    // it given back at once.
+    // A lowered memory limit (489 T76); at the whole one no reading steps on memory (477 T631), a step owed it given back at once.
     Mem,
     // The container's process slots.
     Pids,
@@ -196,7 +224,11 @@ impl Reason {
             Self::Busy => &["another container ("],
             Self::Host => &["host io full avg300 over"],
             Self::Slot => &["build-slot waits over"],
-            Self::Mem => &["shared memory cap", "handout's memory reading"],
+            Self::Mem => &[
+                "shared memory cap",
+                "handout's memory reading",
+                "memory limit lowered",
+            ],
             Self::Pids => &["the container's process slots"],
         }
     }
@@ -361,10 +393,14 @@ pub fn decide_rule(
     deciding: Deciding,
 ) -> Option<Step> {
     let now = hist.last()?;
-    if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
+    let floor = builder_auto::FLOOR.min(ceiling);
+    let lowered = now.lowered();
+    // 489 T76: the lowered limit's first step waits on no gap
+    let mem_first = lowered && owed.get(Reason::Mem) == 0 && count > floor;
+    if !mem_first && last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
         return None;
     }
-    let floor = builder_auto::FLOOR.min(ceiling);
+    let mem_short = mem_first || now.mem_over();
     let host_hot = deciding.host
         && held(hist, now.at, HOST_DOWN_S, every, |s| {
             s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
@@ -374,9 +410,18 @@ pub fn decide_rule(
             s.slot.is_some_and(|r| r > SLOT_LINE)
         });
     let pids_short = now.pids_short();
-    let down_now = !now.busy.is_empty() || host_hot || slot_hot || pids_short;
+    let down_now = !now.busy.is_empty() || host_hot || slot_hot || pids_short || mem_short;
     if count > floor && down_now {
         let mut why = String::new();
+        if let (true, Some((used, limit))) = (mem_short, now.mem) {
+            let _ = write!(
+                why,
+                "memory limit lowered to {} GiB: {} in use against its margin of {}",
+                gib(limit),
+                gib(used),
+                gib(mem_limit::margin(limit))
+            );
+        }
         for (id, io, cores) in &now.busy {
             let _ = write!(why, "{}another container ({id}) busy: {cores:.2} cores (over {OTHER_CPU_CORES}), io full avg60 {io:.1}% (reported only)", if why.is_empty() { "" } else { "; " });
         }
@@ -409,11 +454,17 @@ pub fn decide_rule(
                 s.line(pids::DOWN_FRAC).unwrap_or(0)
             );
         }
-        // memory first in Reason::ALL, never a down's since 477 T631
-        let first = [false, pids_short, host_hot, !now.busy.is_empty(), slot_hot]
-            .iter()
-            .position(|held| *held)
-            .map_or(Reason::Mem, |i| Reason::ALL[i]);
+        // in Reason::ALL's order
+        let first = [
+            mem_short,
+            pids_short,
+            host_hot,
+            !now.busy.is_empty(),
+            slot_hot,
+        ]
+        .iter()
+        .position(|held| *held)
+        .map_or(Reason::Mem, |i| Reason::ALL[i]);
         let owed = owed.plus(first);
         return Some(Step {
             to: count - 1,
@@ -460,14 +511,21 @@ pub fn decide_rule(
     if count >= ceiling {
         return None;
     }
-    if !(quiet && host_calm && slot_calm && pids_roomy) {
+    // 489 T76: under a lowered limit its first step stays owed, so each step comes back on its own reading alone
+    let mem_roomy = !lowered
+        || (owed.get(Reason::Mem) > 1 && held(hist, now.at, MEM_UP_S, every, |s| !s.mem_over()));
+    let mem_said = if lowered {
+        format!("a memory step given back (489 T76): memory in use within the lowered limit's margin for {} min", MEM_UP_S / 60)
+    } else {
+        "a memory step given back (477 T631, 489 T76: the memory limit is not lowered)".to_owned()
+    };
+    if lowered || !(quiet && host_calm && slot_calm && pids_roomy) {
         if down_now {
             return None;
         }
         // 470 T62: each reason's own up reading, the mirror of its down, in Reason::ALL's order (memory's 470 T61's)
         let own = [
-            // 477 T631: no memory reading decides, so a memory step owed is given back at once
-            (Reason::Mem, true, "a memory step given back (477 T631: no memory reading steps the count)".to_owned()),
+            (Reason::Mem, mem_roomy, mem_said),
             (Reason::Pids, pids_roomy, format!("a process-slot step given back (470 T62): process slots under {} of pids.max for {} min ({pids_now} now)", pids::DOWN_FRAC, PIDS_UP_S / 60)),
             (Reason::Host, host_calm, format!("a host-io step given back (470 T62): {host_said}")),
             (Reason::Busy, quiet, format!("a busy-container step given back (470 T62): no other container busy for {} min", QUIET_S / 60)),
@@ -498,6 +556,8 @@ pub fn decide_rule(
 pub struct Adjuster {
     pub hist: Vec<Seen>,
     pub slots: slots::Waits,
+    // The memory limit as last read (489 T76).
+    pub limit: limit::Limit,
 }
 
 impl Adjuster {
@@ -534,6 +594,10 @@ impl Adjuster {
                 .as_str()
                 .and_then(l7r_shared::iso::parse)
                 .map(|t| t as u64);
+            if when.is_some_and(|t| t < at) {
+                // whatever its age: a limit changed while no sampler ran is said by the next (489 T76)
+                a.limit.read(&row);
+            }
             if let Some(t) = when.filter(|t| *t >= from && *t < at) {
                 a.hist.push(seen(&row, t));
             }
@@ -586,6 +650,9 @@ impl Adjuster {
         every: u64,
     ) -> Option<String> {
         self.slot_reading(common, row, at, every);
+        let was = self.limit.now();
+        self.limit.read(row);
+        self.limit.put(row);
         self.hist.push(seen(row, at));
         let keep_from = at.saturating_sub(HOST_UP_S + every);
         self.hist.retain(|s| s.at >= keep_from);
@@ -608,8 +675,12 @@ impl Adjuster {
             every,
             owed,
             Deciding::of(common),
-        )?;
-        Some(write(common, row, at, count, ceiling, &step))
+        );
+        let to = step.as_ref().map_or(count, |s| s.to);
+        let told = limit::tell(common, at, (was, self.limit.now()), (count, to, ceiling));
+        let stepped = step.map(|s| write(common, row, at, count, ceiling, &s));
+        let said: Vec<String> = told.into_iter().chain(stepped).collect();
+        (!said.is_empty()).then(|| said.join("\n"))
     }
 }
 
@@ -636,7 +707,7 @@ fn owed_of(record: &Value) -> Owed {
 fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step: &Step) -> String {
     let utc = super::utc(at);
     let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
-        "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait"), "shared": row.get("shared"), "pids": row.get("pids")});
+        "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait"), "shared": row.get("shared"), "limit": row.get("limit"), "pids": row.get("pids")});
     let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "owed": step.owed.json(), "mem_owed": step.owed.get(Reason::Mem), "figures": figures});
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
@@ -650,6 +721,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
     )
 }
 
+pub mod limit;
 pub mod slots;
 
 #[cfg(test)]

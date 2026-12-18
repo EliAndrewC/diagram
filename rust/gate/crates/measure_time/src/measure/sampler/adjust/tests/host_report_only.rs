@@ -73,6 +73,7 @@ fn hot(at: u64) -> Seen {
         held: 2,
         slot: None,
         pids: Some((100, 2048)),
+        mem: None,
     }
 }
 

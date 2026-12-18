@@ -3,8 +3,8 @@
 
 use serde_json::json;
 
-use super::super::mem_use;
-use super::put;
+use super::super::{mem_use, slots_dir, work};
+use super::{put, world};
 use l7r_shared::tempdir::TempDir;
 
 #[test]
@@ -28,4 +28,27 @@ fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {
         shared["mem_use"],
         json!({"used": 900, "max": 2000, "from": "shared", "line": 1100, "reserve": 300})
     );
+}
+
+// 489 T76: the live limit written beside the build slots each sample, where the slots' readers look.
+#[test]
+fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
+    let (_dir, mut env) = world("limit-file");
+    std::fs::create_dir_all(&env.slots).unwrap();
+    env.max_s = 30;
+    let mut at = 1_795_694_390;
+    let mut clock = || {
+        at += 10;
+        at
+    };
+    work(&env, (77, 4242), &mut clock, &mut |_| ());
+    assert_eq!(
+        std::fs::read_to_string(env.slots.join(l7r_shared::mem_limit::FILE)).unwrap(),
+        "10737418240\n"
+    );
+    assert_eq!(
+        slots_dir(" ", "/h"),
+        std::path::Path::new("/h/.cache/l7r-build-slots")
+    );
+    assert_eq!(slots_dir("/s", "/h"), std::path::Path::new("/s"));
 }

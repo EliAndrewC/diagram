@@ -522,6 +522,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T76 (why: the GM will lower the containers' memory limit while work runs, and nothing here followed the limit)": {
+   "sha256": "f329fd16f9127f18a5f88c76f605e2896a6b1e83e46c6a43d43142f438e4a257",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "5c2d675f0e10df40d9bf0985d5a6cb06ed3c05c763e849816f86509bc6694cf2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3571,6 +3583,70 @@
      "why": "The hand-in itself writes refs.json wherever work names the ident, so with D2 the old reading would refuse every such hand-in for another task's standing red, against 477 T292's own purpose that another task's red is the landing's. It does not gut the request: T60's delta is still refused through the test file it changes (and D3 covers an untouched one), a problem naming refs.json itself still refuses, and so does any other file of the ident's directory in the delta."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T76 (why: the GM will lower the containers' memory limit while work runs, and nothing here followed the limit)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 live limit in one module",
+     "summary": "The margin the task line names fed the report alone, so the count, slots, tokens and report follow the live limit through mem_limit.rs instead of only making that margin live.",
+     "class": "within",
+     "why": "The task line's literal edit would have stepped nothing; this reaches its stated outcome, a lowered limit backing the builders off and a raised one restoring them."
+    },
+    {
+     "id": "D2 builder count steps",
+     "summary": "One builder fewer at once under a lowered limit, one more each STEP_GAP_S while memory in use is over the limit less HEADROOM_MIB, each given back on its own reading.",
+     "class": "within",
+     "why": "The GM: back off the number of builders when the maximum RAM is lowered, with the work continuing. The task line asks for a step at once and a step back."
+    },
+    {
+     "id": "D3 full limit unchanged",
+     "summary": "At the full limit 477 T631's rule stands: no memory reading steps the count there.",
+     "class": "within",
+     "why": "The GM asked about the lowered limit. His line that contention from another container already backs the builders off is a belief about today's behavior ('I think'), not an ask of this task; the plan shows it is stale, which the session should tell him."
+    },
+    {
+     "id": "D4 wide slots and tokens",
+     "summary": "At the lowered limit one wide build slot and half the compiler tokens; the defaults at the full limit.",
+     "class": "within",
+     "why": "The task line asks for the slots and the token pool to be checked against the lowered limit and the wide slots lowered; it serves not interfering with the host."
+    },
+    {
+     "id": "D5 lower of container and slice limit",
+     "summary": "The limit is the lower of memory.max and the shared slice's, the slice's written by the sampler and not read once older than FRESH_S; a failed host-diag call keeps the last limit in the sampler.",
+     "class": "within",
+     "why": "The host's meeting mode lowers the slice, which memory.max does not show, so reading memory.max alone would miss the GM's own case. The age limit keeps a dead sampler's reading from holding work down after the limit is raised."
+    },
+    {
+     "id": "D6 memory compared is the slice's",
+     "summary": "The memory compared is the shared slice's anonymous and kernel memory, not this container's anonymous memory alone.",
+     "class": "within",
+     "why": "The GM describes another container in the same group using the RAM; this counts it."
+    },
+    {
+     "id": "D7 work under way keeps its place",
+     "summary": "No builder or running build is stopped; memory falls as builds end.",
+     "class": "within",
+     "why": "The GM wants the work to continue, and the task line says stop no builder."
+    },
+    {
+     "id": "D8 the session told, and documented",
+     "summary": "A changed limit writes one owed line that wakes the coordinating session, with what to do in docs/process/container.md.",
+     "class": "within",
+     "why": "The GM asked for the documentation so the session knows what to do; the task line asks for the line to the session."
+    },
+    {
+     "id": "D9 not run under a really lowered limit",
+     "summary": "The tests simulate the lowered limit; the memory figures are carried over from the full one, and the audit says so.",
+     "class": "within",
+     "why": "It drops no behavior asked for, and the gap is stated rather than hidden."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4175,6 +4251,68 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The hand-in itself writes refs.json wherever work names the ident, so with D2 the old reading would refuse every such hand-in for another task's standing red, against 477 T292's own purpose that another task's red is the landing's. It does not gut the request: T60's delta is still refused through the test file it changes (and D3 covers an untouched one), a problem naming refs.json itself still refuses, and so does any other file of the ident's directory in the delta."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "2bf4dbcbe8d4a348e6188dd43da0ca97c53bba9ada60bddbe363b8fbfaee2424",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 live limit in one module",
+     "summary": "The margin the task line names fed the report alone, so the count, slots, tokens and report follow the live limit through mem_limit.rs instead of only making that margin live.",
+     "class": "within",
+     "why": "The task line's literal edit would have stepped nothing; this reaches its stated outcome, a lowered limit backing the builders off and a raised one restoring them."
+    },
+    {
+     "id": "D2 builder count steps",
+     "summary": "One builder fewer at once under a lowered limit, one more each STEP_GAP_S while memory in use is over the limit less HEADROOM_MIB, each given back on its own reading.",
+     "class": "within",
+     "why": "The GM: back off the number of builders when the maximum RAM is lowered, with the work continuing. The task line asks for a step at once and a step back."
+    },
+    {
+     "id": "D3 full limit unchanged",
+     "summary": "At the full limit 477 T631's rule stands: no memory reading steps the count there.",
+     "class": "within",
+     "why": "The GM asked about the lowered limit. His line that contention from another container already backs the builders off is a belief about today's behavior ('I think'), not an ask of this task; the plan shows it is stale, which the session should tell him."
+    },
+    {
+     "id": "D4 wide slots and tokens",
+     "summary": "At the lowered limit one wide build slot and half the compiler tokens; the defaults at the full limit.",
+     "class": "within",
+     "why": "The task line asks for the slots and the token pool to be checked against the lowered limit and the wide slots lowered; it serves not interfering with the host."
+    },
+    {
+     "id": "D5 lower of container and slice limit",
+     "summary": "The limit is the lower of memory.max and the shared slice's, the slice's written by the sampler and not read once older than FRESH_S; a failed host-diag call keeps the last limit in the sampler.",
+     "class": "within",
+     "why": "The host's meeting mode lowers the slice, which memory.max does not show, so reading memory.max alone would miss the GM's own case. The age limit keeps a dead sampler's reading from holding work down after the limit is raised."
+    },
+    {
+     "id": "D6 memory compared is the slice's",
+     "summary": "The memory compared is the shared slice's anonymous and kernel memory, not this container's anonymous memory alone.",
+     "class": "within",
+     "why": "The GM describes another container in the same group using the RAM; this counts it."
+    },
+    {
+     "id": "D7 work under way keeps its place",
+     "summary": "No builder or running build is stopped; memory falls as builds end.",
+     "class": "within",
+     "why": "The GM wants the work to continue, and the task line says stop no builder."
+    },
+    {
+     "id": "D8 the session told, and documented",
+     "summary": "A changed limit writes one owed line that wakes the coordinating session, with what to do in docs/process/container.md.",
+     "class": "within",
+     "why": "The GM asked for the documentation so the session knows what to do; the task line asks for the line to the session."
+    },
+    {
+     "id": "D9 not run under a really lowered limit",
+     "summary": "The tests simulate the lowered limit; the memory figures are carried over from the full one, and the audit says so.",
+     "class": "within",
+     "why": "It drops no behavior asked for, and the gap is stated rather than hidden."
     }
    ],
    "verdict": "CLEAR"

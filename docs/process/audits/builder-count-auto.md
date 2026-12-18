@@ -16,6 +16,10 @@ covers: rust/guard/shared/src/builder_auto.rs
 covers: rust/guard/shared/src/pids.rs
 covers: rust/gate/crates/task/src/builder_tree/pids.rs
 covers: rust/guard/shared/src/memuse.rs
+covers: rust/guard/shared/src/mem_limit.rs
+covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/limit.rs
+covers: HEADROOM_MIB
+covers: MEM_UP_S
 covers: OTHER_CPU_CORES
 covers: HOST_DOWN_PCT
 covers: HOST_DOWN_S
@@ -130,6 +134,17 @@ handout; the compiles that fill the cap are bounded by the build slots' fixed -j
 (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`); the before figures, 105 memory refusals in 7 days
 and 7 memguard kills on 12-16 with the line refusing, are `docs/records/measurements/2026-12-16/477-t631-memory-gate/results.md`. A memory step a record still owes is given back at once.
 The reserve below stays for the tier's revive alone (the lane crate's `runner/check/revive.rs`). The paragraph below is the record.
+
+**A lowered memory limit steps it again (489 T76, 2026-12-18).** T631's ruling stands at the 10 GiB every count was measured under.
+Under a lower limit (the GM's words: `specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
+to time") the count steps down one at once, with no gap waited, and one more each `STEP_GAP_S` while the slice's memory in use is
+over the limit less `HEADROOM_MIB` (3 GiB); the first comes back once the limit is whole, a further one once use has stayed under that
+margin for `MEM_UP_S` (600 s). The limit is the lower of the container's `memory.max` and the slice's. The larger lever is the
+compiles: `mem_limit.rs` cuts the wide slots to one under 8.91 GiB (two lane builds peaked at 5.91, 489 T57) and the tokens to those
+477 T621's fit leaves under the margin (4 at 8 GiB). Not measured: work under a lowered limit; every figure is carried over from
+10 GiB. Falsifier: an OOM or memguard kill with the limit lowered for ten minutes or more (the margin too small), or use under half the
+lowered limit for an hour with builds waiting on a slot (too large); either reopens `HEADROOM_MIB`. Read: the lane log's `owed` lines
+with `"why":"memory-limit"` and each sample's `limit`.
 
 **The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
 `rust/guard/shared/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40

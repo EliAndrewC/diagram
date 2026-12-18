@@ -81,7 +81,8 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         max_s: 3600,
         max_bytes: 1 << 20,
         cores: 22,
-        margin_gib: 7.0,
+        margin_gib: None,
+        slots: dir.join("slots"),
         worker: Vec::new(),
         wait_tenths: 30,
         exe: None,
@@ -397,7 +398,7 @@ fn the_report_s_rows_are_the_counts_held_and_its_arithmetic_holds() {
     put(&env.samples(), &text);
     let out = report(&env, &["--since", "2026-11-26T12:00:00Z"]);
     let got: Vec<&str> = out.lines().collect();
-    assert_eq!(got[0], format!("sampler-report: {} - 24 samples, 2026-11-26T12:00:00Z to 2026-11-26T12:07:10Z (7.2 minutes); memory.max 10.00 GiB, 22 cores, margin 7 GiB (L7R_MEM_MARGIN_GIB, a GUESS knob)", env.samples().display()));
+    assert_eq!(got[0], format!("sampler-report: {} - 24 samples, 2026-11-26T12:00:00Z to 2026-11-26T12:07:10Z (7.2 minutes); memory.max 10.00 GiB, 22 cores, margin 7.00 GiB (the limit less 3, a GUESS; L7R_MEM_MARGIN_GIB sets one)", env.samples().display()));
     // held 2: median of 1.0..2.9 is the mean of 1.9 and 2.0; the 95th of twenty is the 19th, 2.8; nineteen rises of 0.5 s
     assert_eq!(got[3], "     2 |    2 |      20 | 0.05 | 1.95 / 2.70 / 2.80 / 2.90 | 29% | 0 | 0 | 9.5 / 4.8 | 19.0 | 10.5 / 19.0 / 20.0 | 0.9x | 19 | 1 | 0, 0.00 | 0.00 | -");
     // held 3: the pair across the gap is in no row, so three rises of 1 s; 4.0 and 5.0 are the middle two of four
@@ -429,6 +430,31 @@ fn the_report_s_rows_are_the_counts_held_and_its_arithmetic_holds() {
             env.samples().display()
         )
     );
+}
+
+// 489 T76: the margin was 7.0 GiB whatever the limit, so a 6 GiB sample under a limit lowered to 8 was not counted over.
+#[test]
+fn the_margin_is_each_sample_s_own_limit_less_three() {
+    let (_dir, mut env) = world("report-limit");
+    let at = |s: u32, slice: u64| {
+        json!({"utc": format!("2026-11-26T12:00:{s:02}Z"), "anon": 6_u64 << 30, "max": 10_u64 << 30,
+            "shared": {"max": slice << 30, "used": 1}, "held": ["a"]})
+    };
+    put(&env.samples(), &format!("{}\n{}\n", at(0, 10), at(10, 8)));
+    let out = report(&env, &[]);
+    assert!(out.contains("margin 5.00 GiB (the limit less 3"), "{out}");
+    let over = |out: &str| {
+        out.lines()
+            .nth(2)
+            .unwrap()
+            .split(" | ")
+            .nth(7)
+            .unwrap()
+            .to_owned()
+    };
+    assert_eq!(over(&out), "1", "{out}");
+    env.margin_gib = Some(5.5);
+    assert_eq!(over(&report(&env, &[])), "2");
 }
 
 #[test]

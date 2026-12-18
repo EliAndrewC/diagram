@@ -21,6 +21,7 @@ fn roomy(at: u64) -> Seen {
         held: 2,
         slot: Some(if at % 100 == 0 { 0.0 } else { SLOT_LINE + 9.0 }),
         pids: None,
+        mem: None,
     }
 }
 
@@ -36,7 +37,7 @@ fn a_memory_step_is_given_back_at_once_whatever_the_all_calm_up_says() {
     // one memory step owed: given back, and owed no more
     let up = decide_owed(&h, 2, 4, None, 10, Owed::of(Reason::Mem, 1)).unwrap();
     assert_eq!((up.to, up.owed), (3, Owed::default()));
-    assert_eq!(up.why, "a memory step given back (477 T631: no memory reading steps the count), no step-down reading held (1 owed)");
+    assert_eq!(up.why, "a memory step given back (477 T631, 489 T76: the memory limit is not lowered), no step-down reading held (1 owed)");
     // never past the ceiling, never within the gap
     assert_eq!(
         decide_owed(&h, 4, 4, None, 10, Owed::of(Reason::Mem, 1)),

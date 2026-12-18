@@ -90,6 +90,10 @@
 // machine's one pool of compiler tokens through a jobserver fifo of its own, so a lone build takes every token and the rustc at
 // once are the pool's count however many slots are held; the slots bound the cargo calls alone.
 //
+// A LOWERED MEMORY LIMIT (489 T76, `l7r_shared::mem_limit`): a run's wide slots are counted at each look against the live limit, so
+// where the GM lowers it under what two wide builds need (8.91 GiB) the next take finds one, and no room slot; a build in flight keeps
+// its place. The token pool is cut the same way (`slot/pool.rs`). `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
+//
 // THE CRITICAL SLOT (feature 477 T676, `slot/critical.rs`): past the counted wide slots, `L7R_BUILD_SLOTS_CRITICAL` (one) that only
 // a build the correctness tier's runner marks `L7R_BUILD_CRITICAL` takes - its checks, the promotion - waiting on it
 // and a free counted slot at once (`take_or`), ahead of the small lane; its start mark `critical`.
@@ -133,7 +137,7 @@ pub(super) const USE: &str = "slot-small";
 // (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
 // unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
 // and a fourth are the room slots (`slot/room.rs`, the trials of 472 T11 and 489 T74), never this count's.
-pub(super) const DEFAULT: usize = 2;
+pub(super) const DEFAULT: usize = l7r_shared::mem_limit::WIDE;
 // PROCESS: GUESS
 // THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
 // module's figures (489 T57). What would move it (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two
@@ -175,7 +179,12 @@ pub(super) struct Slots {
     // The machine's token pool each cargo a take of these slots starts joins (477 T700, `pool.rs`); none on a test's world, a run
     // under a holder or at `L7R_BUILD_TOKENS=0`.
     pub(super) pool: Option<pool::Pool>,
+    // The cgroup whose live memory limit may lower the count (489 T76); none on the lane, a test's world or a count set by hand.
+    pub(super) cgroup: Option<PathBuf>,
 }
+
+// Where this container's own cgroup is.
+pub(super) const CGROUP: &str = "/sys/fs/cgroup";
 
 impl Slots {
     // No slot: every take is a no-op (`L7R_BUILD_SLOTS=0`, a run under a holder, a test's world).
@@ -198,7 +207,30 @@ impl Slots {
             scratch: false,
             room: None,
             pool: None,
+            cgroup: None,
         }
+    }
+
+    // These slots and their token pool held to the live memory limit of `cgroup` (489 T76), each only where its knob is not set.
+    pub(super) fn with_limit(self, env: &dyn Fn(&str) -> Option<String>, cgroup: &Path) -> Self {
+        let free = |k: &str| env(k).is_none_or(|v| v.trim().is_empty());
+        let pool = self.pool.map(|p| pool::Pool {
+            cgroup: free(pool::TOKENS).then(|| cgroup.to_path_buf()),
+            ..p
+        });
+        Self {
+            cgroup: free(COUNT).then(|| cgroup.to_path_buf()),
+            pool,
+            ..self
+        }
+    }
+
+    // The counted slots a take may use at this look: the count, or fewer under a lowered memory limit.
+    fn counted(&self) -> usize {
+        self.cgroup.as_ref().map_or(self.count, |cg| {
+            let limit = l7r_shared::mem_limit::live(cg, &self.dir, SystemTime::now());
+            l7r_shared::mem_limit::wide(limit, self.count)
+        })
     }
 
     // These slots with the room slots the environment gives (feature 472 T11); a set with no slots stays off.
@@ -212,8 +244,13 @@ impl Slots {
         }
     }
 
-    // The slots open: the count and the room slots (`room.rs`; no memory reading since 477 T631).
+    // The slots open: the count and the room slots (`room.rs`; no memory reading since 477 T631) - none of these under a limit that
+    // lowers the count (489 T76).
     fn open(&self) -> usize {
+        let counted = self.counted();
+        if counted < self.count {
+            return counted;
+        }
         self.count + self.room.as_ref().map_or(0, room::Room::open)
     }
 
@@ -340,7 +377,7 @@ fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
     let counted = if ahead::waiting(slots) {
         0
     } else {
-        slots.count
+        slots.counted()
     };
     for i in 0..counted {
         if let Some(file) = lock_at(slots, i, who)? {
@@ -511,7 +548,7 @@ pub(super) fn take_or(
             say(&format!(
                 "rust-checks: waiting on a build slot, {} s so far - {} compiling cargo call(s) run at once on this machine ({}, feature 451 T284); held by: {}\n",
                 so_far.as_secs(),
-                first.count,
+                first.counted(),
                 first.knob,
                 named()
             ));

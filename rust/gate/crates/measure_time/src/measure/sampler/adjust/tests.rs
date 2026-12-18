@@ -21,6 +21,7 @@ fn calm(at: u64) -> Seen {
         held: 3,
         slot: Some(0.5),
         pids: None,
+        mem: None,
     }
 }
 
@@ -133,6 +134,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             held: 0,
             slot: None,
             pids: None,
+            mem: None,
         }
     );
     assert_eq!(
@@ -144,6 +146,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             held: 0,
             slot: None,
             pids: None,
+            mem: None,
         }
     );
 }
@@ -509,6 +512,7 @@ fn no_memory_reading_steps_the_count_down() {
 
 mod host_report_only;
 mod idle_io;
+mod limit;
 mod mirror;
 mod pids;
 mod reasons;

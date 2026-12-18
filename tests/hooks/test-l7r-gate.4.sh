@@ -209,6 +209,7 @@ echo "jobs=${CARGO_BUILD_JOBS:-unset} token-0=$t flags=${CARGO_MAKEFLAGS:+set}" 
 exec "$CARGO_TOOLS" "$@"
 EOS
 chmod +x "$TMP/cargo-jobs"
+export L7R_MEM_CGROUP="$TMP/no-cgroup"  # the machine's own limit, lowered or not, is no part of these cases (489 T76)
 develop v11; d11=$(git -C "$C" rev-parse develop)
 refresh_jobs() { # [VAR=value ...]: one refresh of develop's tip in a fresh tools directory under a scratch slot directory; its cargo's -j
   local t="$TMP/t11"; rm -rf "$t" "$TMP/jobs.log"; mkdir -p "$t"

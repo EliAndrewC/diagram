@@ -45,9 +45,10 @@ EOF
 printf '#!/usr/bin/env bash\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
 export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
-  L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
-# every section but 18 holds the two counted slots alone: no room slot past them
+  L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
+# every section but 18 and 20 holds the two counted slots alone: no room slot past them
 export L7R_BUILD_SLOTS_ROOM=0
+mkdir -p "$TMP/cgroup"; limit() { echo "$(($1 << 30))" > "$TMP/cgroup/memory.max"; }; limit 10
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
 last() { tail -n 1 "$1" 2>/dev/null; }
 fresh() { rm -rf "$TMP/target" "$CALLS" "$PHASES"; }
@@ -381,6 +382,39 @@ kill "$HELD_token_5"; wait "$tokw"
 is "tokens: built once a token freed" done "$(cat "$TMP/tok-ended" 2>/dev/null)"
 has "tokens: the wait booked as a slot-wait" "slot-wait:" "$(last "$PHASES")"
 release
+# 20. THE MEMORY LIMIT LOWERED (489 T76; `mem_limit.rs`): at 8 GiB one wide slot and 4 tokens, the container's own limit or the
+#     sampler's fresh `mem-limit` (the shared slice's); a stale one, the full limit and a count set by hand leave two and eight
+is_ceiling() { is "$1" "$2" "$(last "$CALLS" | cut -d' ' -f1)"; }
+fresh; hold slot-0; limit 8
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "limit 8: one wide slot, held: none taken" "mark="
+fresh
+L7R_BUILD_SLOTS_ROOM=2 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "limit 8: the room slots are shut with the second (489 T74's)" "mark="
+limit 10; fresh; hold slot-1
+L7R_BUILD_SLOTS_ROOM=2 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "limit 10: both wide slots held: a room slot taken" "mark=1"
+limit 8
+fresh
+L7R_BUILD_SLOTS=2 gate x > /dev/null
+is_ceiling "limit 8: a count set by hand stands" "mark=1"
+release; hold token-2 token-3
+# the token is freed once the build is seen waiting for one (`token-want` held), or after 10 s of no wait
+fresh; ( for _ in $(seq 200); do flock -n "$SLOTS/token-want" true 2>/dev/null || break; sleep 0.05; done; kill "$HELD_token_3" ) &
+gate x > /dev/null
+is "limit 8: four tokens, its own two held: it waited" 1 "$(last "$PHASES" | grep -c slot-wait:)"
+release; limit 10
+echo $((8 << 30)) > "$SLOTS/mem-limit"
+fresh; hold slot-0
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "the sampler's limit 8, the container's own 10: none taken" "mark="
+touch -d '-5 minutes' "$SLOTS/mem-limit"; fresh
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "a stale sampler's limit: the second slot taken" "mark=1"
+release; rm -f "$SLOTS/mem-limit" "$TMP/cgroup/memory.max"; fresh; hold slot-0
+L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
+is_ceiling "no limit read: the second slot taken" "mark=1"
+release; limit 10
 # a launcher killed mid-build leaves no broker holding tokens: the broker ends once its launcher is gone
 rm -f "$TMP/broker"
 bash -c '. "$1/scripts/hooks/lib/build-slot.sh"; build_slot_take "killed launcher" 900 x x measure; echo "$BUILD_SLOT_BROKER" > "$2"; exec sleep 60' _ "$C" "$TMP/broker" &

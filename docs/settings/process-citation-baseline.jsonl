@@ -153,7 +153,6 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"EVERY_S","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MAX_H","kind":"rust","init":"12"}
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MAX_BYTES","kind":"rust","init":"16 << 20"}
-{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MARGIN_GIB","kind":"rust","init":"7.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"ARGS_CAP","kind":"rust","init":"240"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"OTHER_CPU_CORES","kind":"rust","init":"2.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_PCT","kind":"rust","init":"5.0"}
@@ -283,7 +282,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"MUTEX_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SERIAL","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
-{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"DEFAULT","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"CEILING_S","kind":"rust","init":"900"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"NOTICE","kind":"rust","init":"Duration::from_secs(60)"}
 {"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}

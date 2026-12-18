@@ -55,6 +55,8 @@ pub mod log;
 pub mod make;
 // GUARD_EDIT_OK: feature 477 T697 - adding an operation, the map-work switch's reader
 pub mod map_work;
+// GUARD_EDIT_OK: feature 489 T76 - adding an operation, the live memory limit the sampler writes and the build slots read
+pub mod mem_limit;
 pub mod memuse;
 // GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
 pub mod names;

@@ -100,6 +100,33 @@ impl Sample {
     }
 }
 
+// The margin the sample `s` is counted over, bytes (489 T76): the knob's, else its own limit's - the lower of its `max` and its
+// shared slice's, else `max`, else the full one - less the headroom.
+fn margin_of(s: &Sample, env: &Env, max: Option<f64>) -> f64 {
+    use l7r_shared::mem_limit;
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a memory limit is far under 2^52 bytes"
+    )]
+    let less = |limit: u64| mem_limit::margin(limit) as f64;
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive count of bytes under 2^52"
+    )]
+    let whole = max.map(|m| m as u64);
+    env.margin_gib.map_or_else(
+        || {
+            less(
+                mem_limit::of_row(&s.row)
+                    .or(whole)
+                    .unwrap_or(mem_limit::FULL),
+            )
+        },
+        |g| g * GIB,
+    )
+}
+
 // The samples of `text` inside the window, and the lines that are none (no time, or no `anon`).
 fn samples(text: &str, since: &str, until: &str) -> (Vec<Sample>, usize) {
     let mut skipped = 0;
@@ -147,9 +174,10 @@ const COUNTERS: [&str; 4] = ["mem_some_us", "mem_full_us", "cpu_some_us", "oom_k
 
 impl Bucket {
     fn take(&mut self, s: &Sample, margin: f64, max: Option<f64>) {
+        // `margin` in bytes
         let anon = s.num("anon").unwrap_or(0.0);
         self.anon.push(anon);
-        self.over += usize::from(anon > margin * GIB);
+        self.over += usize::from(anon > margin);
         self.within += usize::from(s.num("max").or(max).is_some_and(|m| anon > m - GIB));
         if let (Some(comm), Some(rss)) =
             (s.row.get("top").and_then(Value::as_str), s.num("top_rss"))
@@ -315,13 +343,13 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         bucketed(window, beside, env, max, |s| (s.held, code(s, beside)));
     let _ = writeln!(
         out,
-        "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {} GiB (L7R_MEM_MARGIN_GIB, a GUESS knob)",
+        "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {:.2} GiB (the limit less 3, a GUESS; L7R_MEM_MARGIN_GIB sets one)",
         window.len(),
         first.utc,
         last.utc,
         (last.at - first.at) / 60.0,
         opt(max, GIB, 2),
-        env.margin_gib
+        margin_of(last, env, max) / GIB
     );
     let _ = writeln!(out, "  held | code | {COLUMNS}");
     let mut line = |label: String, coded: String, b: &Bucket, tree_h: f64| {
@@ -410,9 +438,10 @@ fn bucketed(
     let mut was: Option<Key> = None;
     for s in window {
         let key = key(s);
-        all.take(s, env.margin_gib, max);
+        let margin = margin_of(s, env, max);
+        all.take(s, margin, max);
         let row = rows.entry(key).or_default();
-        row.take(s, env.margin_gib, max);
+        row.take(s, margin, max);
         let mut counted = None;
         if let Some(b) = before {
             let rises: Vec<(&str, f64)> = COUNTERS

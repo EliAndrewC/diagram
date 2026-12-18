@@ -23,6 +23,7 @@ covers: BASE_S
 covers: SHORTEST_S
 covers: rust/gate/crates/rustc/src/rustc/slot/pool.rs
 covers: TOKENS_DEFAULT
+covers: TOKENS
 covers: RESERVED_DEFAULT
 ---
 

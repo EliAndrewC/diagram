@@ -58,6 +58,7 @@ fn between(at: u64) -> Seen {
         held: 2,
         slot: Some(0.5),
         pids: Some((100, 2048)),
+        mem: None,
     }
 }
 

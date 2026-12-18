@@ -99,3 +99,11 @@ eight whatever the places. Left for more data: the after half is 489 T81's. Fals
 four wide builds running; the slot and token waits together less than a quarter lower in hours as busy; or a kind's median build up
 by more than a quarter for more seconds than the waits saved. Any one sends it back to one room slot (`L7R_BUILD_SLOTS_ROOM=1` at
 once). The thresholds are GUESSes. Hold marks name the fourth place `room-2`.
+
+## Fewer under a lowered memory limit (489 T76)
+
+Adopted 2026-12-18 on the GM's words (`specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
+to time"): the wide slots and the compiler tokens are counted against the live limit at each look, 2 and 8 at 10 GiB, 1 and 4 at 8, the
+room slots shut with the second. The lane and the critical slot keep their widths, the tokens bounding the rustc of all. A count set by
+hand stands. Figures, falsifier and what is not measured: `docs/process/audits/builder-count-auto.md`, "A lowered memory limit steps it
+again".

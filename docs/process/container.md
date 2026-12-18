@@ -2,7 +2,7 @@
 
 *Project reference, split out of [`../CLAUDE.md`](../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
-**Load this file when:** launching or rebuilding the dev container, or something that used to work now fails with "command not found" / "No module named" / "resvg not found", or you are adding a permanent dependency or bumping the Python version.
+**Load this file when:** launching or rebuilding the dev container, or the coordinating session is told the memory limit changed, or something that used to work now fails with "command not found" / "No module named" / "resvg not found", or you are adding a permanent dependency or bumping the Python version.
 
 ---
 
@@ -53,3 +53,26 @@ grant script turned oomd's memory-pressure kill off for user@.service, verified 
 `oomctl dump`) and welcomes diagnostics without asking; the host user's home stays unreadable and nothing runs as root.
 A change is a change to the grant script, which the GM reviews and runs. A container without `/host-scripts` predates
 the mount and needs `launch-container --fresh`.
+
+## The memory limit lowered while work runs
+
+From time to time the GM lowers the memory the containers may use, from 10 GiB to 8 for a meeting or a screen share, and raises it
+again after (2026-12-18: "I want your work to continue, but then have it not interfere with what I am doing on the host"). The host's
+meeting mode lowers the cap of the slice all the containers share, which no file in the container shows; the memory sampler reads it
+through `host-diag`, beside the container's own `memory.max`, and the lower of the two counts.
+
+**What the coordinating session does.** `make lane-wait` ends with a line opening `lane: the memory limit changed`, with the old limit,
+the new one and what was stepped. Tell the GM what it says. Nothing else: stop no builder, set no count by hand, hold nothing. The same
+line comes when the limit is raised.
+
+**What steps by itself** (489 T76, `rust/guard/shared/src/mem_limit.rs`):
+
+| | at 10 GiB | at 8 GiB |
+|---|---|---|
+| builders | the recorded count | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
+| wide build slots | 2 and the 2 room slots | 1 |
+| compiler tokens | 8 | 4 |
+
+A builder at work keeps its tree and a build under way its place, so memory falls as they end. If no sampler runs (`make sampler`),
+only a change to the container's own `memory.max` is seen: `make sampler-start`. Under about 7 GiB the figures leave one slot and one
+token, and the kernel may still end a compile at the cap: say so to the GM.

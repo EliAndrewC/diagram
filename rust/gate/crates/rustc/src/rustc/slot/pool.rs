@@ -48,7 +48,7 @@ pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // THE COUNT (UNRESEARCHED, a knob for RN-205's reviewer): eight, the task line's start. 477 T621's fit (3.83 GiB base, 0.235 GiB a
 // rustc) puts 8 at 5.7 GiB, under the 9 rustc its samples bore (p99 7.94 GiB) and memguard's kill at about 9.3; T664's per-crate
 // peaks, unmeasured, judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = 8;
+pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_shared::mem_limit::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: GUESS
@@ -95,6 +95,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) count: usize,
     // The first token this run may take: `0` for a critical run, the reserve's size for any other.
     pub(in crate::rustc) from: usize,
+    // The cgroup whose live memory limit may lower the count (489 T76, `Slots::with_limit`); none: the count stands.
+    pub(in crate::rustc) cgroup: Option<PathBuf>,
 }
 
 impl Pool {
@@ -111,7 +113,19 @@ impl Pool {
             dir: dir.to_path_buf(),
             count,
             from: if critical { 0 } else { reserved },
+            cgroup: None,
         })
+    }
+
+    // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit (489 T76), never none. A token
+    // held past the lowered count is kept until its rustc ends.
+    fn range(&self) -> std::ops::Range<usize> {
+        use l7r_shared::mem_limit;
+        let count = self.cgroup.as_ref().map_or(self.count, |cg| {
+            let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
+            mem_limit::tokens(limit, self.count)
+        });
+        self.from.min(count.saturating_sub(1))..count
     }
 
     fn open(&self, name: &str) -> Option<File> {
@@ -127,7 +141,7 @@ impl Pool {
 
     // A token free at this instant, taken; none where every one this run may take is held.
     pub(in crate::rustc) fn take_free(&self) -> Option<File> {
-        (self.from..self.count).find_map(|i| {
+        self.range().find_map(|i| {
             let file = self.open(&format!("token-{i}"))?;
             locked(&file, LOCK_EX | LOCK_NB).then_some(file)
         })
@@ -179,7 +193,7 @@ impl Pool {
                 (w.say)(&format!(
                     "rust-checks: waiting on a compiler token, {} s so far (477 T700: all {} held)\n",
                     waited.as_secs(),
-                    self.count - self.from
+                    self.range().len()
                 ));
             }
             std::thread::sleep(w.poll);

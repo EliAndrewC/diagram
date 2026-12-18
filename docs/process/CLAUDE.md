@@ -14,7 +14,7 @@ Look here when you change how work is organized, a guard or check names an ident
 - `guards/` - what the guards enforce and where their rulings stand (its own index).
 - `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and the ledger of what covers each.
 - `worktrees.md` - the trees, branches and tiers: starting work, a sync or pool block, a push conflict.
-- `container.md` - the dev container: a missing program, a new dependency.
+- `container.md` - the dev container: a missing program, a new dependency, the memory limit lowered by the GM.
 - `spec-kit-and-reviews.md` - the constitution in full, a review subagent's new rule, spec-kit's hooks.
 - `reviews.md` - which review check is owed, and when.
 - `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measured evidence behind them.
