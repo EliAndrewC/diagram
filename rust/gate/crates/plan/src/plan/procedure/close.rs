@@ -26,9 +26,6 @@ use super::AS;
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
-// The process-format runs' directory under the git common directory, `<UTC>/<IDENT>.md` a bundle.
-const RUNS: &str = "l7r-process-format";
-
 // The evidence `make procedure-close` is given, each a path.
 pub(super) struct Evidence<'a> {
     pub format: &'a str,
@@ -70,21 +67,39 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
         return (!format_ruled(root, ident, &reply)).then(|| format!("is a ruling recorded on no format trigger of {ident} - give the round arbiter's reply to the one make arbiter-ask SUBJECT={ident}-format, as recorded in arbiter.jsonl (old_text_to_arbiter)"));
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    let Runs { named, all } = Runs::of(common, ident, text);
+    let bundle = lines.iter().find_map(|l| l.strip_prefix("BUNDLE: "));
+    let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
+    let named = bundle.and_then(|b| Path::new(b).parent().and_then(run));
+    let root = common.join("l7r-process-format");
+    let mut runs: Vec<String> = std::fs::read_dir(&root)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|d| d.join(format!("{ident}.md")).is_file())
+        .filter_map(|d| run(&d))
+        .collect();
+    runs.sort();
     let clean = !lines.iter().any(|l| l.ends_with(": BROKEN"))
         && lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str());
-    let earlier = earlier(&all, named.as_deref());
+    let earlier: Vec<&String> = runs
+        .iter()
+        .filter(|r| named.as_ref().is_some_and(|n| *r < n))
+        .collect();
     if !clean && earlier.len() < 2 {
         return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's ruling on the format trigger"));
     }
-    match (&named, all.last()) {
+    match (&named, runs.last()) {
         (Some(n), Some(m)) if n == m => {}
         (n, m) => return Some(format!("is not the verdict on {ident}'s newest process-format bundle (it names run {}, the newest is {}) - give the last run's verdict", n.as_deref().unwrap_or("none"), m.map_or("none", String::as_str))),
     }
     if clean {
         return None;
     }
-    let seen = bundles(common, ident, &earlier);
+    let seen: Vec<String> = earlier
+        .iter()
+        .filter_map(|r| std::fs::read_to_string(root.join(r).join(format!("{ident}.md"))).ok())
+        .collect();
     let old: Vec<String> = findings(text)
         .into_iter()
         .filter(|f| !new_ground(&seen, f))
@@ -97,72 +112,6 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
         })
         .collect();
     (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
-}
-
-// The process-format runs of an ident under a git common directory, and the one a verdict was given on.
-struct Runs {
-    // The run the verdict's `BUNDLE:` line names.
-    named: Option<String>,
-    // Each run directory (its UTC time) holding a bundle of the ident, oldest first.
-    all: Vec<String>,
-}
-
-impl Runs {
-    fn of(common: &Path, ident: &str, text: &str) -> Self {
-        let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
-        let named = text
-            .lines()
-            .find_map(|l| l.trim().strip_prefix("BUNDLE: "))
-            .and_then(|b| Path::new(b).parent().and_then(run));
-        let mut all: Vec<String> = std::fs::read_dir(common.join(RUNS))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-            .filter(|d| d.join(format!("{ident}.md")).is_file())
-            .filter_map(|d| run(&d))
-            .collect();
-        all.sort();
-        Self { named, all }
-    }
-}
-
-// The runs of `all` before the one `named`; none where none is named.
-fn earlier<'a>(all: &'a [String], named: Option<&str>) -> Vec<&'a str> {
-    all.iter()
-        .map(String::as_str)
-        .filter(|r| named.is_some_and(|n| *r < n))
-        .collect()
-}
-
-// The text of `ident`'s bundle in each of `runs`.
-fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<String> {
-    runs.iter()
-        .filter_map(|r| {
-            std::fs::read_to_string(common.join(RUNS).join(r).join(format!("{ident}.md"))).ok()
-        })
-        .collect()
-}
-
-// The run and the files found at fault of a process-format reply `text` on `ident` that ends the stopping rule by
-// `new_ground_fixed` (490 T51): on the ident's newest bundle under `common`, a third run or later, counting findings, every one
-// new ground ([`new_ground`]) - the class [`format_refusal`] passes; None otherwise. Whether the fix stands is the caller's.
-#[must_use]
-pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String, Vec<String>)> {
-    let Runs { named, all } = Runs::of(common, ident, text);
-    let named = named.filter(|n| all.last() == Some(n))?;
-    let counted = format!("process-format: {ident} - ");
-    let earlier = earlier(&all, Some(&named));
-    let found = findings(text);
-    if earlier.len() < 2 || found.is_empty() || !text.lines().any(|l| l.starts_with(&counted)) {
-        return None;
-    }
-    let seen = bundles(common, ident, &earlier);
-    let files = found
-        .iter()
-        .map(|f| f.0.filter(|_| new_ground(&seen, f)).map(str::to_owned))
-        .collect::<Option<Vec<_>>>()?;
-    Some((named, files))
 }
 
 // Whether the round arbiter's `reply` is recorded on `ident`'s format trigger (485 T79): a row of some feature's `arbiter.jsonl`
@@ -207,25 +156,17 @@ pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
 
 // Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
 // earlier bundle's section of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
-// file or words cannot be classed, so is not; one quoting several passages is new ground only where each is (490 T51, T53: the
-// pair read as one string stood in no bundle, so a passage an earlier run saw passed as a fix's).
+// file or words cannot be classed, so is not.
 fn new_ground(seen: &[String], (file, words): &(Option<&str>, Option<&str>)) -> bool {
     let (Some(file), Some(words)) = (file, words) else {
         return false;
     };
     let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
-    let passages: Vec<String> = JOINED.split(words).flatten().map(one).collect();
-    !seen.iter().any(|bundle| {
-        let text = one(&section(bundle, file));
-        passages.iter().any(|p| text.contains(p))
-    })
+    let words = one(words);
+    !seen
+        .iter()
+        .any(|bundle| one(&section(bundle, file)).contains(&words))
 }
-
-// What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's
-// opening one.
-static JOINED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    super::super::sections::re(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
-});
 
 // The fenced text a bundle holds under its `### <file>` heading (`checks::process_idents::review`'s `bundle_text`), empty where
 // it holds none.

@@ -25,7 +25,6 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::test_files;
-use l7r_shared::checks::arbiter::iso_seconds;
 use l7r_shared::{builder_queue, procedure};
 
 use super::STAGING;
@@ -306,8 +305,7 @@ const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 // whose ident has no passing process-format verdict, why it is refused; none where one has passed, the ident is in the old layout
 // (its conversion's close-out runs process-format), or the brief is a later one (a fix round or a lane repair, whose close-out
 // has not yet run). A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)`
-// for the ident with no rule ruled BROKEN, a third run's whose every finding is new ground, its fix committed ([`new_ground_stands`],
-// 490 T51), or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
+// for the ident with no rule ruled BROKEN, or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
 // that ident's bundle in a run directory under `l7r-process-format/`. WHY: 485 T39's opening check passed
 // `COORDINATOR_KEPT_AWAKE` with no bundle ever written for it, so its close-out's three runs judged the earlier conversion's text
 // beside the citations (T42's findings).
@@ -327,65 +325,26 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
         .map(|e| e.path())
         .filter(|run| run.join(format!("{id}.md")).is_file())
         .filter_map(|run| std::fs::read_to_string(run.join(format!("{id}-verdict.md"))).ok())
-        .any(|text| passes(&text, id) || new_ground_stands(o, &text, id))
-        || closed_out(o, id);
-    (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
+        .any(|text| passes(&text, id))
+        || closed_out(&o.common.join(CLOSE_OUT), id);
+    (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
 }
 
 // Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/workflows/close-out.js`, step 1,
 // 485 T94), the mirror guard refusing a copy beside the bundle.
 const CLOSE_OUT: &str = "l7r-close-out";
 
-// Whether a file of the close-out's replies ([`CLOSE_OUT`]) is a process-format reply passing for `id` (485 T128): its count line
-// names the ident with no finding and no rule is ruled BROKEN, or its new-ground findings' fix stands ([`new_ground_stands`]). A round arbiter's ruling saved there names no ident, so it is none here; a
+// Whether a file under `dir` (the close-out's replies) is a process-format reply passing for `id` (485 T128): its count line names
+// the ident with no finding and no rule is ruled BROKEN. A round arbiter's ruling saved there names no ident, so it is none here; a
 // ruling counts beside its bundle under `l7r-process-format/`.
-fn closed_out(o: &Of, id: &str) -> bool {
-    std::fs::read_dir(o.common.join(CLOSE_OUT))
+fn closed_out(dir: &Path, id: &str) -> bool {
+    std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
         .filter_map(|e| std::fs::read_to_string(e.path()).ok())
         .filter(|text| serde_json::from_str::<serde_json::Value>(text).is_err())
-        .any(|text| passes(&text, id) || new_ground_stands(o, &text, id))
-}
-
-// Whether `text` is a process-format reply on `id` that the stopping rule ends by `new_ground_fixed` with its fix standing (490
-// T51): a third run or later on the ident's newest bundle, every finding new ground (`l7r_gate_plan::plan::new_ground_run`, the
-// class `make procedure-close` passes), and each finding's file changed at the tree's base by a commit authored after that bundle
-// was written. The author's time, which a cherry-pick or a merge keeps, so an earlier round's fix filed late is none. A commit is
-// held to its file, never to the words found: a fix that adds a missing bullet leaves them standing (490 T01's run 3).
-// WHY: that ending has no further run, so no 0-finding reply is ever written, and 490 T01's brief needed an arbiter ask.
-fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
-    let Some((run, files)) = l7r_gate_plan::plan::new_ground_run(o.common, id, text) else {
-        return false;
-    };
-    let Some(bundled) = run_seconds(&run) else {
-        return false;
-    };
-    let base = if o.staged { STAGING } else { "HEAD" };
-    files.iter().all(|file| {
-        let args = ["log", "--format=%aI", base, "--", file];
-        crate::git_out(o.clone, &args).is_ok_and(|out| {
-            String::from_utf8_lossy(&out.stdout)
-                .lines()
-                .filter_map(iso_seconds)
-                .any(|at| at > bundled)
-        })
-    })
-}
-
-// A run directory's UTC time, `20261218T130415Z`, as epoch seconds; None where its name is none.
-fn run_seconds(run: &str) -> Option<f64> {
-    let part = |from: usize, to: usize| run.get(from..to);
-    iso_seconds(&format!(
-        "{}-{}-{}T{}:{}:{}+00:00",
-        part(0, 4)?,
-        part(4, 6)?,
-        part(6, 8)?,
-        part(9, 11)?,
-        part(11, 13)?,
-        part(13, 15)?
-    ))
+        .any(|text| passes(&text, id))
 }
 
 // Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and

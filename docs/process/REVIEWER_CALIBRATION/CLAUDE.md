@@ -1,6 +1,7 @@
 A reviewer's adversarialness is read by one measure for every reviewer, too harsh or too lenient against GUESS lines
 
-**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/reviews/src/reviews/calibration.rs`), by hand.
+**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/reviews/src/reviews/calibration.rs`), by hand and when
+`make process-owed` lists it owed.
 
 - `one_ident`: this ident alone records a reviewer's calibration; a reviewer's own decision points here for it.
 - `too_harsh`: a reviewer reads too harsh above `HARSH_WORDING` (0.25) of its findings fixed with no visible change, or above
@@ -11,8 +12,7 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
 - `min_runs`: under `MIN_RUNS` (20) runs a reviewer reads `too few runs`, neither harsh nor lenient.
 - `unread_said`: what the records cannot give is printed as such, with its count, never guessed into either measure.
 - `remeasured`: once 100 tasks have landed on `origin/main` after the last `measurements.jsonl` line's base, `make
-  reviewer-calibration JSON=1` is run and its line added with its date, command and base; until the trigger counts
-  promotions, the `promoted onto develop` ticks since the last line's base are counted by hand and the command is run at 100.
+  reviewer-calibration JSON=1` is run and its line added with its date, command and base.
 - `acts_on_nothing`: no reading tunes a reviewer while every line is a GUESS; the step that first acts on one is declared here
   before it acts.
 

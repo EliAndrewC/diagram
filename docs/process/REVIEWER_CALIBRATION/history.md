@@ -21,7 +21,7 @@
   being the builder's to name (479 T13's plan section).
 - **Taken**: the ledger reading, for the reason why.md's `too_harsh` gives.
 - **Rejected**: the `task` crate's wording check: it judges a task's commits, not a finding's fix.
-- **Reopens**: the first entry's falsifier: wording-only fixes, read by hand, that changed what the work says.
+- **Reopens**: none recorded.
 
 ## The overturn: every capped round's accept, or none until a ruling says (2026-12-07, 479 T13)
 
@@ -38,8 +38,11 @@
 
 - **Weighed**: an accept that closes the unit either way, leaving FR-028's overturn measure unread, against the round
   arbiter's ruling naming whether its reviewer was upheld or overturned (479 T29's line).
-- **Taken**: `reviewer` `upheld` or `overturned` on the ruling, read in `too_harsh` for the reason why.md gives;
-  `HARSH_OVERTURNED` 0.25, a GUESS (commit 50bf57451c); the old rulings left unrewritten, 194 silent (`unread_said`).
+- **Taken**: `reviewer` `upheld` or `overturned` on the ruling, which the round arbiter's form asks of a capped round's
+  `accept` (ROUND_ARBITER_RULES_AT_TRIPWIRE's); `too_harsh` reads the overturn share from that field alone over the rulings
+  that carry it, past `HARSH_OVERTURNED` 0.25, a GUESS (commit 50bf57451c: FR-028 names overturns, where the removed 0.05 was a
+  share of every accept). The rulings before it were not rewritten: each accept with no field is counted silent, in no share,
+  its number printed (`unread_said`; 194).
 - **Rejected**: rewriting the old rulings with a value: they are records, and no field of theirs says which.
 - **Reopens**: an accept recorded since 479 T29 counted silent.
 

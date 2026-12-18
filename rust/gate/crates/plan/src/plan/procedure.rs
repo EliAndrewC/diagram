@@ -156,7 +156,6 @@ pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, 
 
 pub(super) mod apply;
 pub(super) mod close;
-pub use close::new_ground_run;
 pub(super) mod take;
 
 #[cfg(test)]

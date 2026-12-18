@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::super::super::tick_gate;
-use super::{ident_of, new_ground_run, recorded, refusals, Evidence};
+use super::{ident_of, recorded, refusals, Evidence};
 
 // A process-format reply in the agent's form on the bundle `<root>/.git/l7r-process-format/<run>/<ident>.md`, which it writes.
 fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extra: &str) -> String {
@@ -341,21 +341,6 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     let got = refused(&reply(&[fix_wrote.clone(), seen]));
     assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
     assert!(got[0].contains("\"holds  across\""), "{got:?}");
-    // RED FIRST (490 T51, T53): two passages quoted on one WORDS line are classed each alone, in each form of joining them: the pair
-    // as one string stands in no bundle, so one an earlier run saw passed as new ground
-    for joined in ["\" and \"", "\", \"", "\"; \"", "\", and \""] {
-        let pair = broken(card, &format!("A fix wrote this.{joined}The rule holds"));
-        let got = refused(&reply(&[pair]));
-        assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
-        let both = broken(card, &format!("A fix wrote this.{joined}Another line."));
-        assert!(refused(&reply(&[both])).is_empty(), "{joined}");
-    }
-    // a passage's own inner quotation is no second one
-    let inner = broken(card, "A fix wrote (\"the rule holds\") this.");
-    assert!(refused(&reply(&[inner])).is_empty());
-    // an empty quotation cannot be classed
-    let got = refused(&reply(&[broken(card, "")]));
-    assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
     // a finding with no AT or WORDS cannot be classed
     let got = refused(&reply(&["no_title: BROKEN\nWHY: w\n".to_owned()]));
     assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
@@ -385,49 +370,6 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     );
     let again = got.iter().any(|w| w.starts_with("FORMAT=f2 does not pass"));
     assert!(again, "{got:?}");
-}
-
-// RED FIRST (490 T51): the verdict `new_ground_fixed` ends on is read by `make builder-brief`'s opening check too, its run and the
-// file of each finding given: None for a second run's, one not on the newest bundle, one with a finding an earlier run saw or
-// naming no file, one counting nothing and one of another ident.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
-#[test]
-fn a_new_ground_run_gives_its_run_and_each_finding_s_file() {
-    let root = repo();
-    let common = root.join(".git");
-    let card = "docs/process/X_Y/CLAUDE.md";
-    let why = "docs/process/X_Y/why.md";
-    let reply = |bundle: &str, ident: &str, findings: &[String]| {
-        format!(
-            "BUNDLE: {bundle}\nprocess-format: {ident} - {} finding(s)\n{}",
-            findings.len(),
-            findings.concat()
-        )
-    };
-    let wrote = broken(card, "A fix wrote this.");
-    bundle(&root, "20261201T000000Z", "X_Y", &[(card, "The rule.\n")]);
-    let second = bundle(&root, "20261202T000000Z", "X_Y", &[(card, "The rule.\n")]);
-    let of = |text: &str| new_ground_run(&common, "X_Y", text);
-    assert_eq!(of(&reply(&second, "X_Y", &[wrote.clone()])), None);
-    let third = bundle(&root, "20261203T000000Z", "X_Y", &[(card, "x\n")]);
-    assert_eq!(of(&reply(&second, "X_Y", &[wrote.clone()])), None);
-    let passing = reply(&third, "X_Y", &[wrote.clone(), broken(why, "New.")]);
-    assert_eq!(
-        of(&passing),
-        Some((
-            "20261203T000000Z".to_owned(),
-            vec![card.to_owned(), why.to_owned()]
-        ))
-    );
-    for none in [
-        reply(&third, "X_Y", &[wrote.clone(), broken(card, "The rule.")]),
-        reply(&third, "X_Y", &[broken(card, "New.\" and \"The rule.")]),
-        reply(&third, "X_Y", &["no_title: BROKEN\nWHY: w\n".to_owned()]),
-        reply(&third, "X_Y", &[]),
-        reply(&third, "Z_W", &[wrote]),
-    ] {
-        assert_eq!(of(&none), None, "{none}");
-    }
 }
 
 // 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
