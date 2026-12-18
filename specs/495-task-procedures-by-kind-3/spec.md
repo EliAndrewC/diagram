@@ -41,11 +41,15 @@ tasks as individual files (477 T589's, moved by 489); the general question of fe
 
 ## User Scenarios & Testing
 
-### User Story 1 - The moved tasks, held until this spec is settled (Priority: P1)
+### User Story 1 - The moved tasks, not handed out until this spec is settled (Priority: P1)
 
 495 holds the 15 tasks of 485 that 489's move carried past 490's fill, each with its line, plan section, plan-review record, queue
-entry and holds (489 FR-004). They stay held by the move's hold until this spec's review is FAITHFUL, then are lifted (489 plan D9,
-D11 (e)).
+entry and holds (489 FR-004). No task of 495 is handed out before this spec's review is FAITHFUL (489 plan D9, D11 (e)): the queue
+puts forward a feature with no queue lines only when its spec's last verdict is FAITHFUL (`builder_queue/unqueued.rs` `ready`), and
+`make builder-next` offered none of 495's tasks (observed 2026-12-18, uncut `make builder-next`). The move placed no hold on 495's
+tasks: T01 to T14 carry holds from 485's pool runs, which the move carried over (489 FR-004), and T15 none (observed 2026-12-18,
+`pool-hold.json`). Those holds are not this feature's to lift; once the spec is FAITHFUL, T15 can be handed out and T01 to T14 stay
+held until their own holds are lifted.
 
 **Acceptance Scenarios**:
 
@@ -86,8 +90,12 @@ to 495's successor by the GM's routes (489 FR-013). This feature builds none of 
 
 - **FR-001**: 495 holds the 15 tasks 489's move placed in it, each with what the move carried (489 FR-004); an old reference
   resolves to the task here (489 FR-005) (US1 scenarios 1, 3).
-- **FR-002**: No task of 495 is handed out before this spec's review is FAITHFUL; then the move's hold on them is lifted (489 plan
-  D9, D11 (e); US1 scenario 2).
+- **FR-002**: No task of 495 is handed out before this spec's review is FAITHFUL; the queue puts forward a feature with no queue
+  lines only when its spec's last verdict is FAITHFUL (`builder_queue/unqueued.rs` `ready`), and `make builder-next` offered none of
+  495's tasks (observed 2026-12-18, uncut `make builder-next`). The move placed no hold on 495's tasks: T01 to T14 carry holds from
+  485's pool runs, which the move carried over (489 FR-004), and T15 none (observed 2026-12-18, `pool-hold.json`). Those holds are
+  not this feature's to lift; once the spec is FAITHFUL, T15 can be handed out and T01 to T14 stay held until their own holds are
+  lifted (489 plan D9, D11 (e); US1 scenario 2).
 - **FR-003**: Each task of 495 runs the procedure its kind names under 490's kinds, or the default where none applies (490 FR-002,
   FR-006); 495 adds no kind and no requirement past its tasks' own lines and plan sections (US2).
 - **FR-004**: 495 is bound by the cap as any feature is (489 FR-001, FR-013) (US3).
@@ -96,14 +104,16 @@ to 495's successor by the GM's routes (489 FR-013). This feature builds none of 
 
 - **SC-001** (FR-001): every `485 T<n>` to `495 T<n>` row of `specs/task-map.tsv` names an open or done box of 495's tasks.md, and
   `make` targets given `485 T<n>` act on that box.
-- **SC-002** (FR-002): before this spec's FAITHFUL, `make builder-next` offers no task of 495; after it, the move's hold on them is
-  gone and every other hold kept.
+- **SC-002** (FR-002): before this spec's FAITHFUL, `make builder-next` offers no task of 495; after it, the holds on 495's tasks
+  are exactly those that stood before.
 - **SC-003** (FR-003): each task of 495 closes under its kind's close-out, or the default's, its record readable where that close-out
   records it.
 - **SC-004** (FR-004): 489's SC-001 test, a feature of 99 tasks refused its 100th, passes; the cap is one setting for every feature
   (489 FR-003), so it holds for 495 unchanged, and 495 builds no test of its own.
 
 ## Review history
+
+- 2026-12-18, round 1: CHANGES REQUIRED, 1 item (no move hold on 495), applied.
 
 ## Assumptions
 
