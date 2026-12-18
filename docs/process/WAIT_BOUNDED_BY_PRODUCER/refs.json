@@ -133,7 +133,6 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/102-T165-T165.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "tests/hooks/test-finished-run-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
@@ -186,10 +185,6 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "specs/485-task-procedures-by-kind/tasks.md"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
-      "name": "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -490,10 +485,6 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
       "name": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
