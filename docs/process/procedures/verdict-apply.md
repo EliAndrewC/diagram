@@ -38,6 +38,8 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   - Pitfall: a reason restated from memory is what the decision quiz caught before 485 T130 dropped it (process-format.md,
     "The capture rules": the pilot's Q9), and a rule written for an owner no ident holds is what 485 T24's third run found five
     times.
+  - A card over the size with every named cut made is a size alone and owes no builder (490 T65): the next run reads it as it
+    stands. Pitfall: 490 T02's round 2 filed a builder for a card 240 bytes over.
 - Run `make process-refs IDENT=<IDENT>`, then `check process-idents`, `check house-style-delta` and `check md-size`, before the
   hand-in: the checks a conversion trips on, each in seconds.
   - Pitfall: `make quick` went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
@@ -51,4 +53,4 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   the round arbiter's ruling on its format trigger, judges the edit: the close-out cycle runs the bundle and the dispatch again
   after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to
   `make procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
-  - Pitfall: a set-aside finding is still open: it goes to a fix-round builder before the next run, or that run finds it again.
+  - Pitfall: a set-aside finding, a size alone excepted, is still open: it goes to a fix-round builder before the next run, or that run finds it again.

@@ -476,8 +476,8 @@ fn a_folded_note_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_
     );
 }
 
-// 477 T542: a filing goes onto `staging` at once from the coordinator's tree at `hand-in-base` `staged` alone - not off `staged`,
-// not from a pool tree, not from a directory in no repository; `cli_kind_wrote` (`make task-add`'s own entry, its kind asked) names
+// 477 T542: a filing goes onto `staging` at once from the coordinator's tree or a paperwork tree (490 T65) at `hand-in-base` `staged`
+// alone - not off `staged`, not from a pool tree, not from a directory in no repository; `cli_kind_wrote` (`make task-add`'s own entry, its kind asked) names
 // what a kept filing wrote, which the lane's `review::at_once` commits alone.
 #[test]
 fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alone() {
@@ -485,6 +485,12 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     let (_dir, b1) = pool("at-staged", &[], "staged", 0);
     assert!(at_staged(&coordinator(&b1)));
     assert!(!at_staged(&b1));
+    // RED FIRST (490 T65): and from a paperwork dispatch's marked tree, whose filing stayed uncommitted there, so the close-out's
+    // next make builder-brief, which reads `staging`, said `has no task T63` (490 T02's, 2026-12-18)
+    let paper = tree(&coordinator(&b1), "paperwork-close-out");
+    assert!(!at_staged(&paper));
+    crate::paperwork_tree::mark(&paper, "close-out", "t").unwrap();
+    assert!(at_staged(&paper));
     let nowhere = l7r_shared::tempdir::TempDir::new("at-staged-nowhere");
     assert!(!at_staged(nowhere.path()));
     let (_dir, b1) = pool("at-origin", &[], "", 0);

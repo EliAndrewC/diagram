@@ -4,7 +4,7 @@
 // box's builder, briefed off `staging`, wrote its section in a tree holding no stub, and the stub came after it, beside it - about 4
 // hand merges on 2026-12-14 (T511, T61, T527 and an archive stub), each `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
 //
-// So at `hand-in-base` `staged` a filing kept in the coordinator's tree (`task_add::coordinator::at_staged`) commits what it wrote,
+// So at `hand-in-base` `staged` a filing kept in the coordinator's tree or a paperwork dispatch's (490 T65) (`task_add::coordinator::at_staged`) commits what it wrote,
 // and only that, on the tree's HEAD - its box, its stub and its archive step's moves, laid onto HEAD's text by the tier review
 // carry's [`super::own::commit`] (477 T132, 484 T62), so another writer's uncommitted edit of the same files stays in the tree - and
 // files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed): the box and its stub
@@ -33,7 +33,7 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
 }
 
 // A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
-// where it was kept and `staged` (the coordinator's tree at `staged`); else the reply as it stands.
+// where it was kept and `staged` (the coordinator's or a paperwork tree at `staged`); else the reply as it stands.
 pub(crate) fn filed(
     root: &Path,
     (mut said, wrote): (Reply, Wrote),
@@ -56,12 +56,15 @@ pub(crate) fn filed(
         .lines()
         .find_map(|l| l.strip_prefix("task-add: ")?.split_once(" filed in "))
         .map_or_else(|| "a task".to_owned(), |(id, _)| id.to_owned());
-    let message = format!(
-        "{id} filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
-    );
+    let tree = match l7r_gate_task::paperwork_tree::of(root) {
+        Some(_) => "a paperwork tree",
+        None => "the coordinator's tree",
+    };
+    let message =
+        format!("{id} filed from {tree} with its plan stub, onto staging at once (477 T542)");
     match own::commit(root, &own, &message) {
         Ok(Some(sha)) => {
-            let _ = writeln!(said.stdout, "task-add: {id} committed alone on the coordinator's tree's HEAD as {sha} (477 T542), another writer's edit left in the tree");
+            let _ = writeln!(said.stdout, "task-add: {id} committed alone on {tree}'s HEAD as {sha} (477 T542), another writer's edit left in the tree");
         }
         Ok(None) => return said,
         Err(why) => {

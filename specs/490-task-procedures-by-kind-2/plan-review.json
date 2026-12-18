@@ -96,6 +96,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T65 (490 T02's close-out, trial 2, stopped twice on faults 490 T62 did not cover)": {
+   "sha256": "58aa9b101d58889df16620af0ad8851e7a498bbc5a5edd6c8148f0760ab40584",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "87a66a3585e7a127355a00cdcdbb342721c03016ad57eaed77672452df376806",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -557,6 +569,52 @@
      "summary": "POOL_TREES_KEPT_BUSY's run_list line and BUILDER_SCHEDULING_POLICY's ident.json are updated to match",
      "class": "within",
      "why": "Records of the changed behavior and its test file; no new rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T65 (490 T02's close-out, trial 2, stopped twice on faults 490 T62 did not cover)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-1",
+     "summary": "A filing in a marked paperwork tree is committed alone and filed onto staging at once; having the brief read the paperwork tree's own tasks.md is weighed and not taken; a pool tree's filing still waits for its hand-in",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-18 words to make the improvements a trial shows before the next trial. The task line allows 'file or brief it where both see it'; filing on staging does so, and also puts the line in the builder's tree."
+    },
+    {
+     "id": "T65-2",
+     "summary": "Every judge dispatched on a bundle gets a prompt the script builds from the returned path; a step that returned no path stops with its judge not dispatched",
+     "class": "within",
+     "why": "The task line's item 2 asks for exactly this in every step that dispatches on a bundle. The stop leaves nothing recorded as judged that was not."
+    },
+    {
+     "id": "T65-3",
+     "summary": "A reply lacking the line its record command reads is asked for once more with the path, then the close-out stops with nothing recorded or filed",
+     "class": "within",
+     "why": "The task line's item 3 allows stopping or dispatching again; the plan does both in order. It covers trial 1's false clean as well as trial 2's -1, and keeps FR-005's close-out judged."
+    },
+    {
+     "id": "T65-4",
+     "summary": "A set-aside terse_card whose named cuts are all made, only its size left over, files no builder; other findings still go to one, a list the count does not match goes whole, and the next format run reads the card under the unchanged stopping rule",
+     "class": "within",
+     "why": "The task line's item 4. No finding is dropped: the card is judged again by the next run, and doubt resolves toward sending the whole list."
+    },
+    {
+     "id": "T65-5",
+     "summary": "Fixed beside them: the drift step counts from the VERDICT lines, so a reply whose one finding is MISLABELED no longer passes as clean",
+     "class": "within",
+     "why": "A check that passed bad work is a defect in the same step, and known defects are fixed as found; it makes the requested close-out do its job."
+    },
+    {
+     "id": "T65-6",
+     "summary": "Order and budget: one landing, before 490 T03's close-out",
+     "class": "within",
+     "why": "Matches the task line and the GM's order of improvements first, then the next trial; nothing here starts the rollout that waits for his go."
     }
    ]
   }
