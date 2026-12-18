@@ -1211,6 +1211,72 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::reviewer-calibration#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: REVIEWER_CALIBRATION.unread_said",
+  "code": "f3c5782cfa357f62",
+  "note": "runs the command whose report prints the gaps",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::reviewer-calibration#REVIEWER_CALIBRATION@2": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: REVIEWER_CALIBRATION.remeasured",
+  "code": "f3c5782cfa357f62",
+  "note": "JSON=1 gives the line the decision says to add to measurements.jsonl",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
  "Makefile::task-start#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
@@ -1673,6 +1739,39 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::reviewer_of#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "f985e8b760b78c04",
+  "note": "requires upheld or overturned on a round's accept, the field too_harsh reads",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/arbiter/src/arbiter/commands.rs::ask_cli#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -4398,6 +4497,501 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::Figures.reading#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.min_runs",
+  "code": "f696e20beb95ac81",
+  "note": "under MIN_RUNS reads TooFew before either side",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::Figures.reading#REVIEWER_CALIBRATION@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "f696e20beb95ac81",
+  "note": "either share strictly above its line reads harsh",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::Figures.reading#REVIEWER_CALIBRATION@3": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_lenient",
+  "code": "f696e20beb95ac81",
+  "note": "needs both the pass rate above its line and enough regressions",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::HARSH_OVERTURNED#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "258114be9f4442bc",
+  "note": "0.25, as decided",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::HARSH_WORDING#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "2308a033ef470a05",
+  "note": "0.25, as decided",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::LENIENT_PASS#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_lenient",
+  "code": "e5a1c6f0a125ea43",
+  "note": "0.9, as decided",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::LENIENT_REGRESSIONS#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_lenient",
+  "code": "2bd76381861c779e",
+  "note": "1, as decided",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::MIN_RUNS#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.min_runs",
+  "code": "9d91118830f5c1ee",
+  "note": "20, as decided",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::arbiter#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "6b8a200eab450840",
+  "note": "overturns counted from the round ruling's reviewer field alone",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::arbiter#REVIEWER_CALIBRATION@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.unread_said",
+  "code": "6b8a200eab450840",
+  "note": "silent accepts and asks counted apart, in no share",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::mark#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_lenient",
+  "code": "f3824526074c7fbc",
+  "note": "a mark counts only against passing runs whose subject names the change",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::mark#REVIEWER_CALIBRATION@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.unread_said",
+  "code": "f3824526074c7fbc",
+  "note": "untied and unreadable marks kept by name",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::read#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.one_ident",
+  "code": "c646eb0e8f181549",
+  "note": "one reading over the ledger, every feature's rulings and the task marks, for every reviewer",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::report#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.unread_said",
+  "code": "ef1d045ea3fdbc83",
+  "note": "line 437 prints \"the ledger's rows above its measured table ... so not read\" with no count, where CLAUDE.md says \"printed as such, with its count\" and why.md lists those rows among the gaps given \"each with its count\"; fix: code; effect: a reader cannot see how many ledger rows the figures leave out",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/reviews/src/reviews/calibration.rs::wording#REVIEWER_CALIBRATION": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: REVIEWER_CALIBRATION.too_harsh",
+  "code": "6766b5831db396ea",
+  "note": "paperwork rows only, fixed by the acted-on words, the either-way line kept apart as cannot tell (the FIXED and EITHER definitions are not in the bundle)",
+  "pages": {
+   "REVIEWER_CALIBRATION": {
+    "blocks": [
+     "94fcc6a8faaca351",
+     "be9767f660a0e50d",
+     "735648c01b59c78d",
+     "8b3a8bba7bc9d64a",
+     "4aad343a3b3c8c86",
+     "a53fe55aa9520f5b",
+     "28c1694a163780ef",
+     "cc39e1b7d6948369",
+     "011ecb1d4c4b7665",
+     "5795fcb43efc8a04",
+     "d0986a5a5c7ac5c9",
+     "d71583fc9a349ab3",
+     "c8da40f5fd5ecdca",
+     "3507f86f72aa558a",
+     "a94851532914685c",
+     "c4916ebf0f20a0d5",
+     "fb934945d1d4ffac",
+     "8003790bcc8ebec1"
+    ],
+    "ident": "74157a24c99fda7f"
+   }
+  },
+  "research": "cb64fa0f4f8c3971",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/closing.rs::fix_hold#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
