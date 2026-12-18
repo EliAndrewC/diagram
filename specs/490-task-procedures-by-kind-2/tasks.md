@@ -51,3 +51,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T58 [kind: local/tooling] builder-confine's plan-read refusal prints an escape that a search cannot use: PLAN_READ_OK="<reason>" grep ... specs/<feature>/plan.md is refused again, because drop_search_segments (rust/guard/shared/src/escape.rs) drops the whole segment of a searcher, its leading assignment with it; only a trailing "# PLAN_READ_OK: <reason>" in that segment is read. Refused twice on 2026-12-18 (14:41:56, 14:42:00). Keep a searcher's leading assignments, or print the trailing form
       research: rendering
+- [ ] T59 [kind: local/tooling] cite BUILDER_SCHEDULING_POLICY in rust/guard/src/guards/pool_idle_hooks.rs where it applies the scheduling policy at the Stop (make builder-next's offer read by the pool-idle Stop), as a PROCESS: comment beside the site - split from 490 T02's queue entry, whose opening check refused the file as citing no BUILDER_SCHEDULING_POLICY (a conversion reaches only files already citing its ident, spec US2 scenario 5); none if the file applies no rule of it
+      research: rendering
