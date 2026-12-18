@@ -15,3 +15,9 @@ The session's proposal, in its own words (489#8), which his yes answers: retire 
 > Yes, please open the feature to retire Spec Kit and file the two measurements. Thank you. And the measurements can just be added to the unheld work so that they go into the queue in the appropriate place, which I'm guessing is probably towards the back of the queue, since this is important but probably less urgent than, uh, a lot of our performance fixes and such. Thanks
 
 (the GM, 2026-12-18)
+
+## 2026-12-18: "specify" is not Spec Kit's word
+
+> FWIW, speckit doesn't own the word SPECIFY so I don't see why we'd need to change rules with the word `specify` in them
+
+(the GM, 2026-12-18, on the plan review's note that whether the `SPECIFY_*` names stay is his to say. As the session reads it: a name, setting or sentence is not changed for holding "specify"; `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` keep their names. Spec Kit's own folder, `.specify/`, still goes, as the approved proposal has it.)
