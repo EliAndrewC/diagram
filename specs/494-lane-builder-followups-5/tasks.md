@@ -1,13 +1,13 @@
 # Tasks - feature 494, a further successor claimed by make task-move (489 D9)
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t14.md`
 - `tasks/02-t15-to-t26.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [x] T27 (moved from 477 T719) [kind: speed/tooling] a builder's first make builder-checks cover is cold since 477 T678: the tree's pre-warm builds no coverage build (rust/gate/crates/rustc/src/rustc/prewarm.rs, 'builders run no coverage'), so the instrumented build of the changed crates is compiled inside the builder's run; measure that build's seconds and memory over a week of builder-checks cover steps (rust-checks cover Phase lines from pool trees) and, if it passes a minute a builder, warm the coverage build of the handout's likely crates beside the test build, its memory judged against 477 T664's per-crate peaks Withdrawn 2026-12-18: moot: builders run no coverage (the GM 2026-12-18, 489 request.md 'builder coverage was a misreading'; 489 T69 turns BUILDER_COVER off by default), so a builder's first coverage build no longer happens to pre-warm
-      research: rendering
 - [ ] T28 (moved from 477 T725) [kind: local/tooling] a plan block's round-3 trigger fires on a task whose section is still make task-add's unfilled template, costing an arbiter dispatch each time (2026-12-17: 477 T648 ~02:2xZ and 477 T649 ~10:4xZ, both ruled accept - 'the CLEAR round reviewed an empty template', the bundle counting 0 rounds after the 2026-12-16T22:46:13Z epoch while the trigger said 3): the round counter counts no review of an unfilled template, and the trigger and the bundle read the same count; tested
       research: rendering
 - [ ] T29 (moved from 477 T724) [perf] [kind: speed/tooling] [benefit: unknown, GUESS] feature_approval_hooks::at_rev (rust/guard/shared/src/guards/feature_approval_hooks.rs) reads a revision's feature directory with one git show a file - 477's 377 archive/tasks-done parts each a process - so glyph.rs's last_reopening walk (up to 200 revisions) ran minutes wherever its clock key missed (477 T716 sampled a hand-in's tick at ~19 git processes a second for 5-6 min; 477 T716 kept the hold off it while the step-back switch is off, but reviews checkpoint status, the guard's reopening check and an on switch still pay it): read each revision's files in one git cat-file --batch (speckit::tasks::blobs), measured before and after
