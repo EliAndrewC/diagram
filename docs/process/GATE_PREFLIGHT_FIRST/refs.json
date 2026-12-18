@@ -123,14 +123,15 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/022-T28-T28.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/050-T72-T72.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/078-T115-T115.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/11-t22-to-t28.md",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
     "specs/492-lane-builder-followups-3/arbiter.jsonl",
     "tests/hooks/test-gate-write-hooks.sh"
   ],
@@ -630,19 +631,19 @@
       "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {

@@ -237,11 +237,11 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/050-T72-T72.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/078-T115-T115.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/089-T141-T141.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/spec.md",
-    "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
@@ -707,15 +707,15 @@
       "rule": "NO_POLLING.busy_waits"
     },
     {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "NO_POLLING.busy_waits"
     },
     {
       "file": "specs/485-task-procedures-by-kind/request.md",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {

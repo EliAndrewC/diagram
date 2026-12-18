@@ -213,20 +213,20 @@
     "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
     "specs/477-lane-builder-followups/archive/tasks-done/511-T695-T695.md",
     "specs/477-lane-builder-followups/archive/tasks-done/525-T633-T633.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/564-T713-T756.md",
     "specs/477-lane-builder-followups/plan-review.json",
-    "specs/477-lane-builder-followups/tasks/30-t703-to-t724.md",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/077-T116-T116.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/095-T131-T131.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/054-T65-T65.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/075-T116-T116.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/102-T165-T165.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md",
-    "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
-    "specs/494-lane-builder-followups-5/tasks.md",
+    "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
   "names": [
@@ -924,10 +924,6 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
       "name": "specs/483-process-ident-format/archive/tasks-done/049-T59-T59.md"
     },
     {
@@ -941,10 +937,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
       "name": "specs/485-task-procedures-by-kind/tasks.md"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
-      "name": "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
@@ -1569,19 +1561,23 @@
       "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md",
-      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks/04-t88-to-t112.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
