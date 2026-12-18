@@ -11,9 +11,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - none: no map, sheet, glyph or placement changes
 
 ## Tasks
-- [x] T06 [kind: mechanism/tooling] (waits: T03 T05 land) 489 plan step 2d, the readers moved onto the resolver (D10; FR-005, FR-008): every reader step 2a recorded resolves an old reference through speckit/moved.rs; SC-002 in a test feature, and SC-003's scratch clone with the closed directories removed
-      research: rendering
-      verify: DONE. T06's hand-in 4e509b75c1 on develop; its Leaves-open rest T27 handed in (ec9d7c7ea8)
 - [ ] T07 [kind: local/tooling] (waits: T06 lands; the session runs it, D11) 489 plan step 3, the moves (D11; US3, FR-007): run by the session once no pool tree holds a 477 or 485 task and no hand-in of one is unlanded - make task-move F=477 TO=489, then F=485 TO=490, filed by make file-staged; resume on the new references once on develop; 477's and 485's Status Closed naming every successor; SC-003 checked
       research: rendering
 - [ ] T12 [kind: local/tooling] flow case: a tier repair handed in keyed 'main r<n>' (repair_of r<n>, no handed_in) lifts the correctness tier's wait on the change it repairs and the promotion moves develop - the flow world (rust/gate/crates/lane/src/flow/tests.rs) hands in only as 900 T01, so it needs an ejected repair commit and a pool tree held as main r<n>; 489 T09 pinned it in snapshot/tests/waits.rs's r603 replay only
