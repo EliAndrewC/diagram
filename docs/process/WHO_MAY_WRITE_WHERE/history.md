@@ -13,9 +13,10 @@
   cycle's uncommitted rows - staging only its own hunks, or each cycle its own ledger file merged at landing.
 - **Rejected**: a ledger file a cycle, merged at landing: one ledger stays for every reader, with no merge at landing (commit
   ca1daa8920's decisions).
-- **Taken**: its own rows alone, written by `make ledger-owed ... COMMIT=` in a private index and moved onto HEAD, since staging
-  hunks in the shared index cannot be the commit itself (a pathspec commit takes the working tree's text; commit ca1daa8920);
-  the guard then refuses any git commit of the ledger by a spec agent, `ledger_by_tool` (why.md).
+- **Rejected**: staging its own hunks in the shared index: that cannot be the commit itself, since a pathspec commit takes the
+  working tree's text (commit ca1daa8920).
+- **Taken**: its own rows alone, written by `make ledger-owed ... COMMIT=` in a private index and moved onto HEAD
+  (commit ca1daa8920); the guard then refuses any git commit of the ledger by a spec agent, `ledger_by_tool` (why.md).
 - **Reopens**: a cycle's rows lost or carried by another cycle's commit.
 
 ## A builder's writes: anywhere, or its own tree (2026-12-01, 470 T06)
@@ -61,14 +62,14 @@
   feature's archive where it covers none (481 T16's line).
 - **Taken**: the make-only and builder-tree rows to this ident beside their narrower ones, and the builder-confine and
   spec-commit rows, whose guards cited no ident, to this ident alone, as a builder writing only in its tree and a spec cycle
-  committing only in its own feature are who may write where; the rows were moved verbatim here then, read at 5657917e50.
+  committing only in its own feature are who may write where.
 - **Reopens**: either guard's rules claimed by a narrower ident of their own.
 
 ## The guards' rows: kept here, or pointed to their narrower idents (2026-12-16, 485 T140)
 
-- **Weighed**: keeping the three guard rows 481 T06, T09 and T10 moved here, which recorded each of the make-only,
-  builder-tree and coordinator rules a second time beside its narrower ident (485 T50's line), against card rules pointing to
-  those idents and the rules of the two guards no narrower ident holds written here.
+- **Weighed**: keeping the three guard rows 481 T06, T09 and T10 moved here, of which the coordinator row
+  recorded its rules a second time beside its narrower ident (485 T50's line), against card rules pointing to the narrower
+  idents and the rules of the two guards no narrower ident holds written here.
 - **Rejected**: keeping the rows: a rule recorded twice drifts in one copy, as this ident's coordinator row had, still naming
   the letters (a) to (g) its narrower ident had replaced by named rules.
 - **Taken**: the pointers `make_only`, `pool_trees` and `coordinator`, cited at each guard's file after its owner, and

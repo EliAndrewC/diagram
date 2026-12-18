@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "BUILDER_CONFINE_OK and SPEC_COMMIT_OK escapes, by make guard-log GUARD=builder-confine and GUARD=spec-commit, above 5 of the last 50 landed tasks (10%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-16); or a builder write or a spec-agent commit found landing outside its place unrefused"
+      "case": "`BUILDER_CONFINE_OK` and `SPEC_COMMIT_OK` escapes, by `make guard-log GUARD=builder-confine` and `GUARD=spec-commit`, above 5 of the last 50 landed tasks (10%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-16); or a builder write or a spec-agent commit found landing outside its place unrefused"
     }
   ],
   "enforcement": [
