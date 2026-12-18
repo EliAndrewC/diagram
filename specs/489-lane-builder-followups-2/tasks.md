@@ -46,6 +46,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T74 [kind: speed/tooling] a fourth place for wide builds, trialled: in 489 T56's replay of 2026-12-17 21:00Z..12-18 15:05Z (4,281 wide builds and 810 lane builds) a fourth place that takes any build cuts the wait from 21,422 s to 6,662 s (69%) in arrival order, where shortest first on today's places cuts 18 to 21% and an express lane admitted by predicted length cuts no more than the plain place does (6,628 s). The replay charges nothing for memory or for builds slowed by sharing 22 cores, so the trial measures both: anon's peak against the ~9.3 GiB kill (6.03 GiB in the window) and the median build of each kind before and after; rust/gate/crates/rustc/src/rustc/slot.rs's room slot and its memory gate are where the place is set (docs/records/measurements/2026-12-18/slot-queuing/results.md)
       research: rendering
+- [ ] T75 [kind: local/tooling] the lane runner's resume of an ended run-list builder ignores make pool-hold: 489 T58 was held at ~16:20Z 2026-12-18 (REASON waits on the decision over T56's figures) and the runner briefed it again at 16:30Z (resume 2 of 2) - a resume reads the hold as a fresh handout does, so a held task's builder is not restarted
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
