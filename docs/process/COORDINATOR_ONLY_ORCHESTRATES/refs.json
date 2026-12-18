@@ -374,7 +374,7 @@
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
-    "specs/493-lane-builder-followups-4/tasks.md",
+    "specs/493-lane-builder-followups-4/tasks/01-t01-to-t17.md",
     "specs/495-task-procedures-by-kind-3/tasks.md",
     "tests/hooks/test-coordinator-hooks.sh"
   ],
@@ -1842,7 +1842,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
-      "file": "specs/493-lane-builder-followups-4/tasks.md",
+      "file": "specs/493-lane-builder-followups-4/tasks/01-t01-to-t17.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
