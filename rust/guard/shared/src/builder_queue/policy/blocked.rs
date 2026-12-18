@@ -55,8 +55,11 @@ impl<'a> Holds<'a> {
         (id, title): (&str, &str),
         lands: &mut set_down_hooks::Lands,
     ) -> Option<String> {
-        if let Some(why) = ruled_or_parked(self.clone, &self.common, &self.ruled, (id, title)) {
-            return Some(why);
+        if self.ruled.iter().any(|t| t == id) {
+            return Some("a ruling holds it by name".to_owned());
+        }
+        if let Some(stage) = crate::parked::held_task(self.clone, &self.common, title) {
+            return Some(format!("its stage {stage} is parked"));
         }
         let me = format!("{} {id}", self.key);
         let boxes: Vec<(String, String)> = self
@@ -72,22 +75,8 @@ impl<'a> Holds<'a> {
     }
 }
 
-// Why the task `id`, its line `title`, is held whatever it waits on: a ruling of `ruled` names it, or its stage is parked.
-pub(super) fn ruled_or_parked(
-    clone: &Path,
-    common: &Path,
-    ruled: &[String],
-    (id, title): (&str, &str),
-) -> Option<String> {
-    if ruled.iter().any(|t| t == id) {
-        return Some("a ruling holds it by name".to_owned());
-    }
-    crate::parked::held_task(clone, common, title)
-        .map(|stage| format!("its stage {stage} is parked"))
-}
-
 // Every task `name` (`489 T06`) is left open to by `left`, its rests' own rests too, each as `<key> <task>`.
-pub(super) fn rests(left: &BTreeMap<String, Left>, name: &str) -> BTreeSet<String> {
+fn rests(left: &BTreeMap<String, Left>, name: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     let mut todo = vec![name.to_owned()];
     while let Some(n) = todo.pop() {

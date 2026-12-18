@@ -106,7 +106,6 @@ pub use ranked::{ranked, ranked_in};
 mod departure; // GUARD_EDIT_OK: 477 T376 - the hand-out group (asked, departs, departs_from, handout) moved out for the file-scale bar
 pub use departure::{asked, departs, departs_from, handout};
 pub mod kept; // GUARD_EDIT_OK: 477 T335 - the pool-idle Stop's ranking kept across Stops while no input it reads changes
-pub mod queued; // GUARD_EDIT_OK: feature 489 T72 - the run list's tasks queued for a builder, for the status line
 pub mod run;
 pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop // GUARD_EDIT_OK: feature 477 T344 - the run list's allow-list and order (make pool-run)
 

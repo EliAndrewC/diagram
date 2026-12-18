@@ -2,8 +2,8 @@
 // builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
 // the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
 // "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders active` - the
-// builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases); one
-// the lane's runner briefed stands apart (489 T72, `outside.rs`).
+// builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases), a
+// repair's tree the lane's runner briefed among them.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use serde_json::json;
 use crate::lane::tests::ask;
 
 // The whole line, its head included (the module's `segment` takes it off).
-pub(super) fn whole(dir: &Path) -> String {
+fn whole(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     said.stdout
@@ -89,7 +89,7 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
 }
 
 #[test]
-fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
+fn a_repair_s_tree_the_lane_s_runner_holds_is_a_builder_active() {
     let dir = repo("lane-segment-repair");
     let root = dir.path();
     let registry = json!({"trees": [
@@ -103,7 +103,7 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
 }
 
 // Now as the event log stamps it, asked of `date`.
-pub(super) fn stamp_now() -> String {
+fn stamp_now() -> String {
     let done = std::process::Command::new("date")
         .args(["-u", "+%Y-%m-%dT%H:%M:%S.000Z"])
         .output()
@@ -113,23 +113,13 @@ pub(super) fn stamp_now() -> String {
 
 #[test]
 fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
-    use super::super::{active::Active, slots};
-    let a = |counted, outside| Active { counted, outside };
+    use super::super::slots;
     assert_eq!(
-        [
-            slots(&a(0, [0; 3]), 0, 0),
-            slots(&a(1, [0; 3]), 1, 0),
-            slots(&a(6, [0; 3]), 6, 17),
-            slots(&a(6, [1, 0, 0]), 6, 0),
-            slots(&a(4, [1, 2, 3]), 6, 1),
-        ],
-        [
-            "0 / 0 builders active",
-            "1 / 1 builders active",
-            // the GM's forms (489 T72)
-            "6 / 6 builders active, 17 queued",
-            "6 + 1LR / 6 builders active",
-            "4 + 1LR + 2FU + 3CR / 6 builders active, 1 queued",
-        ]
+        (slots(0, 0), slots(1, 1), slots(2, 3)),
+        (
+            "0 / 0 builders active".to_owned(),
+            "1 / 1 builders active".to_owned(),
+            "2 / 3 builders active".to_owned()
+        )
     );
 }

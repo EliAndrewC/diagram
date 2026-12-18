@@ -157,10 +157,6 @@
       "why": "a task whose hand-in is on main passed over and owed its tick, TASK_TICK_BRANCH's; asserts no rule of this card"
     },
     {
-      "tests": "rust/guard/shared/src/builder_queue/policy/tests/queued.rs",
-      "why": "the run list's tasks counted as queued for the status line, POOL_TREES_KEPT_BUSY.run_list's (489 T72); a count, no ranking: asserts no rule of this card"
-    },
-    {
       "tests": "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
       "why": "the run list's offer, POOL_TREES_KEPT_BUSY.run_list's; an_owed_lane_repair_off_the_list_is_offered_first asserts rank_order and a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick departure_refused, a_follow_up_past_the_cap_is_held_and_the_run_goes_on follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },

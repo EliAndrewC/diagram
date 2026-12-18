@@ -586,8 +586,8 @@ use runner::open_read; // GUARD_EDIT_OK: feature 477 T265 - the offer reads the 
                        // GUARD_EDIT_OK: feature 477 T249 - the runner's repairs over the caller's reading, for handout::owed_in
 pub(crate) use runner::runner_owned_read;
 pub use runner::{
-    runner_held, runner_held_for, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT,
-    RUNNER_DUE, RUNNER_OWNS,
+    runner_held, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT, RUNNER_DUE,
+    RUNNER_OWNS,
 };
 pub mod alone;
 pub mod folded;

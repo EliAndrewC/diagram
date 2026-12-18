@@ -153,23 +153,3 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
         " · validation held, 1 queued (rebuilding tools since {since})\n"
     )));
 }
-
-// 489 T72 (the GM 2026-12-18: "I do not need to see that something is both checking and stuck"): a stuck lane says the stuck phrase
-// alone - no rebuild beside it, a snapshot under way or none.
-#[test]
-fn a_conflict_beside_a_rebuild_reads_the_stuck_phrase_alone() {
-    let dir = repo("lane-segment-rebuild-stuck");
-    let root = dir.path();
-    let conflict = json!({"event": "take-main", "main": "m", "conflict": ["a.rs"], "repair": "r4"});
-    let snapshot = json!({"utc": MOVED, "event": "snapshot", "tier": "check", "id": "check-1250", "changes": ["p"]});
-    let rebuild = runner("rebuild", true, &json!({}));
-    lines(root, &[conflict.clone(), rebuild.clone()]);
-    assert!(
-        segment(root).starts_with("promotion queue empty (stuck - main conflict: r4 queued) · ")
-    );
-    lines(root, &[conflict, snapshot, rebuild]);
-    assert!(segment(root).starts_with(&format!(
-        "1 promoting since {} (stuck - main conflict: r4 queued) · ",
-        local(MOVED)
-    )));
-}

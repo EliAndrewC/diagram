@@ -165,19 +165,6 @@ pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
 // asks the repairs and their git reads no second time.
 #[must_use]
 pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    runner_held_for(read, trees)
-        .into_iter()
-        .map(|(t, _)| t)
-        .collect()
-}
-
-// GUARD_EDIT_OK: feature 489 T72 - adding an operation: each tree outside the count with the repair it holds, for the status line
-// [`runner_held_in`]'s trees, each with the repair its builder works: the status line marks each by its kind (489 T72).
-#[must_use]
-pub fn runner_held_for<'a>(
-    read: &crate::lane_wake::Reading,
-    trees: &'a [Tree],
-) -> Vec<(&'a Tree, Repair)> {
     // GUARD_EDIT_OK: 477 T323 - the runners' repairs asked for the held trees' features alone
     let keys: BTreeSet<String> = trees
         .iter()
@@ -187,12 +174,11 @@ pub fn runner_held_for<'a>(
     let theirs = read.runners(&keys, &|keys| runners_open(read, keys));
     trees
         .iter()
-        .filter(|t| !t.free())
-        .filter_map(|t| {
-            let r = theirs
-                .iter()
-                .find(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-            Some((t, r.clone()))
+        .filter(|t| {
+            !t.free()
+                && theirs
+                    .iter()
+                    .any(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
         })
         .collect()
 }

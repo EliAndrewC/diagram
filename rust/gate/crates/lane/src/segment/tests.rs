@@ -752,7 +752,7 @@ fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_log
     let brief = |tree: &str, at: &str| json!({"utc": at, "event": "brief", "tree": tree, "repair": "r2", "kind": "fix"});
     // briefed into b1, which the registry holds
     pool_log(root, &[brief(&b1, "2026-12-05T17:00:00Z")]);
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running")));
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running in b1")));
     // a brief whose tree is free again, nothing handed in: queued
     pool_log(root, &[brief(&b3, "2026-12-05T17:00:00Z")]);
     assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
@@ -777,7 +777,7 @@ fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_log
             brief(&b1, "2026-12-05T17:20:00Z"),
         ],
     );
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running")));
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running in b1")));
     // handed in: on staging, the next snapshot to come
     pool_log(
         root,
@@ -813,7 +813,7 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     let unnamed = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
     lines(root, &[unnamed]);
     assert!(segment(root).starts_with("promotion queue empty (stuck - main conflict) · "));
-    // beside a snapshot under way: the conflict alone, never the state it was in (489 T72)
+    // beside a snapshot under way: its own state, then the conflict
     lines(
         root,
         &[
@@ -822,7 +822,7 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
         ],
     );
     assert!(segment(root).starts_with(&format!(
-        "1 promoting since {} (stuck - main conflict: r4 queued) · ",
+        "1 promoting since {} (checking; stuck - main conflict: r4 queued) · ",
         local(AT)
     )));
     // beside a stuck snapshot: one more cause
@@ -990,7 +990,6 @@ mod active;
 mod held;
 mod kept;
 mod on_top;
-mod outside;
 mod queued;
 mod rebuild;
 mod script;

@@ -6,7 +6,7 @@ use super::on_main::{commit, done, git};
 use super::*;
 
 // The 462 of `world` with `tasks` as its boxes, its hand-ins' messages on `staging` but the last, which no branch holds.
-pub(super) fn handed_in(tag: &str, tasks: &str, messages: &[(&str, &str)]) -> (TempDir, PathBuf) {
+fn handed_in(tag: &str, tasks: &str, messages: &[(&str, &str)]) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("462 all{WORDS}\n"));
     answered(&clone);
     put(&clone.join("specs/462-efficiency-backlog/tasks.md"), tasks);

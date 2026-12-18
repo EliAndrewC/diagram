@@ -7,7 +7,7 @@
 //   entry `why` `main`);
 // - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
 //   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
-//   that tip of main, or a later tip merges clean (a `take-main` line with `to`), said in place of the promotion's state (489 T72);
+//   that tip of main, or a later tip merges clean (a `take-main` line with `to`), beside whatever state the promotion is in;
 // - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
 // - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
 //   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
@@ -25,8 +25,8 @@
 //
 // THE REPAIR STATE ([`Repairs::state`]), the newest of the repair's own lines deciding: `r<n> handed in` (a `done` line of the
 // pool's log answers it, `repair_of`: on `staging`, waiting for the next snapshot), `r<n> ended, coordinator alerted` (the lane's
-// `woke` move for it: its builder ended with nothing handed in), `r<n> running` (a `brief` line naming it, its tree still held in
-// the registry; the tree unnamed since 489 T72, the GM 2026-12-18: "I don't need to see which builder something is running in"), else `r<n> queued` (filed, no builder started). The clash reads `coordinator alerted` and the bisection's
+// `woke` move for it: its builder ended with nothing handed in), `r<n> running in b<k>` (a `brief` line naming it, its tree still
+// held in the registry), else `r<n> queued` (filed, no builder started). The clash reads `coordinator alerted` and the bisection's
 // end `arbiter asked`, having no repair.
 
 use std::path::Path;
@@ -106,7 +106,12 @@ impl<'a> Repairs<'a> {
         match newest {
             Some((_, "done", _)) => format!("{repair} handed in"),
             Some((_, "woke", _)) => format!("{repair} ended, coordinator alerted"),
-            Some((_, _, tree)) if held(common, &tree) => format!("{repair} running"),
+            Some((_, _, tree)) if held(common, &tree) => {
+                let name = Path::new(&tree)
+                    .file_name()
+                    .map_or(tree.clone(), |n| n.to_string_lossy().into_owned());
+                format!("{repair} running in {name}")
+            }
             _ => format!("{repair} queued"),
         }
     }

@@ -137,13 +137,6 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
     assert!(named(&trees).is_empty());
     runner(&common, "runner");
     assert_eq!(named(&trees), ["/b1"]);
-    // each with the repair its builder works, which the status line marks by its kind (489 T72)
-    let read = crate::lane_wake::Reading::new(common.clone());
-    let with: Vec<String> = runner_held_for(&read, &trees)
-        .iter()
-        .map(|(t, r)| format!("{} {}", t.tree.display(), r.id))
-        .collect();
-    assert_eq!(with, ["/b1 r1"]);
     lane_with(&common, &[OWED_MOVED, OWED_WOKE]);
     assert!(named(&trees).is_empty());
 }

@@ -34,12 +34,9 @@ fn events(root: &Path, name: &str, text: &str) {
     put(root, &format!(".git/l7r-events/{name}"), text);
 }
 
-// The builders active now, none of them the lane's own, no process under the fake `/proc` (`proc`, absent until a test makes it).
+// The count at now, no process under the fake `/proc` (`proc`, absent until a test makes it).
 fn now(root: &Path) -> usize {
-    let logs = l7r_shared::lane_wake::Reading::new(root.join(".git"));
-    let a = count(&logs, &root.join("proc"), SystemTime::now());
-    assert_eq!(a.outside, [0; 3]);
-    a.counted
+    count(&root.join(".git"), &root.join("proc"), SystemTime::now())
 }
 
 #[test]
