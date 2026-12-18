@@ -278,6 +278,17 @@ fn a_changed_line_no_rule_names_makes_every_dependent_whole() {
     );
 }
 
+// A file under `src/` that is no Rust source (a text a test includes) is no module's: what it reaches cannot be told.
+#[test]
+fn a_changed_data_file_makes_every_dependent_whole() {
+    let root = shape();
+    std::fs::write(root.join("rust/gate/crates/plan/src/data.txt"), "x\n").unwrap();
+    assert_eq!(
+        reaching(&root),
+        Err("rust/gate/crates/plan/src/data.txt:1".to_owned())
+    );
+}
+
 #[test]
 fn a_deleted_file_a_test_module_s_use_line_reach_nothing_and_a_last_attribute_names_nothing() {
     let root = shape();

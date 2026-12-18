@@ -48,10 +48,9 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's, and a `test` run's
             // of their tests reaching the change (477 T326)
             dependents::FLAG if cmd == "check" || cmd == "test" => {}
-            // a `test` run of the named crates' tests that reach their change (489 T80, `reaching.rs`)
-            reaching::FLAG if cmd == "test" => {}
-            // a `test` run's where a coverage run over the same crates follows it (489 T61, `kept/part.rs`)
-            kept::part::FLAG if cmd == "test" => {}
+            // a `test` run of the named crates' tests that reach their change (489 T80, `reaching.rs`), and a `test` run's where a
+            // coverage run over the same crates follows it (489 T61, `kept/part.rs`)
+            reaching::FLAG | kept::part::FLAG if cmd == "test" => {}
             _ => return None,
         }
     }
