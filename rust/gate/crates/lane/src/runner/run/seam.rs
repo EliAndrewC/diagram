@@ -37,8 +37,8 @@ mod tests {
     use super::*;
 
     // a decider that counts its outcomes up to the description's bound
-    fn upto(n: &usize, outs: &[usize]) -> Action<usize, usize> {
-        if outs.len() < *n {
+    fn upto(n: usize, outs: &[usize]) -> Action<usize, usize> {
+        if outs.len() < n {
             Action::Do(outs.len())
         } else {
             Action::End(outs.iter().sum())
@@ -48,10 +48,14 @@ mod tests {
     #[test]
     fn the_loop_does_each_action_and_ends_at_the_decider_s_end() {
         let mut done = Vec::new();
-        let end = drive(&3, upto, |a| {
-            done.push(a);
-            Ok(a * 10)
-        });
+        let end = drive(
+            &3,
+            |n, outs| upto(*n, outs),
+            |a| {
+                done.push(a);
+                Ok(a * 10)
+            },
+        );
         assert_eq!(end, Ok(30));
         assert_eq!(done, vec![0, 1, 2]);
     }
@@ -59,14 +63,18 @@ mod tests {
     #[test]
     fn an_actor_s_failed_call_ends_the_loop_at_once() {
         let mut calls = 0;
-        let end = drive(&3, upto, |a| {
-            calls += 1;
-            if a == 1 {
-                Err("no".to_owned())
-            } else {
-                Ok(a)
-            }
-        });
+        let end = drive(
+            &3,
+            |n, outs| upto(*n, outs),
+            |a| {
+                calls += 1;
+                if a == 1 {
+                    Err("no".to_owned())
+                } else {
+                    Ok(a)
+                }
+            },
+        );
         assert_eq!(end, Err("no".to_owned()));
         assert_eq!(calls, 2);
     }
