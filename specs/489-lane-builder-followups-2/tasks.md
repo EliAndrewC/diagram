@@ -48,6 +48,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T91 [kind: local/tooling] make builder-checks never runs the tests that declare they read a file the delta changed in a crate CRATE= does not name: 489 T61 changed the Makefile's crate-checks recipe, its builder checked rustc and lane, and rust/gate/crates/task's crate_checks test (Cargo.toml reads = [Makefile], its one reader named) reached staging red and ejected the commit at check-3146 (r626); 'test --dependents' (rust/gate/crates/rustc/src/rustc/dependents.rs, kept/reach.rs) selects by Rust names alone - run the declared readers (kept/readers.rs) of each changed path in every crate too
       research: rendering
+- [ ] T92 [measurement] [kind: local/tooling] what a builder leaves undone without saying (the GM 2026-12-18, 489#8): over a random sample of 40 code tasks landed since 2026-12-09 (validation's batch review off since, 477 T290), split each task line into its parts and rule each against the landed diff and the hand-in's report and commit body: built, filed as another task, said to be dropped, or left out unsaid - the unsaid rate a task and a part, by kind, with what each unsaid part cost later (a follow-up filed, a defect, nothing); whether the plan review had named it; and whether a checklist at the hand-in, each part marked built, filed or dropped, would have caught it. Cheap first: the line, the diff's stat and the report, a transcript only where those do not settle a part
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
