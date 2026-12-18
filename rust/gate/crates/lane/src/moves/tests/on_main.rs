@@ -69,7 +69,7 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
+        lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
     }
 
     fn lane(&self) -> Vec<Value> {

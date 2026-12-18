@@ -194,7 +194,7 @@ pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
 
 // Where the session's last Stop list is kept for [`status`]: `<git common dir>/idle-listed/<session>.json`.
 fn kept_list(root: &Path, session: &str) -> PathBuf {
-    crate::guards::event_log_hooks::common_git_dir(root)
+    crate::layout::common_git_dir(root)
         .join("idle-listed")
         .join(format!("{session}.json"))
 }
@@ -378,10 +378,7 @@ fn watched(
     let bound_for = Duration::from_secs(bound);
     let recheck = Duration::from_secs(secs_of("L7R_IDLE_RECHECK_SECS", RECHECK_SECS));
     let deadline = procs.now() + Duration::from_secs(secs_of("L7R_IDLE_WAIT_SECS", WAIT_SECS));
-    let said = crate::once::file(
-        &crate::guards::event_log_hooks::common_git_dir(&root),
-        &event.input,
-    );
+    let said = crate::once::file(&crate::layout::common_git_dir(&root), &event.input);
     loop {
         let (now_listed, waiters) = reread(listed, who, procs);
         let live: HashSet<String> = now_listed

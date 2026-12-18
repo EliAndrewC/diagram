@@ -24,7 +24,7 @@ use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
 use l7r_gate_pool::{walk, Walk, LIVE};
-use l7r_shared::guards::event_log_hooks::common_git_dir;
+use l7r_shared::layout::common_git_dir;
 
 const VERDICTS: [&str; 3] = ["PASS", "NEEDS-WORK", "NOT-REVIEWABLE"];
 const ARTIFACTS: [&str; 4] = [".json", ".svg", ".png", ".html"];

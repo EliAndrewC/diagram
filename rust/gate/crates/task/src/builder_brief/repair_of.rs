@@ -81,8 +81,7 @@ fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
     let t = pool
         .iter()
         .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-    let log =
-        std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
     let runner = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

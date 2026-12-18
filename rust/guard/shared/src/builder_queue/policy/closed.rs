@@ -231,7 +231,7 @@ fn ids(text: &str) -> BTreeSet<String> {
                 .or_else(|| l.strip_prefix("- [x] "))
         })
         .filter_map(|l| l.split(' ').next())
-        .filter(|id| super::super::is_task(id))
+        .filter(|id| crate::py_text::is_task(id))
         .map(str::to_owned)
         .collect()
 }

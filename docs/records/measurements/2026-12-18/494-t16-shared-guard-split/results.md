@@ -85,3 +85,20 @@ order, the command line, the suite tools). `session` uses `run_state` in 9 place
 
 `git archive HEAD | tar -x -C <W>/src`, `wrap.sh` beside it, `run.sh <W> warm`, then `all.sh <W>`. For the graph: `graph.py <repo> <repo> <since>
 <W>/graph.json`, `deps.py <repo> <W>/deps.json`, `split.py <W>`.
+
+## After 494 T39: the cycle opened
+
+Read 2026-12-18 on T39's tree by `graph.py` and `split.py <W> moved` (its `MOVES` and `REPAIR` emptied), whose output is `split-after-t39.txt`.
+
+| the import graph of l7r_shared | before | after |
+|---|---|---|
+| modules in the largest cycle | 27 | 3 (`builder_queue`, `set_down_hooks`, `handout`) |
+| lines in it | 89,342 | 27,197 |
+| cycle among the five pieces, no move assumed | all five | none |
+
+- Three more cycles of two modules each remain, each inside one piece: `builder_pool` and `layout`, `log` and `session`, `lane_hold` and `lane_wake`.
+- Two placements differ from the table above. `task_refs` is in the lane piece, not the base: it names `lane_log::own` and
+  `speckit::moved`. `wait_for` is in the lane piece, not the queue: `owed_due` (lane) reads it, and it names only the lane and the base.
+- Test files still name a piece theirs would not build on (`split-after-t39.txt` counts them by piece). 494 T40 moves them or gives
+  them a dev-dependency.
+- The projected split is unchanged: the largest harness 0.63 GB, 27.9 crates compiled a commit.

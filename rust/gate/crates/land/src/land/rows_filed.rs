@@ -75,7 +75,7 @@ impl Land {
     fn handed_in_earlier(&self, feature: &str, tasks: &[String]) -> Result<Vec<String>, String> {
         use l7r_shared::lane_log;
         let common = super::take_main::common_dir(&self.root)?;
-        let pool = lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+        let pool = lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
         let all = lane_log::hand_ins(&pool);
         let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
         let mut out = Vec::new();

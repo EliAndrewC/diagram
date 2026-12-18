@@ -33,7 +33,7 @@ pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
 pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
     let now = l7r_shared::tiers::review_tier_at(root);
     let log = l7r_shared::tiers::common_of(root)
-        .and_then(|c| std::fs::read_to_string(c.join(l7r_shared::builder_queue::LOG)).ok())
+        .and_then(|c| std::fs::read_to_string(c.join(l7r_shared::names::POOL_LOG)).ok())
         .unwrap_or_default();
     let number = feature.split('-').next().unwrap_or_default();
     let names = |line: &Value| {

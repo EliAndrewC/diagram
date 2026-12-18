@@ -169,7 +169,7 @@ fn an_owing_line_another_reader_holds_is_waited_for() {
     let tmp = TempDir::new("lane-wake-info-locked");
     let common = tmp.path();
     owed(common, "lane: one");
-    let lock = l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::MARK_LOCK);
+    let lock = l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::MARK_LOCK);
     std::fs::create_dir_all(&lock).unwrap();
     let (got, sleeps) = run(common, false, &|n| {
         if n == 2 {

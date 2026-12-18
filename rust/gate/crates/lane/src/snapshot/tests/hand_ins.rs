@@ -93,7 +93,7 @@ fn suites(bad: &'static str) -> Suites {
 
 // `sha` handed in as 479 `task`: its pool log's `done` line.
 fn done(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

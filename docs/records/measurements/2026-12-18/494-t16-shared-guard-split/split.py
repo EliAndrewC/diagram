@@ -5,7 +5,9 @@ For a split: each piece's lines, its library edges to the other pieces, whether 
 wrong way (each with its evidence), and the last two weeks' commits replayed: a commit to a library file rebuilds its piece and
 every crate that depends on that piece, through any path, so the mean crates rebuilt a commit is compared with today's.
 MOVES names the items whose move to a lower module the split assumes: a path opening with the key counts as the value's module.
-usage: split.py <dir holding graph.json and deps.json>"""
+usage: split.py <dir holding graph.json and deps.json> [moved]
+`moved` (494 T39) judges a tree whose items have moved: MOVES and REPAIR emptied, and the three modules T39's moves place in the lane
+named there - `repair_type` and `task_refs` (made by it) and `wait_for`, which names the lane and no longer the queue."""
 import collections, json, os, sys
 D = sys.argv[1]
 G = json.load(open(os.path.join(D, "graph.json"))); DEPS = json.load(open(os.path.join(D, "deps.json")))
@@ -29,15 +31,19 @@ PROTO = "protocol guards::house_style_hooks guards::conflict_marker_hooks guards
 LANE = "tiers switches validation map_work lane_log lane_wake lane_hold pool_hold builder_auto builder_brief context base_refused clone_refused deliberate owed_due coordinator handover".split()
 QUEUE = "builder_queue handout sched_pass guards::set_down_hooks guards::event_log_hooks wait_for".split()
 
+if "moved" in sys.argv[2:]:
+    MOVES = {}; QUEUE.remove("wait_for"); BASE.remove("task_refs"); LANE += ["wait_for", "task_refs", "repair_type"]
+
 def piece_map(**kw): return {m: p for p, ms in kw.items() for m in ms}
 SPLITS = {
     "today (one crate)": None,
     "two: base / rest": piece_map(base=BASE, rest=RECORDS + PROTO + LANE + QUEUE),
     "four: base / records / hooks / pool": piece_map(base=BASE, records=RECORDS, hooks=PROTO, pool=LANE + QUEUE),
     "five: base / records / hooks / lane / queue": piece_map(base=BASE, records=RECORDS, hooks=PROTO, lane=LANE, queue=QUEUE),
-    "five, the Repair type moved to lane": piece_map(base=BASE, records=RECORDS, hooks=PROTO, lane=LANE + ["repair_type"], queue=QUEUE),
+    "five, the Repair type moved to lane": piece_map(base=BASE, records=RECORDS, hooks=PROTO, lane=sorted({*LANE, "repair_type"}), queue=QUEUE),
 }
 REPAIR = [("builder_queue::repairs::Repair", "repair_type"), ("builder_queue::repairs::FILE", "repair_type")]
+if "moved" in sys.argv[2:]: REPAIR = []
 
 def unit(path, extra=()):
     for k, v in sorted([*MOVES.items(), *extra], key=lambda x: -len(x[0])):

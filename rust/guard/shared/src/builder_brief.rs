@@ -187,8 +187,7 @@ pub fn measurement(line: &str) -> Option<usize> {
     let (tags, rest) = past_tags(line)?;
     // GUARD_EDIT_OK: feature 477 T649 - `[measurement]` read too, the scheduling policy's measurement class tag
     let tagged = tags.iter().any(|t| {
-        t.eq_ignore_ascii_case("[measure]")
-            || t.eq_ignore_ascii_case(crate::builder_queue::policy::MEASUREMENT_TAG)
+        t.eq_ignore_ascii_case("[measure]") || t.eq_ignore_ascii_case(crate::names::MEASUREMENT_TAG)
     });
     let word = |w: &str| {
         w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')

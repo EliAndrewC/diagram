@@ -94,7 +94,7 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     let t = dir.join("t2.jsonl");
     // RED FIRST (477 T548): the clone's watchdog running (its lock held), a lane-wait beside it is refused - it would wake the
     // session a second time for the lane's lines the watchdog already takes
-    let lock = crate::shared::lane_wake::dir(&clone.join(".git"))
+    let lock = crate::shared::names::lane_dir(&clone.join(".git"))
         .join(crate::shared::lane_wake::WATCHDOG_LOCK);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     let watch = crate::shared::tool::flock_within(&lock, 5.0)

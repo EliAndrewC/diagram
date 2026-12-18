@@ -140,6 +140,14 @@ impl std::fmt::Debug for Rooted {
     }
 }
 
+// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
+// environment still over the record - else the count `recorded` in the clone (`crate::tiers::builders_at`, which the caller reads:
+// 494 T39, so this module names none above it), else `default`.
+#[must_use]
+pub fn count(var: &str, recorded: Option<usize>, default: usize) -> usize {
+    var.parse().unwrap_or_else(|_| recorded.unwrap_or(default))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{opt, set, unset, Rooted};

@@ -54,9 +54,13 @@ fn repo(t: &TempDir, ahead: usize) -> (String, f64) {
 }
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
-    std::fs::create_dir_all(super::super::dir(common)).unwrap();
+    std::fs::create_dir_all(crate::names::lane_dir(common)).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(super::super::dir(common).join(super::super::FILE), text).unwrap();
+    std::fs::write(
+        crate::names::lane_dir(common).join(crate::names::LANE_LOG),
+        text,
+    )
+    .unwrap();
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
@@ -162,7 +166,7 @@ fn a_waiting_hand_in_develop_lacks_stands_and_a_hold_is_named_beside_it() {
     git(t.path(), &["update-ref", "refs/l7r/done/464-T1", &main]);
     git(t.path(), &["update-ref", "refs/l7r/done/464-T2", &tip]);
     let log = done(&main, "464 T1") + &done(&tip, "464 T2");
-    std::fs::write(t.path().join(crate::builder_queue::LOG), log).unwrap();
+    std::fs::write(t.path().join(crate::names::POOL_LOG), log).unwrap();
     lane(t.path(), &[json!({"event": "start"})]);
     let hold = crate::lane_hold::Hold {
         utc: "2026-11-28T01:00:00Z".to_owned(),
@@ -205,7 +209,7 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
 fn a_runner_its_supervisor_restarts_is_said_restarting() {
     let t = TempDir::new("heartbeat-restarting");
     let (_, at) = repo(&t, 2);
-    let lanes = super::super::dir(t.path());
+    let lanes = crate::names::lane_dir(t.path());
     std::fs::create_dir_all(&lanes).unwrap();
     let lock = std::fs::File::create(lanes.join("supervise-lane.lock")).unwrap();
     assert!(crate::tool::flock(&lock, "-x"));
@@ -236,7 +240,9 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
         },
         waits_on: vec!["the runner is not running".to_owned()],
     };
-    let log = || crate::lane_log::lines_of(&super::super::dir(t.path()).join(super::super::FILE));
+    let log = || {
+        crate::lane_log::lines_of(&crate::names::lane_dir(t.path()).join(crate::names::LANE_LOG))
+    };
     s.record_shown(t.path(), 0.0).unwrap();
     let lines = log();
     assert_eq!(lines.len(), 1);
@@ -280,7 +286,7 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
     let arrived = at + 737.0 * 60.0;
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T143", "commit": tip, "utc": utc(arrived)});
     std::fs::write(
-        t.path().join(crate::builder_queue::LOG),
+        t.path().join(crate::names::POOL_LOG),
         done.to_string() + "\n",
     )
     .unwrap();
@@ -348,7 +354,7 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
             t.path(),
             &["update-ref", "refs/heads/develop", &shas[k - 2]],
         );
-        std::fs::write(t.path().join(crate::builder_queue::LOG), log).unwrap();
+        std::fs::write(t.path().join(crate::names::POOL_LOG), log).unwrap();
         let tip = &shas[k - 1];
         let before = crate::spawn::SPAWNED.with(std::cell::Cell::get);
         let held = crate::lane_wake::holds_at(t.path(), true);

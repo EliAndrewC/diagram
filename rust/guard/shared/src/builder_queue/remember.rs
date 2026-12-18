@@ -70,7 +70,7 @@ pub(super) fn remember(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let utc = crate::handover::utc(crate::checks::now() as u64);
+    let utc = crate::iso::utc(crate::iso::now() as u64);
     let _ = crate::sched_pass::record(common, &picks, skip.trim(), &utc);
 }
 
@@ -169,7 +169,7 @@ pub(super) struct HandIns<'a> {
     common: &'a Path,
     all: &'a [lane_log::HandIn], // GUARD_EDIT_OK: 477 T377 - the reading's hand-ins, not the pool's lines again
     lane: &'a [serde_json::Value],
-    read: Option<Vec<(super::task_refs::TaskRef, lane_log::HandInState)>>,
+    read: Option<Vec<(crate::task_refs::TaskRef, lane_log::HandInState)>>,
 }
 
 impl<'a> HandIns<'a> {
@@ -207,8 +207,8 @@ fn on_lane(
     common: &Path,
     all: &[lane_log::HandIn], // GUARD_EDIT_OK: 477 T377 - the reading's hand-ins
     log: &[serde_json::Value],
-) -> Vec<(super::task_refs::TaskRef, lane_log::HandInState)> {
-    let refs = super::task_refs::read(common).unwrap_or_default();
+) -> Vec<(crate::task_refs::TaskRef, lane_log::HandInState)> {
+    let refs = crate::task_refs::read(common).unwrap_or_default();
     let mine: Vec<lane_log::HandIn> = refs
         .iter()
         .map(|r| {

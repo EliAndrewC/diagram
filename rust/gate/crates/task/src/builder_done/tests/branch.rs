@@ -1,5 +1,5 @@
 // A hand-in kept on a task branch (463 T151, step 9's unit B2d): the hand-in's own readers read it by T148's reader
-// (`l7r_shared::builder_queue::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
+// (`l7r_shared::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
 // of its tasks, a landing carries it once, and a later hand-in deletes it once carried.
 
 use super::*;

@@ -43,7 +43,7 @@ const MAIN: &str = "main";
 pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
     let common = l7r_shared::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let file = common
-        .join(l7r_shared::lane_wake::DIR)
+        .join(l7r_shared::names::LANE_DIR)
         .join(l7r_shared::builder_queue::repairs::FILE);
     l7r_shared::lane_log::lines_of(&file)
         .into_iter()

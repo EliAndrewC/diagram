@@ -218,7 +218,7 @@ impl<'a> Reader<'a> {
                     let waits = e
                         .waits
                         .into_iter()
-                        .filter(|w| l7r_shared::builder_queue::is_task(w))
+                        .filter(|w| l7r_shared::py_text::is_task(w))
                         .collect();
                     (e.tasks, waits)
                 })

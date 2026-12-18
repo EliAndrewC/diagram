@@ -38,7 +38,7 @@ impl World {
                 out
             },
         );
-        put(&root.join(".git"), l7r_shared::builder_queue::LOG, &pool);
+        put(&root.join(".git"), l7r_shared::names::POOL_LOG, &pool);
         for id in ["lane-1", "lane-2", "lane-3", "lane-4"] {
             crate::log::append(
                 &root.join(".git"),

@@ -30,13 +30,13 @@ fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
 fn hand_in(d: &Path, id: &str, commit: &str, landed: bool) {
     let common = d.join(".git");
     let done = json!({"event": "done", "handed_in": true, "detail": format!("490 {id}"), "commit": commit, "utc": "2026-12-18T13:38:47Z"});
-    let log = common.join(crate::shared::builder_queue::LOG);
+    let log = common.join(crate::shared::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
-    let lane = crate::shared::lane_wake::dir(&common);
+    let lane = crate::shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let on = if landed { vec![commit] } else { vec![] };
     let line = json!({"event": "landed", "batch": "lane-584", "landed": on, "ejected": []});
-    let log = lane.join(crate::shared::lane_wake::FILE);
+    let log = lane.join(crate::shared::names::LANE_LOG);
     std::fs::write(log, format!("{line}\n")).unwrap();
 }
 

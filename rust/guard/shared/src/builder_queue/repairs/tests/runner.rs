@@ -171,7 +171,7 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
     let _ = (r.lane().len(), r.waiting().len());
     let counts = (
         parsed("lane.jsonl"),
-        parsed(super::super::super::LOG.rsplit('/').next().unwrap()),
+        parsed(crate::names::POOL_LOG.rsplit('/').next().unwrap()),
         parsed("repairs.jsonl"),
     );
     assert_eq!(counts, (1, 1, 1));

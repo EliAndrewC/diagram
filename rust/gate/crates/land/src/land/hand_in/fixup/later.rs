@@ -82,9 +82,10 @@ fn log_ended(at: &str) -> bool {
 // the lock file names. Another runner holding the lock - one restarted mid-gate after memguard killed the first (lane-551,
 // 2026-12-16) - is no sign the attempt runs: no line of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
-    let named = std::fs::read_to_string(lane_wake::dir(common).join(lane_wake::RUNNER_LOCK))
-        .ok()
-        .and_then(|t| t.trim().parse::<u64>().ok());
+    let named =
+        std::fs::read_to_string(l7r_shared::names::lane_dir(common).join(lane_wake::RUNNER_LOCK))
+            .ok()
+            .and_then(|t| t.trim().parse::<u64>().ok());
     named == Some(pid)
         && Path::new(&format!("/proc/{pid}")).exists()
         && lane_wake::runner_lives(common)
@@ -143,7 +144,7 @@ pub(super) fn held(
     r: &Repair,
     briefed: Option<&str>,
 ) -> Result<Option<String>, String> {
-    let lane = lines_of(&lane_wake::dir(common).join(lane_wake::FILE));
+    let lane = lines_of(&l7r_shared::names::lane_dir(common).join(l7r_shared::names::LANE_LOG));
     let lines: Vec<&Value> = lane
         .iter()
         .filter(|l| l["batch"] == r.batch.as_str())

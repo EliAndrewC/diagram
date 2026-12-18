@@ -287,7 +287,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_shared::builder_queue::LOG), log).unwrap();
+    std::fs::write(common.join(l7r_shared::names::POOL_LOG), log).unwrap();
     let freed = std::cell::RefCell::new(Vec::new());
     let release = |_: &Path, t: &Tree| {
         freed.borrow_mut().push(t.tree.display().to_string());

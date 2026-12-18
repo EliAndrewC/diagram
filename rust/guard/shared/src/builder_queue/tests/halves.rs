@@ -3,6 +3,7 @@
 // GUARD_EDIT_OK: feature 477 T538 - a test of a build half's unentried done line ending no closing-half entry
 
 use super::*;
+use crate::names::POOL_LOG;
 
 // RED FIRST (477 T538; 486 T06 and T12, 2026-12-14): 486 T12's build half, briefed from the run list, wrote a done line with no
 // `"entry"`; its closing half, queued after, read `built` (the carry of T12's done commit owed), and the runner never briefed it.
@@ -15,7 +16,7 @@ fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
     let trees = crate::builder_pool::read(&common);
     let built = State::Built("carried, its landing owed".to_owned());
     let with = |log: &str| {
-        put(&common.join(LOG), log);
+        put(&common.join(POOL_LOG), log);
         board(&clone, &common, &dir, &trees).unwrap().states
     };
     let brief = |tree: &str, kind: &str| {

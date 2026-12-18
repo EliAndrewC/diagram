@@ -48,11 +48,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{
-    common_git_dir, dispatches, feature_of, first_group, log_path_in, make_target, re, text_of,
-    TASK, TASK_NAMED,
-};
+use super::{dispatches, feature_of, first_group, make_target, re, text_of, TASK, TASK_NAMED};
 use crate::guards::set_down_hooks::{agent_builder, page_session_brief, page_session_listed};
+use crate::layout::common_git_dir;
+use crate::layout::log_path_in;
 use crate::shape::strip_heredocs;
 
 // How old a task start may be and still name a brief's bare task's feature (451 T53). WHY: `T47 plan review`, from a 451 T47 builder

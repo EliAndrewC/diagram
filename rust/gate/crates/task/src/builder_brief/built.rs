@@ -251,7 +251,7 @@ pub(crate) fn found<'a>(
     if !lines.iter().any(|(_, l)| named(l)) {
         return None;
     }
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
     let keys = passed(clone, staged);
     let reviewed = |k: &str| keys.iter().any(|x| x == k);
     let on = |c: &str| on_branch(clone, c);

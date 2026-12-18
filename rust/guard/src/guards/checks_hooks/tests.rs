@@ -169,7 +169,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     let plan = root.join("specs/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
-    let now = crate::shared::checks::now();
+    let now = crate::shared::iso::now();
     std::fs::write(&state_file, json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,
         "state": "running", "aid": "ag", "root": root.to_string_lossy()}}}).to_string()).unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});

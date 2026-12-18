@@ -76,7 +76,7 @@ fn acted(
         .iter()
         .any(|r| within(r, "done"));
     let briefed = || {
-        read(&common.join(l7r_shared::builder_queue::LOG))
+        read(&common.join(l7r_shared::names::POOL_LOG))
             .iter()
             .any(|r| r["event"] == "brief" && within(r, "utc"))
     };

@@ -791,7 +791,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(
         super::common_of(&bare),
-        crate::guards::event_log_hooks::common_git_dir(&bare)
+        crate::shared::layout::common_git_dir(&bare)
     );
 }
 

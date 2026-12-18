@@ -365,7 +365,7 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
     for name in &names {
         let k = table
             .get(name)
-            .filter(|k| !l7r_shared::checks::falsy(Some(k)));
+            .filter(|k| !l7r_shared::pyjson::falsy(Some(k)));
         let listed: Vec<String> = forms
             .get(name)
             .and_then(Value::as_array)
@@ -386,7 +386,7 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
         if let Some(rule) = table
             .get(name)
             .and_then(|k| k.get("typing_rule"))
-            .filter(|r| !l7r_shared::checks::falsy(Some(r)))
+            .filter(|r| !l7r_shared::pyjson::falsy(Some(r)))
         {
             parts.push(format!(
                 "The typing rule (which settlements may take each form):\n\n```python\n{}```\n",

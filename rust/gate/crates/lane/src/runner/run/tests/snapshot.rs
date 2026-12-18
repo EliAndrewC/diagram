@@ -73,7 +73,7 @@ impl World {
             );
         }
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
-        let log = self.common.join(l7r_shared::builder_queue::LOG);
+        let log = self.common.join(l7r_shared::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();

@@ -333,7 +333,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     // 468 T141: a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
     let again = main_red(&l, &snap, &[&h], &w.e, &red).unwrap();
     assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
-    let pool = l7r_shared::lane_log::lines_of(&w.common.join(l7r_shared::builder_queue::LOG));
+    let pool = l7r_shared::lane_log::lines_of(&w.common.join(l7r_shared::names::POOL_LOG));
     assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
@@ -468,7 +468,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
 #[test]
 fn the_pool_s_line_that_cannot_be_written() {
     let w = world("lane-red-pool");
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     // the pool's log a directory: its line cannot be written
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();

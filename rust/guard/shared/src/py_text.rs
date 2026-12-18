@@ -205,6 +205,82 @@ pub fn fmt_g(v: f64) -> String {
     }
 }
 
+// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box is a task id to every reader
+// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
+// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
+// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
+// named nothing.
+#[must_use]
+pub fn is_task(word: &str) -> bool {
+    word.strip_prefix('T').is_some_and(|n| {
+        let digits = n
+            .strip_suffix(|c: char| c.is_ascii_lowercase())
+            .unwrap_or(n);
+        !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+    })
+}
+
+// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
+//
+// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
+// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
+// through it.
+#[must_use]
+pub fn py_lines(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        // each newline found by `find` (memchr), a CR before it part of its boundary; the rarer boundaries looked for only in a
+        // line that holds one of their bytes, which a whole-line test finds without a branch a byte
+        let (line, ended) = match rest.find('\n') {
+            Some(i) => {
+                let line = &rest[..i];
+                rest = &rest[i + 1..];
+                (line.strip_suffix('\r').unwrap_or(line), true)
+            }
+            None => (std::mem::take(&mut rest), false),
+        };
+        let rare = line.bytes().fold(false, |seen, b| {
+            seen | matches!(b, 0x0b..=0x0d | 0x1c..=0x1e | 0xc2 | 0xe2)
+        });
+        let last = if rare {
+            split_rare(line, &mut out)
+        } else {
+            line
+        };
+        if ended || !last.is_empty() {
+            out.push(last);
+        }
+    }
+    out
+}
+
+// The lines of `line`, which holds no newline, split at every other boundary of [`py_lines`] and pushed to `out` but the last,
+// returned: no byte of a longer UTF-8 character is one of the ASCII boundaries or a lead byte, so a byte scan finds exactly the
+// boundaries a char scan finds.
+fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
+    let bytes = line.as_bytes();
+    let (mut start, mut i) = (0, 0);
+    while i < bytes.len() {
+        let width = match bytes[i] {
+            b'\r' | 0x0b | 0x0c | 0x1c..=0x1e => 1,
+            0xc2 if bytes.get(i + 1) == Some(&0x85) => 2,
+            0xe2 if bytes.get(i + 1) == Some(&0x80)
+                && matches!(bytes.get(i + 2), Some(0xa8 | 0xa9)) =>
+            {
+                3
+            }
+            _ => 0,
+        };
+        if width > 0 {
+            out.push(&line[start..i]);
+            start = i + width;
+        }
+        i += width.max(1);
+    }
+    &line[start..]
+}
+
 #[cfg(test)]
 mod tests {
     use super::{collapse, fmt_g, is_space, py_float_of, py_float_text, repr, split, strip};

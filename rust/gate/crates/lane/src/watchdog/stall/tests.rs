@@ -259,11 +259,11 @@ fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
 fn the_live_reading_reads_the_tier_s_lines() {
     let t = TempDir::new("lane-watchdog-stall");
     let common = t.path();
-    let dir = l7r_shared::lane_wake::dir(common);
+    let dir = l7r_shared::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let lines: String = tier().iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
-        dir.join(l7r_shared::lane_wake::FILE),
+        dir.join(l7r_shared::names::LANE_LOG),
         lines + "{\"event\":\"start\"}\n",
     )
     .unwrap();
@@ -325,7 +325,7 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     crate::log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
     let done = json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "commit": sha, "detail": "485 T136", "handed_in": true});
     std::fs::write(
-        common.join(l7r_shared::builder_queue::LOG),
+        common.join(l7r_shared::names::POOL_LOG),
         format!("{done}\n"),
     )
     .unwrap();

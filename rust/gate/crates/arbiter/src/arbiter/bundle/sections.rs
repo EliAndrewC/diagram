@@ -7,7 +7,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_shared::env::Rooted;
-use l7r_shared::guards::event_log_hooks::{common_git_dir, log_path_in};
+use l7r_shared::layout::common_git_dir;
+use l7r_shared::layout::log_path_in;
 // the event log's one reader, the guard's since feature 449 T119 (`ask:449-T83-scope`): `make feature-report` reads through it too
 use l7r_shared::checks::rounds::ROUND_CAP;
 use l7r_shared::checks::state_path;
@@ -69,7 +70,7 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 
 // Whether a value is what Python reads as true.
 pub fn truthy(v: Option<&Value>) -> bool {
-    !l7r_shared::checks::falsy(v)
+    !l7r_shared::pyjson::falsy(v)
 }
 
 // `str(v.get(k, default))`.

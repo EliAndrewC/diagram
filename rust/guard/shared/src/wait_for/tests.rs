@@ -153,10 +153,10 @@ fn done_line(commit: &str, detail: &str) -> String {
 }
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
-    let dir = crate::lane_wake::dir(common);
+    let dir = crate::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(dir.join(crate::lane_wake::FILE), text).unwrap();
+    std::fs::write(dir.join(crate::names::LANE_LOG), text).unwrap();
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
@@ -169,7 +169,7 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     let b = commit(&tree, &[], "477 T398: b");
     set(&tree, "refs/remotes/origin/main", &base);
     let pool = done_line(&a, "477 T397") + &done_line(&b, "477 T398");
-    std::fs::write(common.join(crate::builder_queue::LOG), pool).unwrap();
+    std::fs::write(common.join(crate::names::POOL_LOG), pool).unwrap();
     let both = parse("landed:477 T397 T398").unwrap().unwrap();
     let one = parse("landed:477 T397").unwrap().unwrap();
     let none = parse("landed:477 T1").unwrap().unwrap();
@@ -189,7 +189,7 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     // a hand-in naming a commit git does not know cannot be read
     let ghost = "0123456789abcdef0123456789abcdef01234567";
     std::fs::write(
-        common.join(crate::builder_queue::LOG),
+        common.join(crate::names::POOL_LOG),
         done_line(ghost, "477 T5"),
     )
     .unwrap();
@@ -207,7 +207,7 @@ fn an_ejected_hand_in_main_holds_has_not_landed_until_its_repair_does() {
     let b = commit(&tree, &[], "490 T51: its repair");
     set(&tree, "refs/remotes/origin/main", &a);
     let pool = done_line(&a, "490 T51") + &done_line(&b, "490 T51");
-    std::fs::write(common.join(crate::builder_queue::LOG), pool).unwrap();
+    std::fs::write(common.join(crate::names::POOL_LOG), pool).unwrap();
     lane(&common, &[json!({"event": "eject", "change": a.clone()})]);
     let cond = parse("landed:490 T51").unwrap().unwrap();
     assert_eq!(holds(&common, &cond).unwrap(), None);

@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::git;
 use super::super::{eject, Back};
 use super::{parent, reverted, units, World, NOW};
 
-// The two-task branch the later hand-in is kept on (`builder_queue::task_refs`' form).
+// The two-task branch the later hand-in is kept on (`task_refs`' form).
 const BRANCH: &str = "refs/heads/task/451-T3+T5";
 
 #[test]

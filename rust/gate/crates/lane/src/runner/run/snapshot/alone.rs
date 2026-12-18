@@ -33,7 +33,8 @@ use std::time::SystemTime;
 
 use l7r_gate_land::land::branches::short;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::super::{
@@ -82,7 +83,7 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is unanswered, and no move of develop forms a batch over the same code until it is", b.id);
         return Some((b.id, why));
     }
-    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
     let answers: Vec<&Value> = pool
         .iter()
         .filter(|x| x["repair_of"] == r.as_str())
@@ -162,7 +163,7 @@ fn feature(l: &Lane, tree: &Path, id: &str) -> String {
         .iter()
         .filter_map(|c| c.as_str().map(str::to_owned))
         .collect();
-    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
     let named = pool
         .iter()
         .filter(|x| x["event"] == "done" && x["repair_of"].is_string())

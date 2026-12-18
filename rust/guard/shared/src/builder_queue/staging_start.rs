@@ -26,7 +26,7 @@ use std::path::Path;
 
 use super::facts::git_ok;
 // GUARD_EDIT_OK: feature 477 T161 - the one task-id reading, shared with the queue's
-use super::is_task;
+use crate::py_text::is_task;
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -114,12 +114,12 @@ fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
     let mut dirs: Vec<std::path::PathBuf> = dirs
         .filter_map(Result::ok)
         .map(|e| e.path())
-        .filter(|d| super::key_of(d) == key && d.join(super::FILE).is_file())
+        .filter(|d| super::key_of(d) == key && d.join(crate::names::QUEUE_FILE).is_file())
         .collect();
     dirs.sort();
     let text = dirs
         .first()
-        .and_then(|d| std::fs::read_to_string(d.join(super::FILE)).ok())
+        .and_then(|d| std::fs::read_to_string(d.join(crate::names::QUEUE_FILE)).ok())
         .unwrap_or_default();
     super::parse(&text)
         .unwrap_or_default()
@@ -220,7 +220,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     let log = git_ok(clone, &["log", "--format=%H%x09%s", &range]).unwrap_or_default();
     let short = |sha: &str| sha.get(..10).unwrap_or(sha).to_owned();
     // its done ref or a task branch naming it (463 T152, by T148's reader); an unreadable read finds none
-    let refs = super::task_refs::read(clone).unwrap_or_default();
+    let refs = crate::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
         let name = format!("{f}-{t}");
         let held = refs

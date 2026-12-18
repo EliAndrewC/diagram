@@ -348,7 +348,7 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
 // The record and its dispositions are the clone's, in its common git directory, where the review wrote them (451 T275): a builder's
 // tree's own directory holds none, and read there the unit's earlier rounds were passed over.
 pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
-    let git_dir = l7r_shared::guards::event_log_hooks::common_git_dir(root);
+    let git_dir = l7r_shared::layout::common_git_dir(root);
     let rec = git_dir
         .join("review-verdicts")
         .join(format!("{subject}.json"));

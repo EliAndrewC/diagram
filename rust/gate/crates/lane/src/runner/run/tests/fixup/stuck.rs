@@ -18,7 +18,7 @@ fn land_by_hand(w: &World, shas: &[&str]) {
 
 // A line of the pool's log, appended.
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

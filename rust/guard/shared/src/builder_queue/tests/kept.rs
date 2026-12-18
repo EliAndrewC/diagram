@@ -211,7 +211,7 @@ fn a_change_to_any_input_moves_the_print() {
         &common.join(crate::sched_pass::FILE),
         &format!(
             "{{\"passes\": [{{\"name\": \"451 T3\", \"line\": \"a b\", \"utc\": \"{}\", \"state\": \"s\"}}]}}\n",
-            crate::handover::utc(t)
+            crate::iso::utc(t)
         ),
     );
     age(&clone);

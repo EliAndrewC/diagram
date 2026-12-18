@@ -41,7 +41,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_shared::builder_pool::{self, Tree};
 use l7r_shared::context::context;
-use l7r_shared::guards::event_log_hooks::common_git_dir;
+use l7r_shared::layout::common_git_dir;
 
 use super::super::events::{is, names, or_s, t_of, ts, Event, Raised};
 use super::super::reply;

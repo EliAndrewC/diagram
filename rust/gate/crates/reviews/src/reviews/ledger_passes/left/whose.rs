@@ -37,8 +37,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::event_log_hooks::{common_git_dir, started, starts, Start};
+use l7r_shared::guards::event_log_hooks::{started, starts, Start};
 use l7r_shared::guards::set_down_hooks::builder_brief;
+use l7r_shared::layout::common_git_dir;
 use serde_json::Value;
 
 use super::super::settle::Transcripts;

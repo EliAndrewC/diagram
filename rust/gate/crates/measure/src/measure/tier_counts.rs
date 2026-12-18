@@ -41,7 +41,7 @@ use std::path::Path;
 
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::git;
-use l7r_shared::guards::event_log_hooks::common_git_dir;
+use l7r_shared::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, ts};

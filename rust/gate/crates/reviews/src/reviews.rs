@@ -188,7 +188,7 @@ pub fn local_time(at: f64, fmt: &str) -> String {
 // The epoch seconds now, as `time.time()`.
 #[must_use]
 pub fn now() -> f64 {
-    l7r_shared::checks::now()
+    l7r_shared::iso::now()
 }
 
 // `json.dumps(value, indent=1) + "\n"` written to `path`, as `Path.write_text` writes it.

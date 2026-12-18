@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks;
 use l7r_shared::checks::arbiter as core;
 use l7r_shared::env::Rooted;
 use l7r_shared::guards::house_style_hooks::americanize_json;
@@ -407,7 +406,10 @@ fn build_row(
     insert_opt(&mut row, "dispatches", trig.get("dispatches").cloned());
     // a red gate's landing tasks (461 T84), which owe its part B once the owed row is gone
     insert_opt(&mut row, "tasks", trig.get("tasks").cloned());
-    if let Some(detail) = trig.get("detail").filter(|v| !checks::falsy(Some(v))) {
+    if let Some(detail) = trig
+        .get("detail")
+        .filter(|v| !l7r_shared::pyjson::falsy(Some(v)))
+    {
         row.insert("asked".to_owned(), detail.clone());
     }
     row.insert(

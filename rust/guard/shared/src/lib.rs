@@ -45,6 +45,8 @@ pub mod deliberate;
 pub mod lane_log;
 // GUARD_EDIT_OK: feature 461 T20 - adding an operation, the lane's read mark (make lane-wait and the prompt hook)
 pub mod lane_wake;
+// GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
+pub mod kept_file;
 // GUARD_EDIT_OK: feature 463 T002 - adding an operation, the one layout resolver (plan D2)
 pub mod layout;
 pub mod ledger;
@@ -54,6 +56,8 @@ pub mod make;
 // GUARD_EDIT_OK: feature 477 T697 - adding an operation, the map-work switch's reader
 pub mod map_work;
 pub mod memuse;
+// GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
+pub mod names;
 pub mod once;
 // GUARD_EDIT_OK: feature 470 T114 - adding an operation, the owed list's due rule shared with make lane-wait
 pub mod owed_due;
@@ -76,16 +80,22 @@ pub mod sched_pass;
 pub mod session;
 // GUARD_EDIT_OK: feature 477 T174 - adding an operation, a settings record missing from a tree of this project said, not read as unset
 pub mod settings;
+// GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
+pub mod repair_type;
 pub mod sha1;
 pub mod sha256;
 pub mod shape;
 // GUARD_EDIT_OK: feature 468 T190 - adding an operation, the one signal guard every kill(2) site shares
 pub mod signal;
+// GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
+pub mod soft_cap;
 pub mod spawn;
 pub mod speckit;
 pub mod spelled;
 pub mod state;
 pub mod switches;
+// GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
+pub mod task_refs;
 pub mod tempdir;
 pub mod tiers;
 pub mod tool;

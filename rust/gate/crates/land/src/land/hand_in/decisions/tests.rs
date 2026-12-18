@@ -119,7 +119,7 @@ fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
     let mut wrong = Vec::new();
     for (in_force, owes, owes_none) in cases {
         let t = tree(Some(in_force));
-        let pool = t.path().join(".git").join(l7r_shared::builder_queue::LOG);
+        let pool = t.path().join(".git").join(l7r_shared::names::POOL_LOG);
         std::fs::write(&pool, format!("{log}\n")).unwrap();
         let judged = owes
             .iter()

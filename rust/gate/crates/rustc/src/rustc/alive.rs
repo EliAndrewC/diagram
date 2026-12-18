@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_shared::guards::event_log_hooks::log_path_in;
+use l7r_shared::layout::log_path_in;
 
 use super::{shown, World};
 

@@ -88,7 +88,7 @@ fn at(v: &Value, key: &str) -> Option<f64> {
 pub fn read(common: &Path, from: f64) -> Beside {
     let mut out = Beside::default();
     let pool =
-        std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG)).unwrap_or_default();
+        std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
     let mut trees = BTreeSet::new();
     for v in pool
         .lines()

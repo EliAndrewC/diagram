@@ -10,7 +10,8 @@ use serde_json::json;
 use super::{starts_watchdog, watched};
 use crate::guards::pool_idle_hooks::autostart::{cli, GATE_VAR};
 use crate::guards::pool_idle_hooks::{judge_lane, process, Lane};
-use crate::shared::lane_wake::{dir, WATCHDOG_LOCK};
+use crate::shared::lane_wake::WATCHDOG_LOCK;
+use crate::shared::names::lane_dir;
 use crate::shared::tempdir::TempDir;
 
 // A test's wait (`poll::until`): its bound and the time between looks
@@ -114,7 +115,7 @@ fn world() -> (TempDir, PathBuf) {
 fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let (tmp, coord) = world();
     let woke = tmp.path().join("woke");
-    let lock = dir(&coord.join(".git")).join(WATCHDOG_LOCK);
+    let lock = lane_dir(&coord.join(".git")).join(WATCHDOG_LOCK);
     let gate = tmp.path().join("l7r-gate.sh");
     let script = format!(
         "#!/bin/sh\nif [ ! -e {w} ]; then : > {w}; echo 'watchdog: the lane owes a line'; exit 0; fi\nsleep 0.4\nflock {l} sleep 3\n",
@@ -162,7 +163,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
 #[test]
 fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let (tmp, coord) = world();
-    let lane = dir(&coord.join(".git"));
+    let lane = lane_dir(&coord.join(".git"));
     let lock = lane.join(WATCHDOG_LOCK);
     let ran = tmp.path().join("ran");
     let gate = tmp.path().join("l7r-gate.sh");

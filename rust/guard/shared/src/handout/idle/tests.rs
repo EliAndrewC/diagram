@@ -139,7 +139,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     ];
     // nothing held but the free tree: nothing read
     assert!(held_idle_in(&common, &proc, &trees[3..]).is_empty());
-    let lane = crate::lane_wake::dir(&common).join(crate::lane_wake::FILE);
+    let lane = crate::names::lane_dir(&common).join(crate::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let lines = [
         moved(
@@ -158,7 +158,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     });
     std::fs::write(&lane, text).unwrap();
     std::fs::write(
-        common.join(crate::builder_queue::LOG),
+        common.join(crate::names::POOL_LOG),
         format!("{}\n", brief("2026-12-17T11:12:23Z", "/p/b2")),
     )
     .unwrap();
@@ -192,7 +192,7 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     let read = crate::lane_wake::Reading::new(common.clone());
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 2), Some(2));
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 3), None);
-    let lane = crate::lane_wake::dir(&common).join(crate::lane_wake::FILE);
+    let lane = crate::names::lane_dir(&common).join(crate::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let lines = [
         moved(

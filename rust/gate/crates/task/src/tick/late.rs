@@ -20,8 +20,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_plan::plan::folded;
-use l7r_shared::builder_queue::LOG;
 use l7r_shared::lane_log::lines_of;
+use l7r_shared::names::POOL_LOG;
 use l7r_shared::speckit::tasks::{done_text, id_key};
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
@@ -50,7 +50,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
     let key = crate::builder_tree::feature_key(&name);
-    let pool = lines_of(&l7r_shared::checks::common_dir(root).join(LOG));
+    let pool = lines_of(&l7r_shared::checks::common_dir(root).join(POOL_LOG));
     let sha = pool
         .iter()
         .rev()

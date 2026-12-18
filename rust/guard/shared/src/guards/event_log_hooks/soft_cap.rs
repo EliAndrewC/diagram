@@ -21,7 +21,9 @@ use serde_json::{Map, Value};
 
 use super::{now_stamp, write_line};
 // GUARD_EDIT_OK: feature 477 T401 - the cap's directory, a session's file name and a file's object read as the pool's pause reads them (one copy)
-use crate::pool_hold::soft_cap::{cap_dir, object, safe};
+use crate::soft_cap::cap_dir;
+use crate::soft_cap::object;
+use crate::soft_cap::safe;
 
 // The lines' `src`.
 pub const SRC: &str = "soft-cap";

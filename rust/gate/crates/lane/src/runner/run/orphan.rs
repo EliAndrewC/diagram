@@ -27,7 +27,8 @@
 
 use std::path::Path;
 
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::fixup::{self, Fix};

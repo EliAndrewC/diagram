@@ -16,7 +16,7 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
 use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
-use l7r_shared::builder_queue::task_refs::{self, TASK_BRANCHES};
+use l7r_shared::task_refs::TASK_BRANCHES;
 
 use crate::hold;
 use crate::log::{self, HandInState, World};
@@ -484,7 +484,7 @@ impl Tips {
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !task_refs::names(r).is_empty())
+            .filter(|(r, _)| !l7r_shared::task_refs::names(r).is_empty())
             .map(|(_, o)| o.clone())
             .collect()
     }

@@ -21,7 +21,8 @@ use std::io::{self, Read as _, Seek as _, SeekFrom};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
-use crate::lane_log::kept::{fnv, tail_of};
+use crate::kept_file::fnv;
+use crate::kept_file::tail_of;
 
 // The bytes folded a step: the whole first reading of a 788 MB transcript is never held at once.
 // PROCESS: GUESS - as `transcript::backward`'s step, it serves the GM's bar of "a fraction of a second in total" a hook (477

@@ -31,7 +31,7 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     // T01's builder at work: the count of 1 is full
     assert_eq!(count(), Some(1));
     let tree = w.tree.to_string_lossy();
-    let lane = l7r_shared::lane_wake::dir(&w.common).join(l7r_shared::lane_wake::FILE);
+    let lane = l7r_shared::names::lane_dir(&w.common).join(l7r_shared::names::LANE_LOG);
     append(
         &lane,
         &json!({"utc": "2026-12-17T11:15:32Z", "event": "move", "move": "run-dispatch", "task": "900 T01", "agent_log": "/l/run.log", "builder": tree}),
@@ -44,7 +44,7 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     assert_eq!(count(), None);
     assert!(w.tree.is_dir());
     // T01 briefed again: counted once more
-    let pool = w.common.join(l7r_shared::builder_queue::LOG);
+    let pool = w.common.join(l7r_shared::names::POOL_LOG);
     append(
         &pool,
         &json!({"utc": "2026-12-17T12:40:00Z", "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix"}),

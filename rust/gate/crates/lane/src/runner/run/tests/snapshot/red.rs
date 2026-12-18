@@ -151,7 +151,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert!(tree_holds(&w, &staging, "c.txt"));
     assert!(ancestor(&w, &staging_only, &staging));
     // built on refused: an older batch's line at an ejection (none is written since 477 T644), answered at that tree's hand-in
-    let pool = || log::lines_of(&w.common.join(l7r_shared::builder_queue::LOG));
+    let pool = || log::lines_of(&w.common.join(l7r_shared::names::POOL_LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
             .into_iter()
@@ -163,7 +163,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
                      "detail": "461 T09", "base": two, "change": two, "batch": "lane-0"});
     let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
                       "detail": "461 T09", "commit": one});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{old}\n{done}\n")).unwrap();
     step(&l).unwrap();

@@ -54,7 +54,7 @@ fn the_queue_is_listed_with_each_state_computed() {
     assert_eq!(ask("queue", &[], &tree).stdout, want);
     assert_eq!(ask("queue", &[""], &root).stdout, want);
     // an entry whose make builder-done commit is on the pool's log reads built, its landing owed
-    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::names::POOL_LOG);
     let mut lines = std::fs::read_to_string(&log).unwrap();
     lines.push_str("{\"event\":\"done\",\"detail\":\"9001 T02\"}\n");
     std::fs::write(&log, lines).unwrap();
@@ -781,7 +781,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
-    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::names::POOL_LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;

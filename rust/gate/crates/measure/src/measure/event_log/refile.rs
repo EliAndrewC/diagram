@@ -133,7 +133,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
     }
     let root = root?;
     let dir = dir.unwrap_or_else(|| {
-        l7r_shared::guards::event_log_hooks::log_path_in(&root, "x", env)
+        l7r_shared::layout::log_path_in(&root, "x", env)
             .parent()
             .map_or_else(PathBuf::new, Path::to_path_buf)
     });

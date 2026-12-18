@@ -19,7 +19,7 @@ fn finding(kind: &'static str) -> Finding {
 }
 
 fn lane(common: &Path) {
-    std::fs::create_dir_all(l7r_shared::lane_wake::dir(common)).unwrap();
+    std::fs::create_dir_all(l7r_shared::names::lane_dir(common)).unwrap();
 }
 
 // Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
@@ -159,7 +159,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
         "HOME" => Some(t.path().display().to_string()),
         _ => None,
     };
-    let lock = l7r_shared::lane_wake::dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
+    let lock = l7r_shared::names::lane_dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
     let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = cli(&common, &env);
     assert_eq!(second.code, 2);
@@ -188,7 +188,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     );
     // the lane's directory a file: no lock can be made
     let t2 = TempDir::new("lane-watchdog-cli-nolock");
-    std::fs::write(t2.path().join(l7r_shared::lane_wake::DIR), "").unwrap();
+    std::fs::write(t2.path().join(l7r_shared::names::LANE_DIR), "").unwrap();
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
 
@@ -262,12 +262,12 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         json!({"event": "stop", "reason": "nothing owed"}),
     ];
     let text: String = log.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(l7r_shared::lane_wake::dir(common).join(super::LOG), text).unwrap();
+    std::fs::write(l7r_shared::names::lane_dir(common).join(super::LOG), text).unwrap();
     let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
     std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{owed}\n")).unwrap();
     let brief = json!({"utc": "2026-12-12T01:03:00Z", "event": "brief", "detail": "477 T5"});
     std::fs::write(
-        common.join(l7r_shared::builder_queue::LOG),
+        common.join(l7r_shared::names::POOL_LOG),
         format!("{brief}\n"),
     )
     .unwrap();
@@ -311,7 +311,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
     };
     let write = |file: &str, lines: &[Value]| {
         let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-        std::fs::write(l7r_shared::lane_wake::dir(common).join(file), text).unwrap();
+        std::fs::write(l7r_shared::names::lane_dir(common).join(file), text).unwrap();
     };
     let restart = |utc: &str, sup: &str, died: u32, why: &str| json!({"utc": utc, "event": "restart", "supervisor": sup, "died": died, "why": why, "n": 1, "outcome": "restarted"});
     let log = [
@@ -326,7 +326,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
         json!({"utc": "2026-12-17T10:06:30Z", "event": "restart", "tier": "check", "killed": 77, "outcome": "held"}),
         json!({"utc": "2026-12-17T10:07:00Z", "event": "gave-up", "tier": "check", "supervisor": "check", "died": 78, "why": "it stopped on error: x, with work waiting (2 change(s))"}),
     ];
-    write(l7r_shared::lane_wake::FILE, &log);
+    write(l7r_shared::names::LANE_LOG, &log);
     let said = |now| super::judge::report(common, common, 600.0, now);
     // no start recorded: no line
     let now = l7r_shared::iso::parse("2026-12-17T11:00:00Z").unwrap();

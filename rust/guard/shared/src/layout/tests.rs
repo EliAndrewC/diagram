@@ -339,3 +339,24 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
         PathBuf::from("/diagram/.clones/RESEARCH-CLAIMS.md")
     );
 }
+
+// 494 T39: the common directory moved here from the event log with its answers kept - a `.git` file naming no directory, by whatever
+// text, keeps `<root>/.git`, and one naming a directory reads its `commondir`.
+#[test]
+fn a_git_file_that_names_no_directory_keeps_the_root_s_own() {
+    let t = TempDir::new("layout-common-git-dir");
+    let own = t.path().join(".git");
+    assert_eq!(common_git_dir(t.path()), own);
+    for text in ["gitdir:\n", "gitdir: \n", "see gitdir: ../x\n", ""] {
+        std::fs::write(&own, text).unwrap();
+        assert_eq!(common_git_dir(t.path()), own, "{text:?}");
+    }
+    let git = t.path().join("g/worktrees/w");
+    std::fs::create_dir_all(&git).unwrap();
+    std::fs::write(git.join("commondir"), "../..\n").unwrap();
+    std::fs::write(&own, "gitdir: g/worktrees/w\n").unwrap();
+    assert_eq!(
+        common_git_dir(t.path()),
+        t.path().join("g").canonicalize().unwrap()
+    );
+}

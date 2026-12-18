@@ -28,7 +28,6 @@ use fancy_regex::Regex;
 use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, FENCE, QUOTED};
 use crate::protocol::Event;
 use crate::shared::builder_queue::policy::{self, on_main};
-use crate::shared::builder_queue::task_refs;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -125,13 +124,13 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .collect();
     // each hand-in ref, a done ref or a task branch (463 T150, by `task_refs::read`), as its tasks' features, ids and commit; a
     // ref unread is none, as before
-    let refs = task_refs::read(clone).unwrap_or_default();
+    let refs = crate::shared::task_refs::read(clone).unwrap_or_default();
     let done = refs
         .iter()
         .filter_map(|r| Some((r.name.split_once('-')?, r.commit.as_str())));
     for ((key, id), commit) in done {
         if FEATURES.contains(&key)
-            && [on_main::MAIN, on_main::STAGING]
+            && [on_main::MAIN, crate::shared::names::STAGING]
                 .iter()
                 .any(|rev| holds(clone, rev, commit))
         {

@@ -16,7 +16,6 @@ pub mod scan;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value};
 
@@ -170,31 +169,10 @@ pub fn with_owed(common: &Path, change: &mut dyn FnMut(&mut Value) -> bool) -> R
     Ok(())
 }
 
-// Seconds past the epoch, as `time.time()`.
-#[must_use]
-pub fn now() -> f64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0.0, |d| d.as_secs_f64())
-}
-
 // The object field `key` of `value`, as text, or "".
 #[must_use]
 pub fn text<'a>(value: &'a Value, key: &str) -> &'a str {
     value.get(key).and_then(Value::as_str).unwrap_or("")
-}
-
-// Is `value` falsy, as Python's `not value` reads JSON?
-#[must_use]
-pub fn falsy(value: Option<&Value>) -> bool {
-    match value {
-        None | Some(Value::Null | Value::Bool(false)) => true,
-        Some(Value::Number(n)) => n.as_f64() == Some(0.0),
-        Some(Value::String(s)) => s.is_empty(),
-        Some(Value::Array(a)) => a.is_empty(),
-        Some(Value::Object(o)) => o.is_empty(),
-        Some(_) => false,
-    }
 }
 
 // `state.setdefault(key, {})`, the state coerced to an object if it was none.

@@ -424,7 +424,7 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_shared::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
     }
     let found = blocks(&report);
-    let form = l7r_shared::checks::reply::py_lines(&report)
+    let form = l7r_shared::py_text::py_lines(&report)
         .into_iter()
         .map(strip)
         .find(|l| !l.is_empty())

@@ -22,9 +22,7 @@ use serde_json::Value;
 
 use super::staged::{Ancestry, MAIN_KEY};
 use super::Repair;
-
-// The `why`s an alone batch's red files (the lane's `alone.rs`, step 4), less `main`, which `staged` reads.
-pub const WHYS: [&str; 3] = ["review", "red", "push"];
+pub use crate::repair_type::ALONE_WHYS as WHYS;
 
 // Where the clone last fetched main: a snapshot on it has landed.
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
@@ -78,17 +76,4 @@ pub(super) fn open(
 // The commit [`open`] asks of `origin/main` for the alone entry `e` (472 T13, [`Ancestry`]), where it asks one.
 pub(super) fn ask(e: &Value, lane: &[Value]) -> Option<(&'static str, String)> {
     formed(lane, e["batch"].as_str().unwrap_or_default()).map(|s| (ORIGIN_MAIN, s))
-}
-
-// An alone entry's reading: a red review's findings where its log holds them, a red gate's output, a push's output.
-pub(super) fn read(r: &Repair) -> String {
-    match r.why.as_str() {
-        "review" => format!(
-            "the tier review's findings in {}: {}",
-            r.attempt,
-            r.units.join("; ")
-        ),
-        "push" => format!("the push's output {}", r.attempt),
-        _ => format!("the gate's output {}", r.attempt),
-    }
 }

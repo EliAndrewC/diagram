@@ -328,7 +328,7 @@ fn now() -> i64 {
 fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> {
     // GUARD_EDIT_OK: 477 T335 - a ranking that reads an event log (it grows at every tool call) for a landing's day is never kept
     crate::builder_queue::policy::kept::unkept();
-    let log = super::event_log_hooks::log_path(root, feature);
+    let log = crate::layout::log_path(root, feature);
     let mut out = HashMap::new();
     if !log.is_file() {
         return Ok(out);
@@ -712,7 +712,7 @@ fn open_where(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let builders = std::fs::read_to_string(dir.join(crate::builder_queue::FILE))
+        let builders = std::fs::read_to_string(dir.join(crate::names::QUEUE_FILE))
             .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
         if builders && !order.iter().any(|(f, _)| *f == name) {
             order.push((name, String::new()));
@@ -887,7 +887,7 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
         return Vec::new();
     };
     // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
-    let said = crate::once::file(&super::event_log_hooks::common_git_dir(&root), &event.input);
+    let said = crate::once::file(&crate::layout::common_git_dir(&root), &event.input);
     // A COMPACTION FORGETS WHAT WAS SAID (451 T171): a SessionStart refuses nothing; after a compaction, a clear or a resume, the next
     // Stop says the block in full
     if event.name == "SessionStart" {

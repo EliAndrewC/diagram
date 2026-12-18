@@ -99,7 +99,7 @@ impl Back {
     fn lane(&self) -> PathBuf {
         if std::fs::symlink_metadata(
             self.common
-                .join(format!("{}{MOVED}", l7r_shared::lane_wake::DIR)),
+                .join(format!("{}{MOVED}", l7r_shared::names::LANE_DIR)),
         )
         .is_ok()
         {

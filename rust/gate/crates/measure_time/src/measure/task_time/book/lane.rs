@@ -87,7 +87,7 @@ pub fn read(text: &str, tree: &str) -> Vec<LaneRun> {
 pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_shared::guards::event_log_hooks::common_git_dir(base);
+        let git = l7r_shared::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         let Ok(text) = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")) else {
             continue;
@@ -252,7 +252,7 @@ pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
     let mut seen = Vec::new();
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_shared::guards::event_log_hooks::common_git_dir(base);
+        let git = l7r_shared::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         if seen.contains(&git) {
             continue;

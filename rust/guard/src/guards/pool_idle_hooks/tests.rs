@@ -406,7 +406,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     put(&lane, &text);
     let transcript = dir.join("t.jsonl");
     put(&transcript, "");
-    let events = crate::shared::guards::event_log_hooks::log_path(&clone, "464-x");
+    let events = crate::shared::layout::log_path(&clone, "464-x");
     let row = |t: &str, ev: &str, b: &str| {
         json!({"t": t, "sid": "other", "ev": ev, "tool": "Agent", "agent": "spec-fidelity", "bundle": b, "by": "a84"}).to_string()
     };
@@ -547,7 +547,7 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     assert_eq!(beats[0]["shown"], true);
     let s = crate::shared::lane_wake::heartbeat::stall(
         &common,
-        crate::shared::checks::now(),
+        crate::shared::iso::now(),
         crate::shared::lane_wake::heartbeat::bound(),
     )
     .unwrap();

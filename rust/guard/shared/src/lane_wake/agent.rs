@@ -24,8 +24,10 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{dir, owed, FILE};
+use super::owed;
 use crate::lane_log::{batches, lines_of, BatchState, REVIEW_FIELD};
+use crate::names::lane_dir;
+use crate::names::LANE_LOG;
 
 // The environment marker of a session the lane's runner started: the batch's id.
 pub const ENV: &str = "L7R_LANE_AGENT";
@@ -70,7 +72,7 @@ pub fn lives(proc: &Path, pid: u64, batch: &str) -> bool {
 // the lines the runner writes again unmoved, so the coordinator is woken for them.
 #[must_use]
 pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
-    let lane = lines_of(&dir(common).join(FILE));
+    let lane = lines_of(&lane_dir(common).join(LANE_LOG));
     batches(&lane)
         .into_iter()
         .filter(|b| b.open() && b.state == BatchState::Reviewing)

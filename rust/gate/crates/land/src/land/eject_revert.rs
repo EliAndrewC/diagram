@@ -56,8 +56,8 @@ use std::path::Path;
 use l7r_gate_task::builder_done::REFS as DONE_REFS;
 use l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP;
 use l7r_shared::builder_queue::repairs::INTEGRATE;
-use l7r_shared::builder_queue::task_refs::{self, TASK_BRANCHES};
 use l7r_shared::lane_log::write;
+use l7r_shared::task_refs::TASK_BRANCHES;
 use serde_json::json;
 
 use super::branches::{self, short, Swap};
@@ -598,7 +598,7 @@ fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), 
     let tasks = done_refs(tree, sha)?
         .iter()
         .map(String::as_str)
-        .flat_map(task_refs::names)
+        .flat_map(l7r_shared::task_refs::names)
         .filter_map(|n| n.rsplit_once('-').map(|(_, t)| t.to_owned()))
         .collect();
     Ok((String::new(), tasks))

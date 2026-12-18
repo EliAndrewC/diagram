@@ -592,7 +592,7 @@ sessions')",
     // GUARD_EDIT_OK: feature 468 T107 - the hold named once until another stands or it is released (was at every prompt; the GM
     // 2026-12-03: "make each say a thing once until it changes"): 33 hold lines, 13,663 bytes, 2026-12-02 12:35Z to 12-03 05:20Z
     if cx.input("agent_id").is_empty() {
-        let standing = crate::shared::lane_hold::standing(&git_dir, crate::shared::checks::now());
+        let standing = crate::shared::lane_hold::standing(&git_dir, crate::shared::iso::now());
         let record = said(cx, &clone);
         let new = |s: &crate::shared::lane_hold::Standing| {
             let h = &s.hold;

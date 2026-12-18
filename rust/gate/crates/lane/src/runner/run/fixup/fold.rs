@@ -66,7 +66,7 @@ pub(super) fn pending(lines: &[Value]) -> Vec<(String, String)> {
 
 // The commit fix-up `repair` was answered with: the last `done` line of the pool's log naming it (`repair_of`).
 fn answered(l: &Lane, repair: &str) -> Option<String> {
-    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
     pool.iter()
         .rev()
         .find(|x| x["event"] == "done" && x["repair_of"] == repair)

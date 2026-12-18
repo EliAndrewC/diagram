@@ -250,9 +250,9 @@ pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String
 pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     let text = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
     let mut out = Map::new();
-    for line in checks::reply::py_lines(&text) {
+    for line in l7r_shared::py_text::py_lines(&text) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
-            if let Some(t) = row.get("trigger").map(core::py_text) {
+            if let Some(t) = row.get("trigger").map(l7r_shared::pyjson::py_text) {
                 out.insert(t, row);
             }
         }

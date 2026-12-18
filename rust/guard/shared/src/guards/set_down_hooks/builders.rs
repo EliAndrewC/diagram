@@ -72,7 +72,7 @@ static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 #[must_use]
 pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     let index = std::fs::read_to_string(
-        crate::guards::event_log_hooks::common_git_dir(root).join("page-sessions/index.txt"),
+        crate::layout::common_git_dir(root).join("page-sessions/index.txt"),
     )
     .ok()?;
     index.lines().rev().find_map(|l| {

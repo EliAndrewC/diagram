@@ -114,7 +114,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
     // the watchdog's verbs (477 T398), asked of the clone's common directory: a second watch refused while one holds its lock (so
     // none runs here), a stop with no REASON= refused, the report read
-    let lock = l7r_shared::lane_wake::dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
+    let lock = l7r_shared::names::lane_dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
     let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = ask(&["watchdog"], dir.path());
     assert_eq!(second.code, 2);
@@ -207,7 +207,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
                 + "\n"
         })
         .collect();
-    std::fs::write(common.join(l7r_shared::builder_queue::LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
     // the runner files the entry before its `eject` line (`repairs.rs`); the status lists it once that line names it (461 T65)
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),
@@ -291,7 +291,7 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
         done("2026-11-28T03:00:00Z", "T03", 3, Some("r3")),
     ]
     .concat();
-    std::fs::write(common.join(l7r_shared::builder_queue::LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
     let said = ask(&["status"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
     let last = said.stdout.lines().last();
@@ -591,7 +591,7 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_shared::builder_queue::LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [&one, &two]})),
         (
@@ -633,7 +633,7 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let sha = git(root, &["rev-parse", "HEAD"]);
     let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
     std::fs::write(
-        root.join(".git").join(l7r_shared::builder_queue::LOG),
+        root.join(".git").join(l7r_shared::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

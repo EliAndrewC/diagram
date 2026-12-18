@@ -556,7 +556,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
 // The pool log's `done` line of the fix-up's hand-in of `sha`, answering repair `r1` (`Found::fixed`).
 fn handed(w: &World, sha: &str) {
     let line = json!({"utc": "2026-12-01T00:00:01Z", "event": "done", "repair_of": "r1", "detail": "461 T01", "commit": sha});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }

@@ -3,6 +3,7 @@
 // develop layout's pool.
 
 use super::*;
+use crate::names::POOL_LOG;
 
 // The Stop guard's free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
@@ -50,7 +51,7 @@ fn a_done_line_names_the_entry_it_ends() {
     let trees = crate::builder_pool::read(&common);
     let built = State::Built("carried, its landing owed".to_owned());
     let with = |log: &str| {
-        put(&common.join(LOG), log);
+        put(&common.join(POOL_LOG), log);
         board(&clone, &common, &dir, &trees).unwrap().states
     };
     let one = "{\"event\":\"done\",\"detail\":\"451 T3\",\"entry\":1}\n";
@@ -253,7 +254,7 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     let done = |sha: &str| {
         format!("{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{sha}\",\"handed_in\":true}}\n")
     };
-    put(&common.join(LOG), &done(&change));
+    put(&common.join(POOL_LOG), &done(&change));
     let trees = crate::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     // nothing ejected: T7 and T8 wait on nothing of this rule (T8 on T3, never done)
@@ -277,28 +278,28 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     assert_eq!(states[2], State::Waiting("T3".to_owned()));
     // 464 T97: its repair answered moot (its change already on main) - T3 no longer ejected, the box it filed waiting on nothing
     let moot = r#"{"event":"moot","repair_of":"r2","moot":"its code is on main"}"#;
-    put(&common.join(LOG), &(done(&change) + moot + "\n"));
+    put(&common.join(POOL_LOG), &(done(&change) + moot + "\n"));
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
     // 465 T04: an integrate repair's done line (no hand-in) answers it once its commit is on origin/main, and not before
     let integrate = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"repair_of\":\"r2\"}}\n"
     );
-    put(&common.join(LOG), &(done(&change) + &integrate));
+    put(&common.join(POOL_LOG), &(done(&change) + &integrate));
     let f = facts(&clone, &common, &dir, &trees);
     assert_eq!(f.ejected, [("T3".to_owned(), "r2".to_owned())].into());
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
     git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    put(&common.join(LOG), &done(&change));
+    put(&common.join(POOL_LOG), &done(&change));
     // the repair's hand-in on develop answers the box; T3 itself, no longer ejected, is the queue's as before
     git(
         &clone,
         &["commit", "-q", "--allow-empty", "-m", "451 T3 repair r2"],
     );
     let repair = head(&clone);
-    put(&common.join(LOG), &(done(&change) + &done(&repair)));
+    put(&common.join(POOL_LOG), &(done(&change) + &done(&repair)));
     // no develop yet: still waiting
     let waits = facts(&clone, &common, &dir, &trees).filed;
     assert!(!waits.is_empty());
@@ -307,11 +308,11 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
     // 464 T129 f71: a repair spanning features, filed under another (`9 T1,451:T3`), is T3's hand-in and answers it the same
     let spanning = format!("{{\"event\":\"done\",\"detail\":\"9 T1,451:T3\",\"commit\":\"{repair}\",\"handed_in\":true}}\n");
-    put(&common.join(LOG), &(done(&change) + &spanning));
+    put(&common.join(POOL_LOG), &(done(&change) + &spanning));
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
     // the ejected hand-in newest again, but its task ticked: the boxes it filed wait on nothing
-    put(&common.join(LOG), &done(&change));
+    put(&common.join(POOL_LOG), &done(&change));
     put(
         &dir.join("tasks.md"),
         "- [x] T3 ticked\n- [ ] T7 filed by T3's builder\n",
@@ -606,7 +607,7 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
         let read = crate::lane_wake::Reading::new(common.clone());
         let v = idle_past_in(&clone, 3, skip, &read);
         let _ = (read.lane().len(), read.pool().len());
-        (v, count("lane.jsonl"), count(LOG))
+        (v, count("lane.jsonl"), count(POOL_LOG))
     };
     // the Stop that names the pick in a SCHED_OK remembers it
     let (v, lane, pool) = stop("451 T3 waits on its hand-in");

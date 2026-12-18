@@ -42,7 +42,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
             let _ = writeln!(out, "{}", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"}));
             out
         });
-    put(&common, l7r_shared::builder_queue::LOG, &pool);
+    put(&common, l7r_shared::names::POOL_LOG, &pool);
     crate::log::append(
         &common,
         "u",
@@ -309,7 +309,7 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
     }
     put(
         &common,
-        &format!("{}/{}", l7r_shared::lane_wake::DIR, tier_review::FILE),
+        &format!("{}/{}", l7r_shared::names::LANE_DIR, tier_review::FILE),
         &log,
     );
     crate::log::append(
@@ -399,7 +399,7 @@ fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
     log.push_str(&line(json!({"event": "fixed", "batch": "lane-23", "ids": ["f35"], "open": ["f39"], "findings": [], "commit": &fixup[..10], "checked": true})));
     put(
         &common,
-        &format!("{}/{}", l7r_shared::lane_wake::DIR, tier_review::FILE),
+        &format!("{}/{}", l7r_shared::names::LANE_DIR, tier_review::FILE),
         &log,
     );
     crate::log::append(

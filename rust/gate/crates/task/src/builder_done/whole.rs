@@ -104,7 +104,7 @@ pub(super) fn lane_line(
 // Each done commit's `done` lines on the pool's log under the git common directory `common`.
 fn done_lines(common: Option<&Path>) -> Vec<Value> {
     common
-        .map(|c| l7r_shared::lane_log::lines_of(&c.join(l7r_shared::builder_queue::LOG)))
+        .map(|c| l7r_shared::lane_log::lines_of(&c.join(l7r_shared::names::POOL_LOG)))
         .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")
@@ -117,12 +117,12 @@ fn done_lines(common: Option<&Path>) -> Vec<Value> {
 fn ended(common: Option<&Path>, id: &str) -> Option<String> {
     use l7r_shared::builder_queue::repairs;
     use l7r_shared::lane_log::{lines_of, state_of, BatchState};
-    let dir = l7r_shared::lane_wake::dir(common?);
+    let dir = l7r_shared::names::lane_dir(common?);
     let entry = lines_of(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines_of(&dir.join(l7r_shared::lane_wake::FILE))
+    let own: Vec<Value> = lines_of(&dir.join(l7r_shared::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();

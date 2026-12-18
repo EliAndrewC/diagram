@@ -5,15 +5,17 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use super::{dir, owes, take_unread, take_unread_split, unread, wake_lines, FILE, MARK, MARK_LOCK};
+use super::{owes, take_unread, take_unread_split, unread, wake_lines, MARK, MARK_LOCK};
+use crate::names::lane_dir;
+use crate::names::LANE_LOG;
 use crate::tempdir::TempDir;
 
 fn append(common: &Path, text: &str) {
-    std::fs::create_dir_all(dir(common)).unwrap();
+    std::fs::create_dir_all(lane_dir(common)).unwrap();
     let mut f = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(dir(common).join(FILE))
+        .open(lane_dir(common).join(LANE_LOG))
         .unwrap();
     f.write_all(text.as_bytes()).unwrap();
 }
@@ -33,9 +35,11 @@ fn each_owed_line_past_the_mark_is_taken_once_and_the_mark_moved() {
     append(t.path(), "not json\n");
     assert!(unread(t.path()));
     assert_eq!(take_unread(t.path()), ["lane: batch 461-1 landed"]);
-    let len = std::fs::metadata(dir(t.path()).join(FILE)).unwrap().len();
+    let len = std::fs::metadata(lane_dir(t.path()).join(LANE_LOG))
+        .unwrap()
+        .len();
     assert_eq!(
-        std::fs::read_to_string(dir(t.path()).join(MARK)).unwrap(),
+        std::fs::read_to_string(lane_dir(t.path()).join(MARK)).unwrap(),
         len.to_string()
     );
     assert!(!unread(t.path()));
@@ -58,7 +62,7 @@ fn a_torn_last_line_is_left_until_it_is_whole() {
     let (head, tail) = whole.split_at(20);
     append(t.path(), head);
     assert!(take_unread(t.path()).is_empty());
-    assert!(!dir(t.path()).join(MARK).exists());
+    assert!(!lane_dir(t.path()).join(MARK).exists());
     append(t.path(), tail);
     assert_eq!(take_unread(t.path()), ["lane: batch 461-1 landed"]);
 }
@@ -67,9 +71,9 @@ fn a_torn_last_line_is_left_until_it_is_whole() {
 fn a_mark_past_the_end_or_no_number_reads_from_the_start() {
     let t = TempDir::new("lane-wake-past");
     append(t.path(), &owed("lane: one"));
-    std::fs::write(dir(t.path()).join(MARK), "999999").unwrap();
+    std::fs::write(lane_dir(t.path()).join(MARK), "999999").unwrap();
     assert_eq!(take_unread(t.path()), ["lane: one"]);
-    std::fs::write(dir(t.path()).join(MARK), "x").unwrap();
+    std::fs::write(lane_dir(t.path()).join(MARK), "x").unwrap();
     assert_eq!(take_unread(t.path()), ["lane: one"]);
 }
 
@@ -78,7 +82,7 @@ fn no_log_takes_nothing_and_creates_nothing() {
     let t = TempDir::new("lane-wake-none");
     assert!(!unread(t.path()));
     assert!(take_unread(t.path()).is_empty());
-    assert!(!dir(t.path()).exists());
+    assert!(!lane_dir(t.path()).exists());
 }
 
 #[test]
@@ -86,7 +90,7 @@ fn a_reader_that_cannot_get_the_lock_takes_nothing() {
     let t = TempDir::new("lane-wake-locked");
     append(t.path(), &owed("lane: one"));
     // the lock's path a directory: no reader can open it, as none can get a lock another holds past LOCK_S
-    std::fs::create_dir_all(dir(t.path()).join(MARK_LOCK)).unwrap();
+    std::fs::create_dir_all(lane_dir(t.path()).join(MARK_LOCK)).unwrap();
     assert!(take_unread(t.path()).is_empty());
     assert!(unread(t.path()));
 }

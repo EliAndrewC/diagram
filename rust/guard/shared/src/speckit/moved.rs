@@ -32,7 +32,7 @@ pub struct Move {
 fn reference(text: &str) -> Option<Reference> {
     let (feature, task) = text.split_once(' ')?;
     let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
-    (digits && crate::builder_queue::is_task(task)).then(|| (feature.to_owned(), task.to_owned()))
+    (digits && crate::py_text::is_task(task)).then(|| (feature.to_owned(), task.to_owned()))
 }
 
 // The map's lines in order, a blank line passed over.
@@ -161,7 +161,7 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or("", |at| &text[at + number.len()..]);
     after
         .split(|c: char| !c.is_ascii_alphanumeric())
-        .find(|w| crate::builder_queue::is_task(w))
+        .find(|w| crate::py_text::is_task(w))
         .and_then(|t| moved_to(root, number, t))
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
@@ -171,7 +171,7 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
-        Some((f, t)) if number(f) == Some(f) && crate::builder_queue::is_task(t) => {
+        Some((f, t)) if number(f) == Some(f) && crate::py_text::is_task(t) => {
             let (f, t) = resolve(root, f, t);
             format!("{f}-{t}")
         }
@@ -195,7 +195,7 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let mut now = Vec::new();
     for w in &words {
         let (f, t) = w.split_once(':').unwrap_or((given, w));
-        if number(f) != Some(f) || !crate::builder_queue::is_task(t) {
+        if number(f) != Some(f) || !crate::py_text::is_task(t) {
             return None;
         }
         let r = resolve(root, f, t);

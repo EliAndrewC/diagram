@@ -54,7 +54,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     git(&root, &["commit", "-qam", "9001 T02: built"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01,T02\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
-    let pool = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let pool = root.join(".git").join(l7r_shared::names::POOL_LOG);
     std::fs::write(&pool, done).unwrap();
     let after = held.replace(
         &format!("{FOLDED}a lint\n"),

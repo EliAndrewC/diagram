@@ -35,7 +35,7 @@ fn side(w: &World) -> PathBuf {
 }
 
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -64,7 +64,7 @@ fn hand(w: &World, task: &str, file: &str, built_on: &[&str], repair_of: Option<
 }
 
 fn of_pool(w: &World) -> usize {
-    std::fs::read_to_string(w.common.join(l7r_shared::builder_queue::LOG))
+    std::fs::read_to_string(w.common.join(l7r_shared::names::POOL_LOG))
         .unwrap_or_default()
         .lines()
         .count()

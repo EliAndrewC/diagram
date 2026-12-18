@@ -123,7 +123,7 @@ fn ruling_lines(
         .into_iter()
         .filter(|(t, _)| t.starts_with(&prefix))
         .map(|(t, r)| {
-            let text = |k: &str| r.get(k).map(core::py_text);
+            let text = |k: &str| r.get(k).map(l7r_shared::pyjson::py_text);
             let mut line = format!(
                 "- the round arbiter on `{t}`: **{}** - {}",
                 text("ruling").unwrap_or_else(|| "?".to_owned()),
@@ -131,12 +131,12 @@ fn ruling_lines(
             );
             if let Some(what) = r
                 .get("what")
-                .filter(|w| !l7r_shared::checks::falsy(Some(w)))
+                .filter(|w| !l7r_shared::pyjson::falsy(Some(w)))
             {
                 let _ = write!(
                     line,
                     " | what the next round looks at: {}",
-                    core::py_text(what)
+                    l7r_shared::pyjson::py_text(what)
                 );
             }
             line

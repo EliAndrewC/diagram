@@ -742,7 +742,7 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     // a second record of a batch whose lock is held: refused past the wait, nothing written
     let locked = l7r_shared::tool::flock_within(
         &common
-            .join(l7r_shared::lane_wake::DIR)
+            .join(l7r_shared::names::LANE_DIR)
             .join(carrying::FIELD)
             .join("464-4.lock"),
         0.0,
@@ -789,7 +789,7 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     use super::{carrying, record_carrying};
     let dir = scratch("tier-review-carrying-unlockable");
     let common = dir.path();
-    let lane = common.join(l7r_shared::lane_wake::DIR);
+    let lane = common.join(l7r_shared::names::LANE_DIR);
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(lane.join(carrying::FIELD), "").unwrap();
     let refused = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap_err();
@@ -807,7 +807,7 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
 // thread forked holds its file (as `land`'s `backup.rs` says of its own).
 fn freed(common: &std::path::Path, batch: &str) {
     let at = common
-        .join(l7r_shared::lane_wake::DIR)
+        .join(l7r_shared::names::LANE_DIR)
         .join(super::carrying::FIELD)
         .join(format!("{batch}.lock"));
     assert!(l7r_shared::tool::flock_within(&at, 10.0).unwrap().is_some());

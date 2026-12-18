@@ -95,7 +95,8 @@ pub fn not_forward(
 
 // Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
 pub(crate) fn foreign_queue(dir: &Path) -> bool {
-    std::fs::read_to_string(dir.join(super::FILE)).is_ok_and(|t| super::parse(&t).is_err())
+    std::fs::read_to_string(dir.join(crate::names::QUEUE_FILE))
+        .is_ok_and(|t| super::parse(&t).is_err())
 }
 
 // The feature directories' names under `clone/specs` this module names, in name order (the module's doc).

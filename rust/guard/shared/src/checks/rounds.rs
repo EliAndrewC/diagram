@@ -11,7 +11,8 @@ use super::arbiter;
 use super::fixloop;
 use super::pages::subject_blocks;
 use super::reply;
-use super::{array_mut, falsy, git_stdout, map_mut, name_of, text};
+use super::{array_mut, git_stdout, map_mut, name_of, text};
+use crate::pyjson::falsy;
 use crate::sha1;
 use crate::sha256;
 
@@ -237,7 +238,7 @@ fn task_texts(transcript: &str) -> Vec<String> {
     let Some(lines) = reply::read_lossy(Path::new(transcript)) else {
         return out;
     };
-    for raw in reply::py_lines(&lines) {
+    for raw in crate::py_text::py_lines(&lines) {
         let Ok(line) = serde_json::from_str::<Value>(raw) else {
             continue;
         };

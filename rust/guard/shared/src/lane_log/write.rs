@@ -16,7 +16,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use crate::lane_wake::{DIR, FILE};
+use crate::names::LANE_DIR;
+use crate::names::LANE_LOG;
 
 // The events of data-model.md's tables, the only ones [`append`] writes.
 // GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
@@ -181,7 +182,7 @@ pub const REPAIRS: &str = "repairs.jsonl";
 // The log's path under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    common.join(DIR).join(FILE)
+    common.join(LANE_DIR).join(LANE_LOG)
 }
 
 // The repairs' lock, in the lane's directory (lane-72's review f116): held by `flock` around each read-and-write of [`REPAIRS`] -
@@ -196,7 +197,7 @@ const REPAIRS_LOCK_S: f64 = 30.0;
 // `f` run under [`REPAIRS_LOCK`], waited for up to `secs`; the lock let go by `flock -u` before the close (461 T14's reason: a child
 // another thread forks holds a copy of the descriptor).
 fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
-    let at = common.join(DIR).join(REPAIRS_LOCK);
+    let at = common.join(LANE_DIR).join(REPAIRS_LOCK);
     // each refusal names the repairs' file, as a write that failed did before the lock, and the lock
     let of = repairs_path(common);
     let lock = match crate::tool::flock_within(&at, secs) {
@@ -224,13 +225,13 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
 // The repairs' path under the git common directory `common`.
 #[must_use]
 pub fn repairs_path(common: &Path) -> PathBuf {
-    common.join(DIR).join(REPAIRS)
+    common.join(LANE_DIR).join(REPAIRS)
 }
 
 // One whole line appended to `file` of the lane's directory with one `write_all`, its newline included, so two writers never
 // interleave inside a line.
 fn line(common: &Path, file: &Path, text: &Value) -> Result<(), String> {
-    std::fs::create_dir_all(common.join(DIR))
+    std::fs::create_dir_all(common.join(LANE_DIR))
         .and_then(|()| {
             std::fs::OpenOptions::new()
                 .create(true)

@@ -33,7 +33,7 @@ fn now() -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds, whole and after 1970"
     )]
-    crate::shared::handover::utc(crate::shared::checks::now() as u64)
+    crate::shared::iso::utc(crate::shared::iso::now() as u64)
 }
 
 // RED FIRST (477 T750; 2026-12-17's wind-down): the lane HELD and the pool PAUSED over work kept from develop past the heartbeat's

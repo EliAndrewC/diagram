@@ -33,7 +33,7 @@ pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     };
     let open: Vec<&Value> = rows
         .iter()
-        .filter(|x| l7r_shared::checks::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
+        .filter(|x| l7r_shared::pyjson::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
         .collect();
     let drifted = open
         .iter()

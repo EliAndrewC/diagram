@@ -286,7 +286,7 @@ pub fn runners<'a>(
         return (work, Vec::new());
     };
     // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ` (GUARD_EDIT_OK: feature 477 T419)
-    let lane = crate::lane_wake::dir(common).join(crate::lane_wake::FILE);
+    let lane = crate::names::lane_dir(common).join(crate::names::LANE_LOG);
     let refused = crate::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let given_back = |name: &str| {
         refused.iter().any(|l| {

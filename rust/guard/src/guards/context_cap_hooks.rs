@@ -53,8 +53,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
+use crate::guards::event_log_hooks::filed_at;
 use crate::guards::event_log_hooks::read::read_jsonl;
-use crate::guards::event_log_hooks::{common_git_dir, filed_at};
 use crate::guards::guard_file_hooks::permit_reason;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::context::{builder_transcript, context, own_transcript};
@@ -62,6 +62,7 @@ use crate::shared::context::{builder_transcript, context, own_transcript};
 use crate::shared::context::{usage_of, TAIL_BYTES};
 use crate::shared::escape::{escape_or_refuse, Escape};
 use crate::shared::lane_wake::agent::{started_by, ENV as LANE_ENV};
+use crate::shared::layout::common_git_dir;
 use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::speckit::tasks::{all_text, archived};

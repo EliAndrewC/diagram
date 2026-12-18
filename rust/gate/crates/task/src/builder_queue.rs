@@ -47,7 +47,7 @@ const RULE: &str = "  (two entries overlap where a crate or path of one is the o
 
 // `dir` as a reader names it: its path under the clone.
 fn under(p: &Pool, dir: &Path) -> String {
-    let file = dir.join(queue::FILE);
+    let file = dir.join(l7r_shared::names::QUEUE_FILE);
     file.strip_prefix(&p.clone)
         .unwrap_or(&file)
         .display()
@@ -686,7 +686,7 @@ fn unmet_waits(
     if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
         return Some(format!(
             "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
-            at.replace(queue::FILE, "tasks.md")
+            at.replace(l7r_shared::names::QUEUE_FILE, "tasks.md")
         ));
     }
     // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
@@ -789,7 +789,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(t) = entry.tasks.iter().find(|t| !boxed(t)) {
         return no(format!(
             "{t} has no box in {}: file it first (make task-add)",
-            at.replace(queue::FILE, "tasks.md")
+            at.replace(l7r_shared::names::QUEUE_FILE, "tasks.md")
         ));
     }
     if let Some(why) = unmet_waits(p, &done, &key, &at, &entry, &boxed) {
@@ -800,7 +800,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         Ok(name) => entry.procedure = name,
         Err(why) => return no(why),
     }
-    let path = dir.join(queue::FILE);
+    let path = dir.join(l7r_shared::names::QUEUE_FILE);
     if let Some((text, said)) = open::amended(p, &dir, &at, &entry) {
         return written(&dir, &at, &text, said); // 477 T604: WAITS= on an open entry
     }
@@ -841,7 +841,9 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
 // The queue's `text` written to `dir`'s file, `said` on success. A directory staging alone holds is made in the clone for its queue
 // (477 T164); an existing one is left as it is.
 fn written(dir: &Path, at: &str, text: &str, said: String) -> Reply {
-    match std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(queue::FILE), text)) {
+    match std::fs::create_dir_all(dir)
+        .and_then(|()| std::fs::write(dir.join(l7r_shared::names::QUEUE_FILE), text))
+    {
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(String::new(), format!("queue-add: {at}: {e}\n"), 1),
     }

@@ -360,7 +360,7 @@ fn hold(
         }
         return None;
     }
-    let logs = crate::guards::event_log_hooks::log_path(clone, "_");
+    let logs = crate::shared::layout::log_path(clone, "_");
     let logs = logs.parent().unwrap_or(clone);
     let known = std::cell::RefCell::default();
     let roots = c

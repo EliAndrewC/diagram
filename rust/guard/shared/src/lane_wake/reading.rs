@@ -17,11 +17,12 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::{dir, FILE, POOL_LOG};
-use crate::builder_queue::repairs::Repair;
-use crate::lane_log::kept::folded; // GUARD_EDIT_OK: 477 T377 - the pool's done lines folded by its growth
+use super::POOL_LOG;
+use crate::kept_file::folded; // GUARD_EDIT_OK: 477 T377 - the pool's done lines folded by its growth
 use crate::lane_log::kept::lines_kept; // GUARD_EDIT_OK: 477 T371 - the read lines kept by the logs' growth
 use crate::lane_log::{DoneLines, DONE_LINES_READ}; // GUARD_EDIT_OK: 477 T377
+use crate::names::{lane_dir, LANE_LOG};
+use crate::repair_type::Repair;
 
 // GUARD_EDIT_OK: 477 T377 - the done lines' fold's name, its version with it
 // The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
@@ -88,7 +89,7 @@ impl Reading {
     pub fn lane(&self) -> &[Value] {
         self.lane.get_or_init(|| {
             Arc::new(lines_kept(
-                &dir(&self.common).join(FILE),
+                &lane_dir(&self.common).join(LANE_LOG),
                 &self.common,
                 &LANE_READ,
             ))
@@ -167,7 +168,7 @@ impl Reading {
 
     // GUARD_EDIT_OK: 477 T377 - a slow guard: the pool's done lines folded by its growth, never parsed whole again
     // The pool's `done` lines and the briefs' kinds ([`DoneLines`]), folded over only the lines appended since the last reading
-    // ([`crate::lane_log::kept::folded`], 477 T377) at the first ask: the hand-ins and the owed tick's fix-ups are read from it.
+    // ([`crate::kept_file::folded`], 477 T377) at the first ask: the hand-ins and the owed tick's fix-ups are read from it.
     #[must_use]
     pub fn done_lines(&self) -> &DoneLines {
         self.done_lines.get_or_init(|| {
@@ -230,7 +231,7 @@ impl Reading {
     #[must_use]
     pub fn repairs(&self) -> &[Value] {
         self.repairs
-            .get_or_init(|| lines_of(&dir(&self.common).join(crate::builder_queue::repairs::FILE)))
+            .get_or_init(|| lines_of(&lane_dir(&self.common).join(crate::repair_type::FILE)))
     }
 
     // GUARD_EDIT_OK: feature 470 T149 - the lane's open repairs built once a Stop, the runners' count and the ranking's offer alike
@@ -262,7 +263,7 @@ impl Reading {
     // only where none of its lines is a reader's.
     #[must_use]
     pub fn lane_has_lines(&self) -> bool {
-        !self.lane().is_empty() || !lines_of(&dir(&self.common).join(FILE)).is_empty()
+        !self.lane().is_empty() || !lines_of(&lane_dir(&self.common).join(LANE_LOG)).is_empty()
     }
 }
 

@@ -64,7 +64,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
     // its hand-in on the pool's log, read as the lane reads it
     std::fs::write(
-        common.join(crate::builder_queue::LOG),
+        common.join(crate::names::POOL_LOG),
         format!("{{\"event\": \"done\", \"handed_in\": true, \"detail\": \"468 T7\", \"commit\": \"{sha}\"}}\n"),
     )
     .unwrap();

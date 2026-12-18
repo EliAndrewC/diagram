@@ -12,7 +12,8 @@ use super::super::append;
 use super::clone;
 use super::reversal::rounds_on;
 use crate::checks::arbiter::{owed, ENDED_S};
-use crate::checks::{common_dir, now, with_owed};
+use crate::checks::{common_dir, with_owed};
+use crate::iso::now;
 
 // RED FIRST: the hand-in of builder `b2` sweeps the old row of `b1`, whose transcript is gone, and of `b3`, whose transcript is
 // stale; the old row of `b4`, whose transcript was written just now, a young row of `b5` with no transcript, and the session's

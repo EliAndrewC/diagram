@@ -58,7 +58,7 @@ fn held_as_task(w: &World, repair: Option<&str>) {
     }
     let take =
         json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": "900 T01"});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
 }

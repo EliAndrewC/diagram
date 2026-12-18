@@ -279,7 +279,7 @@ pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = crate::checks::now() as u64;
+    let now = crate::iso::now() as u64;
     if let Some(r) = read(&file, clone, &common, now) {
         return r;
     }

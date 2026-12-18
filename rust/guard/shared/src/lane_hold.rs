@@ -27,7 +27,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use crate::lane_wake::{dir, Reading};
+use crate::lane_wake::Reading;
+use crate::names::lane_dir;
 
 // The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
@@ -55,7 +56,7 @@ pub struct Hold {
 // The hold's path under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    dir(common).join(FILE)
+    lane_dir(common).join(FILE)
 }
 
 impl Hold {
@@ -122,14 +123,14 @@ pub fn winding(common: &Path) -> Option<String> {
 // The directory or file that cannot be written, as a line naming it.
 pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     let file = path(common);
-    let tmp = dir(common).join(format!("{FILE}.{}", std::process::id()));
+    let tmp = lane_dir(common).join(format!("{FILE}.{}", std::process::id()));
     let mut v = json!({"utc": hold.utc, "reason": hold.reason, "who": hold.who});
     // GUARD_EDIT_OK: feature 477 T751 - the wind-down written only where it stands, a plain hold's file as before
     if hold.wind_down {
         v["wind_down"] = json!(true);
     }
     let text = v.to_string() + "\n";
-    std::fs::create_dir_all(dir(common))
+    std::fs::create_dir_all(lane_dir(common))
         .and_then(|()| std::fs::write(&tmp, text))
         .and_then(|()| std::fs::rename(&tmp, &file))
         .map_err(|e| format!("lane: {}: {e}", file.display()))

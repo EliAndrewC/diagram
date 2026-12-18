@@ -500,10 +500,7 @@ fn import_saves(
         let text = String::from_utf8_lossy(&std::fs::read(&manifest).unwrap_or_default())
             .replace("\r\n", "\n");
         let dir = manifest.parent().unwrap_or(scratch).to_path_buf();
-        for row in l7r_shared::checks::reply::py_lines(&text)
-            .into_iter()
-            .skip(1)
-        {
+        for row in l7r_shared::py_text::py_lines(&text).into_iter().skip(1) {
             let mut cells = row.splitn(3, " | ");
             let (pointer, file, state) = (
                 cells.next().unwrap_or(""),

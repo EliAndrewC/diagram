@@ -12,9 +12,9 @@ use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
-use super::{
-    clone_root, common_dir, falsy, load, locked, map_mut, name_of, now, save, state_path, text,
-};
+use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
+use crate::iso::now;
+use crate::pyjson::falsy;
 
 fn parent_of(p: &Path) -> &Path {
     p.parent().map_or(Path::new("."), |d| d)
@@ -169,7 +169,7 @@ fn str_values(ti: &Value) -> String {
     ti.as_object()
         .into_iter()
         .flatten()
-        .map(|(_, v)| arbiter::py_text(v))
+        .map(|(_, v)| crate::pyjson::py_text(v))
         .collect::<Vec<_>>()
         .join(" ")
 }

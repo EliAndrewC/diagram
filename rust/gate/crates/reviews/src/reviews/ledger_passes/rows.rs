@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::reply::{py_lines, reply_of};
+use l7r_shared::checks::reply::reply_of;
 use l7r_shared::guards::event_log_hooks::verdict_of;
 use l7r_shared::ledger::cost::transcript;
+use l7r_shared::py_text::py_lines;
 use l7r_shared::py_text::{strip, SPACE_CLASS};
 use serde_json::Value;
 
@@ -224,7 +225,7 @@ fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
 // `x or {}`: a falsy value read as an empty object, borrowed (477 T336: the copy of a record's whole `tasks` was taken per pass).
 fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
     value
-        .filter(|v| !l7r_shared::checks::falsy(Some(v)))
+        .filter(|v| !l7r_shared::pyjson::falsy(Some(v)))
         .unwrap_or(empty)
 }
 

@@ -29,7 +29,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use l7r_gate_core::Reply;
 use l7r_shared::lane_log::write;
-use l7r_shared::lane_wake::DIR;
+use l7r_shared::names::LANE_DIR;
 use serde_json::{json, Map, Value};
 
 use super::branches::{tip, MAIN};
@@ -105,7 +105,7 @@ fn short_name(name: &str) -> &str {
 }
 
 fn read_state(common: &Path) -> Map<String, Value> {
-    std::fs::read_to_string(common.join(DIR).join(STATE))
+    std::fs::read_to_string(common.join(LANE_DIR).join(STATE))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.as_object().cloned())
@@ -113,7 +113,7 @@ fn read_state(common: &Path) -> Map<String, Value> {
 }
 
 fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> {
-    let dir = common.join(DIR);
+    let dir = common.join(LANE_DIR);
     let file = dir.join(STATE);
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&file, format!("{}\n", Value::Object(state.clone()))))
@@ -123,7 +123,7 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
 // The lock held within `wait` seconds: none where another holds it that long; a lock that could not be taken (its file
 // unopenable, its `flock` child never started) is the error, never read as another child's (464 T30).
 fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
-    let file = common.join(DIR).join(LOCK);
+    let file = common.join(LANE_DIR).join(LOCK);
     l7r_shared::tool::flock_within(&file, wait)
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }

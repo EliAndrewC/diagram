@@ -15,7 +15,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::guards::event_log_hooks::common_git_dir;
+use l7r_shared::layout::common_git_dir;
 use serde_json::Value;
 
 // A unit's snapshot: the review tree's commit, engine key and directory, and the snapshot's own copy of the sheet.

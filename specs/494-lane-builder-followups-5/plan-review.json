@@ -44,6 +44,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T39": {
+   "section_sha256": "a74784ae15e253f8f63fa48eca998e463c3cdf153ed96821735db1921c77175c",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The named items move to lower modules (four new files, the rest into iso, pyjson, py_text, layout, env), with callers naming them there and no re-export from the old module.",
+     "class": "within",
+     "why": "This is the task's own move. It serves the GM's question of why the crate splits only in half, and his wish to get compilation under control."
+    },
+    {
+     "id": "D1a",
+     "summary": "The one exception to no re-export: builder_queue::repairs re-exports Repair and its words.",
+     "class": "within",
+     "why": "No-re-export is the plan's own rule, not something asked. The re-export points from the queue down to a lower module, and the five pieces are reported with no cycle with it in place."
+    },
+    {
+     "id": "D2",
+     "summary": "lane_log::kept keeps a short lines_kept over kept_file::text_kept instead of moving whole.",
+     "class": "within",
+     "why": "The keeping itself moves down. Only the part that asks the lane's tail reader stays, and moving that would carry an upward edge into the base."
+    },
+    {
+     "id": "D3",
+     "summary": "builder_pool::cap takes the recorded count from its caller.",
+     "class": "within",
+     "why": "It removes an upward read that bars the split and is stated as T16's own proposal. The cap's behavior is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "epoch uses iso's calendar helpers in place of a second copy, its tests unchanged.",
+     "class": "within",
+     "why": "One implementation replaces a duplicate in the module it moves to. Nothing asked is reduced."
+    },
+    {
+     "id": "D5",
+     "summary": "common_git_dir reads the .git file without the event log's pattern, with a new test pinning its answers.",
+     "class": "within",
+     "why": "Dropping the pattern is what lets it sit below the event log. The test enforces that its answers hold."
+    },
+    {
+     "id": "D6",
+     "summary": "task_refs and wait_for are placed in the lane piece, not the base and the queue as T16 had them, and split.py's moved option carries that placement along with the emptied MOVES.",
+     "class": "within",
+     "why": "The GM asked for smaller pieces and named no placement. There are still five pieces, MOVES is still empty, the no-cycle test is still the done condition, and the changed placement is declared. Both modules read the lane and are read by it, so that is the piece they belong to."
+    },
+    {
+     "id": "D7",
+     "summary": "wait_for, which the task line does not name, is also re-placed. This is unlabelled in the plan as an addition.",
+     "class": "within",
+     "why": "It is only assigned to a piece, which the task's goal of a cycle-free split needs. It adds no behavior."
+    },
+    {
+     "id": "D8",
+     "summary": "Five moved constants change name as well as module, each keeping its value.",
+     "class": "within",
+     "why": "The names change because they no longer sit under the module that qualified them. Values and behavior stand."
+    },
+    {
+     "id": "D9",
+     "summary": "A cycle of 3 modules and 27,197 lines is left inside one piece, while Found and left says none.",
+     "class": "within",
+     "why": "The task is done when no cycle crosses the five pieces, and this one does not. It is below the 40k lines the GM questioned, is stated openly in the Approach, and is not a wrong outcome."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -104,6 +172,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T39 (494 T16 found one import cycle through most of l7r_shared, which no crate boundary can part)": {
+   "sha256": "700c3792b247a52cd882e2a5012cb70e9b36e83cd89d6a51b357a9b74bf5d8a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "502d78065160bed524194c0392583797f76c8cd4f92146bb725a2655052a50d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -158,6 +238,76 @@
      "summary": "The choice rests on the memory peaks and the graph, not on the walls, which were taken beside other builders.",
      "class": "within",
      "why": "The task is for compile memory and what an edit rebuilds; the walls are still reported, with their load."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T39 (494 T16 found one import cycle through most of l7r_shared, which no crate boundary can part)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The named items move to lower modules (four new files, the rest into iso, pyjson, py_text, layout, env), with callers naming them there and no re-export from the old module.",
+     "class": "within",
+     "why": "This is the task's own move. It serves the GM's question of why the crate splits only in half, and his wish to get compilation under control."
+    },
+    {
+     "id": "D1a",
+     "summary": "The one exception to no re-export: builder_queue::repairs re-exports Repair and its words.",
+     "class": "within",
+     "why": "No-re-export is the plan's own rule, not something asked. The re-export points from the queue down to a lower module, and the five pieces are reported with no cycle with it in place."
+    },
+    {
+     "id": "D2",
+     "summary": "lane_log::kept keeps a short lines_kept over kept_file::text_kept instead of moving whole.",
+     "class": "within",
+     "why": "The keeping itself moves down. Only the part that asks the lane's tail reader stays, and moving that would carry an upward edge into the base."
+    },
+    {
+     "id": "D3",
+     "summary": "builder_pool::cap takes the recorded count from its caller.",
+     "class": "within",
+     "why": "It removes an upward read that bars the split and is stated as T16's own proposal. The cap's behavior is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "epoch uses iso's calendar helpers in place of a second copy, its tests unchanged.",
+     "class": "within",
+     "why": "One implementation replaces a duplicate in the module it moves to. Nothing asked is reduced."
+    },
+    {
+     "id": "D5",
+     "summary": "common_git_dir reads the .git file without the event log's pattern, with a new test pinning its answers.",
+     "class": "within",
+     "why": "Dropping the pattern is what lets it sit below the event log. The test enforces that its answers hold."
+    },
+    {
+     "id": "D6",
+     "summary": "task_refs and wait_for are placed in the lane piece, not the base and the queue as T16 had them, and split.py's moved option carries that placement along with the emptied MOVES.",
+     "class": "within",
+     "why": "The GM asked for smaller pieces and named no placement. There are still five pieces, MOVES is still empty, the no-cycle test is still the done condition, and the changed placement is declared. Both modules read the lane and are read by it, so that is the piece they belong to."
+    },
+    {
+     "id": "D7",
+     "summary": "wait_for, which the task line does not name, is also re-placed. This is unlabelled in the plan as an addition.",
+     "class": "within",
+     "why": "It is only assigned to a piece, which the task's goal of a cycle-free split needs. It adds no behavior."
+    },
+    {
+     "id": "D8",
+     "summary": "Five moved constants change name as well as module, each keeping its value.",
+     "class": "within",
+     "why": "The names change because they no longer sit under the module that qualified them. Values and behavior stand."
+    },
+    {
+     "id": "D9",
+     "summary": "A cycle of 3 modules and 27,197 lines is left inside one piece, while Found and left says none.",
+     "class": "within",
+     "why": "The task is done when no cycle crosses the five pieces, and this one does not. It is below the 40k lines the GM questioned, is stated openly in the Approach, and is not a wrong outcome."
     }
    ]
   }

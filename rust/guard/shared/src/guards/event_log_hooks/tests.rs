@@ -10,9 +10,10 @@ use serde_json::{json, Value};
 use two_features::{want, Builders, Filed};
 
 use super::{
-    agent_category, append, bucket_of, category, common_git_dir, feature_of, filed_at, line,
-    make_target, now_stamp, typed_prompt, verdict_of,
+    agent_category, append, bucket_of, category, feature_of, filed_at, line, make_target,
+    now_stamp, typed_prompt, verdict_of,
 };
+use crate::layout::common_git_dir;
 
 fn clone(tag: &str) -> crate::tempdir::TempDir {
     let d = crate::tempdir::TempDir::new(&format!("guard-events-{tag}"));
@@ -362,14 +363,14 @@ fn a_bash_call_that_runs_no_make_target_names_none() {
 #[test]
 fn a_features_log_is_named_for_it() {
     let root = clone("log-path");
-    assert!(super::log_path(&root, "500-f").ends_with("500-f.jsonl"));
+    assert!(crate::layout::log_path(&root, "500-f").ends_with("500-f.jsonl"));
     let named = |k: &str| (k == "L7R_EVENTS_DIR").then(|| "/elsewhere".to_owned());
     assert_eq!(
-        super::log_path_in(&root, "", &named),
+        crate::layout::log_path_in(&root, "", &named),
         Path::new("/elsewhere/_unassigned.jsonl")
     );
     assert_eq!(
-        super::log_path_in(&root, "f", &none),
+        crate::layout::log_path_in(&root, "f", &none),
         root.join(".git/l7r-events/f.jsonl")
     );
 }

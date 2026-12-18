@@ -14,7 +14,6 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_wake;
 use serde_json::Value;
 
 use super::unfinished::git;
@@ -29,7 +28,7 @@ pub const KEPT: &str = "refs/l7r/fixup-ended/";
 // directory `common` naming it with an `into`; none where it was not folded.
 #[must_use]
 pub fn into(common: &Path, id: &str) -> Option<(String, String)> {
-    let file = lane_wake::dir(common).join(lane_wake::FILE);
+    let file = l7r_shared::names::lane_dir(common).join(l7r_shared::names::LANE_LOG);
     let text = std::fs::read_to_string(file).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

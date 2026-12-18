@@ -7,10 +7,11 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::reply::{py_lines, read_lossy};
+use super::reply::read_lossy;
 use super::text;
 use crate::ledger::cost::{cells, cost, segments, transcript};
 use crate::ledger::CHECKS;
+use crate::py_text::py_lines;
 use crate::pyjson;
 use crate::tool::ask;
 

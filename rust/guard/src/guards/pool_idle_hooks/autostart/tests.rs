@@ -96,7 +96,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
     // one runs already (its lock held past the stand-by's bound, 477 T569): none started
     crate::shared::env::set(STANDBY_VAR, "0.2");
-    let lock = coord.join(".git").join(crate::shared::lane_wake::DIR);
+    let lock = coord.join(".git").join(crate::shared::names::LANE_DIR);
     let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
     let held = crate::shared::tool::flock_within(&lock, 5.0)
         .unwrap()
@@ -189,7 +189,7 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let (_dir, coord, _builder) = world("standby");
     let common = coord.join(".git");
-    let lane = crate::shared::lane_wake::dir(&common);
+    let lane = crate::shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     // no watchdog's line at all
@@ -227,7 +227,7 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     let caps = dir.path().join("usage-cap");
     std::fs::create_dir_all(&caps).unwrap();
     crate::shared::env::set("USAGE_CAP_DIR", &caps);
-    let lane = crate::shared::lane_wake::dir(&coord.join(".git"));
+    let lane = crate::shared::names::lane_dir(&coord.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     let stopped = "{\"event\":\"start\",\"t\":100}\n{\"event\":\"wake\",\"t\":150}\n{\"event\":\"stop\",\"t\":200,\"reason\":\"the weekly soft cap is reached\"}\n";

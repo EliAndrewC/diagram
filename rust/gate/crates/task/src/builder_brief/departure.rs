@@ -33,7 +33,7 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
                 .min()?;
             Some(format!(
                 "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of specs/{dir}/{}, before any ` note=` (a note is the rest of its line)",
-                l7r_shared::builder_queue::FILE
+                l7r_shared::names::QUEUE_FILE
             ))
         }
         policy::Source::Repair(_) => None,

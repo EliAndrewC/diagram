@@ -264,7 +264,7 @@ fn write_report(
     let out = if json_arg.is_empty() {
         let safe = UNSAFE.replace_all(name, "-");
         // the COMMON git dir: in a linked worktree `<root>/.git` is a file, and the directory under it could not be made (451 T442)
-        l7r_shared::guards::event_log_hooks::common_git_dir(&py_path(root_arg))
+        l7r_shared::layout::common_git_dir(&py_path(root_arg))
             .join("quote-verbatim")
             .join(format!("{safe}.json"))
     } else {
@@ -427,7 +427,7 @@ pub fn style_prepass(args: &[String], cwd: &Path) -> Reply {
     let variants = root.join("research/assets/glossary-variants.txt");
     let words: HashSet<String> = if variants.is_file() {
         match read(&variants) {
-            Ok(t) => l7r_shared::checks::reply::py_lines(&t)
+            Ok(t) => l7r_shared::py_text::py_lines(&t)
                 .into_iter()
                 .map(|l| l.split('\t').next().unwrap_or("").to_owned())
                 .collect(),

@@ -12,30 +12,13 @@ use std::path::Path;
 
 use serde_json::Value;
 
+pub use crate::repair_type::Folded;
+
 // The lane log's event of a fix-up folded into the next one (a copy of the land crate's `land::folded::EVENT`: this crate is under
 // it; the lane crate's `repairs/tests.rs` pins the two equal).
 pub const EVENT: &str = "folded";
 // Where a folded fix-up's commit is parked, its batch after it (a copy of the land crate's `land::folded::KEPT`, pinned alike).
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
-
-// One superseded fix-up folded into a fix-up, and the commit its builder takes first.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
-pub struct Folded {
-    // The superseded fix-up's id, `r<n>`.
-    pub repair: String,
-    // Its batch, the lane ended as superseded.
-    pub batch: String,
-    // The commit to cherry-pick, full.
-    pub commit: String,
-}
-
-impl Folded {
-    // The command its builder runs first in its tree.
-    #[must_use]
-    pub fn pick(&self) -> String {
-        format!("git cherry-pick -n {}", self.commit)
-    }
-}
 
 // The fix-ups folded into fix-up `id` among the lane's `lines`, under the git common directory `common`, in the order folded, each
 // with a commit to take (the module's doc); one with none to take is left out.

@@ -98,7 +98,7 @@ pub(crate) fn now() -> u64 {
 }
 
 pub(crate) fn dir(clone: &Path) -> PathBuf {
-    crate::guards::event_log_hooks::common_git_dir(clone)
+    crate::shared::layout::common_git_dir(clone)
 }
 
 fn owed_file(clone: &Path) -> PathBuf {

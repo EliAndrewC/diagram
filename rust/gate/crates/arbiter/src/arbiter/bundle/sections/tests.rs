@@ -183,8 +183,7 @@ fn the_cascade_and_the_oscillation() {
         .map(|e| e.to_string() + "\n")
         .collect::<String>()
         + "not json\n\n";
-    let path =
-        l7r_shared::guards::event_log_hooks::log_path_in(&root, "500-f", own(&root).reader());
+    let path = l7r_shared::layout::log_path_in(&root, "500-f", own(&root).reader());
     put(
         &root,
         &path.strip_prefix(&root).unwrap().to_string_lossy(),

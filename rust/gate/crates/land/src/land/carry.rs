@@ -70,7 +70,6 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::builder_queue::task_refs;
 use l7r_shared::speckit::archive::plan_parts;
 use l7r_shared::speckit::marks;
 
@@ -394,8 +393,11 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
 
 // The hand-in refs at the full sha `sha` in `root` - done refs and task branches, each name a ref stands for
 // ([`task_refs::read`], 463 T153): the carry's, its owner's ([`overlap::owner`]) and a parked fix-up's ([`super::folded::park`]).
-pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<task_refs::TaskRef>, String> {
-    Ok(task_refs::read(root)?
+pub(super) fn kept_at(
+    root: &Path,
+    sha: &str,
+) -> Result<Vec<l7r_shared::task_refs::TaskRef>, String> {
+    Ok(l7r_shared::task_refs::read(root)?
         .into_iter()
         .filter(|r| r.commit == sha)
         .collect())

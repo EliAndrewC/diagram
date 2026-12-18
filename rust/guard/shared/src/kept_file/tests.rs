@@ -1,14 +1,16 @@
 // GUARD_EDIT_OK: 477 T371 - the kept lines' tests
 use std::path::{Path, PathBuf};
 
-use super::{lines_kept, SCANNED};
+use super::text_kept;
+use crate::kept_file::SCANNED;
 use crate::tempdir::TempDir;
 
 const TOKENS: [&str; 1] = ["\"batch\""];
 
 fn kept(log: &Path, common: &Path) -> Vec<String> {
-    lines_kept(log, common, &TOKENS)
-        .iter()
+    text_kept(log, common, &TOKENS)
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
         .map(|v| v["batch"].as_str().unwrap_or_default().to_owned())
         .collect()
 }
@@ -24,7 +26,7 @@ fn setup(t: &TempDir) -> (PathBuf, PathBuf) {
 }
 
 fn index_files(common: &Path) -> Vec<PathBuf> {
-    std::fs::read_dir(common.join(super::CACHE))
+    std::fs::read_dir(common.join(crate::kept_file::CACHE))
         .map(|d| d.map(|e| e.unwrap().path()).collect())
         .unwrap_or_default()
 }
@@ -104,14 +106,14 @@ fn a_torn_index_or_another_token_set_is_read_afresh() {
         assert!(scanned() > 0, "read afresh");
         assert_eq!(std::fs::read_to_string(&index).unwrap(), whole);
     }
-    let knobs = lines_kept(&log, &common, &["\"knob\""]);
-    assert_eq!(knobs.len(), 1);
+    let knobs = text_kept(&log, &common, &["\"knob\""]);
+    assert_eq!(knobs.lines().count(), 1);
     assert_eq!(index_files(&common).len(), 2);
 }
 
 // The `batch` of each line `folded` folds, kept as its state.
 fn folded_batches(log: &Path, common: &Path) -> Vec<String> {
-    super::folded(
+    crate::kept_file::folded(
         log,
         common,
         "batches-1",

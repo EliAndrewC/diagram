@@ -67,7 +67,7 @@ fn row(trigger: &str, ruling: &str, what: &str) -> Value {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
+        lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
     }
 
     fn cli(&self, vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
@@ -213,7 +213,7 @@ fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
         .contains("make tick now takes its tasks: 477 T520");
     assert!(ticks, "{said:?}");
     let v = world("moot-ruled-unwritable", &[row(TRIGGER, "continue", WHAT)]);
-    let log = v.common.join(l7r_shared::builder_queue::LOG);
+    let log = v.common.join(l7r_shared::names::POOL_LOG);
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir(&log).unwrap();
     let refused = v.cli(&[("R", "r521"), ("REASON", REASON), ("RULING", TRIGGER)]);

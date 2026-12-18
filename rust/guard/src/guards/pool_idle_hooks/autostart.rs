@@ -90,7 +90,8 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
         }
         std::thread::sleep(STANDBY_POLL);
     }
-    let log = std::fs::read_to_string(lane_wake::dir(common).join(LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(crate::shared::names::lane_dir(common).join(LOG))
+        .unwrap_or_default();
     log.lines()
         .rev()
         .find_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -104,7 +105,8 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
 // (2026-12-16 ~02:5xZ and again ~03:5xZ) this entry started the watchdog again at the next turn end, and it woke the session on
 // free trees each turn (T586, T587, r560) while no new work could start.
 pub(crate) fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<String> {
-    let log = std::fs::read_to_string(lane_wake::dir(common).join(LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(crate::shared::names::lane_dir(common).join(LOG))
+        .unwrap_or_default();
     let last = log
         .lines()
         .rev()
@@ -156,7 +158,7 @@ pub(crate) fn cli(stdin: &str) -> Reply {
     {
         return answer(None, "");
     }
-    let caps = crate::shared::pool_hold::soft_cap::cap_dir(&crate::shared::env::opt);
+    let caps = crate::shared::soft_cap::cap_dir(&crate::shared::env::opt);
     if let Some(why) = stop_standing(&common_of(&tree), caps.as_deref()) {
         // GUARD_EDIT_OK: feature 477 T597 - the stop named, nothing started and no one woken (exit 0)
         return Reply {

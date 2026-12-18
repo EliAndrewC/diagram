@@ -63,7 +63,7 @@ fn a_hand_in_that_arrives_while_a_batch_gates_and_halves_is_in_none_of_its_runs(
         .map(|i| w.hand_in("461", &format!("T0{i}"), &format!("f{i}.txt"), "x\n"))
         .collect();
     // the late hand-in, made ready and kept off the pool's log until the batch's first landing runs
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let before = std::fs::read_to_string(&log).unwrap();
     let arrived = late(&w, "T02");
     let after = std::fs::read_to_string(&log).unwrap();

@@ -7,7 +7,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use crate::guards::event_log_hooks::{common_git_dir, own_git_dir};
+use crate::guards::event_log_hooks::own_git_dir;
+use crate::shared::layout::common_git_dir;
 use crate::shared::sha256;
 use crate::shared::tool::{ask, ask_gate};
 

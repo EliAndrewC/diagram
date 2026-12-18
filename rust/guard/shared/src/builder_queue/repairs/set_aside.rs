@@ -32,7 +32,8 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 // GUARD_EDIT_OK: feature 477 T352 - the branches a fix's done row is read on before it reaches main
-use crate::builder_queue::policy::on_main::{DEVELOP, STAGING};
+use crate::builder_queue::policy::on_main::DEVELOP;
+use crate::names::STAGING;
 use crate::pool_hold::{self, Held};
 // GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept

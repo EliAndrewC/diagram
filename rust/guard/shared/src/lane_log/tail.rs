@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
 
-use super::kept::tail_of;
+use crate::kept_file::tail_of;
 
 // Whether this process keeps its logs parsed ([`enable`]).
 #[cfg(not(test))]
@@ -123,7 +123,7 @@ pub fn on() -> bool {
 // The logs kept: the lane's and the pool's, each written only by appending (`lane_log::write::append`; the task crate's
 // `builder_tree` pool-log writer, `append(true)`), which the step and the sweep read every poll. Any other file is read whole as
 // ever, so a file some writer rewrites in place is never read stale.
-pub const KEPT_LOGS: [&str; 2] = [crate::lane_wake::FILE, crate::builder_queue::LOG];
+pub const KEPT_LOGS: [&str; 2] = [crate::names::LANE_LOG, crate::names::POOL_LOG];
 
 // Whether `file` is read through the kept rows: the switch on and `file` one of [`KEPT_LOGS`] by its name.
 fn kept_here(file: &Path) -> bool {

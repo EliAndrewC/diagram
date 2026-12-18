@@ -258,7 +258,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     };
     l7r_shared::tiers::set(&repo, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
     assert_eq!(free_pick(&common), ["451 T3"]);
-    let lane = l7r_shared::lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
     let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();

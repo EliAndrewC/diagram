@@ -215,7 +215,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert!(wake(&common, "2026-12-03T11:01:00Z", proc).is_empty());
     // a second builder whose hand-in answered the entry wakes none
     let _ = owe(&common, &env, &fields).unwrap().unwrap();
-    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let pool = common.join(l7r_shared::names::POOL_LOG);
     let done =
         json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
@@ -368,7 +368,7 @@ fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    std::fs::write(common.join(l7r_shared::builder_queue::LOG), text).unwrap();
+    std::fs::write(common.join(l7r_shared::names::POOL_LOG), text).unwrap();
 }
 
 // Its hand-in of 468 T5, answering repair r1.

@@ -61,7 +61,7 @@ impl Pass {
             |at| {
                 format!(
                     "until the pick changes or {}",
-                    crate::handover::utc(at + LAPSE_SECS)
+                    crate::iso::utc(at + LAPSE_SECS)
                 )
             },
         );
@@ -71,7 +71,7 @@ impl Pass {
         )
     }
 
-    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `crate::handover::utc`).
+    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `crate::iso::utc`).
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -103,7 +103,7 @@ impl Pass {
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    crate::checks::now() as u64
+    crate::iso::now() as u64
 }
 
 // The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists (477 T240), so a set-aside

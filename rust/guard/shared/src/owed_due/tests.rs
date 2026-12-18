@@ -63,10 +63,10 @@ fn the_held_items_by_date_or_by_a_condition_that_holds() {
         json!({"note": "d", "when": "batch:lane-584", "state": "done"}).to_string(),
     ];
     std::fs::write(t.path().join(FILE), rows.join("\n") + "\n").unwrap();
-    let lane = crate::lane_wake::dir(t.path());
+    let lane = crate::names::lane_dir(t.path());
     std::fs::create_dir_all(&lane).unwrap();
     let landed = json!({"event": "landed", "batch": "lane-584", "utc": "2026-12-18T13:49:48Z", "landed": ["x"], "ejected": []});
-    std::fs::write(lane.join(crate::lane_wake::FILE), format!("{landed}\n")).unwrap();
+    std::fs::write(lane.join(crate::names::LANE_LOG), format!("{landed}\n")).unwrap();
     let b = "#2 b (when: batch:lane-584) - batch lane-584 landed at 2026-12-18T13:49:48Z (1 landed, 0 ejected)";
     let want = vec![
         (1, "#1 a (when: 1970-01-01T00:10)".to_owned()),

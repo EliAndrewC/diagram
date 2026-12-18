@@ -9,7 +9,7 @@ use l7r_shared::builder_queue::repairs as queue;
 
 // The pool log's `done` line answering repair `r` with `commit`, as an integrate repair's hand-in writes it.
 fn answered(w: &World, r: &str, commit: &str) {
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let line = json!({"utc": "u", "event": "done", "base": "staged", "detail": format!("main {r}"), "repair_of": r, "commit": commit});
     let _ = writeln!(text, "{line}");
@@ -170,7 +170,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     // held while open; mooted, the next snapshot forms
     w.on_develop("T03", "c.txt", "c\n");
     assert_eq!(step(&l), Ok(false));
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(
         text,

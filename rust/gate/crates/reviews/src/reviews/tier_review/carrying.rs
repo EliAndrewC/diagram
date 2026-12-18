@@ -83,7 +83,7 @@ pub struct Hold {
 // Batch `batch`'s lock under the git common directory `common`.
 fn lock(common: &Path, batch: &str) -> PathBuf {
     common
-        .join(l7r_shared::lane_wake::DIR)
+        .join(l7r_shared::names::LANE_DIR)
         .join(FIELD)
         .join(format!("{batch}.lock"))
 }

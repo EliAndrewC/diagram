@@ -83,10 +83,8 @@ fn changed_in_what_runs(root: &Path, since: &str) -> Vec<String> {
 // `<key>:<task>` - in the log's order; none where no line names it. WHY: the window since its start read every commit on HEAD,
 // so in a lane batch a started wording-only task was refused for any other task's hand-in committed after its start.
 fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
-    let pool = l7r_shared::lane_log::lines_with(
-        &common.join(l7r_shared::builder_queue::LOG),
-        &["\"done\""],
-    );
+    let pool =
+        l7r_shared::lane_log::lines_with(&common.join(l7r_shared::names::POOL_LOG), &["\"done\""]);
     let me = (key.to_owned(), task.to_owned());
     l7r_shared::lane_log::hand_ins(&pool)
         .into_iter()

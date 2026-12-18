@@ -249,7 +249,7 @@ impl Live<'_> {
 
     // The pool's log, whose `brief`, `done` and `moot` lines say a hold's repair closed (477 T582, [`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
-        l7r_shared::lane_log::lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
+        l7r_shared::lane_log::lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
     }
 
     // The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no

@@ -14,7 +14,7 @@ use crate::builder_tree;
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    l7r_shared::checks::now() as u64
+    l7r_shared::iso::now() as u64
 }
 
 // The queue with T02 on its own path, clear of T01 in flight, so the ranking offers it.
@@ -40,8 +40,8 @@ fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
     let common = common_of(&root);
-    let two = l7r_shared::handover::utc(now() - 7200);
-    let fresh = l7r_shared::handover::utc(now() - 60);
+    let two = l7r_shared::iso::utc(now() - 7200);
+    let fresh = l7r_shared::iso::utc(now() - 60);
     pass(
         &common,
         "9001 T02",
@@ -63,7 +63,7 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
     let common = common_of(&root);
-    let two = l7r_shared::handover::utc(now() - 7200);
+    let two = l7r_shared::iso::utc(now() - 7200);
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
     pass(&common, "9001 T02", "an older command", "waits on b9", &two);
     pass(&common, "9001 T05", "s", "waits on b9", &two);
@@ -115,7 +115,7 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
         .chain(offer.passed.iter().map(|(r, _)| r))
         .find(|r| r.id == "r1")
         .unwrap();
-    let two = l7r_shared::handover::utc(now() - 7200);
+    let two = l7r_shared::iso::utc(now() - 7200);
     pass(&common, "r1", &r1.state(), "r1 waits on b9", &two);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
@@ -166,7 +166,7 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
         utc: "2026-12-12T12:00:00Z",
     };
     l7r_shared::tiers::set(&root, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_shared::lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
     let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();

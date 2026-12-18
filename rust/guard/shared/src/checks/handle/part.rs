@@ -12,7 +12,8 @@ use std::path::Path;
 use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
 
-use crate::checks::{falsy, parsed, text};
+use crate::checks::{parsed, text};
+use crate::pyjson::falsy;
 
 // The top-level keys left unparsed until a call reads them: no `edit`, `after`, plain launch or return reads them.
 const ROWS: [&str; 3] = ["dispatches", "versions", "seen"];

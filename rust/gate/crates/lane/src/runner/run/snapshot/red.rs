@@ -34,8 +34,9 @@ use std::path::Path;
 
 use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
 use l7r_shared::lane_log::OPEN_FIELD;
+use l7r_shared::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::super::{
@@ -310,7 +311,7 @@ fn held_out(
 // The pool log's line `line`, stamped now, appended.
 fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
     use std::io::Write as _;
-    let path = common.join(l7r_shared::builder_queue::LOG);
+    let path = common.join(l7r_shared::names::POOL_LOG);
     let mut line = line.clone();
     line["utc"] = json!(l7r_gate_core::record::repo::utc_now());
     std::fs::OpenOptions::new()

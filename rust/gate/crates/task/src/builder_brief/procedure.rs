@@ -263,7 +263,11 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     if !dir_at(o.clone, o.staged, &dir) {
         return Err(format!("{dir}/ is no directory at the tree's base"));
     }
-    let queue = o.clone.join("specs").join(o.name).join(builder_queue::FILE);
+    let queue = o
+        .clone
+        .join("specs")
+        .join(o.name)
+        .join(l7r_shared::names::QUEUE_FILE);
     let entries = builder_queue::parse(&std::fs::read_to_string(queue).unwrap_or_default())
         .unwrap_or_default();
     let files: Vec<String> = entries

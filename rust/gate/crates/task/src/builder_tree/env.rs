@@ -126,7 +126,10 @@ impl Env {
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
             // the clone's recorded count (make builders-set, 461 T161) under both, the environment over it
-            cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), Some(cwd)),
+            cap: builder_pool::cap(
+                &var("L7R_BUILDER_POOL"),
+                l7r_shared::tiers::builders_at(cwd),
+            ),
             builders: l7r_shared::builder_queue::builders(Some(cwd)),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,

@@ -13,7 +13,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::DONE_REFS;
+use crate::names::DONE_REFS;
 
 // Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]` (D5).
 pub const TASK_BRANCHES: &str = "refs/heads/task/";

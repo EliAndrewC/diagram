@@ -262,5 +262,47 @@ fn named_by(dot: &Path) -> Option<PathBuf> {
     Some(dot.parent()?.join(named))
 }
 
+// GUARD_EDIT_OK: feature 475 T01 - the common directory of a `.git` file is the layout resolver's
+// The git dir a worktree shares with its clone (`common_git_dir`): `<clone>/.git` today, `/diagram/.git` from any tree under
+// `/diagram/.worktrees/` in the new layout - both shapes, since it follows the tree's own `.git` file and `commondir` (463 T007, the
+// test `the_common_dir_and_the_log_resolve_from_every_tree`, 476 T07). A `.git` file is read by [`common_dir`], the one
+// resolver (475 T01, once it normalized a `commondir` naming nothing, the case `the_edges_of_a_value_and_a_path` pins); anything
+// else keeps `<root>/.git` and never walks up past a root with no `.git`, as that walk would.
+#[must_use]
+pub fn common_git_dir(root: &Path) -> PathBuf {
+    let g = root.join(".git");
+    let names_one = std::fs::read_to_string(&g).is_ok_and(|t| {
+        t.trim()
+            .strip_prefix("gitdir:")
+            .is_some_and(|d| !d.is_empty())
+    });
+    if !names_one {
+        return g;
+    }
+    common_dir(root).unwrap_or(g)
+}
+
+// A feature's event log (`event_log.log_path`): under `L7R_EVENTS_DIR`, else the clone's common git dir; `_unassigned` for no feature.
+#[must_use]
+pub fn log_path(root: &Path, feature: &str) -> PathBuf {
+    log_path_in(root, feature, &crate::env::opt)
+}
+
+// [`log_path`] with its environment given (feature 451 T38: a gate crate passes the reader its root carries, `shared::env::Rooted`).
+#[must_use]
+pub fn log_path_in(root: &Path, feature: &str, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
+    let base = env("L7R_EVENTS_DIR")
+        .filter(|d| !d.is_empty())
+        .map_or_else(|| common_git_dir(root).join("l7r-events"), PathBuf::from);
+    base.join(format!(
+        "{}.jsonl",
+        if feature.is_empty() {
+            "_unassigned"
+        } else {
+            feature
+        }
+    ))
+}
+
 #[cfg(test)]
 mod tests;

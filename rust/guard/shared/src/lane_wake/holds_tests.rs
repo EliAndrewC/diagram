@@ -7,15 +7,17 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{dir, holds, holds_at, serves_hand_ins, FILE, RUNNER_LOCK};
+use super::{holds, holds_at, serves_hand_ins, RUNNER_LOCK};
 use crate::builder_pool::Base;
+use crate::names::lane_dir;
+use crate::names::LANE_LOG;
 use crate::tempdir::TempDir;
 use crate::tool::flock;
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
-    std::fs::create_dir_all(dir(common)).unwrap();
+    std::fs::create_dir_all(lane_dir(common)).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(dir(common).join(FILE), text).unwrap();
+    std::fs::write(lane_dir(common).join(LANE_LOG), text).unwrap();
 }
 
 // The record at `tree` says the hand-in base (461 T130: the knob is the coordinator's tree's `docs/settings/switches.json`, never the
@@ -104,7 +106,7 @@ fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     lane(&common, &[json!({"event": "start"})]);
     // phase 1: no runner, the hand-in landed by hand - nothing held
     assert_eq!(holds(&common), None);
-    let lock = std::fs::File::create(dir(&common).join(RUNNER_LOCK)).unwrap();
+    let lock = std::fs::File::create(lane_dir(&common).join(RUNNER_LOCK)).unwrap();
     assert!(flock(&lock, "-x"));
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
@@ -255,7 +257,7 @@ fn a_hand_in_origin_main_already_holds_holds_nothing() {
 }
 
 // RED FIRST (463 T149, step 9's unit B2b): a hand-in kept on its handout's task branch (D5) waits as one under a done ref does -
-// the branch read by `builder_queue::task_refs`, here a two-task branch with no done ref beside it.
+// the branch read by `task_refs`, here a two-task branch with no done ref beside it.
 #[test]
 fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
     let t = TempDir::new("lane-holds-branch");
@@ -323,7 +325,7 @@ fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
     assert_eq!(holds(&common), None);
-    let lock = std::fs::File::create(dir(&common).join("supervise-lane.lock")).unwrap();
+    let lock = std::fs::File::create(lane_dir(&common).join("supervise-lane.lock")).unwrap();
     assert!(flock(&lock, "-x"));
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
@@ -331,13 +333,13 @@ fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
     assert!(super::runner_or_restart(&common));
     // the correctness tier's supervisor is not the lane's
     assert!(flock(&lock, "-u"));
-    let check = std::fs::File::create(dir(&common).join("supervise-check.lock")).unwrap();
+    let check = std::fs::File::create(lane_dir(&common).join("supervise-check.lock")).unwrap();
     assert!(flock(&check, "-x"));
     assert_eq!(holds(&common), None);
     assert!(super::check_restarting(&common) && !super::runner_restarting(&common));
     assert!(flock(&check, "-u"));
     // a runner living is not restarting, its supervisor's lock held or not
-    let runner = std::fs::File::create(dir(&common).join(RUNNER_LOCK)).unwrap();
+    let runner = std::fs::File::create(lane_dir(&common).join(RUNNER_LOCK)).unwrap();
     assert!(flock(&runner, "-x") && flock(&lock, "-x"));
     assert!(!super::runner_restarting(&common) && super::runner_or_restart(&common));
     assert!(flock(&runner, "-u") && flock(&lock, "-u"));

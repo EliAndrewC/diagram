@@ -13,7 +13,7 @@ use super::{
     after_swap, after_swap_with, cli, common, due, push, start_from, Pushed, LOCK,
     STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
-use l7r_shared::lane_wake::DIR;
+use l7r_shared::names::LANE_DIR;
 
 // A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -144,7 +144,7 @@ fn the_count_bound_fires_first_in_a_burst_and_counts_from_the_kept_push() {
     assert_eq!(due(&root, "staging", t + 1), Ok(Some(more)));
     // a kept commit git does not know counts the whole range
     let c = common(&root).unwrap();
-    let file = c.join(DIR).join(STATE);
+    let file = c.join(LANE_DIR).join(STATE);
     std::fs::write(
         &file,
         format!(
@@ -194,7 +194,7 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
         push(&root, "staging", t, "u"),
         Ok(Pushed::Tried { ok: true, .. })
     ));
-    let file = common(&root).unwrap().join(DIR).join(STATE);
+    let file = common(&root).unwrap().join(LANE_DIR).join(STATE);
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
     git(&root, &["push", "-q", "origin", "main"]);
     git(&root, &["fetch", "-q", "origin"]);
@@ -216,7 +216,7 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
 
 // The lock of `root`'s clone, taken without waiting.
 fn held_lock(root: &Path) -> std::fs::File {
-    l7r_shared::tool::flock_within(&common(root).unwrap().join(DIR).join(LOCK), 0.0)
+    l7r_shared::tool::flock_within(&common(root).unwrap().join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap()
 }
@@ -232,7 +232,7 @@ fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
     ));
     git(&root, &["push", "-q", "origin", "main"]);
     git(&root, &["fetch", "-q", "origin"]);
-    let file = common(&root).unwrap().join(DIR).join(STATE);
+    let file = common(&root).unwrap().join(LANE_DIR).join(STATE);
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
     (dir, root, t, file)
 }
@@ -274,7 +274,7 @@ fn a_second_child_that_finds_the_lock_held_exits() {
     let (_dir, root, _origin) = with_origin("backup-busy");
     ahead(&root, 1);
     let c = common(&root).unwrap();
-    let held = l7r_shared::tool::flock_within(&c.join(DIR).join(LOCK), 0.0)
+    let held = l7r_shared::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -294,7 +294,7 @@ fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
     let (_dir, root, _origin) = with_origin("backup-moment");
     let tip = ahead(&root, 1);
     let c = common(&root).unwrap();
-    let held = l7r_shared::tool::flock_within(&c.join(DIR).join(LOCK), 0.0)
+    let held = l7r_shared::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap();
     // the lock's open file in a child a moment, as a forked child holds it until its exec
@@ -316,7 +316,11 @@ fn a_lock_file_that_cannot_be_opened_is_an_error_not_busy() {
     let (_dir, root, _origin) = with_origin("backup-nolock");
     ahead(&root, 1);
     let c = common(&root).unwrap();
-    std::fs::write(c.join(DIR), "a file where the lane's directory stands\n").unwrap();
+    std::fs::write(
+        c.join(LANE_DIR),
+        "a file where the lane's directory stands\n",
+    )
+    .unwrap();
     let got = push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u");
     assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
 }
@@ -336,11 +340,11 @@ fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
     git(&root, &["fetch", "-q", "origin"]);
     let c = common(&root).unwrap();
     // a directory where the lock's file stands: the file cannot be opened
-    std::fs::remove_file(c.join(DIR).join(LOCK)).unwrap();
-    std::fs::create_dir(c.join(DIR).join(LOCK)).unwrap();
+    std::fs::remove_file(c.join(LANE_DIR).join(LOCK)).unwrap();
+    std::fs::create_dir(c.join(LANE_DIR).join(LOCK)).unwrap();
     let got = due(&root, "staging", t);
     assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
-    let state = std::fs::read_to_string(c.join(DIR).join(STATE)).unwrap();
+    let state = std::fs::read_to_string(c.join(LANE_DIR).join(STATE)).unwrap();
     assert!(state.contains("staging"), "{state}");
 }
 
@@ -401,7 +405,7 @@ fn a_state_file_that_cannot_be_written_is_an_error() {
     let (_dir, root, _origin) = with_origin("backup-nostate");
     ahead(&root, 1);
     let c = common(&root).unwrap();
-    std::fs::create_dir_all(c.join(DIR).join(STATE)).unwrap();
+    std::fs::create_dir_all(c.join(LANE_DIR).join(STATE)).unwrap();
     let got = push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u");
     let named = got
         .as_ref()

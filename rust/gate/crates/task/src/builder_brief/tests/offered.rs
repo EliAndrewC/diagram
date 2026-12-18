@@ -74,12 +74,12 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
         utc: "2026-12-16T12:00:00Z",
     };
     l7r_shared::tiers::set(&root, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_shared::lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back; T05 is still its own
     put(
         &lane,
-        l7r_shared::lane_wake::FILE,
+        l7r_shared::names::LANE_LOG,
         &format!(
             "{}\n",
             serde_json::json!({"utc": "t", "event": "move", "move": l7r_shared::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})

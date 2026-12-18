@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use crate::lane_hold::Standing;
-use crate::lane_wake::dir;
+use crate::names::lane_dir;
 
 // GUESS knob (`DELIBERATE_STOP_REMIND_S`, 477 T750): how old a hold grows before the Stop is held once with a reminder. Two hours:
 // a hand landing's hold ends with its one gate run, and the gate's own attempts ran 0.3 to 28.5 minutes on 2026-11-28 (the lane's
@@ -62,7 +62,7 @@ pub fn due(s: &Standing, bound: f64, stale: Option<f64>) -> bool {
 // The reminder file's path under the git common directory `common`.
 #[must_use]
 pub fn reminded_path(common: &Path) -> PathBuf {
-    dir(common).join(REMINDED)
+    lane_dir(common).join(REMINDED)
 }
 
 // The bound: `DELIBERATE_STOP_REMIND_S` from `env`, else [`REMIND_S`]; a value that is no number is the default's.
@@ -87,7 +87,7 @@ pub fn remind_once(common: &Path, clone: &Path, s: &Standing, due: bool) -> Opti
     if said || !due {
         return None;
     }
-    let _ = std::fs::create_dir_all(dir(common))
+    let _ = std::fs::create_dir_all(lane_dir(common))
         .and_then(|()| std::fs::write(&file, json!({"key": key}).to_string() + "\n"));
     Some(format!(
         "a deliberate stop has stood past its reminder bound: {}. Said once: if it is over, release it; if not, end the turn again\n",

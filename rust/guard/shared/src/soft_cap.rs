@@ -2,7 +2,7 @@
 // cap (`~/.claude/hooks/usage_cap.py`, the user's own hook, read here and never written) stood at when it stopped the run - the
 // account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for that account (`caps.json`,
 // [`DEFAULT_CAP`] where it names none, as the hook reads it) is above the figure the pause was made at, the pause stands no more
-// (`super::paused`), and the coordinator's next Stop takes it out of the file, said once (`super::lift_raised`). A pause made with a
+// (`crate::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once (`crate::pool_hold::lift_raised`). A pause made with a
 // reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself. WHY: the pause of
 // 2026-12-10T00:18:39Z still read "the weekly soft cap (60%) is reached" on 2026-12-12 with the cap raised to 85% (477 T400's
 // report), so handouts stayed stopped while the GM wanted work, its reason free text that nothing could compare.
@@ -31,12 +31,14 @@ pub struct SoftCap {
 impl Eq for SoftCap {}
 
 // The pause's record as the hold's file stores it.
-pub(super) fn value(s: &SoftCap) -> Value {
+#[must_use]
+pub fn value(s: &SoftCap) -> Value {
     json!({"account": s.account, "usage": s.usage, "cap": s.cap})
 }
 
 // The record a pause's `"soft_cap"` holds, none where it holds no account and figures.
-pub(super) fn of(v: &Value) -> Option<SoftCap> {
+#[must_use]
+pub fn of(v: &Value) -> Option<SoftCap> {
     Some(SoftCap {
         account: v["account"].as_str()?.to_owned(),
         usage: v["usage"].as_f64()?,
@@ -71,7 +73,8 @@ pub fn safe(sid: &str) -> String {
 }
 
 // The JSON object a file holds, empty where it cannot be read or is no object.
-pub(crate) fn object(p: &Path) -> Map<String, Value> {
+#[must_use]
+pub fn object(p: &Path) -> Map<String, Value> {
     std::fs::read_to_string(p)
         .ok()
         .and_then(|t| serde_json::from_str::<Map<String, Value>>(&t).ok())

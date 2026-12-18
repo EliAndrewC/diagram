@@ -11,13 +11,17 @@ use super::held;
 fn a_red_appended_before_the_brief_is_not_named_and_an_unwritable_shown_file_is_an_error() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-later");
     let common = d.path().join("common");
-    let lane = lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let lines = [
         r#"{"event": "owed", "batch": "b1", "repair": "r1", "utc": "2026-12-01T00:30:00Z", "appended": ["rust/old lint"]}"#,
         r#"{"event": "owed", "batch": "b1", "repair": "r1", "utc": "2026-12-01T01:30:00Z", "appended": ["rust/new lint"]}"#,
     ];
-    std::fs::write(lane.join(lane_wake::FILE), lines.join("\n") + "\n").unwrap();
+    std::fs::write(
+        lane.join(l7r_shared::names::LANE_LOG),
+        lines.join("\n") + "\n",
+    )
+    .unwrap();
     let r = Repair {
         id: "r1".to_owned(),
         batch: "b1".to_owned(),
@@ -41,7 +45,7 @@ fn a_red_appended_before_the_brief_is_not_named_and_an_unwritable_shown_file_is_
 fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-again");
     let common = d.path().join("common");
-    let lane = lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let early =
         r#"{"event": "fixup", "batch": "b1", "repair": "r1", "early": true, "attempt": "/a.log"}"#;
@@ -52,7 +56,11 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
         r#"{"event": "beside", "batch": "b1", "attempt": "/a.log"}"#,
         early,
     ];
-    std::fs::write(lane.join(lane_wake::FILE), lines.join("\n") + "\n").unwrap();
+    std::fs::write(
+        lane.join(l7r_shared::names::LANE_LOG),
+        lines.join("\n") + "\n",
+    )
+    .unwrap();
     let lock = std::fs::File::create(lane.join(lane_wake::RUNNER_LOCK)).unwrap();
     std::fs::write(
         lane.join(lane_wake::RUNNER_LOCK),
@@ -69,7 +77,11 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
     std::fs::create_dir_all(&git_dir).unwrap();
     assert_eq!(held(&common, &git_dir, &r, None).unwrap(), None);
     // with no end line, the same early line is held while the runner lives
-    std::fs::write(lane.join(lane_wake::FILE), format!("{start}\n{early}\n")).unwrap();
+    std::fs::write(
+        lane.join(l7r_shared::names::LANE_LOG),
+        format!("{start}\n{early}\n"),
+    )
+    .unwrap();
     let why = held(&common, &git_dir, &r, None).unwrap().unwrap();
     assert!(why.contains("its gate still runs (/a.log)"), "{why}");
     drop(lock);
@@ -82,7 +94,7 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
 fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-second-gate");
     let common = d.path().join("common");
-    let lane = lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let first = r#"{"event": "beside", "batch": "b1", "attempt": "/a.log", "t0": "T1"}"#;
     let early = r#"{"event": "fixup", "batch": "b1", "repair": "r1", "early": true, "attempt": "/a.log", "t0": "T2"}"#;
@@ -105,7 +117,11 @@ fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     let git_dir = d.path().join("git");
     std::fs::create_dir_all(&git_dir).unwrap();
     let write = |lines: &[&str]| {
-        std::fs::write(lane.join(lane_wake::FILE), lines.join("\n") + "\n").unwrap();
+        std::fs::write(
+            lane.join(l7r_shared::names::LANE_LOG),
+            lines.join("\n") + "\n",
+        )
+        .unwrap();
     };
     write(&[start, first, early]);
     let why = held(&common, &git_dir, &r, None).unwrap().unwrap();
@@ -124,10 +140,10 @@ fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
 fn an_appended_review_finding_is_named_with_its_text() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-review-text");
     let common = d.path().join("common");
-    let lane = lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let owed = r#"{"event": "owed", "batch": "b1", "repair": "r1", "utc": "2026-12-01T01:30:00Z", "appended": ["review f9 edge", "review f10 prose", "rust/lane lint"]}"#;
-    std::fs::write(lane.join(lane_wake::FILE), format!("{owed}\n")).unwrap();
+    std::fs::write(lane.join(l7r_shared::names::LANE_LOG), format!("{owed}\n")).unwrap();
     let findings = [
         r#"{"event": "finding", "batch": "b0", "id": "f9", "commit": "0000000000ff", "text": "another batch's"}"#,
         r#"{"event": "finding", "batch": "b1", "id": "f9", "commit": "abcdef1234567", "text": "the empty list is never read"}"#,
@@ -157,7 +173,7 @@ fn an_appended_review_finding_is_named_with_its_text() {
 fn a_runner_restarted_mid_gate_does_not_hold_the_fix_up_of_the_gate_it_orphaned() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-orphan");
     let common = d.path().join("common");
-    let lane = lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the dead runner: a child this test spawned and reaped, its pid holding no lock
     let mut child = std::process::Command::new("true").spawn().unwrap();
@@ -181,7 +197,11 @@ fn a_runner_restarted_mid_gate_does_not_hold_the_fix_up_of_the_gate_it_orphaned(
     let git_dir = d.path().join("git");
     std::fs::create_dir_all(&git_dir).unwrap();
     let write = |lines: &[&str]| {
-        std::fs::write(lane.join(lane_wake::FILE), lines.join("\n") + "\n").unwrap();
+        std::fs::write(
+            lane.join(l7r_shared::names::LANE_LOG),
+            lines.join("\n") + "\n",
+        )
+        .unwrap();
     };
     std::fs::write(&attempt, "phase: static\n").unwrap();
     // the attempt's own runner lives and its gate has not ended: held (a correctness-tier runner's start is not the lane's)

@@ -273,6 +273,28 @@ pub fn sorted(value: &Value) -> Value {
     }
 }
 
+// Is `value` falsy, as Python's `not value` reads JSON?
+#[must_use]
+pub fn falsy(value: Option<&Value>) -> bool {
+    match value {
+        None | Some(Value::Null | Value::Bool(false)) => true,
+        Some(Value::Number(n)) => n.as_f64() == Some(0.0),
+        Some(Value::String(s)) => s.is_empty(),
+        Some(Value::Array(a)) => a.is_empty(),
+        Some(Value::Object(o)) => o.is_empty(),
+        Some(_) => false,
+    }
+}
+
+// A JSON value as Python's `str()` reads it: text as itself, everything else as JSON.
+#[must_use]
+pub fn py_text(value: &Value) -> String {
+    match value {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;

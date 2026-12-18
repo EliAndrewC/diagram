@@ -53,11 +53,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::lane_log::HandIn;
+use crate::names::STAGING;
 
 // The ref a hand-in is read against: the clone's origin/main as last fetched.
 pub const MAIN: &str = "refs/remotes/origin/main";
-// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17), promoted to [`DEVELOP`] by the correctness tier.
-pub const STAGING: &str = "refs/heads/staging";
 // The branch the correctness tier moves to `staging`'s snapshot, ticking nothing since 486 T06 (each hand-in carries its own tick,
 // 486 T05); the lane lands its batch on main.
 pub const DEVELOP: &str = "refs/heads/develop";
@@ -154,7 +153,7 @@ impl Owed {
 // GUARD_EDIT_OK: feature 477 T161 fix-up r353 (review f373) - another feature's task, `481:T22`, read under its own feature
 // A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`), and another feature's (`481:T22`, the form
 // [`crate::lane_log::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
-// its alphanumeric head a task id ([`crate::builder_queue::is_task`]), then the word's end or a mark that is no letter or digit.
+// its alphanumeric head a task id ([`crate::py_text::is_task`]), then the word's end or a mark that is no letter or digit.
 #[must_use]
 pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let (feature, rest) = match word.split_once(':') {
@@ -166,7 +165,7 @@ pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let head = rest
         .find(|c: char| !c.is_alphanumeric())
         .map_or(rest, |n| &rest[..n]);
-    crate::builder_queue::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
+    crate::py_text::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
 }
 
 // A task as a `Built here:` line or `ALSO=` writes it: `T22`, or `481:T22` where it names its feature.
@@ -429,11 +428,11 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 // THE ONE READER: the tasks of the clone at `clone` (its git common directory `common`) owed their tick, the hand-ins read from the
 // pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
-    let pool = crate::lane_log::lines_of(&common.join(super::super::LOG));
+    let pool = crate::lane_log::lines_of(&common.join(crate::names::POOL_LOG));
     let lane = crate::lane_log::lines_of(
         &common
-            .join(crate::lane_wake::DIR)
-            .join(crate::lane_wake::FILE),
+            .join(crate::names::LANE_DIR)
+            .join(crate::names::LANE_LOG),
     );
     let all = crate::lane_log::hand_ins_and_fix_ups(&pool); // GUARD_EDIT_OK: 477 T377 - the caller's hand-ins
     read_from(clone, all, &pool, &lane, open_of).0 // GUARD_EDIT_OK: feature 477 T261 - the owed half

@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::{agent, dir};
+use super::agent;
+use crate::names::lane_dir;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch.
 pub const FILE: &str = "launched.jsonl";
@@ -21,7 +22,7 @@ pub const AGENTS: &str = "agents";
 // The record's path under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    dir(common).join(AGENTS).join(FILE)
+    lane_dir(common).join(AGENTS).join(FILE)
 }
 
 // One launch as recorded.

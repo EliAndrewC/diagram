@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::reply::py_lines;
+use l7r_shared::py_text::py_lines;
 use l7r_shared::py_text::strip;
 use serde_json::Value;
 
@@ -169,14 +169,14 @@ fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
             continue;
         }
         let content = match rec.get("message") {
-            Some(m) if !l7r_shared::checks::falsy(Some(m)) => {
+            Some(m) if !l7r_shared::pyjson::falsy(Some(m)) => {
                 m.as_object().ok_or_else(|| no_get(m))?.get("content")
             }
             _ => None,
         };
         match content {
             None => {}
-            c if l7r_shared::checks::falsy(c) => {}
+            c if l7r_shared::pyjson::falsy(c) => {}
             Some(Value::String(s)) => return Ok(s.clone()),
             Some(Value::Array(items)) => {
                 let mut said = Vec::new();

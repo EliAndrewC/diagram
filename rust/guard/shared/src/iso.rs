@@ -5,6 +5,10 @@
 // callers are unchanged).
 
 use std::process::Command;
+use std::sync::LazyLock;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use fancy_regex::Regex;
 
 fn digits(text: &str) -> Option<i64> {
     (!text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())).then(|| text.parse().ok())?
@@ -289,6 +293,51 @@ pub fn parse(text: &str) -> Option<f64> {
             .flatten()
             .map(|u| u as f64 + fine),
     }
+}
+
+// Seconds past the epoch, as `time.time()`.
+#[must_use]
+pub fn now() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64())
+}
+
+static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
+    crate::regex::build(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2}):(\d{1,2})Z$")
+        .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// A ruling's `utc` (`%Y-%m-%dT%H:%M:%SZ`) as epoch seconds; 0 where it reads as none (`hm_arbiter._epoch`).
+#[must_use]
+#[expect(clippy::many_single_char_names, reason = "the fields of a date")]
+pub fn epoch(utc: &str) -> f64 {
+    let Ok(Some(c)) = EPOCH.captures(utc) else {
+        return 0.0;
+    };
+    let field = |i: usize| {
+        c.get(i)
+            .map_or(0, |m| m.as_str().parse::<i64>().unwrap_or(0))
+    };
+    let (y, mo, d, h, mi, s) = (field(1), field(2), field(3), field(4), field(5), field(6));
+    let valid =
+        (1..=12).contains(&mo) && (1..=days_in(y, mo)).contains(&d) && h < 24 && mi < 60 && s <= 61;
+    if !valid {
+        return 0.0;
+    }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "epoch seconds for centuries around now fit a double exactly"
+    )]
+    let secs = (epoch_days(y, mo, d) * 86_400 + h * 3600 + mi * 60 + s) as f64;
+    secs
+}
+
+// `secs` since the epoch as ISO UTC, `2026-12-02T20:00:00Z`.
+#[must_use]
+pub fn utc(secs: u64) -> String {
+    let (y, mo, d, h, mi, s) = crate::log::civil(secs);
+    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
 #[cfg(test)]

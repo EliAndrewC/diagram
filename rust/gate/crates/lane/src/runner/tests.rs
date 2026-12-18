@@ -637,7 +637,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     git(root, &["update-ref", "refs/l7r/done/461-T01", &sha]);
     let done = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01", "commit": sha, "handed_in": true});
     std::fs::write(
-        common.join(l7r_shared::builder_queue::LOG),
+        common.join(l7r_shared::names::POOL_LOG),
         format!("{done}\n"),
     )
     .unwrap();

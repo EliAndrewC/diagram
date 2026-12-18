@@ -86,7 +86,7 @@ impl World {
             );
         }
         let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha});
-        let log = self.common.join(l7r_shared::builder_queue::LOG);
+        let log = self.common.join(l7r_shared::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();
@@ -407,7 +407,8 @@ fn a_kill_between_a_repair_entry_and_its_eject_lines_resumes_what_the_log_has_no
 // naming another feature, lands in the log the attribution reads - the registry's lane tree is no pool tree, so no holder files it.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
-    use l7r_shared::guards::event_log_hooks::{append_row_with, log_path_in, now_stamp, phase_row};
+    use l7r_shared::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
+    use l7r_shared::layout::log_path_in;
     let w = world("lane-run-filed");
     let land = w.land();
     put(&land, "specs/999-other/tasks.md", "- [ ] T01 x\n");

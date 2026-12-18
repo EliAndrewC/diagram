@@ -21,8 +21,10 @@ use super::{common_of, re};
 use crate::protocol::{Answer, Event};
 use crate::shared::escape::{escape_or_refuse, Escape};
 use crate::shared::lane_log::{batches, lines_of, REVIEW_FIELD};
-use crate::shared::lane_wake::{agent, dir, owed, FILE};
+use crate::shared::lane_wake::{agent, owed};
 use crate::shared::log::fire;
+use crate::shared::names::lane_dir;
+use crate::shared::names::LANE_LOG;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
@@ -53,7 +55,7 @@ fn held(
     batch: &str,
     bundle: Option<&str>,
 ) -> Option<(Held, &'static str)> {
-    let lane_lines = lines_of(&dir(common).join(FILE));
+    let lane_lines = lines_of(&lane_dir(common).join(LANE_LOG));
     let b = batches(&lane_lines)
         .into_iter()
         .rev()

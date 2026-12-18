@@ -117,7 +117,7 @@ fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
     let block = lane_refusal(&held).unwrap_or_default();
     let watch = format!("make -C {} watchdog", clone.display());
     assert!(block.contains(&watch), "{block}");
-    let lock = clone.join(".git").join(crate::shared::lane_wake::DIR);
+    let lock = clone.join(".git").join(crate::shared::names::LANE_DIR);
     let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
     let _held = crate::shared::tool::flock_within(&lock, 5.0)
         .unwrap()
@@ -205,7 +205,7 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     let z = crate::shared::pool_hold::Pause {
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: "2026-12-10T00:18:39Z".to_owned(),
-        soft_cap: Some(crate::shared::pool_hold::soft_cap::SoftCap {
+        soft_cap: Some(crate::shared::soft_cap::SoftCap {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,

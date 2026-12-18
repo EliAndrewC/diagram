@@ -77,7 +77,7 @@ fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
         named.len()
     );
     for m in named {
-        let pf = crate::guards::event_log_hooks::common_git_dir(&cx.clone)
+        let pf = crate::shared::layout::common_git_dir(&cx.clone)
             .join("review-snapshot")
             .join(m)
             .join("dispatch.md");

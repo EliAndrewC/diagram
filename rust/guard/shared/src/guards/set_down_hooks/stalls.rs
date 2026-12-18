@@ -128,7 +128,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
         lands,
     } = reads;
     let (starts, downs, marks) = logs.get_or_insert_with(|| {
-        let git = crate::guards::event_log_hooks::common_git_dir(root);
+        let git = crate::layout::common_git_dir(root);
         (
             rows(&git.join("task-starts.jsonl")).unwrap_or_default(),
             rows(&git.join("set-downs.jsonl")).unwrap_or_default(),

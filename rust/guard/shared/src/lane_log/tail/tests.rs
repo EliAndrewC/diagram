@@ -109,7 +109,7 @@ fn the_token_readers_keep_the_same_lines() {
     assert_eq!((events(&on), &on), (vec!["run", "run"], &off));
     let kept = crate::lane_log::kept::lines_kept(&file, t.path(), &["\"run\""]);
     assert_eq!(kept, off);
-    assert!(!t.path().join(crate::lane_log::kept::CACHE).exists());
+    assert!(!t.path().join(crate::kept_file::CACHE).exists());
 }
 
 // A missing file reads as empty, and what was kept of it goes: the file made again is read from its start.
@@ -201,7 +201,7 @@ fn another_file_is_read_whole() {
     std::fs::write(&file, "{\"event\":\"b\"}\n").unwrap();
     assert_eq!(events(&crate::lane_log::lines_of(&file)), ["b"]);
     assert_eq!(events(&super::rows(&file)), ["b"]);
-    let pool = t.path().join(crate::builder_queue::LOG);
+    let pool = t.path().join(crate::names::POOL_LOG);
     std::fs::write(&pool, "{\"event\":\"done\"}\n").unwrap();
     assert_eq!(
         events(&crate::lane_log::lines_with(&pool, &["\"done\""])),

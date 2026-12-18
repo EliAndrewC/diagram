@@ -547,7 +547,7 @@ fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_late_note_s_lettered_box_is_a_task_to_the_queue_built_here_and_completes() {
-    use crate::builder_queue::is_task;
+    use crate::py_text::is_task;
     assert!(is_task("T07a") && is_task("T7"));
     assert!(!is_task("T07ab") && !is_task("T07A") && !is_task("Ta") && !is_task("T"));
     let t = |m: &str| -> Vec<String> {

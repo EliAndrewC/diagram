@@ -17,7 +17,6 @@ use super::common_of;
 use super::{launched, re, reason};
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::shared::escape::enough;
-use crate::shared::guards::event_log_hooks;
 use crate::shared::lane_wake;
 use crate::shared::state::field;
 
@@ -103,7 +102,7 @@ pub(super) fn judge_lane_in(
     // GUARD_EDIT_OK: feature 464 T66 - the owed dispatch read first: a lane-wait running does not pass it, the escape only on its ground
     let transcript = Path::new(field(input, "transcript_path"));
     // GUARD_EDIT_OK: feature 464 T85 - the dispatch also read from the clone's event logs, any session's or agent's
-    let events = event_log_hooks::log_path(clone, "");
+    let events = crate::shared::layout::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
     // GUARD_EDIT_OK: feature 463 T021 - the common directory from the layout resolver: a tree of the new layout has a `.git` FILE
     let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
@@ -116,7 +115,7 @@ pub(super) fn judge_lane_in(
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot
         // be written costs only the wake the wait then gives
-        let _ = s.record_shown_in(read, crate::shared::checks::now());
+        let _ = s.record_shown_in(read, crate::shared::iso::now());
         Lane::Stalled {
             line: s.line(),
             clone: clone.to_path_buf(),
@@ -130,7 +129,7 @@ pub(super) fn judge_lane_in(
         }
         lane_wake::heartbeat::stall_in(
             read,
-            crate::shared::checks::now(),
+            crate::shared::iso::now(),
             lane_wake::heartbeat::bound(),
         )
     };

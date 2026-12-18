@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::pool_hold::{self, soft_cap};
+use l7r_shared::pool_hold;
 
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
@@ -199,7 +199,7 @@ pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
 // The environment's reader [`pause_with`] takes for a soft cap's pause.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::pool_hold::soft_cap`): the session's reading
+// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::soft_cap`): the session's reading
 // (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap
 // recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
 // where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
@@ -224,7 +224,7 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     let lifts = soft_cap.as_ref().map_or(String::new(), |s| {
         format!(
             "; it lifts itself once the soft cap is above {}%",
-            soft_cap::pct(s.usage)
+            l7r_shared::soft_cap::pct(s.usage)
         )
     });
     let z = pool_hold::Pause {
@@ -246,25 +246,25 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
 fn soft_cap(
     reason: &str,
     env: &dyn Fn(&str) -> Option<String>,
-) -> Result<(String, Option<soft_cap::SoftCap>), String> {
+) -> Result<(String, Option<l7r_shared::soft_cap::SoftCap>), String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
     #[expect(
         clippy::cast_precision_loss,
         reason = "epoch seconds as the hook's float clock"
     )]
     let now = crate::now_secs() as f64;
-    let reading = soft_cap::cap_dir(env)
+    let reading = l7r_shared::soft_cap::cap_dir(env)
         .filter(|_| !sid.is_empty())
-        .and_then(|dir| Some((soft_cap::reading(&dir, &sid, now)?, dir)));
+        .and_then(|dir| Some((l7r_shared::soft_cap::reading(&dir, &sid, now)?, dir)));
     let Some((r, dir)) = reading else {
         return Err("SOFT_CAP=1 reads this session's usage, and it has no live reading (CLAUDE_CODE_SESSION_ID's latest-<session>.json under ~/.claude/usage-cap, its week not reset) - make pool-pause REASON=\"<why>\" pauses it without".to_owned());
     };
-    let cap = soft_cap::cap_in_force(&dir, &r.account);
+    let cap = l7r_shared::soft_cap::cap_in_force(&dir, &r.account);
     if r.usage < cap {
         return Err(format!(
             "SOFT_CAP=1, but the weekly soft cap ({}%) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
-            soft_cap::pct(cap),
-            soft_cap::pct(r.usage)
+            l7r_shared::soft_cap::pct(cap),
+            l7r_shared::soft_cap::pct(r.usage)
         ));
     }
     let who = if r.name.is_empty() {
@@ -275,16 +275,16 @@ fn soft_cap(
     let told = if reason.trim().is_empty() {
         format!(
             "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
-            soft_cap::pct(cap),
-            soft_cap::pct(r.usage),
-            soft_cap::pct(r.usage)
+            l7r_shared::soft_cap::pct(cap),
+            l7r_shared::soft_cap::pct(r.usage),
+            l7r_shared::soft_cap::pct(r.usage)
         )
     } else {
         reason.trim().to_owned()
     };
     Ok((
         told,
-        Some(soft_cap::SoftCap {
+        Some(l7r_shared::soft_cap::SoftCap {
             account: r.account,
             usage: r.usage,
             cap,

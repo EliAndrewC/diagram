@@ -12,27 +12,12 @@ use std::path::Path;
 
 use serde_json::Value;
 
+pub use crate::repair_type::Linted;
+
 // The lane log's event of a lint head start made for a fix-up.
 pub const EVENT: &str = "linted";
 // Where the head start is kept, its batch after it.
 pub const KEPT: &str = "refs/l7r/fixup-lint/";
-
-// The lane's lint head start for a fix-up: the commit its builder takes first, and the crates it fixed.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
-pub struct Linted {
-    // The commit to cherry-pick, full.
-    pub commit: String,
-    // The crates `make lint-fix` ran over, by directory.
-    pub crates: Vec<String>,
-}
-
-impl Linted {
-    // The command its builder runs first in its tree.
-    #[must_use]
-    pub fn pick(&self) -> String {
-        format!("git cherry-pick -n {}", self.commit)
-    }
-}
 
 // The head start made for fix-up `id` among the lane's `lines`, under the git common directory `common`: the last [`EVENT`] line
 // naming it whose ref still holds its commit; none where there is no such line or the ref moved or went.

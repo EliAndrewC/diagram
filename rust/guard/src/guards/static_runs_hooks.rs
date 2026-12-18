@@ -34,10 +34,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::guards::event_log_hooks::read::read_jsonl;
-use crate::guards::event_log_hooks::{common_git_dir, filed_at, own_task};
+use crate::guards::event_log_hooks::{filed_at, own_task};
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::checks::git_stdout;
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout::common_git_dir;
 use crate::shared::log::fire;
 use crate::shared::make::invoked;
 use crate::shared::session::Session;

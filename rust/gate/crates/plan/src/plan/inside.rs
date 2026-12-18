@@ -163,7 +163,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
-// (`l7r_shared::builder_queue::LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+// (`l7r_shared::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
 // `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
 // section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
 // for their unfilled stubs, owed again at every promotion.
@@ -171,7 +171,7 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
     let name = dir.file_name()?.to_string_lossy();
     let number = name.split('-').next()?;
     let common = l7r_shared::layout::common_dir(dir)?;
-    let log = common.join(l7r_shared::builder_queue::LOG);
+    let log = common.join(l7r_shared::names::POOL_LOG);
     let lines = l7r_shared::lane_log::lines_with(&log, &["\"also\""]);
     lines
         .iter()

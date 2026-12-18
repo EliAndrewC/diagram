@@ -93,7 +93,7 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
         let pair = (f.to_owned(), t.to_owned());
-        if l7r_shared::builder_queue::is_task(t) && !out.contains(&pair) {
+        if l7r_shared::py_text::is_task(t) && !out.contains(&pair) {
             out.push(pair);
         }
     };

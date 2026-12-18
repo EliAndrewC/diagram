@@ -94,20 +94,20 @@ fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_no
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
-    use super::super::dir;
     use super::{dispatch_owed, Owed, FINDINGS};
+    use crate::names::lane_dir;
     let d = TempDir::new("t155-dispatch-owed");
     let common = d.path();
     assert_eq!(dispatch_owed(common), None);
-    let lane = dir(common);
+    let lane = lane_dir(common);
     std::fs::create_dir_all(&lane).unwrap();
     let batch = json!({"event": "batch", "batch": "464-1", "changes": ["abc"]}).to_string();
     let owed = json!({"event": "owed", "batch": "464-1", "line": "review it", "review": BUNDLE, "utc": SINCE})
         .to_string();
     // carrying: no review owed yet
-    put(&lane.join(crate::lane_wake::FILE), &[batch.clone()]);
+    put(&lane.join(crate::names::LANE_LOG), &[batch.clone()]);
     assert_eq!(dispatch_owed(common), None);
-    put(&lane.join(crate::lane_wake::FILE), &[batch.clone(), owed]);
+    put(&lane.join(crate::names::LANE_LOG), &[batch.clone(), owed]);
     let want = Owed {
         batch: "464-1".to_owned(),
         bundle: BUNDLE.to_owned(),
@@ -123,7 +123,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     assert_eq!(dispatch_owed(common), None);
     // a fix-up's check: answered only by its own commit's `fixed` or `voided`
     let fixup = json!({"event": "owed", "batch": "464-1", "line": "check it", "review": BUNDLE, "fixup": "fff"}).to_string();
-    put(&lane.join(crate::lane_wake::FILE), &[batch, fixup]);
+    put(&lane.join(crate::names::LANE_LOG), &[batch, fixup]);
     let check = Owed {
         line: "check it".to_owned(),
         since: String::new(),

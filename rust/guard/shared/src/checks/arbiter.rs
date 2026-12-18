@@ -7,7 +7,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use super::{common_dir, load, map_mut, name_of, now, text, with_owed, OWED, RULED};
+use super::{common_dir, load, map_mut, name_of, text, with_owed, OWED, RULED};
+use crate::iso::epoch;
+use crate::iso::now;
+use crate::pyjson::py_text;
 
 // The rulings a closing verdict is: `accept` and `process-fault` (`hm_arbiter.RULINGS[1:]`).
 const CLOSING: [&str; 2] = ["accept", "process-fault"];
@@ -33,8 +36,6 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 // that feature (feature 451 T179), so its readers read it there.
 static SPEC_ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3})-"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
-static EPOCH: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2}):(\d{1,2})Z$"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$",
@@ -86,7 +87,7 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
         let Ok(r) = serde_json::from_str::<Value>(line) else {
             continue;
         };
-        if text(&r, "fix") == "open" && !super::falsy(r.get("tooling_fix")) {
+        if text(&r, "fix") == "open" && !crate::pyjson::falsy(r.get("tooling_fix")) {
             let t = py(r.get("trigger"));
             let fix = py(r.get("tooling_fix"));
             match fixes.iter_mut().find(|(k, _)| *k == t) {
@@ -224,7 +225,7 @@ fn record_round(v: &Value) -> bool {
 fn mine(root: &Path, v: &Value, env: Env) -> bool {
     let d = feature_dir_in(root, "", env);
     record_round(v)
-        || super::falsy(v.get("feature"))
+        || crate::pyjson::falsy(v.get("feature"))
         || d.is_none()
         || d.is_some_and(|d| v.get("feature").and_then(Value::as_str) == Some(name_of(&d).as_str()))
 }
@@ -302,7 +303,7 @@ pub fn rulings_at(root: &Path, d: &Path) -> Map<String, Value> {
 #[must_use]
 pub fn rulings_of(d: &Path) -> Map<String, Value> {
     let mut out = Map::new();
-    for line in super::reply::py_lines(
+    for line in crate::py_text::py_lines(
         &std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default(),
     ) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
@@ -312,15 +313,6 @@ pub fn rulings_of(d: &Path) -> Map<String, Value> {
         }
     }
     out
-}
-
-// A JSON value as Python's `str()` reads it: text as itself, everything else as JSON.
-#[must_use]
-pub fn py_text(value: &Value) -> String {
-    match value {
-        Value::String(s) => s.clone(),
-        other => other.to_string(),
-    }
 }
 
 // `round:<unit>@7` -> 7; 0 where the trigger names no round (`hm_arbiter._round_no`).
@@ -554,64 +546,6 @@ pub fn cascade(dispatches: u64, lines: u64, last: u64) -> bool {
 #[must_use]
 pub fn cascade_can_trip(dispatches: u64, last: u64) -> bool {
     dispatches.saturating_sub(last) >= CASCADE_MIN
-}
-
-const SECONDS_A_DAY: i64 = 86_400;
-
-fn is_leap(y: i64) -> bool {
-    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
-}
-
-// Days from 1970-01-01 to a civil date (Howard Hinnant's algorithm).
-fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let yoe = y.rem_euclid(400);
-    let mp = (m + 9) % 12;
-    let doy = (153 * mp + 2) / 5 + d - 1;
-    let of_era = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + of_era - 719_468
-}
-
-// A ruling's `utc` (`%Y-%m-%dT%H:%M:%SZ`) as epoch seconds; 0 where it reads as none (`hm_arbiter._epoch`).
-#[must_use]
-#[expect(clippy::many_single_char_names, reason = "the fields of a date")]
-pub fn epoch(utc: &str) -> f64 {
-    let Ok(Some(c)) = EPOCH.captures(utc) else {
-        return 0.0;
-    };
-    let field = |i: usize| {
-        c.get(i)
-            .map_or(0, |m| m.as_str().parse::<i64>().unwrap_or(0))
-    };
-    let (y, mo, d, h, mi, s) = (field(1), field(2), field(3), field(4), field(5), field(6));
-    let month_days: [i64; 12] = [
-        31,
-        if is_leap(y) { 29 } else { 28 },
-        31,
-        30,
-        31,
-        30,
-        31,
-        31,
-        30,
-        31,
-        30,
-        31,
-    ];
-    let days_in = month_days
-        .get(usize::try_from(mo - 1).unwrap_or(99))
-        .copied();
-    let valid = days_in.is_some_and(|max| (1..=max).contains(&d)) && h < 24 && mi < 60 && s <= 61;
-    if !valid {
-        return 0.0;
-    }
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "epoch seconds for centuries around now fit a double exactly"
-    )]
-    let secs = (days_from_civil(y, mo, d) * SECONDS_A_DAY + h * 3600 + mi * 60 + s) as f64;
-    secs
 }
 
 // `datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()`, 0 where it reads as none (`hm_budget_rounds._utc`).
@@ -899,7 +833,7 @@ fn try_trip_row(
 // again at 17:21:44Z by a dispatch from a tree behind staging, which read its own rulings alone.
 #[must_use]
 pub fn ruled_anywhere(common: &Path, feature: &str, trigger: &str) -> bool {
-    super::reply::py_lines(&std::fs::read_to_string(common.join(RULED)).unwrap_or_default())
+    crate::py_text::py_lines(&std::fs::read_to_string(common.join(RULED)).unwrap_or_default())
         .iter()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .any(|row| text(&row, "trigger") == trigger && text(&row, "feature") == feature)

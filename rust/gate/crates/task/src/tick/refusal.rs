@@ -176,7 +176,7 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<
             return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
         }
     };
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
     let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
     if pool.is_empty() || lane.is_empty() {
         return String::new();
@@ -315,7 +315,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     // its done ref's commit and each task branch's naming it (463 T152, by T148's reader); an unreadable read keeps none, as a
     // failed rev-parse did
     let name = format!("{key}-{task}");
-    let done: Vec<String> = l7r_shared::builder_queue::task_refs::read(root)
+    let done: Vec<String> = l7r_shared::task_refs::read(root)
         .unwrap_or_default()
         .into_iter()
         .filter(|r| r.name == name)

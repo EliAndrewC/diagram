@@ -72,15 +72,15 @@ pattern!(A_TASK, r"^T\d+[a-z]?$");
 // The task ids the hand-in refs `command` names: each done ref's, each task branch's in its order ([`task_refs::names`], the
 // feature dropped); a name with no `T<n>` task, none.
 fn hand_in_tasks(command: &str) -> Vec<String> {
-    use crate::builder_queue::{task_refs, DONE_REFS};
+    use crate::names::DONE_REFS;
     HAND_IN_REF
         .captures_iter(command)
         .map_while(Result::ok)
         .flat_map(|c| match (c.get(1), c.get(2)) {
-            (Some(done), _) => task_refs::names(&format!("{DONE_REFS}{}", done.as_str())),
-            (None, branch) => task_refs::names(&format!(
+            (Some(done), _) => crate::task_refs::names(&format!("{DONE_REFS}{}", done.as_str())),
+            (None, branch) => crate::task_refs::names(&format!(
                 "{}{}",
-                task_refs::TASK_BRANCHES,
+                crate::task_refs::TASK_BRANCHES,
                 branch.map_or("", |m| m.as_str())
             )),
         })

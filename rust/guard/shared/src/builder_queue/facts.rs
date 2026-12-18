@@ -7,8 +7,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{is_task, list, Entry, Facts, State};
+use super::{list, Entry, Facts, State};
 use crate::builder_pool::Tree;
+use crate::py_text::is_task;
 
 // A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
@@ -72,7 +73,7 @@ impl Reads {
     pub fn over(clone: &Path, read: &crate::lane_wake::Reading) -> Self {
         let (lane, pool) = read.logs();
         let all = read.hand_ins().to_vec(); // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading's hand-ins, read once
-        let refs = super::task_refs::read(clone)
+        let refs = crate::task_refs::read(clone)
             .unwrap_or_default()
             .into_iter()
             .map(|r| r.name)
@@ -653,7 +654,7 @@ pub fn filed_in(diff: &str) -> Vec<String> {
 
 // Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line
 // (464 T144, T154).
-pub const STAGING: &str = super::policy::on_main::STAGING;
+pub const STAGING: &str = crate::names::STAGING;
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base`
 // `staged` as [`STAGING`] holds it, where the coordinator files (`make file-staged`) and the brief reads (464 T144); else the

@@ -94,7 +94,7 @@ pub(super) fn amended(
     .next()?;
     (e.waits, e.gm, e.gm_row, e.lane) = (read.waits, read.gm, read.gm_row, read.lane);
     (e.alone, e.session) = (read.alone, read.session);
-    let path = dir.join(queue::FILE);
+    let path = dir.join(l7r_shared::names::QUEUE_FILE);
     let old = std::fs::read_to_string(&path).unwrap_or_default();
     let mut text = String::new();
     for (i, l) in old.lines().enumerate() {

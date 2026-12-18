@@ -186,7 +186,7 @@ impl State {
 // The log under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    common.join(l7r_shared::lane_wake::DIR).join(FILE)
+    common.join(l7r_shared::names::LANE_DIR).join(FILE)
 }
 
 // Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is

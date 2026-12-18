@@ -84,10 +84,10 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
         return Vec::new();
     }
     let lane = crate::lane_log::lines_with(
-        &crate::lane_wake::dir(common).join(crate::lane_wake::FILE),
+        &crate::names::lane_dir(common).join(crate::names::LANE_LOG),
         &["\"run-dispatch\"", "\"run-ended\""],
     );
-    let pool = crate::lane_log::lines_with(&common.join(crate::builder_queue::LOG), &["\"brief\""]);
+    let pool = crate::lane_log::lines_with(&common.join(crate::names::POOL_LOG), &["\"brief\""]);
     held_idle(common, proc, (&lane, &pool), trees)
 }
 

@@ -412,8 +412,8 @@ fn main_evidence(
     missing: &mut Vec<String>,
 ) {
     let lane = l7r_shared::lane_log::lines_of(
-        &dir.join(l7r_shared::lane_wake::DIR)
-            .join(l7r_shared::lane_wake::FILE),
+        &dir.join(l7r_shared::names::LANE_DIR)
+            .join(l7r_shared::names::LANE_LOG),
     );
     if lane
         .iter()
@@ -456,8 +456,8 @@ fn main_evidence(
 // after the filing of a snapshot holding the red snapshot its batch names (the lane's `run` line of that id), else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
     let lane = l7r_shared::lane_log::lines_of(
-        &dir.join(l7r_shared::lane_wake::DIR)
-            .join(l7r_shared::lane_wake::FILE),
+        &dir.join(l7r_shared::names::LANE_DIR)
+            .join(l7r_shared::names::LANE_LOG),
     );
     let Some(red) = lane
         .iter()
@@ -547,7 +547,7 @@ fn where_found(found: &[Value]) -> String {
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
 fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
-    let file = common.join(l7r_shared::builder_queue::LOG);
+    let file = common.join(l7r_shared::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -631,7 +631,7 @@ pub struct Closed {
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     // a done ref or a task branch (463 T156) keeps a commit standing; a read that failed none, as before
-    let standing = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
+    let standing = l7r_shared::task_refs::commits(common).unwrap_or_default();
     if standing.is_empty() {
         return Vec::new();
     }
@@ -803,8 +803,8 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
     let full = full.trim().to_owned();
     let lane_lines = l7r_shared::lane_log::lines_of(
         &common
-            .join(l7r_shared::lane_wake::DIR)
-            .join(l7r_shared::lane_wake::FILE),
+            .join(l7r_shared::names::LANE_DIR)
+            .join(l7r_shared::names::LANE_LOG),
     );
     if !l7r_shared::lane_log::ejected(&full, &lane_lines) {
         return refuse(

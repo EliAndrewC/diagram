@@ -215,7 +215,7 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
 
 // The lane log's lines that hold one of `tokens`.
 fn lane_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
-    let log = crate::lane_wake::dir(common).join(crate::lane_wake::FILE);
+    let log = crate::names::lane_dir(common).join(crate::names::LANE_LOG);
     crate::lane_log::lines_with(&log, tokens)
 }
 
@@ -232,7 +232,7 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 // (489 T54).
 // GUARD_EDIT_OK: feature 489 T54 - an ejected hand-in is not read as landed
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let pool = crate::lane_log::lines_with(&common.join(crate::builder_queue::LOG), &["\"done\""]);
+    let pool = crate::lane_log::lines_with(&common.join(crate::names::POOL_LOG), &["\"done\""]);
     let hand_ins = crate::lane_log::hand_ins(&pool);
     let listed: Vec<String> = landed_lines(common)
         .iter()

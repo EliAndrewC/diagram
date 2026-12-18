@@ -40,7 +40,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::ledger_passes::SETTLED;
 use l7r_shared::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
 use l7r_shared::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
-use l7r_shared::{lane_hold, lane_log, lane_wake};
+use l7r_shared::{lane_hold, lane_log};
 use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -235,7 +235,7 @@ fn pages_clone(w: &World) -> Option<PathBuf> {
 
 // Whether the correctness tier's runner holds its lock: the file opened (never made) and the lock not to be had at once.
 fn tier_running(common: &Path) -> bool {
-    let path = common.join(lane_wake::DIR).join(TIER_LOCK);
+    let path = common.join(l7r_shared::names::LANE_DIR).join(TIER_LOCK);
     std::fs::File::open(path).is_ok_and(|f| !l7r_shared::tool::flock(&f, "-n"))
 }
 
@@ -282,7 +282,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
 fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
-    let lane = if w.common.join(lane_wake::DIR).exists() {
+    let lane = if w.common.join(l7r_shared::names::LANE_DIR).exists() {
         w.common.clone()
     } else {
         cut.dest.clone()

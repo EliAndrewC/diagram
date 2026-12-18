@@ -96,7 +96,8 @@ use std::time::SystemTime;
 
 use l7r_gate_land::land::branches;
 use l7r_gate_task::builder_done::held_by;
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::layout::log_path_in;
 use serde_json::{json, Value};
 
 use crate::attribute::{self, Change, Refusal, Verdict};
@@ -174,9 +175,9 @@ fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 }
 
 // The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
-// [`l7r_shared::builder_queue::task_refs::read`]), none where the read failed, as before.
+// [`l7r_shared::task_refs::read`]), none where the read failed, as before.
 pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
-    let mut refs: Vec<(String, String)> = l7r_shared::builder_queue::task_refs::read(common)
+    let mut refs: Vec<(String, String)> = l7r_shared::task_refs::read(common)
         .unwrap_or_default()
         .into_iter()
         .map(|r| (r.refname, r.commit))
@@ -295,7 +296,7 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
         batches: &batches,
     };
     // 477 T175: each hand-in carried with the lane's changes it is built on, or the batch cut short of it ([`batch::chained`])
-    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
     let chain = batch::chained(
         &w,
         batch::form(&w, batch::LANE_MAX),
@@ -465,7 +466,7 @@ fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     // ... but one a later change of the batch is built on stays (477 T175: it was carried ahead of that change, [`batch::chained`])
-    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
     let kept = batch::carried_ahead(&changes, |c| crate::snapshot::waits::built_on(&pool, c));
     let changes: Vec<HandIn> = changes
         .into_iter()

@@ -10,7 +10,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::{facts, is_task, Entry};
+use super::{facts, Entry};
+use crate::py_text::is_task;
 
 // A feature's boxes as a wait reads them: its ticked task ids, then every task id it holds, open or ticked.
 type Boxes = (BTreeSet<String>, BTreeSet<String>);

@@ -7,7 +7,8 @@ use serde_json::json;
 
 use super::{lives, started, started_by, stranded, ENV};
 use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
-use crate::lane_wake::{dir, FILE};
+use crate::names::lane_dir;
+use crate::names::LANE_LOG;
 use crate::tempdir::TempDir;
 
 fn put(path: &Path, lines: &[serde_json::Value]) {
@@ -33,7 +34,7 @@ fn lane(common: &Path, moved: bool, fixup: Option<&str>) {
         owed["fixup"] = json!(c);
     }
     put(
-        &dir(common).join(FILE),
+        &lane_dir(common).join(LANE_LOG),
         &[
             json!({"utc": "2026-12-02T02:00:00Z", "event": "batch", "batch": "468-1", "changes": ["a"]}),
             owed,
@@ -97,7 +98,7 @@ fn a_moved_line_is_stranded_once_its_agent_ended_with_no_reply_recorded() {
     assert_eq!(s[0]["line"], "lane: owed");
     // the reply recorded: nothing
     put(
-        &dir(t.path()).join(FINDINGS),
+        &lane_dir(t.path()).join(FINDINGS),
         &[json!({"event": "reviewed", "batch": "468-1"})],
     );
     assert!(replied(t.path(), "468-1", None));
@@ -106,7 +107,7 @@ fn a_moved_line_is_stranded_once_its_agent_ended_with_no_reply_recorded() {
     lane(t.path(), true, Some("abc"));
     assert_eq!(stranded(t.path(), &proc).len(), 1);
     put(
-        &dir(t.path()).join(FINDINGS),
+        &lane_dir(t.path()).join(FINDINGS),
         &[json!({"event": "voided", "batch": "468-1", "commit": "abc"})],
     );
     assert!(stranded(t.path(), &proc).is_empty());

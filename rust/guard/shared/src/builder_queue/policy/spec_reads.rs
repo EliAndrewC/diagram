@@ -26,7 +26,7 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
             let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
-            super::super::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
+            crate::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect();
     // the whole plan where `read` reads it, its rolled-over parts too (477 T329)

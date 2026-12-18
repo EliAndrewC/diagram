@@ -103,7 +103,7 @@ fn a_hand_in_develop_holds_is_no_work_though_main_lacks_it() {
     set(t.path(), "refs/l7r/done/468-T1", &tip);
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T1", "commit": tip, "utc": "2027-01-15T08:00:00Z"});
     std::fs::write(
-        t.path().join(crate::builder_queue::LOG),
+        t.path().join(crate::names::POOL_LOG),
         done.to_string() + "\n",
     )
     .unwrap();

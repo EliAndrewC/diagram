@@ -155,7 +155,7 @@ fn a_waiting_hand_in_whose_tasks_origin_main_ticks_forms_no_batch() {
     git(&w.clone, &["update-ref", "refs/l7r/done/461-T01", &sha]);
     let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": "461 T01,T02", "commit": sha});
     std::fs::write(
-        w.common.join(l7r_shared::builder_queue::LOG),
+        w.common.join(l7r_shared::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

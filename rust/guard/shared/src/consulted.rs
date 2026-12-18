@@ -303,7 +303,7 @@ pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
             format!("'utf-8' codec can't decode {}: {e}", path.display()),
         )
     })?;
-    Ok(crate::checks::reply::py_lines(&text)
+    Ok(crate::py_text::py_lines(&text)
         .into_iter()
         .filter_map(|l| loads(l).ok())
         .collect())

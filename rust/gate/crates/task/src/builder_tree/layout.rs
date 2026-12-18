@@ -345,7 +345,7 @@ fn trees_actions(w: &World) -> Vec<String> {
 }
 
 fn lane_dir(w: &World) -> PathBuf {
-    w.common.join(l7r_shared::lane_wake::DIR)
+    w.common.join(l7r_shared::names::LANE_DIR)
 }
 
 // FR-007'S FOUR PLACES as they stand, a line each (migration.md, "The inventory").

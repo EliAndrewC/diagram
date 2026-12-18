@@ -3,8 +3,14 @@
 
 use std::path::Path;
 
-use super::{branch_of, commits, names, read, read_of, TaskRef, TASK_BRANCHES};
-use crate::builder_queue::DONE_REFS;
+use crate::names::DONE_REFS;
+use crate::task_refs::branch_of;
+use crate::task_refs::commits;
+use crate::task_refs::names;
+use crate::task_refs::read;
+use crate::task_refs::read_of;
+use crate::task_refs::TaskRef;
+use crate::task_refs::TASK_BRANCHES;
 use crate::tempdir::TempDir;
 
 fn git(root: &Path, args: &[&str]) -> String {

@@ -14,7 +14,6 @@ use std::path::Path;
 
 use l7r_gate_task::builder_done::Found;
 use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::builder_queue::task_refs;
 
 use super::{git, lines, must, staged};
 
@@ -56,7 +55,7 @@ fn others(f: &Found, tree: &Path) -> Result<Vec<String>, String> {
             format!("{feature}-{task}")
         })
         .collect();
-    let mut kept: Vec<String> = task_refs::read(tree)?
+    let mut kept: Vec<String> = l7r_shared::task_refs::read(tree)?
         .into_iter()
         .filter(|r| !own.contains(&r.name))
         .map(|r| r.commit)

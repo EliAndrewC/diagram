@@ -54,7 +54,8 @@ use std::path::Path;
 use std::process::{Child, ExitStatus};
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::layout::log_path_in;
 use serde_json::Value;
 
 use super::{change_of, fixup, HandIn, Lane};

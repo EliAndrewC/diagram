@@ -374,7 +374,7 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
         return all;
     }
     // kept by a done ref or a task branch (463 T156), a read that failed none as before
-    let refs = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
+    let refs = l7r_shared::task_refs::commits(common).unwrap_or_default();
     // `origin/main` not yet asked: a hand-in it holds reads as waiting here, and is dropped below (the Stop rule's assembly, 461 T63)
     let lane = log::read(common);
     let waiting = l7r_shared::lane_log::waiting_unasked(&all, &refs, &lane);
@@ -461,8 +461,8 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
 // The unread `owed` lines past the read mark of `common` (`lane_wake`'s; read here, the mark not moved) that owe an action, as
 // [`settling`] and the quiet wait ([`quiet::owes`], 477 T446) read them: none where the lane has no log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
-    let d = l7r_shared::lane_wake::dir(common);
-    let Ok(bytes) = std::fs::read(d.join(l7r_shared::lane_wake::FILE)) else {
+    let d = l7r_shared::names::lane_dir(common);
+    let Ok(bytes) = std::fs::read(d.join(l7r_shared::names::LANE_LOG)) else {
         return Vec::new();
     };
     let from = std::fs::read_to_string(d.join(l7r_shared::lane_wake::MARK))

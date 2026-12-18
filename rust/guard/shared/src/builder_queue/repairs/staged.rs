@@ -36,44 +36,15 @@ use std::process::Command;
 use serde_json::Value;
 
 use super::Repair;
-
-// The feature word a `why` `main` entry is held under: it has none of its own (the module's doc).
-pub const MAIN_KEY: &str = "main";
-// The `why` of the correctness tier's repair of a red that is develop's own (468 T156, the lane's `snapshot/red.rs` step 4): filed
-// with no `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
-pub const WHY_DEVELOP: &str = "develop";
-// The `why` of a snapshot batch's repair of the stopping tier review findings its spent fix-up left on a commit no ejection takes
-// out (468 T157, the lane's `runner/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
-// merge's `why` `main` entry is, open until a done line answers it.
-pub const WHY_SPENT: &str = "spent";
-// GUARD_EDIT_OK: feature 477 T29 - a new operation, an ended batch's stopped fix-up carry offered as a repair
-// The `why` of an ended batch's fix-up whose carry onto `staging` stopped (477 T29, the lane's `end/carry.rs`): filed with no
-// `eject` line and no task, its `ejected` the delta kept at its own ref (the entry's `attempt`), held under `main` as a red merge's
-// entry is and handed out at `staging` with that delta picked onto it, its conflict kept for the builder; open until answered.
-// WHY: lane-253's r298 was left to the session as a hand carry the coordinator may not make, costing a task and a builder (477 T28).
-pub const WHY_ENDED: &str = "ended";
-// GUARD_EDIT_OK: feature 477 T79 - a new operation, a red promotion snapshot's hand-ins' red offered as a repair
-// The `why` of the correctness tier's repair of a red its bisection left behind a red merge of main (477 T79, the lane's
-// `snapshot/red/hand_ins.rs`): the snapshot's red units the merge's own prefix is not red in - the hand-ins' - or the whole red
-// where the merge's repair was already handed in; filed with no `eject` line and no task, held under `main` and handed out at
-// `staging`'s tip as develop's own red is, open until answered. WHY: at check-1594 (2026-12-07) such a red was said "filed as" a
-// repair handed in hours before, nothing open, and develop stood still with nothing naming the red.
-pub const WHY_HAND_INS: &str = "hand-ins";
-// GUARD_EDIT_OK: feature 477 T587 - a new operation, an eject whose stacked revert reaches past its files fixed on top
-// The `why` of an ejection whose stacked revert would reach past its change's own files (477 T587, the land crate's
-// `eject_revert.rs`, `on_top`): nothing is reverted - its `eject` line ejects nothing, as a revert that cannot be made's - and the
-// change's red is fixed on top of `staging`'s tip, handed out there as develop's own red is. WHY: after 477 T580's comment sweep
-// (every `///` and `//!` to `//`, 2,905 files) the stacked revert of r554 (485 T76) would have touched 2,917 files.
-pub const WHY_ON_TOP: &str = "on-top";
+use crate::names::STAGING;
+pub use crate::repair_type::{
+    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT,
+}; // the branch a taking's conflict is closed by holding that tip of main
 
 // The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
-// The branch a taking's conflict is closed by holding that tip of main.
-const STAGING: &str = "refs/heads/staging";
 // Where the clone last fetched main: a `hold` entry's held change on it has landed.
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
-// The `why` of a hold's entry (the lane's `snapshot::WHY_HOLD`: a copy, since this crate cannot build on the lane's).
-pub const WHY_HOLD: &str = "hold";
 // GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry closed by develop
 // The `closes` key of the lane's entry for a taking of main stalled (477 T476, the lane's `snapshot/stalled.rs`): its ends are
 // `snapshot` and `main` as an unmerged snapshot's, but it is closed once `develop` holds that main, not once `staging` holds both.

@@ -67,6 +67,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use crate::builder_pool::Tree;
+use crate::names::QUEUE_FILE;
+use crate::py_text::is_task;
 
 // GUARD_EDIT_OK: feature 461 T16 - the lane's repair entries, offered before the queue's (D7)
 pub mod repairs;
@@ -86,8 +88,6 @@ mod elsewhere;
 mod flags; // a qualified wait, read through the task map (489 T04, plan D6)
            // GUARD_EDIT_OK: feature 477 T526 - a queue line's waits add to its task line's own
 mod lined;
-// GUARD_EDIT_OK: feature 463 T148 - the hand-in refs (done refs and task branches) read in one place (step 9, unit B2a)
-pub mod task_refs;
 // GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start, moved here so the ranking asks it as the handout does
 pub mod staging_start;
 // GUARD_EDIT_OK: feature 477 T356 - the GM's queryable task index (477#1): a feature's spec facts kept by its generation
@@ -96,12 +96,6 @@ pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
 pub use flags::{flag, flagged};
 
-// The queue's file, in a feature's directory.
-pub const FILE: &str = "queue.txt";
-// The pool's log, in the git common directory, where `make builder-done` writes a `done` line.
-pub const LOG: &str = "builder-pool.log";
-// Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
-pub const DONE_REFS: &str = "refs/l7r/done/";
 // The settled count of builders at once, which the pool is kept at unless `L7R_BUILDERS` says otherwise. GUESS, a knob, an interim
 // 4 (2026-11-28): the four trees the session ran all of 2026-11-27 and 28 by `L7R_BUILDERS=4`, which fit (the night's sampler, 02:00Z
 // to 15:00Z: memory peak 59% of 10 GiB at four against 31% at three, no OOM, CPU stall 1.04 s a sample against 0.69 s) - a reading of
@@ -158,21 +152,6 @@ pub struct Entry {
     // `make builder-done` writes it on its `done` line, so an entry is built when a done line names it. Stable while lines stay
     // until their task lands; a bundle is named by its first task, as `make builder-done`'s `T=` names it first.
     pub ordinal: usize,
-}
-
-// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box is a task id to every reader
-// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
-// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
-// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
-// named nothing.
-#[must_use]
-pub fn is_task(word: &str) -> bool {
-    word.strip_prefix('T').is_some_and(|n| {
-        let digits = n
-            .strip_suffix(|c: char| c.is_ascii_lowercase())
-            .unwrap_or(n);
-        !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
-    })
 }
 
 // A field's comma-separated list, `-` and nothing both none, a path's trailing slash dropped.
@@ -357,7 +336,7 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
                     .count();
                 entries.push(e);
             }
-            Err(why) => errors.push(format!("{FILE} line {}: {why}: {line}", i + 1)),
+            Err(why) => errors.push(format!("{QUEUE_FILE} line {}: {why}: {line}", i + 1)),
         }
     }
     if errors.is_empty() {
@@ -728,7 +707,7 @@ pub fn queues(clone: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
         .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
         .unwrap_or_default();
-    dirs.retain(|d| d.join(FILE).is_file());
+    dirs.retain(|d| d.join(QUEUE_FILE).is_file());
     dirs.sort();
     dirs
 }
@@ -761,15 +740,15 @@ pub fn board_in(
     trees: &[Tree],
     reads: &facts::Reads,
 ) -> Result<Board, String> {
-    let path = dir.join(FILE);
+    let path = dir.join(QUEUE_FILE);
     let at = path
         .strip_prefix(clone)
         .unwrap_or(&path)
         .display()
         .to_string();
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{at}: {e}"))?;
-    let entries =
-        parse(&text).map_err(|e| e.replace(&format!("{FILE} line "), &format!("{at} line ")))?;
+    let entries = parse(&text)
+        .map_err(|e| e.replace(&format!("{QUEUE_FILE} line "), &format!("{at} line ")))?;
     let mut facts = facts::facts_in(clone, dir, trees, reads);
     // GUARD_EDIT_OK: feature 477 T526 - each entry waits on its tasks' own lines too, its `waits=` added to them
     let waiting = lined::joined(&entries, &facts);
@@ -827,7 +806,7 @@ pub struct Unlisted {
 // The tasks some line of the queue at `dir` names, any state; none where it holds no file, and `None` where its file cannot be
 // parsed (another feature's file of that name - a page session's - says nothing of the tasks it lists, so its tasks are not named).
 fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
-    let Ok(text) = std::fs::read_to_string(dir.join(FILE)) else {
+    let Ok(text) = std::fs::read_to_string(dir.join(QUEUE_FILE)) else {
         return Some(BTreeSet::new());
     };
     let entries = parse(&text).ok()?;
@@ -897,13 +876,6 @@ pub fn builders(at: Option<&Path>) -> usize {
         .and_then(crate::layout::common_dir)
         .and_then(|c| crate::builder_auto::read(&c));
     crate::builder_auto::within(recorded(at, BUILDERS), stepped)
-}
-
-// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
-// environment still over the record - else [`recorded`].
-#[must_use]
-pub fn count(var: &str, at: Option<&Path>, default: usize) -> usize {
-    var.parse().unwrap_or_else(|_| recorded(at, default))
 }
 
 // The count recorded in the clone holding `at` (`make builders-set`, `crate::tiers::builders_at`), else `default`: before 461

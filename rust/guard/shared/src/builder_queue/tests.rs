@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use super::*;
+use crate::names::POOL_LOG;
 use crate::tempdir::TempDir;
 
 fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
@@ -399,7 +400,7 @@ fn the_facts_are_read_from_the_clone() {
     git(&clone, &["update-ref", "refs/l7r/done/451-T6", "HEAD"]);
     git(&clone, &["update-ref", "refs/l7r/done/9-T8", "HEAD"]);
     put(
-        &common.join(LOG),
+        &common.join(POOL_LOG),
         "{\"event\":\"take\",\"detail\":\"451 T6\"}\nnot json\n{\"event\":\"done\",\"detail\":\"451 T6,T7\"}\n{\"event\":\"done\",\"detail\":\"451 T6\"}\n{\"event\":\"done\",\"detail\":\"9 T8\"}\n{\"event\":\"done\"}\n",
     );
     let trees = crate::builder_pool::read(&common);
@@ -470,11 +471,17 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     )
     .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
-    assert_eq!(crate::builder_pool::cap("", Some(t.path())), 6);
+    assert_eq!(
+        crate::builder_pool::cap("", crate::tiers::builders_at(t.path())),
+        6
+    );
     assert_eq!(crate::builder_pool::cap("", None), crate::builder_pool::CAP);
-    assert_eq!(crate::builder_pool::cap("7", Some(t.path())), 7);
-    assert_eq!(count("3", Some(t.path()), 9), 3);
-    assert_eq!(count("x", None, 9), 9);
+    assert_eq!(
+        crate::builder_pool::cap("7", crate::tiers::builders_at(t.path())),
+        7
+    );
+    assert_eq!(crate::env::count("3", Some(6), 9), 3);
+    assert_eq!(crate::env::count("x", None, 9), 9);
     assert_eq!(recorded(None, 9), 9);
     crate::env::set("L7R_BUILDERS", "2");
     assert_eq!(builders(Some(t.path())), 2);
@@ -491,7 +498,10 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     .unwrap();
     std::fs::write(common.join(crate::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 3);
-    assert_eq!(crate::builder_pool::cap("", Some(t.path())), 6);
+    assert_eq!(
+        crate::builder_pool::cap("", crate::tiers::builders_at(t.path())),
+        6
+    );
     std::fs::write(common.join(crate::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     crate::env::set("L7R_BUILDERS", "5");
@@ -552,7 +562,7 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
     git(&clone, &["update-ref", "refs/l7r/done/451-T3", "HEAD"]);
     put(
-        &clone.join(".git").join(LOG),
+        &clone.join(".git").join(POOL_LOG),
         "{\"event\":\"done\",\"detail\":\"451 T3\"}\n",
     );
     let idles = Idle {

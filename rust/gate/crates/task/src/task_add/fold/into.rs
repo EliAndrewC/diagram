@@ -21,7 +21,6 @@ use std::path::Path;
 
 use l7r_gate_plan::plan::folded::{at, FOLDED, LATE};
 use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::task_refs;
 use l7r_shared::layout::common_dir;
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::tasks::line_id;
@@ -165,7 +164,7 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
         return Some(format!("{tree} held {into}"));
     }
     let own = format!("{key}-{into}");
-    let handed = task_refs::read(root)
+    let handed = l7r_shared::task_refs::read(root)
         .ok()?
         .into_iter()
         .find(|r| r.name == own)?;

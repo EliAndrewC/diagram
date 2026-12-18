@@ -77,7 +77,7 @@ fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
     let mut answer = done("t0", "461 T01", A);
     answer["repair_of"] = json!("r1");
     std::fs::write(
-        common.join(l7r_shared::builder_queue::LOG),
+        common.join(l7r_shared::names::POOL_LOG),
         format!("{answer}\n"),
     )
     .unwrap();

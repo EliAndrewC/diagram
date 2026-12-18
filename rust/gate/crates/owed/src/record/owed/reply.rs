@@ -42,7 +42,7 @@ pub fn reply_text(path: &Path) -> Result<String, Fail> {
     }
     let bad = |what: &str| format!("AttributeError: {what}");
     let mut last = String::new();
-    for line in l7r_shared::checks::reply::py_lines(&text) {
+    for line in l7r_shared::py_text::py_lines(&text) {
         let Ok(rec) = l7r_shared::pyjson::loads(line) else {
             continue;
         };

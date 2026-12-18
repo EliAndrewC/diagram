@@ -63,7 +63,6 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
-use l7r_shared::builder_queue::task_refs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
@@ -78,7 +77,7 @@ pub(crate) fn trailer() -> String {
 }
 // Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end (the land crate's
 // `carry.rs`, `spent`).
-pub const REFS: &str = l7r_shared::builder_queue::DONE_REFS;
+pub const REFS: &str = l7r_shared::names::DONE_REFS;
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "builder-done-message";
 // The pool log's event for a done commit a handout applied onto its tree uncommitted (461 T09).
@@ -150,7 +149,12 @@ fn dones(clone: &Path) -> Result<Vec<Done>, String> {
     dones_of(
         crate::git_out(
             clone,
-            &["for-each-ref", format, REFS, task_refs::TASK_BRANCHES],
+            &[
+                "for-each-ref",
+                format,
+                REFS,
+                l7r_shared::task_refs::TASK_BRANCHES,
+            ],
         ),
         clone,
     )
@@ -165,7 +169,7 @@ fn dones_of(
     let o = read.map_err(|e| {
         format!(
             "the done commits ({REFS}, {}) could not be read in {}: git did not start ({e}) - run it again",
-            task_refs::TASK_BRANCHES,
+            l7r_shared::task_refs::TASK_BRANCHES,
             clone.display()
         )
     })?;
@@ -174,15 +178,17 @@ fn dones_of(
         .filter_map(|l| {
             let mut parts = l.splitn(4, '\t');
             let (refname, sha, at) = (parts.next()?, parts.next()?, parts.next()?);
-            (!task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
+            (!l7r_shared::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
         })
         .flat_map(|(refname, sha, key)| {
-            task_refs::names(refname).into_iter().map(|name| Done {
-                name,
-                refname: refname.to_owned(),
-                sha: sha.to_owned(),
-                key: key.to_owned(),
-            })
+            l7r_shared::task_refs::names(refname)
+                .into_iter()
+                .map(|name| Done {
+                    name,
+                    refname: refname.to_owned(),
+                    sha: sha.to_owned(),
+                    key: key.to_owned(),
+                })
         })
         .collect())
 }
@@ -682,7 +688,10 @@ impl Found {
         let mut tasks: Vec<&String> = a.tasks.iter().collect();
         if l7r_shared::tiers::hand_in_branch(&p.common) {
             let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
-            let name = format!("refs/heads/{}", task_refs::branch_of(a.feature, &names));
+            let name = format!(
+                "refs/heads/{}",
+                l7r_shared::task_refs::branch_of(a.feature, &names)
+            );
             git(&p.clone, &["update-ref", &name, sha]);
             kept.push(name);
             tasks.clear();

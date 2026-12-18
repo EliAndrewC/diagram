@@ -149,7 +149,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
             fake(&proc, 4242, 1, e, "claude -p x");
         }
         let _ = std::fs::remove_file(
-            l7r_shared::lane_wake::dir(t.path()).join(l7r_shared::lane_wake::FILE),
+            l7r_shared::names::lane_dir(t.path()).join(l7r_shared::names::LANE_LOG),
         );
         assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
         let said = owed(t.path());

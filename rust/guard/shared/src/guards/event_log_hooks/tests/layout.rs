@@ -1,7 +1,8 @@
 // 463 T007 (unit G5), 476 T07: the common directory and a feature's log in the develop branch layout.
 
 use super::none;
-use crate::guards::event_log_hooks::{common_git_dir, log_path_in};
+use crate::layout::common_git_dir;
+use crate::layout::log_path_in;
 
 // GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case built in the develop branch layout alone
 // 463 T007 (unit G5, FR-008), 476 T07: the common directory and the log a line is filed in, from the layout resolver - the

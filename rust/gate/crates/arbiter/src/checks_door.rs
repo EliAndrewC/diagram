@@ -3,7 +3,6 @@
 // feature 449 T132 ported it (`ask:449-phase3-remainder` Q2 task B): every verb's Rust stays where the guards call it; the doors' loop
 // left `core` with `owed-door`, the last door (feature 449 T149).
 
-use l7r_shared::checks;
 use l7r_shared::checks::handle;
 
 use crate::Reply;
@@ -28,7 +27,7 @@ fn close_in(root: &std::path::Path, args: &[String]) -> Reply {
         root,
         &args[0],
         &args[1],
-        checks::now(),
+        l7r_shared::iso::now(),
         args.get(2).map_or("", String::as_str),
     );
     Reply {

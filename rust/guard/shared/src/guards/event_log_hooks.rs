@@ -39,6 +39,7 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use crate::checks;
+use crate::layout::log_path_in;
 use crate::log::civil;
 use crate::protocol::{Answer, Event, Guard};
 use crate::session::Session;
@@ -196,7 +197,7 @@ pub fn verdict_of(text: &str) -> String {
     }
     // Python's `text.strip().splitlines()` and `ln.strip()`: its whitespace and line ends, not Rust's (feature 449 T83, where the ledger
     // write reads a reply's verdict through this)
-    let first = crate::checks::reply::py_lines(crate::py_text::strip(text))
+    let first = crate::py_text::py_lines(crate::py_text::strip(text))
         .into_iter()
         .find(|l| !crate::py_text::strip(l).is_empty())
         .unwrap_or("");
@@ -442,25 +443,6 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
     std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()))
 }
 
-// GUARD_EDIT_OK: feature 475 T01 - the common directory of a `.git` file is the layout resolver's
-// The git dir a worktree shares with its clone (`common_git_dir`): `<clone>/.git` today, `/diagram/.git` from any tree under
-// `/diagram/.worktrees/` in the new layout - both shapes, since it follows the tree's own `.git` file and `commondir` (463 T007, the
-// test `the_common_dir_and_the_log_resolve_from_every_tree`, 476 T07). A `.git` file is read by `crate::layout::common_dir`, the one
-// resolver (475 T01, once it normalized a `commondir` naming nothing, the case `the_edges_of_a_value_and_a_path` pins); anything
-// else keeps `<root>/.git` and never walks up past a root with no `.git`, as that walk would.
-#[must_use]
-pub fn common_git_dir(root: &Path) -> PathBuf {
-    let g = root.join(".git");
-    if std::fs::read_to_string(&g)
-        .ok()
-        .and_then(|t| first_group(&GITDIR, t.trim()))
-        .is_none()
-    {
-        return g;
-    }
-    crate::layout::common_dir(root).unwrap_or(g)
-}
-
 // The active feature's directory name, or "" (`feature_of`).
 fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     let own = env("L7R_FEATURE_DIRECTORY").unwrap_or_default();
@@ -483,28 +465,6 @@ fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
                 .map(|n| n.to_string_lossy().into_owned())
         })
         .unwrap_or_default()
-}
-
-// A feature's event log (`event_log.log_path`): under `L7R_EVENTS_DIR`, else the clone's common git dir; `_unassigned` for no feature.
-#[must_use]
-pub fn log_path(root: &Path, feature: &str) -> PathBuf {
-    log_path_in(root, feature, &crate::env::opt)
-}
-
-// [`log_path`] with its environment given (feature 451 T38: a gate crate passes the reader its root carries, `shared::env::Rooted`).
-#[must_use]
-pub fn log_path_in(root: &Path, feature: &str, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
-    let base = env("L7R_EVENTS_DIR")
-        .filter(|d| !d.is_empty())
-        .map_or_else(|| common_git_dir(root).join("l7r-events"), PathBuf::from);
-    base.join(format!(
-        "{}.jsonl",
-        if feature.is_empty() {
-            "_unassigned"
-        } else {
-            feature
-        }
-    ))
 }
 
 // The directory a payload's call ran in: its `cwd`, else `here`.
@@ -647,7 +607,7 @@ pub fn append(
             let _ = checks::arbiter::sweep_ended(
                 &common,
                 &Path::new(&home).join(".claude/projects"),
-                checks::now(),
+                crate::iso::now(),
             );
         }
     }

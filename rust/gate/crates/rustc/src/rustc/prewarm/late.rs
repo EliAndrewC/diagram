@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_shared::builder_queue::repairs::{Repair, FILE};
-use l7r_shared::lane_wake::DIR;
+use l7r_shared::names::LANE_DIR;
 use serde_json::Value;
 
 use super::{shown, Job, Queue, World};
@@ -42,7 +42,7 @@ impl Late {
         );
         let file = id
             .filter(|_| !common.is_empty())
-            .map(|i| (Path::new(&common).join(DIR).join(FILE), i.to_owned()));
+            .map(|i| (Path::new(&common).join(LANE_DIR).join(FILE), i.to_owned()));
         let asked = todo
             .iter()
             .filter(|(_, j)| *j == Job::Cover)

@@ -7,8 +7,6 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::task_refs;
-
 use super::{git, tree_git_dir};
 
 // `tree`, handed out to `feature`'s `tasks`, checked out on its task branch at its HEAD where the knob reads `branch`: the
@@ -37,7 +35,7 @@ pub fn made(
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = at
         .and_then(|r| of_fixup(common, r))
-        .unwrap_or_else(|| task_refs::branch_of(feature, &names));
+        .unwrap_or_else(|| l7r_shared::task_refs::branch_of(feature, &names));
     let at = tree.display();
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
@@ -74,7 +72,7 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     let on = head
         .trim()
         .strip_prefix("ref: ")
-        .filter(|r| r.starts_with(task_refs::TASK_BRANCHES))?
+        .filter(|r| r.starts_with(l7r_shared::task_refs::TASK_BRANCHES))?
         .to_owned();
     git(tree, &["checkout", "-q", "--detach"]);
     Some(on)
@@ -97,7 +95,11 @@ pub(super) fn dropped(
         return;
     };
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
-    let full =
-        stood.unwrap_or_else(|| format!("refs/heads/{}", task_refs::branch_of(feature, &names)));
+    let full = stood.unwrap_or_else(|| {
+        format!(
+            "refs/heads/{}",
+            l7r_shared::task_refs::branch_of(feature, &names)
+        )
+    });
     git(clone, &["update-ref", "-d", &full, &at.base]);
 }

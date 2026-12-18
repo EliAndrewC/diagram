@@ -6,73 +6,14 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use crate::py_text::py_lines;
+
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(
         r"(?sm)^(?P<ind>[ \t]*)EDIT[ \t]+(?:\((?P<cat>[A-Za-z][A-Za-z -]*)\)[ \t]+)?`?(?P<path>[^\n`]+?)`?[ \t]*\n\k<ind><<<\n(?P<old>.*?)\n\k<ind>===\n(?P<new>.*?)\n?\k<ind>>>>[ \t]*$",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
-
-// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
-//
-// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
-// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
-// through it.
-#[must_use]
-pub fn py_lines(text: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let mut rest = text;
-    while !rest.is_empty() {
-        // each newline found by `find` (memchr), a CR before it part of its boundary; the rarer boundaries looked for only in a
-        // line that holds one of their bytes, which a whole-line test finds without a branch a byte
-        let (line, ended) = match rest.find('\n') {
-            Some(i) => {
-                let line = &rest[..i];
-                rest = &rest[i + 1..];
-                (line.strip_suffix('\r').unwrap_or(line), true)
-            }
-            None => (std::mem::take(&mut rest), false),
-        };
-        let rare = line.bytes().fold(false, |seen, b| {
-            seen | matches!(b, 0x0b..=0x0d | 0x1c..=0x1e | 0xc2 | 0xe2)
-        });
-        let last = if rare {
-            split_rare(line, &mut out)
-        } else {
-            line
-        };
-        if ended || !last.is_empty() {
-            out.push(last);
-        }
-    }
-    out
-}
-
-// The lines of `line`, which holds no newline, split at every other boundary of [`py_lines`] and pushed to `out` but the last,
-// returned: no byte of a longer UTF-8 character is one of the ASCII boundaries or a lead byte, so a byte scan finds exactly the
-// boundaries a char scan finds.
-fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
-    let bytes = line.as_bytes();
-    let (mut start, mut i) = (0, 0);
-    while i < bytes.len() {
-        let width = match bytes[i] {
-            b'\r' | 0x0b | 0x0c | 0x1c..=0x1e => 1,
-            0xc2 if bytes.get(i + 1) == Some(&0x85) => 2,
-            0xe2 if bytes.get(i + 1) == Some(&0x80)
-                && matches!(bytes.get(i + 2), Some(0xa8 | 0xa9)) =>
-            {
-                3
-            }
-            _ => 0,
-        };
-        if width > 0 {
-            out.push(&line[start..i]);
-            start = i + width;
-        }
-        i += width.max(1);
-    }
-    &line[start..]
-}
 
 // A file read as text, undecodable bytes replaced (`errors="replace"`).
 #[must_use]
@@ -541,11 +482,11 @@ mod tests {
     #[test]
     fn lines_split_as_python_splits_them() {
         assert_eq!(
-            super::py_lines("a\r\nb\u{2028}c\rd\ne"),
+            crate::py_text::py_lines("a\r\nb\u{2028}c\rd\ne"),
             ["a", "b", "c", "d", "e"]
         );
-        assert_eq!(super::py_lines("a\n"), ["a"]);
-        assert!(super::py_lines("").is_empty());
+        assert_eq!(crate::py_text::py_lines("a\n"), ["a"]);
+        assert!(crate::py_text::py_lines("").is_empty());
         // 477 T336's byte scan, against the char scan it replaced: every boundary, a CR at the end, and the characters sharing a
         // boundary's lead byte (C2, E2 80) or ending in its last byte, which split nothing
         for text in [
@@ -556,7 +497,7 @@ mod tests {
             "plain\n\nlines\r\n\n",
             "a\r\r\nb\u{2028}\nc\x0b",
         ] {
-            assert_eq!(super::py_lines(text), char_lines(text), "{text:?}");
+            assert_eq!(crate::py_text::py_lines(text), char_lines(text), "{text:?}");
         }
     }
 

@@ -20,8 +20,8 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::Value;
 
-use super::dir;
-use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD}; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
+use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD};
+use crate::names::lane_dir; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
 
 // The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
 pub const FINDINGS: &str = "findings.jsonl";
@@ -76,7 +76,7 @@ pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
 // (`fixup` none), a `fixed` or `voided` line under the fix-up's commit `fixup` its check (the module's doc: the easier reading).
 #[must_use]
 pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
-    let findings = lines_of(&dir(common).join(FINDINGS));
+    let findings = lines_of(&lane_dir(common).join(FINDINGS));
     let mut own = findings.iter().filter(|l| l["batch"] == batch);
     match fixup {
         Some(c) => {
@@ -147,7 +147,7 @@ pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
     else {
         return false;
     };
-    let floor = crate::checks::arbiter::epoch(since);
+    let floor = crate::iso::epoch(since);
     let Ok(entries) = std::fs::read_dir(events) else {
         return false;
     };

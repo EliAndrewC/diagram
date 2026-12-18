@@ -49,7 +49,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     );
     let pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
     // its builder withdraws the task: the pool's line, the tree freed, its report written
-    let pool = w.common.join(l7r_shared::builder_queue::LOG);
+    let pool = w.common.join(l7r_shared::names::POOL_LOG);
     let was = std::fs::read_to_string(&pool).unwrap_or_default();
     let line = json!({"utc": utc_now(), "event": "withdrawn", "tree": w.tree.to_string_lossy(), "detail": "900 T01", "commit": "abc"});
     std::fs::write(&pool, format!("{was}{line}\n")).unwrap();

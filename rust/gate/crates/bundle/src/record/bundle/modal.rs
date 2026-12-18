@@ -409,7 +409,7 @@ fn research_held_in(root: &Path, uid: &str, text: &str, base: &Path) -> Vec<Stri
         let aid = v
             .get("aid")
             .map(super::py_str)
-            .filter(|a| !l7r_shared::checks::falsy(v.get("aid")) && !a.is_empty());
+            .filter(|a| !l7r_shared::pyjson::falsy(v.get("aid")) && !a.is_empty());
         if text_of.is_empty() {
             if let Some(aid) = aid {
                 text_of = transcript_of(base, &aid)

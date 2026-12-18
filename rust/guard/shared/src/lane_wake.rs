@@ -12,32 +12,22 @@
 //
 // It creates nothing where the lane has no log: a clone with no lane prints nothing and is left as it was.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::Value;
 
-use crate::builder_queue::LOG as POOL_LOG;
+use crate::names::{lane_dir, LANE_LOG, POOL_LOG};
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `lines_of` read by `Reading` alone since `waiting` was removed
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: `waiting_unasked` no longer called here (`lane_log::waiting_over`)
 use crate::tool::{flock, flock_within};
 
-// The lane's directory, in the git common directory.
-pub const DIR: &str = "l7r-lane";
-// The lane's log, in [`DIR`].
-pub const FILE: &str = "lane.jsonl";
-// The read mark: the byte offset into [`FILE`] up to which every `owed` line was shown.
+// The read mark: the byte offset into [`LANE_LOG`] up to which every `owed` line was shown.
 pub const MARK: &str = "read-mark";
 // The mark's lock, held while a reader reads, takes and moves.
 pub const MARK_LOCK: &str = "read-mark.lock";
 // GUESS: how long a reader waits for another holding the mark's lock (its read takes milliseconds) before it leaves the lines to
 // that reader, which is showing them.
 pub const LOCK_S: f64 = 5.0;
-
-// The lane's directory under the git common directory `common`.
-#[must_use]
-pub fn dir(common: &Path) -> PathBuf {
-    common.join(DIR)
-}
 
 // The mark's offset as written; none where it is missing or no number.
 fn mark_of(dir: &Path) -> Option<u64> {
@@ -49,8 +39,8 @@ fn mark_of(dir: &Path) -> Option<u64> {
 // Whether any byte of the log lies past the mark: asked without the lock, so a reader with nothing to take spawns no `flock`.
 #[must_use]
 pub fn unread(common: &Path) -> bool {
-    let d = dir(common);
-    std::fs::metadata(d.join(FILE)).is_ok_and(|m| mark_of(&d) != Some(m.len()))
+    let d = lane_dir(common);
+    std::fs::metadata(d.join(LANE_LOG)).is_ok_and(|m| mark_of(&d) != Some(m.len()))
 }
 
 // The `line` of every `owed` event past the mark, in the log's order, and the mark moved past the last complete line read: each
@@ -77,7 +67,7 @@ pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
     if !unread(common) {
         return Vec::new();
     }
-    let d = dir(common);
+    let d = lane_dir(common);
     let Ok(Some(lock)) = flock_within(&d.join(MARK_LOCK), LOCK_S) else {
         return Vec::new();
     };
@@ -91,7 +81,7 @@ pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
 #[must_use]
 pub fn owes(common: &Path) -> bool {
     unread(common)
-        && past_mark(&dir(common)).is_some_and(|(b, _)| owed(&b).iter().any(|(_, info)| !info))
+        && past_mark(&lane_dir(common)).is_some_and(|(b, _)| owed(&b).iter().any(|(_, info)| !info))
 }
 
 // The lines a wake prints from `taken` ([`take_unread_split`]): the [`INFO`] lines summed up in ONE line ahead (each less its
@@ -112,7 +102,7 @@ pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
 
 // The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
 fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
-    let bytes = std::fs::read(dir.join(FILE)).ok()?;
+    let bytes = std::fs::read(dir.join(LANE_LOG)).ok()?;
     let from = mark_of(dir)
         .and_then(|m| usize::try_from(m).ok())
         .filter(|m| *m <= bytes.len())
@@ -161,7 +151,7 @@ fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
 //   whether the runner lives or not: every hand-in starts the runner there, so one no runner serves is a start that failed, and the
 //   wait this rule keeps armed says that death once (`wake::unserved`, 461 T56).
 
-// The runner's lock, in [`DIR`] (the lane crate's `runner::LOCK`): held by `flock` while a runner lives.
+// The runner's lock, in [`LANE_DIR`] (the lane crate's `runner::LOCK`): held by `flock` while a runner lives.
 pub const RUNNER_LOCK: &str = "lane.lock";
 
 // Whether a runner holds the lane's lock: the file opened (never made) and the lock asked for at once, let go at once.
@@ -172,15 +162,15 @@ pub fn runner_lives(common: &Path) -> bool {
 
 // GUARD_EDIT_OK: feature 486 T23 - adding an operation: a runner's supervisor read as restarting
 // A RUNNER ITS SUPERVISOR RESTARTS (486 T23, over 486 T12's supervisor): each runner runs under a supervisor holding
-// `supervise-<lane|check>.lock` in [`DIR`] (the lane crate's `runner::supervise::lock_path`) for its whole life; after its child
+// `supervise-<lane|check>.lock` in [`LANE_DIR`] (the lane crate's `runner::supervise::lock_path`) for its whole life; after its child
 // dies it waits `LANE_DEAD_GRACE_S` (30 s) and starts it again where work waits. So the supervisor's lock held with the runner's free
 // is a RESTART within that grace, not a dead runner: the stall line says so, and the readers that ask whether a runner will serve
 // (the Stop's phase-1 hold, the run list's picks, the tree's drop) read it as one living. A DECISION: the grace can also end in no
 // restart (a stop by design the supervisor reads late, no work waiting); for those 30 s it reads as a restart, the supervisor's
 // own end then freeing its lock.
-// The lane's runner's supervisor's lock, in [`DIR`].
+// The lane's runner's supervisor's lock, in [`LANE_DIR`].
 pub const SUPERVISE_LOCK: &str = "supervise-lane.lock";
-// The correctness tier's runner's supervisor's lock, in [`DIR`].
+// The correctness tier's runner's supervisor's lock, in [`LANE_DIR`].
 pub const SUPERVISE_CHECK_LOCK: &str = "supervise-check.lock";
 
 // Whether the lane's runner is being restarted: its supervisor holds its lock and no runner holds the runner's.
@@ -203,19 +193,19 @@ pub fn runner_or_restart(common: &Path) -> bool {
 }
 
 // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator watchdog's lock, which the Stop reads as a wake source
-// The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
+// The coordinator watchdog's lock, in [`LANE_DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
 // the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub const WATCHDOG_LOCK: &str = "watchdog.lock";
 
-// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
+// The correctness tier's runner's lock, in [`LANE_DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
 pub const CHECK_LOCK: &str = "check.lock";
 
-// Whether a runner holds the lock file `name` of [`DIR`] (the lane's [`RUNNER_LOCK`], the correctness tier's [`CHECK_LOCK`]).
+// Whether a runner holds the lock file `name` of [`LANE_DIR`] (the lane's [`RUNNER_LOCK`], the correctness tier's [`CHECK_LOCK`]).
 #[must_use]
 pub fn lock_held(common: &Path, name: &str) -> bool {
-    std::fs::File::open(dir(common).join(name)).is_ok_and(|f| {
+    std::fs::File::open(lane_dir(common).join(name)).is_ok_and(|f| {
         let free = flock(&f, "-n");
         // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
         let _ = free && flock(&f, "-u");
@@ -281,7 +271,7 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     // 489 T08: validation off, main not moving is no stall - a hand-in waits only until develop holds it, the promotion's work
     let waits = |c: &str| if off { !r.on_develop(c) } else { !r.on_main(c) };
     let switch = off
-        .then(|| crate::validation::said(common, crate::checks::now()))
+        .then(|| crate::validation::said(common, crate::iso::now()))
         .flatten()
         .map(|s| format!(" to reach develop - {s}"))
         .unwrap_or_default();
@@ -307,7 +297,7 @@ fn waiting_over(r: &Reading, all: &[crate::lane_log::HandIn]) -> Vec<crate::lane
         return Vec::new();
     }
     // the done refs and the task branches (463 T149), a read that failed none, as before
-    let refs = crate::builder_queue::task_refs::commits(r.common()).unwrap_or_default();
+    let refs = crate::task_refs::commits(r.common()).unwrap_or_default();
     crate::lane_log::waiting_over(all, &refs, r.lane_read(), r.batches())
 }
 

@@ -27,11 +27,11 @@ pub const FILE: &str = "builder-pool.json";
 // PROCESS: `MEASURED_MAX_BUILDERS`
 pub const CAP: usize = 4;
 
-// The pool's cap for the clone holding `at`: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count
-// recorded there (`make builders-set`, 461 T161), else [`CAP`].
+// The pool's cap: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count `recorded` in the clone (`make
+// builders-set`, 461 T161; `crate::tiers::builders_at`, read by the caller), else [`CAP`].
 #[must_use]
-pub fn cap(var: &str, at: Option<&Path>) -> usize {
-    crate::builder_queue::count(var, at, CAP)
+pub fn cap(var: &str, recorded: Option<usize>) -> usize {
+    crate::env::count(var, recorded, CAP)
 }
 
 // THE LANE'S RESERVED HOLDER (feature 461 T13, plan D1): the landing lane's tree, `<clone>-land`, is in the registry held by this one

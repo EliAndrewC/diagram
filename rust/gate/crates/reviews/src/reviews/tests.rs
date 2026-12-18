@@ -278,7 +278,7 @@ pub(super) fn unstarted(root: &Path) {
 
 // The feature's event log: one event a row, `(seconds ago, ev, gm)`.
 pub(super) fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
-    let now = l7r_shared::checks::now();
+    let now = l7r_shared::iso::now();
     let lines: String = rows
         .iter()
         .map(|(ago, ev, gm)| {

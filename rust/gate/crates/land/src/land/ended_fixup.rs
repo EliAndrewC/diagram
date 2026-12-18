@@ -13,9 +13,9 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::{repairs, LOG};
+use l7r_shared::builder_queue::repairs;
 use l7r_shared::lane_log::{state_of, BatchState};
-use l7r_shared::lane_wake;
+use l7r_shared::names::POOL_LOG;
 use serde_json::Value;
 
 // A JSON-lines file's objects: none for a missing file, a torn line skipped.
@@ -31,12 +31,12 @@ fn lines(file: &Path) -> Vec<Value> {
 // however, or stopped); none for another kind of entry, or a batch still running or awaiting its fix-up.
 #[must_use]
 pub fn batch_ended(common: &Path, id: &str) -> Option<String> {
-    let dir = lane_wake::dir(common);
+    let dir = l7r_shared::names::lane_dir(common);
     let entry = lines(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines(&dir.join(lane_wake::FILE))
+    let own: Vec<Value> = lines(&dir.join(l7r_shared::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();
@@ -47,7 +47,7 @@ pub fn batch_ended(common: &Path, id: &str) -> Option<String> {
 // naming the commit with a `repair_of` whose batch [`batch_ended`].
 #[must_use]
 pub fn of_commit(common: &Path, sha: &str) -> Option<(String, String)> {
-    lines(&common.join(LOG))
+    lines(&common.join(POOL_LOG))
         .iter()
         .filter(|l| l["event"] == "done" && l["commit"] == sha)
         .find_map(|l| {
@@ -60,7 +60,7 @@ pub fn of_commit(common: &Path, sha: &str) -> Option<(String, String)> {
 #[must_use]
 pub fn commits(common: &Path, id: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for l in lines(&common.join(LOG)) {
+    for l in lines(&common.join(POOL_LOG)) {
         let answers = l["event"] == "done" && l["repair_of"] == id;
         if let Some(c) = l["commit"]
             .as_str()

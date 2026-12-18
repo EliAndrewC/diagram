@@ -53,10 +53,10 @@ fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
         since: String::new(),
     };
     crate::builder_pool::write(&common, &[coordinator]).unwrap();
-    std::fs::create_dir_all(super::dir(&common)).unwrap();
+    std::fs::create_dir_all(crate::names::lane_dir(&common)).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::write(
-        super::dir(&common).join(super::FILE),
+        crate::names::lane_dir(&common).join(crate::names::LANE_LOG),
         batch.to_string() + "\n",
     )
     .unwrap();
@@ -89,7 +89,10 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     assert_eq!(hold.waiting, 1);
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
     // GUARD_EDIT_OK: 477 T377 - the rules' hand-ins read from the pool's done lines folded by its growth: its lines parsed by none
-    assert_eq!((parsed(super::FILE), parsed(super::POOL_LOG)), (1, 0));
+    assert_eq!(
+        (parsed(crate::names::LANE_LOG), parsed(super::POOL_LOG)),
+        (1, 0)
+    );
 }
 
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's reading forms the batches once and parses only the lines its rules read
@@ -114,7 +117,7 @@ fn a_stop_forms_the_lane_batches_once() {
 fn a_stop_parses_only_the_lines_its_rules_read() {
     let t = TempDir::new("lane-stop-lines");
     let (common, now) = world(&t);
-    let lane = super::dir(&common).join(super::FILE);
+    let lane = crate::names::lane_dir(&common).join(crate::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     for i in 0..50 {
@@ -153,7 +156,7 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
 fn a_reading_parses_no_line_its_readers_never_read() {
     let t = TempDir::new("lane-reading-lines");
     let (common, _) = world(&t);
-    let lane = super::dir(&common).join(super::FILE);
+    let lane = crate::names::lane_dir(&common).join(crate::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let _ = writeln!(text, "{}", json!({"event": "knob", "name": "x"}));
@@ -174,7 +177,7 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let _ = super::Reading::new(common.clone()).logs();
     let kept = std::fs::read_dir(common.join("l7r-cache")).map_or(0, Iterator::count);
     assert_eq!(kept, 2, "one index a log");
-    let lane = super::dir(&common).join(super::FILE);
+    let lane = crate::names::lane_dir(&common).join(crate::names::LANE_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let batch = json!({"event": "batch", "batch": "461-2", "changes": []});
     let _ = writeln!(text, "{batch}");

@@ -249,7 +249,7 @@ fn batch_said(b: &Batch) -> String {
 
 // A work line's `utc` as epoch seconds; none where it does not read.
 fn arrived(utc: Option<&str>) -> Option<f64> {
-    Some(crate::checks::arbiter::epoch(utc?)).filter(|s| *s > 0.0)
+    Some(crate::iso::epoch(utc?)).filter(|s| *s > 0.0)
 }
 
 // GUARD_EDIT_OK: feature 477 T744 - the stall's work is what has not reached develop, its clock that work's arrival

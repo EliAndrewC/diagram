@@ -17,7 +17,7 @@ const BATCHES: &str = "modal-batches.json";
 pub fn keep_batches(root: &Path, batches: &Value) -> Result<(), String> {
     let common = checks::common_dir(root);
     let body = pyjson::dumps(
-        &json!({"utc": checks::now(), "batches": batches}),
+        &json!({"utc": l7r_shared::iso::now(), "batches": batches}),
         None,
         true,
     ) + "\n";

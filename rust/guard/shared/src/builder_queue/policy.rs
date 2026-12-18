@@ -32,7 +32,7 @@
 // like, immediately worked"); `make prioritize`'s names stand before it.
 //
 // THE MEASUREMENT CLASS (477 T649), a record line: where `class measurement` is the record's first class line, a measurement -
-// a box tagged [`MEASUREMENT_TAG`] or `[measure]`, a line [`crate::builder_brief::measurement`] reads as one, a queue entry briefed
+// a box tagged [`crate::names::MEASUREMENT_TAG`] or `[measure]`, a line [`crate::builder_brief::measurement`] reads as one, a queue entry briefed
 // KIND=measurement ([`measurement`]) - ranks right after blocking, ahead of a feature `first` and every other class (the GM
 // 2026-12-16, 489 request.md: "I would want measurement tasks to happen as the next priority down, even in advance of other bug
 // fixes or tooling tasks or process improvements"). Its place is fixed, so the line must stand first among the class lines; the
@@ -119,9 +119,6 @@ pub const BLOCKING_TAG: &str = "[blocking]";
 // GUARD_EDIT_OK: feature 477 T626 - the detection class, ranked first after an owed repair
 // The detection class's tag (477 T626): a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
 pub const DETECTION_TAG: &str = "[detection]";
-// GUARD_EDIT_OK: feature 477 T649 - the measurement class's tag, read beside `[measure]` by the brief's measurement reading
-// The measurement class's tag (477 T649), read with `[measure]` by [`crate::builder_brief::measurement`].
-pub const MEASUREMENT_TAG: &str = "[measurement]";
 
 // A class of task ranked before every feature's other work.
 #[derive(

@@ -19,7 +19,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::checks::reply::py_lines;
+use crate::py_text::py_lines;
 use crate::py_text::{repr, strip};
 
 // The measured table's heading: the rows under it, up to the next `## `, are the ones a script totals.

@@ -208,7 +208,7 @@ pub fn saved_rows(out: &Path) -> Result<Vec<Row>> {
     let text =
         String::from_utf8(raw).map_err(|e| Error::new("UnicodeDecodeError", e.to_string()))?;
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
-    Ok(l7r_shared::checks::reply::py_lines(&text)
+    Ok(l7r_shared::py_text::py_lines(&text)
         .into_iter()
         .skip(1)
         .map(|line| {

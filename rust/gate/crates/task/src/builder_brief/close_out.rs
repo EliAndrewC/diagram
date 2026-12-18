@@ -79,8 +79,7 @@ fn holder(common: &Path, key: &str, bundle: &[String]) -> Option<(std::path::Pat
     let t = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && bundle.iter().any(|x| t.tasks.contains(x)))?;
-    let log =
-        std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
     let last = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

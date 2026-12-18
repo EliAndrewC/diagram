@@ -40,7 +40,7 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T02", &b]);
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
     std::fs::write(
-        common.join(l7r_shared::builder_queue::LOG),
+        common.join(l7r_shared::names::POOL_LOG),
         format!("{}\n{}\n", done(&a, "T01"), done(&b, "T02")),
     )
     .unwrap();
@@ -97,7 +97,7 @@ impl Shape {
 
     // Each hand-in's state as `make lane` computes it, `origin/main` holding neither.
     fn states(&self) -> Vec<HandInState> {
-        let pool = log::lines_of(&self.common.join(l7r_shared::builder_queue::LOG));
+        let pool = log::lines_of(&self.common.join(l7r_shared::names::POOL_LOG));
         let all = log::hand_ins(&pool);
         let lane = self.lane();
         let refs: BTreeSet<String> = [self.a.clone(), self.b.clone()].into();
@@ -493,7 +493,7 @@ fn a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing() {
     let p = s.dir.path();
     let done_ref = "refs/l7r/done/464-T09";
     git(p, &["update-ref", done_ref, &fix]);
-    let pool = s.common.join(l7r_shared::builder_queue::LOG);
+    let pool = s.common.join(l7r_shared::names::POOL_LOG);
     let done = json!({"event": "done", "handed_in": true, "detail": "464 T09", "commit": fix, "repair_of": "r34", "base": "staged", "utc": "2026-11-29T09:40:00Z"});
     let text = std::fs::read_to_string(&pool).unwrap() + &done.to_string() + "\n";
     std::fs::write(&pool, text).unwrap();

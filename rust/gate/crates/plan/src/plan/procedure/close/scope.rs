@@ -1,5 +1,5 @@
 // THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-// commits - the own commits of every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
+// commits - the own commits of every hand-in ref (`l7r_shared::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
 // settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
 // `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
 // path nor a comment-only change of a file the task may touch.
@@ -30,7 +30,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::builder_queue::{self, task_refs};
+use l7r_shared::builder_queue;
 
 // What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=`.
 pub(super) struct Scope<'a> {
@@ -44,7 +44,7 @@ impl Scope<'_> {
     // opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || path == format!("specs/{}/{}", self.feature, builder_queue::FILE)
+            || path == format!("specs/{}/{}", self.feature, l7r_shared::names::QUEUE_FILE)
             || l7r_shared::procedure::is_conversion_record(self.feature, path)
     }
 
@@ -278,7 +278,7 @@ pub(in super::super) fn commits_of(
             root.display()
         )
     })
-    .and_then(|tips| task_refs::read(root).map(|refs| (tips, refs)))
+    .and_then(|tips| l7r_shared::task_refs::read(root).map(|refs| (tips, refs)))
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
     let mut commits: Vec<String> = Vec::new();
@@ -329,7 +329,8 @@ pub(super) fn waived_refusals(
     if commits.is_empty() {
         return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
-    let queue = std::fs::read_to_string(dir.join(builder_queue::FILE)).unwrap_or_default();
+    let queue =
+        std::fs::read_to_string(dir.join(l7r_shared::names::QUEUE_FILE)).unwrap_or_default();
     let declared: Vec<String> = builder_queue::parse(&queue)
         .unwrap_or_default()
         .into_iter()

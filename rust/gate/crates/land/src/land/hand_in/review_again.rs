@@ -55,7 +55,7 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
     if lane.is_empty() {
         return None;
     }
-    let pool = lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
     let all = lane_log::hand_ins(&pool);
     let name = d.file_name()?.to_string_lossy().into_owned();
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();

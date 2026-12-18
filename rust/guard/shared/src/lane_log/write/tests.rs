@@ -162,7 +162,7 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
         attempt: "a".to_owned(),
     };
     assert_eq!(file(&common, "t1", &entry("b1")), Ok("r1".to_owned()));
-    let at = common.join(crate::lane_wake::DIR).join("repairs.lock");
+    let at = common.join(crate::names::LANE_DIR).join("repairs.lock");
     let held = crate::tool::flock_within(&at, 5.0).unwrap().unwrap();
     let c = common.clone();
     let amender = std::thread::spawn(move || amend(&c, "r1", &["review f116 edge".to_owned()]));

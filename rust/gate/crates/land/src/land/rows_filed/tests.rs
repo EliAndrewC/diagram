@@ -45,7 +45,7 @@ fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
         .collect();
     put(
         &fx.root,
-        &format!(".git/{}", l7r_shared::builder_queue::LOG),
+        &format!(".git/{}", l7r_shared::names::POOL_LOG),
         &text,
     );
 }

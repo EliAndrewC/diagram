@@ -43,7 +43,8 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::layout::log_path_in;
 use l7r_shared::tiers::ReviewTier;
 use serde_json::{json, Value};
 

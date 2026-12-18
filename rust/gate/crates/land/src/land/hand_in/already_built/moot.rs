@@ -123,7 +123,7 @@ pub(super) fn moot_ticked(
 // evidence found every change on origin/main (none `on` staging; a `why` `main` entry's names no base, which is main's) - each
 // hand-in's tasks of its changes (their `done` lines), each by its own feature (`lane_log::own`), once, in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
     let Some(line) = pool
         .iter()
         .rev()

@@ -513,7 +513,7 @@ pub fn cli(args: &[String]) -> Reply {
         .to_string_lossy()
         .into_owned();
     // the review-round guard's snapshot is its clone's: read from the COMMON git dir, so `--clone` may name a linked worktree (451 T442)
-    let snap = l7r_shared::guards::event_log_hooks::common_git_dir(&clone)
+    let snap = l7r_shared::layout::common_git_dir(&clone)
         .join("review-round")
         .join(&name)
         .join("snapshot");

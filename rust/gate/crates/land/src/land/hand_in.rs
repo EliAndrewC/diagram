@@ -90,7 +90,7 @@ use l7r_gate_task::builder_done::{self, Found};
 use l7r_gate_task::builder_tree;
 use l7r_gate_task::tick::Section;
 use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::builder_queue::{repairs, task_refs};
+use l7r_shared::builder_queue::repairs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use l7r_shared::tiers;
 
@@ -732,7 +732,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::write(&message, f.message()))?;
     // 463 T158: a tree on its task branch detached first, its work kept, so the branch moves only by its hand-in's own commit
     let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on.trim().starts_with(task_refs::TASK_BRANCHES) {
+    if on.trim().starts_with(l7r_shared::task_refs::TASK_BRANCHES) {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     must(&hand.tree, &["add", "-A"])?;

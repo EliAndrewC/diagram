@@ -62,8 +62,8 @@ fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
 
 // The `review_only` commits of the batch `batch`'s line in the lane's log; none where it has none.
 fn reviewed(common: &Path, batch: &str) -> Vec<String> {
-    let dir = common.join(l7r_shared::lane_wake::DIR);
-    l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::lane_wake::FILE))
+    let dir = common.join(l7r_shared::names::LANE_DIR);
+    l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::names::LANE_LOG))
         .iter()
         .filter(|l| l["event"] == "batch" && l["batch"] == batch)
         .flat_map(|l| l["review_only"].as_array().cloned().unwrap_or_default())

@@ -71,9 +71,7 @@ fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
 // one of `bases`, which holds nothing of its tasks' own. WHY: r498's builder moved its tree off the branch made at its `develop`
 // handout, and the hand-in named `make carry` of that `develop` commit.
 fn at_base(d: &Done, bases: &[String]) -> bool {
-    d.refname
-        .starts_with(l7r_shared::builder_queue::task_refs::TASK_BRANCHES)
-        && bases.contains(&d.sha)
+    d.refname.starts_with(l7r_shared::task_refs::TASK_BRANCHES) && bases.contains(&d.sha)
 }
 
 // The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), each ONCE - two tasks built in

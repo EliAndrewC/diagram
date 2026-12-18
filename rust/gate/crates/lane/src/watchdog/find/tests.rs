@@ -93,7 +93,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
 fn the_live_readers_read_the_clone_s_files() {
     let t = TempDir::new("lane-watchdog-live");
     let common = t.path().join("repo/.git");
-    let lane = l7r_shared::lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let events = t.path().join("events");
     std::fs::create_dir_all(&events).unwrap();
@@ -110,7 +110,7 @@ fn the_live_readers_read_the_clone_s_files() {
     let batch = json!({"event": "batch", "batch": "lane-9", "changes": ["abc"]});
     let owed = json!({"event": "owed", "batch": "lane-9", "line": "review it", "review": bundle, "utc": "2026-12-12T00:00:00Z"});
     std::fs::write(
-        lane.join(l7r_shared::lane_wake::FILE),
+        lane.join(l7r_shared::names::LANE_LOG),
         format!("{batch}\n{owed}\n"),
     )
     .unwrap();
@@ -160,7 +160,7 @@ fn held_b4() -> l7r_shared::builder_pool::Tree {
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     let t = TempDir::new("lane-watchdog-orphans");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    std::fs::create_dir_all(l7r_shared::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     let tree = t.path().join("b4");
@@ -191,7 +191,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}
     ]}}]});
     std::fs::write(
-        l7r_shared::lane_wake::dir(&common).join(super::super::LOG),
+        l7r_shared::names::lane_dir(&common).join(super::super::LOG),
         format!("{wake}\n"),
     )
     .unwrap();
@@ -204,7 +204,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
     let t = TempDir::new("lane-watchdog-orphan-ended");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    std::fs::create_dir_all(l7r_shared::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     let tree = t.path().join("b4");
@@ -244,7 +244,7 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
 fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     let t = TempDir::new("lane-watchdog-heal-live");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    std::fs::create_dir_all(l7r_shared::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     let tree = t.path().join("b4");
@@ -321,7 +321,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
 fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     let t = TempDir::new("lane-watchdog-heal-repair");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    std::fs::create_dir_all(l7r_shared::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     let tree = t.path().join("b2");
@@ -349,7 +349,7 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     };
     let clean = |_: &std::path::Path| true;
     // the repair's brief, still open: nothing ended, nothing freed
-    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let pool = common.join(l7r_shared::names::POOL_LOG);
     let brief = json!({"utc": "2026-12-14T18:32:51Z", "event": "brief", "tree": tree.display().to_string(),
         "detail": "main r521", "kind": "fix", "repair": "r521"});
     std::fs::write(&pool, format!("{brief}\n")).unwrap();
@@ -386,7 +386,7 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
 fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     let t = TempDir::new("lane-watchdog-landing");
     let common = t.path().join(".git");
-    let lane = l7r_shared::lane_wake::dir(&common);
+    let lane = l7r_shared::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let write = |at: &std::path::Path, line: serde_json::Value| {
         std::fs::write(at, format!("{line}\n")).unwrap();
@@ -400,10 +400,10 @@ fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     };
     assert!(live.due(1e9).is_empty());
     let done = json!({"event": "done", "handed_in": true, "detail": "490 T54", "commit": "dbb0911590", "utc": "2026-12-18T13:38:47Z"});
-    write(&common.join(l7r_shared::builder_queue::LOG), done);
+    write(&common.join(l7r_shared::names::POOL_LOG), done);
     let landed =
         json!({"event": "landed", "batch": "lane-584", "landed": ["dbb0911590"], "ejected": []});
-    write(&lane.join(l7r_shared::lane_wake::FILE), landed);
+    write(&lane.join(l7r_shared::names::LANE_LOG), landed);
     let want = "#1 resume the close-out (when: landed:490 T54) - landed on origin/main: 490 T54 (dbb0911590)";
     assert_eq!(live.due(1e9), vec![(1, want.to_owned())]);
 }

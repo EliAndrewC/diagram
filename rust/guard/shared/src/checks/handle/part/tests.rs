@@ -8,7 +8,8 @@ use serde_json::{json, Value};
 use super::{rows_of, Part, Row, Skip, WHOLE};
 use crate::checks::handle::handle;
 use crate::checks::testkit::clone_at;
-use crate::checks::{falsy, parsed, save};
+use crate::checks::{parsed, save};
+use crate::pyjson::falsy;
 
 // A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`, as `concerns` read it.
 #[test]

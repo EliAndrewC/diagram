@@ -11,13 +11,13 @@ pub const COMPLETES: &str = "Completes:";
 pub const LEAVES: &str = "Leaves open:";
 
 // GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T07a) is read as a task here too
-// The task ids (`T<n>` or a late note's `T<n><letter>`, [`crate::builder_queue::is_task`]; a `<feature>:` prefix dropped) of
+// The task ids (`T<n>` or a late note's `T<n><letter>`, [`crate::py_text::is_task`]; a `<feature>:` prefix dropped) of
 // `text`, in order.
 #[must_use]
 pub fn ids(text: &str) -> Vec<String> {
     text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
         .map(|w| w.rsplit(':').next().unwrap_or(w))
-        .filter(|w| crate::builder_queue::is_task(w))
+        .filter(|w| crate::py_text::is_task(w))
         .map(str::to_owned)
         .collect()
 }
@@ -113,7 +113,7 @@ pub type Task = (String, String);
 pub fn owned(text: &str, feature: &str) -> Vec<Task> {
     text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
         .map(|w| crate::lane_log::own(feature, w))
-        .filter(|(_, t)| crate::builder_queue::is_task(t))
+        .filter(|(_, t)| crate::py_text::is_task(t))
         .map(|(f, t)| (f.to_owned(), t.to_owned()))
         .collect()
 }

@@ -34,7 +34,7 @@ pub fn read(clone: &Path) -> Vec<Held> {
         crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
     let mut out = Vec::new();
     if staged {
-        let staging = crate::builder_queue::policy::on_main::STAGING;
+        let staging = crate::names::STAGING;
         let o = crate::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")

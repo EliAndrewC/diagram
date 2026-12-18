@@ -95,18 +95,12 @@ pub fn last_of(common: &Path, session: &str) -> Option<Value> {
         .rfind(|l| l["session"].as_str() == Some(session))
 }
 
-// `secs` since the epoch as ISO UTC, `2026-12-02T20:00:00Z`.
-#[must_use]
-pub fn utc(secs: u64) -> String {
-    let (y, mo, d, h, mi, s) = crate::log::civil(secs);
-    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
-    use super::{dir, last_of, log, logged, note, seen, utc, Seen};
+    use super::{dir, last_of, log, logged, note, seen, Seen};
+    use crate::iso::utc;
 
     #[test]
     fn a_time_is_written_iso_utc() {

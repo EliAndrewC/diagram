@@ -86,7 +86,7 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
     line[REVIEW_FIELD].as_str()?;
     let fixup = line["fixup"].as_str();
     let findings = log::lines_of(
-        &l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::owed::FINDINGS),
+        &l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::owed::FINDINGS),
     );
     let reply = findings.iter().find(|f| {
         f["batch"] == b.id.as_str()

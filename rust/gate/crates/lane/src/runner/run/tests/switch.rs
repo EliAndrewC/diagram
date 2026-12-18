@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::builder_pool::{self, Base, Started, Tree};
-use l7r_shared::builder_queue::task_refs;
 use l7r_shared::tiers::{self, Start};
 
 use super::*;
@@ -107,14 +106,17 @@ pub(super) fn handed_in(w: &World, tree: &Path, task: &str) -> String {
         git(&w.clone, &["update-ref", "refs/heads/staging", &sha, &base]);
     }
     let kept = if tiers::hand_in_branch(&w.common) {
-        format!("refs/heads/{}", task_refs::branch_of("461", &[task]))
+        format!(
+            "refs/heads/{}",
+            l7r_shared::task_refs::branch_of("461", &[task])
+        )
     } else {
         format!("refs/l7r/done/461-{task}")
     };
     git(&w.clone, &["update-ref", &kept, &sha]);
     let base_word = if staged { "staged" } else { "origin" };
     let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": base_word, "detail": format!("461 {task}"), "commit": sha});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

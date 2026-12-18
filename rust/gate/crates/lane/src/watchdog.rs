@@ -86,13 +86,13 @@ pub struct Watch<'a> {
 
 // The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
-    let log = l7r_shared::guards::event_log_hooks::log_path(&crate::wake::pool_tree(common), "");
+    let log = l7r_shared::layout::log_path(&crate::wake::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
 }
 
 // The log's path under `common`.
 fn log_path(common: &Path) -> std::path::PathBuf {
-    l7r_shared::lane_wake::dir(common).join(LOG)
+    l7r_shared::names::lane_dir(common).join(LOG)
 }
 
 // One line appended to the log.
@@ -282,7 +282,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let lock = l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
+    let lock = l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
     let _held = match l7r_shared::tool::flock_within(&lock, 0.0) {
         Ok(Some(f)) => f,
         Ok(None) => {

@@ -43,7 +43,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
             session: field(input, "session_id").to_owned(),
             transcript: transcript.to_owned(),
             tokens,
-            utc: handover::utc(now),
+            utc: crate::shared::iso::utc(now),
         },
     );
 }

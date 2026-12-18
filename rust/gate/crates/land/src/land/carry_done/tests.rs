@@ -239,7 +239,7 @@ fn done_refs_git_could_not_read_stop_the_landing() {
     let why = said.unwrap_err();
     let head = format!(
         "land: the done commits (refs/l7r/done/, {}) could not be read in /r155",
-        l7r_shared::builder_queue::task_refs::TASK_BRANCHES
+        l7r_shared::task_refs::TASK_BRANCHES
     );
     assert!(
         why.starts_with(&head)

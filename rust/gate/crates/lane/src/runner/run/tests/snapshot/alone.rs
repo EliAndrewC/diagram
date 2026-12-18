@@ -38,7 +38,7 @@ fn alone_world_with(tag: &str, reviewed: bool, before: &str) -> World {
 // The pool log's `done` line of an integrate repair's hand-in of `sha` (no `handed_in`, `base` `staged`, `repair_of`).
 fn integrated(w: &World, sha: &str) {
     let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "base": "staged", "repair_of": "r1", "detail": "461 T01", "commit": sha});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

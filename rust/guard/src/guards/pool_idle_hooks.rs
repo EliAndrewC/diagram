@@ -122,7 +122,7 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
 // The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
 // outgrew clippy's line bar: lane-161's fix-up r210.)
 fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
-    let now = crate::shared::checks::now();
+    let now = crate::shared::iso::now();
     // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
     // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
     let here = root
@@ -180,7 +180,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
     // GUARD_EDIT_OK: feature 477 T750 - a recorded hold is a deliberate stop: the lane rule's stall holds not asked while it stands
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    let now = crate::shared::checks::now();
+    let now = crate::shared::iso::now();
     let held = part("hold", || {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });

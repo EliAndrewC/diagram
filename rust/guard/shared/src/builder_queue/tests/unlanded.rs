@@ -1,6 +1,7 @@
 // 470 T19: a wait ends when its task is on origin/main, not at its hand-in (split from `tests.rs` at the 1,000-line bar).
 
 use super::*;
+use crate::names::POOL_LOG;
 
 // 470 T19: a `waits=` on a task handed in but not landed keeps the line WAITING, naming the done commit, until that commit is on
 // origin/main - not merely once its done ref is gone (the carry onto `staging`). Found 2026-12-01: `make builder-next` offered
@@ -39,7 +40,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
-    put(&common.join(LOG), &done);
+    put(&common.join(POOL_LOG), &done);
     let trees = crate::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     let b = board(&clone, &common, &dir, &trees).unwrap();
@@ -69,7 +70,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     let again = done.replace(&change, &repair);
     // a done line carrying no commit names none (lane-74's fix-up r118)
     let bare = "{\"event\":\"done\",\"detail\":\"451 T3\"}\n";
-    put(&common.join(LOG), &(done.clone() + bare + &again));
+    put(&common.join(POOL_LOG), &(done.clone() + bare + &again));
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.facts.unlanded, [("T3".to_owned(), repair.clone())].into());
@@ -122,7 +123,7 @@ fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each
     );
     let common = clone.join(".git");
     let done = "{\"event\":\"done\",\"detail\":\"451 451:T3,470:T27\",\"repair_of\":\"r1\"}\n";
-    put(&common.join(LOG), done);
+    put(&common.join(POOL_LOG), done);
     let trees = crate::builder_pool::read(&common);
     let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
     assert_eq!(b.facts.dones, [("T3".to_owned(), 1)].into());
@@ -225,7 +226,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
-    put(&common.join(LOG), &done);
+    put(&common.join(POOL_LOG), &done);
     let trees = crate::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     // start-base origin (the default): a tree starts at origin/main, which lacks it - waiting, as 470 T19 has it
@@ -297,7 +298,7 @@ fn a_wait_a_staging_start_holds_is_met() {
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
-    put(&common.join(LOG), &done);
+    put(&common.join(POOL_LOG), &done);
     let trees = crate::builder_pool::read(&common);
     let short = &change[..10];
     // start-base origin: no staging start - both wait

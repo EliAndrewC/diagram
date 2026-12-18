@@ -10,12 +10,13 @@ use std::time::{Duration, Instant};
 
 use super::{lane_world, stalled_world, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, Lane};
-use crate::shared::lane_wake::{dir, RUNNER_LOCK, WATCHDOG_LOCK};
+use crate::shared::lane_wake::{RUNNER_LOCK, WATCHDOG_LOCK};
+use crate::shared::names::lane_dir;
 use crate::shared::tool::flock_within;
 
 // The lock `name` of the clone's lane held for the returned file's life.
 fn hold(clone: &Path, name: &str) -> std::fs::File {
-    let lock = dir(&clone.join(".git")).join(name);
+    let lock = lane_dir(&clone.join(".git")).join(name);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     flock_within(&lock, 5.0).unwrap().unwrap()
 }

@@ -31,6 +31,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
+use crate::soft_cap;
+
 // The hold's file, in the git common directory.
 pub const FILE: &str = "pool-hold.json";
 
@@ -561,8 +563,6 @@ pub mod reviewer;
 pub mod detection;
 // GUARD_EDIT_OK: feature 477 T344 - adding an operation, the pool's run list (make pool-run), an allow-list beside the hold
 pub mod run;
-// GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifting itself once the cap in force passes its usage
-pub mod soft_cap;
 
 #[cfg(test)]
 mod tests;

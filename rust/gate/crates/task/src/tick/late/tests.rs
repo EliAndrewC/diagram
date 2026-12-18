@@ -78,7 +78,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let line = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"detail\": \"{detail}\", \"commit\": \"{sha}\"}}\n")
     };
-    let pool = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let pool = root.join(".git").join(l7r_shared::names::POOL_LOG);
     let text = format!("- [ ] T02 two\n{FOLDED}new\n");
     let ticked = commit("- [x] T02 two\n");
     let open = commit("- [ ] T02 two\n");

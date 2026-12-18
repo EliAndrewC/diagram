@@ -3,6 +3,7 @@
 use std::fmt::Write as _;
 
 use super::*;
+use crate::names::POOL_LOG;
 
 // 470 T135: a board's ejection reading asks the lane's log of each hand-in through one index by commit
 // ([`crate::lane_log::Mentions`]), so the lines read grow with the lines that name a hand-in, not with hand-ins times the log. Found
@@ -23,7 +24,7 @@ fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
         );
         out
     });
-    put(&common.join(LOG), &pool);
+    put(&common.join(POOL_LOG), &pool);
     // one ejection, of the first hand-in, among batches naming other commits
     let mut lane = (0..filler).fold(String::new(), |mut out, i| {
         let _ = writeln!(

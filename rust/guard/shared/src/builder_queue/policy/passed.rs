@@ -59,7 +59,7 @@ pub(super) fn held_over(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = crate::checks::now() as u64;
+    let now = crate::iso::now() as u64;
     let lapsed = crate::sched_pass::lapsed(&sched, now);
     let done: Vec<String> = sched
         .iter()

@@ -36,7 +36,7 @@ pub const ENDED: &str = "run-ended";
 // where a run-list builder still working one of them is logged; none where none is.
 pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let lines = l7r_shared::lane_log::lines_of(
-        &l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::FILE),
+        &l7r_shared::names::lane_dir(common).join(l7r_shared::names::LANE_LOG),
     );
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
     let ended = |d: &Value| {
