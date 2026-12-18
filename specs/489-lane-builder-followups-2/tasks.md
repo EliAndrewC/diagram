@@ -52,6 +52,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T61 [kind: local/tooling] builders rerun compile+test with no edit between: 2026-12-17 21:00Z..12-18 15:16Z, 28 no-edit reruns cost 13,179 s, 15% of builder cycle time - 11 a make rust-test ONLY= run then make builder-checks on the same code (an ONLY= run is 'NOT kept as green', so builder-checks must follow: 6,175 s), 9 builder-checks twice in a row (5,627 s), 2 rust-test then crate-checks. Keep a filtered run's green where the tree's sources are unchanged since and the filter covered the crates changed, and make a second builder-checks over an unchanged tree say its earlier green instead of compiling (measurement: /home/agent/.claude/jobs/dee7e504/tmp/builder-cycles.md, to be recorded under 489 T56)
       research: rendering
+- [ ] T62 [measurement] [kind: local/tooling] builders' tool builds: 2026-12-17 21:00Z..12-18 15:16Z, 251 tool builds took 15,117 s in builders, 11,726 s of it under make targets other than builder-checks and rust-test - name each target that rebuilds the gate tool, how often and why (a source change on develop, a stale target directory, a per-tree tool binary), and the fix for each (a shared prebuilt tool per develop commit, or no rebuild where the tool's sources are unchanged) (measurement: /home/agent/.claude/jobs/dee7e504/tmp/builder-cycles.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
