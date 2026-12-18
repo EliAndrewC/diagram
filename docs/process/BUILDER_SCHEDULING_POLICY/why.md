@@ -35,7 +35,7 @@ remember them. So the order is one written record, every handout reads it, and a
   unknown>"` files it `[benefit: unknown, GUESS]`, ranked as unestimated). Under `PERF_OVER_BUGFIX_MIN`, 5
   min/day (a GUESS no count sized), a performance task ranks just after class bugfix: below the line a bugfix that stops work outranks a small
   saving.
-- **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** The same bugfix that
+- **`stopped_bugfix_blocking`: a bugfix that stops the lane is blocking whether or not it was filed so.** A bugfix that
   refused every landing was filed with no `[blocking]` tag, and its brief was refused as a departure. The line is read for a
   stop word within 3 words (`NEAR_WORDS`) of `lane`, `runner` or `landing` or a batch's name; the lists and the window are
   GUESSes set on one day's 135 bugfix lines (`docs/process/audits/bugfix-stop-reading.md`). A stop said in other words is not
