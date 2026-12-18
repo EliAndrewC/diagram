@@ -53,3 +53,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T59 [kind: local/tooling] cite BUILDER_SCHEDULING_POLICY in rust/guard/src/guards/pool_idle_hooks.rs where it applies the scheduling policy at the Stop (make builder-next's offer read by the pool-idle Stop), as a PROCESS: comment beside the site - split from 490 T02's queue entry, whose opening check refused the file as citing no BUILDER_SCHEDULING_POLICY (a conversion reaches only files already citing its ident, spec US2 scenario 5); none if the file applies no rule of it
       research: rendering
+- [ ] T60 [kind: local/tooling] make queue-add amends an open entry's waits= only, so splitting a file out of a conversion's files= (the split 490 T02's opening check prescribes for rust/guard/src/guards/pool_idle_hooks.rs, 2026-12-18) needed a hand edit of queue.txt under COORDINATOR_EDIT_OK; let queue-add drop or add files= paths on an open entry, read back through the queue's parser
+      research: rendering
