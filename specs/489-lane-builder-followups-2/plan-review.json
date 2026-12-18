@@ -402,6 +402,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "round-arbiter"
+  },
+  "### T74 repair r625 (batch check-3142 red in hooks-changed: 8 of gate-write's refusal cases read \"let through\"; f0cdbcdec6 ejected)": {
+   "sha256": "e73f9a0ee85aecb02157f10d0aadea8cacbeb98246295229a41fc08d090d3a75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T74 repair r625 Approach (checklist part A)": {
+   "sha256": "d6609e49136833f5558206b4203487fbae52c8497000a525e14f6f9220b23088",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2881,6 +2893,52 @@
    ],
    "tasks": [
     "T61"
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T74 repair r625 (batch check-3142 red in hooks-changed: 8 of gate-write's refusal cases read \"let through\"; f0cdbcdec6 ejected)",
+    "### T74 repair r625 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r625-D1",
+     "summary": "Repair the ejection in the gate-write suite's race, re-applying f0cdbcdec6's code, tests and audit unchanged",
+     "class": "within",
+     "why": "The GM told the session to proceed with the fourth place on trial (T74, 2026-12-18 go-ahead); the trial lands whole, nothing of it is cut."
+    },
+    {
+     "id": "r625-D2",
+     "summary": "gate_stands replaces the three waits: 50 tries become 300, labeled a GUESS",
+     "class": "within",
+     "why": "Test tooling only; the guard and its wordings are unchanged and no refusal case is dropped or relaxed."
+    },
+    {
+     "id": "r625-D3",
+     "summary": "A wait that runs out is a failure of its own, naming the tree",
+     "class": "within",
+     "why": "Strengthens the check: a gate that never starts still turns the suite red, where it used to fall through silently."
+    },
+    {
+     "id": "r625-D4",
+     "summary": "Section 5's wait matches the fixture's own command words",
+     "class": "within",
+     "why": "Fixes a wait that could never succeed; a defect in the same suite, fixed as found."
+    },
+    {
+     "id": "r625-D5",
+     "summary": "Section 3's fixture makes docs/generated/ so its claims-round cases run with the file",
+     "class": "within",
+     "why": "Makes existing cases test what they name; removes nothing."
+    },
+    {
+     "id": "r625-D6",
+     "summary": "Drop the re-applied commit's duplicate copies: T74's archived box and section, and T81's plan stub",
+     "class": "within",
+     "why": "Bookkeeping: the plan states T74's open box and section stand until the hand-in's tick, and only second copies go."
+    }
    ]
   }
  ],

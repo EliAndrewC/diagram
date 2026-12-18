@@ -46,6 +46,8 @@ printf '#!/usr/bin/env bash\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
 export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
+# every section but 18 holds the two counted slots alone: no room slot past them
+export L7R_BUILD_SLOTS_ROOM=0
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
 last() { tail -n 1 "$1" 2>/dev/null; }
 fresh() { rm -rf "$TMP/target" "$CALLS" "$PHASES"; }
@@ -314,6 +316,24 @@ for _ in $(seq 100); do [ -e "$TMP/looked" ] && break; sleep 0.05; done
 gate x > /dev/null
 is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
+release
+
+# 18. THE ROOM SLOTS TAKE A TOOL BUILD (489 T74): a tool build took the counted wide slots alone, so it waited with the room slot free.
+#     The room slots past the count (`slot-2`, `slot-3`; `L7R_BUILD_SLOTS_ROOM`, 2) are its own too, after the counted ones, its
+#     start mark naming the place (`room`, `room-2`) as slot.rs's does; none at `0`; and a build behind one waiting ahead takes one
+marked() { last "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
+roomy() { L7R_BUILD_SLOTS_ROOM=${1-} L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; }
+fresh; roomy
+is "room: a counted slot free is taken first" "mark=1 wide" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
+fresh; hold slot-0 slot-1; roomy
+is "room: both counted slots held, the room slot taken" "mark=1 room" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
+release; fresh; hold slot-0 slot-1 slot-2; roomy many
+is "room: the fourth place taken, a setting no number its default" "mark=1 room-2" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
+has "room: the fourth place signed" "tree (pid " "$(cat "$SLOTS/slot-3" 2>/dev/null)"
+fresh; roomy 1
+is "room: at 1 there is no fourth place" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"
+release; fresh; hold ahead; roomy
+is "room: behind a build waiting ahead, a room slot and no counted one" "mark=1 room" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
 release
 
 # 17. THE TOOL BUILDS JOIN THE TOKEN POOL (477 T707; `slot/pool.rs`, 477 T700): no slot has a fixed -j since the pool, so the tool

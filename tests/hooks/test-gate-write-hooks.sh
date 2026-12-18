@@ -26,6 +26,17 @@ printf 'done:\n\t@sleep %s\n' "$NAP" > "$R/Makefile"
 run() {  # run <dir> <json payload>: the hook's exit code, from that directory
   ( cd "$1" && printf '%s' "$2" | "$HOOK" pretool >/dev/null 2>"$R/err" ); echo $?
 }
+# THE FAKE GATE IS WAITED FOR, TO A DEADLINE, AND ITS ABSENCE IS A FAILURE OF ITS OWN (489 T74 repair r625): the wait was 50 tries that
+# fell through without a word, so a `make` slow to start on a loaded machine left the next refusal cases reading "let through"
+# (check-3142, 2026-12-18: 8 of section 2's, the later ones green). The deadline, WAIT_TRIES of 0.1 s and a launcher call each (30 s
+# and more), is a GUESS only a red run pays. gate_stands <tree> [<make words>]: until own-make sees
+# that `make` standing in the tree, its words as the fixture spells them - section 5 asked `done` of a `make --no-print-directory done`,
+# which own-make never matches, so its wait had always run out unseen.
+WAIT_TRIES=300
+gate_stands() {
+  for _ in $(seq "$WAIT_TRIES"); do ( cd "$1" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make "${2:-done}" ) && return 0; sleep 0.1; done
+  bad "the fake gate in $1 never started, so the cases after this one read no gate"
+}
 EDIT=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.txt","old_string":"a","new_string":"b"}}' "$R")
 COMMIT='{"tool_name":"Bash","tool_input":{"command":"git -C . commit -qm x"}}'
 APPEND='{"tool_name":"Bash","tool_input":{"command":"make append FILE=docs/records/review-ledger.md LINE=x"}}'
@@ -43,7 +54,7 @@ echo "2. this tree's make done running"
 ( cd "$R" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
 # THE FIXTURE'S OWN GATE, AS THE GUARD SEES IT (405 T61): `pgrep -f "make done"` also matched a real gate running elsewhere on the
 # machine - the landing's, beside its cohort - so the wait ended before this fixture's started and three cases read "let through"
-for _ in $(seq 1 50); do ( cd "$R" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done ) && break; sleep 0.1; done
+gate_stands "$R"
 check "an Edit inside the tree: refused" 2 "$(run "$R" "$EDIT")"
 check "...naming make verify-wait" yes "$(grep -q 'make verify-wait' "$R/err" && echo yes || echo no)"
 check "a git commit: refused" 2 "$(run "$R" "$COMMIT")"
@@ -82,7 +93,7 @@ echo "3. a change the gate does not see (feature 405 T41, D15)"
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
 S=$(mktemp -d); git -C "$S" init -q
-mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/docs/settings" "$S/docs/records"
+mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/docs/settings" "$S/docs/records" "$S/docs/generated"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
 printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$S/scripts/gates/l7r-gate.sh"; chmod +x "$S/scripts/gates/l7r-gate.sh"
@@ -93,7 +104,7 @@ printf 'done:\n\t@sleep %s\n' "$NAP" > "$S/Makefile"
 git -C "$S" add -A; git -C "$S" -c user.email=t@t -c user.name=t commit -qm base
 "$S/scripts/gates/l7r-gate.sh" preflight --root "$S" --tree-snap "$S/.git/gate-tree.json"
 ( cd "$S" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
-for _ in $(seq 1 50); do ( cd "$S" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done ) && break; sleep 0.1; done
+gate_stands "$S"
 DOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
 PYDOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/l7r/diagram/m.py","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
 CODE=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"x + 1","new_string":"x + 2"}}' "$S")
@@ -134,7 +145,7 @@ git -C "$C" init -q; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$N
 git -C "$C" add -A; git -C "$C" -c user.email=t@t -c user.name=t commit -qm base
 git -C "$C" worktree add -q --detach "$L"
 ( cd "$L" && setsid nohup make --no-print-directory done NO_CUTOFF=1 </dev/null >/dev/null 2>&1 & )
-for _ in $(seq 1 50); do ( cd "$L" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done ) && break; sleep 0.1; done
+gate_stands "$L" "--no-print-directory done"
 bash_of() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
 edit_of() { printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.md","old_string":"a","new_string":"b"}}' "$1"; }
 check "a commit in the clone: let through" 0 "$(run "$C" "$(bash_of 'git add -A && git commit -qm x')")"
