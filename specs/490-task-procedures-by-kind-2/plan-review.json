@@ -84,6 +84,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T62 (490 T02's close-out stopped at step 1: the lane's runner briefed its fix round before it did)": {
+   "sha256": "e61b2d2e02cfeba58258e0330c156dd22a6bdf8d07b35739bfbef59b85ecf35d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "bb2b6a972e84c5a3239d6eba1a81ee5a3a579ac54e870f0a9911af0c9d230b04",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -499,6 +511,52 @@
      "summary": "New escape case, one expected string changed to hold the kept name, and the printed form run through the guard; done when the escape is read before grep, rg and git grep and the three mentions are not",
      "class": "within",
      "why": "Enforces the requested behavior; the changed expectation follows from keeping the name and the mention is still asserted not to escape."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T62 (490 T02's close-out stopped at step 1: the lane's runner briefed its fix round before it did)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-1",
+     "summary": "A close-out's fix round is filed held from the run list (task-add CLOSE_OUT=), and close-out.js passes it, so only the close-out's own brief takes it",
+     "class": "within",
+     "why": "It is the second of the two routes the task line itself offers, and it keeps FR-010's scripted close-out running past step 1."
+    },
+    {
+     "id": "T62-2",
+     "summary": "The hold is placed whatever stands: a run list, the pause, or neither",
+     "class": "within",
+     "why": "The close-out's own brief lifts the hold in every case, so the fix round is still built at once; nothing asked for is dropped."
+    },
+    {
+     "id": "T62-3",
+     "summary": "A brief refused for another reason still stops the close-out, and the stop line names the command that takes the held task",
+     "class": "within",
+     "why": "The stop is existing behavior; the named command keeps the held task from being stranded silently."
+    },
+    {
+     "id": "T62-4",
+     "summary": "Not taken: reading the refusal as briefed and waiting for the runner's builder",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives, so choosing one leaves nothing undone."
+    },
+    {
+     "id": "T62-5",
+     "summary": "One-builder-per-task refusals unchanged, and other tooling filings still join the run list",
+     "class": "within",
+     "why": "Existing rules are kept; the change reaches only a close-out's fix round, the case the task names."
+    },
+    {
+     "id": "T62-6",
+     "summary": "POOL_TREES_KEPT_BUSY's run_list line and BUILDER_SCHEDULING_POLICY's ident.json are updated to match",
+     "class": "within",
+     "why": "Records of the changed behavior and its test file; no new rule."
     }
    ]
   }
