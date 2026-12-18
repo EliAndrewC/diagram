@@ -82,7 +82,7 @@ fn the_runner_s_threads_share_at_most_its_capped_arenas() {
 fn a_trim_gives_freed_memory_back() {
     let held: Vec<Vec<u8>> = (0..20_000).map(|i| vec![1; 1_000 + i % 13]).collect();
     // a block above them, so the freed run is no arena top that a free gives back itself
-    let pin = vec![1_u8; 64];
+    let pin = [1_u8; 64];
     drop(held);
     assert!(super::trim());
     assert_eq!(pin.len(), 64);

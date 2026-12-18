@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T19 repair r615 (the correctness tier could not take origin/main c09739063a into staging dbba5d422d: batch lane-571's landed work beside staging's later state)": {
+   "sha256": "5f8a80a6c5ff2f0b159b20cad1ba0198ef6710a12a89f63018ecf454e8050758",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (repair r615, checklist part A)": {
+   "sha256": "3a6a35baaf00136d591ace1669fe17c146b398c2dd019d2bdfd1dffe0d38190d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1734,6 +1746,58 @@
      "summary": "SC-002 end to end and SC-003's scratch clone, named on T27's task line, are run as T36, which lands before T07",
      "class": "within",
      "why": "The verification still happens, and before the move it guards; a split of one task's work into two in the same order, not a reduction of what was asked. Unchanged since round 1."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-18",
+   "blocks": [
+    "### T19 Approach (repair r615, checklist part A)",
+    "### T19 repair r615 (the correctness tier could not take origin/main c09739063a into staging dbba5d422d: batch lane-571's landed work beside staging's later state)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r615-1",
+     "summary": "Every unmerged path and the three feature directories take staging's side, undoing the rename detection's renumbering of the archive parts.",
+     "class": "within",
+     "why": "Main's added lines were each looked for on staging and main's files are mostly older states of staging's own; nothing the GM asked for is dropped, and develop can move again, which he asked for on 2026-12-17."
+    },
+    {
+     "id": "r615-2",
+     "summary": "Main's lint fix to the arena test (an array for vec!) is laid on top of staging's side.",
+     "class": "within",
+     "why": "Keeps the one code line only main held; no behavior changes."
+    },
+    {
+     "id": "r615-3",
+     "summary": "T29's plan stub is restored, its box being open on staging.",
+     "class": "within",
+     "why": "Keeps an open task's plan section that a hand-in dropped by mistake; narrows nothing."
+    },
+    {
+     "id": "r615-4",
+     "summary": "The validation setting stays on, staging's later value over main's earlier off.",
+     "class": "within",
+     "why": "The GM's own latest words, 2026-12-18 ~03:4xZ: turn the validation queue back on. His 2026-12-17 off was for the time between."
+    },
+    {
+     "id": "r615-5",
+     "summary": "Staging's later state is kept in elsewhere.rs (one Boxes alias), work_loop.rs (477 T751's park arms), T07's wait on T36 and the ticks of T05, T22 and T23.",
+     "class": "within",
+     "why": "Main's duplicate or older form is not taken where staging already holds the same or later work; no requested behavior is lost."
+    },
+    {
+     "id": "r615-6",
+     "summary": "The hand-in defect that dropped T29's stub is filed as T38, to land before T07, not fixed in this merge.",
+     "class": "within",
+     "why": "The effect is repaired here and the cause is filed with a place in the order; the GM asked for no fix of it in this repair, and nothing is left unowned."
+    },
+    {
+     "id": "r615-7",
+     "summary": "No red run: the merge's stop is the red; done is an empty unmerged list and clean lane-crate builder checks, in one hand-in, a claim of impossibility going to the arbiter.",
+     "class": "within",
+     "why": "How the repair is shown to work. It does not claim or relax T19's own done-measure (the runner under 400 MB over a batch), which stays owed."
     }
    ]
   }

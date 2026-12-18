@@ -49,3 +49,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T36 [kind: mechanism/tooling] 489 T27's end-to-end checks: SC-002 (a test feature moved into a test successor, its task started, handed in, ticked and pushed by its old reference, its plan review found by the ledger's left/ reader and the push's plan gate) and SC-003's scratch clone with 477's and 485's directories removed; T27 built and unit-tested the 15 readers (rust/guard/shared speckit/moved.rs and its callers) but ran neither end to end (context cap); lands before T07
       research: rendering
+- [ ] T38 [kind: local/tooling] a hand-in that archives a ticked task's plan block drops another open task's stub beside it: 489 T27's (ec9d7c7ea8) cut plan/08-t27-to-t28.md by 57 lines, T27's block and the open T29's stub both, only T27's archived (archive/plan-done/011-T04-T27.md), so T29's box stood open on staging with no plan section until main r615 laid it back from origin/main; find the cause in the hand-in's apply or archive and refuse a hand-in that leaves an open box with no section
+      research: rendering
