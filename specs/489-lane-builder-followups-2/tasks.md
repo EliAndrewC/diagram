@@ -66,6 +66,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T71 [kind: local/tooling] make file-staged's request.md rollover (477 T411) moves sections into request/NN-*.md but leaves the reviewer notes' pointer lines naming request.md, so the next filing stops on the notes (process_coverage/notes.rs: the id line marks no block): 2026-12-18, RN-208..211's pointers into 489's request.md, rolled at 3de0312b0e, stopped the lane's sync of b6 and 489 T58's brief. Let the rollover rewrite every pointer naming a heading it moved, or let a pointer find its heading in the request's parts
       research: rendering
+- [ ] T72 [kind: local/tooling] the status line's builders segment (rust/gate/crates/lane/src/segment/active.rs, 477 T417) counts the lane's runners' own builders - lane repairs (main r<n>), batch fix-ups, the correctness tier's repairs - which stand outside the builder count (468 T219, builder_tree/count.rs), so it read '7 / 6 builders active' with six task builders and repair r622 (2026-12-18 ~15:50Z). Show them apart, as the GM asked (request.md, 2026-12-18): '6 + 1LR / 6 builders active', '4 + 1LR / 6 ...', a mark for each kind outside the count; the numerator the builders the count bounds
+      research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
