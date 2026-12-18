@@ -10,12 +10,32 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->"
     },
     {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/git.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/unsure.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
       "file": "rust/guard/src/guards/builder_confine_hooks.rs",
@@ -66,7 +86,11 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
+    "rust/guard/shared/src/tree/git.rs",
+    "rust/guard/shared/src/tree/unsure.rs",
     "rust/guard/src/guards/builder_confine_hooks.rs",
     "rust/guard/src/guards/builder_confine_hooks/stray.rs",
     "rust/guard/src/guards/builder_confine_hooks/tests.rs",
@@ -155,6 +179,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "485 T140"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -303,12 +331,32 @@
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/git.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/unsure.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
       "file": "rust/guard/src/guards/builder_confine_hooks.rs",

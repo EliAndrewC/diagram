@@ -1,3 +1,5 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool
+//
 // `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
 // clone each append rows to the one working-tree ledger, so a cycle's `git commit -- <the ledger>` carried the other's
 // uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the

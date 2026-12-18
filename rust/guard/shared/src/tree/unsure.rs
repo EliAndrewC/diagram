@@ -1,3 +1,5 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
+//
 // Where the shell MAY stand instead of where the walk puts it (477 T232): a `cd` that fails leaves the shell where it stood and
 // skips the rest of its and-or list, but the next list (after `;`, a lone `&` or a line's end) runs. WHY: on 2026-12-08 at
 // 20:58:52Z 477 T226's builder ran `cd <scratch>/477-t226-exp && ... git init r && cd r` with no such directory, and its next lines'
@@ -93,6 +95,7 @@ mod tests {
         (path.to_owned(), others)
     }
 
+    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
     #[test]
     fn a_line_after_a_cd_that_may_fail_lands_where_the_shell_stood_too() {
         // 477 T226's builder's shape: the next line runs in /s had the cd failed; the same list's write does not
@@ -111,6 +114,7 @@ mod tests {
         assert_eq!(lands("cd /a; cd /a; touch g"), [at("/a/g", &["/s/g"])]);
     }
 
+    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
     #[test]
     fn an_exit_on_the_failure_path_or_a_subshell_s_end_settles_the_place() {
         assert_eq!(lands("cd /a || exit 1\ntouch g"), [at("/a/g", &[])]);

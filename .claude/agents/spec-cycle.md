@@ -141,6 +141,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:
    - `plan-delta: no block of <feature>'s plan is owed a review` (a spec-only amendment, as a rule): nothing owed, on to step 6.
    - A refusal (exit 1 or 2): the cycle ends (step 7) with `plan-delta refused: <its first line>`.
+   <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
    - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim, any OPEN ITEMS still
      standing (step 1) appended, and a `NOT RULABLE` line in its reply ending the cycle as in step 3 (the guard passes a
      MODE 4 review unrouted; never resume a round's reviewer), wait with `cd <TREE> && make wait-reply FORM=plan-review
@@ -169,6 +170,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the
      spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
      changed, leave it. Never tick a box.
+   <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
    - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.

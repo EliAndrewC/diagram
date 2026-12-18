@@ -12,8 +12,11 @@ decisions that hold the rest.
   will not read and a tree with no registry, since a guard that cannot see the pool does not guess it. The open places are the
   ones a builder's work needs outside its tree: the scratchpad, `/tmp/l7r-check`, `/dev`, and the handoff and report directories
   its brief names. The scratchpad is opened by its prefix, `/tmp/claude-`, so every session's scratchpad is open, not the
-  builder's alone; why it is not narrowed to the builder's own is unexplained. The rest of the common git directory is
-  written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command names, so they pass unseen. When it fires:
+  builder's alone; why it is not narrowed to the builder's own is unexplained. A place the command makes by `mktemp`, known by
+  its template's closing `XXX`, is open where no git tree lies above it, since a fixture made there dirties no tree; one made
+  inside a tree (`mktemp -p <tree>`) dirties that tree and is refused. The rest of the common git directory is written by the
+  tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command
+  names, so they pass unseen. When it fires:
   write the same path in the builder's tree, which the refusal names, with `cd <tree> && <command>` in the same call. Its escape
   is for a job that truly lies outside the tree: `BUILDER_CONFINE_OK="<reason>"` in the Bash command, or for the Edit
   and Write tools, which carry no command, the dispatching session's brief line `BUILDER_CONFINE_OK: <reason>`, since only that
@@ -35,7 +38,7 @@ decisions that hold the rest.
   cycle's commit could sweep in what another had just staged. Its paths are asked of git - the staged ones, the tracked
   changes under `-a`, a pathspec's changed paths - and each must lie under the feature the message opens with (`<feature>:` or
   `<feature> <task>:`), or, with no message, the one feature the paths name. It holds these two agents alone, the ones that
-  commit side by side in one tree; every other session's and agent's commit passes. Instead:
+  commit side by side in one tree; every other session's and agent's commit passes this rule. Instead:
   `git -C <tree> commit -m '<message>' -- specs/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
   for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK="<reason>"`, for
   the one case the guard's refusal gives, `ledger_by_tool`'s: ledger rows already written without `COMMIT=`, all of them the

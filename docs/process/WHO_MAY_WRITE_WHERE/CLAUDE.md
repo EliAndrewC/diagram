@@ -4,8 +4,9 @@ Who may write where: a builder in its own pool tree, a spec agent commits its ow
 reset shell needs:
 
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
-  its task, any path opening `/tmp/claude-`, `/tmp/l7r-check`, `/dev` and the common git directory's `l7r-handoffs/` and
-  `l7r-reports/`; a pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane runner's headless builder;
+  its task, any path opening `/tmp/claude-`, `/tmp/l7r-check`, `/dev`, a fresh `mktemp` place in no git tree and the common git
+  directory's `l7r-handoffs/` and `l7r-reports/`; a pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane
+  runner's headless builder;
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged in the coordinator's tree too.
 

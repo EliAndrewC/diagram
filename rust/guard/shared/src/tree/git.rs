@@ -4,6 +4,7 @@
 
 use super::{known_place, path_write, resolve, strip_quote_chars, Env, Known, Write};
 
+// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 const GIT_WRITES: [&str; 17] = [
     "commit",
     "add",

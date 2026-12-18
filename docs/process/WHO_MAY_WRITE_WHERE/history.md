@@ -29,6 +29,8 @@
 - **Taken**: the guard, `builder_confined` (why.md; commit 56f48cd768); its replay of 2026-12-01's 260 builders' 4,753 writes
   refused 6, none a write into the coordinator's tree, and the fixes it found cut the wrongly refused to 2. The same commit
   opened these places from the start: `/dev/`, and the common git directory's `l7r-handoffs/` and `l7r-reports/`.
+- **Rejected**: opening `/tmp` by its prefix for the two refused writes that were fixtures in a fresh `mktemp` directory: a
+  `mktemp -p` place inside the coordinator's tree dirties it, and any other `/tmp` path has the scratchpad (commit 56f48cd768).
 - **Reopens**: a builder's correct work refused, or a write landing outside its tree unrefused.
 
 ## The lane runner's headless builder: unseen, or confined (2026-12-02, 468 T92)
