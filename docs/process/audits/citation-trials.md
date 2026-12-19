@@ -19,3 +19,6 @@ GATE_PREFLIGHT_FIRST (trial 1). The GM's words: `specs/486-one-writer-one-home/r
 The second round's trials 1-3 (490; figures: `docs/records/measurements/2026-12-18/citation-trials/`) - **adopted**: trials go on one at
 a time, at most five, the rollout waiting on the GM's go. Trial 3's conversion alone took 54 min and 5.3M agent tokens; its close-out
 was the cost, so 490 T68, T72, T77, T79 and T80 changed it before trial 4 (490 T81). Trial 4 costing more than that reopens it.
+
+Trial 4 (490 T81, BUILDER_TREES_FROM_POOL; figures: `docs/records/measurements/2026-12-19/citation-trials/`) - **left for more data**:
+it cost more than trial 3's conversion, so the decision above is open until its time and tokens are split by step.
