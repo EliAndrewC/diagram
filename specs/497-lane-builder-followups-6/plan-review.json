@@ -6,6 +6,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T02 (filed 2026-12-19: `make builder-next` offered 495 T40 with both tasks its line waits on open)": {
+   "sha256": "0b0493cbe1b2fc4f5b79f27c64ad498e52f059e06efe45e709267af9abc7486a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "397a5073a13df91c419dc24dbd04147de6bfd655f8165fd4151cb49913eea86d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16,6 +28,47 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T02 (filed 2026-12-19: `make builder-next` offered 495 T40 with both tasks its line waits on open)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-list",
+     "summary": "The wait clause takes a list of tasks and ranges, and the task is held until the last of them lands, for the set-down refusal, the scheduling policy and the builders' queue alike.",
+     "class": "within",
+     "why": "It is the defect the task line names, fixed at the one reading all three readers share."
+    },
+    {
+     "id": "T02-forms",
+     "summary": "The 'and' forms and the list form of 'a full day after T2, T4 land' are read too, though no leading clause uses the 'and' form today.",
+     "class": "within",
+     "why": "Other plain ways to write the same several-task wait; it widens the fix and leaves out no case."
+    },
+    {
+     "id": "T02-prioritize",
+     "summary": "make prioritize is left unchanged and its reading of several tasks is pinned by a test.",
+     "class": "within",
+     "why": "The task line itself says its pattern already takes the clause; the disagreement is removed from the side that was wrong, and the test enforces that."
+    },
+    {
+     "id": "T02-unparsed",
+     "summary": "A clause that does not parse is still no wait, failing toward a start the session sees named.",
+     "class": "within",
+     "why": "The standing behavior (451 T102, as the plan cites it); the task asks for several-task clauses to be read, not for unreadable ones to hold."
+    },
+    {
+     "id": "T02-holds",
+     "summary": "The builder does not clear the pool holds on 495 T40, T41 and T42; its report gives the session the command to run once the fix is on develop.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to clear the holds with this fix. builder-next runs develop's build, so clearing them earlier would have the old reading offer T40 again, the very defect being fixed. The clearing is deferred and handed over, not dropped: step 9 counts the cleared holds in what done means."
+    }
+   ]
   }
  ]
 }

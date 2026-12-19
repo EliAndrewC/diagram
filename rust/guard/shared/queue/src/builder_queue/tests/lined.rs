@@ -45,6 +45,20 @@ fn a_queue_line_s_waits_add_to_its_task_line_s_own() {
     assert_eq!((&b.states[0], &b.states[3]), (&State::Ready, &State::Ready));
 }
 
+// 497 T02: a clause naming several tasks joins each of them to the entry's waits, the day form's too.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_clause_naming_several_tasks_joins_each_to_its_entry() {
+    let (_d, clone) = world("lined-several", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 (waits: T1, T2 land) both\n- [x] T4 landed\n- [ ] T6 (waits: a full day after T2, T4 land) the day\n",
+    );
+    let b = board_of(&clone);
+    assert_eq!(b.states[0], State::Waiting("T1, T2".to_owned()));
+    assert_eq!(b.states[1], State::Waiting("T2".to_owned()));
+}
+
 // The plan review's round 1 (BLOCKED, T526-day-form): a `(waits: a full day after ...)` clause holds its entry a day past its tasks'
 // latest landing, as the set-down hook holds an unlisted task (451 T102), not only until they land.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.

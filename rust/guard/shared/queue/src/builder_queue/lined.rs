@@ -3,8 +3,8 @@
 // T01-T16 land)` dropped, and the runner dispatched 486 T17, the feature's closing audit, before T05-T16 landed: an unlisted task
 // was held by its line (the set-down hook's reading, `waits_on`), a queued one by its queue line alone.
 //
-// The tasks a line names are read in the set-down hook's forms - a `(waits: T<n> lands)` or `(waits: T<a>-T<b> land)` clause right
-// after the id's bracketed tags (its `landing`, the one reading), `after T<n>` in the line, and another open line's `lands before
+// The tasks a line names are read in the set-down hook's forms - a `(waits: T<n> lands)`, `(waits: T<a>-T<b> land)` or `(waits: T<a>,
+// T<b> land)` clause right after the id's bracketed tags (its `landing`, the one reading), `after T<n>` in the line, and another open line's `lands before
 // T<n>` - and join the entry's `waits=` as if written there ([`joined`]), so the queue's own rules judge them (ticked, promoted,
 // carried, on `develop` or `staging`) as they judge the rest. Only a task with a box, open or ticked, is named (a line naming no box
 // waits on nothing, as the set-down hook reads it), and never one of the entry's own tasks (a bundle goes to one builder). A `(waits:
