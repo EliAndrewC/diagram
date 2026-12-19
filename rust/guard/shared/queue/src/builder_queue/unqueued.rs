@@ -18,7 +18,7 @@
 
 use std::path::Path;
 
-// The closing and not-yet-open Status words, lowercased: [`l7r_records::speckit::CLOSING`]'s three, and the two that hold a feature back.
+// The closing and not-yet-open Status words, lowercased: [`l7r_records::features::CLOSING`]'s three, and the two that hold a feature back.
 const NOT_OPEN: [&str; 5] = ["done", "superseded", "withdrawn", "deferred", "draft"];
 
 // Is the spec text `spec` open and its last verdict FAITHFUL?

@@ -444,7 +444,7 @@ fn tasks(
     }
     // read strictly, then whole: its rolled-over parts too (477 T329)
     super::events::text_if_file(&d.join("plan.md"))?;
-    let plan_text = l7r_records::speckit::archive::plan_parts::full(d);
+    let plan_text = l7r_records::features::archive::plan_parts::full(d);
     out.extend(
         [
             "",
@@ -502,7 +502,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         return reply(text, String::new(), 0);
     }
     // a report past the md-size bar is cut into parts, as `make archive-split` cuts it (462 T555), archive/ or not (477 T245)
-    match l7r_records::speckit::archive::report::write(&d, &text) {
+    match l7r_records::features::archive::report::write(&d, &text) {
         Ok(parts) => reply(
             format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
             String::new(),

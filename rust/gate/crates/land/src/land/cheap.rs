@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
 use l7r_gate_task::tick::Section;
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;

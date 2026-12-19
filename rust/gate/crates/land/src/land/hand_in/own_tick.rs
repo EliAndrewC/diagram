@@ -171,10 +171,10 @@ pub(super) fn ticked(
         };
         // THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where these ticks close the feature, its report is written first, by
         // `make feature-report WRITE=1`'s writer, so the closing check reads it and the commit's `git add -A` takes it with the ticks
-        let text = l7r_records::speckit::tasks::all_text(&dir)?;
+        let text = l7r_records::features::tasks::all_text(&dir)?;
         let open: Vec<String> = own
             .iter()
-            .filter(|t| !l7r_records::speckit::tasks::archived(&text, t))
+            .filter(|t| !l7r_records::features::tasks::archived(&text, t))
             .cloned()
             .collect();
         let began = SystemTime::now();
@@ -187,8 +187,8 @@ pub(super) fn ticked(
             ));
         }
         for task in &own {
-            let text = l7r_records::speckit::tasks::all_text(&dir)?;
-            if l7r_records::speckit::tasks::archived(&text, task) {
+            let text = l7r_records::features::tasks::all_text(&dir)?;
+            if l7r_records::features::tasks::archived(&text, task) {
                 continue;
             }
             let mut ask = tick::Ask::with_env(&root, &dir, task, NOTE, &env);

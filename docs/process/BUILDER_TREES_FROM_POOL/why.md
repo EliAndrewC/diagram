@@ -22,7 +22,15 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
   refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
   take it.
-- **The one other removal: the layout migration's rollback.** `make layout-restore STEP=trees` undoes `make layout-move
+- **A free tree past the builder count goes by the tool.** Its cache serves no builder the count allows, and it fills the disk
+  every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free of the 15 asked, with 55 GB of cache in
+  three free trees, two of which were then dropped by hand, leaving 43 GB free. So each time a tree comes free, and before a
+  runner of the lane or the correctness tier stops at that floor, the pool drops every tree past its count (the count `make
+  builders-set` records, `L7R_BUILDER_POOL` over it, trees taken in the registry's order) that is free, has no uncommitted path,
+  stands at a commit `staging` or `develop` holds, and has no process or launched builder in it, the longest idle first. The
+  reason is written to the pool's log, and the runner asks the floor again. The price is a cold tree for the next builder that
+  needs one past the count, a repair's or a fix-up's, 14 to 30 minutes of its first checks.
+- **The other removal: the layout migration's rollback.** `make layout-restore STEP=trees` undoes `make layout-move
   STEP=trees`: it removes the trees that move made (the coordinator's, `b1` to `b6`, the check's, the lane's, the review's and
   the pages'), their build caches and their registry entries, warm or not, since it puts back the layout from before them (463
   plan, step 7's rollback). It takes no reason, and writes to the lane's log, not the pool's. It removes nothing at all while

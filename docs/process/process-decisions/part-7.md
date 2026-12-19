@@ -77,7 +77,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `docs/records/measurements/2026-11-27/t533-scratchpad-take/` - 462 T533: a one-off take of landed scratch (14.61 GB). **No decision**: a
   one-off clean-up; 462 T550 filed.
 - `docs/records/measurements/2026-11-27/t536-record-readers/` - 451 T536: who reads 451's large records whole, the before figure. **Adopted**,
-  as the case for the records' split (`rust/guard/shared/records/src/speckit/archive.rs` and `rust/gate/crates/plan/src/plan/once.rs` cite it).
+  as the case for the records' split (`rust/guard/shared/records/src/features/archive.rs` and `rust/gate/crates/plan/src/plan/once.rs` cite it).
 - `docs/records/measurements/2026-11-27/test-selection/` - 451 T342: a test selection would save 14 to 32 builder-minutes in 11.6 h. **Left for
   more data** then (three hung runs cost more than it saves; 451 T435 filed), later **adopted** as 451 T435's `make rust-test ONLY=`
   (`rust/gate/crates/rustc/src/rustc/only.rs`).

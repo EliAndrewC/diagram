@@ -3,7 +3,7 @@
 #
 # Usage: hookrun.sh <work-dir> <gitdir> <guard> <suite> <sha>          run one job: a suite, or one shard of a split suite
 #        hookrun.sh --jobs <dir> <suite>...                              each suite's job files: `<suite> <job>...` a line
-#        hookrun.sh --orphans <dir> <suite>...                           every shard whose suite is none of these (exit 1 if any)
+#        hookrun.sh --orphans <dir> <suite>...                           every shard whose suite is none of these, and every whole suite that is none (exit 1 if any)
 #        hookrun.sh --close <work-dir> <gitdir> <guard> <sha> <shard>... stamp a split suite green when every shard's job is
 #        hookrun.sh --sweep [<gitdir>]                                   remove killed runners' leftover directories, and bound the kept failed logs, once a run
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
@@ -182,13 +182,19 @@ case ${1:-} in
   done
   exit 0 ;;
 --orphans)
-  dir=${2:?dir}; shift 2; bad=""
-  for f in "$dir"/test-*.*.sh; do
-    [ -f "$f" ] && shard_k "$f" || continue
+  # A WHOLE SUITE ON NO ROSTER TOO (496 T31): only shards were read, so three suites ran nowhere and one stood red for 18 days unseen
+  dir=${2:?dir}; shift 2; bad=""; stray=""
+  for f in "$dir"/test-*.sh; do
+    [ -f "$f" ] || continue
+    shard_k "$f" || { case " $* " in *" ${f##*/} "*) ;; *) stray="$stray ${f##*/}" ;; esac; continue; }
     s=${f##*/}; s=${s%.*.sh}.sh
     case " $* " in *" $s "*) ;; *) bad="$bad ${f##*/}" ;; esac
   done
-  [ -z "$bad" ] && exit 0
+  [ -z "$bad$stray" ] && exit 0
+  for f in $stray; do
+    printf '\n\033[1mSUITE ON NO ROSTER: %s - make hooks-test never runs it\033[0m\n' "$f"
+    n=${f#test-}; printf '  fix: ln -s guard-shim.sh tests/hooks/%s for a guard of that name, else add %s to the names in the hooks-test recipe (Makefile), or remove it\n' "$n" "${n%.sh}"
+  done
   for f in $bad; do
     printf '\n\033[1mSHARD WITHOUT ITS SUITE: %s is a shard of %s, a suite no guard on the roster owns\033[0m\n' "$f" "${f%.*.sh}.sh"
     printf 'Nothing would ever run it (feature 451 D17: a shard is test-<name>.<k>.sh of a guard <name> make hooks-test runs).\n'

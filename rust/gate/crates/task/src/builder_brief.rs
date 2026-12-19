@@ -57,7 +57,7 @@ use l7r_lane::builder_brief::{
 use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
-use l7r_records::speckit::{marks, tasks};
+use l7r_records::features::{marks, tasks};
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -745,6 +745,7 @@ pub(crate) fn hinted(
         &key,
         &bundle,
         (&all, &common),
+        (&clone, env.staged),
         &mut notes,
     ) {
         Ok(c) => c,

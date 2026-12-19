@@ -217,17 +217,17 @@ impl<'a> Reader<'a> {
                         .and_then(|n| n.to_str())
                         .is_some_and(|n| n == key || n.starts_with(&format!("{key}-")))
                 })
-                .and_then(|d| l7r_records::speckit::tasks::all_text(&d).ok())
+                .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
                 .unwrap_or_default()
         });
         let ids: Vec<String> = tasks
             .iter()
-            .map(|t| l7r_records::speckit::tasks::id_key(t))
+            .map(|t| l7r_records::features::tasks::id_key(t))
             .collect();
         text.lines()
             .filter(|l| {
-                l7r_records::speckit::tasks::line_id(l)
-                    .is_some_and(|id| ids.contains(&l7r_records::speckit::tasks::id_key(id)))
+                l7r_records::features::tasks::line_id(l)
+                    .is_some_and(|id| ids.contains(&l7r_records::features::tasks::id_key(id)))
             })
             .flat_map(l7r_records::checks::arbiter::cited)
             .collect()

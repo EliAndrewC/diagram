@@ -100,19 +100,34 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     else {
         return Ok(false);
     };
+    let held = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some();
+    take(l, b, (&tree, held), (&line, by, beside))
+}
+
+// What the attempt whose output is `text` came to: 2 red, 0 green, -1 where it shows no end - and none while it shows none and a
+// gate still holds the lane's tree (`held`).
+fn code(text: &str, held: bool) -> Option<i32> {
+    let (end, red) = ended(text);
+    let code = if red { 2 } else { i32::from(end) - 1 };
+    (end || !held).then_some(code)
+}
+
+// [`adopt`]'s work on the attempt of the early line `line` in the lane's `tree`, whose lock a gate holds where `held`: runner `by`'s,
+// its gate beside the review where `beside`.
+fn take(
+    l: &Lane,
+    b: &Batch,
+    (tree, held): (&Path, bool),
+    (line, by, beside): (&Value, u64, bool),
+) -> Result<bool, String> {
     let at = line["attempt"].as_str().unwrap_or_default().to_owned();
     let output = std::fs::read_to_string(&at).unwrap_or_default();
-    let (end, red) = ended(&output);
     // its gate still running: the next poll reads it again
-    if !end && l7r_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some() {
+    let Some(code) = code(&output, held) else {
         return Ok(false);
-    }
-    let code = if red { 2 } else { i32::from(end) - 1 };
+    };
     if beside {
-        let head = super::git(&tree, &["rev-parse", "HEAD"])
-            .1
-            .trim()
-            .to_owned();
+        let head = super::git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
         let t1 = now_stamp(std::time::SystemTime::now());
         let fields = json!({"batch": b.id, "n": line["n"], "head": head, "done": code, "t0": line[fixup::T0], "t1": t1,
             "minutes": 0.0, "attempt": at, "adopted": by});
@@ -125,12 +140,12 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
         .as_str()
         .unwrap_or_default()
         .to_owned();
-    let events = log::lines_of(&log_path_in(&tree, &spec, l.env));
+    let events = log::lines_of(&log_path_in(tree, &spec, l.env));
     let span = (
         line[fixup::T0].as_str().unwrap_or_default(),
         now_stamp(std::time::SystemTime::now()),
     );
-    let place = Place::read(&tree, &events);
+    let place = Place::read(tree, &events);
     let output = output + &super::stream::steps(l.common, &events, (span.0, &span.1), &place);
     let reds = attribute::reds(&events, (span.0, &span.1), &place, &output);
     let head_start = fixup::head::of(&reds);
@@ -157,6 +172,9 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
         stray: Verdict::Unplaced,
         lint: head_start,
     };
-    fixup::owed(l, &b.id, &tree, &[], &mut out, false, &mut Fix::default())?;
+    fixup::owed(l, &b.id, tree, &[], &mut out, false, &mut Fix::default())?;
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests;

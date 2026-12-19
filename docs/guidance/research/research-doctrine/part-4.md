@@ -11,8 +11,8 @@ operative form of the citation rules (the footnote shape, the notes and the work
 auto-loads when a session edits the record; the archive and the download list are `research/downloads.md`.
 
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question. Run
-  the search pass (the `research-pass` agent runs one) before asking the GM and before writing "guess". The GM is asked
-  only when the record is silent or contradictory, and the ask says what was searched and found. A NEW rendering decision may
+  the search pass (the `research-pass` agent runs one) before asking the GM and before writing "guess". Where the
+  record is silent on a choice, take a knob or the easier route and say which; an ask that does reach the GM says what was searched and found. A NEW rendering decision may
   instead be drawn as a best guess labeled `UNRESEARCHED` (not yet searched), with no search and no absence note, onto the
   backlog `make research-backlog` lists by stage, each port stage's end working the items it touched; a search still runs first
   where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
@@ -30,12 +30,14 @@ auto-loads when a session edits the record; the archive and the download list ar
   wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `docs/gm-rulings.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
   `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
   `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
-  line with our research"*). A number set only to implement against
+  line with our research"*). Where a placer admits no candidate the answer is that room, never a relaxed rule, a dropped
+  feature or a refused map ([`placement/part-3.md`](../../engine/placement/part-3.md), "PLACED RIGHT, NEVER REPAIRED"). A number set only to implement against
   (an UNRESEARCHED or convenience size, reach or band) is a knob to move, never a target to defend; the round arbiter asks this
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
   says so at the point of change.
-- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10): each
+- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `specs/378-research-findings-checked-against-code/request.md`),
+  by a task of its own after the research tasks: each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of
   the code that decides it, checked by
   `impl-drift`, or, where no code decides it, recorded as implemented nowhere with what was searched (`implementation-check.md`). A DRIFTED claim is a result shown by `make
@@ -43,7 +45,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   fixed by restating the claim (the tolerance rule, constitution XIV v2.36.0); the code is fixed only if the feature's spec asks. `make impl-check F=<n>` says what is owed, and the
   closing check refuses until it reports nothing.
 - Every rendering decision is recorded in one of five classes - historically accurate, deliberate
-  deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding), the operative doc (the
+  deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding, with its sources), the operative doc (the
   rule), the point of change (the pointer) and the feature's spec under "Decisions Recorded". An
   unlabeled guess is the one failure.
 - Record the why of every research-driven rule and magic number beside the rule. Record a decision to

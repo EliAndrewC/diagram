@@ -72,7 +72,7 @@ fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
 // The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
 fn open_of(path: &Path) -> String {
     path.parent()
-        .and_then(|d| l7r_records::speckit::tasks::open_text(d).ok())
+        .and_then(|d| l7r_records::features::tasks::open_text(d).ok())
         .unwrap_or_default()
 }
 
@@ -174,7 +174,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
             }
             // the file its box stands in: a rolled-over part where one holds it (477 T330)
             let path = path.parent().map_or(path.clone(), |d| {
-                l7r_records::speckit::archive::tasks_parts::holding(d, &id)
+                l7r_records::features::archive::tasks_parts::holding(d, &id)
             });
             let file = path
                 .strip_prefix(clone)

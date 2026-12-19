@@ -14,7 +14,7 @@ use l7r_base::log::Entry;
 use l7r_base::plan_text::task_sections;
 use l7r_base::py_text::strip;
 use l7r_queue::guards::set_down_hooks::policy_departure;
-use l7r_records::speckit::py_path;
+use l7r_records::features::py_path;
 use serde_json::{json, Value};
 
 use crate::tick::text::re;
@@ -176,7 +176,7 @@ fn start(
     // the whole plan, its rolled-over parts too (477 T329)
     let section = if plan.is_file() {
         read_strict(&plan)?;
-        task_sections(&l7r_records::speckit::archive::plan_parts::full(&d)).remove(task)
+        task_sections(&l7r_records::features::archive::plan_parts::full(&d)).remove(task)
     } else {
         None
     };

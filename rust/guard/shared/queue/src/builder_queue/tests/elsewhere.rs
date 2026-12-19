@@ -1,5 +1,5 @@
 // 489 T04 (plan D6): `waits=` takes a qualified `<feature>:T<n>` beside the bare form, resolved through the task map
-// (`speckit/moved.rs`): one that resolves to the line's own feature is read as its bare id, one of another feature by that
+// (`features/moved.rs`): one that resolves to the line's own feature is read as its bare id, one of another feature by that
 // feature's box.
 
 use super::*;
@@ -31,7 +31,7 @@ fn a_qualified_wait_resolves_through_the_map_and_reads_its_own_features_box() {
         POOL,
     );
     put(
-        &clone.join(l7r_records::speckit::moved::MAP),
+        &clone.join(l7r_records::features::moved::MAP),
         "477 T5\t451 T1\t2026-12-16\n477 T6\t480 T2\t2026-12-16\n480 T2\t451 T3\t2027-01-04\n",
     );
     put(&clone.join("specs/9-none/tasks-done.md"), "- [x] T2 done\n");

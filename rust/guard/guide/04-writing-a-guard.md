@@ -14,10 +14,11 @@ clone is history.
 
 **Every guard, gate check and refusal of any kind ships in the same change as its test, and that test runs in the gate** (GM
 2026-08-24). `make hooks-test` turns the gate red for a guard with no suite, but only for one whose command stands in
-`scripts/hooks/`, is linked in `tests/hooks/` or is named in the target's recipe. For any other, the rule is the writer's to keep:
+`scripts/hooks/`, is linked in `tests/hooks/` or is named in the target's recipe. Two checks hold the rest (496 T31):
 
-- A new guard module gets its link in `tests/hooks/` (to `guard-shim.sh`), or nothing names it when it has no suite.
-- A suite that is written is put on that roster. A test that nothing runs cannot fail: the audit of 2026-08-24 found eight hook
+- A new guard module gets its link in `tests/hooks/` (to `guard-shim.sh`) and its suite `test-<guard>.sh`: a test of the guard crate
+  (`every_guard_has_its_link_and_its_suite`) refuses a guard of `guards()` with either missing.
+- A suite that is written is put on that roster: `make hooks-test` refuses one no name on it runs (`hookrun.sh --orphans`). A test that nothing runs cannot fail: the audit of 2026-08-24 found eight hook
   scripts with eight suites, and nothing that ran any of them.
 
 **A guard's message is terse** (GM 2026-09-26, on a ~1,500-character block message: a line of measurements *"probably just

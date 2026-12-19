@@ -46,6 +46,8 @@ and GV-08. All but XV-07 and GV-08 are rules about the constitution itself.
 
 ## For T11
 
+Done by T11, 2026-12-19: each row says where its rule stands. The list below is what stood before it.
+
 - Nearly every wanted row stands already in `docs/process/spec-kit-and-reviews/part-1.md` or `part-2.md`, which T13 renames. Part 2
   has 2,566 bytes left of its 20,000, part 1 has 8,301 (`wc -c`, 2026-12-18).
 - What those homes lack is named on the rows: XIII-01, XIII-07, XIII-08, XIII-16, XIII-18, XIII-20, XIV-05, XV-02a, XV-06, XVI-07,

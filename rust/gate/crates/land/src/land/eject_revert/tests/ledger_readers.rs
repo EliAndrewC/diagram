@@ -27,7 +27,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
     ),
     (
-        "rust/guard/shared/records/src/speckit/touch.rs",
+        "rust/guard/shared/records/src/features/touch.rs",
         "the started tasks whose edits a delta carries: the ledger a rider no task owns",
     ),
     (

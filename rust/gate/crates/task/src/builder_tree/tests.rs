@@ -396,7 +396,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     let first = run(&words(&["take", "T09", "9001"]), &root, &e);
     put(&root, "specs/9001-x/tasks-done.md", "- [X] T08 archived\n");
     // 451 T537: the archive split into parts, T08 is read there
-    l7r_records::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
+    l7r_records::features::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
@@ -737,6 +737,7 @@ mod prewarm_idle;
 mod rehand;
 mod repair;
 mod role;
+mod shed;
 mod staging_start;
 mod turn;
 mod unstarted;

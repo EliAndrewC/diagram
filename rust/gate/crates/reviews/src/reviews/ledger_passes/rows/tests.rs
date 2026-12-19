@@ -176,7 +176,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
         vec!["T9".to_owned()],
         r#"{"tasks": {"T9": {"reviewed": "2026-11-01"}}}"#.to_owned(),
     )];
-    l7r_records::speckit::archive::add_review(&repo.join("specs/449-x"), cut).unwrap();
+    l7r_records::features::archive::add_review(&repo.join("specs/449-x"), cut).unwrap();
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
     let record = |text: &str| put(&repo, "specs/449-x/plan-review.json", text);
     record("{");

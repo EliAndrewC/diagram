@@ -36,7 +36,7 @@ pub fn active_feature(root: &Rooted) -> String {
         return String::new();
     };
     // the state asked in process (feature 449 T118, `ask:449-T83-scope`); one the Python could not read answered "", which is not closed
-    let state = || l7r_records::speckit::state(&d).unwrap_or_default();
+    let state = || l7r_records::features::state(&d).unwrap_or_default();
     if !d.join("spec.md").is_file() || CLOSED.contains(&state().as_str()) {
         return String::new();
     }

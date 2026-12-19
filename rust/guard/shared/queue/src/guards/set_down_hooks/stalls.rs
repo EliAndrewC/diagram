@@ -114,7 +114,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
     // GUARD_EDIT_OK: 489 T27 - a new operation: a builder named by a moved task's old reference read where the task stands now
     let moved: Vec<(String, String)> = ids
         .iter()
-        .filter_map(|id| l7r_records::speckit::moved::moved_to(root, number, id))
+        .filter_map(|id| l7r_records::features::moved::moved_to(root, number, id))
         .collect();
     if moved
         .iter()
@@ -132,7 +132,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
         (
             rows(&git.join("task-starts.jsonl")).unwrap_or_default(),
             rows(&git.join("set-downs.jsonl")).unwrap_or_default(),
-            l7r_records::speckit::marks::all(&git),
+            l7r_records::features::marks::all(&git),
         )
     });
     features
@@ -159,7 +159,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
                             .max();
                         let marked = marks.iter().any(|m| {
                             field(m, "feature") == feature
-                                && l7r_records::speckit::marks::tasks_of(m).contains(id)
+                                && l7r_records::features::marks::tasks_of(m).contains(id)
                         });
                         let since_landing = start
                             .and_then(instant)
@@ -199,7 +199,7 @@ pub(super) struct Feature {
 // parts too); no other feature's tasks are read.
 fn numbered(root: &Path, number: &str) -> Vec<Feature> {
     let prefix = format!("{number}-");
-    l7r_records::speckit::feature_dirs(&root.join("specs"))
+    l7r_records::features::feature_dirs(&root.join("specs"))
         .iter()
         .filter_map(|d| {
             let name = d.file_name()?.to_string_lossy().into_owned();
@@ -208,7 +208,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
             }
             // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
             std::fs::read_to_string(d.join("tasks.md")).ok()?;
-            let text = l7r_records::speckit::tasks::open_text(d).ok()?;
+            let text = l7r_records::features::tasks::open_text(d).ok()?;
             Some(Feature {
                 boxes: open_boxes(&text),
                 landed: landings(root, &name).unwrap_or_default(),

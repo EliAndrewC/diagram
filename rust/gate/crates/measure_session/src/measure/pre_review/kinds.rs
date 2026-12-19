@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::change_kind::{lines, of, Tag, DOMAINS, KINDS};
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 
 use super::{task_keys, Change};
 

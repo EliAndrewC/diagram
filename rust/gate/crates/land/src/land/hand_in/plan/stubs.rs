@@ -13,7 +13,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::speckit::archive::plan_parts;
+use l7r_records::features::archive::plan_parts;
 
 // `plan` without each block of `task`'s unfilled stub (a heading headed by the task and its text to the next heading, the template's
 // block byte for byte, `template::stub_block`) where a block of the task that is no stub's stands in `plan` or in `rest` (the plan's
@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn a_stub_beside_its_section_in_a_part_is_dropped_and_an_unwritable_plan_said() {
         use l7r_gate_core::ci::fixtures::{git, put, repo};
-        use l7r_records::speckit::archive::plan_parts::{END, MARK};
+        use l7r_records::features::archive::plan_parts::{END, MARK};
         use std::os::unix::fs::PermissionsExt;
         let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
         let plan = format!("# P\n\n{MARK}\n- `plan/01-a.md`\n{END}\n\n{stub}");

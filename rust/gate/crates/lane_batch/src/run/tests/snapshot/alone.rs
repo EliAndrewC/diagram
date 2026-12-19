@@ -140,6 +140,9 @@ fn an_integrate_repair_alone_waits_for_its_tier_review_of_its_own_commit_and_a_c
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), before);
+    // nor where a run of it is taken again
+    assert_eq!(crate::run::snapshot::again(&l, &open(&w), &[]), Ok(()));
+    assert_eq!(w.lane().len(), before);
     assert_ne!(main_at(&w), sha);
     record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
@@ -562,4 +565,31 @@ fn a_gate_the_disk_floor_refused_stops_the_runner_with_the_alone_batch_open_and_
     assert!(repairs::read(&w.common).is_empty());
     assert_eq!(main_at(&w), main);
     assert_eq!(open(&w).id, "lane-1");
+}
+
+// 494 T61: the gate alone the floor refused drops the free clean tree past the builder count and gates again.
+#[test]
+fn a_gate_alone_the_disk_floor_refused_drops_the_free_tree_past_the_count_and_gates_again() {
+    use super::super::disk_floor::{floor_lines, spare};
+    let w = alone_world_with("lane-alone-shed", false, &floor_lines("floor-at"));
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    let (cache, b9) = spare(&w);
+    w.filing("rust/x/src/more.rs", "pub fn y() {}\n");
+    let main = main_at(&w);
+    std::fs::write(w.common.join("floor-at"), "0").unwrap();
+    let named = cache.to_string_lossy().into_owned();
+    let env = |k: &str| {
+        if k == "L7R_BUILDER_CACHE" {
+            return Some(named.clone());
+        }
+        quiet_env(k)
+    };
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert!(!b9.exists());
+    assert!(repairs::read(&w.common).is_empty());
+    assert_ne!(main_at(&w), main);
 }

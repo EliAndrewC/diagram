@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::put;
 // 477 T330: the landing's open-tasks reader reads a tasks.md rolled over into `tasks/` parts whole, a plain one as it stands.
 #[test]
 fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
-    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let t = TempDir::new("land-tasks-read");
     let d = t.join("999-x");
     put(&d, "tasks.md", "# Tasks\n\n- [ ] T02 two\n");

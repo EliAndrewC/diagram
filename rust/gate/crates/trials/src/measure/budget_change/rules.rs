@@ -156,7 +156,7 @@ fn ruled_by(
         alternatives.join("|")
     ));
     for path in logs.iter().filter(|p| p.is_file()) {
-        for line in l7r_records::speckit::splitlines(&read(path)?) {
+        for line in l7r_records::features::splitlines(&read(path)?) {
             let Ok(r) = loads(line) else {
                 continue;
             };
@@ -206,7 +206,7 @@ pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
         return Ok(vec![]);
     };
     let body = after.split_once("\n## ").map_or(after, |(b, _)| b);
-    Ok(l7r_records::speckit::splitlines(body)
+    Ok(l7r_records::features::splitlines(body)
         .into_iter()
         .filter_map(|ln| {
             ln.strip_prefix("- ")

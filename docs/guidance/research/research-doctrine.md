@@ -22,8 +22,10 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   deliberate departures from literal reality (features drawn larger than true scale for legibility
   while keeping *relative* sizes roughly honest). This protects against having to redo the research
   when memory fades or the context window rolls over, and applies to any generator, not just
-  the settlement engine.
-- **And the sources.** Every research finding names its sources, registered by key in
+  the settlement engine. A finding that led us to REJECT a design is written down too, so that no
+  later pass designs it again.
+- **And the sources.** Every research finding names its sources, wherever it is first written down -
+  `research/`, a feature's `research.md` or anywhere else - registered by key in
   `research/sources/` with what each was used for and the URL where it can be read (`URL: none -
   <why>` when there is none), because the interactive map owes its reader the source behind each
   claim. Primary and scholarly work first, then serious references (and an encyclopedia article's
@@ -74,7 +76,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   `CLAUDE.md`, "A source the GM is to fetch by hand".
 - **WHAT THE RECORD IS FOR - the reader who will click on it** (GM 2026-08-26, constitution XII).
   Every map has an interactive HTML rendering: a player hovers a feature, sees it highlighted,
-  clicks it and learns what it is, why it is there, and whether that is **historically accurate**, a
+  clicks it and learns what it is, why it is there (the GM's own account of that reader: part 1, "What the
+  record is for, in the GM's words"), and whether that is **historically accurate**, a
   **deliberate deviation** (the SETTING differing from the history it is based on - Legend of the
   Five Rings canon; showing a feature type on the sheet - the near samurai estate; a priced
   trade-off), a **map drawing convention** (a glyph drawn at a different scale or color than the
@@ -97,8 +100,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   `Evidence:`, a feature number, a task id, an engine identifier, a fetch verdict - is an HTML
   comment; and nothing in the entry says what it used to say or when it was corrected (*"we can look
   it up in our version control history"*). The `record-format` agent checks all three on every
-  question whose visible words changed (`make record-owed`, feature 311) beside `quote-check`; `tests/interactive/test_record_format.py` holds the mechanical
-  shapes. The sensibility in full: the research directory's `CLAUDE.md`, "Who the record is for".
+  question whose visible words changed (`make record-owed`, feature 311) beside `quote-check`, the
+  mechanical shapes raised for it by `make record-prepass`. The sensibility in full: the research directory's `CLAUDE.md`, "Who the record is for".
 - **Record a decision to ACCEPT a limitation, and the alternatives that were declined (REQUIRED)**
   (GM 2026-08-17, `docs/gm-rulings.md`, "Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17)"). The rule above covers a decision that produced a
   rule; this covers the other kind - where we looked at something imperfect and deliberately chose
@@ -113,17 +116,23 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   will meet the map.
 - **RESEARCH BEFORE YOU ASK FOR A RULING (REQUIRED)** (GM 2026-08-18, constitution XII). A question
   about how a place was actually built, farmed or lived in is a RESEARCH question. Run the search
-  pass FIRST; the GM is asked only when the record turns out silent or contradictory, and the ask
-  must say what was searched, what was found, and why it does not settle the matter. This binds the
+  pass FIRST: *"This is a category of question which should ALWAYS be based on historical research
+  when possible, so I should only be asked for a ruling on this kind of question when a research pass
+  has already been done and has turned out to be inconclusive."* A record silent on a choice is no
+  question for the GM either (the knob ladder's last rung, below). An ask that does reach them, on
+  taste or canon, says what was searched, what was found, and why it does not settle the matter. This binds the
   review loop hardest, because that is where these surface: a reviewer writing *"this wants a
   one-line ruling"* has identified a QUESTION, not delegated it.
 - **A GUESS IS THE LAST RESORT - RUN THE RESEARCH PASS FIRST, ALWAYS (REQUIRED)** (GM 2026-08-26).
   Not only before asking the GM: before making ANY decision about how a place was built, farmed,
   planted or lived in whose answer you do not know - from the GM, a reviewer, a test or your own
-  doubt, however small. The "guess" label is for a record that was searched and found silent. *"That
-  is the kind of project that this is."*
+  doubt, however small. The "guess" label is for a record that was searched and found silent. *"if a
+  question came up where we had to make this kind of a decision and we didn't know what the research
+  would show, we should just always do the research. because that is the kind of project that this is."*
   **Restated 2026-11-25 (feature 451 T236): a RESEARCH BACKLOG.** Told that of eight hamlet searches in
-  two days two changed what is drawn, the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"; offered the rule, *"yes please"*. So a NEW rendering decision may be drawn as a best guess
+  two days two changed what is drawn, the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess": *"maybe the procedural change here is to not stop and kick off research. In all of these situations
+  right away, but rather to have some kind of research backlog. Where we make a best guess about what to render, and then note it
+  as being something that is unresearched ... unresearched would mean that we know we have not yet checked"*; offered the rule, *"yes please"*. So a NEW rendering decision may be drawn as a best guess
   labeled **UNRESEARCHED** with no search and no absence note - on its page item (`data-label="UNRESEARCHED"`)
   or its code claim (`<label> - UNRESEARCHED`) - and the research is a backlog, not a stop: `make
   research-backlog [STAGE=]` lists every UNRESEARCHED claim and page item by the code it belongs to, and each
@@ -141,12 +150,13 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   research shows a thing was genuinely done more than one way, do NOT pick the reading you prefer:
   make it a **tunable knob with per-settlement variance**, rolled from the map's own seed like every
   other knob. The reason is a project goal rather than a historical one - these maps exist for
-  players who must tell one settlement from another at a glance, so *"we want settlements which are
-  within historical norms while being as different from one another as is justifiable by our
-  historical research"*. Every place the record permits two forms is a place two maps can honestly
+  players who must tell one settlement from another at a glance: *"One of our goals in this map
+  generation project is to be able to produce settlements which are within historical norms while
+  being as different from one another as is justifiable by our historical research."* Every place the record permits two forms is a place two maps can honestly
   differ, and picking one throws that away permanently. The ladder: research it; if decisive,
-  implement what it says; if it supports two forms, add the knob; only if it is silent does the GM
-  rule. (The "calibrated liberty" clause covers a DEGREE along a continuum - how large, how dense,
+  implement what it says; if it supports two forms, add the knob; if it is silent, or contradicts
+  itself, take a knob or the easier route and say which, never a ruling of the GM's (part 1, the
+  ladder). ("Calibrated liberty", part 1, covers a DEGREE along a continuum - how large, how dense,
   how often - never a choice between distinct FORMS.)
 - **A FORM ATTESTED ONLY IN MODERN SOURCES IS ELIMINATED FROM THE PREMODERN MAPS (REQUIRED)** (GM
   2026-09-28: *"We should eliminate anything which is only modern"*; and of the dike crops, that nothing appearing only on modern lists stays, `specs/280-modern-only-sweep/request.md`, "The GM's request (verbatim)"). A form earns a place on a map, or a value in a
@@ -163,7 +173,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
 
 This file is split by its own headings into 4 parts, each within the 20,000-byte bar (484 T37); a section is read in the part that holds it:
 
-- [part-1.md](research-doctrine/part-1.md): China first, then Japan; Do not put a question to the GM that our documentation or history already answers; The record is written per entry, and the pages are assembled (feature 258, GM 2026-09-20); Every cited source is archived, privately (feature 309, GM 2026-10-02)
+- [part-1.md](research-doctrine/part-1.md): The historical grounding bookends; Calibrated liberty; What the record is for, in the GM's words; China first, then Japan; Do not put a question to the GM that our documentation or history already answers; The record is written per entry, and the pages are assembled (feature 258, GM 2026-09-20); Every cited source is archived, privately (feature 309, GM 2026-10-02)
 - [part-2.md](research-doctrine/part-2.md): What enforces each citation rule (feature 312, FR-005)
 - [part-3.md](research-doctrine/part-3.md): What enforces each citation rule (feature 312, FR-005) (continued)
 - [part-4.md](research-doctrine/part-4.md): The research rules of the root CLAUDE.md, in full

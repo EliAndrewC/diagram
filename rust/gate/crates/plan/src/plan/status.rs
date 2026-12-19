@@ -400,10 +400,10 @@ pub(super) fn tick_held(
         owned = judged();
         &owned
     };
-    let tasks = l7r_records::speckit::tasks::joined(
+    let tasks = l7r_records::features::tasks::joined(
         // read whole, a rolled-over tasks.md's parts too (477 T330)
         &super::once::tasks(spec_dir),
-        &l7r_records::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
+        &l7r_records::features::tasks::done_text(spec_dir).unwrap_or_default(),
     );
     // a plan or record missing is held whatever the scope ([`finish`])
     let Base::Judged { text, sections, .. } = base else {
@@ -559,7 +559,7 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     else {
         return Vec::new();
     };
-    let tasks = l7r_records::speckit::tasks::joined(
+    let tasks = l7r_records::features::tasks::joined(
         &super::once::tasks(spec_dir),
         &super::once::tasks_done(spec_dir),
     );
@@ -845,7 +845,7 @@ pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
     let plan = super::once::plan_bytes(spec_dir);
     let review = std::fs::read_to_string(spec_dir.join(RECORD)).ok();
-    let done = l7r_records::speckit::archive::plan_done(spec_dir);
+    let done = l7r_records::features::archive::plan_done(spec_dir);
     judge(
         plan.as_deref(),
         review.as_deref(),

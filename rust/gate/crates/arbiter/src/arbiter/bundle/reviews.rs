@@ -436,7 +436,7 @@ pub fn feature_section(
         // the request whole, its parts too where it is split (477 T294)
         let dir = src.parent().unwrap_or(root);
         let text = if name == "request.md" {
-            l7r_records::speckit::archive::request::full(dir)
+            l7r_records::features::archive::request::full(dir)
         } else {
             std::fs::read_to_string(&src).map_err(fail)?
         };

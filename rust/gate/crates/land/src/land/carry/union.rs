@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::tasks::POINTER;
+use l7r_records::features::tasks::POINTER;
 
 use super::{boxes, keep_both, merge_file, once, Kind};
 
@@ -49,7 +49,7 @@ pub(in crate::land) fn pointed_sides(sides: Vec<String>) -> Vec<String> {
 }
 
 // `text` with tasks.md's pointer line under its title (or at its top) and a blank after it, once - where the tick lays it
-// (`l7r_records`'s `speckit::tasks::archive_text`).
+// (`l7r_records`'s `features::tasks::archive_text`).
 pub(super) fn pointed(text: &str) -> String {
     if text.lines().any(|l| l == POINTER) {
         return text.to_owned();

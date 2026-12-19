@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 use serde_json::{json, Value};
 
 use crate::tick::text::re;

@@ -31,8 +31,8 @@ fn split(clone: &Path, n: usize) {
         );
         writeln!(list, "- `{name}`").unwrap();
     }
-    let parts = l7r_records::speckit::archive::tasks_parts::MARK;
-    let end = l7r_records::speckit::archive::tasks_parts::END;
+    let parts = l7r_records::features::archive::tasks_parts::MARK;
+    let end = l7r_records::features::archive::tasks_parts::END;
     put(
         &d.join("tasks.md"),
         &format!("# Tasks\n\n{parts}\n{list}{end}\n{whole}"),

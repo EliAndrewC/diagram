@@ -37,9 +37,8 @@ use l7r_gate_reviews::reviews::tier_review::{self, State};
 use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
-use super::super::{
-    attempt_file, disk_floor, fixup, gate_lock, git, in_tree, landed_line, spec_of, stopped, Lane,
-};
+use super::super::attempt::{stop_of, stopped_by};
+use super::super::{attempt_file, fixup, git, in_tree, landed_line, spec_of, stopped, Lane};
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
 use crate::place::Place;
 use crate::{attribute, batch, log};
@@ -215,7 +214,11 @@ pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
                 // said before (a run taken again), it writes no second
                 State::Owed => {
                     let fresh = !super::review::said(l.common, id);
-                    return fresh.then(|| super::review::owed(l, &s)).unwrap_or(Ok(()));
+                    return if fresh {
+                        super::review::owed(l, &s)
+                    } else {
+                        Ok(())
+                    };
                 }
                 red @ State::Red(_) => {
                     let line = repair(
@@ -271,13 +274,11 @@ pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
                 format!("lane: batch {id}: make done ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
             );
         }
-        if let Some(line) = (code != 0).then(|| gate_lock::refusal(&output)).flatten() {
-            gate_lock::wait(l, id, n, &tree, line, &at)?;
+        // a refusal of the gate lock or the disk floor is no red (464 T88, 477 T755): no repair filed, the gate run again once the
+        // lock's holder ends or free trees past the builder count gave space (494 T61), else the runner stopped, the batch open
+        if let Some(stop) = (code != 0).then(|| stop_of(&output)).flatten() {
+            stopped_by(l, (id, &tree), n, &stop, &at)?;
             continue;
-        }
-        // the disk floor's refusal is no red either (477 T755): no repair filed, the runner stopped with the batch open
-        if let Some(line) = (code != 0).then(|| disk_floor::refusal(&output)).flatten() {
-            return disk_floor::stop(l, id, n, line, &at);
         }
         if code != 0 {
             let units = if units.is_empty() {

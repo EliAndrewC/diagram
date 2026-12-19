@@ -45,7 +45,7 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
 use l7r_records::checks::resolved;
-use l7r_records::speckit::{py_name, py_path, splitlines};
+use l7r_records::features::{py_name, py_path, splitlines};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply};

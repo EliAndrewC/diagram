@@ -340,7 +340,7 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 pub fn open(common: &Path) -> Vec<Repair> {
     open_with(
         common,
-        &mut l7r_records::speckit::tasks::TextsAt::new(common, "origin/main"),
+        &mut l7r_records::features::tasks::TextsAt::new(common, "origin/main"),
     )
 }
 
@@ -348,7 +348,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
 // own landed reading has already read most of the features this asks (470 T97: one `ls-tree` and the `cat-file`s a feature each
 // asked twice, 2026-12-04).
 #[must_use]
-pub fn open_with(common: &Path, ticks: &mut l7r_records::speckit::tasks::TextsAt) -> Vec<Repair> {
+pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsAt) -> Vec<Repair> {
     let dir = common.join(l7r_base::names::LANE_DIR);
     let entries = lines(&dir.join(FILE));
     if entries.is_empty() {
@@ -373,7 +373,7 @@ thread_local! {
 // them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
 fn open_in(
     common: &Path,
-    ticks: &mut l7r_records::speckit::tasks::TextsAt,
+    ticks: &mut l7r_records::features::tasks::TextsAt,
     entries: Vec<Value>,
     lane: &[Value],
     pool: &[Value],
@@ -512,17 +512,17 @@ fn open_in(
 // read as none and a landed entry opened again. A task the map moves is landed where its successor's box is ticked; one of a closed
 // feature (a feature the map moves tasks out of) that the map leaves, its directory gone, is landed - the move carries every open
 // task, so one it left was not open. A feature no move names whose directory the rev lacks (not landed there yet) is not closed.
-fn landed(ticks: &mut l7r_records::speckit::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
+fn landed(ticks: &mut l7r_records::features::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
             let (k, id) = t.split_once(':').unwrap_or((key, t.as_str()));
             let moves = ticks.moves();
             let from = (k.to_owned(), id.to_owned());
-            if let Some((k, id)) = l7r_records::speckit::moved::follow(&moves, &from) {
-                return l7r_records::speckit::tasks::archived(ticks.get(&k), &id);
+            if let Some((k, id)) = l7r_records::features::moved::follow(&moves, &from) {
+                return l7r_records::features::tasks::archived(ticks.get(&k), &id);
             }
             let closed = moves.iter().any(|m| m.from.0 == k);
-            (closed && !ticks.holds(k)) || l7r_records::speckit::tasks::archived(ticks.get(k), id)
+            (closed && !ticks.holds(k)) || l7r_records::features::tasks::archived(ticks.get(k), id)
         })
 }
 

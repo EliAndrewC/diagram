@@ -56,8 +56,12 @@ needed afterwards retired. What changed in what the gate tests:
   reserves and the web's settle draws (`ways/settle/`). `meta.roll_failures`, the roll's report on itself, is deleted
   with its writer: the settle's last resort drops only ordinary lanes and refuses by name (`ways/last_resort.py:WebRefused`)
   a web only the tree could mend or one that leaves a farmhouse or the reserved field unreached (research R9, R12).
-- **One predicate per rule, in the engine.** A rule's test body was lifted into an engine predicate that its placer
-  calls and its test calls (in the Python engine, its modules in git history since 2026-11-07, feature 444): every lane
+- **One predicate per rule, in the engine.** A rule coded in two places is a defect. The placer asks the predicate of each candidate
+  before placing it, and the check of the finished map calls the same one ([`placement/part-3.md`](placement/part-3.md), "PLACED RIGHT,
+  NEVER REPAIRED"). That check (`check` in `rust/phases/src/driver/check.rs`) is called by the cohort, the seed runs, `make maps`'
+  judging of a spec and the tests, and never inside the run that generates a map. Nothing refuses a call there. In the Python
+  engine (in git history since 2026-11-07, feature 444) a rule's test body was lifted into an engine predicate that its placer
+  and its test both called: every lane
   rule in `hamletgen/ways/law.py` (`LAW`, by name), every paddy-ring rule in
   `waterfields/ring_rules.py` (`ring_violations`), the overlap matrix in `overlap/registry.py` (`element_extents` +
   `pair_forbidden`, which `matrix_violations` also reads). The placer and its test cannot drift because they are one
@@ -65,9 +69,8 @@ needed afterwards retired. What changed in what the gate tests:
 - **The registry of what stands (M8).** Every footprint is recorded through one indexed registry that answers "may this
   kind lie on what is already here" by the matrix; every placer the matrix could refuse asks `Settlement.admits` first,
   and on a hamlet a record the matrix forbids raises `OverlapRefused` by name rather than landing on the map.
-- **The settle.** The web's last pass (`settle_the_web`) repairs until every lane-law predicate passes, cutting only
-  ordinary lanes or drawing reserved corridors, and the crossing-squaring moved into it, so no stage after the web
-  rewrites a lane.
+- **The settle** (the Python engine's, gone with it, and no model: it repaired). The web's last pass (`settle_the_web`) cut
+  ordinary lanes or drew reserved corridors until every lane-law predicate passed. By the rule above a lane is laid right or not laid.
 - **The retirements.** 84 finished-map tests and their helpers left the gate and quick trees, each with the placer that
   now decides its rule and the unit test that drives that placer on the violating case (research R8 is the ledger, with
   each test's cost). A finished-map test is KEPT for exactly one reason, named beside it in R8: a property no single

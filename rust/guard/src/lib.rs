@@ -292,6 +292,20 @@ mod tests {
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 
+    // EVERY GUARD HAS ITS SUITE (496 T31): `make hooks-test` finds a ported guard by its link in `tests/hooks/`, so a guard with no link
+    // ran no suite and got no GUARD WITHOUT A TEST line - scratch-sweep-hooks until 2026-12-19, its suite red unseen.
+    #[test]
+    fn every_guard_has_its_link_and_its_suite() {
+        let hooks = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/hooks"));
+        let here = |f: String| hooks.join(f).is_file();
+        let suite = |n: &str| here(format!("test-{n}.sh")) || here(format!("test-{n}.1.sh"));
+        let all = guards();
+        let bare = all.iter().map(|g| g.name);
+        let bare = bare.filter(|n| !here(format!("{n}.sh")) || !suite(n));
+        // the fix: ln -s guard-shim.sh tests/hooks/<guard>.sh, and its suite tests/hooks/test-<guard>.sh
+        assert_eq!(bare.collect::<Vec<_>>(), Vec::<&str>::new());
+    }
+
     // The guards' fixed order, by name (moved out of the test below when it passed its line limit, 451 T285).
     const ORDER: &[&str] = &[
         "pair-hooks",

@@ -45,6 +45,7 @@ use l7r_base::names::own;
 use serde_json::Value;
 
 pub mod kept; // GUARD_EDIT_OK: 477 T371 - a slow guard: the logs' lines a reader reads, kept by the logs' growth
+pub mod promotion; // GUARD_EDIT_OK: 494 T58 - the repair promotion waits for, read for the critical build slot
 pub mod tail; // GUARD_EDIT_OK: 477 T733 - the logs read once, their appended bytes alone after
 pub mod write;
 

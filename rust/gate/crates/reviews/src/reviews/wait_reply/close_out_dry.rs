@@ -788,3 +788,6 @@ fn the_third_run_is_sorted_by_the_diff_since_the_second() {
 
 // the process-drift step's own cases (490 T80, T91)
 mod drift;
+
+// a feature at the task cap, and one task a source file (494 T62)
+mod cap;

@@ -233,7 +233,7 @@ fn cli_at(args: &[String], root: &Path) -> Reply {
 // The command line `args`, each subcommand run ([`cli`]'s, its task arguments already resolved).
 fn dispatch(args: &[String]) -> Reply {
     // the state rule's close check (477 T07): a feature whose only open box is the GM review reads closed only where it passes
-    l7r_records::speckit::ask_close_check(close_owed);
+    l7r_records::features::ask_close_check(close_owed);
     match args.first().map(String::as_str) {
         Some("stamp") => stamp::cli(
             &args[1..],

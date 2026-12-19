@@ -147,7 +147,7 @@ pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
 }
 
 // THE FULL LINES AN EDIT ADDED AND CUT (468 T02), on its `PostToolUse` line: `adds` and `cuts`, each line's digest, read from the
-// file as the edit left it (`speckit::touch::edit_lines_of`), so a landing's ruling holds a file another task edited only where the
+// file as the edit left it (`features::touch::edit_lines_of`), so a landing's ruling holds a file another task edited only where the
 // delta's diff carries one of those lines. None on a `replace_all`, an unreadable file, or a `new_string` not found once in it.
 fn edit_lines(out: &mut Map<String, Value>, ti: &Map<String, Value>, payload: &Value, new: &str) {
     if text_of(payload.get("hook_event_name")) != "PostToolUse"
@@ -159,7 +159,7 @@ fn edit_lines(out: &mut Map<String, Value>, ti: &Map<String, Value>, payload: &V
         return;
     };
     let old = text_of(ti.get("old_string"));
-    if let Some(lines) = l7r_records::speckit::touch::edit_lines_of(&after, &old, new) {
+    if let Some(lines) = l7r_records::features::touch::edit_lines_of(&after, &old, new) {
         out.insert("adds".into(), Value::from_iter(lines.adds));
         out.insert("cuts".into(), Value::from_iter(lines.cuts));
     }

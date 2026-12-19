@@ -120,7 +120,7 @@ fn assignment_lists(text: &str) -> (String, String) {
         .ok()
         .flatten()
         .map_or_else(String::new, |c| c[1].to_owned());
-    let lines = l7r_records::speckit::splitlines(text);
+    let lines = l7r_records::features::splitlines(text);
     let mut blocks = Vec::new();
     for (i, line) in lines.iter().enumerate() {
         if BLOCK_HEAD.is_match(line).unwrap_or(false) {
@@ -310,11 +310,11 @@ pub fn cli(args: &[String]) -> Reply {
             2,
         );
     }
-    let record = l7r_records::speckit::py_path(&args[0]);
+    let record = l7r_records::features::py_path(&args[0]);
     let mut out = String::new();
     let mut bad = false;
     for b in &args[1..] {
-        let brief = l7r_records::speckit::py_path(b);
+        let brief = l7r_records::features::py_path(b);
         let said = read_strict(&brief).and_then(|text| {
             let (kind, n, detail) = load(&text, &record)?;
             Ok((kind, n, detail, refusal(&brief, &text, &record)?))
@@ -324,7 +324,7 @@ pub fn cli(args: &[String]) -> Reply {
             Err(why) => return raised("brief-load", out, &why),
         };
         bad |= !why.is_empty();
-        let name = l7r_records::speckit::py_name(&brief);
+        let name = l7r_records::features::py_name(&brief);
         let counted = if detail.is_empty() {
             "-".to_owned()
         } else {

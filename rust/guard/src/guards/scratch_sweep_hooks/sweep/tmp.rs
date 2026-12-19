@@ -140,7 +140,7 @@ pub(super) fn landed(
     now: SystemTime,
 ) -> (Vec<(PathBuf, &'static str)>, Vec<u64>) {
     // a start and its `make task-unstart` read as no start (451 T359)
-    let text = l7r_records::speckit::marks::live_starts(
+    let text = l7r_records::features::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
     let since = now

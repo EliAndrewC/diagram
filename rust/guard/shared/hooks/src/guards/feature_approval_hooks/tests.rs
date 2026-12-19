@@ -564,7 +564,7 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
         "closed"
     );
     // 451 T537: split into parts at the revision, it reads closed as it did flat
-    l7r_records::speckit::archive::fold(std::path::Path::new(&d), true).unwrap();
+    l7r_records::features::archive::fold(std::path::Path::new(&d), true).unwrap();
     assert!(!std::path::Path::new(&format!("{d}/tasks-done.md")).exists());
     commit(&at, "split");
     assert_eq!(
@@ -574,7 +574,7 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
 }
 
 // A stand-in for the tree's gate launcher (477 T10): its `close-check --reasons-json specs/<dir> specs` owes one entry where the
-// feature's `close-owed` file is there, and nothing where it is not - the same fixture `speckit`'s tests hand the state rule as the
+// feature's `close-owed` file is there, and nothing where it is not - the same fixture `features`'s tests hand the state rule as the
 // gate's close check, so a feature reads alike whichever this test process asks.
 fn launcher(at: &str) {
     let d = format!("{at}/scripts/gates");
@@ -650,9 +650,9 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     std::fs::write(format!("{at}/specs/376-older/close-owed"), "owed\n").unwrap();
     assert_eq!(ask("376-older", None), Owes);
     assert_eq!(ask("377-new", None), Passes);
-    let passes: l7r_records::speckit::CloseOwed = |_| Ok(Vec::new());
-    let owes: l7r_records::speckit::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
-    let raises: l7r_records::speckit::CloseOwed = |_| Err("raised".to_owned());
+    let passes: l7r_records::features::CloseOwed = |_| Ok(Vec::new());
+    let owes: l7r_records::features::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
+    let raises: l7r_records::features::CloseOwed = |_| Err("raised".to_owned());
     assert_eq!(ask("376-older", Some(passes)), Passes);
     assert_eq!(ask("377-new", Some(owes)), Owes);
     assert_eq!(ask("377-new", Some(raises)), Owes);

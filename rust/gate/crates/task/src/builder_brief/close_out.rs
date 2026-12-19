@@ -13,6 +13,9 @@
 // other brief of it is refused - the runner's ordinary brief of a run-list follow-up among them, which no session-scoped check
 // (`alive.rs`) sees. The close-out's own brief again (a restart) passes. A DECISION: no escape, as `run_held.rs` has none - the
 // close-out's report, or its stop, frees the tree.
+//
+// A ROUND FILED IN A SUCCESSOR (494 T62): where the procedure task's feature is at the task cap or Closed, the close-out files its round
+// in the successor and names the procedure task with its feature, `CLOSE_OUT=<feature>:T<n>`, the line reading `of <feature> T<n>:`.
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 
 use std::fmt::Write as _;
@@ -20,24 +23,30 @@ use std::path::Path;
 
 use l7r_base::builder_pool;
 
-use super::task_line;
+use super::{spec_of, task_line};
 use crate::builder_tree::Env;
 
 // The field of a `brief` line of the pool's log naming the procedure task whose close-out briefed it.
 pub(super) const FIELD: &str = "close_out";
 
 // What the brief of `bundle` of feature `key`, kind `kind`, asked as `close` (`CLOSE_OUT=`, empty for none) and as a repair or not
-// (`repair`), is: `Ok(true)` a close-out's round (its note pushed onto `notes`), `Ok(false)` an ordinary brief, else the refusal -
+// (`repair`), is, `all` the tasks of `key`, another feature's read in `clone` (`staged`: at `staging`): `Ok(true)` a close-out's round (its note pushed onto `notes`), `Ok(false)` an ordinary brief, else the refusal -
 // a malformed close-out, or any brief of a task a close-out's tree holds that is not that close-out's.
 pub(super) fn asked(
     (close, kind, repair): (&str, &str, bool),
     key: &str,
     bundle: &[String],
     (all, common): (&str, &Path),
+    (clone, staged): (&Path, bool),
     notes: &mut String,
 ) -> Result<bool, String> {
     if let Some((tree, by)) = holder(common, key, bundle).filter(|(_, by)| by != close) {
-        return Err(format!("builder-brief: refused - {key} {} is held for {key} {by}'s close-out fix round in {}: a second brief would start a second builder in its tree. Its close-out's report, or its stop, frees it\n", bundle.join(","), tree.display()));
+        let by = if by.contains(':') {
+            by.replace(':', " ")
+        } else {
+            format!("{key} {by}")
+        };
+        return Err(format!("builder-brief: refused - {key} {} is held for {by}'s close-out fix round in {}: a second brief would start a second builder in its tree. Its close-out's report, or its stop, frees it\n", bundle.join(","), tree.display()));
     }
     if close.is_empty() {
         return Ok(false);
@@ -50,17 +59,28 @@ pub(super) fn asked(
     let (true, [task]) = (kind == "fix" && !repair, bundle) else {
         return no("a close-out's fix round is one task briefed KIND=fix, no REPAIR=".to_owned());
     };
-    let Some(closed) = task_line(all, close) else {
-        return no(format!("{key} has no task {close}"));
+    let (home, id) = close.split_once(':').unwrap_or((key, close));
+    let other = if home == key {
+        String::new()
+    } else {
+        spec_of(clone, home, false, staged)?.1
+    };
+    let (named, text) = if home == key {
+        (id.to_owned(), all)
+    } else {
+        (format!("{home} {id}"), other.as_str())
+    };
+    let Some(closed) = task_line(text, id) else {
+        return no(format!("{home} has no task {id}"));
     };
     if !matches!(l7r_records::procedure::of(&closed), Some(Ok(_))) {
-        return no(format!("{key} {close} runs no procedure (its line carries no [procedure: <name>] tag), so it has no close-out; a close-out's fix round names the procedure task it closes"));
+        return no(format!("{home} {id} runs no procedure (its line carries no [procedure: <name>] tag), so it has no close-out; a close-out's fix round names the procedure task it closes"));
     }
-    let round = format!(" of {close}: ");
+    let round = format!(" of {named}: ");
     if !task_line(all, task).is_some_and(|l| l.contains(&round)) {
-        return no(format!("{key} {task}'s line names no fix round of {close} (the close-out files its round titled `<ident> <step> of {close}: ...`)"));
+        return no(format!("{key} {task}'s line names no fix round of {named} (the close-out files its round titled `<ident> <step> of {named}: ...`)"));
     }
-    let _ = writeln!(notes, "builder-brief: {key} {task} is {close}'s close-out fix round (CLOSE_OUT={close}): briefed past the scheduling policy's pick and the builder count, its tree held for the close-out");
+    let _ = writeln!(notes, "builder-brief: {key} {task} is {named}'s close-out fix round (CLOSE_OUT={close}): briefed past the scheduling policy's pick and the builder count, its tree held for the close-out");
     Ok(true)
 }
 

@@ -61,10 +61,10 @@ fn an_open_box_of_a_closed_feature_is_named_passed_over() {
     assert!(policy_closed::passed(&clone, &r)
         .iter()
         .all(|p| p.why == policy_closed::WHY));
-    assert!(l7r_records::speckit::closed_text(
+    assert!(l7r_records::features::closed_text(
         "**Status**: Withdrawn 2026-10-28"
     ));
-    assert!(!l7r_records::speckit::closed_text("**Status**: Open"));
+    assert!(!l7r_records::features::closed_text("**Status**: Open"));
 }
 
 fn commit(clone: &Path) {
@@ -96,7 +96,7 @@ fn commit(clone: &Path) {
 // left behind on purpose, and only the box filed in tasks.md after the close is named.
 #[test]
 fn a_box_a_part_held_at_the_close_is_not_named() {
-    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let (_dir, clone) = world("closed-parts", "");
     answered(&clone);
     feature(&clone, "9136-parts", "Done 2026-12-09 - every task ticked");

@@ -25,7 +25,7 @@ use std::path::Path;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_arbiter::arbiter::spec_owes;
 use l7r_gate_cohort::speckit_todo::affects_problem;
-use l7r_records::speckit::{feature, vocabulary, AFFECTS};
+use l7r_records::features::{feature, vocabulary, AFFECTS};
 
 use super::super::unfinished::git;
 use super::{must, must_raw};

@@ -259,7 +259,7 @@ pub(super) fn started(root: &Path, feature: &str, task: &str) {
     // the tree's own mark, as `make task-start` writes it, and its only one (476 T47: the legacy `.git/active-task` is the session
     // clone's mark of its main worktree, which the develop branch layout's checkout is not)
     unstarted(root);
-    l7r_records::speckit::marks::write(
+    l7r_records::features::marks::write(
         &root.join(".git"),
         root,
         json!({"feature": feature, "task": task}),
@@ -270,7 +270,7 @@ pub(super) fn started(root: &Path, feature: &str, task: &str) {
 
 // No task started in `root`: every mark gone.
 pub(super) fn unstarted(root: &Path) {
-    let marks = root.join(".git").join(l7r_records::speckit::marks::DIR);
+    let marks = root.join(".git").join(l7r_records::features::marks::DIR);
     if marks.exists() {
         std::fs::remove_dir_all(marks).unwrap();
     }

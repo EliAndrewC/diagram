@@ -8,7 +8,7 @@ use std::process::Command;
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_records::speckit::marks;
+use l7r_records::features::marks;
 
 use super::{
     builders, check, held, lane_path, lock, note, refused, reserved, save, some, text, Env, Pool,
@@ -69,11 +69,21 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
     reply(out, String::new(), 0)
 }
 
-// The registered tree `arg` names.
+// The registered tree `arg` names: its path, or its bare name (`b9`, 494 T61: refused as no pool tree on 2026-12-19).
 fn find(trees: &[Tree], arg: &str) -> Option<usize> {
-    trees
-        .iter()
-        .position(|t| marks::same_tree(&t.tree, Path::new(arg)))
+    trees.iter().position(|t| {
+        marks::same_tree(&t.tree, Path::new(arg)) || t.tree.file_name().is_some_and(|n| n == arg)
+    })
+}
+
+// What goes with a pool tree git has removed: git's record of it, its build cache (the path returned) and a `drop` line of the
+// pool's log saying `why`. Its registry entry is the caller's to take out.
+pub(super) fn forget(p: &Pool, env: &Env, tree: &Path, why: &str) -> PathBuf {
+    git(&p.clone, &["worktree", "prune"]);
+    let cache = builder_pool::cache(&env.cache, tree);
+    let _ = std::fs::remove_dir_all(&cache);
+    note(p, env, "drop", tree, why);
+    cache
 }
 
 // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
@@ -116,10 +126,7 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
     };
     let tree_text = tree.to_string_lossy().into_owned();
     git(&p.clone, &["worktree", "remove", "--force", &tree_text]);
-    git(&p.clone, &["worktree", "prune"]);
-    let cache = builder_pool::cache(&env.cache, &tree);
-    let _ = std::fs::remove_dir_all(&cache);
-    note(p, env, "drop", &tree, &env.reason);
+    let cache = forget(p, env, &tree, &env.reason);
     let mut said = format!(
         "builder-tree-drop: {tree_text} and its build cache {} are removed ({})\n",
         cache.display(),

@@ -11,8 +11,8 @@ use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_gate_core::change_kind;
 use l7r_queue::guards::event_log_hooks::verdict_of;
 use l7r_records::checks::reply::reply_of;
+use l7r_records::features::tasks::id_key;
 use l7r_records::ledger::cost::transcript;
-use l7r_records::speckit::tasks::id_key;
 use serde_json::Value;
 
 use super::{field, required, row_of, text, Pass};
@@ -332,8 +332,8 @@ fn held(
         // a closed task's entry may stand in the review's parts since the split (462 T545): read there where the live record has none
         let entry = get(tasks, task)?.cloned().unwrap_or_else(|| {
             let d = repo.join("specs").join(feature);
-            let parts = l7r_records::speckit::archive::review(
-                &l7r_records::speckit::archive::files(&d),
+            let parts = l7r_records::features::archive::review(
+                &l7r_records::features::archive::files(&d),
                 task,
             );
             parts["tasks"]

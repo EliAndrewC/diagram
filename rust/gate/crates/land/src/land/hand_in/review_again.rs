@@ -17,7 +17,7 @@ use std::path::Path;
 
 use l7r_base::plan_text::task_sections;
 use l7r_lane::lane_log;
-use l7r_records::speckit::archive::plan_parts;
+use l7r_records::features::archive::plan_parts;
 
 use super::Asked;
 

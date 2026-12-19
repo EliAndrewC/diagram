@@ -85,7 +85,7 @@ pub use reverts::REVERTS;
 // The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
 pub const GOAL: &str = "check-tier";
 // The `why` of a red snapshot's `owed` line.
-pub const RED: &str = "check-red";
+pub const RED: &str = l7r_lane::lane_log::promotion::RED;
 
 // THE CHECKS WHOSE RED IS REPORTED, NEVER EJECTED (464 T153): lint-changed's red is named under `reported` on the `run` and `moved`
 // lines and kept in the attempt file, `develop` moved over it, so the develop-to-main batch's landing gate lints it again and its one

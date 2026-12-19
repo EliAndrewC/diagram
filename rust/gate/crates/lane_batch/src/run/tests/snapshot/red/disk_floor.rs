@@ -49,3 +49,43 @@ fn a_base_s_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
     assert!(of(&w, "landed").is_empty());
     assert_eq!(open(&w).id, "lane-1");
 }
+
+// 494 T61: the base's gate the floor refused drops the free clean tree past the builder count and gates the base again.
+#[test]
+fn a_base_s_gate_the_disk_floor_refused_drops_the_free_tree_past_the_count_and_gates_again() {
+    let w = floor_world("lane-snapshot-floor-shed");
+    w.on_develop("T01", "a.txt", "a\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    on_main_alone(&w, "z.txt");
+    let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
+    let (cache, b9) = crate::run::tests::disk_floor::spare(&w);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &staging]);
+    git(&b9, &["checkout", "-q", "--detach", &staging]);
+    std::fs::write(w.common.join("bad"), "z.txt\n").unwrap();
+    std::fs::write(w.common.join("floor-at"), "0").unwrap();
+    let named = cache.to_string_lossy().into_owned();
+    let env = |k: &str| {
+        if k == "L7R_BUILDER_CACHE" {
+            return Some(named.clone());
+        }
+        quiet_env(k)
+    };
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    let stepped = step(&l);
+    assert!(!b9.exists(), "{stepped:?}");
+    assert_eq!(
+        of(&w, "again")
+            .iter()
+            .filter(|x| x["why"] == "floor")
+            .count(),
+        1
+    );
+    // the base gated again, red on its own path: a verdict, no stop at the floor
+    assert!(
+        !format!("{stepped:?}").contains("disk floor"),
+        "{stepped:?}"
+    );
+}

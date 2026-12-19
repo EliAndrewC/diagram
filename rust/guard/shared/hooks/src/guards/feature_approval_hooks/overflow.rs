@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_records::speckit::{feature_dirs, moved, py_name, successors, tasks, TASK_CAP};
+use l7r_records::features::{feature_dirs, moved, py_name, successors, tasks, TASK_CAP};
 
 // The overflow line's form, for a refusal to print; the date is the GM's standing words'.
 pub const FORM: &str = "**Approved**: overflow of <predecessor's number> (the GM, 2026-12-18)";

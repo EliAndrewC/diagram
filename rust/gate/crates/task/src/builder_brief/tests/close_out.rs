@@ -108,3 +108,40 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
         .iter()
         .all(l7r_base::builder_pool::Tree::free));
 }
+
+// RED FIRST (494 T62): a round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`
+#[test]
+fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
+    let (dir, root) = world("brief-close-out-successor");
+    closing(&root);
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n",
+    );
+    let e = env(&dir);
+    let ask = |task: &str, close: &str| {
+        let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", "", close]);
+        run(&asked, &root, &e, "")
+    };
+    for (task, close, said) in [
+        ("T06", "9001:T09", "builder-brief: refused - CLOSE_OUT=9001:T09: 9001 has no task T09\n"),
+        ("T06", "9001:T01", "builder-brief: refused - CLOSE_OUT=9001:T01: 9001 T01 runs no procedure (its line carries no [procedure: <name>] tag), so it has no close-out; a close-out's fix round names the procedure task it closes\n"),
+        ("T07", "9001:T05", "builder-brief: refused - CLOSE_OUT=9001:T05: 9002 T07's line names no fix round of 9001 T05 (the close-out files its round titled `<ident> <step> of 9001 T05: ...`)\n"),
+    ] {
+        let r = ask(task, close);
+        assert_eq!((r.code, r.stderr.as_str()), (2, said));
+    }
+    let none = ask("T06", "9009:T05");
+    let no_spec = "builder-brief: refused - no specs/9009-* in ";
+    assert!(none.stderr.starts_with(no_spec), "{}", none.stderr);
+    let r = ask("T06", "9001:T05");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let note = "builder-brief: 9002 T06 is 9001 T05's close-out fix round (CLOSE_OUT=9001:T05): briefed past";
+    assert!(r.stderr.contains(note), "{}", r.stderr);
+    // held for that close-out, whose own brief again is its own
+    let other = ask("T06", "");
+    let held = "builder-brief: refused - 9002 T06 is held for 9001 T05's close-out fix round in ";
+    assert!(other.stderr.starts_with(held), "{}", other.stderr);
+    assert_eq!(ask("T06", "9001:T05").code, 0);
+}

@@ -103,6 +103,31 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
     );
 }
 
+// A guard that stands in a shared crate has its suite's cases read as the guard crate's own do (490 T96).
+#[test]
+fn a_shared_crate_s_guard_has_its_suite_s_cases_read() {
+    let root = repo("pf-tested-shared");
+    tested_ident(&root, "");
+    put(
+        &root,
+        "rust/guard/shared/hooks/src/guards/x_hooks.rs",
+        &format!("fn f() {{}}\n{}", cite("//", ID)),
+    );
+    put(
+        &root,
+        "tests/hooks/test-x-hooks.sh",
+        "#!/usr/bin/env bash\necho \"1. WHAT PASSES\"\ncheck \"a read\" ok \"$(e)\"\n",
+    );
+    refs(&root);
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(
+        got[0].starts_with("tests/hooks/test-x-hooks.sh: 1 test of the code citing NEW_RULE names no rule of its card: a read - "),
+        "{}",
+        got[0]
+    );
+}
+
 #[test]
 fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_none_is_refused() {
     let root = repo("pf-tested-design");

@@ -3,20 +3,15 @@
 // against the base it was applied onto, so only the lines the work wrote are judged - never a `///` the workspace held before its
 // sweep, nor another task's.
 
-use super::Asked;
+use super::super::Land;
+use super::{own_check, Asked};
 
 // The refusal `check comment-form --delta` gives the work in its tree - each `///` or `//!` line it wrote, and the fix - and the
 // re-run; none where it is clean.
-pub(super) fn refusal(asked: &Asked) -> Option<String> {
-    let args = [
-        "comment-form".to_owned(),
-        "--delta".to_owned(),
-        asked.tree.to_string_lossy().into_owned(),
-    ];
-    let said = l7r_gate_core::delta_base::with(asked.base, || {
-        l7r_gate_checks::checks::cli(&args, asked.tree)
-    });
-    (said.code != 0).then(|| format!("comment-form refused a line the work wrote (477 T576) - run make comment-form-fix in the tree, then make builder-done again:\n{}", (said.stdout + &said.stderr).trim_end()))
+pub(super) fn refusal(own: Option<&Land>, asked: &Asked) -> Option<String> {
+    let tree = asked.tree.to_string_lossy();
+    let (code, said) = own_check::ask(own, asked, &["comment-form", "--delta", &tree]);
+    (code != 0).then(|| format!("comment-form refused a line the work wrote (477 T576) - run make comment-form-fix in the tree, then make builder-done again:\n{}", said.trim_end()))
 }
 
 #[cfg(test)]
@@ -42,9 +37,9 @@ mod tests {
             staged: true,
         };
         put(&tree, "rust/a/src/lib.rs", "// a plain doc\nfn a() {}\n");
-        assert_eq!(refusal(&asked), None);
+        assert_eq!(refusal(None, &asked), None);
         put(&tree, "rust/a/src/lib.rs", "/// a doc\nfn a() {}\n");
-        let why = refusal(&asked).unwrap_or_default();
+        let why = refusal(None, &asked).unwrap_or_default();
         let head = "comment-form refused a line the work wrote (477 T576)";
         assert!(why.starts_with(head), "{why}");
         assert!(why.contains("rust/a/src/lib.rs:1: `///`"), "{why}");

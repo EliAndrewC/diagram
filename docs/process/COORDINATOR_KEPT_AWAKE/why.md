@@ -75,7 +75,9 @@ Stop rule judges only at the end of a turn and only what it was written for, and
 - **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks, every 60
   s (GUESS), what the Stop rules hold a stop over - an owed item come due by its date or its condition, a free tree with work offered
   (`POOL_TREES_KEPT_BUSY`'s pick), a dispatch the lane owes, open owed items with nothing running - and a builder tree held 10
-  minutes (GUESS) with no live builder, which no Stop rule asks. It steps the lane-wait's own wait too, so the lane's lines need
+  minutes (GUESS) with no live builder and a command of any session's or agent's Bash tool still 20 minutes (GUESS: no CPU, no
+  output, no process started or ended), which no Stop rule asks: an agent's hung `find` stood an hour and a half on 2026-12-18 until
+  the GM saw it. The wake names its owner and the kill, and kills nothing, since a command may be meant to wait. It steps the lane-wait's own wait too, so the lane's lines need
   no second process. It wakes on a finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two
   minutes the GM gave in 477's `request/01-2026-12-08-a-task-s-box-ticks-when-it.md`), since a turn re-reads the whole context
   and a session at work has begun what it would be woken for; the lane's owed lines wake it at once, as the wait did, since a

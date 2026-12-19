@@ -129,16 +129,20 @@ fn a_saved_measurement_is_read_as_its_md_is() {
         "docs/process/NO_POLLING/measurements/a.log".to_owned(),
         "docs/records/measurements/2026-12-01/levers/rows.csv".to_owned(),
         "docs/records/measurements/2026-12-01/loose.txt".to_owned(),
+        // the scripts it ran (490 T95: 490 T92's conversion saved these two, and 5 crates' checks ran past 10 minutes)
+        format!("{run}/class.py"),
+        format!("{run}/probe.sh"),
+        "docs/records/measurements/2026-12-01/levers/run.py".to_owned(),
     ] {
         assert!(comments_only(&path, "a", "b"), "{path}");
         // new, then gone
         assert!(comments_only(&path, "", "b") && comments_only(&path, "a", ""));
     }
-    // a script or source there is code, and so is the same data anywhere else
+    // a Rust source or a manifest there is code, and so is the same data or script anywhere else
     for path in [
-        "docs/process/NO_POLLING/measurements/count.py",
-        "docs/process/NO_POLLING/measurements/results/x/commands.sh",
-        "docs/records/measurements/2026-12-01/levers/run.py",
+        "docs/records/other/run.py",
+        "docs/process/NO_POLLING/probe.sh",
+        "scripts/measurements/probe.sh",
         "docs/records/measurements/2026-12-01/levers/main.rs",
         "docs/records/measurements/2026-12-01/levers/Cargo.toml",
         "docs/records/measurements/2026-12-01/levers/rows",
@@ -152,6 +156,32 @@ fn a_saved_measurement_is_read_as_its_md_is() {
         "rows.tsv",
     ] {
         assert!(!comments_only(path, "a\n", "b\n"), "{path}");
+    }
+}
+
+#[test]
+fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
+    // 490 T95: 490 T92's conversion cited a setting, and `check process-idents --prune` took its one row out
+    let path = "docs/settings/process-citation-baseline.jsonl";
+    assert!(comments_only(path, "a\nb\nc\n", "a\nc\n"));
+    assert!(comments_only(path, "a\nb\nb\n", "b\n"));
+    // a row added, changed, moved or doubled, and the file new, gone or emptied, are code
+    for (old, new) in [
+        ("a\nb\n", "a\nb\nc\n"),
+        ("a\nb\n", "a\nB\n"),
+        ("a\nb\n", "b\na\n"),
+        ("a\nb\n", "a\na\n"),
+        ("", "a\n"),
+        ("a\n", ""),
+    ] {
+        assert!(!comments_only(path, old, new), "{old:?} to {new:?}");
+    }
+    // no other list is read so
+    for other in [
+        "docs/settings/md-size-baseline.jsonl",
+        "a/docs/settings/process-citation-baseline.jsonl",
+    ] {
+        assert!(!comments_only(other, "a\nb\n", "a\n"), "{other}");
     }
 }
 
@@ -189,24 +219,24 @@ fn the_verdict_reads_the_tree_s_delta() {
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments", "{why}");
     assert!(why.contains("the 6 changed file(s)"), "{why}");
-    // and the run it saves (490 T81's 90f2e86c04; 490 T90), a script beside it code
+    // and the run it saves (490 T81's 90f2e86c04; 490 T90), its scripts too (490 T95), a Rust source beside it code
     let saved = ident.join("measurements/results/2026-12-19T01-00-39Z");
     std::fs::create_dir_all(&saved).unwrap();
-    for name in ["commands.txt", "counts.tsv"] {
+    for name in ["commands.txt", "counts.tsv", "class.py", "probe.sh"] {
         std::fs::write(saved.join(name), "1\n").unwrap();
     }
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments", "{why}");
-    assert!(why.contains("the 8 changed file(s)"), "{why}");
-    std::fs::write(saved.join("count.py"), "print(1)\n").unwrap();
+    assert!(why.contains("the 10 changed file(s)"), "{why}");
+    std::fs::write(saved.join("count.rs"), "fn f() {}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
-    assert!(why.contains("1 of 9 changed file(s)"), "{why}");
-    std::fs::remove_file(saved.join("count.py")).unwrap();
+    assert!(why.contains("1 of 11 changed file(s)"), "{why}");
+    std::fs::remove_file(saved.join("count.rs")).unwrap();
     std::fs::write(root.join("docs/process/claims-index.json"), "{}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
-    assert!(why.contains("1 of 9 changed file(s)"), "{why}");
+    assert!(why.contains("1 of 11 changed file(s)"), "{why}");
     std::fs::remove_dir_all(root.join("docs")).unwrap();
 
     // code, past three files shortened; a file not text is code

@@ -607,7 +607,7 @@ fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
 // Is `task` one of the feature's own tasks: a box line of its tasks.md or tasks-done.md (feature 451 T179)?
 #[must_use]
 pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
-    let all = l7r_records::speckit::tasks::all_text(spec_dir).unwrap_or_default();
+    let all = l7r_records::features::tasks::all_text(spec_dir).unwrap_or_default();
     all.lines().any(|l| {
         TASK_BOX
             .captures(l)
@@ -625,7 +625,7 @@ static TASK_BOX: std::sync::LazyLock<fancy_regex::Regex> =
 // log, named T377 - in neither 451's plan nor its plan-done - and was read as the whole plan's, recording 18 of 451's owed blocks CLEAR
 // (observed 2026-11-23); the whole-plan reading of a task with no section stays for the feature's own tasks (T92's plan-stage review).
 fn accept_scope(spec_dir: &Path, trigger: &str, text: &str) -> Option<(Vec<String>, bool)> {
-    let done = l7r_records::speckit::archive::plan_done(spec_dir);
+    let done = l7r_records::features::archive::plan_done(spec_dir);
     let named = named_tasks(trigger);
     let sections = task_sections(text);
     let tasks: Vec<String> = named

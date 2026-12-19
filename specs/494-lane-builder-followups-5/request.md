@@ -66,3 +66,9 @@ His words, whole (T45's line of tasks.md shortens the first):
 > Since that keeps happening even though this has been in place for some time, do we need some enforcement for this?
 
 (the GM, 2026-12-19, at 02:00Z and 02:01Z. Copied from the session's transcript; the task line joins the two with an ellipsis)
+
+## 2026-12-17: a builder slot reserved for the promotion queue (494 T58)
+
+> Can we reserve a builder slot for the promotion queue?
+
+(the GM, 2026-12-17 ~01:4xZ. Copied from specs/477-lane-builder-followups/request.md, line 95, for 494 T58's task line)

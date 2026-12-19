@@ -12,8 +12,7 @@ are the form of every entry from here, new or revised:
    `make glossary`, which writes `research/assets/glossary.js`; every page loads it, and `assets/record.js`
    wraps every occurrence in the visible text - headings, prose, footnotes, never a code span - in the map's
    dotted-underline `.gl` span, the definition shown in the footnote box on hover. Nothing is wrapped by hand.
-   The gate holds the asset in sync and fails a term no modal and no page uses
-   (`tests/interactive/test_record_format.py`).
+   The push holds the asset in sync (`make glossary CHECK=1`). A term no modal and no page uses is taken out; nothing refuses one.
 2. **A note for a session is an HTML comment.** *"anything which is a note for you, which is to say a note
    for Claude code sessions, which are modifying these things, should be hidden in HTML comments. This
    includes, but is not limited to, references to spec kit features or the history of how things came to be
@@ -43,10 +42,9 @@ are the form of every entry from here, new or revised:
    support. The feature-195 absence note keeps its visible half - `no publicly readable source (searched
    YYYY-MM-DD: what was tried)` - and its provenance ("the passage came from `key`") is a comment in the `<li>`.
 
-**Two checks hold it**, the same split as feature 194's. `tests/interactive/test_record_format.py` holds the
-mechanical half at the gate: the fields are comments, every page loads the glossary, the asset equals its
-derivation, every term is used, and the shapes of session-speak and history that recurred (a feature number, a
-task id, a correction date, a fetch verdict, "used to say") are absent from the visible text. The
+**Two checks hold it**, the same split as feature 194's. `make record-prepass` finds the shapes of session-speak and history
+that recurred (a feature number, a task id, a correction date, a fetch verdict, "used to say"), and refuses nothing itself: each
+one it raises is ruled on by the agent, whose answer the push asks. The
 **`record-format` agent** (`.claude/agents/record-format.md`, Opus at medium effort, handed the listing of `make record-prepass Q=<NNNN>` in its prompt - feature 251) holds the half a
 test cannot: per section, the VOCABULARY that deserves a tooltip (with a definition drafted from the record),
 the SESSION NOTES still visible, and the HISTORY still visible, each quoted with the rewrite it proposes. Run
@@ -92,7 +90,11 @@ The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So
   at TWO moments: whenever a source's write-ups are added or changed (every new registry key), and BEFORE a session
   integrates a new source's numbers, claims or details into a map or a rule - a `research: physical` task's fifth
   box, `source-applicability confirmed` (constitution XII; `rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, from feature 211 on).
-  The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". A source it finds NOT-APPLICABLE is recorded
+  The GM (2026-09-07, `specs/211-citations-pages/request.md`): *"whatever subagent check we create in order to justify whether a source
+  is applicable to be used in the creation of our diagrams, that subagent check should also be run when we first begin to make use of
+  the source prior to integrating its numbers or claims or details into our maps. In that way, we might avoid, in the future,
+  accidentally pulling in numbers or making use of sources, which should not be used to drive the creation of these maps and
+  diagrams. That can be part of our procedures going forward."* A source it finds NOT-APPLICABLE is recorded
   as such in its write-up and listed for the GM; the assertions resting on it keep their label until the GM rules
   what the map should call them (spec 211 D5). The check of the record's 319 cited sources on 2026-09-07 is
   `specs/211-citations-pages/research.md` R3.
@@ -135,8 +137,7 @@ existed nowhere else. The GM asked for the rule files to move into the research 
 - **A rule the engine already encodes with its reasoning is not written a second time.** The page keeps the
   finding and the decision; the number lives in the code. Where the code's comment lacked the why the rule file
   carried, the why moved onto the page and the comment points at the anchor.
-- **Nothing in the tree names a retired rule file.** `tests/interactive/test_record.py` holds it - by path and by
-  bare basename, judged per reference - with the same exemptions as the converted-Markdown rule (`specs/`, the
+- **Nothing in the tree names a retired rule file**, by path or by bare basename (no check since the Python one went), with the same exemptions as the converted-Markdown rule (`specs/`, the
   guard replay corpus, `README.md`) plus the frozen pre-189 class fixture. The four pages this brought into
   being are `settlements.html` (the tiers, what a page states, waivers), `ways.html`, `presentation.html` (the
   drawing conventions, which say they are conventions) and `cities/sizing.html`.

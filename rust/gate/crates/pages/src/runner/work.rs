@@ -213,7 +213,7 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .output()
         .map_err(|e| format!("{script}: {e}"))?;
     let text = String::from_utf8(got.stdout).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-    Ok(l7r_records::speckit::splitlines(&text)
+    Ok(l7r_records::features::splitlines(&text)
         .iter()
         .map(|l| l7r_base::py_text::strip(l))
         .filter(|l| !l.is_empty())

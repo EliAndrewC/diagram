@@ -175,7 +175,7 @@ pub fn lines_keep(text: &str) -> Vec<&str> {
 // `str.splitlines()`.
 #[must_use]
 pub fn lines(text: &str) -> Vec<&str> {
-    l7r_records::speckit::splitlines(text)
+    l7r_records::features::splitlines(text)
 }
 
 // A file read as `read_text(encoding="utf-8")` (universal newlines).

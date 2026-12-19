@@ -15,13 +15,13 @@
 //   successor's, its bare references qualified (D7; [`records`]);
 // - ITS OWED REPAIRS: each open entry of the lane's `repairs.jsonl` naming it renamed to its successor and new ids (D10(a));
 // - A MAP LINE of `specs/task-map.tsv`, old to new with the date (D5), written and checked through the map's reader
-//   (`speckit::moved`): a map that does not read, or a line that would close a loop, refused before anything is written.
+//   (`features::moved`): a map that does not read, or a line that would close a loop, refused before anything is written.
 //
 // THE FILL (D8, FR-011, FR-012): each successor to `min(TASK_FILL, TASK_CAP - 1)` by FR-001's count, its own tasks among them;
 // while units remain, a further successor is claimed (`make claim SLUG=<the first successor's slug>-<n>`, D9), the first
 // successor's request.md and its `request/` parts copied into it and its tasks.md, plan.md, plan-review.json and queue.txt written.
 //
-// THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `speckit::withdrawn_box` reads, its line
+// THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `features::withdrawn_box` reads, its line
 // otherwise kept. Nothing is staged or committed: the session files the move (`make file-staged`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,10 +30,10 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::plan_text::{blocks, task_sections};
 use l7r_base::sha256;
-use l7r_records::speckit::archive::plan_parts;
-use l7r_records::speckit::archive::request;
-use l7r_records::speckit::tasks::{done_text, id_key};
-use l7r_records::speckit::{moved, successors, TASK_CAP, TASK_FILL};
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::archive::request;
+use l7r_records::features::tasks::{done_text, id_key};
+use l7r_records::features::{moved, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, reserve};
@@ -168,7 +168,7 @@ fn renamed(v: &Value, closing: &str, moved: &Moved) -> Value {
     }
 }
 
-// The map's text with each `(old, new)` appended, through the map's own reader (489 T04's `speckit::moved`): the map as it stands
+// The map's text with each `(old, new)` appended, through the map's own reader (489 T04's `features::moved`): the map as it stands
 // read first, a malformed line refused; a line whose new reference already leads back to its old one (`moved::would_loop`)
 // refused; and the text it would write read again, so the move never writes a map its readers cannot read.
 fn mapped(map: &str, lines: &[(String, String)], date: &str) -> Result<String, String> {
@@ -499,7 +499,7 @@ fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
         let new: String = text
             .split_inclusive('\n')
             .map(|l| {
-                let to = l7r_records::speckit::tasks::line_id(l)
+                let to = l7r_records::features::tasks::line_id(l)
                     .filter(|_| l.starts_with("- [ ] "))
                     .and_then(|id| moved.get(&id_key(id)));
                 match to {

@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::speckit::archive::{self, Part, BOUND};
+use l7r_records::features::archive::{self, Part, BOUND};
 use serde_json::{json, Map, Value};
 
 use super::sections::{blocks, leading_tasks, re, task_sections};

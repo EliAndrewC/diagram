@@ -239,7 +239,7 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let c = TRIGGER_FEATURE.captures(trigger).ok().flatten()?;
     // a plan round naming a task the map moved is read in the feature it moved to (489 T27, plan D10 (b))
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
-    let now = l7r_records::speckit::moved::feature_in(root, &number, trigger);
+    let now = l7r_records::features::moved::feature_in(root, &number, trigger);
     if now != number {
         return match core::spec_dirs(root, &format!("{now}-")).as_slice() {
             [one] => Some(one.clone()),
@@ -262,7 +262,7 @@ fn with_plan(root: &Path, d: &Path, parts: &mut Vec<String>, files: &mut Vec<Str
     parts.extend(plan_parts);
     if files.is_empty() && plan.is_file() {
         // plan.md and each rolled-over part it lists (477 T329), so the bundle carries the whole plan
-        let whole = l7r_records::speckit::archive::plan_parts::files(d);
+        let whole = l7r_records::features::archive::plan_parts::files(d);
         files.extend(whole.iter().map(|f| relative(f, root)));
     }
 }

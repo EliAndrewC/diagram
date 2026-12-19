@@ -28,7 +28,7 @@ fn a_task_started_is_marked_named_and_logged() {
     assert_eq!(said.stdout, "task-start: 9001-x T01 is the active task - its checks need its decisions ruled first (make decide)\n");
     // the task's own mark, naming its tree (451 T254)
     let mark = std::fs::read_to_string(
-        l7r_records::speckit::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
+        l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
     )
     .unwrap();
     let tree = root.to_string_lossy();

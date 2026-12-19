@@ -24,7 +24,7 @@ use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
-use l7r_records::speckit::{py_name, py_parent, splitlines};
+use l7r_records::features::{py_name, py_parent, splitlines};
 
 mod handoff;
 
@@ -89,7 +89,7 @@ fn py_pattern(key: &str) -> String {
 //
 // The file cannot be read (`Err(Ok(why))`, the Python's raise), or KEY is no regular expression (`Err(Err(why))`).
 pub fn lines(path: &Path, key: &str) -> Result<Vec<String>, Result<String, String>> {
-    let text = l7r_records::speckit::read_text(path).map_err(Ok)?;
+    let text = l7r_records::features::read_text(path).map_err(Ok)?;
     let all = splitlines(&text);
     let rx = l7r_base::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
     let hits: Vec<String> = all

@@ -5,7 +5,7 @@
 // It removes THIS TREE'S mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, 451 T369 - another tree's
 // mark of the same task stays; or the main worktree's one-mark file of before 451 T254 where that names it) and appends one `unstart` row a task the mark names to `task-starts.jsonl` -
 // `{"unstart": {"feature", "task"}, "tree", "utc"}` - which every reader of that file reads, with every earlier start of that task
-// in that tree, as no start (`l7r_records::speckit::marks::live_starts`, the one filter: a task started twice here and unstarted
+// in that tree, as no start (`l7r_records::features::marks::live_starts`, the one filter: a task started twice here and unstarted
 // once has no mark, and reads as not started). The row names its feature and task under `unstart`, never at its top:
 // a reader that has not met the filter then reads it as no task's row, not as a second start.
 //
@@ -22,7 +22,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::pyjson::dumps;
-use l7r_records::speckit::{marks, py_path};
+use l7r_records::features::{marks, py_path};
 use serde_json::{json, Value};
 
 use crate::tick::Raise;

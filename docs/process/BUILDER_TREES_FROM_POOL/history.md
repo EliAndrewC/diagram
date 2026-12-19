@@ -92,3 +92,12 @@
   directory, while the guard reads `b1` as a path from where git runs. process-drift could not tell; the guard's code says so.
 - **Taken**: the text stands and the code is to follow, filed as 490 T89.
 - **Reopens**: 490 T89's fix.
+
+## Where free trees past the count filled the disk (2026-12-19, 494 T61)
+
+- **Weighed**: the trees past the count dropped each time a tree comes free, against dropping them at the disk floor alone, which
+  would keep a repair's builder a warm tree past the count while the disk has room.
+- **Taken**: both moments, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a budget of
+  100, and `make cache-clean` could free nothing while a build ran. The drop by hand takes a tree's bare name (`b9`) too.
+- **Reopens**: the pool log's `drop` lines saying `past the builder count` followed by a `make` line within the hour on more than
+  a few days of a week: the trees are then in use past the count, and the count or the moment is wrong (a GUESS).

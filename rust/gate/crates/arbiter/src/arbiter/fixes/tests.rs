@@ -9,7 +9,7 @@ fn a_landing_naming_a_moved_task_is_read_as_its_new_reference() {
     let root = TempDir::new("arbiter-fix-moved");
     std::fs::create_dir_all(root.join("specs/489-next")).unwrap();
     std::fs::write(
-        root.join(l7r_records::speckit::moved::MAP),
+        root.join(l7r_records::features::moved::MAP),
         "477 T241\t489 T7\t2026-12-17\n",
     )
     .unwrap();

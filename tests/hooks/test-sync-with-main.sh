@@ -102,7 +102,7 @@ lock_held() { local i; for i in $(seq 1 1000); do flock -n "$1" true 2>/dev/null
 start() {
   local c="$1/main/.worktrees/c" task="${2:-T01}" t top g
   t=$(date -u -d "@$(git -C "$c" log -1 --format=%ct)" +%Y-%m-%dT%H:%M:%S).500Z; top=$(cd "$c" && pwd -P); g=$(common "$c")
-  # the tree's own mark, as `make task-start` writes it (`speckit/marks.rs`: <common>/task-marks/<feature>/<task>/<tree key>.json); the
+  # the tree's own mark, as `make task-start` writes it (`features/marks.rs`: <common>/task-marks/<feature>/<task>/<tree key>.json); the
   # one-mark file of before (`active-task`) is the main worktree's alone, and c is a linked worktree
   rm -rf "$g/task-marks"; mkdir -p "$g/task-marks/140-x/$task"
   printf '{"feature": "140-x", "task": "%s", "tree": "%s", "utc": "%s"}\n' "$task" "$top" "$t" \

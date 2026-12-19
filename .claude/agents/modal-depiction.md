@@ -320,18 +320,19 @@ sentence, why it is here, at this place - the story the place carries. A buildin
 applies. (inferred)
 
 **P5. Canon, not citation.** The GM's setting notes are canon: About states them directly, in the setting's voice, and they
-need no reference. Nothing may contradict them (checked against `make canon`), and nothing GM-only ever reaches a page
-(`interactive/CLAUDE.md`, "the map-notes block"). An invented detail beyond canon is allowed where it only fills out the
+need no reference. What an institution holds is stated as fact, never framed ("the temple holds that", "tradition says that",
+"the monks understand that"): doubt is in thin evidence and soft claims ("may", "some pilgrims find"). Nothing may contradict
+them (checked against `make canon`), and nothing GM-only ever reaches a page (`interactive/CLAUDE.md`, "the map-notes block"). An invented detail beyond canon is allowed where it only fills out the
 picture (the color of a curtain) and never where it would bind the setting (a name, a rite, a history); a detail of the second
-kind is put to the GM. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)"; the house rule "never invent setting details that contradict the GM's notes")
+kind is put to the GM. (GM, as P1; the house rule "never invent setting details that contradict the GM's notes")
 
 **P6. Real history it draws on is linked.** Where a particular thing rests on a real practice the record researched (Inari
 worship, vermilion pigment, a shrine's form), About may say so in a clause and the question is on the References tab, held to
-`modals.md` M14. No research is required for what is canon. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+`modals.md` M14. No research is required for what is canon. (GM, as P1)
 
 **P7. Lighter checking.** A particular modal gets `modal-form` under these rules and `modal-research` for canon (no
 contradiction, nothing GM-only) and for any linked research; it is not searched for gaps against the record (`modals.md` M15
-does not apply) and needs no research pass for its standard questions. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+does not apply) and needs no research pass for its standard questions. (GM, as P1)
 
 **P8. Voice.** `modals.md` M16-M19 hold, except that the setting's own names, ranks and rites are used freely - they are what
 the reader came for. (inferred)

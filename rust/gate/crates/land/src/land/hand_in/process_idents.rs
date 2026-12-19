@@ -5,20 +5,15 @@
 // regenerated, and the red reached `develop` and stopped every validation batch from lane-588. Only the problems the work's own
 // files name refuse; another task's red is the landing's.
 
-use super::Asked;
+use super::super::Land;
+use super::{own_check, Asked};
 
 // The refusal `check process-idents --delta` gives the work in its tree, its own lines each with its fix, and the re-run; none
 // where it is clean.
-pub(super) fn refusal(asked: &Asked) -> Option<String> {
-    let args = [
-        "process-idents".to_owned(),
-        "--delta".to_owned(),
-        asked.tree.to_string_lossy().into_owned(),
-    ];
-    let said = l7r_gate_core::delta_base::with(asked.base, || {
-        l7r_gate_checks::checks::cli(&args, asked.tree)
-    });
-    (said.code != 0).then(|| format!("process-idents refused the work, as the lane's gate would (489 T85) - mend each as its line says, then run make builder-done again:\n{}", (said.stdout + &said.stderr).trim_end()))
+pub(super) fn refusal(own: Option<&Land>, asked: &Asked) -> Option<String> {
+    let tree = asked.tree.to_string_lossy();
+    let (code, said) = own_check::ask(own, asked, &["process-idents", "--delta", &tree]);
+    (code != 0).then(|| format!("process-idents refused the work, as the lane's gate would (489 T85) - mend each as its line says, then run make builder-done again:\n{}", said.trim_end()))
 }
 
 #[cfg(test)]
@@ -45,9 +40,9 @@ mod tests {
             staged: true,
         };
         put(&tree, "rust/gate/new.rs", "fn a() {}\n");
-        assert_eq!(refusal(&asked), None);
+        assert_eq!(refusal(None, &asked), None);
         put(&tree, "rust/gate/new.rs", "pub const NEW: u32 = 6;\n");
-        let why = refusal(&asked).unwrap_or_default();
+        let why = refusal(None, &asked).unwrap_or_default();
         let head = "process-idents refused the work, as the lane's gate would (489 T85)";
         assert!(why.starts_with(head), "{why}");
         let line = "rust/gate/new.rs:1: the setting NEW (6)";

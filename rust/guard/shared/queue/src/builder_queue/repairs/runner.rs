@@ -232,7 +232,7 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
         return Vec::new();
     }
     let common = read.common();
-    let mut ticks = l7r_records::speckit::tasks::TextsAt::new(common, "origin/main");
+    let mut ticks = l7r_records::features::tasks::TextsAt::new(common, "origin/main");
     open_in(common, &mut ticks, entries, read.lane(), read.pool())
 }
 
@@ -246,7 +246,7 @@ pub(super) fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
         if entries.is_empty() {
             return Vec::new();
         }
-        let mut ticks = l7r_records::speckit::tasks::TextsAt::new(common, "origin/main");
+        let mut ticks = l7r_records::features::tasks::TextsAt::new(common, "origin/main");
         open_in(common, &mut ticks, entries, read.lane(), read.pool())
     })
 }

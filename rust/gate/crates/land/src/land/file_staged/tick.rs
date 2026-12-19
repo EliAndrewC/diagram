@@ -18,7 +18,7 @@ use std::path::Path;
 use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task::tick::{self, Env};
-use l7r_records::speckit::archive;
+use l7r_records::features::archive;
 
 use super::{common_dir, git, ground, lines, must, said, Door};
 

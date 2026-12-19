@@ -5,14 +5,14 @@
 // here in process over the .md files the work touches against the base it was applied onto - after the plan, the open tasks and the
 // request rolled over (`plan.rs`), so what stands refused is a file no tool rolls, refused in the writer's tree.
 
-use super::Asked;
+use super::super::Land;
+use super::{own_check, Asked};
 
 // The refusal `l7r-gate check md-size --base <base>` gives the work in its tree - its own lines, each naming the file and how to
 // bring it within the bar - and the re-run; none where it is clean.
-pub(super) fn refusal(asked: &Asked) -> Option<String> {
-    let args = ["md-size", "--base", asked.base].map(str::to_owned);
-    let said = l7r_gate_checks::checks::cli(&args, asked.tree);
-    (said.code != 0).then(|| format!("md-size refused a .md the work touches, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool), then run make builder-done again:\n{}", (said.stdout + &said.stderr).trim_end()))
+pub(super) fn refusal(own: Option<&Land>, asked: &Asked) -> Option<String> {
+    let (code, said) = own_check::ask(own, asked, &["md-size", "--base", asked.base]);
+    (code != 0).then(|| format!("md-size refused a .md the work touches, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool), then run make builder-done again:\n{}", said.trim_end()))
 }
 
 #[cfg(test)]
@@ -39,13 +39,13 @@ mod tests {
             staged: true,
         };
         put(&tree, "docs/notes.md", &"a row of the index\n".repeat(100));
-        assert_eq!(refusal(&asked), None);
+        assert_eq!(refusal(None, &asked), None);
         put(
             &tree,
             "docs/notes.md",
             &"a row of the index\n".repeat(1_200),
         );
-        let why = refusal(&asked).unwrap_or_default();
+        let why = refusal(None, &asked).unwrap_or_default();
         let head = "md-size refused a .md the work touches, as the lane's gate would (477 T411)";
         assert!(why.starts_with(head), "{why}");
         assert!(why.contains("docs/notes.md"), "{why}");

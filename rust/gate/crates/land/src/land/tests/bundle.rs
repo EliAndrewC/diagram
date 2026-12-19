@@ -56,7 +56,7 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
     // START: the bundle marked under its first task
     let start = l7r_gate_task::task_start::cli(&tasks(&["449", "T1,T2,T3"]), &root);
     assert_eq!(start.code, 0, "{}", start.stderr);
-    let mark = l7r_records::speckit::marks::own_file(&root.join(".git"), "449-x", "T1", &root)
+    let mark = l7r_records::features::marks::own_file(&root.join(".git"), "449-x", "T1", &root)
         .and_then(|f| std::fs::read_to_string(f).ok())
         .unwrap_or_default();
     assert!(

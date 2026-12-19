@@ -444,6 +444,24 @@ impl Procs {
             .find(|p| !writers.contains(&self.ppid(*p)))
     }
 
+    // `pid` and every live process under it, children before parents: what ends a run whole (489 T78).
+    pub(crate) fn tree(&self, pid: u32) -> Vec<u32> {
+        let all: Vec<(u32, u32)> = self
+            .pids()
+            .into_iter()
+            .filter(|p| !self.gone(*p))
+            .map(|p| (p, self.ppid(p)))
+            .collect();
+        let mut out = vec![pid];
+        let mut i = 0;
+        while let Some(&at) = out.get(i) {
+            out.extend(all.iter().filter(|(_, up)| *up == at).map(|(p, _)| *p));
+            i += 1;
+        }
+        out.reverse();
+        out
+    }
+
     // The live processes, not this one nor its ancestors, whose command line holds `fragment` (451 T193: a Monitor told by its
     // command, its stream a pipe).
     pub(crate) fn running(&self, fragment: &str) -> Vec<u32> {

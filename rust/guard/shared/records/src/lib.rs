@@ -4,10 +4,10 @@
 pub mod attempts;
 pub mod checks;
 pub mod consulted;
+pub mod features;
 pub mod ledger;
 pub mod parked;
 // GUARD_EDIT_OK: feature 485 T02 - adding an operation, the procedure tag's reader (plan D1, D2)
 pub mod procedure;
 pub mod records;
-pub mod speckit;
 pub mod tree;

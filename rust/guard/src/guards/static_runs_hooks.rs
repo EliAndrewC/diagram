@@ -317,7 +317,7 @@ fn judge(
     // (`marks::live_starts`) would date the count from the start made after the undo, an escape with no reason recorded. An
     // `unstart` row names its feature and task under `unstart`, so `runs` reads it as no start of any task.
     let starts =
-        std::fs::read_to_string(common_git_dir(&root).join(l7r_records::speckit::marks::STARTS))
+        std::fs::read_to_string(common_git_dir(&root).join(l7r_records::features::marks::STARTS))
             .unwrap_or_default();
     let runs = runs(
         &lines,

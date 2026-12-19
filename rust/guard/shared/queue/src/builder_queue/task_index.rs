@@ -2,7 +2,7 @@
 // the still open features and new features since the last time that the index was updated"): `<common>/l7r-cache/task-index.json`
 // keeps, per feature directory `staging` holds, its GENERATION - the directory's git tree id at `staging` - and the facts its
 // `spec.md` gives the walks: open and FAITHFUL ([`super::unqueued::ready`]) and closed by its Status
-// ([`l7r_records::speckit::closed_text`]). A reading asks `staging`'s `specs/` tree once (`git ls-tree`, one line a feature) and reads
+// ([`l7r_records::features::closed_text`]). A reading asks `staging`'s `specs/` tree once (`git ls-tree`, one line a feature) and reads
 // the spec of only the features whose generation moved or is new; every other feature, the 360-odd closed ones among them, is
 // answered from the index without a read.
 //
@@ -45,7 +45,7 @@ fn count(n: usize) {
 pub struct Facts {
     // Open and its last verdict FAITHFUL ([`super::unqueued::ready`]).
     pub ready: bool,
-    // Its Status closes it ([`l7r_records::speckit::closed_text`]).
+    // Its Status closes it ([`l7r_records::features::closed_text`]).
     pub closed: bool,
 }
 
@@ -54,7 +54,7 @@ impl Facts {
     fn of(spec: &str) -> Self {
         Self {
             ready: super::unqueued::ready(spec),
-            closed: l7r_records::speckit::closed_text(spec),
+            closed: l7r_records::features::closed_text(spec),
         }
     }
 }
@@ -106,7 +106,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
         .collect();
     let rels: Vec<String> = moved.iter().map(|n| format!("{n}/spec.md")).collect();
     count(rels.len());
-    let texts = l7r_records::speckit::tasks::blobs(clone, &commit, "specs", &rels);
+    let texts = l7r_records::features::tasks::blobs(clone, &commit, "specs", &rels);
     let mut index = Index {
         features: kept
             .features

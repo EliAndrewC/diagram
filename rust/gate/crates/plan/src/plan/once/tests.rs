@@ -58,7 +58,7 @@ fn plan_delta_reads_each_file_once_flat_and_split() {
     let root = repo();
     let dir = changed(&root);
     read_once(&root);
-    l7r_records::speckit::archive::fold(&dir, true).unwrap();
+    l7r_records::features::archive::fold(&dir, true).unwrap();
     assert!(dir.join("archive").is_dir());
     read_once(&root);
 }
@@ -112,7 +112,7 @@ fn decide_reads_each_file_once_flat_and_split() {
     let root = repo();
     let dir = changed(&root);
     decided_once(&root);
-    l7r_records::speckit::archive::fold(&dir, true).unwrap();
+    l7r_records::features::archive::fold(&dir, true).unwrap();
     assert!(dir.join("archive").is_dir());
     decided_once(&root);
 }

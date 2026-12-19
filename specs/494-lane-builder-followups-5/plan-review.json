@@ -421,6 +421,75 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T58": {
+   "section_sha256": "ffb7ba9d9fa2bea85854e5c57bd8a2b106741c9afa6f294dadf7c5ed168c7265",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule, awaited, read from the hold, the newest brief, the repair's entry and the lane's log, decides whether a held repair is one promotion waits for",
+     "class": "within",
+     "why": "It carries the task line's test, a repair promotion truly waits for, read from the tree's holder and the open repair when the check starts."
+    },
+    {
+     "id": "D2",
+     "summary": "Counted: the repair of develop's own red, and of an ejected change while a hand-in built on it holds develop (494 T52's reading, moved to one place)",
+     "class": "within",
+     "why": "The two cases the task line names, in service of the GM's slot for the promotion queue."
+    },
+    {
+     "id": "D3",
+     "summary": "Counted too: an integrate repair of a red snapshot no ejection clears (a red merge of main, hand-ins, revert, on-top, a tier review's findings), by the tier's check-red owed line with no whole move of develop since",
+     "class": "within",
+     "why": "Develop stands until that red is fixed, so promotion waits for it. This removes the four exclusions round 1 refused (D3a-D3d). The task line's 'an integrate repair does not take it' is the session's build, and its corrected reason is that promotion goes on without r635's kind, which is not so here."
+    },
+    {
+     "id": "D4",
+     "summary": "Not counted: a repair of a conflict with main, an ordinary builder, a brief of an earlier hold",
+     "class": "within",
+     "why": "Promotion goes on without each of them, so the slot asked for the promotion queue is not owed to them; the task line says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Not counted: a landing batch's revert or on-top repair, which has no check-red line",
+     "class": "within",
+     "why": "It holds main and not develop, so the promotion queue does not wait for it; the same kind of repair that does hold develop is counted under D3."
+    },
+    {
+     "id": "D6",
+     "summary": "No repair answered moot counts",
+     "class": "within",
+     "why": "A moot repair is no longer owed, so nothing waits for it."
+    },
+    {
+     "id": "D7",
+     "summary": "The mark is set in the run's own slot environment at each run's start, never exported; STRIPPED stands",
+     "class": "within",
+     "why": "It is the task line's read when the check starts and ended with the hold, and no other builder inherits it."
+    },
+    {
+     "id": "D8",
+     "summary": "A marked run takes the critical slot and the pool's reserved tokens and holds critical-wait while waiting; the slot count stays one",
+     "class": "within",
+     "why": "The reserved slot is used for what the promotion queue waits for, as any marked run uses it."
+    },
+    {
+     "id": "D9",
+     "summary": "The tree's own pre-warm is left off the mark",
+     "class": "within",
+     "why": "The task line asks for checks and tool builds; a pre-warm is speculative and nothing in promotion waits for it."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot be asked, and a build without the word cannot answer. The gap is physical and ends once develop's good build carries the rule. Unchanged from round 1's ruling."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -574,6 +643,54 @@
   },
   "### T40 Approach (r635, checklist part A)": {
    "sha256": "e52e9bd77ca3043f6605af09f78d16fa81a913a4406f0a1573e2ed1080bc2886",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 repair r637 (main's r636 and T40's crate split changed the same line)": {
+   "sha256": "c1164ef8959de42d842d2b31f7392c0f1557fd7937a57d77882809683b569599",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (r637, checklist part A)": {
+   "sha256": "8acbdf6fddc17a9912cafbd946afda16019bc949e22e59e4542d1c4392cf4b10",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)": {
+   "sha256": "273b8e38245e25f92c42e6c4edc72136ed22b75bec72a7947012492d47f46b69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "449c1f1b31670e1127569a10f03c3d1daf77cfaa6e91746bf3cdf37b98ac5708",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T61 (a gate stopped at the disk floor while free builder trees held the space)": {
+   "sha256": "e25c9fe425ff54b38037ef51d68269000e0b701ac28ccabaaeb8f8b67e0d392d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "a037b1c11ba00e1f43cfed53a769853e51bd8e2003c07b42d04bd2b40403717e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (a close-out stopped where its feature was at the task cap, its faults filed one a task)": {
+   "sha256": "b9690b6040265a1005c5e118fbdcd08b439703fbfc15b9271305c8a8914c6875",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "d493b9c577aac49d872517e6ab7f865b0449dd136027b3b8a2c11809094747e3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1321,6 +1438,317 @@
      "summary": "No new test; the red was the aborted merge, and green is make builder-checks over every crate the merge changes plus the comparison of r633's lines with the merge's",
      "class": "within",
      "why": "No behavior changes, r633's own tests are kept and run, and no check asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T40 Approach (r637, checklist part A)",
+    "### T40 repair r637 (main's r636 and T40's crate split changed the same line)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r637-conflict",
+     "summary": "spent.rs waits keeps T40's l7r_queue path and takes r636's &|| closure",
+     "class": "within",
+     "why": "the merge's diff over staging shows l7r_queue::builder_queue::repairs::open as context and r636's step::holds line added; both sides kept"
+    },
+    {
+     "id": "r637-names",
+     "summary": "two l7r_shared names in r636's new test read from l7r_base",
+     "class": "within",
+     "why": "the only two lines that differ between r636's 88 added and removed lines and the merge's 88, compared in order"
+    },
+    {
+     "id": "r637-idle",
+     "summary": "r636's two borrows in idle.rs carried to shared/queue/src",
+     "class": "within",
+     "why": "both hunks are present at the new path in the merge's diff"
+    },
+    {
+     "id": "r637-left",
+     "summary": "old names in held.rs and its tests left: T40's reading of older task lines, not paths",
+     "class": "within",
+     "why": "as the block states it, no line of r636 or T40 is dropped; the files are not in either diff"
+    },
+    {
+     "id": "r637-no-test",
+     "summary": "no new test; the red was the aborted merge",
+     "class": "within",
+     "why": "no behavior of its own; r636's tests are all carried"
+    },
+    {
+     "id": "r637-approach",
+     "summary": "repair first, one landing, done by the comparison and builder-checks",
+     "class": "within",
+     "why": "nothing the GM asked for is narrowed"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The repairs of develop's own red (not answered moot) and of an ejected change that a hand-in built on it waits for (494 T52's reading, moved to one shared rule) take the critical slot",
+     "class": "within",
+     "why": "The two repairs the task line names; both hold the promotion queue the GM asked a slot for. Moving the reading to one place changes no scope."
+    },
+    {
+     "id": "D2",
+     "summary": "An integrate repair of main's conflict, an ordinary builder and a brief of an earlier hold do not count",
+     "class": "within",
+     "why": "The task line's 2026-12-19 correction gives a dated observation that develop moved with r635 open, so promotion does not wait for an integrate repair; the mark ends with the hold, so an earlier brief does not carry it."
+    },
+    {
+     "id": "D3a",
+     "summary": "A hand-ins repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan says this why can keep develop back, which is the wait T58 exists to end. Its only ground is that it is outside the task line's two, and that line is the session's build, not the GM's words: 'Can we reserve a builder slot for the promotion queue?' names no kinds. No impossibility is claimed."
+    },
+    {
+     "id": "D3b",
+     "summary": "A revert repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As D3a: conceded to keep develop back, with no ground but the task line's list."
+    },
+    {
+     "id": "D3c",
+     "summary": "An on-top repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As D3a: conceded to keep develop back, with no ground but the task line's list."
+    },
+    {
+     "id": "D3d",
+     "summary": "A repair of a red merge of main that can keep develop back stays off, its why being the same as a conflict with main",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The stated ground is that the entry alone cannot tell the two apart, but the rule already reads the hold, the newest brief and the lane's log as well, and the plan does not say those cannot. That is difficulty, not impossibility."
+    },
+    {
+     "id": "D4",
+     "summary": "The mark is read at each run's start from the registry, never exported; STRIPPED stands; a marked run takes the critical slot, reserved tokens and critical-wait as any marked run does",
+     "class": "within",
+     "why": "The task line: read from the tree's holder and the open repair when the check starts, ending with the hold."
+    },
+    {
+     "id": "D5",
+     "summary": "The tree's own pre-warm is not marked",
+     "class": "within",
+     "why": "The task line marks the repair's checks and tool builds; a pre-warm is neither."
+    },
+    {
+     "id": "D6",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot answer, and a binary without the word cannot either: impossible, not awkward, and over once develop's good build carries the word."
+    },
+    {
+     "id": "D7",
+     "summary": "Red-first at the rule, the rustc critical tests and the gate shell suite; the flow test's case not run red",
+     "class": "within",
+     "why": "The task line's named case, the awaited repair taking the critical slot, is among those shown red; the rest is disclosed."
+    }
+   ],
+   "tasks": [
+    "T58"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule, awaited, read from the hold, the newest brief, the repair's entry and the lane's log, decides whether a held repair is one promotion waits for",
+     "class": "within",
+     "why": "It carries the task line's test, a repair promotion truly waits for, read from the tree's holder and the open repair when the check starts."
+    },
+    {
+     "id": "D2",
+     "summary": "Counted: the repair of develop's own red, and of an ejected change while a hand-in built on it holds develop (494 T52's reading, moved to one place)",
+     "class": "within",
+     "why": "The two cases the task line names, in service of the GM's slot for the promotion queue."
+    },
+    {
+     "id": "D3",
+     "summary": "Counted too: an integrate repair of a red snapshot no ejection clears (a red merge of main, hand-ins, revert, on-top, a tier review's findings), by the tier's check-red owed line with no whole move of develop since",
+     "class": "within",
+     "why": "Develop stands until that red is fixed, so promotion waits for it. This removes the four exclusions round 1 refused (D3a-D3d). The task line's 'an integrate repair does not take it' is the session's build, and its corrected reason is that promotion goes on without r635's kind, which is not so here."
+    },
+    {
+     "id": "D4",
+     "summary": "Not counted: a repair of a conflict with main, an ordinary builder, a brief of an earlier hold",
+     "class": "within",
+     "why": "Promotion goes on without each of them, so the slot asked for the promotion queue is not owed to them; the task line says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Not counted: a landing batch's revert or on-top repair, which has no check-red line",
+     "class": "within",
+     "why": "It holds main and not develop, so the promotion queue does not wait for it; the same kind of repair that does hold develop is counted under D3."
+    },
+    {
+     "id": "D6",
+     "summary": "No repair answered moot counts",
+     "class": "within",
+     "why": "A moot repair is no longer owed, so nothing waits for it."
+    },
+    {
+     "id": "D7",
+     "summary": "The mark is set in the run's own slot environment at each run's start, never exported; STRIPPED stands",
+     "class": "within",
+     "why": "It is the task line's read when the check starts and ended with the hold, and no other builder inherits it."
+    },
+    {
+     "id": "D8",
+     "summary": "A marked run takes the critical slot and the pool's reserved tokens and holds critical-wait while waiting; the slot count stays one",
+     "class": "within",
+     "why": "The reserved slot is used for what the promotion queue waits for, as any marked run uses it."
+    },
+    {
+     "id": "D9",
+     "summary": "The tree's own pre-warm is left off the mark",
+     "class": "within",
+     "why": "The task line asks for checks and tool builds; a pre-warm is speculative and nothing in promotion waits for it."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot be asked, and a build without the word cannot answer. The gap is physical and ends once develop's good build carries the rule. Unchanged from round 1's ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T61 (a gate stopped at the disk floor while free builder trees held the space)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-1",
+     "summary": "One pool rule (shed.rs) drops free, clean trees past the builder count with their caches; release runs it each time a tree comes free",
+     "class": "within",
+     "why": "The task line's first trigger and its conditions, carried whole; the GM's request limits none of it."
+    },
+    {
+     "id": "T61-2",
+     "summary": "At the floor's refusal the runner drops, writes an `again` line naming the trees, gates again, and stops only with nothing left to drop; landing, reviewed gate, gate alone and bisection prefix share the function",
+     "class": "within",
+     "why": "The task line's drop, ask again, only then stop, at every place the refusal is answered."
+    },
+    {
+     "id": "T61-3",
+     "summary": "Past the count means past the first N builders' trees on disk in registry order, held or free, N the recorded count with L7R_BUILDER_POOL over it; the sampler's stepped count is not read",
+     "class": "within",
+     "why": "Defines a term the task line leaves open by the order the pool already uses; it drops trees past the count and no others."
+    },
+    {
+     "id": "T61-4",
+     "summary": "A tree its own builder releases has that builder's shell in it, so it goes at the next release or at the floor",
+     "class": "within",
+     "why": "Follows from the task line's own `no process` condition; the tree is still dropped later by either trigger."
+    },
+    {
+     "id": "T61-5",
+     "summary": "The idle pre-warm starts after the drop is decided; a repair's re-handout drops and pre-warms nothing between its free and its take",
+     "class": "within",
+     "why": "Ordering that lets the drop work; a re-handed tree is taken in the same step and never comes free."
+    },
+    {
+     "id": "T61-6",
+     "summary": "git worktree remove runs without --force: a locked or just-changed tree stays with its cache",
+     "class": "within",
+     "why": "Carries the task line's `no change` condition through to the removal."
+    },
+    {
+     "id": "T61-7",
+     "summary": "The runner reads the cache root from its own environment and drops nothing where that names none",
+     "class": "within",
+     "why": "Keeps a test's b9 off the machine's caches and narrows nothing for a runner whose environment names the root. Not shown by the block: which variable that is. On 2026-12-19 a live landing process (read from /proc) carried HOME but no CARGO_TARGET_DIR and no L7R_ cache variable, so the rule must resolve the root from HOME or it would drop nothing at a real floor; the session confirms this before the tick."
+    },
+    {
+     "id": "T61-8",
+     "summary": "make builder-tree-drop takes the bare name TREE=b9",
+     "class": "within",
+     "why": "The task line's second item, word for word."
+    },
+    {
+     "id": "T61-9",
+     "summary": "The floor, the cache budget and the count are left as they are; a repair's builder past the count may take a cold tree",
+     "class": "within",
+     "why": "The task line asks for no change to the constants, and the cold tree is the cost of the drop it asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T62 (a close-out stopped where its feature was at the task cap, its faults filed one a task)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-1",
+     "summary": "One drift run's code faults are grouped by source file into one task a file, each fault a numbered item, DETECTION=1 where any lets a wrong write through; a one-fault file keeps its old line",
+     "class": "within",
+     "why": "The task line's item (1) as written, on the GM's 2026-12-06 folding rule it cites; every fault is still filed."
+    },
+    {
+     "id": "T62-2",
+     "summary": "One filing step serves code faults and fix rounds: a refusal at the cap or as Closed that names a successor is filed again there, on through a full successor to its own, and later filings of the run go there at once",
+     "class": "within",
+     "why": "Item (2), and 489 D1 and FR-010: the 100-task cap stands and the finding goes to the successor, as the GM asked on 2026-12-16 (the 100th task filed in a new feature)."
+    },
+    {
+     "id": "T62-3",
+     "summary": "A refusal naming no successor, or one already tried, stops the run as before",
+     "class": "within",
+     "why": "Item (2) asks for the re-filing only where a successor is named; with none there is nowhere to file, and the stop is stated rather than silent."
+    },
+    {
+     "id": "T62-4",
+     "summary": "Each task id is kept with the feature it was filed in, in the known mark, history entry, result line, brief, plan-delta, hand-in and take, and the builder's rule names that feature and its successor",
+     "class": "within",
+     "why": "Item (2)'s 'the id kept with the feature it was filed in'; the result line's form is a consequence of it."
+    },
+    {
+     "id": "T62-5",
+     "summary": "A new argument, filed, names faults a task already holds, read only at the filing",
+     "class": "within",
+     "why": "Needed for item (3): T99 stays the first fault's task and only faults 2 to 5 are filed, with the cache kept. Named by the plan as its own choice; it drops no fault."
+    },
+    {
+     "id": "T62-6",
+     "summary": "make builder-brief takes CLOSE_OUT=<feature>:T<n> and reads that feature's line, every other condition standing",
+     "class": "within",
+     "why": "Without it a round filed in a successor is refused a brief, so item (2) would not work; no condition is loosened."
+    },
+    {
+     "id": "T62-7",
+     "summary": "The resume of 490 T92 is the session's to run after landing; the builder shows it by a replay on that run's own journal",
+     "class": "within",
+     "why": "Item (3)'s outcome is kept and ordered (the task lands before the resume); only who runs it is settled, and the plan says so."
     }
    ]
   }

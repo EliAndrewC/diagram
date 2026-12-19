@@ -36,6 +36,8 @@ Dropped on judgment, not on a RETIRED mark: XII-09d, XII-14a, XII-15b, XII-15g, 
 
 ## For T10
 
+Done by T10, 2026-12-19: each row says where its rule stands. The list below is what stood before it.
+
 - Five passages of the GM's stand in no other file: the ones under XII-08a, XII-09a, XII-10a and XII-12b in `grounding.md`.
 - The research doctrine stands at 17,141 bytes of its 20,000 and takes most of the wanted rows it lacks; its part 1 (9,844) and part
   4 (11,008) have room (`wc -c`, 2026-12-18).

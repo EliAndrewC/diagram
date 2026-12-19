@@ -887,12 +887,12 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
 // line and its repair entry's `ticked`, which `l7r_queue`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
 // reverted by 026e6863aa with nothing open).
 fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
-    let mut texts = l7r_records::speckit::tasks::TextsAt::new(tree, rev);
+    let mut texts = l7r_records::features::tasks::TextsAt::new(tree, rev);
     e.tasks
         .iter()
         .filter(|t| {
             let (key, id) = task_now(&mut texts, &e.feature, t);
-            l7r_records::speckit::tasks::archived(texts.get(&key), &id)
+            l7r_records::features::tasks::archived(texts.get(&key), &id)
         })
         .cloned()
         .collect()
@@ -926,11 +926,11 @@ mod tests;
 // Task `task` of an ejection of `feature` (a bare id, or `<key>:<id>` of another) as `texts`' rev holds it now: where that rev's task
 // map moved it (489 T27, plan D10 (b)), else as written - its feature key and id.
 pub(super) fn task_now(
-    texts: &mut l7r_records::speckit::tasks::TextsAt,
+    texts: &mut l7r_records::features::tasks::TextsAt,
     feature: &str,
     task: &str,
 ) -> (String, String) {
     let (key, id) = task.split_once(':').unwrap_or((feature, task));
-    l7r_records::speckit::moved::moved_in(&texts.moves(), key, id)
+    l7r_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

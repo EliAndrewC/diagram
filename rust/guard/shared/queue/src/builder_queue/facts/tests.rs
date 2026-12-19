@@ -203,7 +203,7 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
 // and any other file as it stands.
 #[test]
 fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
-    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let tmp = TempDir::new("queue-tasks-parts");
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();

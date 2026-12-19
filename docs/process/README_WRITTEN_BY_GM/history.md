@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `source_block_hooks.rs`, `readme-hooks.sh` | the GM's SOURCE blocks and READMEs are theirs to write | - |
+
+## 2026-12-19: where the knowledge goes, and a README found wrong (496 T11)
+
+The decision now says where a session puts what it would have put in a README, that a README found wrong is reported and not mended, and where the GM's words of 2026-08-24 stand. All three stood in the constitution's Principle XVII, which feature 496 retires (rows XVII-01, XVII-03 and XVII-04, `specs/496-retire-spec-kit/inventory/e-writing-and-pool/gm-source-and-setting.md`). What the guard refuses is unchanged.

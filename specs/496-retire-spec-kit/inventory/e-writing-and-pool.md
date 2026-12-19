@@ -48,6 +48,8 @@ IV-03, VII-01 to VII-03, VIII-02 and XI-03. I-01 to I-05 and II-01 to II-03 carr
 
 ## For T11
 
+Done by T11, 2026-12-19: each row says where its rule stands. The list below is what stood before it.
+
 - The GM's words under XVII-01 stand whole in no live file but the constitution, and are carried whatever the row's ruling. The row is
   ruled enforced, so a move of the wanted rows alone would lose them.
 - `usage/part-1.md` (17,014 bytes of its 20,000) takes the seven rows XI-02a to XI-07 but for XI-03, none of them written

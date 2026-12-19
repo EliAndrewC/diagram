@@ -201,7 +201,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
         }
     }
     for (feature, sha) in closes {
-        let read = l7r_records::speckit::tasks::blobs(
+        let read = l7r_records::features::tasks::blobs(
             clone,
             &sha,
             "specs",
@@ -209,13 +209,13 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
         );
         let open = read.into_values().flatten().next().unwrap_or_default();
         // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, its parts at the closing commit
-        let parts: Vec<String> = l7r_records::speckit::archive::tasks_parts::listed(&open)
+        let parts: Vec<String> = l7r_records::features::archive::tasks_parts::listed(&open)
             .iter()
             .map(|p| format!("{feature}/{p}"))
             .collect();
-        let more = l7r_records::speckit::tasks::blobs(clone, &sha, "specs", &parts);
-        let text = l7r_records::speckit::archive::tasks_parts::full_with(&|n| {
-            if n == l7r_records::speckit::tasks::OPEN {
+        let more = l7r_records::features::tasks::blobs(clone, &sha, "specs", &parts);
+        let text = l7r_records::features::archive::tasks_parts::full_with(&|n| {
+            if n == l7r_records::features::tasks::OPEN {
                 Some(open.clone())
             } else {
                 more.get(&format!("{feature}/{n}")).cloned().flatten()

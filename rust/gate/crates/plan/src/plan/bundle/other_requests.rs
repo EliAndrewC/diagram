@@ -50,7 +50,7 @@ pub(super) fn other_requests(
             let dir = dir_of(specs, &n);
             let file = dir.filter(|d| d.join("request.md").is_file()).map(|d| {
                 let name = d.file_name().unwrap_or_default().to_string_lossy().into_owned();
-                let whole = l7r_records::speckit::archive::request::full_with(&d, super::read);
+                let whole = l7r_records::features::archive::request::full_with(&d, super::read);
                 (
                     format!("request-{n}.md"),
                     format!("# Feature {n}'s request (specs/{name}/request.md), cited by the blocks or a reviewed task's line: the GM's words verbatim, the whole request\n\n{whole}"),

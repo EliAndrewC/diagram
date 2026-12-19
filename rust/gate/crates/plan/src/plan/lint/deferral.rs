@@ -108,7 +108,7 @@ impl Boxes {
     }
 
     // `id` as this feature reads it (489 T22; spec FR-005): a qualified id resolved through the task map
-    // (`l7r_records::speckit::moved`, `specs/task-map.tsv` under the repository root two levels above `dir`), so a moved task's old
+    // (`l7r_records::features::moved`, `specs/task-map.tsv` under the repository root two levels above `dir`), so a moved task's old
     // `477 T241` reads as its `489 T07`; one standing in this feature bare (`477 T16` in feature 477 is `T16`), another's kept,
     // its space made one.
     fn canon(&self, id: &str) -> String {
@@ -120,7 +120,7 @@ impl Boxes {
             .parent()
             .and_then(Path::parent)
             .unwrap_or(Path::new(""));
-        let (number, bare) = l7r_records::speckit::moved::resolve(root, &c[1], &c[2]);
+        let (number, bare) = l7r_records::features::moved::resolve(root, &c[1], &c[2]);
         if number == Self::number(&self.dir) {
             bare
         } else {
@@ -130,7 +130,7 @@ impl Boxes {
 
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
     // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
-    // (`l7r_records::speckit::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more (spec FR-008):
+    // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more (spec FR-008):
     // an id there the map moves nowhere is refused.
     fn state(&self, id: &str) -> Result<bool, &'static str> {
         const NOWHERE: &str = "is filed in no tasks.md or tasks-done.md";
@@ -151,7 +151,7 @@ impl Boxes {
             .map(|e| e.path())
             .find(|p| Self::number(p) == number)
             .ok_or(NOWHERE)?;
-        if l7r_records::speckit::closed_by_status(&sibling).unwrap_or(false) {
+        if l7r_records::features::closed_by_status(&sibling).unwrap_or(false) {
             return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
         }
         let theirs = boxes(&sibling);

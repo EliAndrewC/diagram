@@ -759,7 +759,7 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
 // last open one and no closing check is asked; the box is ticked in tasks.md, where it stays.
 #[test]
 fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
-    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let d = dir("gm-reviewed-parts");
     put(
         &d,

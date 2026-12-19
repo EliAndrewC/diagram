@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::archive::tasks_parts;
+use l7r_records::features::archive::tasks_parts;
 
 use super::carry_done::batch_line;
 use super::unfinished::git;

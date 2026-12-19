@@ -276,7 +276,7 @@ fn check_7_a_task_id_taken_twice() {
         .iter()
         .any(|b| b.contains("tasks-done.md:1: cites FR-404")));
     // 451 T537: split into parts, each part is linted as tasks-done.md was, and an id filed again is taken there too
-    l7r_records::speckit::archive::fold(&dir, true).unwrap();
+    l7r_records::features::archive::fold(&dir, true).unwrap();
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T93 a figure\n      research: rendering\n- [ ] T95 again\n",
@@ -548,7 +548,7 @@ fn a_lint_reads_each_file_once_flat_and_split() {
     .unwrap();
     for split in [false, true] {
         if split {
-            l7r_records::speckit::archive::fold(&dir, true).unwrap();
+            l7r_records::features::archive::fold(&dir, true).unwrap();
             assert!(dir.join("archive").is_dir());
         }
         super::reads();
@@ -725,8 +725,8 @@ fn check_8_an_archive_index_entry_with_no_file() {
 fn check_9_a_task_s_plan_section_standing_twice() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
     assert_eq!(super::check_plan_twice(&dir), Vec::<String>::new());
-    let mark = l7r_records::speckit::archive::plan_parts::MARK;
-    let end = l7r_records::speckit::archive::plan_parts::END;
+    let mark = l7r_records::features::archive::plan_parts::MARK;
+    let end = l7r_records::features::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",
@@ -778,8 +778,8 @@ fn check_9_a_task_s_plan_section_standing_twice() {
 #[test]
 fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
-    let mark = l7r_records::speckit::archive::plan_parts::MARK;
-    let end = l7r_records::speckit::archive::plan_parts::END;
+    let mark = l7r_records::features::archive::plan_parts::MARK;
+    let end = l7r_records::features::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",

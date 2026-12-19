@@ -291,7 +291,7 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_procedure_task_rolled_into_a_listed_part_is_held_on_its_close_out() {
-    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let (root, dir) = reviewed("# Tasks\n\n- [ ] T05 the bath\n");
     let part =
         "<!-- Part 1 of tasks.md, its open tasks -->\n\n- [ ] T06 [procedure: conv] the wells\n";

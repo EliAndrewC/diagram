@@ -67,7 +67,7 @@ fn rows(doc: &str) -> Option<Vec<Vec<String>>> {
     let start = doc.find(HEADING)?;
     let row = re(r"^\| \d+ \|");
     Some(
-        l7r_records::speckit::splitlines(&doc[start..])
+        l7r_records::features::splitlines(&doc[start..])
             .into_iter()
             .filter(|l| row.is_match(l).unwrap_or(false))
             .map(cells)

@@ -49,7 +49,7 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/records/timings.md`](../../docs/records/timings.md) | you want a measured timing (never write fresh timings into prose; `make audit` and `l7r-gate measure gatecost` give the live ones) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/guidance/engine/rust-code.md`](../../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
-| [`docs/guidance/engine/interactive-page.md`](../../docs/guidance/engine/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
+| [`docs/guidance/engine/interactive-page.md`](../../docs/guidance/engine/interactive-page.md) | page or raster performance, a change to how a page looks, or the wet-paddy modal's two tint rules |
 
 Deferred engineering is filed as features; `make speckit-todo` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
@@ -123,6 +123,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 
 **Placement** ([`docs/guidance/engine/placement.md`](../../docs/guidance/engine/placement.md))
 
+- **Placed right, never repaired**: the placer asks each rule's one predicate of a candidate BEFORE placing it; nothing is placed and
+  then moved, cut or dropped to make it lawful. No candidate admitted: more room, never a relaxed rule or a refused map (part 3).
 - **Read the DRAW ORDER map before moving anything.** A drawing method sees only what is in `self.M` when it runs; a
   placer avoids only what is in the registries when it runs. Most "wrong geometry" is wrong ORDER.
 - A new footprint feature goes in `_OVERLAP_STRUCTS` (or `_OVERLAP_EXEMPT`, with the reason) and gets a caption group

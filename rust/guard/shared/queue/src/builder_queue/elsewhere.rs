@@ -1,7 +1,7 @@
 // GUARD_EDIT_OK: feature 489 T04 - a new operation: a qualified wait read through the task map (plan D6)
 // A QUALIFIED WAIT (489 T04; plan D6, spec FR-005): `waits=` takes `<feature>:T<n>` beside the bare `T<n>`. The move tool
 // (`make task-move`, 489 T05) qualifies each bare reference in a moved queue entry, so a bare id never reads as the successor's own
-// task of that number. A qualified wait is resolved through the task map (`l7r_records::speckit::moved`), so one on a task moved since -
+// task of that number. A qualified wait is resolved through the task map (`l7r_records::features::moved`), so one on a task moved since -
 // once or twice - reaches where the task is now: one that resolves to the line's own feature is read as its bare id, every rule of
 // a bare wait then judging it ([`resolved`]); one of another feature is met when that feature's box is ticked - on `develop` at
 // `hand-in-base` `staged`, as a bare wait's is (486 T04, [`super::facts::promoted`]) - and otherwise waits, naming why
@@ -32,7 +32,7 @@ pub(super) fn resolved(clone: &Path, key: &str, entries: Vec<Entry>) -> Vec<Entr
             let mut waits: Vec<String> = Vec::new();
             for w in std::mem::take(&mut e.waits) {
                 let w = match qualified(&w) {
-                    Some((f, t)) => match l7r_records::speckit::moved::resolve(clone, f, t) {
+                    Some((f, t)) => match l7r_records::features::moved::resolve(clone, f, t) {
                         (f, t) if f == key => t,
                         (f, t) => format!("{f}:{t}"),
                     },
@@ -73,10 +73,10 @@ pub(super) fn all(clone: &Path, entries: &[Entry]) -> BTreeMap<String, String> {
 // The feature keyed `key`'s ticked boxes (as a wait reads them, [`facts::promoted`]) and every box it holds, open or ticked;
 // `None` where no directory of `specs/` is that feature's.
 fn read(clone: &Path, key: &str) -> Option<Boxes> {
-    let dir = l7r_records::speckit::feature_dirs(&clone.join("specs"))
+    let dir = l7r_records::features::feature_dirs(&clone.join("specs"))
         .into_iter()
         .find(|d| facts::key_of(d) == key)?;
-    let text = l7r_records::speckit::tasks::all_text(&dir).unwrap_or_default();
+    let text = l7r_records::features::tasks::all_text(&dir).unwrap_or_default();
     let every = text
         .lines()
         .map(str::trim_start)

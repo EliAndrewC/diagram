@@ -14,7 +14,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/speckit.rs cites it"
+      "what": "rust/guard/shared/records/src/features.rs cites it"
     }
   ],
   "self_assessment": {

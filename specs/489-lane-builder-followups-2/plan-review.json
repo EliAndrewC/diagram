@@ -690,6 +690,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T78 (a background command that stands still is named to the session, and no agent ends its turn on its own)": {
+   "sha256": "126b75330e182646bd9c948f5ef3a5efe7b83693af162bce0ba8d0e24ccf67a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "55eb552430dcef7b686c84449e7b8b7d41973131e63e5da7f4ee4fb2ced05e29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5079,6 +5091,299 @@
      "why": "Covers both reds the block names; no requirement is left out of the proof."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T78 (a background command that stands still is named to the session, and no agent ends its turn on its own)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "watchdog-not-stop",
+     "summary": "The still-command check runs in the watchdog, not at the Stop",
+     "class": "within",
+     "why": "The task line offers either: 'at the Stop or the watchdog's wake'."
+    },
+    {
+     "id": "standing-under-the-checkout",
+     "summary": "A command is watched only when its process stands under the checkout",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for 'every process under the session's and its agents' shells (and claude -p builders)'; request.md says nothing on T78, so that line is the ask judged. As written the test is on the command's own process, whose working directory moves with cd: observed 2026-12-19 in /proc, this reviewer's shell 159593 stood in /tmp/l7r-check/... while its claude parent stood in /diagram/.worktrees/b1. An agent's command that begins with a cd to /tmp or the job's scratch directory would hang unnamed, the very case T78 is for. Nothing makes the general rule impossible, and the block gives no reason. Say instead that the command's owner is tested - its claude parent (or session) stands under the checkout - wherever the command itself stands; if that is what the code does, the block must say so. Pin it with a case whose command has changed directory out of the checkout."
+    },
+    {
+     "id": "stillness-measure",
+     "summary": "Still = the tree's CPU ticks, its output files' sizes and its pids all unchanged",
+     "class": "within",
+     "why": "The line's 'no CPU growth and no output growth' read over the tree; a changed pid is a process started, which is CPU use below one tick."
+    },
+    {
+     "id": "still-s-and-hourly",
+     "summary": "Bar of 1,200 s as a GUESS knob, said once, then hourly",
+     "class": "within",
+     "why": "The line asks for 'a bar' and leaves its size open."
+    },
+    {
+     "id": "kills-nothing",
+     "summary": "Names the command, its pid, owner and kill; kills nothing",
+     "class": "within",
+     "why": "The line asks that it be named 'to the session with the kill to run'."
+    },
+    {
+     "id": "pass-lane-wait-watchdog",
+     "summary": "make lane-wait and make watchdog are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both stand still by design, the second being the watcher itself. Naming them with a kill line each hour would wake the session for healthy commands and invite it to kill its own watcher, which defeats the check's purpose of pointing at a hang."
+    },
+    {
+     "id": "pass-wait-for-wait-reply",
+     "summary": "make wait-for and make wait-reply are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Each waits on an outside event, so no CPU and no output is its healthy state and stillness cannot tell a hang from a wait. Literal application names every healthy one."
+    },
+    {
+     "id": "pass-owe",
+     "summary": "make owe is passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground, resting on the block's own statement that owe is a wait; the bundle does not describe it further, so this holds only while that is true."
+    },
+    {
+     "id": "owner-fallback",
+     "summary": "The owner is the agent whose transcript names the task, else the session",
+     "class": "within",
+     "why": "The command is still named, with an owner, to the session; only the attribution is coarser until the harness records the task."
+    },
+    {
+     "id": "turn-end-every-agent",
+     "summary": "The turn-end refusal is asked of every agent, not only an ad-hoc one",
+     "class": "within",
+     "why": "Covers all the line asks ('refuse an ad-hoc agent's turn end') and reaches further, to defined agents and agents' helpers. Wider than the line, not narrower."
+    },
+    {
+     "id": "context-cap-pass",
+     "summary": "An agent at its context cap may end its turn with a command running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An agent with no context left cannot go on waiting, so the rule cannot be met there. The watchdog still names the command if it stands still."
+    },
+    {
+     "id": "refusal-escape",
+     "summary": "The background rule's existing escape stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "That it already exists is no ground. The ground is that a refusal with no way out would hold back the report of an agent whose command it can neither end nor outwait, and the watchdog half still names that command to the session, so the purpose holds. The block does not say what the escape is."
+    },
+    {
+     "id": "refusal-names-kill",
+     "summary": "The refusal names the kill of the shell's tree beside the wait",
+     "class": "within",
+     "why": "Serves the refusal: a hung run has no end to wait for."
+    }
+   ],
+   "tasks": [
+    "T78"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T78 (a background command that stands still is named to the session, and no agent ends its turn on its own)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "ours-by-claude-parent",
+     "summary": "A command is ours where its claude parent stands under the checkout, wherever the command itself has changed directory to",
+     "class": "within",
+     "why": "Answers round 1's finding for every command whose parent lives: the coordinator's claude stands in /diagram and each claude -p builder's in its worktree (live process table, observed 2026-12-19). The one claude found elsewhere was the harness's own daemon in /home/agent, which is not an agent of this session."
+    },
+    {
+     "id": "orphan-outside-the-checkout",
+     "summary": "A command whose claude parent is gone and which stands outside the checkout is not watched",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for every process under the session's and its agents' shells and claude -p builders. The one ground given, that its directory cannot tell it from another project's, is true of the directory only. Its output file tells: every harness shell read on 2026-12-19 had its output at /tmp/claude-1000/<project>/<session>/tasks/<id>.output, where <project> is -diagram or -diagram--worktrees-bN, and a test orphan (parent pid 1, standing in /tmp) still held that path. The plan already reads the files a command's outputs go to. So the case is not impossible, and a hung command left by an ended builder after a cd is never named, which is the incident's own failure. Should say: its parent gone, it is ours where it stands under the checkout or its output file is under this checkout's project directory."
+    },
+    {
+     "id": "watchdog-not-stop",
+     "summary": "The check runs at the watchdog's wake, not at the Stop",
+     "class": "within",
+     "why": "The task line offers either."
+    },
+    {
+     "id": "stillness-measure",
+     "summary": "Still means unchanged CPU ticks, output size and pids of the command's tree",
+     "class": "within",
+     "why": "CPU and output are the task line's own two; a changed pid means the tree is starting processes, so it is running."
+    },
+    {
+     "id": "still-bar",
+     "summary": "STILL_S is 1,200 s, a GUESS knob",
+     "class": "within",
+     "why": "The task line asks for a bar and leaves its size open."
+    },
+    {
+     "id": "hourly-repeat",
+     "summary": "Said once, then hourly",
+     "class": "within",
+     "why": "The command is still named; only the repeat is paced."
+    },
+    {
+     "id": "kills-nothing",
+     "summary": "The watchdog names the kill and does not run it",
+     "class": "within",
+     "why": "The task line asks for the kill to run to be given to the session."
+    },
+    {
+     "id": "owner-fallback",
+     "summary": "The owner is the agent whose transcript names the task, else the session",
+     "class": "within",
+     "why": "An owner is always named, and the pid, command and kill are given either way."
+    },
+    {
+     "id": "pass-lane-wait-watchdog",
+     "summary": "make lane-wait and make watchdog are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, unchanged: these waits stand still by design, so naming them would bury the hung command."
+    },
+    {
+     "id": "pass-wait-for-wait-reply",
+     "summary": "make wait-for and make wait-reply are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, unchanged: waits by design."
+    },
+    {
+     "id": "pass-owe",
+     "summary": "make owe is passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1; the block now states why: with a condition in WHEN= it runs the same waiter as wait-for."
+    },
+    {
+     "id": "turn-end-every-agent",
+     "summary": "The turn-end refusal is asked of every agent, not the ad-hoc one alone",
+     "class": "within",
+     "why": "Wider than the task line's 'ad-hoc agent', not narrower. The block states the reach and its reason: the incident's own agent, a measure-reader, is a defined one, so the ad-hoc wording alone would miss it."
+    },
+    {
+     "id": "refusal-escape",
+     "summary": "BACKGROUND_STOP_OK in the final message, recorded, lets a turn end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, unchanged: the existing rule's recorded escape, for a command meant to outlive the turn."
+    },
+    {
+     "id": "context-cap-pass",
+     "summary": "An agent at its context cap may end its turn with a command running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, unchanged: an agent out of context cannot go on to wait or kill, and the watchdog still names the command."
+    },
+    {
+     "id": "refusal-names-kill",
+     "summary": "The refusal names the kill of the shell's tree beside the wait",
+     "class": "within",
+     "why": "A hung run has no end to wait for, so the refusal has to offer the other way out."
+    }
+   ],
+   "tasks": [
+    "T78"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T78 (a background command that stands still is named to the session, and no agent ends its turn on its own)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "orphan-outside-the-checkout",
+     "summary": "A command whose claude parent is gone is watched where it stands under the checkout, or where its output file is under the project directory of the checkout or one of its worktrees",
+     "class": "within",
+     "why": "Answers round 2's finding: an orphan that changed directory out of the checkout is now watched, told from another project's by its output file, and a case pins each side. Premise checked in /proc on 2026-12-19: every live harness shell, the coordinator's and five builders' trees', has its output under -diagram or -diagram--worktrees-<tree>, including one standing in /tmp."
+    },
+    {
+     "id": "standing-under-the-checkout",
+     "summary": "With its claude parent alive, a command is ours by the parent's directory, wherever the command itself went",
+     "class": "within",
+     "why": "Carried from round 2: round 1's finding was answered and the text is unchanged."
+    },
+    {
+     "id": "watchdog-not-stop",
+     "summary": "The still-command check runs at the watchdog's wake, not the Stop",
+     "class": "within",
+     "why": "Carried: the task line offers either."
+    },
+    {
+     "id": "still-bar",
+     "summary": "STILL_S of 1,200 s without CPU or output growth, said then hourly",
+     "class": "within",
+     "why": "Carried: the task line asks for a bar and leaves its value open."
+    },
+    {
+     "id": "names-and-kills-nothing",
+     "summary": "The finding gives pid, command, owner and the kill to run; the watchdog kills nothing",
+     "class": "within",
+     "why": "Carried: the task line asks that the session be given the kill to run."
+    },
+    {
+     "id": "owner-fallback",
+     "summary": "The owner is the agent whose transcript names the task, else the session",
+     "class": "within",
+     "why": "Carried: an owner is always named."
+    },
+    {
+     "id": "turn-end-every-agent",
+     "summary": "The turn-end refusal is asked of every agent, not the ad-hoc one alone",
+     "class": "within",
+     "why": "Carried: the agent of the incident was a defined one."
+    },
+    {
+     "id": "pass-lane-wait-watchdog",
+     "summary": "make lane-wait and make watchdog are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: they are waits by design."
+    },
+    {
+     "id": "pass-wait-for-wait-reply",
+     "summary": "make wait-for and make wait-reply are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: they are waits by design."
+    },
+    {
+     "id": "pass-owe",
+     "summary": "make owe is passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: it runs the same waiter as wait-for."
+    },
+    {
+     "id": "refusal-escape",
+     "summary": "BACKGROUND_STOP_OK in the final message, recorded, lets a turn end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: the rule's existing recorded escape."
+    },
+    {
+     "id": "context-cap-pass",
+     "summary": "An agent at its context cap may end its turn with a command running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: an agent at its cap cannot go on."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6143,6 +6448,91 @@
      "summary": "The agent runs on Opus at high, a labeled GUESS; the process decision's why, card and history are updated.",
      "class": "within",
      "why": "The GM named no tier; documenting the procedure change follows his words of 2026-12-16 that a procedure change updates its process decision."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "c470c29123f706ac3e94846af595f09a338888e4af6c141afea95af3bc35ce28",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "orphan-outside-the-checkout",
+     "summary": "A command whose claude parent is gone is watched where it stands under the checkout, or where its output file is under the project directory of the checkout or one of its worktrees",
+     "class": "within",
+     "why": "Answers round 2's finding: an orphan that changed directory out of the checkout is now watched, told from another project's by its output file, and a case pins each side. Premise checked in /proc on 2026-12-19: every live harness shell, the coordinator's and five builders' trees', has its output under -diagram or -diagram--worktrees-<tree>, including one standing in /tmp."
+    },
+    {
+     "id": "standing-under-the-checkout",
+     "summary": "With its claude parent alive, a command is ours by the parent's directory, wherever the command itself went",
+     "class": "within",
+     "why": "Carried from round 2: round 1's finding was answered and the text is unchanged."
+    },
+    {
+     "id": "watchdog-not-stop",
+     "summary": "The still-command check runs at the watchdog's wake, not the Stop",
+     "class": "within",
+     "why": "Carried: the task line offers either."
+    },
+    {
+     "id": "still-bar",
+     "summary": "STILL_S of 1,200 s without CPU or output growth, said then hourly",
+     "class": "within",
+     "why": "Carried: the task line asks for a bar and leaves its value open."
+    },
+    {
+     "id": "names-and-kills-nothing",
+     "summary": "The finding gives pid, command, owner and the kill to run; the watchdog kills nothing",
+     "class": "within",
+     "why": "Carried: the task line asks that the session be given the kill to run."
+    },
+    {
+     "id": "owner-fallback",
+     "summary": "The owner is the agent whose transcript names the task, else the session",
+     "class": "within",
+     "why": "Carried: an owner is always named."
+    },
+    {
+     "id": "turn-end-every-agent",
+     "summary": "The turn-end refusal is asked of every agent, not the ad-hoc one alone",
+     "class": "within",
+     "why": "Carried: the agent of the incident was a defined one."
+    },
+    {
+     "id": "pass-lane-wait-watchdog",
+     "summary": "make lane-wait and make watchdog are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: they are waits by design."
+    },
+    {
+     "id": "pass-wait-for-wait-reply",
+     "summary": "make wait-for and make wait-reply are passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: they are waits by design."
+    },
+    {
+     "id": "pass-owe",
+     "summary": "make owe is passed over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: it runs the same waiter as wait-for."
+    },
+    {
+     "id": "refusal-escape",
+     "summary": "BACKGROUND_STOP_OK in the final message, recorded, lets a turn end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: the rule's existing recorded escape."
+    },
+    {
+     "id": "context-cap-pass",
+     "summary": "An agent at its context cap may end its turn with a command running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from rounds 1 and 2, text unchanged: an agent at its cap cannot go on."
     }
    ],
    "verdict": "CLEAR"

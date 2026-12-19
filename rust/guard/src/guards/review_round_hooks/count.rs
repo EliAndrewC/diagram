@@ -111,7 +111,7 @@ pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
         r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",
         fancy_regex::escape(task)
     ));
-    let plan = l7r_records::speckit::archive::plan_parts::full(d);
+    let plan = l7r_records::features::archive::plan_parts::full(d);
     heads
         .captures_iter(&plan)
         .map_while(Result::ok)

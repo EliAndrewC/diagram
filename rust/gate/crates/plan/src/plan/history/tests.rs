@@ -408,7 +408,7 @@ fn a_history_looks_its_git_directory_up_once() {
 // commit that changed only a part is a version - so a section edited in its part has its earlier texts, as one in plan.md has.
 #[test]
 fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
-    use l7r_records::speckit::archive::plan_parts::{END, MARK};
+    use l7r_records::features::archive::plan_parts::{END, MARK};
     let root = repo();
     let dir = root.join("specs/1-x");
     std::fs::create_dir_all(dir.join("plan")).unwrap();

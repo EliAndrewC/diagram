@@ -20,7 +20,7 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::speckit::archive::fold(&d, true).unwrap();
+        l7r_records::features::archive::fold(&d, true).unwrap();
     }
     for (rel, text) in files {
         put(root, rel, text);

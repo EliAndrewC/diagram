@@ -28,8 +28,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_plan::plan::template::without_stub;
-use l7r_records::speckit::archive;
-use l7r_records::speckit::tasks::{done_text, joined, DONE};
+use l7r_records::features::archive;
+use l7r_records::features::tasks::{done_text, joined, DONE};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::ledger::NO_UNION;

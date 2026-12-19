@@ -195,8 +195,8 @@ fn a_line_rolled_over_into_a_backfill_part_still_passes_its_amount_over() {
         &format!("{dir}/backfill.md"),
         &format!(
             "# Head\n\n## Each on its own line\n\n{}\n- `backfill/01-0001.md`\n{}\n\n- 0002-b | * | all of them\n",
-            l7r_records::speckit::archive::backfill_parts::MARK,
-            l7r_records::speckit::archive::backfill_parts::END
+            l7r_records::features::archive::backfill_parts::MARK,
+            l7r_records::features::archive::backfill_parts::END
         ),
     );
     put(

@@ -40,7 +40,7 @@
 // tests of the crates whose own files changed (`rust test --own develop`; not the crates built on them) and the changed guards'
 // suites. No coverage, no lint and no dependent crate run before main moves: the GM's ruling that files the route accepts it
 // ("if there are e.g. test failures, future runs will catch them", 461 T232). The cost: check-1504 (2026-12-06 23:49:57Z) picked
-// 477 T22 onto main as dd2ebaec16 with `speckit/tasks.rs` line 110 uncovered, and every batch after it went red in its cover-run
+// 477 T22 onto main as dd2ebaec16 with `features/tasks.rs` line 110 uncovered, and every batch after it went red in its cover-run
 // (lane-253 landed nothing; 477 T28 covered the line). The later run that catches such a red is the next batch's gate, which since
 // 477 T30 names it the base's (`lane_batch/src/run/snapshot/red.rs`'s `base_red`: one repair keyed `main-<tip>`, no batch blamed). Gating the route
 // on coverage would be the GM's to rule, as it reverses that acceptance: a coverage run of the picked changes' crates on the pick,
@@ -107,7 +107,7 @@ pub(super) fn blocking(
         let mut any = false;
         for (f, t) in h.owned() {
             if !texts.iter().any(|(g, _)| *g == f) {
-                let text = l7r_records::speckit::tasks::all_text_at(tree, to, &f);
+                let text = l7r_records::features::tasks::all_text_at(tree, to, &f);
                 texts.push((f.clone(), text));
             }
             let text = texts
@@ -236,10 +236,10 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
 
 // The open task ids of feature `key` as `dir`'s HEAD holds them (477 T298): none where its directory is missing.
 fn open_ids(dir: &Path, key: &str) -> Vec<String> {
-    l7r_records::speckit::tasks::all_text_at(dir, "HEAD", key)
+    l7r_records::features::tasks::all_text_at(dir, "HEAD", key)
         .lines()
         .filter(|l| l.starts_with("- [ ] "))
-        .filter_map(l7r_records::speckit::tasks::line_id)
+        .filter_map(l7r_records::features::tasks::line_id)
         .map(str::to_owned)
         .collect()
 }

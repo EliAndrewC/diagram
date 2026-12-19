@@ -79,10 +79,40 @@ fn a_hand_in_of_documents_built_on_an_ejected_change_is_promoted_before_the_repa
     let w = World::new("flow-promotion-documents");
     let before = w.tip(DEVELOP);
     super::repair::ejected(&w);
+    let told = built_on_the_ejected(&w, "docs/flow.md");
+    assert!(w.promote(), "the snapshot runs");
+    assert_ne!(w.tip(DEVELOP), before);
+    git(&w.root, &["merge-base", "--is-ancestor", &told, DEVELOP]);
+}
+
+// CASE: CODE BUILT ON AN EJECTED CHANGE (494 T58): the hand-in waits for the repair and holds `develop`, so the builder that holds the
+// repair is on the critical path - its tree's builds take the critical slot - and a builder that holds another task is not.
+#[test]
+fn the_builder_of_a_repair_that_holds_promotion_is_on_the_critical_path() {
+    use l7r_lane::lane_log::promotion::awaited;
+    let w = World::new("flow-promotion-awaited");
+    let before = w.tip(DEVELOP);
+    let repair = super::repair::ejected(&w);
+    super::repair::held_as(&w, (super::FEATURE, "T01"), Some(&repair));
+    assert_eq!(
+        awaited(&w.common, &w.tree),
+        None,
+        "nothing waits for it yet"
+    );
+    built_on_the_ejected(&w, "notes/more.txt");
+    w.promote();
+    assert_eq!(w.tip(DEVELOP), before, "promotion waits");
+    assert_eq!(awaited(&w.common, &w.tree), Some(repair));
+    super::repair::held_as(&w, (super::FEATURE, "T02"), None);
+    assert_eq!(awaited(&w.common, &w.tree), None);
+}
+
+// A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected T01 and not the revert.
+fn built_on_the_ejected(w: &World, file: &str) -> String {
     let change = git(&w.root, &["rev-parse", &format!("{STAGING}^")]);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::put(&w.tree, "docs/flow.md", "the flow, told\n");
-    git(&w.tree, &["add", "docs/flow.md"]);
+    l7r_gate_core::ci::fixtures::put(&w.tree, file, "the flow, told\n");
+    git(&w.tree, &["add", file]);
     git(&w.tree, &["commit", "-qm", "900 T02: the flow told"]);
     let told = git(&w.tree, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &told]);
@@ -91,7 +121,5 @@ fn a_hand_in_of_documents_built_on_an_ejected_change_is_promoted_before_the_repa
     let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
-    assert!(w.promote(), "the snapshot runs");
-    assert_ne!(w.tip(DEVELOP), before);
-    git(&w.root, &["merge-base", "--is-ancestor", &told, DEVELOP]);
+    told
 }

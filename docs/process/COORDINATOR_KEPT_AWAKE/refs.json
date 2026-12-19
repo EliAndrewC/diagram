@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/still.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
       "file": "rust/guard/shared/lane/src/deliberate.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`"
     },
@@ -250,6 +254,7 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/LANE_HOLD_RELEASED/decision.md",
@@ -280,6 +285,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/judge.rs",
     "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
     "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/still.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/still/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",
     "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
@@ -347,6 +354,7 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/486-one-writer-one-home/request.md",
     "specs/489-lane-builder-followups-2/archive/plan-done/021-T54-T54.md",
+    "specs/489-lane-builder-followups-2/plan/24-t77-to-t79.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
     "specs/493-lane-builder-followups-4/tasks/01-t01-to-t17.md"
@@ -555,6 +563,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "468 T275"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "489 T78"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -931,6 +943,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
       "file": "docs/process/LANE_HOLD_RELEASED/decision.md",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },
@@ -1048,6 +1064,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/still.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/still/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
@@ -1288,6 +1312,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "specs/489-lane-builder-followups-2/plan/24-t77-to-t79.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     }
   ]

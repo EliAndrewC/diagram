@@ -43,7 +43,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
     assert!(!w.root.join("specs/451-x/request").exists());
     // past the bar: split, the index and every part in the one commit, staging at it
     let whole = request_of(3, 9_000);
-    assert!(whole.len() > l7r_records::speckit::archive::MD_BOUND);
+    assert!(whole.len() > l7r_records::features::archive::MD_BOUND);
     put(&w.root, REQUEST_MD, &whole);
     let said = file(&w.root, "451: the GM's words again", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -63,7 +63,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
     assert!(index.parse::<usize>().unwrap() < 20_000, "{index}");
     // the GM's words read back whole from what was filed
     assert_eq!(
-        l7r_records::speckit::archive::request::full(&w.root.join("specs/451-x")),
+        l7r_records::features::archive::request::full(&w.root.join("specs/451-x")),
         whole
     );
     assert_eq!(
@@ -125,7 +125,7 @@ fn a_request_a_commit_carried_past_the_md_size_bar_is_split_in_a_commit_of_its_o
                 < 20_000
         );
         assert_eq!(
-            l7r_records::speckit::archive::request::full(&w.root.join("specs/451-x")),
+            l7r_records::features::archive::request::full(&w.root.join("specs/451-x")),
             whole
         );
         the_draft_stands(&w);

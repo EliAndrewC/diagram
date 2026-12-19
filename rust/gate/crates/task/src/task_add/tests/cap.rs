@@ -84,7 +84,7 @@ fn a_task_moved_out_does_not_count_toward_the_cap() {
         "# X\n\n**Status**: Open\n**Successors**: 9002\n",
     );
     let map = "9001 T03\t9002 T01\t2026-12-17\n9001 T05a\t9002 T02\t2026-12-17\n9003 T07\t9001 T40\t2026-12-17\n";
-    put(&root, l7r_records::speckit::moved::MAP, map);
+    put(&root, l7r_records::features::moved::MAP, map);
     let said = add(&root, "room again");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(tasks(&root).contains("- [ ] T100 room again\n"));

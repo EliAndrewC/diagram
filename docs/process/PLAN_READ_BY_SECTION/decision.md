@@ -8,4 +8,4 @@ A feature's finished records (`plan-done.md`, `tasks-done.md`) are cut, whole ta
 
 | knob (where) | value | label | the data that retunes it |
 |---|---|---|---|
-| `BOUND` (shared `speckit/archive.rs`) | 64 KiB | GUESS (451 T537) | the Read tool's one-call cap and its 2,000-line default |
+| `BOUND` (shared `features/archive.rs`) | 64 KiB | GUESS (451 T537) | the Read tool's one-call cap and its 2,000-line default |

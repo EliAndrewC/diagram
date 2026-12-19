@@ -29,7 +29,7 @@ use std::time::{Duration, Instant};
 use super::sections::{block_digest, digest, digests};
 use crate::codeid::common_git_dir;
 use index::Index;
-use l7r_records::speckit::archive::plan_parts;
+use l7r_records::features::archive::plan_parts;
 
 mod index;
 

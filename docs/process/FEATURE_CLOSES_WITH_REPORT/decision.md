@@ -14,4 +14,4 @@ Every route that closes a feature - its last tick, `make gm-reviewed` and the pu
 
 | knob (where) | value | label | the data that retunes it |
 |---|---|---|---|
-| `INLINE` (shared `speckit/archive/report.rs`) | 16 KiB | GUESS (462 T555, beside 451's) | the feature reports' section sizes (451's: 83 to 24,344 bytes) |
+| `INLINE` (shared `features/archive/report.rs`) | 16 KiB | GUESS (462 T555, beside 451's) | the feature reports' section sizes (451's: 83 to 24,344 bytes) |

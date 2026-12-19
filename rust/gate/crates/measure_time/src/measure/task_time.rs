@@ -109,7 +109,7 @@ pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     for (_, common) in repos(root) {
         let p = common.join("task-starts.jsonl");
         // a start and its `make task-unstart` read as no start (451 T359)
-        let text = l7r_records::speckit::marks::live_starts(
+        let text = l7r_records::features::marks::live_starts(
             &std::fs::read_to_string(&p).unwrap_or_default(),
         );
         for v in text

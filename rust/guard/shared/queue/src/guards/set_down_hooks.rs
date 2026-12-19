@@ -75,7 +75,7 @@ fn rows(path: &Path) -> Result<Vec<Value>, String> {
     // the file named, as `read` names it, so a refusal over it says which (461 T104's plan review, round 1)
     let text = read(path)?;
     // the start log's rows, a start and its `make task-unstart` read as no start (451 T359); no other log holds an `unstart` row
-    Ok(l7r_records::speckit::marks::live_starts(&text)
+    Ok(l7r_records::features::marks::live_starts(&text)
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect())
@@ -433,11 +433,11 @@ fn open_boxes(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// Whether the spec's status line closes it, asked last, only when the turn would be refused: the shared `speckit` reading in process
+// Whether the spec's status line closes it, asked last, only when the turn would be refused: the shared `features` reading in process
 // since feature 449 T118 (`ask:449-T83-scope`), where T049 decision (b) ran `speckit-todo.py` by path; a spec that cannot be read is
 // not closed, as the Python's failed run answered no `yes`.
 fn closed_by_status(spec_dir: &Path) -> bool {
-    l7r_records::speckit::closed_by_status(spec_dir).unwrap_or(false)
+    l7r_records::features::closed_by_status(spec_dir).unwrap_or(false)
 }
 
 // An open task of an active feature: its feature's directory name, its id and the rest of its line.
@@ -494,7 +494,7 @@ fn active(
     }
     read(&tasks)?;
     // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-    let boxes = open_boxes(&l7r_records::speckit::tasks::open_text(&spec_dir)?);
+    let boxes = open_boxes(&l7r_records::features::tasks::open_text(&spec_dir)?);
     let set_down = !starting && set_down_since::down_since(downs, feature, since);
     if boxes.is_empty() || set_down || closed_by_status(&spec_dir) {
         return Ok(Vec::new());
@@ -556,7 +556,7 @@ fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
         .find(|n| key_of(n) == key)
         .unwrap_or_default();
     // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-    let boxes = l7r_records::speckit::tasks::open_text(&clone.join("specs").join(&name))
+    let boxes = l7r_records::features::tasks::open_text(&clone.join("specs").join(&name))
         .map(|t| open_boxes(&t))
         .unwrap_or_default();
     (name, boxes)
@@ -741,7 +741,7 @@ fn open_where(
         } else {
             // read strictly, then whole: its rolled-over parts' checklist headings too (477 T329)
             read(&plan_path)?;
-            l7r_records::speckit::archive::plan_parts::full(&root.join("specs").join(&feature))
+            l7r_records::features::archive::plan_parts::full(&root.join("specs").join(&feature))
         };
         let headings: String = plan
             .lines()

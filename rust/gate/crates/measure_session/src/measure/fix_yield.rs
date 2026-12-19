@@ -17,7 +17,7 @@ use l7r_base::log::civil;
 use l7r_base::py_text::split;
 use l7r_gate_core::measure::tool_inventory::targets;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::{json, Map, Value};
 
 use super::events::{git, or_s, py_str, re, truthy, Raised};

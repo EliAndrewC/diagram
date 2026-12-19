@@ -44,13 +44,18 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use serde_json::json;
+use serde_json::Value;
 
 use l7r_queue::builder_queue::repairs::linted::{EVENT, KEPT};
 
 use crate::attribute::Red;
 use crate::log;
-use crate::run::{git, in_tree, short, Lane};
+use crate::run::seam::drive;
+use crate::run::{git, in_tree, outcome, Lane};
+
+mod step;
+
+use step::{Desc, Do, End, Left, Outcome, Stand};
 
 // THE CAP ON CRATES A RUN (a GUESS knob, 468 T73): the red crates past it are left to the builder whole. Each crate is two or three
 // clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run one
@@ -105,62 +110,6 @@ pub(in crate::run) enum Head {
 
 // The [`EVENT`] line's field of a head start [`Head::Held`], beside its `units`, the reds it answers whole.
 pub(in crate::run) const HELD: &str = "held";
-
-// Whether crate `dir` lies in the tooling ([`WHOLE`]).
-fn tooling(dir: &str) -> bool {
-    WHOLE.iter().any(|w| {
-        dir.strip_prefix(w)
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-    })
-}
-
-// Why a head start is taken whole (the module's doc): every crate the tooling's (468 T93), or a format red alone fixed by
-// whitespace alone in any crate (468 T207).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Whole {
-    Tooling,
-    Spaces,
-    Passed,
-}
-
-// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
-// builder can be at work, `base` the head start's base and `spaces` that its fixes changed whitespace alone: its entry's every unit
-// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces`, or the landing's first pass of the fixes
-// uncommitted in `tree` clear, `message` the commit's (468 T209) - and the batch's `fixup` line at that base and its ref.
-fn whole_ok(
-    l: &Lane,
-    (id, r): (&str, &str),
-    (tree, lint, message): (&Path, &Lint, &str),
-    now: &[String],
-    (free, base, spaces): (bool, &str, bool),
-) -> Option<Whole> {
-    let entry = super::entry_of(l, r);
-    let units: Vec<&str> = entry["units"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(serde_json::Value::as_str)
-        .collect();
-    let lines = log::read(l.common);
-    let asked = super::asked(&lines, id);
-    let ok = free
-        && !now.is_empty()
-        && !units.is_empty()
-        && units.iter().all(|u| lint.units.iter().any(|x| x == u))
-        && asked.is_some_and(|a| a["base"] == base && a["ref"] == format!("{}{id}", super::REF));
-    if !ok {
-        None
-    } else if now.iter().all(|c| tooling(c)) {
-        Some(Whole::Tooling)
-    } else if spaces && units.iter().all(|u| lint.formats.iter().any(|x| x == u)) {
-        Some(Whole::Spaces)
-    } else {
-        let feature = entry["feature"].as_str().unwrap_or_default();
-        l7r_gate_land::land::hand_in_lane_pass(tree, base, feature, message)
-            .is_empty()
-            .then_some(Whole::Passed)
-    }
-}
 
 // Whether `tree`'s tracked changes against HEAD are whitespace alone, blank lines too (468 T207): none of them moves a token.
 fn spaces_only(tree: &Path) -> bool {
@@ -233,7 +182,8 @@ pub(in crate::run) fn start(
     make(l, (id, r), (tree, lint), attempt, (free, true))
 }
 
-// [`start`]'s work, `take` false holding a commit it would take whole ([`Head::Held`], [`beside`]) in place of moving the ref.
+// [`start`]'s work, `take` false holding a commit it would take whole ([`Head::Held`], [`beside`]) in place of moving the ref: the
+// order the decider's ([`step::next`], 491 T07), the calls [`Making::act`]'s.
 fn make(
     l: &Lane,
     (id, r): (&str, &str),
@@ -241,96 +191,95 @@ fn make(
     attempt: &str,
     (free, take): (bool, bool),
 ) -> Result<Head, String> {
-    let none = Ok(Head::Words(String::new()));
-    let red = &lint.crates;
-    let dirty = !git(tree, &["status", "--porcelain", "--untracked-files=no"])
-        .1
-        .trim()
-        .is_empty();
-    if red.is_empty() || dirty {
-        return none;
-    }
-    let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
-    let cap = (l.env)(CAP_KNOB)
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(CAP);
-    let (now, left) = red.split_at(red.len().min(cap));
-    let (mut said, mut failed) = (String::new(), Vec::new());
-    for c in now {
-        let crate_arg = format!("CRATE={c}");
-        let out = in_tree(tree, &["--no-print-directory", "lint-fix", &crate_arg], &[])
-            .output()
-            .ok();
-        let code = out.as_ref().and_then(|o| o.status.code()).unwrap_or(-1);
-        let both = out
-            .map(|o| [o.stdout, o.stderr].concat())
-            .unwrap_or_default();
-        let text = String::from_utf8_lossy(&both);
-        let _ = writeln!(said, "== make lint-fix {crate_arg}: exit {code}\n{text}");
-        if code != 0 {
-            failed.push(c.clone());
+    let said = |args: &[&str]| git(tree, args).1.trim().to_owned();
+    let cap = (l.env)(CAP_KNOB).and_then(|v| v.parse().ok());
+    let desc = Desc {
+        batch: id.to_owned(),
+        repair: r.to_owned(),
+        dirty: !said(&["status", "--porcelain", "--untracked-files=no"]).is_empty(),
+        base: said(&["rev-parse", "HEAD"]),
+        lint: lint.clone(),
+        cap: cap.unwrap_or(CAP),
+        free,
+        take,
+    };
+    let mut making = Making {
+        l,
+        desc: &desc,
+        tree,
+        log: format!("{attempt}.lint-fix"),
+        said: String::new(),
+    };
+    let made = drive(&desc, step::next, |a| Ok(making.act(a)))?;
+    let Some(made) = made else {
+        return Ok(Head::Words(String::new()));
+    };
+    l.append(EVENT, &step::fields(&desc, &made))?;
+    Ok(match made.end {
+        End::Pick => Head::Words(step::words(&desc, &made)),
+        End::Taken => Head::Taken,
+        End::Held => Head::Held,
+    })
+}
+
+// What the actor acts on: the tree fixed, and each call's output so far, kept at `log`.
+struct Making<'a> {
+    l: &'a Lane<'a>,
+    desc: &'a Desc,
+    tree: &'a Path,
+    log: String,
+    said: String,
+}
+
+impl Making<'_> {
+    // THE ACTOR: one call, its outcome; no `if` over the repository's state.
+    fn act(&mut self, a: Do) -> Outcome {
+        let (l, tree, base) = (self.l, self.tree, &self.desc.base);
+        let id = &self.desc.batch;
+        let entry = || super::entry_of(l, &self.desc.repair);
+        match a {
+            Do::Fix(c) => {
+                let arg = format!("CRATE={c}");
+                let run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]).output();
+                let (code, out, err) = outcome(run);
+                let _ = writeln!(self.said, "== make lint-fix {arg}: exit {code}\n{out}{err}");
+                let _ = std::fs::write(&self.log, &self.said);
+                Outcome::Fixed(c, code == 0)
+            }
+            Do::Read => {
+                let at = format!("{}{id}", super::REF);
+                let lines = log::read(l.common);
+                let here = |x: &Value| x["base"] == base.as_str() && x["ref"] == at;
+                Outcome::Read(Left {
+                    spaces: spaces_only(tree),
+                    units: super::units_of(&entry()),
+                    asked: super::asked(&lines, id).is_some_and(here),
+                })
+            }
+            Do::Pass(message) => {
+                let entry = entry();
+                let feature = entry["feature"].as_str().unwrap_or_default();
+                let refused = l7r_gate_land::land::hand_in_lane_pass(tree, base, feature, &message);
+                Outcome::Passed(refused.is_empty())
+            }
+            Do::Commit(message) => {
+                let made = committed(tree, base, &message);
+                let _ = git(tree, &["reset", "-q", "--hard", base]);
+                if let Some(sha) = &made {
+                    let _ = git(l.common, &["update-ref", &format!("{KEPT}{id}"), sha]);
+                }
+                Outcome::Committed(made)
+            }
+            // compare-and-swap from the `fixup` line's base (`hand_in/fixup.rs`, step 5)
+            Do::Take(sha) => Outcome::Took(put(l.common, id, (base, &sha))),
         }
     }
-    let _ = std::fs::write(format!("{attempt}.lint-fix"), said);
-    let spaces = spaces_only(tree);
-    let mut message = format!(
-        "lane: clippy --fix and format of {} - the head start of fix-up {r} (batch {id}, 468 T73)",
-        now.join(" ")
-    );
-    let how = (failed.is_empty() && left.is_empty())
-        .then(|| {
-            whole_ok(
-                l,
-                (id, r),
-                (tree, lint, &message),
-                now,
-                (free, &base, spaces),
-            )
-        })
-        .flatten();
-    let whole = how.is_some();
-    match how {
-        Some(Whole::Tooling) => message.push_str(", taken whole as the fix-up (468 T93): every crate lints clean after it\n\nGUARD_EDIT_OK: 468 T93 - clippy's machine fixes and the format alone, made by the lane"),
-        Some(Whole::Spaces) => message.push_str(", taken whole as the fix-up (468 T207): a format red alone, its fix whitespace alone\n\nGUARD_EDIT_OK: 468 T207 - the format alone, whitespace alone, made by the lane"),
-        Some(Whole::Passed) => message.push_str(", taken whole as the fix-up (468 T209): the landing's first pass asks nothing of it\n\nGUARD_EDIT_OK: 468 T209 - clippy's machine fixes and the format alone, made by the lane, the first pass clear"),
-        None => {}
-    }
-    let made = committed(tree, &base, &message);
-    let _ = git(tree, &["reset", "-q", "--hard", &base]);
-    let Some(sha) = made else {
-        return none;
-    };
-    let name = format!("{KEPT}{id}");
-    let _ = git(l.common, &["update-ref", &name, &sha]);
-    // taken whole: the batch's ref moved from the `fixup` line's base onto the commit, compare-and-swap (`hand_in/fixup.rs`, step 5)
+}
+
+// Batch `id`'s ref moved from `base` onto `sha` by compare-and-swap: whether it moved.
+fn put(common: &Path, id: &str, (base, sha): (&str, &str)) -> bool {
     let at = format!("{}{id}", super::REF);
-    let taken = whole && take && git(l.common, &["update-ref", &at, &sha, &base]).0 == Some(0);
-    let mut fields = json!({"repair": r, "batch": id, "commit": sha, "base": base, "crates": now, "failed": failed, "left": left});
-    if taken {
-        fields["fixup"] = json!(at);
-    }
-    let held = whole && !take;
-    if held {
-        fields[HELD] = json!(true);
-        fields["units"] = json!(lint.units);
-    }
-    l.append(EVENT, &fields)?;
-    if taken {
-        return Ok(Head::Taken);
-    }
-    if held {
-        return Ok(Head::Held);
-    }
-    let rest = if left.is_empty() {
-        String::new()
-    } else {
-        format!(", {} crate(s) past its cap left whole", left.len())
-    };
-    Ok(Head::Words(format!(
-        "; the lane's clippy --fix and format of {} crate(s) committed at {} ({name}{rest}): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red",
-        now.len(),
-        short(&sha)
-    )))
+    git(common, &["update-ref", &at, sha, base]).0 == Some(0)
 }
 
 // The side tree's name, beside the lane's tree (468 T207, f262): its own build directory is keyed by it (`l7r-gate.sh`'s
@@ -387,54 +336,20 @@ pub(in crate::run) fn beside(
 // The [`EVENT`] line that could not be written.
 pub(in crate::run) fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
     let lines = log::read(l.common);
-    let Some(early) = super::asked(&lines, &b.id).filter(|x| x[super::EARLY] == true) else {
-        return Ok(false);
+    let reviewing = super::super::snapshot::review::waits(l.common, b);
+    let units = |r: &str| super::units_of(&super::entry_of(l, r));
+    let kept = match step::stand(&lines, &b.id, units, reviewing) {
+        Stand::None => return Ok(false),
+        Stand::Held => return Ok(true),
+        Stand::Take(kept) => kept,
     };
-    let r = early["repair"].as_str().unwrap_or_default();
-    let kept = lines
-        .iter()
-        .rev()
-        .find(|x| x["event"] == EVENT && x["repair"] == r)
-        .filter(|x| x[HELD] == true);
-    let Some(kept) = kept else {
+    let of = |k: &str| kept[k].as_str().unwrap_or_default();
+    if !put(l.common, &b.id, (of("base"), of("commit"))) {
         return Ok(false);
-    };
-    let strings = |v: &serde_json::Value| -> Vec<String> {
-        v.as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(serde_json::Value::as_str)
-            .map(str::to_owned)
-            .collect()
-    };
-    let whole = strings(&kept["units"]);
-    if !strings(&super::entry_of(l, r)["units"])
-        .iter()
-        .all(|u| whole.contains(u))
-    {
-        return Ok(false);
-    }
-    if !super::unbriefed::ended(&lines, early) || super::super::snapshot::review::waits(l.common, b)
-    {
-        return Ok(true);
     }
     let at = format!("{}{}", super::REF, b.id);
-    let sha = kept["commit"].as_str().unwrap_or_default();
-    let base = kept["base"].as_str().unwrap_or_default();
-    // the line as the held one, but for its hold, naming the ref it was taken at
-    let mut fields: serde_json::Map<String, serde_json::Value> = kept
-        .as_object()
-        .into_iter()
-        .flatten()
-        .filter(|(k, _)| !["utc", "event", HELD, "units"].contains(&k.as_str()))
-        .map(|(k, v)| (k.clone(), v.clone()))
-        .collect();
-    fields.insert("fixup".to_owned(), json!(at));
-    let fields = serde_json::Value::Object(fields);
-    Ok(
-        git(l.common, &["update-ref", &at, sha, base]).0 == Some(0) && {
-            l.append(EVENT, &fields)?;
-            true
-        },
-    )
+    l.append(EVENT, &step::taken(kept, &at)).map(|()| true)
 }
+
+#[cfg(test)]
+mod tests;

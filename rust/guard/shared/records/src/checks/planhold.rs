@@ -166,7 +166,7 @@ fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
 // section moved to `plan/` is edited there, so its hold is judged and written back there); plan.md where none does.
 fn plan_of(root: &Path, h: &Value) -> PathBuf {
     let dir = root.join("specs").join(text(h, "feature"));
-    let files = crate::speckit::archive::plan_parts::files(&dir);
+    let files = crate::features::archive::plan_parts::files(&dir);
     files
         .iter()
         .skip(1)

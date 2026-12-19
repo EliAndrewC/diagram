@@ -1,6 +1,6 @@
 // `l7r-gate close-check`: the closing check's command line (feature 375 FR-009/FR-014), ported from `scripts/gates/close_check.py` by
 // feature 449 T127. The reasons are `reviews::closing`'s, which `gm_review` asks in process; the command lives here, beside the push
-// that runs its `--push` row and the `touched_features` and speckit state that form reads in process (where the Python asked
+// that runs its `--push` row and the `touched_features` and feature state that form reads in process (where the Python asked
 // `plan_door.py` and `l7r-gate speckit-todo --each-state` by command).
 //
 // ```text
@@ -25,7 +25,7 @@ use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::{
     carries, reasons, Closing, ImplCheck, Tools, GRANDFATHERED,
 };
-use l7r_records::speckit::{py_path, state};
+use l7r_records::features::{py_path, state};
 use serde_json::Value;
 
 use crate::Reply;
@@ -238,7 +238,7 @@ pub fn cli_in(args: &[String], tools: &Tools, cwd: &Path) -> Reply {
 }
 
 // What feature `d` owes its close check (477 T07): the reasons `close-check <d>` prints, the closing list the gate's own tree's
-// (`L7R_GATE_TREE`), else the tree holding `d`. The gate's entry hands it to the state rule (`speckit::ask_close_check`), which
+// (`L7R_GATE_TREE`), else the tree holding `d`. The gate's entry hands it to the state rule (`features::ask_close_check`), which
 // asks it of a feature whose only open box is the GM review, so that one reads closed only where the push would let it close.
 //
 // # Errors

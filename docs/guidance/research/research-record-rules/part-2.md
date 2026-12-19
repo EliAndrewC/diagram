@@ -25,8 +25,7 @@ never linked to a URL nobody fetched; before a key is coined the registry is sea
 by the whole entry - six "unregistered" documents in feature 190 were registered under keys the prose did not
 suggest. A `**Pointers, not read:**` item with no entry, a page named only as silent or unreadable, and an
 unregistered summary-only or withdrawn item stay plain; a REGISTERED name is linked whatever label surrounds it.
-`tests/interactive/test_sources.py` holds the rule: a bare key anywhere in a research file, a mis-targeted link,
-or a duplicate `### ` heading in the registry fails the gate. The one-off conversion (459 keyed sites, 202
+Nothing refuses a bare key or a mis-targeted link since the Python test that did went (feature 449). The one-off conversion (459 keyed sites, 202
 prose-named citations, 32 new entries; five review rounds and the GM's ruling) is recorded in
 `specs/190-source-keys-are-links/`.
 
@@ -39,7 +38,8 @@ The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the 
 - on the page's CITATIONS PAGE (feature 211, below; it was the page's own foot until then), in `<section class="footnotes"><ol>`, `<li id="fn-n"><a href="url"><code>key</code></a> -
   「the quoted passage」 (one clause on what it bears on when that is not plain) <a class="fnback" href="../<name>.html#fnref-n">back</a></li>` -
   and when the passage is not English, **the quote is the English translation, marked as one** (GM 2026-09-07, feature
-  202, `specs/202-quote-the-translation/request.md`, "The GM's request, verbatim (2026-09-07, session "Diagram html")"): `「English translation」 (translated; original: 「原文」)` - since feature 292 (GM 2026-09-29) the language is the original's own and this
+  202, `specs/202-quote-the-translation/request.md`: *"for foreign language things we want to quote the English translation rather than the original
+  text but we also want to note that it is a translation"*): `「English translation」 (translated; original: 「原文」)` - since feature 292 (GM 2026-09-29) the language is the original's own and this
   project is presumed the translator, so only another translator is named (the GM's browser, a machine translation saved
   on a date), and English is presumed, so the source's own English carries no marker; the original follows the note as the anchor a checker finds on the page, never as a
   second quote; a translation is this project's own English and follows house style (the guard's 「」 exemption
@@ -48,8 +48,7 @@ The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the 
   (`specs/202-quote-the-translation/`) - the key linked by feature 190's rule, the
   passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06, `docs/gm-rulings.md`, "A reference QUOTES the passage it rests on, and the quote is checked (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is NOT cited (feature 195, below); the
   GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
-- the section's `<p><strong>Sources:</strong> ...</p>` roster stays (the map's modal reads it) and every key on it is quoted by at least
-  one footnote in that section - a key with nothing to quote leaves the roster.
+- a section carries no `<p><strong>Sources:</strong> ...</p>` roster (feature 292): its sources are the keys its footnotes cite.
 
 ## A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)
 
@@ -63,15 +62,17 @@ the public internet where that passage can be read. So a footnote is one of THRE
 - **ABSENCE**: `no publicly readable source (searched YYYY-MM-DD: what was tried; the passage the record carried came from
   the registry entry key, which is no longer cited)` - no key link (not even a bare `<code>` one), no URL. The assertion stands, honestly
   labeled as resting on nothing a reader can check (constitution XII: an unlabeled guess is the one failure); the
-  registry entry stays as the record of the search, marked *Not cited*. An absence note that has been searched to
+  registry entry stays as the record of the search, marked *Not cited* and labeled SUMMARY-ONLY where only a summary was seen, and it says what was
+  searched and what was seen. An absence note that has been searched to
   exhaustion - **two independent passes on different dates, each naming the tools it used, the second naming one the
   first lacked** - may carry `settled DATE` beside its search and leave the backlog; it re-opens on anything that
   changes what can be read. Settling is never obligatory, and a note left open costs nothing but an honest number:
   feature 232's second pass found readable sources for 90 of 162 notes a first pass had called absent.
 
 - **GROUNDS**: `no source is owed: <reason>` - no key, no link, no passage, because there is nothing to find
-  (GM 2026-09-12, feature 235: an absence note *"implies that there is a action that we need to take"*, and a
-  sentence that owes no action was being counted in the category that means one). The reason comes from a CLOSED
+  (GM 2026-09-12, feature 235: *"what can we do in the future to not label things like decisions that we have made as 'absent'? ...
+  something being 'absent' implies that there is a action that we need to take ... if we're counting things that are not actually
+  problems in a category that is meant to denote problems, then we're just gonna keep getting confused"*). The reason comes from a CLOSED
   list of six - `measured on our own maps`, `the record's own silence`, `follows from the definitions`,
   `physical necessity`, `a drawing convention`, `this project's decision` - and a note may name more than one where
   a sentence rests on more than one. **Two things it may never carry**: a claim about how a place was built,
@@ -85,7 +86,8 @@ the public internet where that passage can be read. So a footnote is one of THRE
   the note left the backlog.
 
 The one exception, by KEY, RULED by the GM (2026-09-07, `docs/gm-rulings.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
-not a source claimed to support a historical point - they keep their registry link. Nothing else is carved out: not a
+not a source claimed to support a historical point - they keep their registry link: *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a
+documented exception"*. Nothing else is carved out: not a
 `URL: none` print-only book, not a page that has gone away, not a SUMMARY-ONLY entry. This superseded the 2026-08-27
 SUMMARY-ONLY citation clause (constitution v2.19.0); the 2026-09-06 sweep that brought the record under it - 780
 footnotes, every one without a recorded SEEN verdict re-fetched - is `specs/195-cite-only-what-can-be-read/`.
@@ -119,9 +121,9 @@ direct link then costs them one extra click rather than a hunt. A list handed ov
 Since feature 313 it is enforced: the list is in this repository, `make download-add` checks an entry's parts and appends
 it, the push refuses an entry lost, moved or inserted, and `download-copy-hooks.sh` refuses a write to the GM's copy.
 
-Two checks hold it. `tests/interactive/test_footnotes.py` holds the mechanical half at the gate: every reference
-resolves, every definition is referenced, names a registry key and carries a quotation, and every roster key is
-quoted in its section. The **`quote-check` agent** (`.claude/agents/quote-check.md`, Opus at medium effort, AFTER `make quote-verbatim Q=<NNNN> [NOTES=<ids>]` has checked every passage against its page character for character with no model and its report is named in the prompt - feature 251; verification not
+Two checks hold it. The record's build (`make record CHECK=1`, at the push) holds part of the mechanical half: every reference
+resolves, every definition is referenced, and every cited key has its registry entry and write-ups. A note's form is only counted
+(`make footnote-census`; 496 T26). The **`quote-check` agent** (`.claude/agents/quote-check.md`, Opus at medium effort, AFTER `make quote-verbatim Q=<NNNN> [NOTES=<ids>]` has checked every passage against its page character for character with no model and its report is named in the prompt - feature 251; verification not
 judgment - the sibling of `source-reader`) holds the half a test cannot: per footnote, is the quote VERBATIM on
 the page (or DIFFERS / NOT-ON-PAGE), does it SUPPORT the assertion it is attached to (or PARTIAL /
 DOES-NOT-SUPPORT), and per section, which assertions carry no footnote. Run it in the background on every new or
@@ -134,5 +136,5 @@ the ACOUP hover (`html/`, below): hover a reference and the note appears beside 
 .xls download counts as a readable page (the Bochum Zhili wage and freight rows of 0260 and 0275), and whether Morisada and
 Gamble notes may link their exact page rather than the volume (the registry's first URL), the GM, `specs/407-cite-the-page-itself/request.md`, "The GM's words, verbatim (2026-10-19, answering the money session's open items)".
 The permission is for those two works and for spreadsheet files of any work; a general "link the page the passage is on"
-for every source was not asked and is not built. `tests/interactive/test_sources.py` (`may_link`) holds it: in a notes
-file only, and only to a URL on the key's citation line.
+for every source was not asked and is not built. Such a link stands in a notes file only, and only to a URL on the key's citation
+line; nothing checks it.

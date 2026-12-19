@@ -135,6 +135,7 @@
     {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::the_decided_question_rides_an_earlier_fresh_gate_call", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::a_builder_with_a_live_background_shell_is_held_until_it_ends", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::the_background_rule_reads_its_launches_waits_and_exits", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
+    {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::any_agent_s_live_background_shell_holds_its_stop", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::the_hook_records_the_background_rule", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/src/guards/builder_stop_hooks/tests.rs::the_new_layout_s_coordinator_tree_and_common_dir_are_read", "why": "the builder-stop hold, which other_holds names no rule of this decision's"}
   ]

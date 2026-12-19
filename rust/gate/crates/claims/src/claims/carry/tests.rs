@@ -55,7 +55,7 @@ fn the_switch_and_the_record() {
     assert_eq!(open_ids(&d).unwrap().len(), 2);
     // a tasks.md rolled over into parts (477 T330) is read whole: a box in its part is open as one in tasks.md
     {
-        use l7r_records::speckit::archive::tasks_parts::{END, MARK};
+        use l7r_records::features::archive::tasks_parts::{END, MARK};
         put(
             &root,
             "specs/9407-parts/tasks.md",
@@ -557,7 +557,7 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
     let root = filing_clean("claims-carry-moved");
     put(
         &root,
-        l7r_records::speckit::moved::MAP,
+        l7r_records::features::moved::MAP,
         "398 T9\t405 T03\t2026-12-17\n",
     );
     assert!(carry(&root, &target, "398", "T9", &["k".into()], "ask:x")

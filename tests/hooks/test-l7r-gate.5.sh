@@ -473,4 +473,32 @@ is "not marked: critical-0 never taken" "" "$(cat "$SLOTS/critical-0")"
 has "a waiter's line names each holder's class" "held by: [pre-warm] b3 (pid 999991, pre-warm): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate" "$(cat "$TMP/err")"
 release
 
+# 20. A REPAIR PROMOTION WAITS FOR TAKES IT TOO (494 T58; r635's checks stood 720, 180 and 900 s in single waits): with no mark in the
+#     environment, develop's `l7r-rust critical` is asked whether the tree's held repair is one promotion waits for - exit 0 marks this
+#     build alone; a no (an ordinary builder, an integrate repair), a build too old to know the word and a pre-warm's build leave it unmarked
+export ASKED="$TMP/asked"
+asked() { # <exit code>: develop's l7r-rust, which notes what it was asked of which tree
+  mkdir -p "$TMP/ask/good"; printf '#!/usr/bin/env bash\necho "$* $L7R_GATE_TREE" >> "$ASKED"\nexit %s\n' "$1" > "$TMP/ask/good/l7r-rust"; chmod +x "$TMP/ask/good/l7r-rust"
+}
+taken() { [ -s "$SLOTS/critical-0" ] && echo critical || echo none; }
+held_build() { # <exit code> <gate words>...: one build with both wide slots held, at no ceiling to wait
+  asked "$1"; shift; fresh; rm -f "$ASKED"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
+  L7R_TOOLS_DIR="$TMP/ask" L7R_BUILD_SLOT_CEILING=0 gate "$@" > /dev/null; release
+}
+held_build 0 x
+is "an awaited repair: critical-0 taken with both wide slots held" critical "$(taken)"
+is "an awaited repair: asked of this tree" "critical $C" "$(last "$ASKED")"
+held_build 1 x
+is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(last "$ASKED")"
+held_build 2 x
+is "a build too old to know the word: critical-0 never taken" none "$(taken)"
+held_build 0 rust prewarm --since x
+is "a pre-warm's own tool build: not asked, critical-0 never taken" "none " "$(taken) $(last "$ASKED")"
+# the guards' build asks it the same way
+asked 0; fresh; rm -rf "$G"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
+echo '{}' | L7R_TOOLS_DIR="$TMP/ask" L7R_BUILD_SLOT_CEILING=0 guard Stop > /dev/null 2>&1
+for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done
+is "an awaited repair's guard build: critical-0 taken" critical "$(taken)"
+release
+
 exit $FAILED

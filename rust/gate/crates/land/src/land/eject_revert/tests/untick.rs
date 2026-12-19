@@ -368,7 +368,7 @@ fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
         &[
             (MOVED, open),
             (
-                l7r_records::speckit::moved::MAP,
+                l7r_records::features::moved::MAP,
                 "451 T2\t452 T7\t2026-12-17\n",
             ),
         ],

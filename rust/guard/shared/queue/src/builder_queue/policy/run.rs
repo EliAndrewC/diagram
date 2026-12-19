@@ -144,7 +144,7 @@ impl Listed {
             .unwrap_or_default();
         let dir = own.or_else(|| staged_dir(g.clone, key));
         let tasks = dir.as_deref().map_or_else(String::new, |d| {
-            l7r_records::speckit::archive::tasks_parts::full_with(&|n| Some(g.reads.spec(d, n)))
+            l7r_records::features::archive::tasks_parts::full_with(&|n| Some(g.reads.spec(d, n)))
         });
         Self {
             open,
@@ -198,7 +198,7 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
         return Mark::Absent;
     };
     let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
-    let tasks = l7r_records::speckit::archive::tasks_parts::full_with(&|n| Some(read(n)));
+    let tasks = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)));
     let line = task_line(&tasks, id)
         .or_else(|| task_line(&crate::builder_queue::facts::done_text(&d), id));
     mark_of(line.as_deref())

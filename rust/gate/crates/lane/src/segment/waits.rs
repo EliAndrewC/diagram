@@ -4,21 +4,19 @@
 // `make lane` names the hand-in, the ejected change, the repair and its builder's tree. WHY: from 02:08Z 2026-12-19 no check
 // started for nearly an hour and both said the count alone.
 //
-// HELD ([`held`]): a wait stands (`waits::standing`), `develop` has reached the commit it is cut to, and `staging` holds more. Before
+// HELD ([`held`]): a wait stands and `develop` has reached the commit it is cut to (`promotion::held_short`), and `staging` holds more. Before
 // that the tier still runs what stands short of the cut, and its snapshot's own state is said. A DECISION.
 
 use std::path::Path;
 
-use l7r_gate_lane_tier::snapshot::waits;
+use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
 use super::{staged_after, stuck};
 
 // The wait that holds promotion, from the tier's lines `newest` first and the branches read from `cwd`.
 pub(super) fn held<'a>(newest: impl Iterator<Item = &'a Value>, cwd: &Path) -> Option<&'a Value> {
-    let wait = waits::standing(newest)?;
-    let cut = wait["cut"].as_str()?;
-    crate::git::git(cwd, &["merge-base", "--is-ancestor", cut, "develop"])?;
+    let wait = promotion::held_short(newest, cwd)?;
     (staged_after(cwd, "develop") > 0).then_some(wait)
 }
 

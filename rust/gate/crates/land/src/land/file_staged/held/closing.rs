@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_cohort::close_check::closing_owed;
-use l7r_records::speckit::state_given_vocabulary;
+use l7r_records::features::state_given_vocabulary;
 
 use super::super::super::take_main::common_dir;
 use super::super::super::unfinished::git;

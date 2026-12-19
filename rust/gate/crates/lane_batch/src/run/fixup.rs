@@ -432,13 +432,7 @@ fn ask(
     let r = repairs::file_with(l.common, &now, &entry, &keys)?;
     // 468 T58: every fix-up ended superseded since the last one asked is folded into this one, before its `fixup` line
     let folded = fold::fold(l, &r, id)?;
-    let all: Vec<String> = entry_of(l, &r)["units"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .map(str::to_owned)
-        .collect();
+    let all = units_of(&entry_of(l, &r));
     // the brief of its builder, as the queue offers the entry (461 T155: `l7r_queue`'s reader, one wording for both)
     let brief = l7r_queue::builder_queue::repairs::Repair {
         id: r.clone(),
@@ -503,31 +497,56 @@ pub(super) fn early(
     (attempt, t0, beside): (&str, &str, Option<&head::Lint>),
 ) -> Result<(), String> {
     // a ref that cannot be kept owes nothing now: the attempt's end asks as before
-    ask(l, (id, tree), todo, (n, units, attempt), Some(t0))?.map_or(Ok(()), |asked| {
-        let step::Asked { repair: r, name, brief } = asked;
-        let line = format!(
-            "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
-            shown(units),
-            todo.len(),
-        );
-        // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves (the doc
-        // above) - beside the review, whose gate makes none at its end, and wherever the runner starts the builder
-        if let Some(lint) = beside {
-            let free = l7r_lane::tiers::runner_dispatches(l.common);
-            // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
-            if let head::Head::Words(words) = head::beside(l, (id, &r), (tree, lint), attempt, free)? {
-                let line = format!("{line}{words}");
-                return builder::owe(l.common, l.env, (id, &r), &brief_of(l, &r), &line).map(|_| ());
-            }
+    let Some(asked) = ask(l, (id, tree), todo, (n, units, attempt), Some(t0))? else {
+        return Ok(());
+    };
+    let line = early_line(id, (n, units, attempt), todo.len(), &asked);
+    owe_early(l, (id, tree), &asked.repair, line, (attempt, beside))
+}
+
+// The `owed` line of batch `id`'s fix-up `asked` while attempt `n`'s gate runs, red so far in `units`, its `count` changes carried.
+fn early_line(
+    id: &str,
+    (n, units, attempt): (usize, &[String], &str),
+    count: usize,
+    asked: &step::Asked,
+) -> String {
+    let step::Asked {
+        repair: r,
+        name,
+        brief,
+    } = asked;
+    format!(
+        "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {count} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
+        shown(units),
+    )
+}
+
+// The fix-up asked early as repair `r`, owed by `line` ([`early`]'s doc): its head start made first where `beside` names the reds.
+fn owe_early(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    r: &str,
+    line: String,
+    (attempt, beside): (&str, Option<&head::Lint>),
+) -> Result<(), String> {
+    // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves ([`early`]'s
+    // doc) - beside the review, whose gate makes none at its end, and wherever the runner starts the builder
+    if let Some(lint) = beside {
+        let free = l7r_lane::tiers::runner_dispatches(l.common);
+        // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
+        if let head::Head::Words(words) = head::beside(l, (id, r), (tree, lint), attempt, free)? {
+            let line = format!("{line}{words}");
+            return builder::owe(l.common, l.env, (id, r), &brief_of(l, r), &line).map(|_| ());
         }
-        let mut fields = json!({"batch": id, "line": line, "repair": r});
-        // 468 T87: the runner briefs its builder once the gate ends, so no session is woken for it now (468 T207: nor while a head
-        // start held whole beside the review waits for that gate and its reply)
-        if builder::deferred(l.common, (id, &r)) {
-            builder::defer(&mut fields);
-        }
-        l.append("owed", &fields)
-    })
+    }
+    let mut fields = json!({"batch": id, "line": line, "repair": r});
+    // 468 T87: the runner briefs its builder once the gate ends, so no session is woken for it now (468 T207: nor while a head
+    // start held whole beside the review waits for that gate and its reply)
+    if builder::deferred(l.common, (id, r)) {
+        builder::defer(&mut fields);
+    }
+    l.append("owed", &fields)
 }
 
 // THE ONE FIX-UP'S LATER REDS (468 T20, T30; 461 FR-004, "fix all the coverage issues all at once"): batch `id`'s fix-up asked by
@@ -629,15 +648,6 @@ pub(super) fn wake(
 // The command that briefs repair `r`'s builder, from its entry as `repairs.jsonl` now holds it (461 T155: the queue's own wording).
 pub(super) fn brief_of(l: &Lane, r: &str) -> String {
     let entry = entry_of(l, r);
-    let strings = |k: &str| -> Vec<String> {
-        entry[k]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_owned)
-            .collect()
-    };
     l7r_queue::builder_queue::repairs::Repair {
         id: r.to_owned(),
         key: entry["feature"]
@@ -646,9 +656,9 @@ pub(super) fn brief_of(l: &Lane, r: &str) -> String {
             .chars()
             .take_while(char::is_ascii_digit)
             .collect(),
-        tasks: strings("tasks"),
+        tasks: strings(&entry["tasks"]),
         kind: KIND.to_owned(),
-        units: strings("units"),
+        units: units_of(&entry),
         ..Default::default()
     }
     .command()
@@ -660,6 +670,17 @@ pub(super) fn entry_of(l: &Lane, r: &str) -> Value {
         .into_iter()
         .find(|e| e["repair"] == r)
         .unwrap_or_default()
+}
+
+// The strings of `list`, where it is one.
+fn strings(list: &Value) -> Vec<String> {
+    let each = list.as_array().into_iter().flatten();
+    each.filter_map(Value::as_str).map(str::to_owned).collect()
+}
+
+// The units of the repair entry, or of the `linted` line, `entry`.
+pub(super) fn units_of(entry: &Value) -> Vec<String> {
+    strings(&entry["units"])
 }
 
 // THE REPLY AFTER A FIX-UP OWED BESIDE THE REVIEW (468 T30, with T25 and T20): batch `b` awaiting its fix-up, its commit not yet

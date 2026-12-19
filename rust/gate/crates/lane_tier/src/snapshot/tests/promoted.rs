@@ -44,12 +44,12 @@ fn done_line(w: &World, detail: &str, sha: &str) {
 
 // Feature 77's tasks as `rev` holds them, tasks-done.md with them.
 fn boxes_at(w: &World, rev: &str) -> String {
-    l7r_records::speckit::tasks::all_text_at(&w.root, rev, "77")
+    l7r_records::features::tasks::all_text_at(&w.root, rev, "77")
 }
 
 // Whether `rev` holds task `id` ticked.
 fn ticked_at(w: &World, rev: &str, id: &str) -> bool {
-    l7r_records::speckit::tasks::archived(&boxes_at(w, rev), id)
+    l7r_records::features::tasks::archived(&boxes_at(w, rev), id)
 }
 
 // Whether `staging` holds `rev` (the fixture's git fails the test where it does not).

@@ -512,7 +512,7 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     }
     put(
         &root,
-        l7r_records::speckit::moved::MAP,
+        l7r_records::features::moved::MAP,
         "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n",
     );
     assert_eq!(

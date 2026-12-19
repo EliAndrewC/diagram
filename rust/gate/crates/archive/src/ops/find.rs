@@ -112,7 +112,7 @@ fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
         .output()
         .map_err(spawn_failed)?;
     Ok(
-        l7r_records::speckit::splitlines(&String::from_utf8_lossy(&done.stdout))
+        l7r_records::features::splitlines(&String::from_utf8_lossy(&done.stdout))
             .into_iter()
             .filter(|f| !f.contains("/.git/"))
             .map(str::to_owned)

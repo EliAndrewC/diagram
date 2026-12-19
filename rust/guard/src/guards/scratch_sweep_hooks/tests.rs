@@ -472,7 +472,7 @@ fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
         "/h/diagram".into(),
     ];
     assert_eq!(got, want.map(PathBuf::from));
-    // the knobs still win under a moved HOME (test-disk-floor.sh sets them)
+    // the knobs still win under a moved HOME (test-scratch-sweep-hooks.sh sets them)
     let set = Config::from_env(
         &|k| match k {
             "HOME" => Some("/h".to_owned()),

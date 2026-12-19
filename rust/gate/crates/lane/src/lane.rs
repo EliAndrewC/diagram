@@ -336,7 +336,7 @@ struct Reading {
     batches: Vec<log::Batch>,
     subjects: BTreeMap<String, String>,
     // origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97).
-    texts: l7r_records::speckit::tasks::TextsAt,
+    texts: l7r_records::features::tasks::TextsAt,
 }
 
 impl Reading {
@@ -379,7 +379,7 @@ impl Reading {
             .into_iter()
             .filter(|h| !repaired.contains_key(&h.commit))
             .collect();
-        let mut texts = l7r_records::speckit::tasks::TextsAt::new(cwd, "origin/main");
+        let mut texts = l7r_records::features::tasks::TextsAt::new(cwd, "origin/main");
         let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
         let batches = log::batches(&lane);
         Self {

@@ -1,5 +1,5 @@
 // Feature 451 T106: a builder the coordinator re-numbers mid-task. T101's builder was briefed as `451 T100` and told by a `SendMessage`
-// "Your task is T101, not T100" 20 s into its run; every one of its 230 lines, its Write and Edit lines of `speckit.rs`, `ready.rs` and
+// "Your task is T101, not T100" 20 s into its run; every one of its 230 lines, its Write and Edit lines of `features.rs`, `ready.rs` and
 // `land-alone.sh` among them, was filed under T100, so land-alone's list and the closing checks' split read those files as T100's
 // (observed 2026-11-21, method: the 451 log's lines by its `by`, against the session transcript's `SendMessage` calls).
 
@@ -77,7 +77,7 @@ fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task
     );
     let root = b.d.to_string_lossy().into_owned();
     for (tool, rel) in [
-        ("Edit", "rust/guard/shared/records/src/speckit.rs"),
+        ("Edit", "rust/guard/shared/records/src/features.rs"),
         ("Write", "rust/gate/crates/land/src/land/ready.rs"),
         ("Write", "scripts/land-alone.sh"),
     ] {

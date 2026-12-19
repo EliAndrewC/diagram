@@ -191,7 +191,7 @@ fn boxed_in(d: &Path, under: &str) -> PathBuf {
     if under.is_empty() {
         return d.join("tasks.md");
     }
-    l7r_records::speckit::archive::tasks_parts::holding(d, under)
+    l7r_records::features::archive::tasks_parts::holding(d, under)
 }
 
 // `tree`'s live filings' text taken out of its working tree for a hand-in's run, the tree's lock held by the value.

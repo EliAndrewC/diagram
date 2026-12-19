@@ -16,7 +16,7 @@ use std::path::Path;
 use l7r_gate_core::{change_kind, Reply};
 use l7r_lane::pool_hold::{self, run::Run};
 use l7r_lane::tiers;
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 
 use crate::builder_tree::{pool, refused};
 use crate::reply;

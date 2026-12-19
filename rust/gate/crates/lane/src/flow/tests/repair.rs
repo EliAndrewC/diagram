@@ -47,7 +47,7 @@ fn held_as_task(w: &World, repair: Option<&str>) {
 }
 
 // The pool tree held again as `feature`'s `task` at `staging`'s tip, its last brief naming `repair`.
-fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&str>) {
+pub(super) fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&str>) {
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     let mut trees = builder_pool::read_all(&w.common);
     trees.retain(|t| t.tree != w.tree);

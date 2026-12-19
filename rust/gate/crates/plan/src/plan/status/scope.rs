@@ -33,7 +33,7 @@ pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
     let (mut all, mut withdrawn) = (BTreeSet::new(), BTreeSet::new());
     for (task, line) in boxes {
         // ...and a box ticked built inside another task's section (451 T307 part 2): its own section was never decided either
-        if l7r_records::speckit::withdrawn_box(line)
+        if l7r_records::features::withdrawn_box(line)
             || super::super::inside::built_inside_box(line).is_some()
         {
             withdrawn.insert(task.clone());

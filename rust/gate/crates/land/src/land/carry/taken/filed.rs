@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::archive::{self, plan_parts, PLAN_DONE};
+use l7r_records::features::archive::{self, plan_parts, PLAN_DONE};
 
 use super::super::super::unfinished::{git, lines};
 use super::super::paths::{feature_dir, plan_file, tasks_md};

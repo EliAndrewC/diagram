@@ -19,7 +19,7 @@
 //
 // THE CORRECTIONS (feature 451 T106): a builder the coordinator re-numbers mid-task kept its brief's task on every line - T101's,
 // briefed `451 T100` and told "Your task is T101, not T100" 20 s into its run, filed all 230 of its lines under T100, its Write and
-// Edit lines of `speckit.rs`, `ready.rs` and `land-alone.sh` among them, so land-alone's list and the closing checks' split read them
+// Edit lines of `features.rs`, `ready.rs` and `land-alone.sh` among them, so land-alone's list and the closing checks' split read them
 // as T100's (observed 2026-11-21, method: the 451 log's lines by `by` against the session transcript's `SendMessage` calls). So the side
 // directory also keeps, per agent, the task its later lines are filed under, at `<events dir>-dispatches/<sid>.tasks/<aid>` (one
 // task, the last said; a file a line, read by a missing-file open in the common case), written by [`record`] from what

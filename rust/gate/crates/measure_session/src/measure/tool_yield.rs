@@ -289,7 +289,7 @@ impl Inventory {
                 }
             }
         }
-        for line in l7r_records::speckit::splitlines(make_diff) {
+        for line in l7r_records::features::splitlines(make_diff) {
             let m = HUNK
                 .captures(line)
                 .ok()

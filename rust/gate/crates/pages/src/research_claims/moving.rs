@@ -28,7 +28,7 @@ use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_records::speckit::{py_name, py_parent};
+use l7r_records::features::{py_name, py_parent};
 
 // How long the move waits for the old sheet's lock before it refuses: a claim's append holds it for milliseconds, and a test
 // process's other threads, forking, hold an inherited copy of a lock's descriptor for as long (a lock taken with no wait at all read
@@ -107,7 +107,7 @@ pub fn owners(spec: &str) -> Result<(&str, &str), String> {
 type Held = std::collections::BTreeMap<(String, String), Vec<String>>;
 
 fn held_by(text: &str, reown: &Reown) -> Held {
-    let held = super::live(&l7r_records::speckit::splitlines(text), reown.top);
+    let held = super::live(&l7r_records::features::splitlines(text), reown.top);
     let mut groups = Held::new();
     for (q, rows) in &held {
         for r in rows.iter().filter(|r| r.owner == reown.from) {

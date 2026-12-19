@@ -371,7 +371,7 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-        let open = l7r_records::speckit::archive::tasks_parts::full(d);
+        let open = l7r_records::features::archive::tasks_parts::full(d);
         for text in [open, read(d.join("tasks-done.md"))] {
             for line in text.lines().filter(|l| l.starts_with("- [")) {
                 mark(&feature, line, &runs, &mut c);

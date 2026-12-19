@@ -186,7 +186,7 @@ fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a
 const FEATURE: &str = "specs/461-x";
 
 // Each task in `ticks` archived by its own tick on the commit `at` names - its tasks-done.md tail folded into a part, as the tick's
-// archive step folds it ([`l7r_records::speckit::archive::fold`]) - committed and `to` moved there: its sha.
+// archive step folds it ([`l7r_records::features::archive::fold`]) - committed and `to` moved there: its sha.
 fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
     git(tree, &["checkout", "-q", "--detach", at]);
     let d = tree.join(FEATURE);
@@ -196,7 +196,7 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
             "tasks-done.md",
             &format!("# 461-x - the ticked tasks\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::speckit::archive::fold(&d, true).unwrap();
+        l7r_records::features::archive::fold(&d, true).unwrap();
     }
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", &format!("a tick to {to}")]);

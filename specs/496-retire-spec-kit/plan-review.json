@@ -43,50 +43,14 @@
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
   },
-  "### T15 (spec FR-008, US3 scenario 4: the live documents give our own route)": {
-   "sha256": "336f73fe7c84d25ee8b9fa635863ffc687efa48a1ca6d1eaa0726b673388ae7f",
+  "### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)": {
+   "sha256": "b4e50a41ff8ebfaac82dc752d21c3f7449bdb52834da8a54cf8278d0bc3d4fcf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
-  "### T15 Approach (checklist part A)": {
-   "sha256": "6e201b7a2e2687ccdbe963d2f9bed1a5fc9a5d9626321605eb0b90bec939a026",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)": {
-   "sha256": "d093ff8ef1a43151e792f131630cec14cef8a516768941b0e6b821b33535b6ce",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T28 Approach (checklist part A)": {
-   "sha256": "b80a5cb7db055827f510ddafcddccdaa4dc2eda591d9c6921cf5f97987115c7f",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T27 (496 T05's finding, row V-01b: the SOURCE-block guard lets two routes change the GM's words)": {
-   "sha256": "7e76d392cbb2b98cb994614506402a7b7f555411a8822885f05dcb7fd3ad8fa0",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T27 Approach (checklist part A)": {
-   "sha256": "09499f70ee19f9634131091de40e2eb4a088cb66e77790012990c74966a1b166",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)": {
-   "sha256": "646d7fc244b54f3601b0161a8282188af62f0450eb800d680207d237c45c9425",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity"
-  },
-  "### T09 Approach (checklist part A)": {
-   "sha256": "02b5592f62b559a6f00f794cd51b69d5dd9906acd704359c1eaa37e1a0d2e842",
+  "### T11 Approach (checklist part A)": {
+   "sha256": "5838ac6ad1535b4a5afb0d2a6cff9c8d486501d9766a8f09264900e3eb90758a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -325,77 +289,6 @@
   {
    "reviewed": "2026-12-19",
    "blocks": [
-    "### T15 (spec FR-008, US3 scenario 4: the live documents give our own route)",
-    "### T15 Approach (checklist part A)"
-   ],
-   "verdict": "CLEAR",
-   "decisions": [
-    {
-     "id": "T15-1 search space",
-     "summary": "Live documents are the tracked .md files outside specs/, docs/records/, docs/gm-rulings/ and Spec Kit's own files, found by git grep for three spellings in any case",
-     "class": "within",
-     "why": "FR-008 reaches live documents; the folders left out are records and the GM's own words, which FR-005 excepts, and files T16 deletes. Code comments are FR-011's, and SC-007 searches every live file after the rename."
-    },
-    {
-     "id": "T15-2 route in one place",
-     "summary": "The route stands whole in spec-kit-and-reviews/part-1.md; CLAUDE.md and part-3 give it in a line and link there",
-     "class": "within",
-     "why": "FR-008 asks that documents give our own route, CLAUDE.md first; a line and a link does so, and where the full text stands is the plan's."
-    },
-    {
-     "id": "T15-3 names dropped, rules kept",
-     "summary": "Every other sentence loses the name alone; no rule and no file is deleted",
-     "class": "within",
-     "why": "FR-008's own second sentence and D6; the constitution's rules wait on the inventory."
-    },
-    {
-     "id": "T15-4 templates' home",
-     "summary": "No copying tool is built; spec-amend's contract says it starts a first spec and plan from the template and never over an existing file",
-     "class": "within",
-     "why": "The task line asks for a home or a reason none is needed, and this gives both. It keeps the work going without Spec Kit's scripts, as FR-012 and his 'keep doing more or less what we are doing' ask."
-    },
-    {
-     "id": "T15-5 the two exports",
-     "summary": "The paragraph explained by common.sh now says what our own tools read; the rule to export both SPECIFY_* names stands",
-     "class": "within",
-     "why": "FR-008 repoints the explanation away from a script that goes; the GM said on 2026-12-18 that names holding 'specify' need not change."
-    },
-    {
-     "id": "T15-6a left: GM's quoted words",
-     "summary": "The GM's quoted words keep the name",
-     "class": "within",
-     "why": "FR-005's exception, which SC-007 applies to this search."
-    },
-    {
-     "id": "T15-6b left: the audit row",
-     "summary": "docs/process/audits/measurement-doc-reading/part-1.md row A4 keeps the name as the record of a reading",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "FR-005 lists its records by place and docs/process/audits/ is not among them, so this adds one. The row reports what a past reading found, which is the class FR-005 already excepts because it says what was so when written; rewording it would misreport the reading. It directs nobody to Spec Kit, so his purpose, our own process in its place, is untouched. This covers that one row, not the audits folder."
-    },
-    {
-     "id": "T15-6c left until a later task",
-     "summary": "The 'spec-kit step' bucket and make speckit-todo until T22, links to spec-kit-and-reviews until T13, the Folders line, l7r-gate speckit index lines and unused templates until T16, the Makefile help until T23",
-     "class": "within",
-     "why": "Order, not exclusion: each goes in a named task. The document must match the words the code writes until FR-011's rename after the split, and D6 puts the Folders line, l7r-gate speckit and the templates in T16."
-    },
-    {
-     "id": "T15-7 printed messages",
-     "summary": "Program messages naming Spec Kit are not changed here; filed as T29, waiting on 494's split and landing before T24",
-     "class": "within",
-     "why": "They are code, not live documents, and the GM approved renaming in code after the split. The work is filed with an order, so nothing is left out of the feature."
-    },
-    {
-     "id": "T15-8 order and exits",
-     "summary": "CLAUDE.md first, all before T16, one landing; done when the search run again gives only the hits listed as left",
-     "class": "within",
-     "why": "FR-008's and D6's order, with a check that enforces what FR-008 asks."
-    }
-   ]
-  },
-  {
-   "reviewed": "2026-12-19",
-   "blocks": [
     "## Decisions",
     "## Review history"
    ],
@@ -508,353 +401,49 @@
   {
    "reviewed": "2026-12-19",
    "blocks": [
-    "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)",
-    "### T28 Approach (checklist part A)"
-   ],
-   "verdict": "BLOCKED",
-   "decisions": [
-    {
-     "id": "D1",
-     "summary": "check file-scale reads .rs, shell files (.sh or an sh/bash #! line) and Makefile/.mk, and no other kind of source file, while FILE_LINE_CAP's decision and guard row are made to say every source file",
-     "class": "narrowing",
-     "ruling": "NOT LEGITIMATE",
-     "why": "The rule ruled wanted holds for every source file, in any language (T28's heading; checklist items 3 and 4's source), and the GM's own words of 2026-08-31 ask that the gate fail when any of our files is over a thousand lines, on a census of .py files. The mechanism reaches three kinds. The plan neither says that other kinds (kept Python, an extensionless script with another #! line, JavaScript, CSS) are left unread nor measures that none exists: checklist item 4's wc -l is reported for shell files and Makefiles only, and 'Found and left?' says none. The guard row would claim a reach the check lacks. Cure: state, from a dated count of tracked files by kind outside the skipped trees, that no other source kind exists or which check holds it to the bar; or have the check read those kinds too."
-    },
-    {
-     "id": "D2",
-     "summary": "the Makefile (1,892 lines) states its reason in place of being split",
-     "class": "within",
-     "why": "The stated reason is the standing rule's own second way to comply (checklist item 2; the plan leaves its form unchanged), and this feature keeps wanted rules as they stand, so using it is not a new exception. The ground is given concretely: its readers open one path and follow no include, so a target moved to a part would drop out of the checks without a word. The file stays listed by the check with its reason."
-    },
-    {
-     "id": "D3",
-     "summary": "test-sync-with-main.sh is split into a runner and two sourced case files, flat in tests/hooks, not shards",
-     "class": "within",
-     "why": "The file is split as the rule asks and every part is under the bar (155, 414, 713); the same 291 checks pass. The form of the split is design."
-    },
-    {
-     "id": "D4",
-     "summary": "the bar, the reason's form, the skipped trees (specs/ among them) and the --delta form stand",
-     "class": "within",
-     "why": "Existing behavior of the rule and its check left as it is; FR-003 carries a wanted rule over and asks for no change of these."
-    },
-    {
-     "id": "D5",
-     "summary": "FILE_LINE_CAP's decision and guard row say every source file; its history records the change",
-     "class": "within",
-     "why": "FR-003: the rule stands in its new home, in the reach it was ruled wanted with. The mismatch with the check's reach is D1's."
-    },
-    {
-     "id": "D6",
-     "summary": "the check's list and refusal are reworded to name what it reads and how a shell suite and a Makefile split",
-     "class": "within",
-     "why": "The GM asked for a message explaining that the file must be split in the prescribed manner; this extends it to the kinds added."
-    },
-    {
-     "id": "D7",
-     "summary": "lands before the constitution is deleted",
-     "class": "within",
-     "why": "FR-003's order."
-    }
-   ]
-  },
-  {
-   "reviewed": "2026-12-19",
-   "blocks": [
-    "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)",
-    "### T28 Approach (checklist part A)"
+    "### T11 Approach (checklist part A)",
+    "### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)"
    ],
    "verdict": "CLEAR",
    "decisions": [
     {
-     "id": "D1",
-     "summary": "check file-scale reads every kind of source file the tree holds: by extension (SOURCE_EXTS), by #! where a name has no extension, and Makefile/.mk",
+     "id": "r639-1",
+     "summary": "Write the three modal agent files again with make agent-sync so they carry P5's new sentence",
      "class": "within",
-     "why": "Answers round 1's D1: the check's reach now matches the rule ruled wanted (every source file) and what FILE_LINE_CAP is made to say; Approach item 4 gives the census by kind and its search space."
+     "why": "The moved rule must stand in its home and in the copies generated from it (FR-003); the copies follow their source."
     },
     {
-     "id": "D2",
-     "summary": "Documents and data are not read as source",
+     "id": "r639-2",
+     "summary": "P5, P6 and P7 cite the GM's request as 'GM, as P1' and P5's sentence loses two words, so no size record grows",
      "class": "within",
-     "why": "The GM's rule is for files 'over one thousand lines of code' and the ruling is for source files; prose, pages and data are neither, and the pages and Markdown are said to have size checks of their own."
+     "why": "By the block's statement a repeated citation becomes a pointer to P1, which still holds it whole, and no rule is cut; FR-003's rule and quoted words stay in the home."
     },
     {
-     "id": "D3",
-     "summary": "The bar of 1,000, the reason's form, the skipped trees (specs/ among them) and --delta stand",
+     "id": "r639-3",
+     "summary": "Take T31's unfilled template out again (its part, its plan line, its block in archive part 12)",
      "class": "within",
-     "why": "The existing rule carried over unchanged; the bar is the GM's own number, and the task widens which kinds of file are read, not which trees."
+     "why": "It removes a stray empty template the hand-in brought back; T31's real section stays in part 11, so no work or record is dropped."
     },
     {
-     "id": "D4",
-     "summary": "The Makefile (1,892 lines) is not split and states its reason",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "His words say an oversized file is split. The stated reason is FILE_LINE_CAP's existing form, not a new carve-out, and the task line allows it. The ground is concrete: the checks and the target-wise merge open that one path and follow no include, so a moved target would drop out of each unseen. It covers one named file, listed by the check, and leaves the rule's purpose whole for every other file."
-    },
-    {
-     "id": "D5",
-     "summary": "test-sync-with-main.sh is split into a runner and two sourced case files, flat in tests/hooks/, not shards",
+     "id": "r639-4",
+     "summary": "Rename archive part 12 for T11 alone and correct the index by hand",
      "class": "within",
-     "why": "It is split as the rule asks, all three parts under the bar (155, 414, 713), with the same 291 checks; layout is how, not whether."
+     "why": "Bookkeeping that makes the record point at the right part; it changes nothing that was asked for."
     },
     {
-     "id": "D6",
-     "summary": "The list and the refusal say what is read and how a shell suite and a Makefile split",
+     "id": "A-found-1",
+     "summary": "builder-checks running no test over a documents-only change is not fixed here; filed as T35, before T24",
      "class": "within",
-     "why": "The GM asked that the gate fail with a message explaining how the file must be split."
+     "why": "The request does not ask for it of T11; the correctness tier still catches the stale file, and the fix is filed inside the feature with a landing order."
     },
     {
-     "id": "D7",
-     "summary": "FILE_LINE_CAP's decision and guard row say every source file; two red-first tests",
+     "id": "A-found-2",
+     "summary": "archive-split keeping an index entry whose part lost the task is not fixed here; filed as T36, before T24",
      "class": "within",
-     "why": "FR-003: the wanted rule stands in its home before the constitution goes, and the tests only enforce it."
-    }
-   ]
-  },
-  {
-   "reviewed": "2026-12-19",
-   "blocks": [
-    "### T27 (496 T05's finding, row V-01b: the SOURCE-block guard lets two routes change the GM's words)",
-    "### T27 Approach (checklist part A)"
-   ],
-   "verdict": "CLEAR",
-   "decisions": [
-    {
-     "id": "D1",
-     "summary": "An Edit is applied in memory and each block compared before and after; an Edit spanning a block it leaves unchanged passes",
-     "class": "within",
-     "why": "Refuses exactly an Edit that changes a byte of a block, wherever its anchor begins. FR-001 deletes a constitution rule as already enforced only if it is enforced, so closing the gap the inventory found serves the feature."
-    },
-    {
-     "id": "D2",
-     "summary": "The matcher takes Bash; a command that may change the standing text of a file holding a block is refused whatever part it means to change, the Edit tool being the way to the session's own text",
-     "class": "within",
-     "why": "The second route the inventory found. The result of a command is not known before it runs, and the session's own text stays editable, so FR-012's work goes on."
-    },
-    {
-     "id": "D3",
-     "summary": "A Bash write that only appends passes",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "An append leaves the standing bytes of a block as they are, and it is how the GM's new messages reach request.md, which FR-012 requires to keep working; refusing it would stop his words being recorded, the opposite of the rule's purpose."
-    },
-    {
-     "id": "D4",
-     "summary": "A Bash write that only discards by git passes",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Ruled on the plain reading, a return to the committed text. It writes no words of the session's into a block, and it is the way to put the GM's words back after an unseen route changed them, so refusing it would work against the rule's purpose. It does not cover taking a file from some other, older commit."
-    },
-    {
-     "id": "D5",
-     "summary": "A block opens only where its marker stands at a line's start",
-     "class": "within",
-     "why": "By the section's dated search every real block opens so and no opening further along a line is a block, so no words of the GM lose protection; only prose and code strings that mention the marker stop being read as blocks."
-    },
-    {
-     "id": "D6",
-     "summary": "Not seen: a file named by a substitution or by xargs, and what a make target or a script file writes; stated in the module's header",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The guard reads the command's text before it runs, and in these cases that text does not hold the name of the file written. The goal is stated for a tool that names the file, the limit is declared, and all Bash writes were unseen before."
-    },
-    {
-     "id": "D7",
-     "summary": "The guard reads regular files alone, so /dev/stdout does not block it",
-     "class": "within",
-     "why": "A device holds no block; this fixes a hang on valid commands."
-    },
-    {
-     "id": "D8",
-     "summary": "Lands before T11 carries the GM's words into their homes",
-     "class": "within",
-     "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
-    }
-   ]
-  },
-  {
-   "reviewed": "2026-12-19",
-   "blocks": [
-    "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)",
-    "### T09 Approach (checklist part A)"
-   ],
-   "verdict": "BLOCKED",
-   "decisions": [
-    {
-     "id": "T09-held-whole",
-     "summary": "A wanted rule its home already held whole is left as written; the GM's words and their date are written in only for a rule the home lacked or held in part.",
-     "class": "narrowing",
-     "ruling": "NOT LEGITIMATE",
-     "why": "FR-003 has every wanted rule stand in its home with the GM's words it quotes, and D4 and the task line say each wanted row goes in with them. As worded, a home that states the rule but lacks the quoted words is left without them, and the done measure (78 of 78 marked) would not show it. Nothing makes adding them impossible. His remark that text already elsewhere may be deleted as redundant covers text that is duplicated, and a quotation the home lacks is not. Clears if 'held whole' is defined to include the GM's words the row quotes, and any home left as written without them gains them. Judged on the block's wording; the homes were not opened, as the dispatch directs."
-    },
-    {
-     "id": "T09-rust-code-doc",
-     "summary": "A new document, rust-code.md, holds the rules on how the Rust is written, indexed in the engine's two indexes.",
-     "class": "within",
-     "why": "The proposal moves a wanted rule to the document that owns it; the block says none owned these, so one is made."
-    },
-    {
-     "id": "T09-split-homes",
-     "summary": "T02's home is taken for VI-06, DW-24 and DW-10.",
-     "class": "within",
-     "why": "The task line has this task take one home where the units differ for VI-06 and DW-10, and its T02 notes name DW-24 with them."
-    },
-    {
-     "id": "T09-overlap-home",
-     "summary": "X-15a stands whole in performance/part-1.md, and efficiency-tooling/part-3.md points there.",
-     "class": "within",
-     "why": "The rule stands whole in one home; FR-003 asks for no second copy."
-    },
-    {
-     "id": "T09-roll-census",
-     "summary": "test-cost.md's description of the roll census as a gate is corrected.",
-     "class": "within",
-     "why": "Corrects a stale statement in a home being written to; per the block the gate went with pytest. No rule is narrowed."
-    },
-    {
-     "id": "T09-TS-03",
-     "summary": "l7r/diagram/CLAUDE.md loses its __init__.py rule, the mention of its gone test and its sys.path line.",
-     "class": "within",
-     "why": "The task line orders the __init__.py rule's removal if TS-03 stays dropped, and the block says T08 dropped it, so the session's ruling precedes the deletion (FR-002). The sys.path line is not named in the task line; the block puts it under the same dropped row, which the bundle does not let me check."
-    },
-    {
-     "id": "T09-decisions-gain",
-     "summary": "FILE_LINE_CAP and GUARD_ESCAPE_STATES_REASON each gain a rule and a history entry, with no check or message changed.",
-     "class": "within",
-     "why": "The proposal moves a wanted rule to the decision that owns it."
-    },
-    {
-     "id": "T09-DW-07-DW-37",
-     "summary": "reviews/part-1.md says both that a finding never holds the map back from the GM and that it is acted on, fixed or declined with why, before the change ships.",
-     "class": "within",
-     "why": "Both rules are kept; showing the GM a map and shipping the change are different events, so neither limits the other. The constitution's text is not in the bundle, so 'declined with why' was not checked against it."
-    },
-    {
-     "id": "T09-T31-filed",
-     "summary": "Three guard suites that nothing runs are not fixed here but filed as T31, to land before T14.",
-     "class": "within",
-     "why": "T09 is to write rules into homes; mending suites is no part of it. The defect is sequenced inside this feature, ahead of the deletion, rather than left."
-    }
-   ]
-  },
-  {
-   "reviewed": "2026-12-19",
-   "blocks": [
-    "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)",
-    "### T09 Approach (checklist part A)"
-   ],
-   "verdict": "CLEAR",
-   "decisions": [
-    {
-     "id": "T09-held-whole",
-     "summary": "A wanted rule is left as written only where its home already holds it whole, the GM's words its row quotes and their date among them; every other is written in with them.",
-     "class": "within",
-     "why": "FR-003 asks that a wanted rule stand in its home with the GM's words it quotes. The earlier text let a rule stay without them; this one makes the words and date part of being held whole, and states that the eleven quoting rows were each found word for word in their home."
-    },
-    {
-     "id": "T09-rust-code-doc",
-     "summary": "One new document, docs/guidance/engine/rust-code.md, holds the rules on how the Rust is written, indexed in the engine's two indexes.",
-     "class": "within",
-     "why": "The approved proposal moves a wanted rule to the document that owns it; none owned these, and the nearest has 296 bytes left."
-    },
-    {
-     "id": "T09-pair-homes",
-     "summary": "VI-06 and DW-24 go to rust-code.md and DW-10 to the builders' common.md, where the units gave different homes.",
-     "class": "within",
-     "why": "The task line gives this choice to T09; each rule still gets a home."
-    },
-    {
-     "id": "T09-overlap-one-home",
-     "summary": "The overlap rule (X-15a) stands whole in performance/part-1.md and efficiency-tooling/part-3.md points to it.",
-     "class": "within",
-     "why": "The rule is kept whole in one owning document."
-    },
-    {
-     "id": "T09-corrections",
-     "summary": "The roll census is no longer described as a gate; l7r/diagram/CLAUDE.md loses its __init__.py rule, the gone test and the sys.path line.",
-     "class": "within",
-     "why": "TS-03 was dropped by T08's ruling and the task line orders its removal; the other lines describe pytest and Python files that are gone, in homes this task writes to."
-    },
-    {
-     "id": "T09-two-decisions",
-     "summary": "FILE_LINE_CAP and GUARD_ESCAPE_STATES_REASON each gain a rule with a history entry; no check or message changes.",
-     "class": "within",
-     "why": "The proposal names a process decision as a home for a wanted rule; no behavior is added."
-    },
-    {
-     "id": "T09-DW07-DW37",
-     "summary": "A finding never holds the map back from the GM, and is acted on (fixed, or declined with why) before the change ships; reviews/part-1.md says both.",
-     "class": "within",
-     "why": "Both rules are kept and neither is weakened; the plan states that the joint reading is its own."
-    },
-    {
-     "id": "T09-T31-filed",
-     "summary": "Three guard suites that nothing runs are filed as T31, landing before T14, not mended here.",
-     "class": "within",
-     "why": "The request asks for rules to be moved, not for suites to be mended; the defect has its own task ahead of the deletion."
+     "why": "The request does not ask for it of T11; this index is corrected by hand now and the tool's fix is filed inside the feature with a landing order."
     }
    ]
   }
  ],
- "tasks": {
-  "T27": {
-   "section_sha256": "a3e271d1736bd4f54d78c0207d311e3cf3e7506c40773206c390bde84017e33e",
-   "reviewed": "2026-12-19",
-   "declared": "spec-fidelity",
-   "decisions": [
-    {
-     "id": "D1",
-     "summary": "An Edit is applied in memory and each block compared before and after; an Edit spanning a block it leaves unchanged passes",
-     "class": "within",
-     "why": "Refuses exactly an Edit that changes a byte of a block, wherever its anchor begins. FR-001 deletes a constitution rule as already enforced only if it is enforced, so closing the gap the inventory found serves the feature."
-    },
-    {
-     "id": "D2",
-     "summary": "The matcher takes Bash; a command that may change the standing text of a file holding a block is refused whatever part it means to change, the Edit tool being the way to the session's own text",
-     "class": "within",
-     "why": "The second route the inventory found. The result of a command is not known before it runs, and the session's own text stays editable, so FR-012's work goes on."
-    },
-    {
-     "id": "D3",
-     "summary": "A Bash write that only appends passes",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "An append leaves the standing bytes of a block as they are, and it is how the GM's new messages reach request.md, which FR-012 requires to keep working; refusing it would stop his words being recorded, the opposite of the rule's purpose."
-    },
-    {
-     "id": "D4",
-     "summary": "A Bash write that only discards by git passes",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Ruled on the plain reading, a return to the committed text. It writes no words of the session's into a block, and it is the way to put the GM's words back after an unseen route changed them, so refusing it would work against the rule's purpose. It does not cover taking a file from some other, older commit."
-    },
-    {
-     "id": "D5",
-     "summary": "A block opens only where its marker stands at a line's start",
-     "class": "within",
-     "why": "By the section's dated search every real block opens so and no opening further along a line is a block, so no words of the GM lose protection; only prose and code strings that mention the marker stop being read as blocks."
-    },
-    {
-     "id": "D6",
-     "summary": "Not seen: a file named by a substitution or by xargs, and what a make target or a script file writes; stated in the module's header",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The guard reads the command's text before it runs, and in these cases that text does not hold the name of the file written. The goal is stated for a tool that names the file, the limit is declared, and all Bash writes were unseen before."
-    },
-    {
-     "id": "D7",
-     "summary": "The guard reads regular files alone, so /dev/stdout does not block it",
-     "class": "within",
-     "why": "A device holds no block; this fixes a hang on valid commands."
-    },
-    {
-     "id": "D8",
-     "summary": "Lands before T11 carries the GM's words into their homes",
-     "class": "within",
-     "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
-    }
-   ],
-   "verdict": "CLEAR"
-  }
- }
+ "tasks": {}
 }

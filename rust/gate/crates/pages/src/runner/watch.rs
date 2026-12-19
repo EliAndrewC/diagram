@@ -74,7 +74,7 @@ pub(crate) fn now() -> f64 {
 
 // Each line of a transcript that is a JSON object.
 fn entries(path: &str) -> Vec<serde_json::Map<String, Value>> {
-    l7r_records::speckit::splitlines(&read_lossy(Path::new(path)))
+    l7r_records::features::splitlines(&read_lossy(Path::new(path)))
         .iter()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter_map(|v| match v {
@@ -175,7 +175,7 @@ pub fn last_activity(projects: &str, sid: &str) -> Option<f64> {
     let mut paths = vec![PathBuf::from(transcript(projects, sid))];
     if let Ok(found) = std::fs::read_dir(&subagents) {
         paths.extend(found.filter_map(Result::ok).map(|e| e.path()).filter(|p| {
-            let n = l7r_records::speckit::py_name(p);
+            let n = l7r_records::features::py_name(p);
             !n.starts_with('.') && p.extension().is_some_and(|x| x == "jsonl")
         }));
     }

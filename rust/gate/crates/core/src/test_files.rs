@@ -2,7 +2,7 @@
 // `tested_behaviors_stated` reads a card's rules from ([`of`], the working tree's), and what a conversion's scope holds beside the files
 // citing its ident ([`at`], a commit's: `ident_scope.rs`, 490 T72), so the close-out takes a comment naming a rule in a test file -
 // 485 T140 added builder_confine_hooks/tests.rs and spec_commit_hooks/tests.rs to its queue entry by hand. A `.rs` file's own `#[test]`s, its module's `tests.rs` and
-// `tests/` directory, its parent's `tests/<stem>.rs`, and for a guard's file (`rust/guard/src/guards/<guard>`) its suite
+// `tests/` directory, its parent's `tests/<stem>.rs`, and for a guard's file ([`guard`]) its suite
 // `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeSet;
@@ -10,8 +10,18 @@ use std::path::{Path, PathBuf};
 
 use crate::record::repo::{git_out, git_show};
 
-// The guards' own directory: a file under it has a suite under `tests/hooks/`.
-const GUARDS: &str = "rust/guard/src/guards/";
+// The guard a file belongs to, its suite under `tests/hooks/`: the first name under the guard crate's `rust/guard/src/guards/` or a
+// shared crate's `rust/guard/shared/<piece>/src/guards/`, any piece, so a guard that moves keeps its suite (490 T96: the five in
+// `hooks` and `queue` had none found).
+fn guard(file: &str) -> Option<&str> {
+    let crates = file.strip_prefix("rust/guard/")?;
+    let within = match crates.strip_prefix("shared/") {
+        Some(shared) => shared.split_once('/')?.1,
+        None => crates,
+    };
+    let name = within.strip_prefix("src/guards/")?.split('/').next()?;
+    Some(name.trim_end_matches(".rs"))
+}
 
 // Where the files are read: whether a path is a file, its text, and the `.rs` files under a directory, sorted.
 struct Read<'a> {
@@ -65,12 +75,8 @@ fn found(read: &Read, code: &[String]) -> Vec<String> {
         }
     };
     for file in code {
-        if let Some(guard) = file.strip_prefix(GUARDS) {
-            let name = guard.split('/').next().unwrap_or_default();
-            add(format!(
-                "tests/hooks/test-{}.sh",
-                name.trim_end_matches(".rs").replace('_', "-")
-            ));
+        if let Some(name) = guard(file) {
+            add(format!("tests/hooks/test-{}.sh", name.replace('_', "-")));
         }
         let Some(stem) = file.strip_suffix(".rs") else {
             continue;
@@ -136,6 +142,12 @@ mod tests {
             ("rust/m/tests.rs", ""),
             ("rust/guard/src/guards/no_poll_hooks/check.rs", ""),
             ("tests/hooks/test-no-poll-hooks.sh", ""),
+            ("rust/guard/shared/hooks/src/guards/style_hooks.rs", ""),
+            ("tests/hooks/test-style-hooks.sh", ""),
+            ("rust/guard/shared/queue/src/guards/log_hooks/filed.rs", ""),
+            ("tests/hooks/test-log-hooks.sh", ""),
+            ("rust/guard/shared/queue/src/handout.rs", ""),
+            ("tests/hooks/test-handout.sh", ""),
             ("rust/quiet.rs", ""),
         ] {
             let p = dir.join(rel);
@@ -146,6 +158,9 @@ mod tests {
             "rust/a/cites.rs",
             "rust/m/mod.rs",
             "rust/guard/src/guards/no_poll_hooks/check.rs",
+            "rust/guard/shared/hooks/src/guards/style_hooks.rs",
+            "rust/guard/shared/queue/src/guards/log_hooks/filed.rs",
+            "rust/guard/shared/queue/src/handout.rs",
             "rust/quiet.rs",
             "docs/x.md",
             "rust/a/cites.rs",
@@ -161,6 +176,8 @@ mod tests {
                 "rust/a/tests/cites.rs",
                 "rust/m/tests.rs",
                 "tests/hooks/test-no-poll-hooks.sh",
+                "tests/hooks/test-style-hooks.sh",
+                "tests/hooks/test-log-hooks.sh",
             ]
         );
         let _ = std::fs::remove_dir_all(&dir);

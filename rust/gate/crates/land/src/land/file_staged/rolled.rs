@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::archive::{
+use l7r_records::features::archive::{
     self, backfill_parts, plan_parts, series::Series, tasks_parts,
 };
 

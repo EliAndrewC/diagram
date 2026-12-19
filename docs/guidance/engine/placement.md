@@ -10,4 +10,4 @@ This file is split by its own headings into 3 parts, each within the 20,000-byte
 
 - [part-1.md](placement/part-1.md): DRAW ORDER: read this BEFORE changing where anything is placed or drawn; CENTER vs FOOTPRINT: the three ways placement and the checks disagree
 - [part-2.md](placement/part-2.md): Centers, footprints, and aggregates: which one a rule is allowed to use; Adding a new map feature: the KEEP-CLEAR CONTRACT (read this before writing the glyph); Two placer bugs of the same shape: INDEX vs POP; RANDOMNESS IS POSITIONAL OR SCOPED - never "wherever the stream happens to be"
-- [part-3.md](placement/part-3.md): ROUTING A WAY THROUGH GROUND THAT IS ALREADY FULL; A REPAIR PASS MUST RUN AFTER THE THINGS IT REPAIRS
+- [part-3.md](placement/part-3.md): ROUTING A WAY THROUGH GROUND THAT IS ALREADY FULL; PLACED RIGHT, NEVER REPAIRED; RESERVE BEFORE THE HOUSES, FILL AFTER THEM: the order a stage runs in

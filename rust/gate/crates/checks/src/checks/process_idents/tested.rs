@@ -12,7 +12,7 @@
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its
 // rules' files under `rust/` or `scripts/`), never from the stored `refs.json`, which a builder's tree holds as its base had it
 // until the hand-in writes it again (489 T85: 489 T60's 13 unstated tests passed `make builder-checks` on it), by `l7r_gate_core::test_files` (485 T169, shared with a conversion's queue entry): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
-// and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
+// and for a guard's file (the guard crate's or a shared crate's `src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

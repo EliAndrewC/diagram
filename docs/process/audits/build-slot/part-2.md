@@ -107,3 +107,14 @@ to time"): the wide slots and the compiler tokens are counted against the live l
 room slots shut with the second. The lane and the critical slot keep their widths, the tokens bounding the rustc of all. A count set by
 hand stands. Figures, falsifier and what is not measured: `docs/process/audits/builder-count-auto.md`, "A lowered memory limit steps it
 again".
+
+## A repair promotion waits for, on the critical slot (494 T58)
+
+Adopted 2026-12-19 (the GM 2026-12-17: "Can we reserve a builder slot for the promotion queue?"): a build in the tree of a repair
+promotion waits for reads itself as marked `L7R_BUILD_CRITICAL`, so it takes the critical slot and the reserved tokens. The repairs
+that count: of develop's own red; of an ejected change while a hand-in built on it holds `develop`; and of a red snapshot no ejection clears
+(a red merge of main, the hand-ins' red behind one, a revert that cannot be made, a fix on top), until `develop` moves. An integrate repair
+of main's conflict does not, promotion going on without it, nor an ordinary builder nor a pre-warm. The rule is `rust/guard/shared/lane/src/lane_log/promotion.rs`'s
+`awaited`, read at each run's start, so it ends with the tree's hold. WHY: r635's `make builder-checks` stood 720, 180 and 900 s in single
+waits for a wide slot (observed 2026-12-19, its waits' own lines), and nothing would have served a repair that does hold promotion any
+better. Falsifier: the correctness tier's own slot wait rising while such a repair builds, the one critical slot then being shared.

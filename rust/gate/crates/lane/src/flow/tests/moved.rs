@@ -2,7 +2,7 @@
 // 900 closed by the real `make task-move` (`task_move::cli`) into its successor 901 and its directory removed, as SC-003's clone
 // removes 477's and 485's. Its T01, named `F=900 T=T01` throughout as a brief written before the move names it, is started, handed
 // in, promoted, landed and pushed by the make targets' own functions, each given its arguments as the binary gives them - read
-// through the task map (`speckit::moved::resolve_args`, the binary's `moved_args.rs`). At review-tier `builder` its CLEAR plan
+// through the task map (`features::moved::resolve_args`, the binary's `moved_args.rs`). At review-tier `builder` its CLEAR plan
 // review, carried by the move under the new section's digest, is found by the hand-in's tick and by the push's plan gate (`plan
 // push`, asked in process), and the review's pass, logged before the move under the old slug, is the hand-in's own row by the
 // ledger's `left.rs` reader - so the push's `ledger-owed --refuse` finds nothing owed.
@@ -13,7 +13,7 @@ use l7r_base::builder_pool;
 use l7r_base::plan_text::task_sections;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_records::speckit::moved;
+use l7r_records::features::moved;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
@@ -163,9 +163,9 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     ));
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
-    let tasks = l7r_records::speckit::tasks::all_text_at(&w.root, &tip, "901");
+    let tasks = l7r_records::features::tasks::all_text_at(&w.root, &tip, "901");
     assert!(
-        l7r_records::speckit::tasks::archived(&tasks, &task),
+        l7r_records::features::tasks::archived(&tasks, &task),
         "{tasks}"
     );
     // the plan review's ledger row carried by the hand-in: the old slug's pass read as this task's own

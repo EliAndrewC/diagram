@@ -399,7 +399,7 @@ pub fn mixed(
 }
 
 // A closure table held to the tree (feature 451 T224): what the `Cargo.toml` files and the `include_str!` lines say it must name.
-#[cfg(any(test, feature = "testkit"))]
+// In every build since 495 T16, whose hand-in reads the closure itself ([`closure::reached`]).
 pub mod closure {
     use std::collections::BTreeSet;
     use std::path::Path;
@@ -481,11 +481,9 @@ pub mod closure {
         out
     }
 
-    // What is wrong with the closure `table` in the tree at `root`, one line each: a crate its `roots` reach by `path` that it
-    // does not name, an entry that is neither reached nor listed `beside`, and a file its crates include that does not
-    // [`super::runs_in`] it. Empty where the table follows the tree.
+    // The crates `roots` link by `path` in the tree at `root`, directly or through others, `roots` among them.
     #[must_use]
-    pub fn gaps(root: &Path, table: &[&str], roots: &[&str], beside: &[&str]) -> Vec<String> {
+    pub fn reached(root: &Path, roots: &[&str]) -> BTreeSet<String> {
         let mut reached: BTreeSet<String> = BTreeSet::new();
         let mut todo: Vec<String> = roots.iter().map(|r| (*r).to_owned()).collect();
         while let Some(dir) = todo.pop() {
@@ -495,6 +493,15 @@ pub mod closure {
                 todo.extend(deps(&dir, &text));
             }
         }
+        reached
+    }
+
+    // What is wrong with the closure `table` in the tree at `root`, one line each: a crate its `roots` reach by `path` that it
+    // does not name, an entry that is neither reached nor listed `beside`, and a file its crates include that does not
+    // [`super::runs_in`] it. Empty where the table follows the tree.
+    #[must_use]
+    pub fn gaps(root: &Path, table: &[&str], roots: &[&str], beside: &[&str]) -> Vec<String> {
+        let reached = reached(root, roots);
         let mut out = Vec::new();
         for dir in &reached {
             if !table.contains(&dir.as_str()) {

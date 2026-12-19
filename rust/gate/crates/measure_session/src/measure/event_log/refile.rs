@@ -222,10 +222,10 @@ impl Facts {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
             let d = self.root.join("specs").join(feature);
-            let mut all = l7r_records::speckit::tasks::all_text(&d).unwrap_or_default();
+            let mut all = l7r_records::features::tasks::all_text(&d).unwrap_or_default();
             let number = feature.split('-').next().unwrap_or(feature);
             all.push('\n');
-            all.push_str(&l7r_records::speckit::tasks::all_text_at(
+            all.push_str(&l7r_records::features::tasks::all_text_at(
                 &self.root, STAGING, number,
             ));
             let ids = all

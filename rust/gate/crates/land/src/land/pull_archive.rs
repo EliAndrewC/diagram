@@ -1,5 +1,5 @@
 // A MERGE OF MAIN STOPPED ON A FEATURE'S ARCHIVE, FINISHED BY THE ARCHIVE'S MERGE RULE (464 T133; the rule is
-// `l7r_records::speckit::archive::merge`): for the merges of main that git runs itself - the pulls of `scripts/sync-with-main.sh`
+// `l7r_records::features::archive::merge`): for the merges of main that git runs itself - the pulls of `scripts/sync-with-main.sh`
 // (sync-in's and the push's locked pull), `scripts/land-tooling.sh`'s merge of main, and the lane's bringing of a prefix onto main
 // (`l7r_gate_lane`'s `onto_main`). `l7r-gate land --merge-archive`, run in the stopped tree: each archive index and note resolved and
 // staged, and where nothing else stands unmerged the merge committed. The merges made by the taking's rules (the handout's base, the
@@ -65,7 +65,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
     if unmerged.is_empty() {
         return Err("no unmerged path - no merge stopped here".to_owned());
     }
-    let mut done = l7r_records::speckit::archive::merge::resolve(root, &unmerged)?;
+    let mut done = l7r_records::features::archive::merge::resolve(root, &unmerged)?;
     let mut rest: Vec<String> = Vec::new();
     for p in &unmerged {
         if done.iter().any(|(d, _)| d == p) {

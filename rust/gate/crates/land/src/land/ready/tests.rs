@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tests::{fx, has, Fx, NOTE};
 use super::{open_tasks, started_tasks, Group};
-use l7r_records::speckit::touch::{edit_lines, last_changes};
+use l7r_records::features::touch::{edit_lines, last_changes};
 
 const HELD: &str =
     "T2 two  <- the active task (make task-start), open: hand it in with make builder-done F=449 T=T2\n";
@@ -406,7 +406,7 @@ fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     committed(&fx, "src/t2.rs");
     put(
         &fx.root,
-        l7r_records::speckit::moved::MAP,
+        l7r_records::features::moved::MAP,
         "300 T9\t449 T2\t2026-12-17\n",
     );
     let path = format!("{}/src/t2.rs", fx.root.display());

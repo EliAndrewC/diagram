@@ -57,7 +57,8 @@
 //    round-arbiter tooling fix's done row, naming its task, into the tree ([`pass_with`], 461 T144, 486 T11), so the pass does not
 //    hold on it and the commit carries it. AT `staged` NO
 //    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list, a measurement's record, the spec files' lint and
-//    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]); its
+//    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]), each asked of the tree's own build where the
+//    work changes what the checks are built from (495 T16, `own_check.rs`); its
 //    checks are the develop-to-main promotion's, the landing's own first pass;
 // 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
 //    first pass writes into the tree go into the commit with the work, D4) - the task's ledger rows among them, written into the
@@ -335,17 +336,20 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     };
     // ...but the spec files' own lint over the work's delta, seconds, which the lane's push-checks would refuse it on (462 T629)
     if asked.staged {
-        reasons.extend(spec_lint::refusal(land, asked));
+        // ...each check asked of the tree's own build where the work changes what the checks are built from (495 T16)
+        let own = own_check::tools(asked);
+        let (own, gate) = (own.as_ref(), own.as_ref().unwrap_or(land));
+        reasons.extend(spec_lint::refusal(gate, asked));
         // ...and the audit register's delta check, seconds, which no tier ran on the staged route (474 T40)
-        reasons.extend(audit_register::refusal(land, asked));
+        reasons.extend(audit_register::refusal(gate, asked));
         // ...and a wording-only section the tick would refuse, over the tree's changed paths (483 T49)
         reasons.extend(wording::refusals(asked, &d));
         // ...and the md-size bar over the .md it touches, its rolling files rolled over first, refused here and not at the lane (477 T411)
-        reasons.extend(md_size::refusal(asked));
+        reasons.extend(md_size::refusal(own, asked));
         // ...and the one Rust comment form over the lines the work wrote, seconds (477 T576)
-        reasons.extend(comment_form::refusal(asked));
+        reasons.extend(comment_form::refusal(own, asked));
         // ...and the process idents over the work and the refs.json the hand-in wrote, seconds (489 T85)
-        reasons.extend(process_idents::refusal(asked));
+        reasons.extend(process_idents::refusal(own, asked));
     }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
@@ -953,6 +957,7 @@ mod process_idents;
 mod record;
 use record::{record_refusal, RECORDS};
 mod md_size;
+mod own_check;
 mod own_tick;
 mod relocated;
 mod review_again;

@@ -77,7 +77,7 @@ pub fn staging_start_waiting(
     git_ok(clone, &["rev-parse", "-q", "--verify", &tip])?;
     tasks.iter().find_map(|t| {
         let (f, id) = t.split_once(':').unwrap_or((key, t));
-        let all = l7r_records::speckit::tasks::all_text_at(clone, STAGING, f);
+        let all = l7r_records::features::tasks::all_text_at(clone, STAGING, f);
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
             return Some(format!("{t}'s line is [blocking]"));
