@@ -54,3 +54,10 @@ Whether a check moves to an earlier stage because validation found the fault (th
 The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: a check moves earlier only where what slips through breaks develop, not because validation found it", from "Because I am concerned that we do have a recurring pattern here".
 
 The incident: one bad line in a measurement file failed validation's `check process-idents` in four batches on 2026-12-19, and the session filed 494 T74 to run that check at every filing and every promotion as well; 496 T35 asked the same of `make builder-checks`. Both were undone on his words. The earlier case is RN-210 and RN-211 (coverage in builders). For the reviewer: a check added to a builder's run, the filing or promotion states how often what it catches has broken develop for others and what it costs every run; "validation found it" alone is no reason. The other repair is at validation itself: name the right change, show the line, do not rerun on a known fault.
+
+Time, turns and tokens logged for each task (the GM, 2026-12-19):
+
+<!-- item: RN-214 -->
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: time, turns and tokens logged for each task (494 T86)", from "I think that time, turns, and tokens should all be things".
+
+Until then only time was on record; turns and tokens stood in session transcripts, which an agent read by hand for each question. 494 T86 logs a task's totals with the weekly percentage and its account, 494's next task what they went on. For the reviewer: its figures on a task's cost come from these lines, not from transcripts read again.
