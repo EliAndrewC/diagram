@@ -37,3 +37,9 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > and yes, I do want you to file that feature, but I think that before we work that feature, we should fix our reference assembly code and reference checks for our process decisions to exclude the specs directory, because I don't think that those should be included. And then, um, I believe that it is mechanically possible to just go back and then fix all of our open ones that have all of our existing converted process decisions that are already in the new format with just a simple mechanical pass, so we could fix that at the same time, right?
 
 (the GM, 2026-12-19, at about 17:25Z)
+
+## 2026-12-19: up to fifteen trials
+
+> honestly, I think that we should extend the one-at-a-time trials from 10 to 15 as a maximum number, just because it seems like it might take us that long to do three in a row that don't have a problem. But, uh just keep plugging along with that otherwise
+
+(the GM, 2026-12-19, at about 20:20Z) The rest stands: one at a time, the fixes in between, and his go-ahead before any rollout.
