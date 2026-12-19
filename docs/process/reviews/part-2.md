@@ -33,8 +33,8 @@ next reader as the one that works.
 ## No review is held at a turn's end (feature 383)
 
 The pair guard's stop branch - a turn could not end on a green gate with an owed review undispatched - and the gate's
-`PAIR_OK` waiver it read are retired: a review comes due at the hourly checkpoint or at the landing. `pair-hooks.sh stop`
-stays a no-op for a session whose settings predate the change.
+`PAIR_OK` waiver it read are retired: a review comes due at the hourly checkpoint or at the landing. What the guard's stop
+branch holds a turn for now is a dispatch a guard refused, neither sent again nor recorded dropped (`pair_hooks/dropped.rs`).
 
 ## `impl-drift` is owed by the claims index, not by an occasion (feature 316)
 
