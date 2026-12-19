@@ -12,7 +12,8 @@
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
 # every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it (but a builder's
-# l7r-rust beside an edit of a crate it only builds on, 489 T66, `tools_beside`). A tree whose
+# l7r-rust beside an edit of a crate it only builds on, 489 T66, `tools_beside`). A builder's command whose own crates and all they
+# build on match one runs that build too, whatever else the tree edited (489 T64, `tools_command_same`). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
 # which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
 #
@@ -260,6 +261,19 @@ tools_use() {
   return 0
 }
 
+# tools_same_kept <name> <stamp> <path>...: TOOLS_BIN, the binary of the build `tools_same` matched before, true while the tools are on,
+# that build stands and no <path> is newer than the stamp (an edit, a new or removed file, a checkout)
+tools_same_kept() {
+  local name=$1 stamp=$2
+  shift 2
+  TOOLS_BIN=
+  tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
+  tools_first "$stamp"
+  [ -n "$TOOLS_LINE" ] && [ -x "$TOOLS/good.$TOOLS_LINE/$name" ] \
+    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
+  TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/$name
+}
+
 # tools_same <tree> <name> <stamp> <path>...: TOOLS_BIN, a kept good build's binary <name> (the good build first, then the one kept
 # before it) whose commit's <path>s - the sources <name> builds from - are the tree's own, uncommitted and untracked files included;
 # empty, and return 1, where none is (461 T213: a pool tree's own tool builds were 43.8% of the machine's compiler looks, T207's
@@ -268,16 +282,10 @@ tools_use() {
 # (15-18 and 15-17 ms, 1,560 tracked files, 2026-11-29), paid only where the tree's own build is stale - where it would else build;
 # a match is kept in <stamp> (the sha), so a later call pays one `find -newer` of the paths (about 11 ms) while nothing moved.
 tools_same() {
-  local tree=$1 name=$2 stamp=$3 d sha tried= kept
+  local tree=$1 name=$2 stamp=$3 d sha tried=
   shift 3
-  TOOLS_BIN=
+  tools_same_kept "$name" "$stamp" "$@" && return 0
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
-  # the match kept: its build still there, and no source newer than the stamp (an edit, a new or removed file, a checkout)
-  tools_first "$stamp"; kept=$TOOLS_LINE
-  if [ -n "$kept" ] && [ -x "$TOOLS/good.$kept/$name" ] \
-    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ]; then
-    TOOLS_BIN=$TOOLS/good.$kept/$name; return 0
-  fi
   # the good build first, then the kept ones newest first: the newest of builds alike in these sources answers
   while IFS= read -r d; do
     d=${d%/}; [ -x "$d/$name" ] || continue
@@ -295,6 +303,10 @@ tools_same() {
   rm -f "$stamp.new" "$stamp"
   return 1
 }
+
+# tools_builder_tree <tree>: true where <tree> stands on a `task/` branch, as a handout leaves a builder's; the check, lane, review and
+# coordinator trees stand detached
+tools_builder_tree() { case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac; return 1; }
 
 # tools_beside_kept <tree> <stamp> <own path>...: TOOLS_BIN, l7r-rust of the kept build `tools_beside` matched before, true while that build
 # stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call.
@@ -322,7 +334,7 @@ tools_beside() {
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
   TOOLS_BIN=
-  case $(git -C "$tree" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) ;; *) return 1 ;; esac
+  tools_builder_tree "$tree" || return 1
   head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
@@ -406,6 +418,42 @@ tools_closure() {
         close(m)
       }
     }' "${roots[@]}")
+}
+
+# tools_command_paths <tree> <bin> <subcommand>: TOOLS_PATHS, every path whose edit can change what <bin> <subcommand> does (489 T64),
+# false where a crate among them has no manifest to walk. `tools_crate_of` names the crate the dispatch hands the subcommand to; a
+# verdict on a builder's edit must come from the code it judges (451 T41), so the rest the gate runs for it is added here: the dispatch
+# itself, the cohort and claims crates (the state rule's close check, handed in on every call), the lane crate for a task, tick or land
+# command (`task_verb`, `land_or_hand_in`), and the checks `push-checks` runs. Beside them the workspace's files, and the table of the
+# record crate that the guard's base crate compiles in.
+tools_command_paths() {
+  local tree=$1 d crates=()
+  tools_crate_of "$2" "$3"
+  crates=("$TOOLS_CRATE" $TOOLS_ALSO)
+  if [ "$2" = l7r-gate ]; then
+    crates+=(rust/gate/crates/cohort rust/gate/crates/claims)
+    case $TOOLS_CRATE in */task|*/land) crates+=(rust/gate/crates/lane) ;; esac
+    case $3 in push-*) crates+=(rust/gate/crates/checks) ;; esac
+  fi
+  tools_closure "$tree" "${crates[@]}"
+  for d in "${TOOLS_PATHS[@]}"; do [ -e "$d/Cargo.toml" ] || return 1; done
+  [ "$2" = l7r-gate ] && TOOLS_PATHS+=("$tree/rust/gate/src" "$tree/rust/gate/Cargo.toml")
+  TOOLS_PATHS+=("$tree/rust/gate/crates/record/src/record/html5_entities.tsv" "$tree/rust/Cargo.toml" "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml")
+}
+
+# tools_command_same <tree> <bin> <subcommand> <stamp dir> [kept]: TOOLS_BIN, a kept build's <bin> that holds a BUILDER'S tree's own
+# `tools_command_paths` - the same code for this command, whatever other crate the tree edited; `kept` asks the match made before alone.
+# WHY (489 T64): the whole of rust/gate and rust/guard was compared, so one edit anywhere rebuilt the tool for every command - 23
+# builds, 1,857 s, and 1,024 s of slot wait in 18.3 h with a kept build that held the command's crates, `make decide` 8 of them
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row B). The stamp is a crate's, named `.tools-closure.*`:
+# `tools_prune` pins the builds of `.tools-same.*` alone, and one stamp a command would pin many; a build so removed is looked for again.
+tools_command_same() {
+  local tree=$1 bin=$2 stamp
+  tools_builder_tree "$tree" && tools_command_paths "$tree" "$bin" "$3" || { TOOLS_BIN=; return 1; }
+  stamp=$4/.tools-closure.$bin.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}
+  case $3 in push-*) stamp=$stamp-push ;; esac
+  if [ -n "${5:-}" ]; then tools_same_kept "$bin" "$stamp" "${TOOLS_PATHS[@]}"
+  else tools_same "$tree" "$bin" "$stamp" "${TOOLS_PATHS[@]}"; fi
 }
 
 # tools_home_crates <tree> <stamp> <crate>...: `tools_home_same` over the <crate>s' closure (`tools_closure`); a match kept in <stamp>

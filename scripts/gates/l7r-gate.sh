@@ -208,10 +208,26 @@ elif stale; then
       # repeats it under a refusal (`rust/gate/crates/rustc/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A
       # print-fresh call names the tree's own: what a suite is to test. No L7R_GATE_FRESH is handed on: a later call asks again, so an
       # edit of l7r-rust's own crates made meanwhile is built.
+      # A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64, `tools_command_same`) goes before it: a kept build that holds them
+      # runs, nothing said, being the same code. Both kept answers are asked before any compare, or each call would hold every kept
+      # build's sources against the tree again; no L7R_GATE_FRESH here either, another command's crates being perhaps the edited ones.
       stamp="$TARGET/tool/.tools-same.beside-l7r-rust"
       own=("${SOURCES[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
-      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ "$BIN" = "$TARGET/tool/l7r-rust" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] \
-        && { tools_beside_kept "$TREE" "$stamp" "${own[@]}" || { ! same && tools_beside "$TREE" "$stamp" "${own[@]}" -- "${GUARD_SRC[@]}"; }; }; then
+      cmd=${1:-} how=
+      mine() { tools_command_same "$TREE" "${BIN##*/}" "$cmd" "$TARGET/tool" "$@"; }
+      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ]; then
+        rust=; [ "$BIN" = "$TARGET/tool/l7r-rust" ] && rust=1
+        if mine kept; then how=mine
+        elif [ -n "$rust" ] && tools_beside_kept "$TREE" "$stamp" "${own[@]}"; then how=beside
+        elif same; then :
+        elif mine; then how=mine
+        elif [ -n "$rust" ] && tools_beside "$TREE" "$stamp" "${own[@]}" -- "${GUARD_SRC[@]}"; then how=beside; fi
+      fi
+      if [ "$how" = mine ]; then
+        L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
+        export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
+        exec "$TOOLS_BIN" "$@"
+      elif [ "$how" = beside ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         L7R_GATE_KEPT="l7r-gate: l7r-rust is develop's kept build, ${sha:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)"
         [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2

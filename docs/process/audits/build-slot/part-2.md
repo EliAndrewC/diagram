@@ -65,6 +65,12 @@ T67 adopted 2026-12-19: a tree standing at `develop`'s tip, its tools unedited, 
 (cause C of the record: 11 builds, 1,526 s of compile, little of it wall time). Falsifier: such waits running longer than the builds
 they replace, read from the `tool-build` lines of the next like window, sends the tree back to building its own.
 
+T64 adopted 2026-12-19: in a builder's tree a command runs any kept build that holds the command's own crates and all they build on,
+whatever other crate the tree edited (cause B of the record: 23 builds, 1,857 s, and 1,024 s of slot wait in 18.3 h). The code is the
+same, so 451 T41's rule stands and nothing is said. Price: the crates a command runs are named by hand (`tools_command_paths` in
+`scripts/hooks/lib/tool-source.sh`), so a dispatch that gains a crate no list names would run without the builder's edit of it.
+Falsifier: such a command found, or cause B's builds no fewer in the next like reading.
+
 T66 adopted 2026-12-19 on ruling `ask:t65-t66-kept-tool-build` (451 T41's rule relaxed within a bound): in a builder's tree - on its
 `task/` branch, its HEAD a commit of `develop` - that edited a crate `l7r-rust` only builds on, the launcher runs that commit's kept
 `l7r-rust` (cause E of the record: 56 builds, 2,871 s, and 2,496 s of slot wait in 18.3 h). An edit of the rustc, core or tree crate or

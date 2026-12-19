@@ -756,6 +756,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T64 (a builder's edit of one crate rebuilt the tool for every command: 489 T62's row B)": {
+   "sha256": "3b9814565596b3695d85a0c45c124250bd65c723c45d59f535ec7b10a8fd7ea0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "132eac77c8caa4cb889392d1ebc4c1ca2087f5e4a84b470cd4478e1e7a4db21c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5806,6 +5818,77 @@
      "why": "The ruling itself gives the recount to the session, and it cannot run before the landing. The plan works within the ruling's bound and the task line carries the rest of it: promotion reds are counted too, and 451 T41's rule returns if they cost more than the builds saved."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T64 (a builder's edit of one crate rebuilt the tool for every command: 489 T62's row B)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A builder's tree asks the kept builds for the command's own crate closure, plus the crates tools_command_paths adds (dispatch, cohort, claims, lane, push-checks' checks), in place of all of rust/gate and rust/guard",
+     "class": "within",
+     "why": "The GM, 2026-12-18 (coverage, reruns, tool-crate splits): changing a single tool should not recompile all of the tools. The additions are the crates the command really runs, so reuse stays right and the aim is still met."
+    },
+    {
+     "id": "D2",
+     "summary": "The rule holds in a builder's tree alone, read from its task/ branch; check, lane and detached trees judge by their own build",
+     "class": "within",
+     "why": "The GM's tool-build words and the task line are about the builders' builds; no other tree was asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Nothing is said on a reuse; L7R_GATE_OWN_BUILD=1 still builds the tree's own",
+     "class": "within",
+     "why": "The code run is the same as the tree's, so there is nothing to report; the existing override is kept and takes nothing from the ask."
+    },
+    {
+     "id": "D4",
+     "summary": "l7r-rust takes the same rule, so an edit of rust/guard/src no longer prints T66's line there",
+     "class": "within",
+     "why": "The same waste in the same launcher for the same trees; it narrows nothing asked. The line is dropped only where the edit is not in what the command builds on."
+    },
+    {
+     "id": "D5",
+     "summary": "No L7R_GATE_FRESH is handed on to later commands",
+     "class": "within",
+     "why": "A later command may run the edited crate, so each one asks for itself; it costs a compare, not a build."
+    },
+    {
+     "id": "D6",
+     "summary": "The kept answer is stamped .tools-closure.*, which tools_prune does not pin",
+     "class": "within",
+     "why": "Cache housekeeping; a pruned build is asked for again, and nothing asked is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "A crate with no manifest to walk declines the rule and the tree builds its own",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no manifest there is no closure to compute, so the rule cannot be applied there at all; reuse would be a guess at which code judges. By the plan's dated measurement the walk works for all 48 workspace crates, so the case costs the builders' commands nothing today."
+    },
+    {
+     "id": "D8",
+     "summary": "Edits of a crate the command only builds on still build; widening that is left to T65, after this task",
+     "class": "within",
+     "why": "T64's ask is an edit the command does not build on; an edit within the closure changes the code the command runs, and the plan orders T65 after."
+    },
+    {
+     "id": "D9",
+     "summary": "Found and left: the switch home's narrower list misses the same crates, filed as 497 T19 to land before T65",
+     "class": "within",
+     "why": "It is the coordinator's tree, outside a task about builders' trees; by the block it predates T64, which neither makes nor worsens it, and it is ordered before the next step. Filing in a successor is the GM's own route at the 100-task cap (2026-12-16). The rebuild cost the block mentions is not what carries this. 497 T19's filing is taken from the block, not verified from the bundle."
+    },
+    {
+     "id": "D10",
+     "summary": "The benefit rests on 489 T62's measurement and no before-and-after timing is claimed",
+     "class": "within",
+     "why": "The GM asked that work be chosen on measured savings; the figure is dated and sourced, and agrees with the task line (2,881 s in 18.3 h is 48 min, 63 min a day)."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7100,6 +7183,75 @@
      "summary": "No before-and-after timing is claimed; done is the suite's case that the shared build is built once and the tree builds none of its own.",
      "class": "within",
      "why": "The case tests the outcome the task names, and the plan says plainly that it saves compile and little of the builder's wait."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "b32ee0e23f1f37597169fdd49deca8da009491464ab4f630ff3a1ea27a47e06a",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A builder's tree asks the kept builds for the command's own crate closure, plus the crates tools_command_paths adds (dispatch, cohort, claims, lane, push-checks' checks), in place of all of rust/gate and rust/guard",
+     "class": "within",
+     "why": "The GM, 2026-12-18 (coverage, reruns, tool-crate splits): changing a single tool should not recompile all of the tools. The additions are the crates the command really runs, so reuse stays right and the aim is still met."
+    },
+    {
+     "id": "D2",
+     "summary": "The rule holds in a builder's tree alone, read from its task/ branch; check, lane and detached trees judge by their own build",
+     "class": "within",
+     "why": "The GM's tool-build words and the task line are about the builders' builds; no other tree was asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Nothing is said on a reuse; L7R_GATE_OWN_BUILD=1 still builds the tree's own",
+     "class": "within",
+     "why": "The code run is the same as the tree's, so there is nothing to report; the existing override is kept and takes nothing from the ask."
+    },
+    {
+     "id": "D4",
+     "summary": "l7r-rust takes the same rule, so an edit of rust/guard/src no longer prints T66's line there",
+     "class": "within",
+     "why": "The same waste in the same launcher for the same trees; it narrows nothing asked. The line is dropped only where the edit is not in what the command builds on."
+    },
+    {
+     "id": "D5",
+     "summary": "No L7R_GATE_FRESH is handed on to later commands",
+     "class": "within",
+     "why": "A later command may run the edited crate, so each one asks for itself; it costs a compare, not a build."
+    },
+    {
+     "id": "D6",
+     "summary": "The kept answer is stamped .tools-closure.*, which tools_prune does not pin",
+     "class": "within",
+     "why": "Cache housekeeping; a pruned build is asked for again, and nothing asked is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "A crate with no manifest to walk declines the rule and the tree builds its own",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no manifest there is no closure to compute, so the rule cannot be applied there at all; reuse would be a guess at which code judges. By the plan's dated measurement the walk works for all 48 workspace crates, so the case costs the builders' commands nothing today."
+    },
+    {
+     "id": "D8",
+     "summary": "Edits of a crate the command only builds on still build; widening that is left to T65, after this task",
+     "class": "within",
+     "why": "T64's ask is an edit the command does not build on; an edit within the closure changes the code the command runs, and the plan orders T65 after."
+    },
+    {
+     "id": "D9",
+     "summary": "Found and left: the switch home's narrower list misses the same crates, filed as 497 T19 to land before T65",
+     "class": "within",
+     "why": "It is the coordinator's tree, outside a task about builders' trees; by the block it predates T64, which neither makes nor worsens it, and it is ordered before the next step. Filing in a successor is the GM's own route at the 100-task cap (2026-12-16). The rebuild cost the block mentions is not what carries this. 497 T19's filing is taken from the block, not verified from the bundle."
+    },
+    {
+     "id": "D10",
+     "summary": "The benefit rests on 489 T62's measurement and no before-and-after timing is claimed",
+     "class": "within",
+     "why": "The GM asked that work be chosen on measured savings; the figure is dated and sourced, and agrees with the task line (2,881 s in 18.3 h is 48 min, 63 min a day)."
     }
    ],
    "verdict": "CLEAR"

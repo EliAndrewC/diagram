@@ -53,7 +53,7 @@ v=$(cat VERSION); echo "$v" >> "$OWN_CALLS.tools"
 [ -e BREAK ] && exit 101
 mkdir -p "$CARGO_TARGET_DIR/tool"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "develop %s guard"\n' "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
-for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\n[ "$1" = handed ] && { echo "$L7R_GATE_KEPT|$L7R_GATE_TREE|$L7R_GATE_BUILD"; exit; }\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
+for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\ncase " $* " in *" handed "*) echo "$L7R_GATE_KEPT|$L7R_GATE_TREE|$L7R_GATE_BUILD"; exit ;; *" fresh "*) echo "fresh=$L7R_GATE_FRESH"; exit ;; esac\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
 chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
@@ -382,6 +382,61 @@ develop v31 rust/gate/crates/core/lib.rs v31; refresh; btree "$dev30"; shared_ed
 is "a tree behind develop: its own commit's kept build" "develop v30 l7r-rust y" "$(lgate rust y)"
 btree "$dev30"; shared_edit; rm -rf "$TOOLS/good.$dev30"
 is "its commit's build not kept: its own, not a newer develop's" "own y" "$(lgate rust y)"
+# 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
+# the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates
+# are those the gate's dispatch runs for it: a task command the lane's, every command the dispatch, the close check's cohort and claims
+w="$M/.worktrees/dw"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
+for k in plan task cohort claims measure; do
+  mkdir -p "$w/rust/gate/crates/$k"; echo a > "$w/rust/gate/crates/$k/lib.rs"
+  printf '[package]\nname = "%s"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n' "$k" > "$w/rust/gate/crates/$k/Cargo.toml"
+done
+printf '[package]\nname = "lane"\n\n[dependencies]\nl7r_gate_task = { path = "../task" }\n' > "$w/rust/gate/crates/lane/Cargo.toml"
+printf '[package]\nname = "rustc"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n' > "$w/rust/gate/crates/rustc/Cargo.toml"
+mkdir -p "$w/rust/gate/src"; echo a > "$w/rust/gate/src/lib.rs"
+{ printf '[package]\nname = "gate"\n\n[dependencies]\n'; for k in checks plan lane cohort claims measure; do printf '%s = { path = "crates/%s" }\n' "$k" "$k"; done; } > "$w/rust/gate/Cargo.toml"
+git -C "$w" add -A && git -C "$w" commit -qm manifests; git -C "$C" worktree remove --force "$w"
+develop v32; refresh; dev32=$(git -C "$C" rev-parse develop)
+edit() { echo "${2:-e}" > "$L/rust/gate/$1"; }   # edit <path under rust/gate> [<text>]
+btree; edit crates/lane/lib.rs
+is "a lane edit, make decide's command: the kept build" "develop v32 l7r-gate plan decide" "$(lgate plan decide)"
+is "a lane edit, a check: the kept build" "develop v32 l7r-gate check x" "$(lgate check x)"
+is "a lane edit, commands that run none of it: no build of its own" 0 "$(owns)"
+is "a kept build of the same code: nothing said" "" "$(said plan decide)"
+is "the tree and the build's id are handed on" "|$L|{\"commit\": \"$dev32\", \"dirty\": {}}" "$(lgate check handed)"
+is "no fresh binary is handed on: a later command of the edited crate asks for itself" "fresh=" "$(lgate check fresh)"
+is "its kept answer pins no build (tools_prune keeps .tools-same.* alone)" "" "$(ls -A "$TMP/b1-target/tool" | grep '^\.tools-same')"
+is "print-fresh, after a kept answer: the tree's own build, which a suite tests" "$TMP/b1-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
+btree; edit crates/lane/lib.rs
+is "L7R_GATE_OWN_BUILD=1: the tree's own" "own plan decide" "$(L7R_GATE_OWN_BUILD=1 lgate plan decide)"
+for v in lane task-add builder-next queue tick land; do
+  btree; edit crates/lane/lib.rs
+  is "a lane edit, $v, which runs lane code: its own" "own $v" "$(lgate "$v")"
+done
+for k in checks plan core cohort claims; do
+  btree; edit crates/lane/lib.rs; lgate plan decide > /dev/null; before=$(owns); edit "crates/$k/lib.rs"
+  is "an edit of the $k crate, after a kept answer: make decide's own" "0 own plan decide" "${before:-0} $(lgate plan decide)"
+done
+btree; edit crates/checks/lib.rs
+is "a checks edit, push-checks, which runs the checks: its own" "own push-checks" "$(lgate push-checks)"
+btree; edit src/lib.rs
+is "an edit of the dispatch: its own" "own check x" "$(lgate check x)"
+btree; edit Cargo.toml "$(cat "$L/rust/gate/Cargo.toml"; echo '# e')"
+is "an edit of the gate's manifest: its own" "own check x" "$(lgate check x)"
+btree; edit crates/core/new.rs
+is "a new untracked file in a crate it builds on: its own" "own check x" "$(lgate check x)"
+btree; echo b > "$L/rust/Cargo.lock"
+is "an edit of the lockfile: its own" "own check x" "$(lgate check x)"
+btree; edit crates/lane/lib.rs
+is "a command no crate is named for: the whole gate, its own" "own x" "$(lgate x)"
+tree; edit crates/lane/lib.rs
+is "a tree on no task branch (check, lane): its own" "own check x" "$(lgate check x)"
+btree; edit crates/lane/lib.rs; git -C "$L" commit -qam lane
+is "the lane edit committed: a check runs the kept build still" "develop v32 l7r-gate check x" "$(lgate check x)"
+btree; echo b > "$L/rust/guard/lib.rs"
+is "a guard edit outside what l7r-rust builds on: the kept l7r-rust, nothing said" "develop v32 l7r-rust y|" "$(lgate rust y)|$(said rust y)"
+btree; edit crates/lane/lib.rs
+is "a hook's query: the kept build, not skipped" "develop v32 l7r-gate check x" "$(L7R_GATE_HOOK=1 lgate check x)"
+
 # what promotion runs is built from the hand-in: the commit that holds the edit, on staging and then on develop
 staging s5 rust/guard/shared/lib.rs s5; tree staging
 is "the hand-in on staging: its tree's l7r-rust is built from it" "develop s5 l7r-rust y" "$(lgate rust y)"

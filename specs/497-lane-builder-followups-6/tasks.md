@@ -31,6 +31,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T18 [bugfix] [kind: local/tooling] make tool-yield holds every record it counts in memory at once: on 2026-12-19 at 20:58Z, run once by the builder of 495 T42, it stood at 2.8 GB when the memory watch of the laptop killed it, the containers being at their 10 GB cap and stalled 26% of the time; the event logs it reads are 628 MB on disk. rust/gate/crates/measure_session/src/measure/tool_yield/records.rs: jsonl and guard_rows return whole vectors of parsed rows; fold each line into the tally as it is read and keep no row, the other readers of the same shape in that crate with it. Measured before and after: peak resident memory and seconds on the real logs, with the same table printed; the peak under 300 MB (a GUESS). Until then nobody runs it beside the builders
       research: rendering
+- [ ] T19 [kind: local/tooling] scripts/hooks/lib/tool-source.sh: the switch home's rule (tools_home_crates, 477 T72, T74) names fewer crates than rust/gate/src/lib.rs's dispatch runs - builder-next and task-add run the lane_dispatch crate, tick and land the lane's, every command is handed cohort's and claims' close check, push-checks runs the checks - so the coordinator's tree, at a staging whose lane crate differs, runs develop's task-add; weigh tools_command_paths (489 T64) there against the coordinator's own rebuilds (66 to 90 s each, 477 T353)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
