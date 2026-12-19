@@ -12,3 +12,6 @@
 - [x] T04 [kind: docs/tooling] the inventory, unit d: the constitution's opening before Principle I, its Principles XIII, XIV, XV and XVI and the Governance section, in inventory/d-defects-and-fidelity.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T05 [kind: docs/tooling] the inventory, unit e: constitution Principles I to V, VII to IX, XI and XVII, in inventory/e-writing-and-pool.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

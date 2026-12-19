@@ -149,3 +149,42 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T05 (spec FR-001: the constitution's rules are ruled before anything goes)
+
+- **Approach**: Principles I to V, VII to IX, XI and XVII read whole at `d25f4a26c6`, one row a rule in
+  `inventory/e-writing-and-pool.md`, its head file, and in its two parts, `pages-and-pool.md` and `gm-source-and-setting.md`, by unit
+  a's rules. Every decision or check an `enforced` row names was opened and its clause quoted or its code named. A rule that stands only
+  in a document is ruled `wanted`, its home that document; a rule of things gm-assistant alone makes is `dropped`. Nothing is deleted
+  and no file outside this feature's directory is edited.
+
+### T05 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** One row a rule, 44 in all: Principle I 7 (1 enforced, 1 wanted, 5 dropped), II 3 (0, 0, 3), III 2 (0, 0, 2), IV 3 (0, 1, 2), V 5 (3, 2, 0), VII 3 (0, 0, 3), VIII 2 (0, 1, 1), IX 6 (1, 5, 0), XI 9 (0, 8, 1) and XVII 4 (2, 2, 0), counted 2026-12-18 by `awk` over the rows; the headings and clauses holding no rule are the last table of the head file.
+2. **The population and the share sampled.** The whole of the sections, lines 744-872, 1114-1172, 1461-1514 and 2224-2253 of the constitution, nothing sampled. "No check found" rests on searches, not on a reading of every process decision.
+3. **What it must run before.** T07, the second reader and the list, waits for it with T01 to T04 and T06.
+4. **What is left and where filed.** T27, the SOURCE-block guard's two open routes. The rows dropped on judgment, the doubt about Principles I and II, and what T11 is to carry are in the head file's "Counts", "For T08" and "For T11".
+
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** Every rule of these sections has a ruling and a ground the session can rule on at T08, so that none is lost when the constitution goes.
+2. **The constraints.** FR-001 and US1 scenarios 1 to 3; D1's row form and its 20,000-byte bar; unit a's way of ruling; nothing deleted (FR-002).
+3. **Where each comes from.** G: the proposal the GM answered yes to on 2026-12-18 (`request.md`); the split of a clause into its rules is the spec's choice, and ruling an agent's check `enforced` where the push asks its answer is unit c's, followed here.
+4. **Do they describe the world here?** Yes: each enforcing decision or check was opened in this tree, and the SOURCE-block guard was run by hand on three calls, measured 2026-12-18 (through `tests/hooks/source-block-hooks.sh`).
+5. **The order.** After T01, whose rules it follows; beside T06; before T07.
+6. **The exits.** Green: every rule with one ruling, every other clause listed as holding none. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the text is read in order, not searched.
+8. **The budget.** One landing.
+9. **Done, measured.** 44 rows, each with a ruling of the three, every line of the sections in a row or in the last table (a script, measured 2026-12-18).
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a: nothing is drawn.
+12. **Before any fix.** Not a defect: a task the spec orders.
+
+**Found and left?**
+
+- The SOURCE-block guard lets through an Edit that begins outside a block and runs into it, and any Bash write: the GM's words can be changed with nothing said. Not fixed here: the inventory writes rulings only, and this is guard code. Filed as T27; lands before T11.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
