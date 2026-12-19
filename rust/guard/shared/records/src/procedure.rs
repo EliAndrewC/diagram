@@ -212,8 +212,8 @@ pub const FEATURE_RECORDS: [&str; 6] = [
     "tasks.md",
     "plan.md",
     "plan-review.json",
-    crate::speckit::archive::PLAN_DONE,
-    crate::speckit::archive::TASKS_DONE,
+    crate::features::archive::PLAN_DONE,
+    crate::features::archive::TASKS_DONE,
     "arbiter.jsonl",
 ];
 
@@ -221,9 +221,9 @@ pub const FEATURE_RECORDS: [&str; 6] = [
 // task-add`'s roll-over parts of plan.md and tasks.md (477 T328, T330) and its archive step's parts (484 T59) - the directories
 // its `task_add/wrote.rs` `records` reads. [`conversion_records`] lists each with a closing `/`.
 pub const FEATURE_RECORD_DIRS: [&str; 3] = [
-    crate::speckit::archive::plan_parts::DIR,
-    crate::speckit::archive::tasks_parts::DIR,
-    crate::speckit::archive::DIR,
+    crate::features::archive::plan_parts::DIR,
+    crate::features::archive::tasks_parts::DIR,
+    crate::features::archive::DIR,
 ];
 
 // A conversion's own records outside its feature: the process claims triage's index and the blocks file its save writes beside it

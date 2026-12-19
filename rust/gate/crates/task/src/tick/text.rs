@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::{is_space, repr, strip, SPACE_CLASS};
 use l7r_lane::switches::DEFERRED_ANSWER;
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 
 // Why a tick cannot be made: a refusal (`ValueError`, exit 2 where `make tick` reports it), or `--boxes` with no box to tick
 // (`SystemExit` with its message, exit 1).

@@ -114,7 +114,7 @@ fn log_at(
         .unwrap_or_else(|| "unknown".to_owned());
     let entry = json!({
         "utc": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"), "guard": guard, "event": event, "rule": rule,
-        "session": sid, "session_name": l7r_records::speckit::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
+        "session": sid, "session_name": l7r_records::features::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
         "transcript": "", "detail": detail.chars().take(200).collect::<String>(), "command": env.command,
         "context": context.cloned().unwrap_or(Value::Null),
     });

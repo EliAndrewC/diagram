@@ -646,7 +646,7 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
 fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let w = World::new("moved");
     put(
-        &w.tree.join(l7r_records::speckit::moved::MAP),
+        &w.tree.join(l7r_records::features::moved::MAP),
         "300 T9\t451 T84\t2026-12-17\n",
     );
     w.meta(1, "300 T9: the stop");

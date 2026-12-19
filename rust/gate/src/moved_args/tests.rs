@@ -2,7 +2,7 @@
 
 use super::resolved;
 use l7r_base::tempdir::TempDir;
-use l7r_records::speckit::moved::MAP;
+use l7r_records::features::moved::MAP;
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()

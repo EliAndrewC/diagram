@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::layout;
 use l7r_base::py_text::{fmt_g, split, strip};
 use l7r_base::pyjson::{dumps, py_str};
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::{json, Map, Value};
 
 use crate::phase_sources::glob::glob;
@@ -111,7 +111,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
     let Some(text) = d
         .join("tasks.md")
         .is_file()
-        .then(|| l7r_records::speckit::tasks::open_text(&d).ok())
+        .then(|| l7r_records::features::tasks::open_text(&d).ok())
         .flatten()
     else {
         return false;
@@ -208,7 +208,7 @@ fn since_start(root: &Path, feature: &str) -> Result<String, String> {
         .map(|gd| gd.join("task-starts.jsonl"))
         .unwrap_or_default();
     // a start and its `make task-unstart` read as no start (451 T359)
-    let live = l7r_records::speckit::marks::live_starts(&lines_of(&starts)?.join("\n"));
+    let live = l7r_records::features::marks::live_starts(&lines_of(&starts)?.join("\n"));
     for raw in live.lines() {
         let Some(row) = row_of(raw)? else {
             continue;
@@ -423,11 +423,11 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
 // THE STARTED-TASK MARK GOES WITH ITS FEATURE (feature 451 T29, found landing T06, 2026-11-20): a mark names a task being worked, and
 // the push's holding box (`speckit-todo --holding`) holds a push that carries its edits. 449 was set down with T241 parked while the
 // mark still named 449 T241, so T06's landing was refused and its ticks reverted. The marks of this feature that this tree wrote - and
-// the main worktree's one-mark file of before, where it names this feature (451 T254, `speckit::marks::clear`) - are removed after the
+// the main worktree's one-mark file of before, where it names this feature (451 T254, `features::marks::clear`) - are removed after the
 // set-down's row is written; another feature's, another worktree's, or one that cannot be read, stay as they are - a failed clear
 // fails nothing. The next `make task-start` writes one again. The task it named, or none.
 fn clear_mark(common: &Path, top: &Path, feature: &str) -> Option<String> {
-    l7r_records::speckit::marks::clear(common, top, feature)
+    l7r_records::features::marks::clear(common, top, feature)
 }
 
 #[cfg(test)]

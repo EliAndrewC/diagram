@@ -1,7 +1,7 @@
 // 451 T359: a task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its
 // unfilled stub removed from plan.md; a stub a whole-plan or a delta review had recorded is then a `(removed)` block of a ticked
 // task with no CLEAR verdict, which every later tick and the push answered for (`status::in_scope`) though nobody decided anything
-// in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_records::speckit::withdrawn_box`],
+// in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_records::features::withdrawn_box`],
 // the one rule of the form; `template::stub_block`, the one stub test, which `make task-withdraw` removes a section by), while a
 // live block that names it and has no other owner is still answered for - and so is a removed block that was filled in (D15b).
 // Since 477 T311 a later tick asks none of these, as it cites none: the blocks the push answers for are named to it, unasked.

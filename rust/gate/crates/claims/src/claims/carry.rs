@@ -83,10 +83,10 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = if l7r_records::speckit::archive::tasks_parts::listed(&text).is_empty() {
+    let text = if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
         text
     } else {
-        l7r_records::speckit::archive::tasks_parts::full(d)
+        l7r_records::features::archive::tasks_parts::full(d)
     };
     Ok(open_in(&text))
 }
@@ -194,7 +194,7 @@ fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String
 // A new open box for the carried keys, its id one past every id of the feature's - `done` the ticked tasks archived in tasks-done.md,
 // whose ids are taken (feature 449 T142).
 fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, String) {
-    let all = l7r_records::speckit::tasks::joined(text, done);
+    let all = l7r_records::features::tasks::joined(text, done);
     let top = BOX
         .captures_iter(&all)
         .map_while(Result::ok)
@@ -256,7 +256,7 @@ pub fn carry(
         return Err("the claims switch is at report: a carried finding is a row of `make claims-report`, filed nowhere (feature 445); `make claims-clean REASON=` when the claims are closed out".to_owned());
     }
     // a task the map moved is read where it stands now (489 T27, plan D10 (b))
-    let moved = l7r_records::speckit::moved::moved_to(root, feature, task);
+    let moved = l7r_records::features::moved::moved_to(root, feature, task);
     let (feature, task) = moved
         .as_ref()
         .map_or((feature, task), |(f, t)| (f.as_str(), t.as_str()));
@@ -315,7 +315,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     let tasks = if task.is_empty() {
         d.join("tasks.md")
     } else {
-        l7r_records::speckit::archive::tasks_parts::holding(d, task)
+        l7r_records::features::archive::tasks_parts::holding(d, task)
     };
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
@@ -323,15 +323,15 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     } else {
         format!("the round arbiter's ruling {ruling}")
     };
-    let done = l7r_records::speckit::tasks::done_text(d)?;
+    let done = l7r_records::features::tasks::done_text(d)?;
     let (text, task) = if task.is_empty() {
         // the next id over every task, a rolled-over part's too
-        let ids = l7r_records::speckit::tasks::joined(
-            &l7r_records::speckit::archive::tasks_parts::full(d),
+        let ids = l7r_records::features::tasks::joined(
+            &l7r_records::features::archive::tasks_parts::full(d),
             &done,
         );
         new_box(&text, &ids, keys, ruling)
-    } else if l7r_records::speckit::tasks::archived(&done, task) {
+    } else if l7r_records::features::tasks::archived(&done, task) {
         // a ticked task archived in tasks-done.md is ticked, not missing (feature 449 T142)
         return Err(format!(
             "{task} is ticked; file into an open task, or leave T= off for a new one"
@@ -406,7 +406,7 @@ pub fn known_drifts(
                     read_text(p)?;
                     // read whole, a rolled-over tasks.md's parts too (477 T330)
                     let text =
-                        l7r_records::speckit::archive::tasks_parts::full(p.parent().unwrap_or(p));
+                        l7r_records::features::archive::tasks_parts::full(p.parent().unwrap_or(p));
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()

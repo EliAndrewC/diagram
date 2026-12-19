@@ -110,7 +110,7 @@ fn verdict_of(path: &Path) -> R<String> {
         Err(_) => return Ok(String::new()),
     };
     let text = l7r_gate_core::record::repo::universal(&text);
-    let first = l7r_records::speckit::splitlines(&text)
+    let first = l7r_records::features::splitlines(&text)
         .into_iter()
         .map(strip)
         .find(|l| !l.is_empty());

@@ -59,7 +59,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
         let dir = dir_of(clone, k);
         dir.as_deref()
             .map(|d| {
-                let ticked = l7r_records::speckit::tasks::ticked_ids(&reads.done(d));
+                let ticked = l7r_records::features::tasks::ticked_ids(&reads.done(d));
                 boxes(d, &reads)
                     .0
                     .into_iter()

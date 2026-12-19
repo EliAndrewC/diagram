@@ -30,9 +30,13 @@ struct Plans<'a> {
 fn text_for(dir: &Path, name: &str, task: &str) -> String {
     if name == "plan.md" {
         // the whole open plan, its rolled-over parts too (477 T238)
-        return l7r_records::speckit::archive::plan_parts::full(dir);
+        return l7r_records::features::archive::plan_parts::full(dir);
     }
-    l7r_records::speckit::archive::task_text(&l7r_records::speckit::archive::files(dir), name, task)
+    l7r_records::features::archive::task_text(
+        &l7r_records::features::archive::files(dir),
+        name,
+        task,
+    )
 }
 
 impl Plans<'_> {
@@ -41,7 +45,7 @@ impl Plans<'_> {
     fn find(&mut self, task: &str) -> Option<(&'static str, String)> {
         for (i, (name, slot)) in FILES.iter().zip(self.parsed.iter_mut()).enumerate() {
             let fresh;
-            let split = self.dir.join(l7r_records::speckit::archive::DIR).is_dir();
+            let split = self.dir.join(l7r_records::features::archive::DIR).is_dir();
             let sections = if i == 0 || !split {
                 slot.get_or_insert_with(|| task_sections(&text_for(self.dir, name, task)))
             } else {
@@ -144,9 +148,9 @@ fn headings_in(text: &str, query: &str) -> Vec<String> {
 fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            l7r_records::speckit::archive::plan_parts::full(dir)
+            l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            l7r_records::speckit::archive::text(&l7r_records::speckit::archive::files(dir), name)
+            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
         };
         let found = headings_in(&text, query);
         (!found.is_empty()).then(|| (name, found.concat()))
@@ -158,9 +162,9 @@ fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
 fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            l7r_records::speckit::archive::plan_parts::full(dir)
+            l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            l7r_records::speckit::archive::text(&l7r_records::speckit::archive::files(dir), name)
+            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
         };
         decision_in(&text, id).map(|s| (name, s))
     })

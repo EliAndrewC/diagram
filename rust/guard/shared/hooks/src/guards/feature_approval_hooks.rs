@@ -27,7 +27,7 @@ use l7r_records::tree::realpath;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};
 use l7r_base::transcript::norm;
-use l7r_records::speckit::{gm_box_open, BOX, CLOSING, STATUS};
+use l7r_records::features::{gm_box_open, BOX, CLOSING, STATUS};
 
 pub mod overflow;
 
@@ -271,7 +271,7 @@ static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
 // What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
 // review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
 // its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
-// In the gate's process the check it handed in (`speckit::close_check`); in the guard's, the tree's gate launcher's
+// In the gate's process the check it handed in (`features::close_check`); in the guard's, the tree's gate launcher's
 // `close-check --reasons-json`.
 fn close_owed(top: &str, dir: &str) -> Close {
     let key = (top.to_owned(), dir.to_owned());
@@ -282,7 +282,7 @@ fn close_owed(top: &str, dir: &str) -> Close {
     let owed = owes_close(
         top,
         dir,
-        l7r_records::speckit::close_check(),
+        l7r_records::features::close_check(),
         Duration::from_secs(20),
     );
     if let Ok(mut m) = CLOSE_ASKED.lock() {
@@ -298,7 +298,7 @@ fn close_owed(top: &str, dir: &str) -> Close {
 fn owes_close(
     top: &str,
     dir: &str,
-    handed: Option<l7r_records::speckit::CloseOwed>,
+    handed: Option<l7r_records::features::CloseOwed>,
     limit: Duration,
 ) -> Close {
     let root = Path::new(top);
@@ -342,10 +342,11 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     // whose every task moved there would read open at HEAD and be refused as reopened
     // either layout at the revision: tasks-done.md, or its parts under archive/ (451 T537)
     let at = |name: &str| Some(show(name)).filter(|t| !t.is_empty());
-    let done = l7r_records::speckit::archive::text(&at, l7r_records::speckit::archive::TASKS_DONE);
+    let done =
+        l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
     // GUARD_EDIT_OK: 477 T330 the open tasks at the revision read whole, a rolled-over tasks.md's parts too
-    let open = l7r_records::speckit::archive::tasks_parts::full_with(&at);
-    let tasks = l7r_records::speckit::tasks::joined(&open, &done);
+    let open = l7r_records::features::archive::tasks_parts::full_with(&at);
+    let tasks = l7r_records::features::tasks::joined(&open, &done);
     let (spec, rows) = (show("spec.md"), show("gm-review.jsonl"));
     let status = STATUS
         .captures(&spec)
@@ -493,7 +494,7 @@ fn why_kind(kind: &str) -> String {
         "short" => "the approval quote is under three words - a bare \"yes\" approves nothing".to_owned(),
         "not-found" => "the quoted words are in no message the GM wrote in this session".to_owned(),
         "overflow-unnamed" => "is no successor of the feature its overflow line names - no specs/task-map.tsv line moves a task from there to here, nor does that spec's **Successors**: line name it".to_owned(),
-        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", l7r_records::speckit::TASK_CAP - 1),
+        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", l7r_records::features::TASK_CAP - 1),
         "reopened" => "closed before, and this push lands it OPEN".to_owned(),
         "reopened-not-found" => "reopened and left open; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         "hidden-open" => "an unticked task added under a status line that still says closed - speckit-todo would never show it".to_owned(),

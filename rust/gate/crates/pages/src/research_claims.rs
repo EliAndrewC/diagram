@@ -39,7 +39,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
-use l7r_records::speckit::{py_name, py_parent, splitlines};
+use l7r_records::features::{py_name, py_parent, splitlines};
 use serde_json::Value;
 
 use crate::{py_path, raised, reply, text};
@@ -177,11 +177,11 @@ fn strip_start(text: &str) -> &str {
 }
 
 // Every feature number `make speckit-todo` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
-// `l7r_records::speckit`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
+// `l7r_records::features`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
 // read once: a broken one retires nothing, as the command's raise did; a directory that cannot be read is skipped, as its `error:` line
 // was. A top with no gate of its own retires nothing, as the Python's run of its missing `scripts/gates/l7r-gate.sh` did.
 fn settled_features(top: &Path) -> BTreeSet<String> {
-    use l7r_records::speckit::{state_given_vocabulary, vocabulary};
+    use l7r_records::features::{state_given_vocabulary, vocabulary};
     let mut roots: Vec<PathBuf> = vec![mirror(top).join("specs"), top.join("specs")];
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
@@ -277,7 +277,7 @@ fn distinct(
 // The sheet's lines, none where it is no file.
 fn read_lines(sheet: &Path) -> String {
     if sheet.is_file() {
-        l7r_records::speckit::read_text(sheet).unwrap_or_default()
+        l7r_records::features::read_text(sheet).unwrap_or_default()
     } else {
         String::new()
     }

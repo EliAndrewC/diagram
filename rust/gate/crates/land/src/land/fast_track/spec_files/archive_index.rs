@@ -17,7 +17,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_records::speckit::archive::{merge, note_with, DIR, INDEX, NOTE};
+use l7r_records::features::archive::{merge, note_with, DIR, INDEX, NOTE};
 use serde_json::Value;
 
 use super::super::super::unfinished::git;

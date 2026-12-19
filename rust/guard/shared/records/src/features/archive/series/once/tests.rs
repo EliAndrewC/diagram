@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::speckit::archive::plan_parts::{full, listed, once, END, MARK, PLAN};
+use crate::features::archive::plan_parts::{full, listed, once, END, MARK, PLAN};
 use l7r_base::plan_text::STUB_TITLE;
 use l7r_base::tempdir::TempDir;
 

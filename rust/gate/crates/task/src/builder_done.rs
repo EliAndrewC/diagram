@@ -734,7 +734,7 @@ impl Found {
             builder_tree::release(p, a.tasks, a.feature, env)
         });
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
-        let ended = || l7r_records::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
         if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
@@ -775,7 +775,7 @@ impl Found {
     // (468 T200), and its running builder hands in each task as its own commit, each done line answering its task of the entry.
     fn stays(&self, sha: &str, kept: &[String], handed_in: Option<&str>) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let ended = || l7r_records::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
         self.timed("marks", ended);
         let rest = self.rest.join(",");
         let lane = handed_in.map_or(String::new(), |_| {

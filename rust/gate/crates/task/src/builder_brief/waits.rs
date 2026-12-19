@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::tasks;
+use l7r_records::features::tasks;
 
 use super::{feature_dir, task_line, DEVELOP, STAGING};
 

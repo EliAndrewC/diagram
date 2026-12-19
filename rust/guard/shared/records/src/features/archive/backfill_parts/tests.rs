@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use super::*;
-use crate::speckit::archive::MD_BOUND;
+use crate::features::archive::MD_BOUND;
 use l7r_base::tempdir::TempDir;
 
 // A backfill.md of `count` passed-over lines of about 600 bytes under its head, its second section's heading after the fifth, and a

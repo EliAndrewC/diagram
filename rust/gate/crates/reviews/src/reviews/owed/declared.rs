@@ -47,7 +47,7 @@ fn read_strict(path: &Path) -> String {
 
 // [`read_strict`] of feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place (477 T330).
 fn boxes_strict(dir: &Path) -> String {
-    let text = l7r_records::speckit::archive::tasks_parts::full(dir);
+    let text = l7r_records::features::archive::tasks_parts::full(dir);
     crate::record::repo::universal(&text)
 }
 
@@ -55,7 +55,7 @@ fn boxes_strict(dir: &Path) -> String {
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
-    l7r_records::speckit::archive::tasks_parts::full_with(&at)
+    l7r_records::features::archive::tasks_parts::full_with(&at)
 }
 
 // The bundle `make verify` judges (451 T166): its feature's directory under `specs/` and the task it starts, carried in by
@@ -588,7 +588,7 @@ fn joined_entries(text: &str) -> Lines {
 }
 
 // Whether the task the landing holds is declared (449 T238 round 2): the clone's started task (`make task-start`'s mark, the one the
-// landing's holding box reads, `speckit::active_task`) of an active feature, not ticked at the base, named by a line of that feature's
+// landing's holding box reads, `features::active_task`) of an active feature, not ticked at the base, named by a line of that feature's
 // `## Occasions` - the section as it stands, a line already on main included (a declaration pushed with the spec, before the code,
 // names the task all the same). Else why not, and the started task's id where there is one. Before, ANY section answered: one whose
 // every line had landed, another feature's (T236's commit, replayed with its own line taken out, was refused nothing). The bundle
@@ -603,7 +603,7 @@ fn started_answers(
         let task = match started {
             Some(s) if *f == s.dir => s.task.clone(),
             Some(_) => continue,
-            None => l7r_records::speckit::active_task(&root.join(f)).unwrap_or_default(),
+            None => l7r_records::features::active_task(&root.join(f)).unwrap_or_default(),
         };
         if task.is_empty() {
             continue;
@@ -616,7 +616,7 @@ fn started_answers(
         let done = {
             let cell = std::cell::RefCell::new(&mut *shown);
             let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
-            l7r_records::speckit::archive::text(&at, l7r_records::speckit::archive::TASKS_DONE)
+            l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE)
         };
         if found(&ticked, &boxes_at(shown, f)) || found(&ticked, &done) {
             return (

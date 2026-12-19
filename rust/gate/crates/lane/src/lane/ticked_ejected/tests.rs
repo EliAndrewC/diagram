@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 use l7r_lane::lane_log::HandIn;
-use l7r_records::speckit::tasks::TextsAt;
+use l7r_records::features::tasks::TextsAt;
 use serde_json::{json, Value};
 
 use super::line;

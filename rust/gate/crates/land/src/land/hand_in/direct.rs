@@ -41,7 +41,7 @@ fn tooling(paths: &[String]) -> bool {
 // The title of task `id` in a feature's tasks text: what follows `- [ ] <id> ` on its line, "" where none is.
 fn title<'a>(text: &'a str, id: &str) -> &'a str {
     text.lines()
-        .find(|l| l7r_records::speckit::tasks::line_id(l) == Some(id))
+        .find(|l| l7r_records::features::tasks::line_id(l) == Some(id))
         .and_then(|l| l.get(6..))
         .and_then(|rest| rest.split_once(' '))
         .map_or("", |(_, after)| after)
@@ -49,7 +49,7 @@ fn title<'a>(text: &'a str, id: &str) -> &'a str {
 
 // Whether any task of the hand-in is tagged `[blocking]`, its title as `sha` holds it.
 fn blocking(tree: &Path, sha: &str, f: &Found) -> bool {
-    let text = l7r_records::speckit::tasks::all_text_at(tree, sha, f.feature());
+    let text = l7r_records::features::tasks::all_text_at(tree, sha, f.feature());
     f.tasks().iter().any(|t| policy::blocking(title(&text, t)))
 }
 

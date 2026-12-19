@@ -64,7 +64,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   an unstart and a new start reset no count of `make static` runs; another tree's mark is refused with the command to run there, and a
   bundle is unstarted whole under its first task. `make task-withdraw` also refuses a task a builder holds a pool tree for
   (`make builder-tree-release` first, 451 T366), and a withdrawn box's removed stub owes no plan review: where a box is
-  ticked `Withdrawn YYYY-MM-DD:` (`speckit::withdrawn_box`) and its removed block was a block of the unfilled template
+  ticked `Withdrawn YYYY-MM-DD:` (`features::withdrawn_box`) and its removed block was a block of the unfilled template
   (`plan::template::stub_block`, the test the command removes a section by), the plan gate's scope passes over it, so it holds no
   later tick or push; a FILLED block removed beside a box written by hand in that form is answered for as any ticked task's is.
 - **A bundle of small tasks pays the fixed cost once** (feature 451 T141; the GM 2026-11-22, `specs/451-time-retro-and-efficiency/request.md`, "The GM, 2026-11-22, on bundling small tasks (T141)"). Open tasks tiny enough to be worked at the same time go as one: `make task-start F= T=Ta,Tb,Tc` (commas or spaces) marks
@@ -105,7 +105,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   amendment 11: a changed block owes `make plan-delta F=<n>` (a review of that block alone, on a lean bundle), never the whole
   plan again, and `make plan-archive F=<n>` moves finished sections to `plan-done.md`, which no review reads. The tick
   also moves each ticked task, its lines with it, from `tasks.md` to `tasks-done.md` (feature 449 T142), so `tasks.md` holds the open
-  tasks; every tool that counts ticked tasks reads both (`l7r_records::speckit::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
+  tasks; every tool that counts ticked tasks reads both (`l7r_records::features::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
   round is handed the previous verdict and the diff by `rust/guard/src/guards/review_round_hooks.rs`.
 - No known regressions (constitution XIII). A regression is measured, never remembered: the baseline
   is taken in a detached worktree (`git worktree add --detach /tmp/base HEAD`, never a stash) and

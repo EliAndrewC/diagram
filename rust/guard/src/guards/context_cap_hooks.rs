@@ -66,7 +66,7 @@ use l7r_lane::context::{builder_transcript, context, own_transcript};
 #[cfg(test)]
 use l7r_lane::context::{usage_of, TAIL_BYTES};
 use l7r_lane::lane_wake::agent::{started_by, ENV as LANE_ENV};
-use l7r_records::speckit::tasks::{all_text, archived};
+use l7r_records::features::tasks::{all_text, archived};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -499,7 +499,7 @@ fn task_landed(
     let in_force = || {
         let d = dispatch.as_deref()?;
         // a start and its `make task-unstart` read as no start (451 T359)
-        l7r_records::speckit::marks::starts_text(&common_of(root))
+        l7r_records::features::marks::starts_text(&common_of(root))
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
             .filter(|e| {
@@ -508,7 +508,7 @@ fn task_landed(
                     && stamp(text(e, "utc")).as_str() <= d
                     // this tree's start, not another worktree's builder's (451 T254); a row naming no tree is from before
                     && e.get("tree").and_then(Value::as_str).is_none_or(|t| {
-                        l7r_records::speckit::marks::same_tree(Path::new(t), root)
+                        l7r_records::features::marks::same_tree(Path::new(t), root)
                     })
             })
             .next_back()

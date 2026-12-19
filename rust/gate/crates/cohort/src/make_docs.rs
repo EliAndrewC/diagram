@@ -30,7 +30,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_records::checks::resolved;
-use l7r_records::speckit::{py_path, splitlines};
+use l7r_records::features::{py_path, splitlines};
 
 use crate::Reply;
 

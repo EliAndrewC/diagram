@@ -6,7 +6,7 @@
 // - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is the form every
 //   reader of a closed task already takes - the state rule and `make speckit-todo` count it ticked, the feature report counts it of
 //   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
-//   closing status (`speckit::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
+//   closing status (`features::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
 // - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
 //   for the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
 //   was worked, and it closes by a landing.
@@ -29,8 +29,8 @@ use l7r_base::escape::enough;
 use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::guards::event_log_hooks::append_row_with;
-use l7r_records::speckit::archive::{plan_parts, tasks_parts};
-use l7r_records::speckit::{marks, tasks as archive};
+use l7r_records::features::archive::{plan_parts, tasks_parts};
+use l7r_records::features::{marks, tasks as archive};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;

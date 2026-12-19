@@ -159,7 +159,7 @@ fn read_passes_over_a_task_branch_a_worktree_stands_on() {
 }
 
 // 489 T06 (plan D10 (b)): a task branch or done ref naming a moved task's old reference reads as the task it moved to, by the
-// map under the repository read (`speckit::moved`), so the carry, the lane's wake and `builder-done` find the moved task; an
+// map under the repository read (`features::moved`), so the carry, the lane's wake and `builder-done` find the moved task; an
 // unmoved task reads as written.
 #[test]
 fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
@@ -167,7 +167,7 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
     std::fs::write(
-        clone.join(l7r_records::speckit::moved::MAP),
+        clone.join(l7r_records::features::moved::MAP),
         "477 T5\t489 T7\t2026-12-17\n",
     )
     .unwrap();

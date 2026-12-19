@@ -16,7 +16,7 @@ fn ticked(tree: &std::path::Path, task: &str) -> Vec<String> {
         &format!("{SPEC}/tasks-done.md"),
         &format!("# 900-flow - ticked\n\n- [x] {task} ticked\n"),
     );
-    l7r_records::speckit::archive::fold(&tree.join(SPEC), true).unwrap()
+    l7r_records::features::archive::fold(&tree.join(SPEC), true).unwrap()
 }
 
 #[test]

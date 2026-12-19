@@ -21,7 +21,7 @@ pub(super) fn boxes(dir: &Path, reads: &super::super::Reads) -> (Vec<(String, St
 // [`boxes`] read by `read` (a file's name to its text): a ranking's shared reads, or [`super::super::facts::spec_text`] alone.
 pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>, String) {
     // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-    let open = l7r_records::speckit::archive::tasks_parts::full_with(&|n| Some(read(n)))
+    let open = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)))
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
@@ -30,7 +30,7 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
         })
         .collect();
     // the whole plan where `read` reads it, its rolled-over parts too (477 T329)
-    let plan = l7r_records::speckit::archive::plan_parts::full_with(&|n| Some(read(n)));
+    let plan = l7r_records::features::archive::plan_parts::full_with(&|n| Some(read(n)));
     (open, plan)
 }
 

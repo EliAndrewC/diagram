@@ -80,7 +80,7 @@ pub struct Landing<'a> {
 // left it too (451 T231) its row would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_records::speckit::archive::tasks_parts::full(&repo.join("specs").join(feature));
+    let text = l7r_records::features::archive::tasks_parts::full(&repo.join("specs").join(feature));
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))
@@ -91,7 +91,7 @@ fn open(repo: &Path, feature: &str, task: &str) -> bool {
 // feature the map moved it to and its id there, a review dispatched before the move naming its old slug; as named where nothing moved
 // it, or no one directory holds the number it moved to.
 pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, String) {
-    let Some((number, id)) = l7r_records::speckit::moved::moved_to(repo, &feature, &task) else {
+    let Some((number, id)) = l7r_records::features::moved::moved_to(repo, &feature, &task) else {
         return (feature, task);
     };
     match l7r_records::checks::arbiter::spec_dirs(repo, &format!("{number}-")).as_slice() {

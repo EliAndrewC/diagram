@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the shared module `speckit` named for the tool the feature retires)": {
+   "sha256": "180e96232ba4d5d8ee6f6dd829c970a8ba7440aaf61beb57c3796fb46863a1b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "5d833b46481dc7faf4ca46eacc0e14bead59b4686437c004d7f71c1846b459a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -868,6 +880,64 @@
      "summary": "Six record rules with no check since the Python tests went are not given checks here; filed as T26, before T24",
      "class": "within",
      "why": "Writing checks is outside FR-003, which this task answers. The gap is stated in the documents and scheduled in the same feature, so it is not left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T21 (the shared module `speckit` named for the tool the feature retires)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-1",
+     "summary": "The l7r_records module speckit, its submodules and its tests become features, with no old name kept and every caller in rust/ following",
+     "class": "within",
+     "why": "The approved proposal renames speckit in our code after 494 T39 and T40; FR-011 and D8 give this name and forbid an alias."
+    },
+    {
+     "id": "T21-2",
+     "summary": "Comments, the guards' guide, crate CLAUDE.md files, live process documents and their ident.json paths, test-fixture paths and scratch tags that name the module follow",
+     "class": "within",
+     "why": "These are live references to the renamed module, which FR-011 reaches (names and comments). Item 9 bounds it by the records FR-005 keeps, so FR-005's captured commands in tests/hooks/fixtures/ are not reached."
+    },
+    {
+     "id": "T21-3",
+     "summary": "history.md, measurements/, docs/records/ and specs/ keep the old name as records of past work",
+     "class": "within",
+     "why": "FR-005's exception, carried into FR-011. The request renames our code, and these are records rather than code, so nothing asked for is left out."
+    },
+    {
+     "id": "T21-4",
+     "summary": "speckit-todo, its gate command and cohort, the event log category and skill prefix go to T22; comments naming Spec Kit to T23; messages to T29",
+     "class": "within",
+     "why": "A split of FR-011's work among named tasks of the same feature; each part left has an owner, and SC-007 still searches for all of it."
+    },
+    {
+     "id": "T21-5",
+     "summary": "The author crate's own speckit module is not renamed here, because it serves Spec Kit's common.sh and T16 deletes it",
+     "class": "within",
+     "why": "FR-006 deletes code of ours that served only Spec Kit's scripts, so the name goes by deletion; nothing asked for is kept."
+    },
+    {
+     "id": "T21-6",
+     "summary": "No behavior changes, nothing is red first, and no test expectation changes but for a name",
+     "class": "within",
+     "why": "FR-011 says no behavior changed. The existing tests and the old-name search in item 9 show the rename is done."
+    },
+    {
+     "id": "T21-7",
+     "summary": "Nothing is renamed for holding the word specify",
+     "class": "within",
+     "why": "The GM's words of 2026-12-18 in request.md; D8 keeps the SPECIFY_* names."
+    },
+    {
+     "id": "T21-8",
+     "summary": "Done in one landing, after 494 T39 and T40 and before T22, T23 and T29, when no path to the module under its old name is left outside FR-005's records and the first tier's checks pass",
+     "class": "within",
+     "why": "The order is the approved proposal's and FR-011's; the exit measures the rename this task carries."
     }
    ]
   }

@@ -250,7 +250,7 @@ fn a_landing_names_the_task_last_started() {
 #[test]
 fn a_landing_names_its_own_trees_last_start_not_another_worktrees() {
     let root = repo("logs-land-tree");
-    let top = l7r_records::speckit::marks::places(&root).unwrap().1;
+    let top = l7r_records::features::marks::places(&root).unwrap().1;
     let other = root.join("elsewhere");
     std::fs::write(
         root.join("task-starts.jsonl"),

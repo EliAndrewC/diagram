@@ -4,7 +4,7 @@
 // whole. Old code: committed past the bar, for the next lane gate's md-size red (477's plan.md at 48,580 bytes, 2026-12-09).
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::speckit::archive::{plan_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
@@ -73,7 +73,7 @@ fn task(n: usize) -> String {
 // back whole. Old code: committed past the bar.
 #[test]
 fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
-    use l7r_records::speckit::archive::tasks_parts;
+    use l7r_records::features::archive::tasks_parts;
     const TASKS: &str = "specs/9001-x/tasks.md";
     let (_dir, root, tree) = pool("hand-in-tasks-roll");
     let head = "# Tasks\n\n## Tasks\n\n";

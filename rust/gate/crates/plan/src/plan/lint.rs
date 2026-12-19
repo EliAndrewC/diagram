@@ -507,7 +507,7 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 // earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     // the whole request, its parts too where it is split (477 T294)
-    let req = l7r_records::speckit::archive::request::full_with(spec_dir, super::once::text);
+    let req = l7r_records::features::archive::request::full_with(spec_dir, super::once::text);
     let mut out: Vec<Finding> = gm_quotes_missing(section, &req)
         .into_iter()
         .map(|(at, q)| Finding {
@@ -740,7 +740,7 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 // parts' list - never the line it has in the whole plan read with its parts inlined.
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
-    match l7r_records::speckit::archive::plan_parts::place_with(&read, at) {
+    match l7r_records::features::archive::plan_parts::place_with(&read, at) {
         Some((file, line)) => format!("{file}:{line}"),
         None => format!("plan.md:{}", line_at(plan, at)),
     }

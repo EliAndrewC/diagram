@@ -1,4 +1,4 @@
-use l7r_records::speckit::tasks::POINTER;
+use l7r_records::features::tasks::POINTER;
 
 use super::{pointed, tasks_union};
 

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::plan_text::task_sections;
 use l7r_base::tempdir::TempDir;
-use l7r_records::speckit::archive::request;
+use l7r_records::features::archive::request;
 use serde_json::{json, Value};
 
 use super::fill::{assign, limit, units};

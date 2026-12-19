@@ -78,7 +78,7 @@ use std::process::{Command, Stdio};
 use l7r_base::builder_pool::{self, Tree};
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_records::speckit::marks;
+use l7r_records::features::marks;
 use serde_json::json;
 
 use crate::{git, reply};
@@ -288,8 +288,8 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
         .flat_map(|d| {
             [
                 // the whole open tasks, a rolled-over part's too (477 T330)
-                l7r_records::speckit::tasks::open_text(d).unwrap_or_default(),
-                l7r_records::speckit::tasks::done_text(d).unwrap_or_default(),
+                l7r_records::features::tasks::open_text(d).unwrap_or_default(),
+                l7r_records::features::tasks::done_text(d).unwrap_or_default(),
             ]
         })
         .collect::<Vec<_>>()

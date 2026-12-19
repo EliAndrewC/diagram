@@ -17,7 +17,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 
 // A scratch git repository, its path canonical.
 fn repo(tag: &str) -> (TempDir, PathBuf) {
-    let d = TempDir::new(&format!("guard-speckit-{tag}"));
+    let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
     assert!(ask(&at, "git", &["init", "-q"], "").ok());
     (d, at)
@@ -641,7 +641,7 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
 // cannot say what the push carries (no `origin/main`), and the starts file's rows name trees the edit lines are read against.
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
-    let outside = TempDir::new("guard-speckit-no-repo");
+    let outside = TempDir::new("guard-features-no-repo");
     put(&outside, "specs/7-x/tasks.md", "- [ ] T1 x\n");
     assert!(holding(&outside.join("specs/7-x")).unwrap().is_empty());
     let (_d, at) = repo("hold-no-delta");

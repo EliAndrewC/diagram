@@ -11,7 +11,7 @@ use std::path::Path;
 
 use l7r_base::pyjson::dumps;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::{json, Map, Value};
 
 use super::events::{cmp_f, py_int, read_text, truthy, ts, Raised};

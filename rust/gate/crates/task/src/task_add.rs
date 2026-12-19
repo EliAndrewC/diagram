@@ -140,7 +140,7 @@ fn blank_before(plan: &str) -> &'static str {
 
 // A section whose checklist item 6 does not route a red result through `make arbiter-ask`.
 fn lacks_red_exit(section: &str) -> bool {
-    let item6 = l7r_records::speckit::splitlines(section)
+    let item6 = l7r_records::features::splitlines(section)
         .into_iter()
         .find(|ln| {
             ln.trim_start_matches(l7r_base::py_text::is_space)
@@ -618,7 +618,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     // 477 T360: the filed task's own kind, as its line tags it, counts its own follow-ups in a run under its kind
     // 477 T464: and its domain, a session's own tooling or bug filing joining a run list
     let lines = l7r_gate_core::change_kind::lines(root, &number);
-    let line = lines.get(&l7r_records::speckit::tasks::id_key(tid));
+    let line = lines.get(&l7r_records::features::tasks::id_key(tid));
     let tag = line
         .and_then(|line| l7r_gate_core::change_kind::of(line))
         .and_then(Result::ok);

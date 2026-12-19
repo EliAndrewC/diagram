@@ -119,7 +119,7 @@ pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 // The feature directory's state, by `make speckit-todo`'s one rule, in process (the Python ran `speckit-todo --each-state`, which
 // raised on a nonzero exit).
 pub(crate) fn state(d: &Path) -> Result<String, String> {
-    l7r_records::speckit::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
+    l7r_records::features::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
 }
 
 // Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).
@@ -360,7 +360,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let log = (!gd.is_empty()).then(|| PathBuf::from(&gd).join("land-tooling.jsonl"));
     let mut every: Vec<Value> = Vec::new();
     if let Some(log) = log.filter(|l| l.is_file()) {
-        for line in l7r_records::speckit::splitlines(&read_strict(&log)?) {
+        for line in l7r_records::features::splitlines(&read_strict(&log)?) {
             if let Ok(v) = serde_json::from_str::<Value>(line) {
                 every.push(v);
             }
@@ -454,8 +454,8 @@ fn inside_refusal(
     }
     let line = super::text::task_line("[xX]", h);
     let ticked = tasks.lines().any(|l| line.is_match(l).unwrap_or(false))
-        || l7r_records::speckit::tasks::archived(
-            &l7r_records::speckit::tasks::done_text(ask.dir)?,
+        || l7r_records::features::tasks::archived(
+            &l7r_records::features::tasks::done_text(ask.dir)?,
             h,
         );
     if !ticked && !ask.landing.iter().any(|t| t == h) {
@@ -533,7 +533,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // the whole plan, its rolled-over parts too (477 T238): a section in a part is the task's section
     let plan_text = if plan.is_file() {
         read_strict(&plan)?;
-        l7r_records::speckit::archive::plan_parts::full(dir)
+        l7r_records::features::archive::plan_parts::full(dir)
     } else {
         String::new()
     };

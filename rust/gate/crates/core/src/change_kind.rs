@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 pub use l7r_base::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 
 // Every column-0 task line of feature `feature`'s tasks files under `root` - `specs/<feature>-*/tasks.md`, its rolled-over `tasks/`
 // parts, `tasks-done.md` and the archive's `tasks-done/` parts - by its id's key (`T07` read as `T7`), a task on two lines read by

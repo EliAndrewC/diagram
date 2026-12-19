@@ -2,13 +2,13 @@
 // - the tick, `task-start`, `task-unstart`, `task-withdraw`, `task-tag`, `builder-brief`, `builder-tree take`, the hand-in (`land
 // --hand-in`, `make builder-done`), `plan section` and `plan decide` - names a task moved out of a closing feature (`make
 // task-move`, 489 T05) by its old reference, and is run on the task it moved to, resolved once here where the binary reads its
-// arguments, before any command looks a directory up (`l7r_records::speckit::moved::resolve_args`). WHY: after 477's and 485's
+// arguments, before any command looks a directory up (`l7r_records::features::moved::resolve_args`). WHY: after 477's and 485's
 // close their directories are read by no live work (FR-008); a session or a brief written before the move still says `F=477
 // T=T241`. The command's reply says what it read.
 
 use std::path::Path;
 
-use l7r_records::speckit::moved;
+use l7r_records::features::moved;
 
 // Where each command takes its feature and its tasks among its words (the verb first): `(feature, tasks)`.
 fn places(args: &[String]) -> Option<(usize, usize)> {

@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::log::civil;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_reviews::reviews::{checkpoint, git as review_git, gitdir, py_path};
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::{Map, Value};
 
 use super::events::{cmp_f, fixed, head, hhmm, or_text, py_str, ts, Raised, Tally};
@@ -425,7 +425,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
     }
     super::events::read_text(&tasks)?;
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_records::speckit::archive::tasks_parts::full(dir);
+    let text = l7r_records::features::archive::tasks_parts::full(dir);
     Ok(splitlines(&text)
         .into_iter()
         .filter(|l| l.starts_with("- [ ]"))

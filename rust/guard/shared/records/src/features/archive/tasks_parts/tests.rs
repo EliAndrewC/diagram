@@ -1,7 +1,7 @@
 // The open tasks' roll-over (477 T330) over scratch feature directories. `GUARD_EDIT_OK`: 477 T330 the roll-over's own tests.
 
 use super::*;
-use crate::speckit::archive::MD_BOUND;
+use crate::features::archive::MD_BOUND;
 use l7r_base::tempdir::TempDir;
 
 // Task `n`'s block of about `bytes`: its box, a long title and its indented lines.

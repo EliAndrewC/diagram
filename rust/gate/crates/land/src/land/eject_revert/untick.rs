@@ -23,7 +23,7 @@ mod plan;
 
 use std::path::Path;
 
-use l7r_records::speckit::{archive, tasks};
+use l7r_records::features::{archive, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};

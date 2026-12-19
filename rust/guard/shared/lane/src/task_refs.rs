@@ -117,7 +117,7 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
             names(refname).into_iter().map(|name| TaskRef {
                 refname: refname.to_owned(),
                 commit: commit.to_owned(),
-                name: l7r_records::speckit::moved::resolve_name(dir, &name),
+                name: l7r_records::features::moved::resolve_name(dir, &name),
             })
         })
         .collect())

@@ -5,7 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use l7r_records::speckit::tasks::POINTER;
+use l7r_records::features::tasks::POINTER;
 
 use super::{clear, commit, handed, handed_out, landed, DONE};
 
@@ -34,9 +34,9 @@ fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
     assert!(said.stdout.contains("after a lost swap"), "{}", said.stdout);
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
     assert_eq!(tip, git(&root, &["rev-parse", DONE]));
-    let all = l7r_records::speckit::tasks::all_text_at(&root, &tip, "9001");
+    let all = l7r_records::features::tasks::all_text_at(&root, &tip, "9001");
     for task in ["T01", "T02"] {
-        assert!(l7r_records::speckit::tasks::archived(&all, task), "{all}");
+        assert!(l7r_records::features::tasks::archived(&all, task), "{all}");
     }
     let open = git(&root, &["show", &format!("{tip}:{AT}")]);
     assert!(open.contains("- [ ] T03 three"), "{open}");
@@ -58,11 +58,14 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     let base = l7r_base::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T02 - built in full by this hand-in (make builder-done ALSO=)";
     landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
-    let all = l7r_records::speckit::tasks::all_text_at(&root, DONE, "9001");
+    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
     for task in ["T01", "T02"] {
-        assert!(l7r_records::speckit::tasks::archived(&all, task), "{all}");
+        assert!(l7r_records::features::tasks::archived(&all, task), "{all}");
     }
-    assert!(!l7r_records::speckit::tasks::archived(&all, "T03"), "{all}");
+    assert!(
+        !l7r_records::features::tasks::archived(&all, "T03"),
+        "{all}"
+    );
 }
 
 // 486 T15 (plan D2, spec US1 scenario 2): a hand-in of a feature's last open task writes the report its closing tick asks (`make
@@ -81,8 +84,8 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     for path in ["rust/a.rs", AT, "specs/9001-x/report.md"] {
         assert!(names.lines().any(|l| l == path), "{path}: {names}");
     }
-    let all = l7r_records::speckit::tasks::all_text_at(&root, DONE, "9001");
-    assert!(l7r_records::speckit::tasks::archived(&all, "T01"), "{all}");
+    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
+    assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
 }
 
 // 486 T05 (FR-002, SC-005): a hand-in whose tick refuses commits nothing - the work stands applied, uncommitted, the tick's words

@@ -237,9 +237,9 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
     assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
-    let theirs = l7r_records::speckit::tasks::all_text_at(&w.root, &tip, "901");
+    let theirs = l7r_records::features::tasks::all_text_at(&w.root, &tip, "901");
     assert!(
-        l7r_records::speckit::tasks::archived(&theirs, "T03"),
+        l7r_records::features::tasks::archived(&theirs, "T03"),
         "{theirs}"
     );
     let kept = git(&w.root, &["for-each-ref", "refs/l7r/hand-in/"]);

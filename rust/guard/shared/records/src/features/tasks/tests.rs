@@ -91,7 +91,7 @@ fn a_blank_line_ends_a_block_where_no_indented_line_follows() {
 
 #[test]
 fn the_directory_forms_read_and_write_both_files() {
-    let tmp = TempDir::new("guard-speckit-tasks");
+    let tmp = TempDir::new("guard-features-tasks");
     let d = tmp.join("specs/9-x");
     // no tasks.md: nothing is read, nothing moves
     assert_eq!(archive(&d).unwrap(), Vec::<String>::new());
@@ -157,7 +157,7 @@ fn git_at(at: &Path, args: &[&str]) {
 // tail, then nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
 #[test]
 fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
-    let tmp = TempDir::new("guard-speckit-all-text-at");
+    let tmp = TempDir::new("guard-features-all-text-at");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     let spec = "specs/9-scratch";
@@ -285,7 +285,7 @@ fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short(
 // tail - read from the rev, never the working tree; "" where the rev holds none.
 #[test]
 fn done_text_at_reads_the_revs_parts_then_its_tail() {
-    let tmp = TempDir::new("guard-speckit-done-text-at");
+    let tmp = TempDir::new("guard-features-done-text-at");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     let spec = "specs/9-scratch";
@@ -339,7 +339,7 @@ const WHOLE: &str = "# Tasks - feature 9\n\n## Tasks\n\n- [x] T1 first\n      re
 // Old code: tasks.md alone, T1 and T2 unseen and T1 never archived.
 #[test]
 fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
-    let tmp = TempDir::new("guard-speckit-tasks-rolled");
+    let tmp = TempDir::new("guard-features-tasks-rolled");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     let d = root.join("specs/9-scratch");

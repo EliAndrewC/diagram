@@ -244,9 +244,9 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
 pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     super::super::events::text_if_file(&d.join("tasks.md"))?;
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_records::speckit::tasks::joined(
-        &l7r_records::speckit::archive::tasks_parts::full(d),
-        &l7r_records::speckit::tasks::done_text(d)?,
+    let text = l7r_records::features::tasks::joined(
+        &l7r_records::features::archive::tasks_parts::full(d),
+        &l7r_records::features::tasks::done_text(d)?,
     );
     Ok((
         DONE.find_iter(&text).map_while(Result::ok).count(),
@@ -272,7 +272,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
     let path = Path::new(common).join("task-starts.jsonl");
     // a start and its `make task-unstart` read as no start (451 T359)
     let text =
-        l7r_records::speckit::marks::live_starts(&super::super::events::text_if_file(&path)?);
+        l7r_records::features::marks::live_starts(&super::super::events::text_if_file(&path)?);
     for raw in py_lines(&text) {
         let Ok(row) = serde_json::from_str::<Value>(raw) else {
             continue;

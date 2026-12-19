@@ -17,7 +17,7 @@ pub(super) fn carried(d: &Path) -> (String, String) {
         let text = git(d, &["show", &format!("{STAGING}:./{rel}")]);
         (!text.is_empty()).then_some(text)
     };
-    let tasks = l7r_records::speckit::archive::tasks_parts::full_with(&read);
+    let tasks = l7r_records::features::archive::tasks_parts::full_with(&read);
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 

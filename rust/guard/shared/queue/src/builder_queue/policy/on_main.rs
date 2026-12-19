@@ -534,7 +534,7 @@ fn wide(
 }
 
 // EVERY ID, OPEN OR TICKED, of the features a spanning fix-up's bare `Built here:` id is read among ([`bare_key`], 477 T162): each
-// task line's id in their tasks.md and tasks-done.md as [`MAIN`] and [`STAGING`] hold them (`l7r_records::speckit::tasks::TextsAt`, both
+// task line's id in their tasks.md and tasks-done.md as [`MAIN`] and [`STAGING`] hold them (`l7r_records::features::tasks::TextsAt`, both
 // read: an id on either makes the reading safer, never riskier - ambiguous owes nothing). Read only for a fix-up whose bare id
 // some one of its features has OPEN, the one case it can make a task owed: r229's 5405ca032a (bare `T115`, ticked in all its
 // three features) asks nothing, so a ranking pays no git call for it.
@@ -566,13 +566,13 @@ fn known(
     }
     let keys: Vec<&str> = asked.into_iter().collect();
     for rev in [MAIN, STAGING] {
-        let mut texts = l7r_records::speckit::tasks::TextsAt::new(clone, rev);
+        let mut texts = l7r_records::features::tasks::TextsAt::new(clone, rev);
         texts.prefetch(&keys);
         for k in &keys {
             let ids = texts
                 .get(k)
                 .lines()
-                .filter_map(l7r_records::speckit::tasks::line_id);
+                .filter_map(l7r_records::features::tasks::line_id);
             out.entry((*k).to_owned())
                 .or_default()
                 .extend(ids.map(str::to_owned));

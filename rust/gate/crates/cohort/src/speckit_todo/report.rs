@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::{features, vocabulary, Feature, STAGES, STATES};
+use l7r_records::features::{features, vocabulary, Feature, STAGES, STATES};
 
 // One feature's line: name, title, its ticks while open, its tags and `extra`.
 fn line(f: &Feature, extra: &str) -> String {

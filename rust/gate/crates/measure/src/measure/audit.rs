@@ -542,7 +542,7 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     if cwd.join(&p).is_file() {
         let bytes = std::fs::read(cwd.join(&p)).map_err(io)?;
         let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-        for l in l7r_records::speckit::splitlines(&text) {
+        for l in l7r_records::features::splitlines(&text) {
             if !l7r_base::py_text::strip(l).is_empty() {
                 rows.push(
                     serde_json::from_str::<Value>(l)

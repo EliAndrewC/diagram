@@ -195,7 +195,7 @@ impl<'a, 'b> Clues<'a, 'b> {
         let Some(f) = n.feature.as_deref() else {
             return n;
         };
-        let now = |t: &String| l7r_records::speckit::moved::moved_to(self.repo, f, t);
+        let now = |t: &String| l7r_records::features::moved::moved_to(self.repo, f, t);
         let Some((to, _)) = n.tasks.first().and_then(now) else {
             return n;
         };
@@ -274,7 +274,7 @@ impl<'a, 'b> Clues<'a, 'b> {
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
         // read whole, a rolled-over tasks.md's parts too (477 T330)
-        let text = l7r_records::speckit::archive::tasks_parts::full(
+        let text = l7r_records::features::archive::tasks_parts::full(
             &self.repo.join("specs").join(feature),
         );
         text.lines()

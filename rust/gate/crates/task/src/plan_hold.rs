@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::{strip, SPACE_CLASS};
-use l7r_records::speckit::{read_text, splitlines};
+use l7r_records::features::{read_text, splitlines};
 
 use crate::tick::refusal::state;
 use crate::tick::text::{lstrip, re};
@@ -122,7 +122,7 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
     else {
         return Ok(None);
     };
-    let parent = l7r_records::speckit::py_parent(d);
+    let parent = l7r_records::features::py_parent(d);
     let prefix = format!("{n}-");
     let mut hits: Vec<PathBuf> = std::fs::read_dir(&parent)
         .into_iter()
@@ -142,7 +142,7 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
 // The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
     // the whole open tasks, a rolled-over part's too (477 T330)
-    let text = l7r_records::speckit::tasks::open_text(d)?;
+    let text = l7r_records::features::tasks::open_text(d)?;
     let head = re(&format!(
         r"^[{SPACE_CLASS}]*- \[[ xX]\] {}\b",
         fancy_regex::escape(task)

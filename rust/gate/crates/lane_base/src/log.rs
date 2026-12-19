@@ -51,7 +51,7 @@ pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let held = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
-    let mut texts = l7r_records::speckit::tasks::TextsAt::new(dir, rev);
+    let mut texts = l7r_records::features::tasks::TextsAt::new(dir, rev);
     landed_given(&held, &mut texts, hand_ins, log)
 }
 
@@ -60,7 +60,7 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
 // reads (470 T97). The features of every hand-in not held are read together, one `ls-tree` and two `cat-file`s for all.
 pub fn landed_given(
     held: &BTreeSet<String>,
-    texts: &mut l7r_records::speckit::tasks::TextsAt,
+    texts: &mut l7r_records::features::tasks::TextsAt,
     hand_ins: &[HandIn],
     log: &[Value],
 ) -> BTreeSet<String> {
@@ -81,7 +81,7 @@ pub fn landed_given(
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let all = owned
             .iter()
-            .all(|(f, t)| l7r_records::speckit::tasks::archived(texts.get(f), t));
+            .all(|(f, t)| l7r_records::features::tasks::archived(texts.get(f), t));
         if all {
             out.insert(h.commit.clone());
         }

@@ -212,7 +212,7 @@ impl TextsAt {
     }
 
     // GUARD_EDIT_OK: feature 489 T26 - an operation added: the task map and a feature's directory as `rev` holds them
-    // The task map (`speckit::moved::MAP`) as `rev` holds it, read now unless already read: no move where it is absent, and one
+    // The task map (`features::moved::MAP`) as `rev` holds it, read now unless already read: no move where it is absent, and one
     // with a malformed line moves nothing, as [`super::moved::resolve`] reads such a map (489 T26: rule 4 of the repair entries
     // reads `origin/main`'s ticks, so it reads that rev's map, never a tree's).
     pub fn moves(&mut self) -> std::sync::Arc<Vec<super::moved::Move>> {

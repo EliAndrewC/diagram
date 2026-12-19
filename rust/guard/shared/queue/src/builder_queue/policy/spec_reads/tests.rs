@@ -1,6 +1,6 @@
 // The ranking's spec reads (472 T13). `GUARD_EDIT_OK`: 477 T329 the plan read whole, its rolled-over parts too; 477 T330 the tasks likewise.
 
-use l7r_records::speckit::archive::plan_parts::{END, MARK};
+use l7r_records::features::archive::plan_parts::{END, MARK};
 
 // 477 T329: a plan rolled over into `plan/` parts is read whole, so a checklist heading in a part is the plan's.
 #[test]
@@ -26,7 +26,7 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
 // 477 T330: a tasks.md rolled over into `tasks/` parts is read whole, so an open box in a part is ranked.
 #[test]
 fn a_rolled_over_tasks_md_is_read_with_its_parts() {
-    use l7r_records::speckit::archive::tasks_parts;
+    use l7r_records::features::archive::tasks_parts;
     let tasks = format!(
         "# tasks\n\n{}\n- `tasks/01-t5.md`\n{}\n\n- [ ] T9 nine\n",
         tasks_parts::MARK,

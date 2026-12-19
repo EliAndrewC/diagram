@@ -2,7 +2,7 @@
 // start log takes with its start as no start; another tree's mark, no mark and a bundle's member refused.
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_records::speckit::marks;
+use l7r_records::features::marks;
 
 use super::cli;
 use crate::task_start::cli_with as start;
@@ -44,7 +44,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     // the landing's ticks handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process (451 T143: these two
     // tests red with `L7R_LAND_TICKS=T01` exported, measured 2026-11-27)
     let holds_it = || {
-        let all = l7r_records::speckit::holding_with(&root.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::features::holding_with(&root.join("specs/9001-x"), "").unwrap();
         all.iter().any(|h| h.starts_with("T01 "))
     };
     assert!(holds_it());
@@ -210,7 +210,7 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let first = vec![theirs.clone()];
     assert_eq!(holders(&common, "T01"), (first.clone(), first));
     let holds = |tree: &std::path::Path| {
-        let all = l7r_records::speckit::holding_with(&tree.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::features::holding_with(&tree.join("specs/9001-x"), "").unwrap();
         all.iter()
             .any(|h| h.starts_with("T01 ") && h.contains("<- the active task"))
     };

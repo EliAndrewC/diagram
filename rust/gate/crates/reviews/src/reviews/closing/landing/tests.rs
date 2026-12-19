@@ -170,7 +170,7 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     put(&root, "specs/489-next/tasks.md", "");
     put(
         &root,
-        l7r_records::speckit::moved::MAP,
+        l7r_records::features::moved::MAP,
         "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n",
     );
     let at = |task: &str| task_of(&json!({"task": task}), &root);

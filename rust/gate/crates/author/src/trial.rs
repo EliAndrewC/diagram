@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
 use l7r_gate_core::Reply;
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 
 use crate::{raised, read_strict, reply};
 
@@ -148,8 +148,8 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
         }
     }
     // the request whole, its parts too where it is split (477 T294)
-    if !l7r_records::speckit::archive::request::parts(feature).is_empty() {
-        let whole = l7r_records::speckit::archive::request::full(feature);
+    if !l7r_records::features::archive::request::parts(feature).is_empty() {
+        let whole = l7r_records::features::archive::request::full(feature);
         std::fs::write(out.join("request.md"), whole).map_err(fail)?;
     }
     // A RECORDED OUTPUT RIDES WITH ITS NOTES: trial 447's tables came from JSON its scripts wrote beside them, and a bundle of the

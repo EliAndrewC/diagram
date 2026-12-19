@@ -26,7 +26,7 @@ impl Found {
         // how many starts ended is not reported: the withdrawal's reply is ONE line (468 T104), and a start left (0 ended) holds
         // nothing once the tasks are withdrawn - answered.rs's hand-in drops the count the same way
         let _ended =
-            l7r_records::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = one_line(&self.feature, &self.tasks, sha, said, tree);
         reply(out, freed.stderr, freed.code)
     }
@@ -44,7 +44,7 @@ impl Found {
         builder_tree::log_line(p, &line);
         let freed = builder_tree::release(p, &self.tasks, &self.feature, &env);
         let _ended =
-            l7r_records::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = format!(
             "builder-done: repair {repair} answered moot as already built ({}); {} freed - {owed}\n",
             said.trim(),

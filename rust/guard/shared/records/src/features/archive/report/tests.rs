@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use super::*;
-use crate::speckit::archive::BOUND;
+use crate::features::archive::BOUND;
 use l7r_base::tempdir::TempDir;
 
 // A report past [`BOUND`], far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large section with

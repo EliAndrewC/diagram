@@ -26,7 +26,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
 use l7r_base::pyjson::dumps;
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::Value;
 
 use super::index::{current, owed, QUESTIONS};

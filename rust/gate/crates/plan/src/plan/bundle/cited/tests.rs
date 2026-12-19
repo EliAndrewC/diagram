@@ -293,7 +293,7 @@ fn a_decision_cited_by_a_moved_task_s_old_reference_is_read_where_it_stands_now(
     std::fs::write(dir.join("request.md"), "> words\n").unwrap();
     std::fs::write(other.join("plan.md"), "# Plan\n\n### T300 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n").unwrap();
     std::fs::write(
-        root.join(l7r_records::speckit::moved::MAP),
+        root.join(l7r_records::features::moved::MAP),
         "300 T9\t451 T300\t2026-12-17\n",
     )
     .unwrap();

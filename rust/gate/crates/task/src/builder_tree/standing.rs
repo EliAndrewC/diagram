@@ -8,7 +8,7 @@ use std::process::Command;
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_records::speckit::marks;
+use l7r_records::features::marks;
 
 use super::{
     builders, check, held, lane_path, lock, note, refused, reserved, save, some, text, Env, Pool,

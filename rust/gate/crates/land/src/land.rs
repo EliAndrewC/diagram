@@ -684,10 +684,10 @@ fn rel_of(root: &Path, d: &Path) -> String {
 // `l7r_records`'s `archive::tasks_parts`).
 fn tasks_read(d: &Path) -> Result<String, String> {
     let text = py_read(&d.join("tasks.md"))?;
-    if l7r_records::speckit::archive::tasks_parts::listed(&text).is_empty() {
+    if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
         return Ok(text);
     }
-    Ok(l7r_records::speckit::archive::tasks_parts::full(d))
+    Ok(l7r_records::features::archive::tasks_parts::full(d))
 }
 
 // A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal.

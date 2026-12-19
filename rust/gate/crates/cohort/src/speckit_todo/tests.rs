@@ -500,7 +500,7 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
 // (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
-    l7r_records::speckit::ask_close_check(owed_here);
+    l7r_records::features::ask_close_check(owed_here);
     let dir = repo("todo-close-owed");
     put(&dir, ".specify/affects.json", VOCAB);
     for name in ["7-owes", "8-passes"] {

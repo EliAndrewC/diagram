@@ -29,7 +29,7 @@ use l7r_gate_core::Reply;
 use l7r_lane::pool_hold::{self, run::Run};
 use l7r_lane::tiers;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;

@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::speckit::splitlines;
+use l7r_records::features::splitlines;
 use serde_json::Value;
 
 use crate::tick::text::re;
@@ -43,7 +43,7 @@ pub(crate) fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
         return Ok(last);
     }
     // a start and its `make task-unstart` read as no start (451 T359)
-    for line in splitlines(&l7r_records::speckit::marks::live_starts(&read_strict(
+    for line in splitlines(&l7r_records::features::marks::live_starts(&read_strict(
         &log,
     )?)) {
         let Ok(row) = serde_json::from_str::<Value>(line) else {

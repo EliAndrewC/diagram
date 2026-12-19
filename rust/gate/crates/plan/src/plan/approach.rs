@@ -379,7 +379,7 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
             "--",
             &dir.join("tasks.md").to_string_lossy(),
             // a tick of a task in a rolled-over part writes the part (477 T330)
-            &dir.join(l7r_records::speckit::archive::tasks_parts::DIR)
+            &dir.join(l7r_records::features::archive::tasks_parts::DIR)
                 .to_string_lossy(),
         ],
     )
@@ -397,7 +397,7 @@ fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut out = vec![active.to_owned()];
     // a start and its `make task-unstart` read as no start (451 T359)
-    let starts = l7r_records::speckit::marks::live_starts(
+    let starts = l7r_records::features::marks::live_starts(
         &std::fs::read_to_string(path).unwrap_or_default(),
     );
     for raw in starts.lines() {

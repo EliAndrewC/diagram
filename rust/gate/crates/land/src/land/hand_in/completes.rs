@@ -92,7 +92,7 @@ pub(super) fn refusal_of(
 // [`refusal_of`] over the hand-in `asked`, the open tasks read from the feature's tasks.md in its tree.
 pub(super) fn refusal(asked: &Asked) -> Option<String> {
     let tasks_md = l7r_gate_task::tick::spec_dir(asked.tree, asked.feature)
-        .map(|d| l7r_records::speckit::archive::tasks_parts::full(&d))
+        .map(|d| l7r_records::features::archive::tasks_parts::full(&d))
         .unwrap_or_default();
     let open = |t: &str| {
         tasks_md

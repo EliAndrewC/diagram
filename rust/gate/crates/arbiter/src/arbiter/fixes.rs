@@ -224,7 +224,7 @@ fn landing_task(
     named: &str,
 ) -> Result<(String, String), Stop> {
     let now = |f: &str, t: &str| {
-        l7r_records::speckit::moved::moved_to(root, f, t)
+        l7r_records::features::moved::moved_to(root, f, t)
             .unwrap_or_else(|| (f.to_owned(), t.to_owned()))
     };
     let Some((feature, task)) = landing.split_once(':') else {
@@ -259,7 +259,7 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
 // Is `task` open in the feature directory `d`'s tasks.md?
 fn open_in(d: &Path, task: &str) -> bool {
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    l7r_records::speckit::archive::tasks_parts::full(d)
+    l7r_records::features::archive::tasks_parts::full(d)
         .lines()
         .any(|l| {
             l.trim_start()
@@ -282,8 +282,8 @@ fn landing_feature(
     if open_in(&d, task) {
         return Ok((d, false));
     }
-    if l7r_records::speckit::tasks::all_text(&d)
-        .is_ok_and(|t| l7r_records::speckit::tasks::archived(&t, task))
+    if l7r_records::features::tasks::all_text(&d)
+        .is_ok_and(|t| l7r_records::features::tasks::archived(&t, task))
     {
         return Ok((d, true));
     }
@@ -477,7 +477,8 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .strip_prefix("plan:")
         .filter(|_| check == "spec-fidelity")
     {
-        let whole = l7r_records::speckit::archive::plan_parts::full(&root.join("specs").join(slug));
+        let whole =
+            l7r_records::features::archive::plan_parts::full(&root.join("specs").join(slug));
         let section = l7r_base::plan_text::task_sections(&whole).remove(pass);
         return (
             format!("specs/{slug}'s plan section {pass}"),

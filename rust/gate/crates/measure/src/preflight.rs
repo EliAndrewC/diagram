@@ -166,7 +166,7 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)
         // the active feature's tasks.md rolled over into parts (477 T330): a part is a record as tasks.md is
-        || (l7r_records::speckit::archive::tasks_parts::is_part(path)
+        || (l7r_records::features::archive::tasks_parts::is_part(path)
             && path
                 .rsplitn(3, '/')
                 .nth(2)

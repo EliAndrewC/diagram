@@ -295,7 +295,7 @@ pub fn starts(root: &Path) -> Vec<Start> {
     starts_where(root, &|e: &Value| {
         e.get("tree")
             .and_then(Value::as_str)
-            .is_none_or(|t| l7r_records::speckit::marks::same_tree(Path::new(t), root))
+            .is_none_or(|t| l7r_records::features::marks::same_tree(Path::new(t), root))
     })
 }
 
@@ -308,7 +308,7 @@ pub fn every_start(root: &Path) -> Vec<Start> {
 
 fn starts_where(root: &Path, keep: &dyn Fn(&Value) -> bool) -> Vec<Start> {
     // a start and its `make task-unstart` read as no start (451 T359)
-    l7r_records::speckit::marks::starts_text(&common_git_dir(root))
+    l7r_records::features::marks::starts_text(&common_git_dir(root))
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
         .filter(|e| keep(e))
@@ -348,7 +348,7 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
 fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
     let held = l7r_base::builder_pool::read(&common_git_dir(root))
         .into_iter()
-        .find(|t| l7r_records::speckit::marks::same_tree(&t.tree, root))
+        .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| feature == t.feature || feature.starts_with(&format!("{}-", t.feature)))?;
     let since = l7r_base::iso::parse(&held.since);
     starts
@@ -371,7 +371,7 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
 fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
     l7r_base::builder_pool::read(&common_git_dir(root))
         .into_iter()
-        .find(|t| l7r_records::speckit::marks::same_tree(&t.tree, root))
+        .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| !t.feature.trim().is_empty())
         .and_then(|t| specs.named(&t.feature))
 }

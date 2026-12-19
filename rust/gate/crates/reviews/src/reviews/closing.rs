@@ -13,7 +13,7 @@
 // were open, and are asked).
 //
 // WHERE (feature 449 T127): here in `reviews`, which builds on `core` alone, so that `gm_review`'s last-box close calls it in process
-// and `cohort`, which holds the push and the command line (`l7r-gate close-check`, beside `touched_features` and the speckit state it
+// and `cohort`, which holds the push and the command line (`l7r-gate close-check`, beside `touched_features` and the feature state it
 // reads), builds on it without a cycle. `core` was the other crate under both, and was passed over: an edit there rebuilds every gate
 // crate (T92). The arbiter's open tooling fixes (`open_fixes`, `fix_hold`) moved here from `arbiter`, which builds on `reviews`, so the
 // one reader serves both; `arbiter` re-exports them.

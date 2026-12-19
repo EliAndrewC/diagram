@@ -227,7 +227,7 @@ impl Reads {
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read once a ranking, where tasks.md is
     // [`done_text`] of the feature directory `dir`, read once a ranking (477 T22), kept beside the spec files under its path.
     pub fn done(&self, dir: &Path) -> String {
-        let at = dir.join(l7r_records::speckit::tasks::DONE);
+        let at = dir.join(l7r_records::features::tasks::DONE);
         if let Some(t) = self.texts.borrow().get(&at) {
             return t.clone();
         }
@@ -237,7 +237,7 @@ impl Reads {
     }
 
     // Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
-    // `git cat-file --batch` ([`l7r_records::speckit::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
+    // `git cat-file --batch` ([`l7r_records::features::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
     // Elsewhere nothing: the clone's own files are read as asked, no git started.
     pub fn preload(&self, dirs: &[std::path::PathBuf]) {
         let Some(first) = dirs.first() else {
@@ -261,8 +261,8 @@ impl Reads {
         }
         // GUARD_EDIT_OK: feature 477 T257 - each feature's archived tasks preloaded with its tasks.md, `done_text_at`'s two reads
         // made once for every feature (the flat file and the archive's index beside tasks.md, then the parts the indexes name)
-        let done = l7r_records::speckit::tasks::DONE;
-        let index = l7r_records::speckit::archive::INDEX;
+        let done = l7r_records::features::tasks::DONE;
+        let index = l7r_records::features::archive::INDEX;
         let mut archived: Vec<(std::path::PathBuf, String)> = Vec::new();
         for d in dirs {
             let at = d.join(done);
@@ -277,17 +277,17 @@ impl Reads {
                 .iter()
                 .flat_map(|(_, f)| [format!("{f}/{index}"), format!("{f}/{done}")]),
         );
-        let read = l7r_records::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+        let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
         let first = |f: &str, rel: &str| read.get(&format!("{f}/{rel}")).cloned().flatten();
         let parts: Vec<String> = archived
             .iter()
             .flat_map(|(_, f)| {
-                l7r_records::speckit::archive::part_paths(&|rel| first(f, rel), done)
+                l7r_records::features::archive::part_paths(&|rel| first(f, rel), done)
                     .into_iter()
                     .map(move |p| format!("{f}/{p}"))
             })
             .collect();
-        let more = l7r_records::speckit::tasks::blobs(clone, STAGING, "specs", &parts);
+        let more = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &parts);
         let mut texts = self.texts.borrow_mut();
         for (at, rel) in asked {
             texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
@@ -296,15 +296,15 @@ impl Reads {
             let both = |rel: &str| {
                 first(&f, rel).or_else(|| more.get(&format!("{f}/{rel}")).cloned().flatten())
             };
-            texts.insert(at, l7r_records::speckit::archive::text(&both, done));
+            texts.insert(at, l7r_records::features::archive::text(&both, done));
         }
         drop(texts);
         self.preload_parts(clone, dirs);
     }
 
     // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: a rolled-over tasks.md's and plan.md's parts preloaded with them
-    // The parts of each of `dirs`' rolled-over `tasks.md` and `plan.md` ([`l7r_records::speckit::archive::tasks_parts`],
-    // [`l7r_records::speckit::archive::plan_parts`]) not yet read, read at `staging` by one `git cat-file --batch` a round - a round
+    // The parts of each of `dirs`' rolled-over `tasks.md` and `plan.md` ([`l7r_records::features::archive::tasks_parts`],
+    // [`l7r_records::features::archive::plan_parts`]) not yet read, read at `staging` by one `git cat-file --batch` a round - a round
     // for each layer of parts a part names, until the whole texts ask for nothing more - so a later [`Reads::spec`] of a part starts
     // no git. WHY (477 T640): each part was read by a `git show` of its own, 187 of a `make builder-next`'s 307 git starts
     // (2026-12-17, a git shim on PATH).
@@ -322,8 +322,8 @@ impl Reads {
                     }
                     had
                 };
-                let _ = l7r_records::speckit::archive::tasks_parts::full_with(&read);
-                let _ = l7r_records::speckit::archive::plan_parts::full_with(&read);
+                let _ = l7r_records::features::archive::tasks_parts::full_with(&read);
+                let _ = l7r_records::features::archive::plan_parts::full_with(&read);
                 let feature = d.file_name().unwrap_or_default().to_string_lossy();
                 for n in missing.into_inner() {
                     let at = d.join(&n);
@@ -336,7 +336,7 @@ impl Reads {
                 return;
             }
             let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
-            let read = l7r_records::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+            let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
             let mut texts = self.texts.borrow_mut();
             for (at, rel) in asked {
                 texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
@@ -432,7 +432,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     // tasks.md read once (472 T08: at `staged` each read is a `git show`, and this one was asked twice)
     // GUARD_EDIT_OK: 477 T330 read whole, a rolled-over tasks.md's parts too
     let open_md =
-        l7r_records::speckit::archive::tasks_parts::full_with(&|n| Some(reads.spec(dir, n)));
+        l7r_records::features::archive::tasks_parts::full_with(&|n| Some(reads.spec(dir, n)));
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read from where tasks.md is (staging's tasks.md beside the clone's lagging
     // tasks-done.md lost a box)
     let tasks = open_md.clone() + "\n" + &reads.done(dir);
@@ -539,26 +539,26 @@ pub(super) fn promoted(
     if !waits {
         return BTreeSet::new();
     }
-    let open = l7r_records::speckit::tasks::OPEN;
+    let open = l7r_records::features::tasks::OPEN;
     let (done, index) = (
-        l7r_records::speckit::tasks::DONE,
-        l7r_records::speckit::archive::INDEX,
+        l7r_records::features::tasks::DONE,
+        l7r_records::features::archive::INDEX,
     );
     let spec = format!(
         "specs/{}",
         dir.file_name().unwrap_or_default().to_string_lossy()
     );
     let develop = super::policy::on_main::DEVELOP;
-    let first = l7r_records::speckit::tasks::blobs(clone, develop, &spec, &[open, index, done]);
+    let first = l7r_records::features::tasks::blobs(clone, develop, &spec, &[open, index, done]);
     let read = |rel: &str| first.get(rel).cloned().flatten();
-    let mut parts = l7r_records::speckit::archive::part_paths(&read, done);
-    parts.extend(l7r_records::speckit::archive::tasks_parts::listed(
+    let mut parts = l7r_records::features::archive::part_paths(&read, done);
+    parts.extend(l7r_records::features::archive::tasks_parts::listed(
         &read(open).unwrap_or_default(),
     ));
-    let more = l7r_records::speckit::tasks::blobs(clone, develop, &spec, &parts);
+    let more = l7r_records::features::tasks::blobs(clone, develop, &spec, &parts);
     let both = |rel: &str| read(rel).or_else(|| more.get(rel).cloned().flatten());
-    let open_md = l7r_records::speckit::archive::tasks_parts::full_with(&both);
-    ticked_in(&(open_md + "\n" + &l7r_records::speckit::archive::text(&both, done)))
+    let open_md = l7r_records::features::archive::tasks_parts::full_with(&both);
+    ticked_in(&(open_md + "\n" + &l7r_records::features::archive::text(&both, done)))
 }
 
 // A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
@@ -691,7 +691,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 
 // GUARD_EDIT_OK: feature 477 T22 - the archived tasks read where tasks.md is, so a box staging archived is never "no box"
 // THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS (477 T22): `tasks-done.md` of `dir`, its parts too, from where [`spec_text`]
-// reads `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`l7r_records::speckit::tasks::done_text`]). WHY: the
+// reads `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`l7r_records::features::tasks::done_text`]). WHY: the
 // queue read `staging`'s tasks.md beside the clone's tasks-done.md, so between a landing's tick on `staging` and the coordinator's
 // tree taking it the ticked box stood in neither: 476 T60 read "waiting on T12 (no box of 476's ...)" on 2026-12-06, T12 landed.
 #[must_use]
@@ -700,10 +700,10 @@ pub fn done_text(dir: &Path) -> String {
     let staged =
         l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
     if !staged {
-        return l7r_records::speckit::tasks::done_text(dir).unwrap_or_default();
+        return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
-    l7r_records::speckit::tasks::done_text_at(clone, STAGING, &format!("specs/{feature}"))
+    l7r_records::features::tasks::done_text_at(clone, STAGING, &format!("specs/{feature}"))
 }
 
 // [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by
@@ -721,8 +721,8 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return dirs
             .iter()
             .map(|d| {
-                if name == l7r_records::speckit::tasks::OPEN {
-                    l7r_records::speckit::archive::tasks_parts::full(d)
+                if name == l7r_records::features::tasks::OPEN {
+                    l7r_records::features::archive::tasks_parts::full(d)
                 } else {
                     std::fs::read_to_string(d.join(name)).unwrap_or_default()
                 }
@@ -736,13 +736,13 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
             format!("{feature}/{name}")
         })
         .collect();
-    let read = l7r_records::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+    let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
     // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, the parts it lists in one more call
     let texts: Vec<String> = rels
         .iter()
         .map(|r| read.get(r).cloned().flatten().unwrap_or_default())
         .collect();
-    if name != l7r_records::speckit::tasks::OPEN {
+    if name != l7r_records::features::tasks::OPEN {
         return texts;
     }
     let parts: Vec<String> = rels
@@ -750,17 +750,17 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         .zip(&texts)
         .flat_map(|(r, t)| {
             let feature = r.split('/').next().unwrap_or_default().to_owned();
-            l7r_records::speckit::archive::tasks_parts::listed(t)
+            l7r_records::features::archive::tasks_parts::listed(t)
                 .into_iter()
                 .map(move |p| format!("{feature}/{p}"))
         })
         .collect();
-    let more = l7r_records::speckit::tasks::blobs(clone, STAGING, "specs", &parts);
+    let more = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &parts);
     rels.iter()
         .zip(texts)
         .map(|(r, t)| {
             let feature = r.split('/').next().unwrap_or_default();
-            l7r_records::speckit::archive::tasks_parts::full_with(&|n| {
+            l7r_records::features::archive::tasks_parts::full_with(&|n| {
                 if n == name {
                     Some(t.clone())
                 } else {
@@ -902,7 +902,8 @@ pub(super) fn perf_of(
             continue;
         };
         // the whole plan, its rolled-over parts too (477 T329)
-        let text = plan.get_or_insert_with(|| l7r_records::speckit::archive::plan_parts::full(dir));
+        let text =
+            plan.get_or_insert_with(|| l7r_records::features::archive::plan_parts::full(dir));
         if crate::guards::set_down_hooks::performance(t, title, text) {
             out.insert(t.clone());
         }

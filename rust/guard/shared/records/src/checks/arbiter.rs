@@ -144,7 +144,7 @@ pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
     // GUARD_EDIT_OK: 489 T27 - a new operation: a trigger naming a moved task is read in the feature it moved to (plan D10 (b))
-    let number = crate::speckit::moved::feature_in(root, &number, trigger);
+    let number = crate::features::moved::feature_in(root, &number, trigger);
     let dirs = spec_dirs(root, &format!("{number}-"));
     (dirs.len() == 1).then(|| dirs[0].clone())
 }
@@ -390,7 +390,7 @@ pub struct Who<'a> {
 
 // Whether a trigger holds a dispatch asked by `who`. A reversal is owed only by the session, or the builder, whose own Edit made the
 // put-back (its `sid` and `by`, stamped by [`trip_as`]): WHY - on 2026-11-22 a put-back by feature 451's builder on
-// `rust/guard/shared/records/src/speckit.rs` refused every check dispatch of 449 T302's builder, which never touched the file (the round
+// `rust/guard/shared/records/src/features.rs` refused every check dispatch of 449 T302's builder, which never touched the file (the round
 // arbiter's rulings on `reversal:<file>` in 451's arbiter.jsonl). A row that names no author (one written before this) holds all,
 // as before; so does a dispatch whose asker is unknown.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped

@@ -228,7 +228,7 @@ pub(crate) fn judge_at(
     }
     // GUARD_EDIT_OK: 489 T27 - a new operation: a builder briefed by a moved task's old reference held where the task stands now
     let (feature, task) =
-        l7r_records::speckit::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
+        l7r_records::features::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
     let Some(dir) = spec_dir(&tree, &feature) else {
         return Said::Quiet;
     };
@@ -299,7 +299,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     // a start and its `make task-unstart` read as no start (451 T359)
     // the common directory from the layout resolver (463 T015): a worktree's `.git` is a file, so none is joined onto the tree
     let starts = layout::common_dir(tree)
-        .map(|c| l7r_records::speckit::marks::starts_text(&c))
+        .map(|c| l7r_records::features::marks::starts_text(&c))
         .unwrap_or_default();
     let started = starts
         .lines()
@@ -311,7 +311,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     started
         // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
-        && l7r_records::speckit::tasks::open_text(dir)
+        && l7r_records::features::tasks::open_text(dir)
             .unwrap_or_default()
             .lines()
             .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
@@ -323,7 +323,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
 fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
     use l7r_records::procedure::{find, of, Replaces};
     let open = format!("- [ ] {task} ");
-    l7r_records::speckit::tasks::open_text(dir)
+    l7r_records::features::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()
         .filter(|l| format!("{} ", l.trim_start()).starts_with(&open))

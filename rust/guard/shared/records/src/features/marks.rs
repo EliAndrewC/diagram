@@ -13,7 +13,7 @@
 //   reviews' declared placement): the newest mark the tree itself wrote. The main worktree also reads the one-mark file of before
 //   (`active-task`, [`LEGACY`]) as its oldest mark, so a start made before this change still counts; its next start removes it.
 // - EVERY STARTED TASK ([`all`]): each mark, the legacy one as the main worktree's - what the push's hold asks
-//   (`speckit::holding_with`: this tree's started tasks, and another tree's whose files the delta touches) and the stall check reads.
+//   (`features::holding_with`: this tree's started tasks, and another tree's whose files the delta touches) and the stall check reads.
 // - A mark goes when its task lands ([`remove`], `make land`'s sweep), when its task is HANDED IN from its tree ([`end_in`], 461
 //   T110: `make builder-done`, the work the lane's or the landing's from then on, not the tree's), or when its feature is set down
 //   in its tree ([`clear`]). Neither the sweep nor the hand-in writes an `unstart` row: the task WAS started, and the start log says

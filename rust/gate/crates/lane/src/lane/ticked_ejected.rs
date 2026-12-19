@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use l7r_base::names::own;
 use l7r_lane::lane_log::{HandIn, Mentions};
-use l7r_records::speckit::tasks::{archived, TextsAt};
+use l7r_records::features::tasks::{archived, TextsAt};
 use serde_json::Value;
 
 // The `make lane` line naming each ticked task whose newest hand-in of `all` (the pool's, in its order) `log` reads ejected,

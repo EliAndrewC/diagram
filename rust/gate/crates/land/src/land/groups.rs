@@ -13,7 +13,7 @@
 // pass's rows and the hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
 //
 // THE PUSH NAMES ONE FEATURE in `SPECIFY_FEATURE` and `L7R_LAND_TICKS` (one feature's by design: 451 T479, T432,
-// `l7r_records::speckit::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task
+// `l7r_records::features::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task
 // ([`super::ready`]), else the first. By the push every landed task is ticked, and a ticked box holds nothing, so the ticks matter
 // there only to the ready ruling - and THE READY RULING IS TOLD FOR EVERY GROUP: `L7R_LAND_READY` names the primary group's tasks
 // by their plain ids and each other group's as `<its spec directory's name>:<task>`, which the push's hold reads for that

@@ -780,14 +780,14 @@ fn answer(
                     let name = dir.file_name().unwrap_or_default().to_string_lossy();
                     // ...AND THE TICKED TASKS (feature 449 T142): `make plan-archive` is the one-time archive of a feature's tasks
                     // ticked before the tick moved them, the tick's own step run by hand
-                    let moved = match l7r_records::speckit::tasks::archive(&dir) {
+                    let moved = match l7r_records::features::tasks::archive(&dir) {
                         Ok(moved) => moved,
                         Err(why) => return fail(format!("plan-archive: {why}\n"), 1),
                     };
                     // folded into parts as the tick folds (451 T537)
                     // ...and staged, as the tick stages them (464 T81)
-                    if let Err(why) = l7r_records::speckit::archive::fold(&dir, false)
-                        .and_then(|_| l7r_records::speckit::archive::stage(&dir))
+                    if let Err(why) = l7r_records::features::archive::fold(&dir, false)
+                        .and_then(|_| l7r_records::features::archive::stage(&dir))
                     {
                         return fail(format!("plan-archive: {why}\n"), 1);
                     }

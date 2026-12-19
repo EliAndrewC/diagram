@@ -137,7 +137,7 @@ fn the_logged_line_carries_the_writes() {
 // `replace_all`, a file it cannot read or a text found twice.
 #[test]
 fn an_edits_end_names_the_full_lines_it_added_and_cut() {
-    use l7r_records::speckit::touch::line_digest;
+    use l7r_records::features::touch::line_digest;
     let d = clone("edit-lines");
     let f = d.join("m.txt");
     std::fs::write(&f, "a: new one\nb: same\nb: same\n").unwrap();

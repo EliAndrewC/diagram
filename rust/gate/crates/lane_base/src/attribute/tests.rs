@@ -368,8 +368,8 @@ const T545: &str = "rust-checks: cover FAILED on rust/gate/crates/plan
 /diagram/.clones/diagram-backlog-land/rust/gate/crates/plan/src/plan/split/tests.rs - lines no test reaches: 70, 99, 130, 196
 
 rust-checks: cover FAILED on rust/guard/shared
-\u{1b}[1m/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/speckit/archive/report.rs - lines no test reaches: 127\u{1b}[0m
-/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/speckit/archive/report/tests.rs - lines no test reaches: 62
+\u{1b}[1m/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/features/archive/report.rs - lines no test reaches: 127\u{1b}[0m
+/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/features/archive/report/tests.rs - lines no test reaches: 62
 ";
 
 fn batch_462_3() -> [Change; 6] {
@@ -386,8 +386,8 @@ fn batch_462_3() -> [Change; 6] {
                 "rust/gate/crates/plan/src/plan.rs",
                 "rust/gate/crates/plan/src/plan/split.rs",
                 "rust/gate/crates/plan/src/plan/split/tests.rs",
-                "rust/guard/shared/records/src/speckit/archive/report.rs",
-                "rust/guard/shared/records/src/speckit/archive/report/tests.rs",
+                "rust/guard/shared/records/src/features/archive/report.rs",
+                "rust/guard/shared/records/src/features/archive/report/tests.rs",
             ],
             &["T545", "T555"],
         ),
@@ -422,8 +422,8 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
     let files = [
         "rust/gate/crates/plan/src/plan/split.rs cover-run",
         "rust/gate/crates/plan/src/plan/split/tests.rs cover-run",
-        "rust/guard/shared/records/src/speckit/archive/report.rs cover-run",
-        "rust/guard/shared/records/src/speckit/archive/report/tests.rs cover-run",
+        "rust/guard/shared/records/src/features/archive/report.rs cover-run",
+        "rust/guard/shared/records/src/features/archive/report/tests.rs cover-run",
     ];
     assert_eq!(shown, files);
     assert_eq!(

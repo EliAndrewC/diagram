@@ -3,7 +3,7 @@
 //
 // The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
 // directory was retired, open work lives in `specs/` only, and this is how anyone finds it. The state rule, the tags and what holds a
-// landing are the guard's `l7r_records::speckit`, the one copy the guards and the gate's crates call in process; this is the command line
+// landing are the guard's `l7r_records::features`, the one copy the guards and the gate's crates call in process; this is the command line
 // over it, the report and the push's `--check`.
 //
 // ```text
@@ -22,7 +22,7 @@
 // (`close_check.py` until feature 449 T127 asked it in process, `plan_hold.py` and `tick-task.py` until T131 did, `research_claims.py` until T137 did) ask it instead, one process for every directory where the
 // import read each in process. Each directory's state reads the vocabulary two levels above it, as `feature(d)` did, so a broken
 // `.specify/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
-// instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `l7r_records::speckit` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
+// instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `l7r_records::features` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
 // with any failure exits 1, its reasons on stderr, so a caller that let the import's raise through fails, and one that caught
 // it per directory (`research_claims.py`, until feature 449 T137) reads the other lines. It records no run in the usage log, as the import recorded none;
 // every other form records the run in the working directory's repository as `usage_log.exited` did (`passed`, or `refused` on a
@@ -35,7 +35,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_records::speckit::{
+use l7r_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path, state,
     state_given_vocabulary, vocabulary, Feature, Vocabulary, STAGES,
 };
@@ -266,7 +266,7 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
 // check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
-    let owes = root.join(l7r_records::speckit::AFFECTS).is_file()
+    let owes = root.join(l7r_records::features::AFFECTS).is_file()
         && f.state != "closed"
         && (f.affects.is_empty() || !f.unknown.is_empty());
     owes.then(|| problem(f))

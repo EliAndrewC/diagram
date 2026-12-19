@@ -12,7 +12,7 @@
 use std::path::Path;
 
 use l7r_base::plan_text::{blocks, leading_tasks};
-use l7r_records::speckit::tasks::{all_text_at, ticked_ids};
+use l7r_records::features::tasks::{all_text_at, ticked_ids};
 use serde_json::Value;
 
 use super::super::carry::pick::open_plan_at;

@@ -213,12 +213,12 @@ fn land_tooling(args: &[String], root: &Path) -> Result<(), String> {
         return Err("usage: l7r-gate log land-tooling <git-dir> <files> <outcome>".to_owned());
     };
     let dir = Path::new(git_dir);
-    let top = l7r_records::speckit::marks::places(root).map(|(_, top)| top);
+    let top = l7r_records::features::marks::places(root).map(|(_, top)| top);
     let ours = |row: &Value| match (row["tree"].as_str(), &top) {
-        (Some(tree), Some(top)) => l7r_records::speckit::marks::same_tree(Path::new(tree), top),
+        (Some(tree), Some(top)) => l7r_records::features::marks::same_tree(Path::new(tree), top),
         _ => true,
     };
-    let starts = l7r_records::speckit::marks::starts_text(dir);
+    let starts = l7r_records::features::marks::starts_text(dir);
     let last: Value = starts
         .lines()
         .rev()

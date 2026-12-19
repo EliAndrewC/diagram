@@ -5,8 +5,8 @@
 // asked the landed feature alone.
 //
 // The in-progress rule asks each directory what the push asks it, through the same readers: `speckit-todo --holding` (the landing's
-// in-process `holding`, `l7r_records::speckit::holding_with`, handed the landing's tasks as the push's `L7R_LAND_TICKS` carries them, an
-// error read as held - the push's `|| echo fail-closed`), then `speckit-todo --closed-by-status` (`l7r_records::speckit::closed_by_status`,
+// in-process `holding`, `l7r_records::features::holding_with`, handed the landing's tasks as the push's `L7R_LAND_TICKS` carries them, an
+// error read as held - the push's `|| echo fail-closed`), then `speckit-todo --closed-by-status` (`l7r_records::features::closed_by_status`,
 // an error read as not closed), the pointer read by `json-field` (`l7r_gate_core::logs::json_field`). Only the loop over the
 // directories is this file's copy of the shell's; the landed feature is left to `hold`, which asks it with the landing's ready ruling.
 // A directory other than the landed one held is always the push's refusal: its exception is a delta of that feature's own `specs/`
@@ -96,7 +96,7 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
             if held.code == 0 && said.is_empty() {
                 continue;
             }
-            if l7r_records::speckit::closed_by_status(&dir).unwrap_or(false) {
+            if l7r_records::features::closed_by_status(&dir).unwrap_or(false) {
                 continue;
             }
             out.push(format!("{rel} has a task IN PROGRESS and the push lands no feature in progress (feature 133): it holds {said} - land its task with its own make land, or move this landing's change to another clone; feature {number}'s landing waits"));

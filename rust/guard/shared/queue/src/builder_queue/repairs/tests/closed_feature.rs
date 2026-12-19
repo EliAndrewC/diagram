@@ -2,7 +2,7 @@
 // repair entries alone, so an answered, superseded or landed one stays under the closed feature's key. Rule 4 read its tasks'
 // ticks from that feature's directory on `origin/main`; once SC-003 removes the directory, a landed entry read as not landed and
 // opened again, offered first to every free builder with a brief (`F=461`) naming a feature that is gone. Rule 4 reads each task
-// through the task map on `origin/main` (`speckit::moved`): a moved task by its successor's tick, and a task of a closed feature
+// through the task map on `origin/main` (`features::moved`): a moved task by its successor's tick, and a task of a closed feature
 // (one the map moves tasks out of) whose directory is gone and which the map does not move as landed - the move carries every
 // open task, so one it left was not open.
 

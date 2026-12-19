@@ -538,7 +538,7 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::speckit::archive::fold(&d, true).unwrap();
+        l7r_records::features::archive::fold(&d, true).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", &format!("{t} ticked")]);
         git(&root, &["rev-parse", "HEAD"])

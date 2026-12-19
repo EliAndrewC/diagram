@@ -26,7 +26,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::speckit::marks::same_tree;
+use l7r_records::features::marks::same_tree;
 use serde_json::Value;
 
 use super::super::gm_review::name;
@@ -80,7 +80,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
     let named = text(row, "task");
     let (feature, id) = named.split_once(' ')?;
     // a task the map moved is read where it stands now (489 T27, plan D10 (b))
-    if let Some((f, t)) = l7r_records::speckit::moved::moved_to(root, feature, id) {
+    if let Some((f, t)) = l7r_records::features::moved::moved_to(root, feature, id) {
         return match spec_dirs(root, &format!("{f}-")).as_slice() {
             [one] => Some((name(one), t)),
             _ => None,
@@ -97,7 +97,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
 
 // Is the task `t` ticked in `root`'s tree - archived in its feature's tasks as they stand (tasks.md and its archive, 477 T204)?
 fn ticked_in(t: &Ticked, root: &Path) -> bool {
-    use l7r_records::speckit::tasks::{all_text, archived};
+    use l7r_records::features::tasks::{all_text, archived};
     all_text(&root.join("specs").join(&t.0)).is_ok_and(|text| archived(&text, &t.1))
 }
 

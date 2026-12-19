@@ -19,7 +19,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::builder_pool::{self, Tree};
-use l7r_records::speckit::marks;
+use l7r_records::features::marks;
 use serde_json::Value;
 
 use crate::{git, reply, Reply};

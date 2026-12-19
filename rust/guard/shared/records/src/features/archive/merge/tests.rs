@@ -8,7 +8,7 @@ use std::process::Command;
 use serde_json::{json, Value};
 
 use super::{feature_of, merged, rename, resolve, run, seq, spawn_failed, RULE};
-use crate::speckit::archive::{fold, INDEX, NOTE};
+use crate::features::archive::{fold, INDEX, NOTE};
 use l7r_base::tempdir::TempDir;
 
 const D: &str = "specs/461-x";
@@ -264,8 +264,8 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_part_and_drops_the_stopp
         ),
         ""
     );
-    let all = crate::speckit::tasks::done_text(&dir).unwrap();
-    assert_eq!(crate::speckit::tasks::taken(&all), Vec::<String>::new());
+    let all = crate::features::tasks::done_text(&dir).unwrap();
+    assert_eq!(crate::features::tasks::taken(&all), Vec::<String>::new());
     assert_eq!(all.matches("- [x] T163").count(), 1);
 }
 
@@ -339,7 +339,7 @@ fn a_shared_part_is_cut_on_disk_and_renumbered() {
     git(&root, &["commit", "-q", "--no-edit"]);
     let part = std::fs::read_to_string(d.join("archive/tasks-done/003-T163-T170.md")).unwrap();
     assert!(part.ends_with("\n\n- [x] T170 ticked\n"), "{part}");
-    let all = crate::speckit::tasks::done_text(&d).unwrap();
+    let all = crate::features::tasks::done_text(&d).unwrap();
     assert_eq!(all.matches("- [x] T163").count(), 1);
     assert_eq!(all.matches("- [x] T170").count(), 1);
 }
@@ -409,7 +409,7 @@ fn a_same_name_part_both_sides_added_is_folded_into_the_incoming_sides_and_resol
     let kept = std::fs::read_to_string(root.join(&part)).unwrap();
     assert!(kept.contains("- [x] T5 ticked on main"), "{kept}");
     assert!(!kept.contains("<<<"), "{kept}");
-    let all = crate::speckit::tasks::done_text(&dir).unwrap();
+    let all = crate::features::tasks::done_text(&dir).unwrap();
     assert_eq!(all.matches("- [x] T5").count(), 1, "{all}");
     assert_eq!(all.matches("- [x] T9").count(), 1, "{all}");
 }
@@ -460,7 +460,7 @@ fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     assert!(moved.starts_with(head), "{moved}");
     assert!(moved.contains("- [x] T6 ticked on ours"), "{moved}");
     assert!(!moved.contains("T5 ticked"), "{moved}");
-    let all = crate::speckit::tasks::done_text(&dir).unwrap();
+    let all = crate::features::tasks::done_text(&dir).unwrap();
     for id in ["T5", "T6", "T7"] {
         let n = all.matches(&format!("- [x] {id} ")).count();
         assert_eq!(n, 1, "{id}");
@@ -622,7 +622,7 @@ fn a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place()
     git(&root, &["commit", "-q", "--no-edit"]);
     let part = std::fs::read_to_string(d.join("archive/tasks-done/002-T163-T170.md")).unwrap();
     assert!(part.ends_with("\n\n- [x] T170 ticked\n"), "{part}");
-    let all = crate::speckit::tasks::done_text(&d).unwrap();
+    let all = crate::features::tasks::done_text(&d).unwrap();
     assert_eq!(all.matches("- [x] T163").count(), 1, "{all}");
     assert_eq!(all.matches("- [x] T170").count(), 1, "{all}");
 }

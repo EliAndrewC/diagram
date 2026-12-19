@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_task::task_add::wrote::{Moved, Wrote};
-use l7r_records::speckit::archive::{plan_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{World, DEVELOP, SPEC, STAGING};
 

@@ -103,7 +103,7 @@ fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-moved", "no");
     std::fs::write(
-        c.join(l7r_records::speckit::moved::MAP),
+        c.join(l7r_records::features::moved::MAP),
         "300 T9\t385 T02\t2026-12-17\n",
     )
     .unwrap();

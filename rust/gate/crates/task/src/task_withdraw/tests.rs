@@ -46,16 +46,16 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     // the line as written is the form its readers know (the plan gate's scope asks it)
     let withdrawn = now
         .lines()
-        .filter(|l| l7r_records::speckit::withdrawn_box(l));
+        .filter(|l| l7r_records::features::withdrawn_box(l));
     assert_eq!(withdrawn.count(), 3);
     // and the next tick's archive moves each, its line still that form in tasks-done.md
-    let (_, done, moved) = l7r_records::speckit::tasks::archive_text(&now, "", "9001-x").unwrap();
+    let (_, done, moved) = l7r_records::features::tasks::archive_text(&now, "", "9001-x").unwrap();
     let all = ["T10", "T11", "T12"]
         .iter()
         .all(|t| moved.iter().any(|m| m == t));
     let archived = done
         .lines()
-        .filter(|l| l7r_records::speckit::withdrawn_box(l));
+        .filter(|l| l7r_records::features::withdrawn_box(l));
     assert_eq!((all, archived.count()), (true, 3));
     let left = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
     assert_eq!(left, format!("{plan}## T99 - the close\n"));
@@ -350,7 +350,7 @@ fn the_last_open_boxes_are_told_from_the_rest() {
 // section in a part refuses the withdrawal as one in plan.md does.
 #[test]
 fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
-    use l7r_records::speckit::archive::plan_parts::{END, MARK};
+    use l7r_records::features::archive::plan_parts::{END, MARK};
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);

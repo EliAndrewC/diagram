@@ -46,7 +46,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    let mut develop = l7r_records::speckit::tasks::TextsAt::new(g.clone, DEVELOP);
+    let mut develop = l7r_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
     let mut kept = Vec::with_capacity(out.len());
@@ -198,7 +198,7 @@ impl Staged {
 #[must_use]
 pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     const TAIL: &str = "it waits for the correctness tier to promote staging (468 T186)";
-    let on_staging = l7r_records::speckit::tasks::all_text_at(clone, STAGING, key);
+    let on_staging = l7r_records::features::tasks::all_text_at(clone, STAGING, key);
     if task_line(&on_staging, task).is_none() {
         return "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)".to_owned();
     }
@@ -211,7 +211,7 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     // GUARD_EDIT_OK: 477 T330 a line a roll-over moved into a part is followed there too
     let parts = format!(
         "specs/{dir}/{}/",
-        l7r_records::speckit::archive::tasks_parts::DIR
+        l7r_records::features::archive::tasks_parts::DIR
     );
     let log = git_ok(
         clone,

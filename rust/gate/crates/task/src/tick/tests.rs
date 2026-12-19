@@ -312,7 +312,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     )
     .unwrap();
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
-    l7r_records::speckit::archive::fold(&d, true).unwrap();
+    l7r_records::features::archive::fold(&d, true).unwrap();
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -324,7 +324,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     assert!(!d.join("tasks-done.md").exists());
     // 464 T81: the parts, the index and the note the fold wrote are staged (34 left untracked on 2026-11-29/30)
     assert_eq!(untracked(&root), "");
-    let done = l7r_records::speckit::tasks::done_text(&d).unwrap();
+    let done = l7r_records::features::tasks::done_text(&d).unwrap();
     assert!(done.contains("- [x] T01 the first") && done.contains("- [x] T09 done"));
     // the parts' directory a file: the fold fails, the tick stands
     std::fs::remove_dir_all(d.join("archive/tasks-done")).unwrap();

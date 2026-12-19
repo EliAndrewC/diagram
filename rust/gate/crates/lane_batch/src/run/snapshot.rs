@@ -23,7 +23,7 @@
 //    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
 //
 // THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
-// of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_records::speckit::holding_for`), so
+// of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_records::features::holding_for`), so
 // a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
 // (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T176 for a task's or a filing's,
 // T164's ordering wait gone with 486 T20, [`out`]): the candidate is formed again on `origin/main` without them - each later

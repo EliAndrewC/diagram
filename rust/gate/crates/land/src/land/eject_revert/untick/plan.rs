@@ -9,7 +9,7 @@
 use std::path::Path;
 
 use l7r_base::plan_text::{leading_tasks, section_places};
-use l7r_records::speckit::archive::{self, plan_parts};
+use l7r_records::features::archive::{self, plan_parts};
 
 use super::{put, show};
 

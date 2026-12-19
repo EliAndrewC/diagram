@@ -192,7 +192,7 @@ impl World {
 
     // Feature 900's tasks, open and archived, as `rev` holds them.
     pub fn tasks_at(&self, rev: &str) -> String {
-        l7r_records::speckit::tasks::all_text_at(&self.root, rev, FEATURE)
+        l7r_records::features::tasks::all_text_at(&self.root, rev, FEATURE)
     }
 
     // Whether `rev` holds `task` ticked and archived, no open line of it left in tasks.md.
@@ -200,8 +200,8 @@ impl World {
         let open = git(&self.root, &["show", &format!("{rev}:{SPEC}/tasks.md")]);
         let still = open
             .lines()
-            .any(|l| l7r_records::speckit::tasks::line_id(l) == Some(task));
-        !still && l7r_records::speckit::tasks::archived(&self.tasks_at(rev), task)
+            .any(|l| l7r_records::features::tasks::line_id(l) == Some(task));
+        !still && l7r_records::features::tasks::archived(&self.tasks_at(rev), task)
     }
 
     // The paths commit `rev` changes against its first parent.
@@ -257,7 +257,7 @@ impl World {
         let path = format!("{SPEC}/tasks.md");
         let text = std::fs::read_to_string(filing.join(&path)).unwrap();
         put(&filing, &path, &edit(&text));
-        l7r_records::speckit::archive::tasks_parts::write(&filing.join(SPEC)).unwrap();
+        l7r_records::features::archive::tasks_parts::write(&filing.join(SPEC)).unwrap();
         git(&filing, &["add", "-A"]);
         git(
             &filing,
@@ -269,9 +269,9 @@ impl World {
     }
 
     // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (spec-lint's check 7, the shared
-    // `l7r_records::speckit::tasks::taken`, which the correctness tier's taken-ids check reads).
+    // `l7r_records::features::tasks::taken`, which the correctness tier's taken-ids check reads).
     pub fn taken_at(&self, rev: &str) -> Vec<String> {
-        l7r_records::speckit::tasks::taken(&self.tasks_at(rev))
+        l7r_records::features::tasks::taken(&self.tasks_at(rev))
     }
 
     // The lane's tree, `.worktrees/land` beside the coordinator's, named the lane's in the registry: made at `origin/main` the first

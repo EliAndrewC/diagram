@@ -72,7 +72,7 @@ pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String)
     let read = |name: &str| super::super::once::text(&spec_dir.join(name));
     // the whole request, its parts too where it is split (477 T294)
     let whole =
-        l7r_records::speckit::archive::request::full_with(spec_dir, super::super::once::text);
+        l7r_records::features::archive::request::full_with(spec_dir, super::super::once::text);
     let (req, boxes) = (folded(&whole), read("tasks.md"));
     let mut out = Vec::new();
     for task in tasks {

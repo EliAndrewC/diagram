@@ -1,7 +1,7 @@
 // The carry's path classifiers: a feature's own file, its plan and its tasks, a rolled-over part of either taken as the file it
 // was cut from (477 T329, T330).
 
-use l7r_records::speckit::archive::{plan_parts, tasks_parts};
+use l7r_records::features::archive::{plan_parts, tasks_parts};
 
 // Is `path` `specs/<feature>/<name>`?
 pub(in crate::land) fn spec_file(path: &str, name: &str) -> bool {

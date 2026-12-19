@@ -67,7 +67,7 @@ pub fn text(path: &Path) -> String {
     read(path).unwrap_or_default()
 }
 
-// The reader of feature directory `d` for `speckit::archive`, each file read through here.
+// The reader of feature directory `d` for `features::archive`, each file read through here.
 pub fn files(d: &Path) -> impl Fn(&str) -> Option<String> + '_ {
     move |rel| read(&d.join(rel))
 }

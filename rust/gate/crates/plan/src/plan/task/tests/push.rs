@@ -181,7 +181,7 @@ fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
         let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
         let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
         std::fs::write(dir.join("plan.md"), text.replace(cut, "")).unwrap();
-        std::fs::write(root.join(l7r_records::speckit::moved::MAP), map).unwrap();
+        std::fs::write(root.join(l7r_records::features::moved::MAP), map).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the move"]);
         push_owed(&root, &format!("{base}...HEAD"), "HEAD")

@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_records::speckit::archive::{plan_parts, request, tasks_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, request, tasks_parts, MD_BOUND};
 
 use super::Hand;
 

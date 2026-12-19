@@ -132,7 +132,7 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read where tasks.md is (staging's at staged), as the board reads them
     // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole
     let open =
-        l7r_records::speckit::archive::tasks_parts::full_with(&|n| Some(reads.spec(&dir, n)));
+        l7r_records::features::archive::tasks_parts::full_with(&|n| Some(reads.spec(&dir, n)));
     let text = open + "\n" + &reads.done(&dir);
     text.lines().map(str::trim_start).any(|l| {
         l.strip_prefix("- [x] ")

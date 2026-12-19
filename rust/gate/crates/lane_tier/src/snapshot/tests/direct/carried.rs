@@ -75,9 +75,9 @@ fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
     assert_eq!(owed_lines(&w), Vec::<Value>::new());
     // develop stays at the move: no tick commit carried there
     assert_eq!(w.tip(DEVELOP), s);
-    let text = l7r_records::speckit::tasks::all_text_at(&w.root, &s, "77");
+    let text = l7r_records::features::tasks::all_text_at(&w.root, &s, "77");
     assert!(
-        !l7r_records::speckit::tasks::archived(&text, "T01"),
+        !l7r_records::features::tasks::archived(&text, "T01"),
         "{text}"
     );
 }

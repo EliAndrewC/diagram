@@ -528,7 +528,7 @@ pub(super) fn build(
     );
     let ours = ours(&feature, under, &owners);
     // the whole request, its parts too where it is split (477 T294)
-    let whole = l7r_records::speckit::archive::request::full_with(spec_dir, read);
+    let whole = l7r_records::features::archive::request::full_with(spec_dir, read);
     let (req, left) = trimmed_request(&whole, answered(&ours, &spec));
     write("request.md", req);
     let shown = if left.is_empty() {

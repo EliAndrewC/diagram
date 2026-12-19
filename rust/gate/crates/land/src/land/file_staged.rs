@@ -63,7 +63,7 @@ use std::path::Path;
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_lane::coordinator;
-use l7r_records::speckit::archive;
+use l7r_records::features::archive;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::take_main::{common_dir, TAKE_TRIES};
@@ -154,7 +154,7 @@ fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 // Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
-// `tasks-done.md` or anything under its `archive/` ([`l7r_records::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
+// `tasks-done.md` or anything under its `archive/` ([`l7r_records::features::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
 // tracked changes are, where any other staged path is a commit somebody began and refuses.
 fn the_tick_s(path: &str) -> bool {
     let mut parts = path.splitn(3, '/');

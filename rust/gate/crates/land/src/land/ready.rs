@@ -1,5 +1,5 @@
 // A READY TASK LANDS BESIDE THE MARK'S (feature 451 T101). WHY: with builders rolling (T88) the clone's one active-task mark names
-// whichever task started last, and the hold (`l7r_records::speckit::holding`, 405 D4) refused any landing that did not tick it - T81, T88
+// whichever task started last, and the hold (`l7r_records::features::holding`, 405 D4) refused any landing that did not tick it - T81, T88
 // and T93, each CLEAR and closing-checked, were refused "held by T97" at 18:32:27Z on 2026-11-21 (the 451 event log's `end` line, code
 // 2), T97 started 61 s before; the session moved the mark to T88 by hand (a task-start at 18:32:49Z), landed them at 18:40:27Z and
 // started T97 again at 18:41:08Z (the clone's `task-starts.jsonl`).
@@ -22,7 +22,7 @@ use serde_json::Value;
 
 use super::{head, name_of, rel_of, Group, Land};
 
-use l7r_records::speckit::touch::{self, last_changes, LANDED_SINCE};
+use l7r_records::features::touch::{self, last_changes, LANDED_SINCE};
 
 impl Land {
     // What holds the landing of `tasks`: the mark's open task (`holding`), unless each of them is ready beside it.
@@ -56,7 +56,7 @@ impl Land {
     // The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where the mark holds them now (a task started while the
     // gate ran) and they are ready beside it - asked again here only where the first pass did not rule. EVERY GROUP'S RULING IS
     // TOLD (461 T101): the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, as a landing of one
-    // feature always was, and each other group by `<its spec directory's name>:<task>`, which `l7r_records::speckit::holding_for`
+    // feature always was, and each other group by `<its spec directory's name>:<task>`, which `l7r_records::features::holding_for`
     // reads for that feature - so every group ruled ready lands in the one push, none left for a later landing.
     pub(super) fn export_ready(&self, groups: &[Group], primary: usize) -> Result<(), String> {
         let mut named: Vec<String> = Vec::new();
@@ -184,10 +184,10 @@ impl Land {
                 .1,
         );
         // the edit lines name each tree's own paths - the clone's, a worktree builder's (451 T254) - so each tree is read
-        let starts: Vec<Value> = l7r_records::speckit::marks::starts_text(common)
+        let starts: Vec<Value> = l7r_records::features::marks::starts_text(common)
             .lines()
             .filter_map(|l| serde_json::from_str(l).ok())
-            .chain(l7r_records::speckit::marks::all(common))
+            .chain(l7r_records::features::marks::all(common))
             .collect();
         let prefixes = touch::prefixes(&self.root, common, &starts);
         let events = self
@@ -211,10 +211,10 @@ impl Land {
         // A TASK IN FLIGHT ACROSS A MOVE KEEPS ITS CLAIMS (489 T27, plan D10): its edits logged under its old feature's slug and id
         // read as the moved task's - each closed feature the map moved a task of this one's from, by its old ids
         let number: String = name.chars().take_while(char::is_ascii_digit).collect();
-        let moves = l7r_records::speckit::moved::moves(&self.root);
+        let moves = l7r_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
             let id_now = |t: &str| {
-                l7r_records::speckit::moved::follow(&moves, &(from.clone(), t.to_owned()))
+                l7r_records::features::moved::follow(&moves, &(from.clone(), t.to_owned()))
                     .filter(|(f, _)| *f == number)
                     .map(|(_, id)| id)
             };
@@ -232,7 +232,7 @@ impl Land {
 // (`<from>-<slug>.jsonl`, its directory perhaps removed once closed): the old logs a moved task's edits stand in (489 T27).
 fn old_logs(
     events: &Path,
-    moves: &[l7r_records::speckit::moved::Move],
+    moves: &[l7r_records::features::moved::Move],
     number: &str,
 ) -> Vec<(String, String)> {
     let from: BTreeSet<&String> = moves
@@ -261,7 +261,7 @@ fn old_logs(
 // The tasks `task-starts.jsonl` records started for `feature`.
 fn started_tasks(path: &Path, feature: &str) -> BTreeSet<String> {
     // a start and its `make task-unstart` read as no start (451 T359)
-    l7r_records::speckit::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
+    l7r_records::features::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|v| v["feature"].as_str() == Some(feature))

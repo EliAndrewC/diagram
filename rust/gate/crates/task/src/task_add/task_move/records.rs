@@ -19,7 +19,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing;
-use l7r_records::speckit::tasks::id_key;
+use l7r_records::features::tasks::id_key;
 use serde_json::{json, Value};
 
 use super::rewrite::{bare, qualify, Moved};

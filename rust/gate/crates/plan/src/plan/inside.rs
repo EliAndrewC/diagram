@@ -73,7 +73,7 @@ pub fn box_suffix(host: &str) -> String {
 }
 
 // The task a box was BUILT INSIDE, or None: ticked, its line ending [`box_suffix`] - THE ONE RULE OF THE FORM, which the tick writes
-// and the plan gate's scope reads as it reads a withdrawal (`l7r_records::speckit::withdrawn_box`): nothing was decided in the task's own
+// and the plan gate's scope reads as it reads a withdrawal (`l7r_records::features::withdrawn_box`): nothing was decided in the task's own
 // section. Anchored at the line's end, so a title that only says the words (`a task built inside T391 ...`) is none.
 #[must_use]
 pub fn built_inside_box(line: &str) -> Option<&str> {
@@ -141,8 +141,8 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             // an archived host's verdict may stand in the review's parts (462 T545), read for that host alone
             let merged;
             let review = if archived {
-                merged = l7r_records::speckit::archive::review(
-                    &l7r_records::speckit::archive::files(dir),
+                merged = l7r_records::features::archive::review(
+                    &l7r_records::features::archive::files(dir),
                     &host,
                 );
                 &merged

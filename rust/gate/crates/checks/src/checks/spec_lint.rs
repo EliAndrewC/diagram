@@ -387,7 +387,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
             // the one reading of a task line's id, which the filing onto staging and the correctness tier ask too (464 T131)
-            let Some(id) = l7r_records::speckit::tasks::line_id(line) else {
+            let Some(id) = l7r_records::features::tasks::line_id(line) else {
                 continue;
             };
             let here = if files.len() > 1 {
@@ -399,7 +399,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
             } else {
                 format!("line {}", n + 1)
             };
-            let key = l7r_records::speckit::tasks::id_key(id);
+            let key = l7r_records::features::tasks::id_key(id);
             let words = line.split_once(id).map_or("", |(_, w)| w.trim());
             if let Some((first, was, said)) = seen.get(&key) {
                 let first = if was == id {
@@ -434,7 +434,7 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
 // repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
-    let at = spec_dir.join(l7r_records::speckit::archive::INDEX);
+    let at = spec_dir.join(l7r_records::features::archive::INDEX);
     let text = read(&at);
     let Ok(index) = serde_json::from_str::<Value>(&text) else {
         return Vec::new();
@@ -460,7 +460,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
             }
         }
     }
-    let dir = spec_dir.join(l7r_records::speckit::archive::DIR);
+    let dir = spec_dir.join(l7r_records::features::archive::DIR);
     named
         .into_iter()
         .filter(|p| !dir.join(p).is_file())
@@ -521,7 +521,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     if tasks.is_file() {
         // the archived tasks are the feature's tasks as they were in tasks.md (feature 449 T142)
         // a rolled-over tasks.md's parts, each a file of its open tasks (477 T330)
-        let mut files = l7r_records::speckit::archive::tasks_parts::files(spec_dir);
+        let mut files = l7r_records::features::archive::tasks_parts::files(spec_dir);
         let done = spec_dir.join("tasks-done.md");
         if done.is_file() {
             files.push(done);
@@ -529,7 +529,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
         // a split archive's parts, each a file of the feature's tasks as tasks-done.md was (451 T537)
         let at = l7r_base::held::files(spec_dir);
         files.extend(
-            l7r_records::speckit::archive::paths(&at)
+            l7r_records::features::archive::paths(&at)
                 .into_iter()
                 .filter(|p| p.starts_with("archive/tasks-done/"))
                 .map(|p| spec_dir.join(p)),

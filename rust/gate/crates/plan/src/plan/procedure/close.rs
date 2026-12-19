@@ -459,9 +459,9 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         return (2, format!("procedure-close: refused - {task}'s line tags no procedure that replaces the plan review; its plan review is make decide's\n"));
     };
     // its line open or archived (485 T174): a close-out lost from the record is written again after the tick archived the line
-    let tasks = l7r_records::speckit::tasks::joined(
-        &l7r_records::speckit::tasks::open_text(&dir).unwrap_or_default(),
-        &l7r_records::speckit::tasks::done_text(&dir).unwrap_or_default(),
+    let tasks = l7r_records::features::tasks::joined(
+        &l7r_records::features::tasks::open_text(&dir).unwrap_or_default(),
+        &l7r_records::features::tasks::done_text(&dir).unwrap_or_default(),
     );
     let line = tasks
         .lines()

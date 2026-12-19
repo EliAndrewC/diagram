@@ -70,8 +70,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_records::speckit::archive::plan_parts;
-use l7r_records::speckit::marks;
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
 

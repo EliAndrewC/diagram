@@ -72,7 +72,7 @@ impl Land {
             .iter()
             // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
             .filter_map(|rel| {
-                Some(l7r_records::speckit::archive::tasks_parts::full(
+                Some(l7r_records::features::archive::tasks_parts::full(
                     self.root.join(rel).parent()?,
                 ))
             })

@@ -355,7 +355,7 @@ fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
     if let Some((inside, after)) = rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
         let reference = inside.strip_prefix("moved from ").unwrap_or(inside);
-        if l7r_records::speckit::moved::parse(&format!("{reference}\t{reference}\t-")).is_ok() {
+        if l7r_records::features::moved::parse(&format!("{reference}\t{reference}\t-")).is_ok() {
             rest = after.trim_start_matches(' ');
         }
     }

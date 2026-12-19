@@ -85,7 +85,7 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
         |rel: &str| std::fs::read_to_string(tree.join(rel)).map_err(|e| format!("{rel}: {e}"));
     let had = ids(&tasks_was);
     read(&tasks)?;
-    let added: Vec<String> = ids(&l7r_records::speckit::archive::tasks_parts::full(
+    let added: Vec<String> = ids(&l7r_records::features::archive::tasks_parts::full(
         &tree.join(dir),
     ))
     .into_iter()
@@ -95,7 +95,7 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
         return Ok(false);
     }
     read(path)?;
-    let now = l7r_records::speckit::archive::plan_parts::full(&tree.join(dir));
+    let now = l7r_records::features::archive::plan_parts::full(&tree.join(dir));
     Ok(without(&now, &added).trim_end() == plan_was.trim_end())
 }
 

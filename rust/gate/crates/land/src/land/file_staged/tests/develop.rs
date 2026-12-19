@@ -5,7 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::staging_start::{task_line, DEVELOP};
-use l7r_records::speckit::tasks::all_text_at;
+use l7r_records::features::tasks::all_text_at;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

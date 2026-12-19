@@ -349,7 +349,7 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
         "- [ ] T236 the reed strip\n\n## Occasions\n\n- none: T234 - the sluice's frame\n",
     );
     put(&r, "specs/449-r/tasks-done.md", "- [x] T234 the sluice\n");
-    l7r_records::speckit::archive::fold(&r.join("specs/449-r"), true).unwrap();
+    l7r_records::features::archive::fold(&r.join("specs/449-r"), true).unwrap();
     commit(&r, "base");
     sh(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(

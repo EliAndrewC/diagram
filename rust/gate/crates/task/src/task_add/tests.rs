@@ -134,7 +134,7 @@ fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
     let (_dir, root) = quick_repo("task-add-split");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks-done.md", "- [x] T20 archived\n");
-    l7r_records::speckit::archive::fold(&d, true).unwrap();
+    l7r_records::features::archive::fold(&d, true).unwrap();
     assert!(!d.join("tasks-done.md").exists());
     // the tree's index alone: neither ref holds one, so each show of it fails
     assert_eq!(next_id(&d).unwrap(), "T21");
@@ -443,7 +443,7 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
 fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     let d = root.join("specs/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
-    assert_eq!(l7r_records::speckit::tasks::archive(&d).unwrap(), ["T09"]);
+    assert_eq!(l7r_records::features::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
 }
 

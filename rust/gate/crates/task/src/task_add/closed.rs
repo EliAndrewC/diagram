@@ -2,12 +2,12 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::{closed_by_status, closed_text, successors};
+use l7r_records::features::{closed_by_status, closed_text, successors};
 
 use crate::tick::spec_dir;
 
 // A FILING INTO A CLOSED FEATURE (489 FR-010): refused, nothing written, whatever its count, where the spec's `**Status**:` closes the
-// feature (`l7r_records::speckit::CLOSING`) - the head of the refusal, `None` for an open one. Reverses 470 T153's DECISION "said, not
+// feature (`l7r_records::features::CLOSING`) - the head of the refusal, `None` for an open one. Reverses 470 T153's DECISION "said, not
 // refused" (on 2026-12-05 four boxes so filed sat unseen, 467 T60, T61; 464 T179, T180): a closed feature's directory is read by no
 // live work (489 FR-008), so a finding in its code goes to its successor.
 pub(super) fn refusal(d: &Path, text: &str) -> Option<String> {

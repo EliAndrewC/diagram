@@ -7,7 +7,7 @@
 // way past it (477's 18,137 bytes on 2026-12-09, 30 open tasks).
 //
 // WHO READS IT: every reader of a feature's open tasks reads [`full`] (or [`full_with`] at a revision), byte for byte the text as
-// it stood unsplit - through [`crate::speckit::tasks::all_text`], `TextsAt` and `holding_with` where it reads the tasks with the
+// it stood unsplit - through [`crate::features::tasks::all_text`], `TextsAt` and `holding_with` where it reads the tasks with the
 // archived ones. A writer that changes one task's lines (the tick's box, a withdrawal, a tag) changes them in the file holding
 // them ([`holding`]); the tick's archive takes the ticked blocks out of each file ([`files`]) and then runs [`tidy`].
 //
@@ -18,7 +18,7 @@
 use std::path::{Path, PathBuf};
 
 use super::series::Series;
-use crate::speckit::tasks::{line_id, OPEN};
+use crate::features::tasks::{line_id, OPEN};
 
 // The parts' directory, feature-relative.
 pub const DIR: &str = "tasks";
@@ -86,7 +86,7 @@ pub fn files(d: &Path) -> Vec<PathBuf> {
 // `tasks.md` - where a writer changes that task's lines.
 #[must_use]
 pub fn holding(d: &Path, task: &str) -> PathBuf {
-    let key = crate::speckit::tasks::id_key(task);
+    let key = crate::features::tasks::id_key(task);
     files(d)
         .into_iter()
         .skip(1)
@@ -94,7 +94,7 @@ pub fn holding(d: &Path, task: &str) -> PathBuf {
             std::fs::read_to_string(p).is_ok_and(|t| {
                 t.lines()
                     .filter_map(line_id)
-                    .any(|id| crate::speckit::tasks::id_key(id) == key)
+                    .any(|id| crate::features::tasks::id_key(id) == key)
             })
         })
         .unwrap_or_else(|| d.join(OPEN))

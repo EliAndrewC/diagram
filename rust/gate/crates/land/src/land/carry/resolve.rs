@@ -47,7 +47,7 @@ pub(super) fn resolve_parts(
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
-    let archived = match l7r_records::speckit::archive::merge::resolve(root, unmerged) {
+    let archived = match l7r_records::features::archive::merge::resolve(root, unmerged) {
         Ok(archived) => archived,
         Err(why) => return Ok((Vec::new(), Err(vec![why]))),
     };
@@ -136,7 +136,7 @@ fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     dirs.dedup();
     let mut done = Vec::new();
     for dir in dirs {
-        let changed = l7r_records::speckit::archive::plan_parts::once(&root.join(&dir))?;
+        let changed = l7r_records::features::archive::plan_parts::once(&root.join(&dir))?;
         done.extend(
             changed.iter().map(|f| {
                 format!("{dir}{f} (a section both sides rolled over kept once, 477 T465)")

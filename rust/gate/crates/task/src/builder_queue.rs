@@ -713,8 +713,8 @@ fn unmet_waits(
 // could not be queued from the coordinator's tree, which syncs from main alone, until the batch reached main.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, a rolled-over part's too (477 T330), here and on `staging`
-    let mut open = l7r_records::speckit::tasks::open_text(dir).unwrap_or_default();
-    let mut done = l7r_records::speckit::tasks::done_text(dir).unwrap_or_default();
+    let mut open = l7r_records::features::tasks::open_text(dir).unwrap_or_default();
+    let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     if l7r_lane::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec = format!("specs/{name}");
@@ -723,11 +723,11 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
             Some(String::from_utf8_lossy(&shown.stdout).into_owned())
         };
-        let staged = l7r_records::speckit::archive::tasks_parts::full_with(&show);
-        open = l7r_records::speckit::tasks::joined(&open, &staged);
-        done = l7r_records::speckit::tasks::joined(
+        let staged = l7r_records::features::archive::tasks_parts::full_with(&show);
+        open = l7r_records::features::tasks::joined(&open, &staged);
+        done = l7r_records::features::tasks::joined(
             &done,
-            &l7r_records::speckit::tasks::done_text_at(
+            &l7r_records::features::tasks::done_text_at(
                 &p.clone,
                 crate::builder_brief::STAGING,
                 &spec,

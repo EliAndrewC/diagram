@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_records::speckit::archive::{plan_parts, tasks_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND};
 
 use super::super::branches::STAGING;
 use super::{must, rolled};
