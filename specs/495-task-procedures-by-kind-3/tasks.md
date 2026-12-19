@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T43 [kind: docs/tooling] (waits: T42 lands) HELD FOR THE GM: his review of the question lists and of the checklists in use, in as many rounds as he wants (the GM, 2026-12-19: "there's a task that, like, waits on me"); each round's words go to request.md and its changes to a builder; it is done at his sign-off in so many words
       research: rendering
+- [ ] T44 [kind: docs/tooling] (waits: T43 lands) HELD FOR THE GM'S SIGN-OFF: steps 4 to 6 filed as tasks of their own by what he signed off - a list attached to a task by its type and its answers checked whole by a tool, the trials on real tasks with their cost and catches, then the other types one at a time (the GM, 2026-12-19: "only after I give my sign-off there would we proceed with steps four through six")
+      research: rendering
