@@ -12,6 +12,6 @@ This file is split by its own headings into 5 parts, each within the 20,000-byte
 
 - [part-1.md](worktrees/part-1.md): The layout
 - [part-2.md](worktrees/part-2.md): The stop-work procedure and render-sync
-- [part-3.md](worktrees/part-3.md): Concurrent sessions: coordinating spec-kit feature numbers; The tree rules in full
+- [part-3.md](worktrees/part-3.md): Concurrent sessions: coordinating feature numbers; The tree rules in full
 - [part-4.md](worktrees/part-4.md): The tree rules in full (continued)
 - [part-5.md](worktrees/part-5.md): History: the session clone (to 463's cutover, 2026-12-02)

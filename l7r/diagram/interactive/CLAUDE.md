@@ -208,4 +208,4 @@ the package out while the stamp matches, saying so in one line. Only a run that 
 
 **An edit to `assets/page.css` or `page.js` owes `make page-check`** (feature 188) - the interactive tests
 and the browser test, about a minute, stamping the `page` area the push demands - and nothing else: no
-spec-kit feature, no review, no full gate. The pages regenerate on landing (feature 187).
+feature, no review, no full gate. The pages regenerate on landing (feature 187).

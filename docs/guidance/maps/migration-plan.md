@@ -1,6 +1,6 @@
 # Migrating the diagram project from hand-authored maps to scripted generation
 
-*A standing project plan, not a spec-kit feature. Individual conversions ARE spec-kit features; this
+*A standing project plan, not a feature. Individual conversions ARE features; this
 document says which ones exist, what order they go in, what "done" means for each, and the rules a
 conversion has to obey. **Update the status table in section 4 as part of finishing any conversion**
 - a plan nobody updates is worse than no plan.*
@@ -33,5 +33,5 @@ are per-tree patterns. See section 5, criterion 4.
 
 This file is split by its own headings into 2 parts, each within the 20,000-byte bar (484 T35); a section is read in the part that holds it:
 
-- [part-1.md](migration-plan/part-1.md): 1. What is being converted; 2. Why - the case, with numbers; 3. The two axes; 4. Status; 5. The unit of work: one conversion = one spec-kit feature; 6. Rules the conversion obeys - each one paid for
+- [part-1.md](migration-plan/part-1.md): 1. What is being converted; 2. Why - the case, with numbers; 3. The two axes; 4. Status; 5. The unit of work: one conversion = one feature; 6. Rules the conversion obeys - each one paid for
 - [part-2.md](migration-plan/part-2.md): 7. Iteration cost - measured, dated, and tracked; 8. Order of work; 9. Vocabulary

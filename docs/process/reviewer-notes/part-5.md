@@ -33,7 +33,7 @@ for both (461 T01's figures are the before).
 The GM's words: `docs/gm-rulings/part-7.md`, "RN-020: His nineteenth message (2026-11-27, the afternoon after): FROM NOTICING TO REMEDY - the reviewer weighs the possible changes, picks one, and checks it afterwards", from "This is also something where I would hope that".
 
 The GM's own example routes for the large-feature case, kept as the reviewer's first worked case (none chosen): close a feature
-after a set number of tasks; size limits on spec-kit files as on other files; split the mechanically parsed records into subfiles
+after a set number of tasks; size limits on a feature's files as on other files; split the mechanically parsed records into subfiles
 within directories; a guard against a whole read of a large record.
 
 ## His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch

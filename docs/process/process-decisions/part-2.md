@@ -166,7 +166,7 @@ about one time in ten - then the clues or the defaults are wrong.
 
 ### Building begins before a new feature's plan review returns (decided 2026-11-25)
 
-**Question.** A spec-kit feature's plan review ran before any task started, and the session waited on it. May
+**Question.** A feature's plan review ran before any task started, and the session waited on it. May
 the first task be built while it runs, once the spec review is FAITHFUL (the talk's item 6)?
 
 **Decided** - adopted. The GM, 2026-11-25, raising it, `docs/gm-rulings.md`, "Building begins before a new feature's plan review returns (2026-11-25)"; and pre-approving the item on its measurement, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)"

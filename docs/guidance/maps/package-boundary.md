@@ -48,7 +48,7 @@ Three findings drove it, in order of weight:
    generator, a frozen legacy pool, CodeBuild, perf bookends and the gate. Mode A is a handful of
    hand-drawn sheets, one draft placer, one geometry audit (`rust/mode_a/src/audit/`) and its review
    agents (`building-review`, `size-audit`). A separate buildings project would be a small one owning
-   a large repository's process (spec-kit for every engine change, the gate, the switches). Today
+   a large repository's process (a feature for every engine change, the gate, the switches). Today
    Mode A borrows that machinery without having to carry it.
 
 ## More hand-authored types do NOT change this

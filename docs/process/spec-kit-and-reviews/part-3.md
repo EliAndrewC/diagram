@@ -1,4 +1,4 @@
-# Spec-kit hooks and the subagent-check TDD procedure - part 3 of 4
+# Feature work and the subagent-check TDD procedure - part 3 of 4
 
 Part 3 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
@@ -9,9 +9,10 @@ Part 3 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists eve
 Spec-driven development under `.specify/memory/constitution.md`; this file operationalizes it. The
 full doctrine with the GM's rulings and the incidents behind them: `docs/process/spec-kit-and-reviews.md`.
 
-- Feature work (a new generator, tier, tool or guard) is a spec-kit feature: `/speckit-specify` ->
-  plan -> tasks -> implement. A tweak (a wording fix, one bug, one regenerated map) is done directly.
-  Ask before chain-firing on an ambiguous case.
+- Feature work (a new generator, tier, tool or guard) takes the route of [part-1.md](part-1.md),
+  "The route": the claim, the GM's words, the spec and its review, the plan sections, the tasks. A
+  tweak (a wording fix, one bug, one regenerated map) is done directly. Ask before starting the route
+  on an ambiguous case.
 - A spec number comes from `make claim SLUG=<slug>` (one lock over every tree; `PEEK=1` looks
   without claiming). It prints the `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` exports; export
   BOTH. Commit the spec directory and land it (`make file-staged` under the staged tiers) as soon as

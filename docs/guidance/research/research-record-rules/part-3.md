@@ -21,7 +21,7 @@ are the form of every entry from here, new or revised:
    section is in reference to, then that is fine, and you can keep that sort of thing in HTML comments."* So an
    entry's `Grounds:` and `Evidence:` fields are comments on the lines after the heading (`<!-- Grounds: ... -->`,
    `<!-- Evidence: ... -->`; of `Evidence: attested` the GM: *"not especially helpful to a human reader"*), and a
-   spec-kit feature, a task id, a spec directory, a test, a make target, an engine identifier - a constant, a
+   feature number, a task id, a spec directory, a test, a make target, an engine identifier - a constant, a
    function, a knob's code name, a module path - or a fetch verdict (`READ`, `SUMMARY-ONLY`, `UNFETCHABLE`) in the
    body goes into a comment beside the sentence it annotates, or is dropped when the sentence reads whole
    without it. The `Sources:` roster stays visible: it is the reader's list of the works, and each key's

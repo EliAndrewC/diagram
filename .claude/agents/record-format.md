@@ -9,7 +9,7 @@ tools: Read, Grep
 
 ## When to dispatch this agent
 
-Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07) - per section, which words a casual reader would not know that the glossary does not define (VOCABULARY), which visible text is addressed to a session rather than a reader - a Grounds or Evidence field, a spec-kit feature, a task id, a code identifier, a fetch verdict (SESSION NOTE), and which visible text is the document's own history - what a sentence used to say, a correction and its date, a re-read, where a pointer came from (HISTORY). Use on the questions `make record-owed` names (their visible words changed - feature 311, GM 2026-10-02: a check runs only where the words it reads changed), before their feature lands, beside quote-check where both are owed; the session records each answer with `make record-checked`. Verification, not judgment about the map - Opus at medium effort, handed `make record-prepass` (tier table, GM 2026-09-19: medium held on recorded runs at about half the input; Sonnet, at medium and at high, missed the findings no pattern can find); it never decides a rule and never edits, it reports what a reader would see.
+Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07) - per section, which words a casual reader would not know that the glossary does not define (VOCABULARY), which visible text is addressed to a session rather than a reader - a Grounds or Evidence field, a feature number, a task id, a code identifier, a fetch verdict (SESSION NOTE), and which visible text is the document's own history - what a sentence used to say, a correction and its date, a re-read, where a pointer came from (HISTORY). Use on the questions `make record-owed` names (their visible words changed - feature 311, GM 2026-10-02: a check runs only where the words it reads changed), before their feature lands, beside quote-check where both are owed; the session records each answer with `make record-checked`. Verification, not judgment about the map - Opus at medium effort, handed `make record-prepass` (tier table, GM 2026-09-19: medium held on recorded runs at about half the input; Sonnet, at medium and at high, missed the findings no pattern can find); it never decides a rule and never edits, it reports what a reader would see.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -195,7 +195,7 @@ already where it belongs, and you do not report it.
      tooltip is owed. A word inside a quoted passage (「」, “”) still counts - the wrap adds no characters to
      the quote. A term that the glossary defines under another variant (`aze` under `bund`) is not reported.
    - **SESSION NOTE** - each piece of visible text addressed to the person changing the record rather than
-     the person reading it: a `Grounds:` or `Evidence:` field; a spec-kit feature number, a task id (`T41`), a
+     the person reading it: a `Grounds:` or `Evidence:` field; a feature number, a task id (`T41`), a
      spec directory, a test, a make target, a script; an engine identifier - a constant, a function, a knob's
      code name, a module path; a fetch verdict (`READ`, `SUMMARY-ONLY`, `UNFETCHABLE`, `NOT-FOUND`,
      `CONTRADICTED`, `leftover`, `not re-sourced`); an instruction to a future session ("do not re-use this

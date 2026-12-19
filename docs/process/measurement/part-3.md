@@ -54,7 +54,7 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
 
 ## 9. Porting to another workflow
 
-This section is for a team that does not use spec-kit and wants the same breakdown at the level of merge requests. The concepts carry
+This section is for a team that does not plan its work in such features and wants the same breakdown at the level of merge requests. The concepts carry
 over; the project's names do not.
 
 **The mapping.**

@@ -2,7 +2,7 @@
 
 ## The decision
 
-A new spec-kit feature is filed, even to a branch, only with the GM's approval in his own words, and a push may not reopen a closed feature or hide new open work in it without that approval; a feature the GM asked to be filed is approved by the asking, and an overflow feature - a successor claimed from a feature at its task cap - needs no new approval. The GM, 2026-10-10, 2026-10-18 and 2026-12-18. The record of his words: `specs/377-feature-filing-needs-approval/request.md`, `specs/452-building-plan-followups/request.md` and `specs/489-lane-builder-followups-2/request.md`.
+A new feature is filed, even to a branch, only with the GM's approval in his own words, and a push may not reopen a closed feature or hide new open work in it without that approval; a feature the GM asked to be filed is approved by the asking, and an overflow feature - a successor claimed from a feature at its task cap - needs no new approval. The GM, 2026-10-10, 2026-10-18 and 2026-12-18. The record of his words: `specs/377-feature-filing-needs-approval/request.md`, `specs/452-building-plan-followups/request.md` and `specs/489-lane-builder-followups-2/request.md`.
 
 ## Its guards
 

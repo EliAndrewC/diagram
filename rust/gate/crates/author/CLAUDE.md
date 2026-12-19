@@ -9,5 +9,5 @@ so two tasks noting different entries edit different lines; add an entry as its 
 
 | crate | look here when | builds on |
 |---|---|---|
-| `author` | the authoring tools (T135, `ask:449-phase3-remainder`): `l7r-gate claim` (`claim.rs`, `make claim` and spec-kit's `create-new-feature.sh`; its lock and mirror `core`'s `record::repo`, shared with `make download-add`), `trial-start` and `trial-review` (`trial.rs`, the trial claiming in process), `patch` (`patch.rs`, the anchored-edit sweep); | core |
+| `author` | the authoring tools (T135, `ask:449-phase3-remainder`): `l7r-gate claim` (`claim.rs`, `make claim` and `create-new-feature.sh`; its lock and mirror `core`'s `record::repo`, shared with `make download-add`), `trial-start` and `trial-review` (`trial.rs`, the trial claiming in process), `patch` (`patch.rs`, the anchored-edit sweep); | core |
 |  | `speckit feature-dir` and `speckit presets` (`speckit.rs`, `.specify/scripts/bash/common.sh`'s inline Python, T143) |  |

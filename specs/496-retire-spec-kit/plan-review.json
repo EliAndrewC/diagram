@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T15 (spec FR-008, US3 scenario 4: the live documents give our own route)": {
+   "sha256": "336f73fe7c84d25ee8b9fa635863ffc687efa48a1ca6d1eaa0726b673388ae7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "6e201b7a2e2687ccdbe963d2f9bed1a5fc9a5d9626321605eb0b90bec939a026",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -271,6 +283,77 @@
      "summary": "The session files the task lines from the list in order",
      "class": "within",
      "why": "Bookkeeping that changes no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T15 (spec FR-008, US3 scenario 4: the live documents give our own route)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-1 search space",
+     "summary": "Live documents are the tracked .md files outside specs/, docs/records/, docs/gm-rulings/ and Spec Kit's own files, found by git grep for three spellings in any case",
+     "class": "within",
+     "why": "FR-008 reaches live documents; the folders left out are records and the GM's own words, which FR-005 excepts, and files T16 deletes. Code comments are FR-011's, and SC-007 searches every live file after the rename."
+    },
+    {
+     "id": "T15-2 route in one place",
+     "summary": "The route stands whole in spec-kit-and-reviews/part-1.md; CLAUDE.md and part-3 give it in a line and link there",
+     "class": "within",
+     "why": "FR-008 asks that documents give our own route, CLAUDE.md first; a line and a link does so, and where the full text stands is the plan's."
+    },
+    {
+     "id": "T15-3 names dropped, rules kept",
+     "summary": "Every other sentence loses the name alone; no rule and no file is deleted",
+     "class": "within",
+     "why": "FR-008's own second sentence and D6; the constitution's rules wait on the inventory."
+    },
+    {
+     "id": "T15-4 templates' home",
+     "summary": "No copying tool is built; spec-amend's contract says it starts a first spec and plan from the template and never over an existing file",
+     "class": "within",
+     "why": "The task line asks for a home or a reason none is needed, and this gives both. It keeps the work going without Spec Kit's scripts, as FR-012 and his 'keep doing more or less what we are doing' ask."
+    },
+    {
+     "id": "T15-5 the two exports",
+     "summary": "The paragraph explained by common.sh now says what our own tools read; the rule to export both SPECIFY_* names stands",
+     "class": "within",
+     "why": "FR-008 repoints the explanation away from a script that goes; the GM said on 2026-12-18 that names holding 'specify' need not change."
+    },
+    {
+     "id": "T15-6a left: GM's quoted words",
+     "summary": "The GM's quoted words keep the name",
+     "class": "within",
+     "why": "FR-005's exception, which SC-007 applies to this search."
+    },
+    {
+     "id": "T15-6b left: the audit row",
+     "summary": "docs/process/audits/measurement-doc-reading/part-1.md row A4 keeps the name as the record of a reading",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 lists its records by place and docs/process/audits/ is not among them, so this adds one. The row reports what a past reading found, which is the class FR-005 already excepts because it says what was so when written; rewording it would misreport the reading. It directs nobody to Spec Kit, so his purpose, our own process in its place, is untouched. This covers that one row, not the audits folder."
+    },
+    {
+     "id": "T15-6c left until a later task",
+     "summary": "The 'spec-kit step' bucket and make speckit-todo until T22, links to spec-kit-and-reviews until T13, the Folders line, l7r-gate speckit index lines and unused templates until T16, the Makefile help until T23",
+     "class": "within",
+     "why": "Order, not exclusion: each goes in a named task. The document must match the words the code writes until FR-011's rename after the split, and D6 puts the Folders line, l7r-gate speckit and the templates in T16."
+    },
+    {
+     "id": "T15-7 printed messages",
+     "summary": "Program messages naming Spec Kit are not changed here; filed as T29, waiting on 494's split and landing before T24",
+     "class": "within",
+     "why": "They are code, not live documents, and the GM approved renaming in code after the split. The work is filed with an order, so nothing is left out of the feature."
+    },
+    {
+     "id": "T15-8 order and exits",
+     "summary": "CLAUDE.md first, all before T16, one landing; done when the search run again gives only the hits listed as left",
+     "class": "within",
+     "why": "FR-008's and D6's order, with a check that enforces what FR-008 asks."
     }
    ]
   }

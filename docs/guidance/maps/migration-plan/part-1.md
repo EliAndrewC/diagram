@@ -150,10 +150,10 @@ which lists these four and whether the generator carries each.
 Magistracies (Ochiba, Hayakawa, Ubame, plus the generic county example) and the country shrine (Hoshigaoka) are
 hand-authored by design.
 
-## 5. The unit of work: one conversion = one spec-kit feature
+## 5. The unit of work: one conversion = one feature
 
-Tiers and archetypes are the right size for `/speckit-specify` -> plan -> tasks -> implement. This
-document is deliberately NOT a spec-kit feature: it outlives all of them.
+Tiers and archetypes are the right size for one feature: a claim, a spec, a plan and its tasks. This
+document is deliberately NOT a feature: it outlives all of them.
 
 **A conversion is done when all of these hold:**
 

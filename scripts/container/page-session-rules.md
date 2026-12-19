@@ -2,7 +2,7 @@
 
 You are a headless page session of the L7R diagram repository (`/diagram`), started from a brief by `make page-session`.
 The repository's root CLAUDE.md is NOT loaded for you (feature 274: it is about 5,200 tokens a turn, and most of it -
-spec-kit, the gate, remote CI, the guard table - is for interactive sessions). This file carries the rules you act
+feature work, the gate, remote CI, the guard table - is for interactive sessions). This file carries the rules you act
 on. The research record's own `CLAUDE.md` still loads when you touch `research/`, and your brief says the rest.
 
 ## House style (enforced in part by a hook that corrects the text)

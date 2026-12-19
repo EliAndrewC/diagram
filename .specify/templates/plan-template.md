@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
+**Note**: `spec-amend` starts a feature's first plan from this template (`docs/process/spec-kit-and-reviews/part-1.md`, "The route").
 
 ## Summary
 
@@ -69,7 +69,7 @@ reason (the work budget's rules, feature 443). A timing is recorded as evidence,
 
 Each gate must be marked PASS, N/A (with one-line justification), or DEFERRED
 (with a Complexity Tracking entry). DEFERRED gates require explicit GM
-approval before /speckit-tasks may run.
+approval before the tasks are filed.
 
 - **I. Accessibility-First Viewports**: NOT APPLICABLE in this repository
   (constitution 2.0.0) - it governs gm-assistant's webapp. Write "N/A - no
@@ -225,12 +225,12 @@ in the plan output before proceeding to Phase 0.
 
 ```text
 specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+├── plan.md              # This file
+├── research.md          # Phase 0 output
+├── data-model.md        # Phase 1 output
+├── quickstart.md        # Phase 1 output
+├── contracts/           # Phase 1 output
+└── tasks.md             # Phase 2 output (each task filed by `make task-add`)
 ```
 
 ### Source Code (repository root)

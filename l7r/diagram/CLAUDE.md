@@ -56,7 +56,7 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/guidance/engine/interactive-page.md`](../../docs/guidance/engine/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
 
-Deferred engineering is filed as spec-kit features; `make speckit-todo` lists the open ones. The append-only run
+Deferred engineering is filed as features; `make speckit-todo` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
 (`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); their documentation is `docs/records/`.
 

@@ -64,8 +64,9 @@ reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/pr
 Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/process/spec-kit-and-reviews.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
-- Feature work is a spec-kit feature (`/speckit-specify` -> plan -> tasks -> implement); a tweak is done directly. A number
-  comes from `make claim SLUG=<slug>` (export both lines it prints).
+- Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
+  `request.md`, the spec and its `spec-fidelity` review, the plan sections, the tasks
+  (`docs/process/spec-kit-and-reviews/part-1.md`, "The route"); a tweak is done directly.
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make speckit-todo` lists what is open.
 - A builder's brief is SIZED (one task, at most three jobs) and opens with `make builder-brief T= F= KIND=`'s block; a

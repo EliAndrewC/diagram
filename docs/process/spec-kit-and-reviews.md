@@ -1,8 +1,8 @@
-# Spec-kit hooks and the subagent-check TDD procedure
+# Feature work and the subagent-check TDD procedure
 
 *Project reference, split out of [`../CLAUDE.md`](../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
-**Load this file when:** the GM asks for a new rule that a REVIEW SUBAGENT should enforce (settlement-review, building-review), or you need the spec-kit auto-commit hook details.
+**Load this file when:** the GM asks for a new rule that a REVIEW SUBAGENT should enforce (settlement-review, building-review), or you need how feature work goes: its route, its reviews and the GM's rulings on them.
 
 ---
 
@@ -16,7 +16,7 @@
 
 **Gotcha (harness behavior)**: agent definitions are snapshotted when the session registers them - mid-session edits to `.claude/agents/*.md` do NOT reach agents launched by type, which silently invalidates the TDD run. When iterating on an agent definition, launch a `general-purpose` agent instructed to Read the definition file and adopt it; the registered type picks up the changes next session.
 
-**Spec-kit hooks**: `.specify/extensions.yml` defines auto-commit hooks before each spec-kit step. Spec-kit work happens inside the session's own worktree (`/diagram/.worktrees/coordinator`; [`worktrees.md`](worktrees.md), "The layout"), where committing is the session's job - the auto-commit hooks may run there. Never run them against the checkout `/diagram` or `/host-l7r-repo`.
+**Where feature work is committed**: inside the session's own worktree (`/diagram/.worktrees/coordinator`; [`worktrees.md`](worktrees.md), "The layout"), where committing is the session's job - never in the checkout `/diagram` or `/host-l7r-repo`.
 
 ---
 
@@ -24,7 +24,7 @@
 
 This file is split by its own headings into 4 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
 
-- [part-1.md](spec-kit-and-reviews/part-1.md): The spec-kit doctrine in full; The trial form (feature 438)
+- [part-1.md](spec-kit-and-reviews/part-1.md): The feature-work doctrine in full; The trial form (feature 438)
 - [part-2.md](spec-kit-and-reviews/part-2.md): Regressions and defects: the full rule; Measured, enforced, escalated (feature 375); Review subagents; Models tried
 - [part-3.md](spec-kit-and-reviews/part-3.md): The development workflow of the root CLAUDE.md, in full
 - [part-4.md](spec-kit-and-reviews/part-4.md): The development workflow of the root CLAUDE.md, in full (continued)

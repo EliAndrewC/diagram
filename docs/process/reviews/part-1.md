@@ -40,7 +40,7 @@ the gate redraws the maps not current (`reviews owed --check-drawn`, naming the 
 left, the element maybe new to it), and there a commit `Occasion:` line naming such an element answers nothing, so placement code
 only such lines declared is refused as undeclared; a commit's `Occasion:` line so formed owes nothing, answers nothing and is a problem
 line, never refused, since a commit message cannot be rewritten (449 T238). A TWEAK -
-a change done directly, with no spec-kit feature - declares in its commit message instead, one `Occasion: <occasion>: <argument>`
+a change done directly, with no feature - declares in its commit message instead, one `Occasion: <occasion>: <argument>`
 line (GM 2026-10-01, the household shrine's torii); and a landed feature's section is not read again once every task is ticked; a feature that lands batch by batch owes only the lines its batch added, a line already on main having been judged at its push (feature 374 batch 4). The research
 behind the table is `specs/294-settlement-review-rethink/research.md` R1: every check of the three contracts sorted by what it
 needs and when its answer changes, and what a placer or a test now holds instead.

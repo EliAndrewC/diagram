@@ -2,7 +2,7 @@
 
 **Load this file when:** you are about to change how work is organized - running builders, landings, claims rounds or page
 sessions in parallel; clones against worktrees (decided 2026-11-26, superseded by 463's layout); starting work before a plan
-review is final; the tooling's run time; long-running against small features; what must be a spec-kit feature - or the GM
+review is final; the tooling's run time; long-running against small features; what must be a feature - or the GM
 asks why we work the way we do, or reopens one of these questions.
 
 *Reading the dated records (463 T165):* each entry keeps the words of its day. Where one written before 2026-12-02 names the

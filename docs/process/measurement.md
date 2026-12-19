@@ -15,7 +15,7 @@ the reference table at the end names the module and a test for each concept.
 **Words this file uses.** The project's own terms, defined once here:
 
 - **The GM**: the human who owns the project and sets its goals; his rulings are quoted verbatim below.
-- **Feature, task**: work is planned with spec-kit (a specification, a plan and a numbered task list, `tasks.md`, per feature,
+- **Feature, task**: work is planned by feature (a specification, a plan and a numbered task list, `tasks.md`, per feature,
   under `specs/<NNN-slug>/`). A task is one box of that list, named `<feature> T<n>`, for example `479 T32`. A task is the unit the
   time breakdown is keyed on.
 - **Main session** (also the coordinating session): the Claude Code session the GM talks to. It hands tasks to builders and runs

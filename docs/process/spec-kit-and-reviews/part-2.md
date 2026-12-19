@@ -1,4 +1,4 @@
-# Spec-kit hooks and the subagent-check TDD procedure - part 2 of 4
+# Feature work and the subagent-check TDD procedure - part 2 of 4
 
 Part 2 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
