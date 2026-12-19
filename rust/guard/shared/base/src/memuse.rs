@@ -48,6 +48,7 @@ pub const REFUSE_FRAC: f64 = 0.7;
 pub const FRESH_S: u64 = 60;
 // The bytes read back from the samples file's end for its newest row. GUESS: a row was about 2.5 KB on 2026-12-02 (three other
 // containers), so 64 KiB holds the last whole row many times over.
+// PROCESS: GUESS
 const TAIL: u64 = 64 << 10;
 // Bytes in a GiB.
 pub const GIB: f64 = 1_073_741_824.0;
