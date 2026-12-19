@@ -46,3 +46,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T27 [kind: docs/tooling] two documents still state what the map-review tooling no longer does: docs/process/reviews/part-1.md line 59 says the stop hook holds the turn while an owed unit has no dispatch, retired by feature 383 (pair_hooks.rs stop holds only a refused dispatch, REVIEW_OWED_ON_OCCASION.dispatch_answered); .specify/memory/constitution.md names the deleted scripts/reviews/review_owed.py, replaced by l7r-gate reviews owed (449 T89); found by 495 T23, 2026-12-19
       research: rendering
+- [ ] T28 [kind: docs/tooling] REVIEW_OWED_ON_OCCASION process-format fix round 1 of T23: /diagram/.git/l7r-close-out/495-T23-format1.md, the findings verdict-apply set aside: behavior_named at docs/process/REVIEW_OWED_ON_OCCASION/why.md
+      research: rendering
