@@ -181,3 +181,70 @@ fn a_deletion_the_base_never_made_is_not_held() {
         ]))
     );
 }
+
+// The file the work moves in the cases below, at its base's path and at the work's.
+const OLD: &str = "rust/shared/src/policy/bundle.rs";
+const NEW: &str = "rust/shared/queue/src/policy/bundle.rs";
+
+// 494 T40's shape: the module's text, its crate and its directory the base's or the work's; most of it the same in both, as the real
+// two were (95% and 93%), so git reads the move as one.
+fn module(krate: &str, dir: &str) -> String {
+    let rest: String = (0..20)
+        .map(|n| format!("// What stands, line {n}.\n"))
+        .collect();
+    format!("{rest}// The bundle is at most [`{krate}::brief::JOBS_MAX`] tasks.\nuse std::path::Path;\n\npub fn touches(line: &str) -> bool {{\n    {krate}::brief::mechanism(line)\n}}\n\npub fn file() -> &'static Path {{\n    Path::new(\"{dir}/src/policy.rs\")\n}}\n")
+}
+
+// The base holding [`OLD`], the builder's commit moving it to [`NEW`] as `text`, then - where `retired` - the base deleting it at
+// the old path; the work applied onto the base and its copy dropped from the tree. The tree and the commit.
+fn moved_away(tag: &str, text: &str, retired: bool) -> (TempDir, PathBuf, String) {
+    let (dir, root, builder) = super::trees(tag);
+    let was = module("crate", "rust/shared");
+    commit(&root, "the module", &[(OLD, &was)]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["merge", "-q", "--ff-only", &tip]);
+    git(&builder, &["rm", "-q", "--", OLD]);
+    commit(&builder, "T40: the split", &[(NEW, text)]);
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    if retired {
+        git(&root, &["rm", "-q", "--", OLD]);
+        git(&root, &["commit", "-qm", "the base retires it"]);
+    }
+    let applied = apply(&root, &sha, false);
+    assert_eq!(matches!(applied, Ok(Applied::Conflict(_))), retired);
+    git(&root, &["rm", "-q", "-f", "--", NEW]);
+    (dir, root, sha)
+}
+
+// What the no-commit form's end says where the work's copy at [`NEW`] is dropped and not held.
+fn dropped() -> Result<Result<usize, Vec<String>>, String> {
+    Ok(Err(vec![format!(
+        "the working tree does not hold the applied commit's {NEW}"
+    )]))
+}
+
+// A FILE THE WORK MOVED AND THE BASE DELETED (494 T54): 494 T40 moved `policy/bundle.rs` into a new crate, re-pathed alone, while
+// 494 T43 deleted it at its old path; the deletion kept, T40's hand-in read as dropping its own file and cost an arbiter's ruling
+// (ask:494-t40-bundle-deleted). The deletion is found at the path the work moved the file from, so it is held.
+#[test]
+fn a_file_the_work_moved_and_the_base_deleted_is_held() {
+    let text = module("l7r_lane", "rust/shared/queue");
+    let (_dir, root, sha) = moved_away("held-moved-deleted", &text, true);
+    assert_eq!(verified(&root, &sha, &[]), Ok(Ok(2)));
+}
+
+// ...and one the work changed beyond its paths is the work's own, lost: refused, named.
+#[test]
+fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
+    let text = module("l7r_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
+    let (_dir, root, sha) = moved_away("held-moved-changed", &text, true);
+    assert_eq!(verified(&root, &sha, &[]), dropped());
+}
+
+// ...as is a moved file the base still holds at its old path: no deletion to keep.
+#[test]
+fn a_moved_file_the_base_still_holds_dropped_from_the_tree_is_not_held() {
+    let text = module("l7r_lane", "rust/shared/queue");
+    let (_dir, root, sha) = moved_away("held-moved-standing", &text, false);
+    assert_eq!(verified(&root, &sha, &[]), dropped());
+}

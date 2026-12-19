@@ -519,3 +519,40 @@ fn a_hand_in_waits_out_a_lock_another_process_holds_on_staging() {
     assert_eq!(w.tip(&format!("{tip}^")), was);
     assert!(w.ticked_at(&tip, "T01"));
 }
+
+// 494 T54: T01 moves a module into another crate, its paths alone changed, while `staging` deletes it at the old path; the builder
+// keeps the deletion and the resumed hand-in goes onto `staging`. Red on the old code: the resume refused the moved copy as the
+// work's own file dropped (494 T40's hand-in, 2026-12-19).
+#[test]
+fn a_hand_in_that_moved_a_file_staging_deleted_is_handed_in_without_it() {
+    let w = World::new("flow-hand-in-moved-deleted");
+    let (old, new) = ("rust/a/src/q/kept.rs", "rust/b/src/q/kept.rs");
+    let rest: String = (0..20).map(|n| format!("// Line {n}.\n")).collect();
+    let text = |krate: &str| {
+        format!("{rest}// The module the split moves.\npub fn kept(line: &str) -> bool {{\n    {krate}::brief::mechanism(line)\n}}\n")
+    };
+    let on_staging = |subject: &str| {
+        git(&w.root, &["add", "-A"]);
+        git(&w.root, &["commit", "-qm", subject]);
+        git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    };
+    put(&w.root, old, &text("crate"));
+    on_staging("the module");
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["rm", "-q", "--", old]);
+    on_staging("the module retired");
+    git(&w.tree, &["rm", "-q", "--", old]);
+    put(&w.tree, new, &text("l7r_lane"));
+    let stopped = w.hand_in();
+    assert_ne!(stopped.code, 0, "{}", stopped.stdout);
+    assert!(stopped.stderr.contains(new), "{}", stopped.stderr);
+    git(&w.tree, &["rm", "-q", "--", new]);
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
+    let held = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", &tip, "--", old, new],
+    );
+    assert_eq!(held, "");
+}

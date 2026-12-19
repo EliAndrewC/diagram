@@ -82,6 +82,7 @@ mod added;
 pub(super) mod apply;
 mod boxes;
 mod crossed;
+mod deleted;
 pub(super) mod ledger;
 pub(in crate::land) mod once;
 pub(super) mod overlap;
@@ -576,8 +577,8 @@ fn ruled(
 // A file a RULE resolved is held whatever its text: the rule's result can be the clone's own (a page regenerated to what the clone
 // had, records the clone already held), which the pick's commit then does not touch.
 //
-// A file the base deleted where the commit changed it, and the resolution kept deleted, is held (477 T65) - where the merge base
-// of `before` and the commit held it, so the base did delete it (477 T70).
+// A file the base deleted where the commit changed it, or moved it and changed its paths alone, and the resolution kept deleted, is
+// held ([`deleted::kept`], 477 T65, 494 T54).
 //
 // In the no-commit form (461 T05) HEAD never moves: the file is held where the WORKING TREE holds it - changed there against `before`
 // (HEAD), or at the commit's content (a file the commit deletes held where the working tree lacks it too).
@@ -638,24 +639,11 @@ pub(super) fn missing(
             Form::NoCommit => (1, String::new()),
         };
         let ruled = kept.iter().any(|k| k.starts_with(&format!("{path} (")));
-        // A DELETION THE RESOLUTION KEPT (477 T65): a file the commit's parent held, the base (`before`) has deleted and the tree
-        // lacks too - a modify/delete conflict, which git never merges, resolved by hand as the base's deletion (479 T18,
-        // scratch 0bb1beb9ab, 2026-12-07) - is held: no rule names it, and the commit's change to it has no file left to stand in.
-        // The base must have HELD it to delete it (477 T70, the tier review's f336): the merge base of `before` and the commit holds
-        // the file, else a builder's edit to a file its start held and the landing tree never received would pass dropped; no
-        // merge base asks nothing and holds nothing
-        let kept_deletion = |held: &(i32, String)| -> Result<bool, String> {
-            if held.0 == 0 || blob(before)?.0 == 0 || blob(&format!("{sha}^"))?.0 != 0 {
-                return Ok(false);
-            }
-            let (rc, base) = git(root, &["merge-base", before, sha])?;
-            Ok(rc == 0 && blob(base.trim())?.0 == 0)
-        };
         if !ruled
             && !moved.contains(path)
             && held != blob(sha)?
             && !change_held(root, sha, path, form)?
-            && !kept_deletion(&held)?
+            && !(held.0 != 0 && deleted::kept(root, before, sha, path)?)
         {
             lacks.push(path.clone());
         }

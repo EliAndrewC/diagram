@@ -1347,6 +1347,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T54 (494 T40's hand-in refused over two files it had moved and `staging` had deleted; ask:494-t40-bundle-deleted, 2026-12-19)": {
+   "sha256": "3c2ff54adbd09ddcaf8df20dbb4de80ddf225d871cd847eee518853b6a5a1a94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "a7ae5d37e1b860c7ce0a6b61c3a0c9d37496b30bda4562d5fb7777110df8c905",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4095,6 +4107,65 @@
      "summary": "Shown to work by four red-first land cases with a held staging.lock and a lane flow case whose lock outlasts the commit by half a second",
      "class": "within",
      "why": "The task line asks for red-first with a held lock; these tests enforce the requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T54 (494 T40's hand-in refused over two files it had moved and `staging` had deleted; ask:494-t40-bundle-deleted, 2026-12-19)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-module",
+     "summary": "The kept-deletion rule moves from carry.rs to carry/deleted.rs.",
+     "class": "within",
+     "why": "A code-placement choice under the 1,000-line bar; it changes nothing of what was asked."
+    },
+    {
+     "id": "T54-D1",
+     "summary": "Where the commit's parent lacks the file, the deletion is looked for at the path the commit moved it from, as git reads renames; 477 T65's and T70's conditions stand.",
+     "class": "within",
+     "why": "The task line's own words: follow the hand-in's rename back to the path its base had. request.md holds no words of the GM on T54, so the task line (the session's build) and ask:494-t40-bundle-deleted are what was asked here."
+    },
+    {
+     "id": "T54-D2",
+     "summary": "The work's copy must be the merge base's text with its paths alone changed; anything else is refused with the file named. The merge base's text is used, not the commit's parent's.",
+     "class": "within",
+     "why": "The task line: kept where the copy differs from the base by re-pathing alone, else refuse as now and name the file. Comparing with the merge base is what the line says and catches an edit the parent held."
+    },
+    {
+     "id": "T54-D3",
+     "summary": "Paths alone: word-for-word and space-for-space the same, but for a word that is a path of one kind in both (a Rust path from the project's crates to an item of one name, or a file path of one top directory and extension); the file's own name may differ.",
+     "class": "within",
+     "why": "It defines the task line's re-pathing alone. The changed file name fits the ruling's finding that T40's files differ only in crate and path renames; the ruling names no line, so that support is by implication."
+    },
+    {
+     "id": "T54-D4",
+     "summary": "A line the formatter rewrapped, or an import regrouped, is not read as a path change: such a hand-in is refused and answered by a ruling, as today.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves out copies whose only other change follows from the re-pathing. Both cases, the rewrapped line and the regrouped import, are changes beyond the paths, and the task line already settles those: re-pathing alone, else refuse as now and name the file. The purpose holds: the case asked for (T40's) is accepted, by the plan's red-first tests, and the rest keeps today's named refusal and its ruling route, with no new wrong outcome. It does not rest on the cost of the lenient reading."
+    },
+    {
+     "id": "T54-D5",
+     "summary": "A file the base itself moved is read as one it deleted, as 477 T65 already reads it.",
+     "class": "within",
+     "why": "Keeps the existing rule's reading at the old path; D2 still refuses any copy holding an edit, so only re-pathing is given up."
+    },
+    {
+     "id": "T54-claims-index",
+     "summary": "docs/process/claims-index.json is not edited, as it no longer names the deleted bundle.rs.",
+     "class": "within",
+     "why": "The task line asks for the stale name cleared; by the plan's dated grep count it is gone from this tree and from staging, so the asked state holds."
+    },
+    {
+     "id": "T54-checklist",
+     "summary": "Exits, one-landing budget, and the done test: the moved file deleted by the base is held; with a line of code changed, or still standing in the base, it is refused.",
+     "class": "within",
+     "why": "The done test enforces both halves of the task line, red first as it asks."
     }
    ]
   }
