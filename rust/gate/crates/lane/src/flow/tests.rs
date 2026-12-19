@@ -25,6 +25,7 @@ mod held_idle;
 mod landing;
 mod merge_back;
 mod moved;
+mod onto_staging;
 mod promotion;
 mod repair;
 mod replay;

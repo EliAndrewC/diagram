@@ -157,8 +157,11 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     let base = land::hand_in_followed_base(args, &here());
     // a hand landing places and lifts the lane's hold itself (461 T160)
     let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
-    let serves = l7r_lane::lane_wake::serves_hand_ins(&base);
-    let staged = matches!(base, Ok(l7r_base::builder_pool::Base::Staged));
+    // 494 T56: a tree only brought onto `staging` handed nothing in, so no runner starts
+    let var = |k: &str| std::env::var(k).unwrap_or_default();
+    let handed = !land::hand_in_onto_staging_asked(args, &var);
+    let serves = handed && l7r_lane::lane_wake::serves_hand_ins(&base);
+    let staged = handed && matches!(base, Ok(l7r_base::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
     let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
     let reply = l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, &here(), &exe());

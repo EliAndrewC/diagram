@@ -44,7 +44,7 @@ mod waived;
 mod wording;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
-const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
+pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
 const DONE: &str = "refs/l7r/done/9001-T01";
 
 fn with_line(line: &str) -> String {
@@ -81,7 +81,7 @@ fn register(root: &Path, held: builder_pool::Tree) {
 }
 
 // A commit of `files` in `tree`.
-fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
+pub(super) fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
     for (rel, text) in files {
         put(tree, rel, text);
     }
@@ -90,7 +90,7 @@ fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
 }
 
 // The tree brought to the clone's HEAD, as a handout brings it.
-fn handed_out(root: &Path, tree: &Path) {
+pub(super) fn handed_out(root: &Path, tree: &Path) {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(tree, &["checkout", "-q", "--detach", &head]);
 }
@@ -106,12 +106,12 @@ fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
 }
 
 // Whether the clone holds `name`.
-fn holds(root: &Path, name: &str) -> bool {
+pub(super) fn holds(root: &Path, name: &str) -> bool {
     !git(root, &["for-each-ref", "--format=%(refname)", name]).is_empty()
 }
 
 // The tree's own hand-in files.
-fn files(tree: &Path) -> PathBuf {
+pub(super) fn files(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-hand-in")
 }
 

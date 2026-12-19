@@ -110,6 +110,11 @@ pub(super) fn into_msg(msg: &str, given: &str) -> String {
         return msg.to_owned();
     }
     let line = format!("Handed in under the round arbiter's {trigger} ({VAR}=): each file its ruling names held at the verified end, its change the base's already; every other check asked");
+    with_line(msg, &line)
+}
+
+// `msg` with `line` after its subject and before its body.
+pub(super) fn with_line(msg: &str, line: &str) -> String {
     let msg = msg.trim();
     let (subject, body) = msg.split_once('\n').unwrap_or((msg, ""));
     let body = body.trim();

@@ -91,7 +91,6 @@ use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
 use l7r_gate_task::builder_tree;
 use l7r_gate_task::tick::Section;
-use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
 use l7r_queue::builder_queue::repairs;
@@ -193,16 +192,24 @@ pub(super) fn cli_with(
         Err(why) => return said(why, 2),
     };
     let (moved, ruled) = (var(relocated::VAR), var(waived::VAR));
+    let reverted = var(reverted::VAR);
+    let named = Named {
+        moved: &moved,
+        ruled: &ruled,
+        reverted: &reverted,
+        bring: false,
+    };
+    // 494 T56: the work brought onto `staging`'s tip and left there uncommitted
+    if onto_staging::given(var) {
+        return onto_staging::run(args, cwd, named);
+    }
     // 477 T537: a hand-in under the round arbiter's ruling says so in its message
-    let msg = waived::into_msg(&msg, &ruled);
+    let msg = reverted::into_msg(&waived::into_msg(&msg, &ruled), &reverted);
     run_named(
         args,
         cwd,
         (&msg, &guard),
-        Named {
-            moved: &moved,
-            ruled: &ruled,
-        },
+        named,
         &base(cwd),
         &asking(fix_of(var)),
     )
@@ -363,8 +370,7 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     reasons
 }
 
-// No first pass: nothing refused (the tests' clear pass).
-#[cfg(test)]
+// No first pass: nothing refused (a tree only brought onto `staging`, 494 T56, and the tests' clear pass).
 pub(super) fn none(_: &Asked) -> Vec<String> {
     Vec::new()
 }
@@ -534,10 +540,14 @@ impl Hand<'_> {
 // What the resolver names on the resume for the verified end to hold: `MOVED=`, each file whose change it moved into another, as
 // `<file>=<to>` (477 T90, `relocated.rs`); `RULED=`, the round arbiter's trigger whose ruling names the files dropped (477 T537,
 // `waived.rs`).
-#[derive(Clone, Copy)]
+// `REVERTED=`, the base's reverts that took out the code a change edits (494 T56, `reverted.rs`); `bring`, the work left on
+// `staging`'s tip with no hand-in (494 T56, `onto_staging.rs`).
+#[derive(Clone, Copy, Default)]
 pub(super) struct Named<'a> {
     pub moved: &'a str,
     pub ruled: &'a str,
+    pub reverted: &'a str,
+    pub bring: bool,
 }
 
 // [`run_named`] with no ruling named: the tests' door.
@@ -549,7 +559,10 @@ pub(super) fn run(
     base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
-    let named = Named { moved, ruled: "" };
+    let named = Named {
+        moved,
+        ..Named::default()
+    };
     run_named(args, cwd, (msg, guard), named, base, first)
 }
 
@@ -578,7 +591,10 @@ pub(super) fn run_named(
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
-    let done = if fixup::is(&f) {
+    let stays = named.bring.then(|| onto_staging::refused(&f)).flatten();
+    let done = if let Some(refusal) = stays {
+        Ok(refusal)
+    } else if fixup::is(&f) {
         fixup::handed(&f, first)
     } else if integrate::is(&f) {
         // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
@@ -711,7 +727,13 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     }
     // 468 T83: the commits since the tree's base (a carry by hand) are the hand-in's too, put back on a refusal
     let folded = since_base::fold(f, &hand.tree, base)?;
-    let unready = f.unready();
+    hand.held = onto_staging::remembered(&hand);
+    let clean = named.bring && must(&hand.tree, &["status", "--porcelain"])?.is_empty();
+    let unready = match named.bring {
+        true if clean => None,
+        true => f.unfit(),
+        false => f.unready(),
+    };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
         since_base::unfold(&hand.tree, folded.as_deref())?;
@@ -725,6 +747,9 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
     };
+    if clean {
+        return onto_staging::moved_clean(&hand);
+    }
     scratched(&mut hand, first)
 }
 
@@ -831,6 +856,7 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         &homes,
         hand.named.ruled,
     )?);
+    kept.extend(reverted::named(&hand.tree, &hand.sha, hand.named.reverted)?);
     let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
@@ -876,32 +902,6 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     Ok(reply)
 }
 
-// The re-run a stop prints (461 T164): `make builder-done`'s own form, but the gate script's wherever the tree's Makefile holds a
-// conflict's markers - make cannot parse it then (`missing separator`), so neither `make builder-done` nor `make guard-edit` runs
-// until it is resolved, and the Makefile is a guard file whose edit wants a permit: make guard-edit's own form is named beside it.
-// The script is the one the recipe picks: the clone's, stale allowed, at `staged` (462 T592), the tree's own elsewhere. WHY: 461
-// T130's builder (2026-11-28) was told to run `make builder-done` over a Makefile with markers and resumed by calling the script.
-fn rerun(hand: &Hand) -> String {
-    let makefile = hand.tree.join("Makefile");
-    if !std::fs::read_to_string(&makefile).is_ok_and(|t| has_conflict(&t)) {
-        return hand.f.command();
-    }
-    let staged = hand.knob == Base::Staged;
-    // the coordinator's tree by the layout resolver (463 T048): the registry's entry in the develop branch layout - never the
-    // common directory's parent, which there is the main checkout
-    let top = if staged {
-        l7r_base::layout::Layout::from_common(hand.f.common()).coordinator()
-    } else {
-        hand.tree.clone()
-    };
-    format!(
-        "{} (make cannot parse the Makefile while its conflict's markers stand: edit it after {} permit grant {} \"<why>\" (make guard-edit's own form))",
-        hand.f.script_command(&top.join("scripts/gates/l7r-gate.sh"), staged),
-        hand.tree.join("scripts/hooks/l7r-guard.sh").display(),
-        makefile.display()
-    )
-}
-
 // What an apply (or a resume's end) came to, said; a verified one on to the commit.
 fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
@@ -913,6 +913,9 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
     match applied {
         Applied::Verified { resolved, .. } => {
             hand.ruled(&resolved)?;
+            if hand.named.bring {
+                return Ok(settled(hand.f, began, onto_staging::left(hand)?));
+            }
             committed(hand, first, began)
         }
         Applied::Conflict(stops) => Ok(settled(hand.f, began, said(format!("hand-in: STOPPED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, with a conflict no rule resolves: {} - resolve by hand each path not marked \"its rule would resolve it\" and `git -C {tree} add -- <path>` it (those marked are resolved by their rule when this runs again); the work is kept at {REFS}{}; then run it again: {again}\n", stops.join(", "), hand.key), 2))),
@@ -923,7 +926,7 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
         Applied::NotVerified { fails, resolved } => {
             // kept for the resume as a verified apply's is (461 T39): its end is asked again with this list
             hand.ruled(&resolved)?;
-            Ok(settled(hand.f, began, said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", relocated::told(&fails)), 1)))
+            Ok(settled(hand.f, began, said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", relocated::told(&fails) + &reverted::told(&hand.tree, &hand.sha, &fails)?), 1)))
         }
     }
 }
@@ -957,9 +960,14 @@ mod process_idents;
 mod record;
 use record::{record_refusal, RECORDS};
 mod md_size;
+mod onto_staging;
+pub use onto_staging::{asked as onto_staging_asked, crates_of};
 mod own_check;
 mod own_tick;
 mod relocated;
+mod rerun;
+mod reverted;
+use rerun::rerun;
 mod review_again;
 mod rows;
 pub(super) use rows::MARK;

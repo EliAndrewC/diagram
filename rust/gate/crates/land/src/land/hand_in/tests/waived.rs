@@ -16,7 +16,10 @@ use super::{commit, done, handed_out, landed, nothing_done, pool, CLONE};
 // 9001 T01's hand-in at the clone's HEAD, `RULED` given as `ruled`.
 fn handed(tree: &Path, ruled: &str) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let named = Named { moved: "", ruled };
+    let named = Named {
+        ruled,
+        ..Named::default()
+    };
     run_named(
         &args,
         tree,

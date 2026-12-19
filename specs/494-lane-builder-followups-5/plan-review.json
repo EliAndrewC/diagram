@@ -490,6 +490,105 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T56": {
+   "section_sha256": "635fbcd28a2280e38c529a6edfc50a82b27a0c133d42c63f464d9415502f6cdd",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "ONTO_STAGING=1 runs the hand-in's own apply and resume onto staging's tip and ends before markers, first pass, tick, commit and swap, printing the crates to check",
+     "class": "within",
+     "why": "The task line's form clause by clause: applied onto staging's tip, stopped uncommitted, a conflict named, crates printed, nothing handed in."
+    },
+    {
+     "id": "form-variable",
+     "summary": "A variable of make builder-done, not a new target",
+     "class": "within",
+     "why": "The task asks for 'a form of it'."
+    },
+    {
+     "id": "no-msg-guard",
+     "summary": "No MSG= or GUARD= asked; the recipe empties MSG",
+     "class": "within",
+     "why": "Nothing is committed, so neither is owed; emptying MSG keeps an older tool from handing in, which enforces 'nothing handed in'."
+    },
+    {
+     "id": "base-always-staging",
+     "summary": "The base is staging's tip whatever hand-in-base says",
+     "class": "within",
+     "why": "The task names staging's tip as the base."
+    },
+    {
+     "id": "refuse-build-half",
+     "summary": "A build half's tree is refused",
+     "class": "within",
+     "why": "461 D17 keeps a build half's commit off staging; the closing half's hand-in is the one that reaches it, and the block does not refuse the closing half. The task is about work about to reach staging."
+    },
+    {
+     "id": "refuse-fixup",
+     "summary": "A batch fix-up's tree is refused",
+     "class": "within",
+     "why": "As the block states, it is one commit on its batch's own ref and never goes on staging, so the task's purpose (compile on staging's tip before handing in there) does not reach it."
+    },
+    {
+     "id": "refuse-integrate-repair",
+     "summary": "An integrate repair's tree is refused; where staging moves after its handout, only its hand-in carries it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says 'a held tree' without exception, and a moved tip leaves this tree no other door than the hand-in, so it narrows. It does not gut the purpose: the handout already stands the tree on staging's tip, where its builder compiles before handing in. The ruling rests on the rest of the case: its merge or revert is in progress, and the form's scratch commit and no-commit apply cannot carry that state, so the rule is impossible there by this form's mechanism, not merely awkward."
+    },
+    {
+     "id": "clean-tree",
+     "summary": "A clean tree is moved to the tip",
+     "class": "within",
+     "why": "Bringing a held tree onto staging is the request; with no work yet, the move is all of it."
+    },
+    {
+     "id": "recorded-start",
+     "summary": "The registry's start and the task branch move to the tip",
+     "class": "within",
+     "why": "Needed for the later hand-in to read the base the work stands on (470 T36) and for a release to drop the branch (477 T13)."
+    },
+    {
+     "id": "first-work",
+     "summary": "The first scratch commit is kept so a late note stays marked late",
+     "class": "within",
+     "why": "Keeps 477 T49's existing behavior true after the new form; no new rule."
+    },
+    {
+     "id": "no-runners",
+     "summary": "The lane's and correctness tier's runners are not started",
+     "class": "within",
+     "why": "Follows from 'nothing handed in'."
+    },
+    {
+     "id": "revert-accounts",
+     "summary": "REVERTED= holds a file only where the named commit says it is a revert and took out a line the hunks stand on; the lane's 'eject: revert ' commits are recognized",
+     "class": "within",
+     "why": "The task's case is a change whose code the base has since reverted; a revert of other lines is not that case. The new sentence states that the lane's ejections, the named d79b388065 among them, are covered; it excludes nothing more."
+    },
+    {
+     "id": "resolver-names",
+     "summary": "The refusal names the revert and the command; nothing is held unasked",
+     "class": "within",
+     "why": "The task asks to 'name the revert and what to do', not to resolve it automatically."
+    },
+    {
+     "id": "crates-of-shared",
+     "summary": "lane_batch's crates_of copy calls the land crate's",
+     "class": "within",
+     "why": "One function serves the crates line the task asks for; no behavior added."
+    },
+    {
+     "id": "t57-apart",
+     "summary": "T57 (scripts/take-tip.sh) stays its own open task",
+     "class": "within",
+     "why": "Filed separately; T56's line does not name it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -733,6 +832,18 @@
   },
   "### T50 Approach (checklist part A)": {
    "sha256": "6792a23f17e6c59a1ec8e96b705caf91b8bcfffcb2135779051875f4d9cd53d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (494 T40 was brought onto staging in three hand-in runs, 2026-12-19; 489 T99's reverted test was read as dropped)": {
+   "sha256": "584db77c99f9a890d786ddbd3ddebb3938c68eaad22fdcc7bd833632f3319534",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "6cb5fc58cfabc8c116bcd27fbac9b7b13591176eb2e8b662b589199778d83782",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1987,6 +2098,195 @@
      "summary": "Red-first tests and the timing bar: refused with no entry, passes with one, the check 0.50 to 0.57 s and a spec-only diff 0.01 s",
      "class": "within",
      "why": "Covers the three cases the task line names, under its one second."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T56 (494 T40 was brought onto staging in three hand-in runs, 2026-12-19; 489 T99's reverted test was read as dropped)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-1",
+     "summary": "The form is ONTO_STAGING=1 on make builder-done, not a new target; a stop left by either form is resumed by the other",
+     "class": "within",
+     "why": "The task line asks for 'a form of it'. No words of the GM's in request.md speak to T56; it is judged against the task line (the session's build), 461 D17 and the spec, which adds no requirement (FR-001)."
+    },
+    {
+     "id": "T56-2",
+     "summary": "Ends before the markers, first pass, tick, commit and swap: work uncommitted, tree held, no MSG or GUARD asked, MSG emptied, no runners started, builder-checks printed for the changed crates",
+     "class": "within",
+     "why": "The task line: stops, uncommitted, with the crates to check after; nothing handed in."
+    },
+    {
+     "id": "T56-3",
+     "summary": "The base is always staging's tip, whatever hand-in-base says",
+     "class": "within",
+     "why": "The task line names staging's tip as the base."
+    },
+    {
+     "id": "T56-4a",
+     "summary": "A build half is refused",
+     "class": "within",
+     "why": "461 D17: a build half stays off staging and is kept on the base its tree started at, so it is not a hand-in onto staging's tip, which is what this is a form of."
+    },
+    {
+     "id": "T56-4b",
+     "summary": "A batch's fix-up is refused",
+     "class": "within",
+     "why": "The asked form prepares a hand-in onto staging's tip; a tree standing on a batch's base is not one. That it stands on a base of its own is the plan's statement: nothing in the bundle shows it, and it was not checked here."
+    },
+    {
+     "id": "T56-4c",
+     "summary": "An integrate repair is refused",
+     "class": "within",
+     "why": "As 4b, on its own base; likewise the plan's statement, not shown in the bundle and not checked here."
+    },
+    {
+     "id": "T56-5",
+     "summary": "A clean tree is moved to the tip rather than refused",
+     "class": "within",
+     "why": "The task line asks for a command that brings a held tree onto staging; a builder that has not begun is such a tree."
+    },
+    {
+     "id": "T56-6",
+     "summary": "The registry's recorded start and the task branch move to the tip",
+     "class": "within",
+     "why": "Keeps the later hand-in's built_on true to where the tree now stands; part of being on staging's tip."
+    },
+    {
+     "id": "T56-7",
+     "summary": "The first scratch commit is remembered so late notes stay marked late",
+     "class": "within",
+     "why": "Preserves 477 T49's behavior across the new stop; removes nothing asked."
+    },
+    {
+     "id": "T56-8",
+     "summary": "REVERTED= on the resume holds a file only where the named commit says it is a revert and took out a line the work's hunks stand on",
+     "class": "within",
+     "why": "The task line's case is a change whose code the base has since reverted; these two tests identify that case. That the ejection d79b388065 declares itself a revert is not shown in the bundle."
+    },
+    {
+     "id": "T56-9",
+     "summary": "The refusal names the revert and the command; nothing is held unasked",
+     "class": "within",
+     "why": "The task line: name the revert and what to do."
+    },
+    {
+     "id": "T56-10",
+     "summary": "crates_of is shared from the land crate",
+     "class": "within",
+     "why": "Serves naming the crates to check; no change of scope."
+    },
+    {
+     "id": "T56-11",
+     "summary": "T57's gap in scripts/take-tip.sh is left to T57",
+     "class": "within",
+     "why": "A separate open task, stated to share no code with this one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T56 (494 T40 was brought onto staging in three hand-in runs, 2026-12-19; 489 T99's reverted test was read as dropped)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "ONTO_STAGING=1 runs the hand-in's own apply and resume onto staging's tip and ends before markers, first pass, tick, commit and swap, printing the crates to check",
+     "class": "within",
+     "why": "The task line's form clause by clause: applied onto staging's tip, stopped uncommitted, a conflict named, crates printed, nothing handed in."
+    },
+    {
+     "id": "form-variable",
+     "summary": "A variable of make builder-done, not a new target",
+     "class": "within",
+     "why": "The task asks for 'a form of it'."
+    },
+    {
+     "id": "no-msg-guard",
+     "summary": "No MSG= or GUARD= asked; the recipe empties MSG",
+     "class": "within",
+     "why": "Nothing is committed, so neither is owed; emptying MSG keeps an older tool from handing in, which enforces 'nothing handed in'."
+    },
+    {
+     "id": "base-always-staging",
+     "summary": "The base is staging's tip whatever hand-in-base says",
+     "class": "within",
+     "why": "The task names staging's tip as the base."
+    },
+    {
+     "id": "refuse-build-half",
+     "summary": "A build half's tree is refused",
+     "class": "within",
+     "why": "461 D17 keeps a build half's commit off staging; the closing half's hand-in is the one that reaches it, and the block does not refuse the closing half. The task is about work about to reach staging."
+    },
+    {
+     "id": "refuse-fixup",
+     "summary": "A batch fix-up's tree is refused",
+     "class": "within",
+     "why": "As the block states, it is one commit on its batch's own ref and never goes on staging, so the task's purpose (compile on staging's tip before handing in there) does not reach it."
+    },
+    {
+     "id": "refuse-integrate-repair",
+     "summary": "An integrate repair's tree is refused; where staging moves after its handout, only its hand-in carries it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says 'a held tree' without exception, and a moved tip leaves this tree no other door than the hand-in, so it narrows. It does not gut the purpose: the handout already stands the tree on staging's tip, where its builder compiles before handing in. The ruling rests on the rest of the case: its merge or revert is in progress, and the form's scratch commit and no-commit apply cannot carry that state, so the rule is impossible there by this form's mechanism, not merely awkward."
+    },
+    {
+     "id": "clean-tree",
+     "summary": "A clean tree is moved to the tip",
+     "class": "within",
+     "why": "Bringing a held tree onto staging is the request; with no work yet, the move is all of it."
+    },
+    {
+     "id": "recorded-start",
+     "summary": "The registry's start and the task branch move to the tip",
+     "class": "within",
+     "why": "Needed for the later hand-in to read the base the work stands on (470 T36) and for a release to drop the branch (477 T13)."
+    },
+    {
+     "id": "first-work",
+     "summary": "The first scratch commit is kept so a late note stays marked late",
+     "class": "within",
+     "why": "Keeps 477 T49's existing behavior true after the new form; no new rule."
+    },
+    {
+     "id": "no-runners",
+     "summary": "The lane's and correctness tier's runners are not started",
+     "class": "within",
+     "why": "Follows from 'nothing handed in'."
+    },
+    {
+     "id": "revert-accounts",
+     "summary": "REVERTED= holds a file only where the named commit says it is a revert and took out a line the hunks stand on; the lane's 'eject: revert ' commits are recognized",
+     "class": "within",
+     "why": "The task's case is a change whose code the base has since reverted; a revert of other lines is not that case. The new sentence states that the lane's ejections, the named d79b388065 among them, are covered; it excludes nothing more."
+    },
+    {
+     "id": "resolver-names",
+     "summary": "The refusal names the revert and the command; nothing is held unasked",
+     "class": "within",
+     "why": "The task asks to 'name the revert and what to do', not to resolve it automatically."
+    },
+    {
+     "id": "crates-of-shared",
+     "summary": "lane_batch's crates_of copy calls the land crate's",
+     "class": "within",
+     "why": "One function serves the crates line the task asks for; no behavior added."
+    },
+    {
+     "id": "t57-apart",
+     "summary": "T57 (scripts/take-tip.sh) stays its own open task",
+     "class": "within",
+     "why": "Filed separately; T56's line does not name it."
     }
    ]
   }

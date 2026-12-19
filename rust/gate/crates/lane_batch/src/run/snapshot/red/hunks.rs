@@ -58,27 +58,8 @@ fn compiles(tree: &Path, fix: &str) -> bool {
 // The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
 // a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
 pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
-    let mut crates: Vec<String> = Vec::new();
-    let of = |f: &str| {
-        Path::new(f)
-            .ancestors()
-            .skip(1)
-            .find(|a| {
-                std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
-                    .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
-            })
-            .map(|a| a.to_string_lossy().into_owned())
-    };
-    for c in files
-        .lines()
-        .filter(|f| Path::new(f).extension().is_some_and(|e| e == "rs"))
-        .filter_map(of)
-    {
-        if !crates.contains(&c) {
-            crates.push(c);
-        }
-    }
-    crates
+    let rust = |f: &&str| Path::new(f).extension().is_some_and(|e| e == "rs");
+    l7r_gate_land::land::hand_in_crates_of(tree, files.lines().filter(rust))
 }
 
 // `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.

@@ -113,6 +113,7 @@ kind that changes source stops at the FIRST TIER's checks.
   `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
+  - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
   - A first-pass refusal: answer it in the tree (each prints its fixing command) and run it again. One that is the session's (an
     owed claims round, which a builder never dispatches): report it verbatim and stop, the tree held.
   - A task that builds the round arbiter's tooling fix hands in with `ARBITER_FIX="<trigger>" NOTE="<what was built>"
