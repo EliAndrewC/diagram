@@ -45,17 +45,17 @@ fn red(open: Vec<Open>) -> Desc {
     }
 }
 
-fn arrived(checked: bool, said: bool) -> Option<Arrived> {
+fn arrived(checked: bool, said: bool) -> Arrived {
     let commit = FIX.to_owned();
-    Some(Arrived {
+    Arrived {
         commit,
         checked,
         said,
-    })
+    }
 }
 
-fn gate(n: u64, red: bool) -> Option<Beside> {
-    Some(Beside { n: Some(n), red })
+fn gate(n: u64, red: bool) -> Beside {
+    Beside { n: Some(n), red }
 }
 
 // What the decider asks of `d`, each call answered as the actor answers it, and the step's end.
@@ -89,7 +89,7 @@ fn an_owed_review_is_said_once_with_the_gate_run_beside_it_and_holds_the_batch()
 fn a_clear_reply_lands_on_a_green_gate_beside_it_and_reads_a_red_one_with_no_landing_run() {
     assert_eq!(walk(&desc(State::Green)), (Vec::new(), Fin::Land(None)));
     let beside = |red| Desc {
-        beside: gate(1, red),
+        beside: Some(gate(1, red)),
         ..desc(State::Green)
     };
     assert_eq!(walk(&beside(false)).1, Fin::Land(Some(1)));
@@ -118,7 +118,7 @@ fn a_red_review_is_gated_with_its_findings_but_those_on_an_ejected_change() {
 #[test]
 fn a_fix_up_s_arrival_owes_its_check_once_with_the_second_gate_beside_it() {
     let d = |checked, said| Desc {
-        fix: arrived(checked, said),
+        fix: Some(arrived(checked, said)),
         spent: true,
         ..red(vec![on_change("f1")])
     };
@@ -132,7 +132,7 @@ fn a_fix_up_s_arrival_owes_its_check_once_with_the_second_gate_beside_it() {
     assert_eq!(walk(&d(true, true)), (Vec::new(), left));
     // an unchecked fix-up of a review not red owes nothing
     let green = Desc {
-        fix: arrived(false, false),
+        fix: Some(arrived(false, false)),
         ..desc(State::Green)
     };
     assert_eq!(walk(&green).1, Fin::Land(None));

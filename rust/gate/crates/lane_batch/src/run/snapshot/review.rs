@@ -166,7 +166,7 @@ fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: &fixup::Fix, n: usize) -> Des
 fn act(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize, a: Do) -> Result<Outcome, String> {
     match a {
         Do::Say(None) => owed(l, s).map(|()| Outcome::Said(None)),
-        Do::Say(Some(c)) => check_owed(l, s, &c).map(|()| Outcome::Said(Some(c))),
+        Do::Say(Some(fixup)) => check_owed(l, s, &fixup).map(|()| Outcome::Said(Some(fixup))),
         Do::Beside(of) => beside_gate(l, s, todo, (n, of.as_deref())).map(|()| Outcome::Gated),
         // read neither green nor red (FR-012, 464 T66)
         Do::Drop => l

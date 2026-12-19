@@ -77,12 +77,11 @@ fn stop(d: &Path, last: &str, tasks: &Value) -> String {
             "last_assistant_message": last, "background_tasks": tasks}),
     };
     let got = judge(&e, &Session::from_input(&e.input), d);
-    got.iter()
-        .map(|a| match a {
-            Answer::Refuse(t) => t.clone(),
-            other => format!("{other:?}"),
-        })
-        .collect()
+    let [Answer::Refuse(text)] = &got[..] else {
+        assert!(got.is_empty(), "{got:?}");
+        return String::new();
+    };
+    text.clone()
 }
 
 fn idle(d: &Path) -> String {

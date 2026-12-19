@@ -109,7 +109,7 @@ pub(in crate::run) fn last(lane: &[Value]) -> Option<&str> {
 
 // Whether that repair holds `develop`'s next snapshot (step 4): answered by a commit (`answered`: whether `develop` holds it), until
 // `develop` does; else while it is open - closed with no done line (`make repair-moot`) it holds nothing.
-pub(in crate::run) fn holds(answered: Option<bool>, open: impl FnOnce() -> bool) -> bool {
+pub(in crate::run) fn holds(answered: Option<bool>, open: &dyn Fn() -> bool) -> bool {
     answered.map_or_else(open, |held| !held)
 }
 

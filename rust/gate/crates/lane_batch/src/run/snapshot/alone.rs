@@ -215,7 +215,11 @@ pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
                 // said before (a run taken again), it writes no second
                 State::Owed => {
                     let fresh = !super::review::said(l.common, id);
-                    return fresh.then(|| super::review::owed(l, &s)).unwrap_or(Ok(()));
+                    return if fresh {
+                        super::review::owed(l, &s)
+                    } else {
+                        Ok(())
+                    };
                 }
                 red @ State::Red(_) => {
                     let line = repair(

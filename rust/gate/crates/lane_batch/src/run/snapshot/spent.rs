@@ -150,7 +150,7 @@ pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> boo
         .and_then(|x| x["commit"].as_str())
         .map(|c| super::holds(clone, d, c));
     let open = || l7r_shared::builder_queue::repairs::open(common);
-    step::holds(answered, || open().iter().any(|r| r.id == repair))
+    step::holds(answered, &|| open().iter().any(|r| r.id == repair))
 }
 
 #[cfg(test)]

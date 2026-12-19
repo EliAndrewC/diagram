@@ -54,6 +54,10 @@ fn a_row_on_a_filed_spec_ends_the_batch_once_says_it_once_and_the_fix_lands_the_
         .lane()
         .iter()
         .all(|x| x["event"] != "eject" && x[crate::lines::STOPPED] != true));
+    // develop unmoved: no batch forms again on the snapshot it froze, its `declines` line (477 T314) saying why
+    assert_eq!(step(&l), Ok(false));
+    let why = w.lane().pop().unwrap()["why"].to_string();
+    assert!(why.contains("a first-pass row on files no change"), "{why}");
     // develop moves by another hand-in, the part still there: lane-2 refuses the same, and wakes no one again
     let two = w.on_develop("T02", "b.txt", "b\n");
     assert_eq!(step(&l), Ok(true));

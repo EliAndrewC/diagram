@@ -140,6 +140,9 @@ fn an_integrate_repair_alone_waits_for_its_tier_review_of_its_own_commit_and_a_c
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), before);
+    // nor where a run of it is taken again
+    assert_eq!(crate::run::snapshot::again(&l, &open(&w), &[]), Ok(()));
+    assert_eq!(w.lane().len(), before);
     assert_ne!(main_at(&w), sha);
     record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
