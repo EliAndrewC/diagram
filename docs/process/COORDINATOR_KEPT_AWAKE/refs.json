@@ -260,6 +260,7 @@
     "docs/process/LANE_HOLD_RELEASED/decision.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
