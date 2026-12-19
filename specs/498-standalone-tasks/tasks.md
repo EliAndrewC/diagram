@@ -5,3 +5,5 @@
       research: rendering
 - [ ] T02 [kind: mechanism/tooling] (waits: T01 lands) ONE lookup finds a feature or a task by its number in both layouts (FR-006): specs/NNN-name as today, and open/ and closed/ with features/ and standalone-tasks/; takes an old path by the number in it, with a moved task's old reference; says so where a number is found twice or nowhere. Tests on a fixture of each layout and of one half moved
       research: rendering
+- [ ] T03 [kind: structural/tooling] (waits: T02 lands) the callers that build or parse a spec path use the lookup, first group: land, lane* and reviews (FR-006). No change of behavior on today's layout; each crate's tests run on both layouts
+      research: rendering
