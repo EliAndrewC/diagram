@@ -1,0 +1,21 @@
+{
+ "feature": "498-standalone-tasks",
+ "blocks": {
+  "preamble": {
+   "sha256": "53638ce45059b277ebd83c5a2e73f71622a3b99cc8f3a9e3a264c0eadde97f4f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
+  }
+ ]
+}

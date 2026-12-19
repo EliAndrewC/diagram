@@ -17,6 +17,7 @@ use crate::dispatch::PROGRAM;
 use crate::{log, moves};
 
 // Whether `done` holds within `s` seconds, asked every 20 ms.
+// Limits a loaded machine does not reach: 5 s was passed at a load of 76 (check-3288, 2026-12-19), and a pass ends at once.
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
     l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), || done())
 }
@@ -48,11 +49,11 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
-    // the brief's shell says it began, then waits to be let go (20 s at most), and refuses
+    // the brief's shell says it began, then waits to be let go (90 s at most), and refuses
     let (began, go) = (w.root.join("began"), w.root.join("go"));
     let shell = w.root.join("shell");
     let script = format!(
-        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 400 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1800 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
         began.display(),
         go.display()
     );
@@ -68,7 +69,7 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         // T01's builder ends now (a pid no process holds)
         let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-900-T01"});
         log::append(&w.common, &utc_now(), moves::MOVE, &mv).unwrap();
-        let read = within(5, || {
+        let read = within(60, || {
             log::read(&w.common).iter().any(|l| l["move"] == ENDED)
         });
         std::fs::write(&go, "").unwrap();
@@ -128,7 +129,7 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
     };
     let read = with_beside_as(&w.common, &|_| None, 0.05, || {
         // the runner's loop at its batch's step all the while
-        within(5, || woke("r644") + woke(&tier) == 2)
+        within(60, || woke("r644") + woke(&tier) == 2)
     });
     assert!(read, "unsaid while the step ran");
     assert_eq!((woke("r644"), woke(&tier)), (1, 1));
