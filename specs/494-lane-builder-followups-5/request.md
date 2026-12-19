@@ -49,7 +49,7 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 
 ## 2026-12-19: the prompt hook times out on a GitHub fetch (494 T45)
 
-His words as the coordinating session filed them on T45's line of tasks.md, the first with its ellipsis:
+His words, whole (T45's line of tasks.md shortens the first):
 
 > Mostly unrelated: I keep seeing this:
 > ```
