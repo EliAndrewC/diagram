@@ -1,3 +1,17 @@
+## The session on an old version: restarted by the GM, or by the runner at a quiet moment (2026-12-19, 494 T91)
+
+- **Weighed**: an update waiting on the GM to restart the session, against the session restarting itself, against a process
+  outside it making the restart, against a status line saying one is due and safe.
+- **Rejected**: the GM's hand: he asked for the safe moment to be found for him (494 T91). The session itself: `claude respawn`
+  ends its own caller. The status line alone: 494 T91 kept it for a loss that cannot be mended, and its throwaway sessions of
+  2.1.353 showed none - conversation, flags, scheduled job and background shell kept, each restart 1.2 s; the watchdog ended and
+  an attached terminal closed, each put back by one command.
+- **Taken**: `restart_on_update`, its switch off until the GM has seen one go right. Not seen: a restart across two versions, or
+  one over an agent, a workflow or a monitor, which is why any of the three holds it.
+- **Weighed**: the restarted session's next turn left to the GM's message, against started by its start hook.
+- **Rejected**: left: no turn began by itself in any of the throwaway restarts; an `asyncRewake` hook's exit 2 began one in 4 of 4.
+- **Reopens**: a restart that cut work or lost something its start did not name, or one the session was never told of.
+
 ## A filing put off: owed like any promise, or refused (2026-12-19, 494 T51)
 
 - **Weighed**: a filing written to the owed list for later, against one refused there and held at the Stop.
@@ -51,16 +65,6 @@
 - **Taken**: `LANE_FIXUP_STALL_S`, 3 hours, a GUESS with no fix-up time yet measured; FR-005's stall bound never fires on a
   batch waiting for its fix-up (461 T120).
 - **Reopens**: a fix-up builder's own time past the bound, or a dead one the bound found late.
-
-## An owed review dispatch: passed by a running wait, or held whatever runs (2026-11-29, 464 T66)
-
-- **Weighed**: an owed tier review or fix-up check passed once a wait runs, against held until its bundle is dispatched.
-- **Rejected**: passed by a running wait: the review runs beside the gate and is the batch's critical path, 5 to 18 minutes a
-  batch on lane-17 to lane-24 (464 T66, as `lane_wake/owed.rs` records it); FR-012 as amended asks the owed review to reach the
-  session at once. That a running wait would not repeat the line is unexplained in either source.
-- **Taken**: `owed_dispatch_stop`, its escape only for the GM's stop or the soft cap's set-down (464 FR-012 as amended
-  2026-11-29).
-- **Reopens**: a dispatch made that the rule did not see, or a batch that waited on an owed review past a stop it passed.
 
 ## An owed review's dispatch: this session's transcript, or the event logs too (2026-11-29, 464 T85)
 
@@ -149,16 +153,6 @@
   stall, and the heartbeat and frozen tier are written owing nothing. The owed dispatch and the owed list still hold. The
   stale-hold rule gives way to a reminder said once (`LANE_HOLD_RELEASED`).
 - **Reopens**: a hold under which the lane broke for a reason of its own, unsaid until its release.
-
-## A hold gone stale: the Stop alone, or a wake (2026-11-28, 461 T152)
-
-- **Weighed**: a hold named only at the Stop, against the wait also waking once a hold has grown stale over waiting work.
-- **Rejected**: the Stop alone: the Stop rule and the prompt's line reach the coordinator only when it takes a turn, so a hold
-  forgotten right after a landing by hand, younger than the bound at that turn's Stop, leaves hand-ins waiting with nothing to
-  wake the session (461 T152's plan D16, the plan review's first ruling).
-- **Taken**: one line a hold once it reaches `LANE_HOLD_STALE_S`'s bound, 30 minutes, a GUESS (why.md), with a batch
-  open or a hand-in waiting (461 T152, its plan review); no death or unserved line under a hold.
-- **Reopens**: a hand-in left waiting under a forgotten hold that no line named.
 
 ## A runner's supervisor that gives up: silent, or owed once (2026-12-14, 486 T12)
 

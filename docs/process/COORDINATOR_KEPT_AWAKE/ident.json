@@ -9,6 +9,7 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts the lane and owed-list holds, their escapes and the pool's pause passes since 2026-11-27, recorded under measurements/results/"}],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "every knob of make tiers read, set and refused; the_session_is_restarted_only_where_the_record_says_on alone asserts this card's, session-restart under restart_on_update"},
     {"tests": "rust/gate/crates/lane_watch/src/wake/tests.rs", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},
     {"tests": "rust/gate/crates/lane_watch/src/wake/tests/", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again", "why": "the watchdog's mend of a run builder's tree, POOL_TREES_KEPT_BUSY's ground; no rule of this card"},

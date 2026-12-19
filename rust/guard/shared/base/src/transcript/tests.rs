@@ -62,3 +62,37 @@ fn answers_to_asked_questions_count_and_declines_do_not() {
         ["picked A", "User has answered your questions: B", "flags"]
     );
 }
+
+// 494 T91: one record is asked whether the GM wrote it - a typed prompt, a message queued while the session worked, an answer.
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, one record asked whether the GM wrote it
+#[test]
+fn one_record_says_whether_the_gm_wrote_it() {
+    let answer = |text: &str| json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "q1", "content": text}]}});
+    for (rec, his) in [
+        (
+            json!({"type": "user", "origin": {"kind": "human"}, "message": {"content": "go on"}}),
+            true,
+        ),
+        (
+            json!({"type": "user", "origin": {"kind": "task-notification"}, "message": {"content": "done"}}),
+            false,
+        ),
+        (
+            json!({"type": "attachment", "attachment": {"type": "queued_command", "origin": {"kind": "human"}, "prompt": "wait"}}),
+            true,
+        ),
+        (
+            json!({"type": "attachment", "attachment": {"type": "other"}}),
+            false,
+        ),
+        (answer("User has answered your questions: B"), true),
+        (answer("a tool's output"), false),
+        (
+            json!({"type": "assistant", "message": {"content": "go on"}}),
+            false,
+        ),
+        (json!({"type": "user"}), false),
+    ] {
+        assert_eq!(super::gm_wrote(&rec), his, "{rec}");
+    }
+}

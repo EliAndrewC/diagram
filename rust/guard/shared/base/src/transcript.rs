@@ -141,5 +141,28 @@ pub fn gm_messages(text: &str) -> Vec<String> {
     out.iter().map(|m| norm(m)).collect()
 }
 
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, one record asked whether the GM wrote it
+// Whether the record `rec` holds words of the GM's own: a typed prompt, a message sent while the session worked, or an answer to a
+// question ([`gm_messages`]' three, read of one record with no look back, so any answered question counts as his).
+#[must_use]
+pub fn gm_wrote(rec: &Value) -> bool {
+    let content = rec.get("message").and_then(|m| m.get("content"));
+    let parts = content
+        .and_then(Value::as_array)
+        .map_or(&[][..], Vec::as_slice);
+    let ids: HashSet<String> = parts
+        .iter()
+        .map(|c| s(c, "tool_use_id").to_owned())
+        .collect();
+    match s(rec, "type") {
+        "attachment" => queued(rec).is_some(),
+        "user" => {
+            (content.is_some_and(Value::is_string) && typed(rec))
+                || !answers(rec, parts, &ids).is_empty()
+        }
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests;

@@ -262,3 +262,50 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     l7r_base::env::unset(GATE_VAR);
     l7r_base::env::unset("USAGE_CAP_DIR");
 }
+
+// RED FIRST (494 T91): a coordinator the runner restarted onto an update said nothing and began no turn. Its resumed start, in
+// the main checkout and not its tree, is told once with the exit that wakes it; any other start or session is not.
+// Asserts COORDINATOR_KEPT_AWAKE.restart_on_update.
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation: a restarted coordinator told so, its cases
+#[test]
+fn a_session_the_runner_restarted_is_told_once_and_woken() {
+    let (dir, coord, _builder) = world("restarted");
+    // the coordinator's tree is another than the one the session starts in
+    let tree = dir.path().join("coordinator");
+    std::fs::create_dir_all(&tree).unwrap();
+    let pool =
+        json!({"trees": [{"tree": tree, "feature": "", "tasks": ["coordinator"], "since": ""}]});
+    std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    let common = coord.join(".git");
+    let tried = json!({"event": "try", "session": "s1", "job": "j1", "from": "2.1.352", "to": "2.1.353", "running": []});
+    l7r_lane::respawn::append(&common, &tried).unwrap();
+    let mut back = start(&coord);
+    // a start that is no resume, a sub-agent's and another session's are told nothing
+    assert_eq!(cli(&back.to_string()).code, 0);
+    back["source"] = json!("resume");
+    let mut other = back.clone();
+    other["session_id"] = json!("s2");
+    assert_eq!(cli(&other.to_string()).code, 0);
+    let mut sub = back.clone();
+    sub["agent_id"] = json!("a1");
+    assert_eq!(cli(&sub.to_string()).code, 0);
+    let said = cli(&back.to_string());
+    assert_eq!(said.code, 2, "{said:?}");
+    let watchdog = format!("starts it again in {}", tree.display());
+    for want in ["from Claude Code 2.1.352 to 2.1.353", &watchdog] {
+        assert!(said.stderr.contains(want), "{want}: {said:?}");
+    }
+    // told once; and the end of its turn starts the watchdog in its tree, though it stands in the main checkout (T91's plan review)
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    l7r_base::env::set(GATE_VAR, &gate);
+    let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord});
+    let woke = cli(&stop.to_string());
+    let canon = tree.canonicalize().unwrap();
+    let want = format!("watchdog: lane watchdog in {} for s1\n", canon.display());
+    assert_eq!((woke.code, woke.stderr), (2, want));
+    // another session standing there starts none
+    other["hook_event_name"] = json!("Stop");
+    assert_eq!(cli(&other.to_string()).code, 0);
+    l7r_base::env::unset(GATE_VAR);
+}

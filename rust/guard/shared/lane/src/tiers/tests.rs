@@ -106,7 +106,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // 477 T697: the map-work switch, every check whole by default
             "on",
             // 489 T08: the validation switch, the landing tier validating by default
-            "on"
+            "on",
+            // GUARD_EDIT_OK: feature 494 T91 - the coordinator's restart switch, off by default
+            "off"
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
@@ -207,7 +209,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart");
 }
 
 #[test]
@@ -296,8 +298,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation
-    assert_eq!(lines.len(), 43);
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart
+    assert_eq!(lines.len(), 45);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -631,4 +633,20 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
     let err = hand_in_base(&r.common).unwrap_err();
     let head = format!("{} is missing", r.path().join(FILE).display());
     assert!(err.starts_with(&head), "{err}");
+}
+
+// 494 T91: the coordinating session is restarted onto an update only where the record says `on`; unset, off or unread, never.
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch read
+// Asserts COORDINATOR_KEPT_AWAKE.restart_on_update.
+#[test]
+fn the_session_is_restarted_only_where_the_record_says_on() {
+    for (record, on) in [
+        (json!({}), false),
+        (json!({"session-restart": {"state": "off"}}), false),
+        (json!({"session-restart": {"state": "soon"}}), false),
+        (json!({"session-restart": {"state": "on"}}), true),
+    ] {
+        let (_repo, common) = recorded("tiers-session-restart", &record);
+        assert_eq!(super::session_restarts(&common), on, "{record}");
+    }
 }

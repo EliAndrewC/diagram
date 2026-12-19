@@ -31,6 +31,8 @@ pub mod builder;
 // 494 T90: a builder's final message read as its end
 pub mod finished;
 pub mod reap;
+// 494 T91: the coordinating session restarted onto a Claude Code update at a quiet moment
+pub mod respawn;
 pub mod run;
 pub mod silent;
 

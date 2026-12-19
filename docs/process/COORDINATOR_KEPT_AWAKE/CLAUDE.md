@@ -19,6 +19,10 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `deliberate_stop`: a recorded `make lane-hold` silences what it stopped: no Stop held over the lane's work or its
   stall, no watchdog stall found, the heartbeat and frozen tier written owing nothing; the owed dispatch and owed list
   still hold.
+- `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
+  Claude Code update, one try an update, only while its turn is over, nothing but background shells is in flight, no `make` of
+  its own runs and the GM has written nothing for 10 minutes (GUESS); its start then says what stopped, and the end of
+  that turn starts the watchdog again. No escape: the knob.
 
 **Escape**: a final-message line `LANE_WAIT_OK: <two words or more>` passes the Stop rules, recorded; over an owed
 dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.

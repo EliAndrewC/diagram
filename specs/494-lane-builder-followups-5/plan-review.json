@@ -825,6 +825,94 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T91": {
+   "section_sha256": "96f5f67adc287fb1ce79a562caf3b9d79747ee8172c72f740e4c3bf4fa15a8fd",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "Built although the restart closes an attached terminal; whether one is attached is not read, so it does not hold the restart.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Without disrupting anything' is narrowed by one mendable effect (claude attach <id>), bounded by ten minutes of the GM's quiet and no turn running. The GM asked for the restart to be built, hears of this before the switch goes on, and watches the first one. Text unchanged since round 1's ruling."
+    },
+    {
+     "id": "D1b",
+     "summary": "A running watchdog does not hold the restart, which ends it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The watchdog runs whenever the session is idle, so holding for it would mean no restart ever happens, defeating the request. It is now started again by code at the end of the first turn, so the gap is one turn."
+    },
+    {
+     "id": "D2",
+     "summary": "The watchdog is started again by code: the Stop entry at the end of the turn the hook began, coordinator_tree taking the session by its id in the restart's record; a recorded make watchdog-stop still stands.",
+     "class": "within",
+     "why": "This is the GM's 'your startup hooks could just, like, ensure that the correct thing happens'. The chain is stated end to end (exit 2 begins a turn, its end fires Stop, the id finds the coordinator's tree though the session stands in /diagram), has a red-first case, and is read at exit 6 in watchdog.jsonl."
+    },
+    {
+     "id": "D3",
+     "summary": "The disk alarm, a background shell, holds no restart and is listed by its label among what goes on.",
+     "class": "within",
+     "why": "The trial saw a background shell kept and its end reported, so nothing is disrupted or owed a new start."
+    },
+    {
+     "id": "D4",
+     "summary": "Safe is the task line's four plus holds for a question waiting on the GM, a queued message, a monitor, an unknown kind of task, or an unread state or transcript; quiet is 600 s, a GUESS.",
+     "class": "within",
+     "why": "Each extra hold serves 'safe to do without disrupting anything'."
+    },
+    {
+     "id": "D4a",
+     "summary": "Agents, workflows and monitors were not tried, so any in flight holds the restart.",
+     "class": "within",
+     "why": "An unmeasured effect is treated as a disruption, as the request's condition needs."
+    },
+    {
+     "id": "D5",
+     "summary": "The message informs: it asks only for the line to the GM and no longer carries the watchdog's command.",
+     "class": "within",
+     "why": "Round 1 failed this because nothing started the watchdog again. Code now does (D2), so nothing the session needs rests on its obeying. The line to the GM still does, but he said he will ask after the restart himself."
+    },
+    {
+     "id": "D6",
+     "summary": "Its own make runs are read from /proc by the session's id; what runs under a lane's runner, make watchdog and make lane-wait are left out.",
+     "class": "within",
+     "why": "The runner's work is the lane's and runs outside the session; lane-wait only waits; the watchdog is D1b and D2. The session's own work still holds the restart."
+    },
+    {
+     "id": "D7",
+     "summary": "The try is recorded before it is made; no record, no restart; a failed try is an owed line that wakes no one, with the command to run by hand.",
+     "class": "within",
+     "why": "Prevents a restart repeating each minute, and the failure is still reported."
+    },
+    {
+     "id": "D8",
+     "summary": "Done by a thread of the lane's runner; with no runner alive there is no restart.",
+     "class": "within",
+     "why": "A process outside the session is needed, since a respawn from inside ends its caller. A stopped lane only delays the update."
+    },
+    {
+     "id": "D9",
+     "summary": "The switch lands off, the first restart is watched by the GM, and a restart across two versions is declared never seen.",
+     "class": "within",
+     "why": "His go-ahead: he is told when it is ready and checks the first one."
+    },
+    {
+     "id": "D10",
+     "summary": "The start hook's exit 2 begins the next turn; no message from the outside process stands behind it.",
+     "class": "within",
+     "why": "The hook began a turn in 4 of 4, so the fallback for a hook that starts none is not called for; the watched restart reads it again."
+    },
+    {
+     "id": "D11",
+     "summary": "The detached.rs test is fixed here to compare the kept words whatever the order of the two streams.",
+     "class": "within",
+     "why": "A found red test fixed as found; it narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1194,6 +1282,18 @@
   },
   "### T87 Approach (checklist part A)": {
    "sha256": "fa9b66d3e224b20964727299a1b6655ba84130e35254b17f0a02c6f06c436cce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (the GM, 2026-12-19: \"tell when a respawn would apply an update and when it is safe to do without disrupting anything\")": {
+   "sha256": "2515012b36e5433fca66060fc6a338632007651251c361d83e3715e26cb79e55",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "35d8a6f85b8466068057e510436e218371f1db49634593fc0c1b5ae855db5e35",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -3734,6 +3834,178 @@
    ],
    "tasks": [
     "T87"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T91 (the GM, 2026-12-19: \"tell when a respawn would apply an update and when it is safe to do without disrupting anything\")",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1a built, attached terminal",
+     "summary": "The restart is built although it closes an attached terminal, and whether one is attached is not read, so it does not hold the restart.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'without disrupting anything'. Closing the terminal is inherent in a respawn (trial row: attached terminal closed), and the GM agreed to the restart of the session he talks to; holding whenever one is attached would stop the updates for a GM who leaves his terminal attached, defeating the request. The loss is one command, the GM must have been quiet for QUIET_S, and he is told of it before the switch he controls goes on."
+    },
+    {
+     "id": "D1b built, the watchdog ended",
+     "summary": "A running watchdog does not hold the restart, which ends it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The watchdog is there to run whenever the coordinator does, and a respawn ends it whatever the moment (trial row), so holding on it would mean never restarting. This covers ending it only; bringing it back is D5."
+    },
+    {
+     "id": "D2 what is safe",
+     "summary": "No workflow, agent, turn, own make run or GM message within 600 s (a guess); a question waiting, a queued message, a monitor, an unknown kind of task, or an unread state or transcript also holds the restart.",
+     "class": "within",
+     "why": "The GM asked for a restart only where nothing is disrupted; each added hold is something the trial did not show surviving or that could not be read. Background shells do not hold, and the trial shows them kept."
+    },
+    {
+     "id": "D3 own make runs from /proc",
+     "summary": "Its own make runs are found by the session's id in their environment, leaving out what runs under a runner, make watchdog and make lane-wait.",
+     "class": "within",
+     "why": "A way to read 'nothing disrupted': a runner's work carries the session's id only by inheritance, and counting it would hold the restart whenever the lane works. What make lane-wait is was not in the bundle; by its name a wait, and the trial shows background shells kept."
+    },
+    {
+     "id": "D4 the try recorded first",
+     "summary": "One try an update, written before it is made; no record, no restart; a failed try is said by an owed line with the command to run by hand.",
+     "class": "within",
+     "why": "Stops a restart repeating each minute, which would itself be a disruption; a failure is reported, not hidden."
+    },
+    {
+     "id": "D5 the message informs",
+     "summary": "After the restart the start hook gives the watchdog's command but asks the session only for the line to the GM; nothing in the section says what starts the watchdog again.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM, 14:51Z: 'your startup hooks could just, like, ensure that the correct thing happens', and 14:29Z: 'without disrupting anything'. The section's own trial says the restart ends the watchdog; it then only names the command, expressly does not ask for it to be run, and the green exit does not check it. That a throwaway session declined an order in a hook's words is a reason not to rely on an order, not a reason to leave the watchdog ended: a hook or the runner outside may start it. Required: the section says what brings the watchdog back after a restart (an existing mechanism named, the hook or runner starting it, or the message asking for it with that shown to work), and the green exit of the watched restart reads that it runs."
+    },
+    {
+     "id": "D6 whose restart, and by what",
+     "summary": "A thread of the lane's runner looks every 60 s (a guess) at the session the handover note names; no runner alive, no restart.",
+     "class": "within",
+     "why": "The GM asked for the orchestrator's session and said nothing of the means. With no runner the restart waits; it is not dropped."
+    },
+    {
+     "id": "D7 off until watched",
+     "summary": "The switch lands off; the session tells the GM it is ready and the first restart is watched, though no restart across two versions was tried.",
+     "class": "within",
+     "why": "The GM's own words of 14:51Z: let him know when ready, and he checks the first one. The untried case is stated in the section and is the one he watches."
+    },
+    {
+     "id": "D8 the hook starts the turn",
+     "summary": "The SessionStart hook's exit 2 begins the next turn, so no message is sent from outside.",
+     "class": "within",
+     "why": "The GM expected the startup hooks to do this work; the trial saw it begin a turn in 4 of 4."
+    },
+    {
+     "id": "D9 what the message lists",
+     "summary": "It names both versions, the watchdog, the shells that go on and any workflow or agent the state listed; the disk alarm of the task line is not mentioned.",
+     "class": "within",
+     "why": "The GM named no items, and none of the trial's kept kinds needs a restart by hand. The section should say in a few words what kind the disk alarm is: a shell or scheduled job is kept, but a standing monitor would hold every restart for good."
+    },
+    {
+     "id": "D10 detached.rs",
+     "summary": "A standing test asks that the second run's words are the kept ones, whatever the order of stdout and stderr.",
+     "class": "within",
+     "why": "A test that refused correct work is fixed as found; what it checks is kept."
+    }
+   ],
+   "tasks": [
+    "T91"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T91 (the GM, 2026-12-19: \"tell when a respawn would apply an update and when it is safe to do without disrupting anything\")",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "Built although the restart closes an attached terminal; whether one is attached is not read, so it does not hold the restart.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Without disrupting anything' is narrowed by one mendable effect (claude attach <id>), bounded by ten minutes of the GM's quiet and no turn running. The GM asked for the restart to be built, hears of this before the switch goes on, and watches the first one. Text unchanged since round 1's ruling."
+    },
+    {
+     "id": "D1b",
+     "summary": "A running watchdog does not hold the restart, which ends it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The watchdog runs whenever the session is idle, so holding for it would mean no restart ever happens, defeating the request. It is now started again by code at the end of the first turn, so the gap is one turn."
+    },
+    {
+     "id": "D2",
+     "summary": "The watchdog is started again by code: the Stop entry at the end of the turn the hook began, coordinator_tree taking the session by its id in the restart's record; a recorded make watchdog-stop still stands.",
+     "class": "within",
+     "why": "This is the GM's 'your startup hooks could just, like, ensure that the correct thing happens'. The chain is stated end to end (exit 2 begins a turn, its end fires Stop, the id finds the coordinator's tree though the session stands in /diagram), has a red-first case, and is read at exit 6 in watchdog.jsonl."
+    },
+    {
+     "id": "D3",
+     "summary": "The disk alarm, a background shell, holds no restart and is listed by its label among what goes on.",
+     "class": "within",
+     "why": "The trial saw a background shell kept and its end reported, so nothing is disrupted or owed a new start."
+    },
+    {
+     "id": "D4",
+     "summary": "Safe is the task line's four plus holds for a question waiting on the GM, a queued message, a monitor, an unknown kind of task, or an unread state or transcript; quiet is 600 s, a GUESS.",
+     "class": "within",
+     "why": "Each extra hold serves 'safe to do without disrupting anything'."
+    },
+    {
+     "id": "D4a",
+     "summary": "Agents, workflows and monitors were not tried, so any in flight holds the restart.",
+     "class": "within",
+     "why": "An unmeasured effect is treated as a disruption, as the request's condition needs."
+    },
+    {
+     "id": "D5",
+     "summary": "The message informs: it asks only for the line to the GM and no longer carries the watchdog's command.",
+     "class": "within",
+     "why": "Round 1 failed this because nothing started the watchdog again. Code now does (D2), so nothing the session needs rests on its obeying. The line to the GM still does, but he said he will ask after the restart himself."
+    },
+    {
+     "id": "D6",
+     "summary": "Its own make runs are read from /proc by the session's id; what runs under a lane's runner, make watchdog and make lane-wait are left out.",
+     "class": "within",
+     "why": "The runner's work is the lane's and runs outside the session; lane-wait only waits; the watchdog is D1b and D2. The session's own work still holds the restart."
+    },
+    {
+     "id": "D7",
+     "summary": "The try is recorded before it is made; no record, no restart; a failed try is an owed line that wakes no one, with the command to run by hand.",
+     "class": "within",
+     "why": "Prevents a restart repeating each minute, and the failure is still reported."
+    },
+    {
+     "id": "D8",
+     "summary": "Done by a thread of the lane's runner; with no runner alive there is no restart.",
+     "class": "within",
+     "why": "A process outside the session is needed, since a respawn from inside ends its caller. A stopped lane only delays the update."
+    },
+    {
+     "id": "D9",
+     "summary": "The switch lands off, the first restart is watched by the GM, and a restart across two versions is declared never seen.",
+     "class": "within",
+     "why": "His go-ahead: he is told when it is ready and checks the first one."
+    },
+    {
+     "id": "D10",
+     "summary": "The start hook's exit 2 begins the next turn; no message from the outside process stands behind it.",
+     "class": "within",
+     "why": "The hook began a turn in 4 of 4, so the fallback for a hook that starts none is not called for; the watched restart reads it again."
+    },
+    {
+     "id": "D11",
+     "summary": "The detached.rs test is fixed here to compare the kept words whatever the order of the two streams.",
+     "class": "within",
+     "why": "A found red test fixed as found; it narrows nothing asked."
+    }
    ]
   }
  ]

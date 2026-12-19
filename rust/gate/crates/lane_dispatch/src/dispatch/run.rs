@@ -895,7 +895,7 @@ pub fn dispatch_all(
     made
 }
 
-// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`]'s two threads every `poll_s`, stopped and joined
+// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`]'s threads, two every `poll_s`, stopped and joined
 // before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
 pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T {
     with_beside_as(common, &|k: &str| l7r_base::env::opt(k), poll_s, work)
@@ -921,6 +921,12 @@ pub fn with_beside_as<T>(common: &Path, env: Env<'_>, poll_s: f64, work: impl Fn
         s.spawn(|| {
             beside(poll_s, &stop, &|now| {
                 let _ = handouts(common, env, now);
+            });
+        });
+        // 494 T91: the coordinating session's restart onto an update, looked for beside the step as the ends are
+        s.spawn(|| {
+            beside(super::respawn::CHECK_S, &stop, &|_| {
+                let _ = super::respawn::sweep(common, env);
             });
         });
         let done = work();

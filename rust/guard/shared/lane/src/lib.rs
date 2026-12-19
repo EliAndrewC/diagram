@@ -29,6 +29,8 @@ pub mod owed_due;
 pub mod pool_hold;
 // GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
 pub mod repair_type;
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart record the runner writes and its start hook reads
+pub mod respawn;
 pub mod switches;
 // GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed
 pub mod task_refs;

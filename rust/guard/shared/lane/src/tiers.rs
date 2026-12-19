@@ -131,8 +131,14 @@ pub const MAP_WORK: &str = "map-work";
 // [`crate::validation`].
 pub const VALIDATION: &str = "validation";
 
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch
+// Whether the lane's runner restarts the coordinating session onto a Claude Code update at a quiet moment (494 T91, the GM
+// 2026-12-19): [`crate::respawn`].
+// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
+pub const SESSION_RESTART: &str = "session-restart";
+
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 21] = [
+pub const KNOBS: [Knob; 22] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -288,6 +294,14 @@ pub const KNOBS: [Knob; 21] = [
         default: "on",
         sets: "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
     },
+    // GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch
+    // 494 T91: its default the rule before the knob, no restart but by hand; the GM asked to watch the first one go right
+    Knob {
+        name: SESSION_RESTART,
+        takes: Takes::Words(&["off", "on"]),
+        default: "off",
+        sets: "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
+    },
 ];
 
 // Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
@@ -310,6 +324,14 @@ pub fn runner_dispatches(common: &Path) -> bool {
 #[must_use]
 pub fn run_dispatches(common: &Path) -> bool {
     value(&clone_of(common), RUN_DISPATCH).is_ok_and(|v| v == "runner")
+}
+
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch read
+// Whether the lane's runner restarts the coordinating session onto an update ([`SESSION_RESTART`] `on`); a record that does not
+// read is off, the rule before the knob.
+#[must_use]
+pub fn session_restarts(common: &Path) -> bool {
+    value(&clone_of(common), SESSION_RESTART).is_ok_and(|v| v == "on")
 }
 
 // Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,

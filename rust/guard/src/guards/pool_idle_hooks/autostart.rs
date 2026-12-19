@@ -20,6 +20,12 @@
 // [`STANDBY_S`] and starts the watchdog again where it ended on a wake ([`stand_by`], 477 T569), so a watchdog that wakes while
 // the turn end's entries run is restarted by that turn end. WHY: on 2026-12-14 the watchdog was down from 01:25Z, its
 // one report made, so nothing flagged three runner builders hung from ~04:10Z on a DNS outage.
+//
+// A SESSION THE RUNNER RESTARTED IS TOLD SO FIRST (494 T91, [`restarted`]): the start after `claude respawn` onto an update is
+// answered with the restart's words (`l7r_lane::respawn::said`) and exit 2, which starts the session's next turn - nothing else
+// does, as 494 T91's throwaway session showed. The session is told by its id in the restart's record, never by its tree: it starts
+// again where it was first opened, `/diagram`, which is no coordinator's tree.
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation: a restarted coordinator told so, its turn started
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
 // GUARD_EDIT_OK: feature 477 T515 - adding an operation: the same start run at each Stop, so the watchdog stands again after its wake
 
@@ -39,14 +45,19 @@ pub(crate) const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
 
 // The coordinator's tree, where the session of `input` is the coordinator's own: no agent's or sub-agent's (`agent_id`,
 // `agent_type`), not one the lane's runner started (`runner`), and standing in the tree the clone's pool registry holds for the
-// coordinator; none otherwise.
+// coordinator, or restarted by the runner onto an update ([`restarted`]), wherever it stands; none otherwise.
 pub(crate) fn coordinator_tree(input: &Value, runner: bool) -> Option<PathBuf> {
     if runner || !field(input, "agent_id").is_empty() || !field(input, "agent_type").is_empty() {
         return None;
     }
     let tree = own_tree(field(input, "cwd"))?;
+    // GUARD_EDIT_OK: feature 494 T91 - adding an operation: the watchdog started again after a restart, with no act of the session's
+    let common = common_of(&tree);
+    if l7r_lane::respawn::restarted(&common, field(input, "session_id")) {
+        return Some(l7r_base::layout::Layout::from_common(&common).coordinator());
+    }
     let canon = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
-    builder_pool::read_all(&common_of(&tree))
+    builder_pool::read_all(&common)
         .iter()
         .any(|t| t.coordinator() && canon(&t.tree) == canon(&tree))
         .then_some(tree)
@@ -143,12 +154,34 @@ pub(crate) fn answer(code: Option<i32>, stdout: &str) -> Reply {
     }
 }
 
+// GUARD_EDIT_OK: feature 494 T91 - adding an operation: a restarted coordinator told so, its turn started
+// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
+// What the resumed session of `input` is told of the restart the lane's runner made of it, once; none for another start, a
+// sub-agent, or a session with no restart untold. One that cannot be recorded as told is not said: it would be said at every start.
+fn restarted(input: &Value) -> Option<String> {
+    if field(input, "source") != "resume" || !field(input, "agent_id").is_empty() {
+        return None;
+    }
+    let common = l7r_base::layout::common_dir(Path::new(field(input, "cwd")))?;
+    let tried = l7r_lane::respawn::untold(&common, field(input, "session_id"))?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    l7r_lane::respawn::told(&common, &tried, &l7r_base::iso::utc(now.as_secs())).ok()?;
+    let tree = l7r_base::layout::Layout::from_common(&common).coordinator();
+    Some(l7r_lane::respawn::said(&tried, &tree))
+}
+
 // `l7r-guard --watchdog-start`: the `SessionStart` input `stdin` read; for the coordinator's own session with no watchdog of its
 // clone running, the watchdog run in its tree (its session id handed on, so it reads this session's transcript) and its exit
 // answered ([`answer`]); exit 0 otherwise.
 pub(crate) fn cli(stdin: &str) -> Reply {
     let input: Value = serde_json::from_str(stdin).unwrap_or_default();
     let runner = lane_wake::agent::started();
+    // GUARD_EDIT_OK: feature 494 T91 - adding an operation: the restart said before any watchdog is started
+    if let Some(said) = restarted(&input).filter(|_| !runner) {
+        return answer(Some(0), &said);
+    }
     let Some(tree) = coordinator_tree(&input, runner) else {
         return answer(None, "");
     };
