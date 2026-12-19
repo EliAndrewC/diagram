@@ -3,3 +3,4 @@ T02 fix crates=- files=docs/process/BUILDER_SCHEDULING_POLICY,specs/477-lane-bui
 T03 fix crates=- files=docs/process/WHO_MAY_WRITE_WHERE procedure=process-decision-conversion note=waits on 485 T130 dropped: done at the move; waits on 485 T131 dropped: done at the move; waits on 485 T132 dropped: done at the move; waits on 485 T133 dropped: done at the move; waits on 485 T135 dropped: done at the move; waits on 485 T141 dropped: done at the move; waits on 485 T145 dropped: done at the move; waits on 485 T147 dropped: done at the move
 T04 fix crates=- files=- note=waits on 485 T176 dropped: done at the move
 T67 fix crates=- files=rust/gate/crates/rustc/src/rustc/comments.rs,rust/gate/crates/rustc/src/rustc/tests/comments.rs note=its own three files, checked 2026-12-18 against every held tree: none touches them
+T81 fix crates=- files=docs/process/BUILDER_TREES_FROM_POOL procedure=process-decision-conversion
