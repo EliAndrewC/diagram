@@ -702,6 +702,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T81 (why: 489 T74's fourth wide place was opened on trial, its after half left to measure)": {
+   "sha256": "07295dc8f1b1c66ede0d1f8ffbd8df7b24ed4f141054a844ae6e33aafc0c6747",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "145efc5e04cb4c2fc262aaf85378986f6887a3f9f28566c78fe3712b15343c6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5382,6 +5394,70 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Carried from rounds 1 and 2, text unchanged: an agent at its cap cannot go on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T81 (why: 489 T74's fourth wide place was opened on trial, its after half left to measure)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-1",
+     "summary": "The fourth wide place is KEPT; EXTRA_DEFAULT stays at 2",
+     "class": "within",
+     "why": "The GM's 2026-12-18 go-ahead approved the fourth place on trial, and T81's line names keep, drop or more tokens as the outcomes. Keep is reached by the trial's own rule, and the audit carries a falsifier."
+    },
+    {
+     "id": "T81-2",
+     "summary": "The sign rule (4.0 to 5.3) is applied to the matched hours' waits a build, though the pooled hours change sign and the waits an hour rose 11 to 22%",
+     "class": "within",
+     "why": "T81's line binds the rule to paired hours 'judged on the waits a build', which is the reading used. The contrary readings and the thin base (7 of 9 pairs on one hour) are stated in the block, the record and the audit, so nothing asked for is dropped or hidden."
+    },
+    {
+     "id": "T81-3",
+     "summary": "'The same mean rustc count' is taken as within 0.2, labeled a guess, with 0.1 and 0.3 also reported",
+     "class": "within",
+     "why": "The task line gives no tolerance; one had to be chosen, and all three widths agree."
+    },
+    {
+     "id": "T81-4",
+     "summary": "About half the after hours, busier than any before, have no pair and are left out of the matched comparison",
+     "class": "within",
+     "why": "It follows from the asked-for matching rule, and the block says so."
+    },
+    {
+     "id": "T81-5",
+     "summary": "Cold-cache and lowered-limit hours are left out",
+     "class": "within",
+     "why": "It restates the task line. Not settled by the bundle: the block does not say which hours were dropped as cold-cache, and the before hour carrying 7 of 9 pairs (12-18 16:00Z) falls after the line's marker 'after about 18:00Z on 2026-12-17'. Read as open-ended the marker would exclude the whole after window too, so it cannot mean that; nothing in the block relaxes the exclusion."
+    },
+    {
+     "id": "T81-6",
+     "summary": "The test builds' 44% higher median is accepted against the waits saved",
+     "class": "within",
+     "why": "The trial was to weigh these medians with the waits; the cost is stated and netted, not omitted."
+    },
+    {
+     "id": "T81-7",
+     "summary": "An 18.8 h window, before against after rather than alternated",
+     "class": "within",
+     "why": "The task line asks for a live working day judged against the before half; alternation was never asked, and the limit is recorded."
+    },
+    {
+     "id": "T81-8",
+     "summary": "No behavior change, so no red-first; only a comment and a guide row name the verdict",
+     "class": "within",
+     "why": "A keep verdict moves no constant."
+    },
+    {
+     "id": "T81-9",
+     "summary": "The 489 T58 fallback is not taken",
+     "class": "within",
+     "why": "The request's record of the go-ahead has T58 held as the fallback and withdrawn if T74's place holds."
     }
    ]
   }

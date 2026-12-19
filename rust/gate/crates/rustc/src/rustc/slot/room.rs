@@ -5,8 +5,9 @@
 // 11:43Z. But the 10.0 GiB cap is shared by every Claude container - character-sheet held 8.3 GB at 2026-11-30 12:45Z - so a fixed
 // third slot could put the machine past memguard's kill: no fixed count, a slot that opens with the room.
 //
-// TWO SINCE 489 T74, so four wide builds at once; a TRIAL of its own. 489 T56's replay of 2026-12-17T21:00Z to 12-18T15:05Z: a fourth
-// place that takes any build cuts the wait for a slot 69% (21,422 s to 6,662), where shortest first cuts 18 to 21%
+// TWO SINCE 489 T74, so four wide builds at once; a trial of its own, KEPT by 489 T81 (the audit's verdict).
+// 489 T56's replay of 2026-12-17T21:00Z to 12-18T15:05Z: a fourth place that takes any build cuts the wait for a slot
+// 69% (21,422 s to 6,662), where shortest first cuts 18 to 21%
 // (`docs/records/measurements/2026-12-18/slot-queuing/results.md`). It charged nothing for memory or for builds slowed by sharing the
 // cores and the pool's eight tokens, so the trial reads both, and the wait for a token beside the wait for a slot: before, anon
 // peaked at 6.0 GiB and the two waits were 1,591 and 945 s an hour (`docs/records/measurements/2026-12-18/489-t74-fourth-place/`).

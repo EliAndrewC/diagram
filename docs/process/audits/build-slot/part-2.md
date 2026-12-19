@@ -100,6 +100,14 @@ four wide builds running; the slot and token waits together less than a quarter 
 by more than a quarter for more seconds than the waits saved. Any one sends it back to one room slot (`L7R_BUILD_SLOTS_ROOM=1` at
 once). The thresholds are GUESSes. Hold marks name the fourth place `room-2`.
 
+THE VERDICT (489 T81, measured 2026-12-18 18:15Z to 12-19 13:00Z, `results.md` beside the script, "The after half"): KEPT at two room
+slots. Each hour paired with hours before of the same mean rustc count, the slot and token waits together fell 43 to 44% a build, the
+sign holding at every cut-off from 4.0 to 5.3; no OOM kill; 7.3 GiB anonymous at the most. Test builds' median rose 44%, for about
+4,000 s against about 64,000 s of waits saved. The evidence is thin: 7 of the 9 paired hours rest on one hour before, pooled hours
+change sign with the cut-off, and an hour, not a build, the waits rose 11 to 22%. No more tokens: nothing here tests a larger pool. The
+falsifier from here on: an OOM kill, or anonymous memory over 8 GiB with four wide builds running, at a 10 GiB limit; or two like
+windows with the setting alternated showing the waits a build no lower at two than at one.
+
 ## Fewer under a lowered memory limit (489 T76)
 
 Adopted 2026-12-18 on the GM's words (`specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
