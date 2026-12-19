@@ -202,3 +202,4 @@ Out:
   condition), the first two applied here, the third in `tasks.md` by the spec-cycle.
 - 2026-12-19, round 4: CHANGES REQUIRED, 1 item (T15 named `specs/CLAUDE.md`, against SC-005), applied in `tasks.md` by the
   spec-cycle; no change to the spec.
+- 2026-12-19, round 5: FAITHFUL.
