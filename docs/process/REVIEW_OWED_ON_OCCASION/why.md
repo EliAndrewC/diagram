@@ -6,9 +6,12 @@ when the thing judged is new or changed, so that is when it is asked.
   - The exception for a map or sheet new to the pool: its whole-map or whole-sheet review is owed there. No source gives a further
     reason.
   - A map is new when its folder is not in the base, unless the delta renamed it.
-  - Engine code is read item by item, because a path tells only that something changed. Each element the changed item draws owes its
-    check on the first map drawing it. Where the code cannot say which, a compound's elements are compared as drawn, and the map's
-    whole legend is owed only where they cannot be.
+  - Engine code is read item by item, because a path tells only that something changed. Each element the changed item draws owes
+    its check on one map: the first, by tier and then name, of the live maps that engine draws whose legend holds it. The order is
+    the one a declared line naming no map uses, so that a change both detected and declared owes one check, not two. One map is a
+    guess, made because the cost of reviews would otherwise grow with the pool, and is to be measured when a second village
+    exists. Where the code cannot say which, a compound's elements are compared as drawn, each that differs owed on the first map
+    where it does, and the map's whole legend is owed only where they cannot be.
   - It stops at what the code or the drawing shows. A placement change redraws nothing, so it is left to `undeclared_refused`.
 - **`occasion_declared`: whether a change is substantial is the feature's call**, which no delta shows. The kinds are
   `glyph-redrawn` and `placement-changed` (a `glyph-check`), `new-form` and `new-tier` (`settlement-review`), `layout-revised`
@@ -43,16 +46,21 @@ when the thing judged is new or changed, so that is when it is asked.
     reason for that limit.
   - When the owed review may be dispatched is `REVIEW_ON_GREEN_GATE`'s, `REVIEW_ONE_UNIT_PER_DISPATCH`'s, `GLYPH_CHECK_HOURLY`'s and
     `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s.
-- **`ruling_discharges`: the push cannot read which reviews a ruling's words let go**, so the session names them. The
-  discharge lapses with the marks because the ruling judged the sheets as drawn then. Only a `glyph-check` can be discharged, and
-  only on a sheet: only a sheet's marks are read by element.
+- **`ruling_discharges`: the push cannot read which reviews a ruling's words let go**, so the session names them. The discharge
+  lapses with the marks because the ruling judged the sheets as drawn then. An accept counts by itself only where it rules on a
+  round of that one unit (trigger `round:<unit>@<n>`), the unit has a verdict on record other than NOT-REVIEWABLE, and the drawing
+  and notes are as they were ruled on: that is `ships_on_verdict`'s. An accept of a question (trigger `ask:<name>`) names its
+  units in its words alone, so it counts only once `make review-discharge` names them. Only a `glyph-check` can be discharged, and
+  only on a sheet: only a sheet's marks are read by element, and the discharge is bound to them. On a hamlet's map the command
+  refuses, so a `glyph-check` let go there by such an accept stays owed and ships as `ships_on_verdict` has it; no source gives it
+  a route of its own.
 - **`dispatch_answered`: a refused dispatch is easily taken for a sent one**, and the session then waits on a check that is not
   running. The refusal names the check it refused, so that none is miscounted. It holds every agent type,
   not the map reviews alone, because the same wait follows any of them. It holds a session's own turn, the harness's `Stop`. A
   subagent's end is another event, `SubagentStop`, which this guard does not take, so a builder subagent that ends with a refused
   dispatch unanswered is not held; why it stops there is unexplained. It reads back to the last turn that ended, since a message
   typed while a turn runs does not end it.
-- **`escape_skips_refusal`: the exemption is from being stopped, not from being counted**, as a later push owes from what this
-  one set aside. The escape is for a spec superseded before it was built or, of the map reviews, a change another
-  task declared; a review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the spec half too
+- **`escape_skips_refusal`: the exemption is from being stopped, not from being counted**, as a later push owes from what this one
+  set aside. The escape is for a spec superseded before it was built or, of the map reviews, a change another task declared; a
+  sheet's `glyph-check` a ruling let go takes `make review-discharge` instead. It opens the whole gate, the spec half too
   (`SPEC_REVIEWED_BEFORE_BUILD`). Its floor is `GUARD_ESCAPE_STATES_REASON`'s.

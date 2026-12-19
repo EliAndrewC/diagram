@@ -315,29 +315,6 @@
     "rust/guard/src/guards/pair_hooks/tests.rs",
     "scripts/gates/review-gate.sh",
     "scripts/gates/review-tree.sh",
-    "specs/481-guard-process-idents/archive/tasks-done/020-T07a-T22.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
-    "specs/495-task-procedures-by-kind-3/archive/plan-done/010-T29-T29.md",
-    "specs/495-task-procedures-by-kind-3/archive/plan-done/016-T32-T32.md",
-    "specs/495-task-procedures-by-kind-3/archive/plan-done/018-T31-T31.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/002-T25-T25.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/010-T29-T29.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/016-T32-T32.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/017-T45-T45.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/018-T31-T31.md",
-    "specs/495-task-procedures-by-kind-3/plan.md",
-    "specs/495-task-procedures-by-kind-3/queue.txt",
-    "specs/495-task-procedures-by-kind-3/tasks.md",
-    "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/development-workflow.md",
-    "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/principle-vi.md",
-    "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/opening-and-governance.md",
-    "specs/496-retire-spec-kit/inventory/e-writing-and-pool/pages-and-pool.md",
-    "specs/496-retire-spec-kit/inventory/list/dropped.md",
-    "specs/496-retire-spec-kit/inventory/list/enforced-a-to-c.md",
-    "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
     "tests/hooks/test-pair-hooks.sh"
   ],
   "names": [
@@ -830,14 +807,6 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
       "file": "tests/hooks/test-pair-hooks.sh",
