@@ -79,10 +79,12 @@ kind that changes source stops at the FIRST TIER's checks.
   names; a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`) run theirs.
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
-  180 s whatever its timeout, so wait on it with `timeout 170 tail --pid=<pid> -f /dev/null`, repeated until it ends (its pid
-  from `fuser <its output file>`), and STOPS it 10 minutes after the move. `builder-checks`, `crate-checks` and `rust-test` go on
-  without their call (489 T68): run the same command again, the code unedited, and it follows that run to its end, from its first
-  line. Any other make stopped so is lost. THE PLAN REVIEW (477 T407), a nested dispatch and so always asynchronous, is waited on by its
+  180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,
+  `crate-checks` and `rust-test` as `timeout 170 make ...` and, while it prints `its check goes on`, the same command again: the
+  check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
+  plan section between two asks: `specs/`, `docs/` (not `docs/settings/`), a crate's notes and a crate the check does not build start
+  nothing over - a green is asked once more for what reads them - and any other edit does. Any other make stopped so is lost: wait on it with `timeout 170 tail
+  --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW (477 T407), a nested dispatch and so always asynchronous, is waited on by its
   reply: `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, repeated on exit 3, ends the
   moment its `CLEAR` or `BLOCKED` lands (read every 2 s; 160 s a call its backstop) - never a fixed sleep (`timeout 170 tail -f
   /dev/null`, `sleep 150`, `tail --pid=$$`). WHY: over 151 plan reviews to 2026-12-12, 48 such sleeps outlasted the reply, 4,636

@@ -172,3 +172,9 @@ Read by the session as: a full feature takes no more tasks, its successor takes 
 (the GM, 2026-12-19, at about 16:25Z, on the session's proposal: an exact rule, each tree judged by its own code, run in the background when a tree takes code that changes its crates or their dependencies and again when the disk is low; a one-time removal of about 106 GB by the same rule; the age rule kept for what cannot be proven dead, with last-read times recorded on the disk again; incremental builds stay on)
 
 The last-read times were then declined: the host session relayed at about 16:30Z that the GM keeps the disk noatime, because recording access times slows the builds (his words not seen here).
+
+## 2026-12-19: the builds that timed out and were rerun (494 T95)
+
+> Though I suppose I should also clarify that before talking about the future work, I want to make sure that the thing that you talked about where we were doing multiple builds in order to build multiple crates, that, like, that is already being handled such that we have tasks for doing that more efficiently, including and especially the thing where some of our builds were timing out and then having to be rerun, because that is, like, super inefficient. And it seems like between that and the issue where we were waiting for a build slot when we shouldn't have had to be, uh, that will address most of the time that we are spending on our tasks. [...]
+
+(the GM, 2026-12-19, at about 15:24Z. Copied from the session's transcript; the rest of the message, on the day's time figures, is left out)

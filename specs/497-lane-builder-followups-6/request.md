@@ -73,3 +73,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > Right now I see `7 / 6 builders active` which looks wrong.  We should also prioritize these extra non-compiling builders since it sounds like it'll deliver a big speedup.
 
 (the GM, 2026-12-19, at about 18:08Z)
+
+## 2026-12-19: a shorter phrase in the status line (T08)
+
+> While we're making status line changes `(finding the bad commit)` should be `(finding bad commit)` to save space
+
+(the GM, 2026-12-19, at about 18:15Z)

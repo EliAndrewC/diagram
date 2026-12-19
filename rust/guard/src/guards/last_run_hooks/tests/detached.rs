@@ -156,3 +156,126 @@ fn a_check_another_call_follows_is_left_to_make_where_the_code_moved() {
     assert_eq!(call.wait().unwrap().code(), Some(2));
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (2, 2));
 }
+
+// What the checks read as text alone: a plan section, a process note, a crate's own notes (494 T95).
+const TEXTS: [&str; 3] = [
+    "specs/494-x/plan.md",
+    "docs/process/x.md",
+    "rust/a/CLAUDE.md",
+];
+
+// 495 T16's builder, 2026-12-19: a figure written into its plan while the check ran, the call cut, the same command started over.
+#[test]
+fn a_cut_call_s_check_is_followed_where_only_text_moved() {
+    let w = gated("last-run-cut-text");
+    let mut call = start(&w, "0.2");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    for text in TEXTS {
+        put(&w.tree.join(text), "a figure\n");
+    }
+    // five looks of the run's own watch
+    std::thread::sleep(Duration::from_secs(1));
+    let mut next = start(&w, "0.2");
+    assert_eq!(first(&mut next), "one\n");
+    put(&w.base.join("gate"), "");
+    let out = next.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert_eq!((lines(&w, "count"), lines(&w, "ends")), (1, 1));
+    // a red is told as it ended, its text said to have moved
+    assert!(String::from_utf8_lossy(&out.stderr).contains("moved since it began"));
+}
+
+#[test]
+fn a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it() {
+    let w = gated("last-run-green-text");
+    let make = std::fs::read_to_string(w.tree.join("Makefile")).unwrap();
+    put(
+        &w.tree.join("Makefile"),
+        &make.replace("exit 1", "cat specs/494-x/plan.md"),
+    );
+    put(&w.tree.join("specs/494-x/plan.md"), "old\n");
+    let mut call = start(&w, "30");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    put(&w.tree.join("specs/494-x/plan.md"), "new\n");
+    let mut next = start(&w, "30");
+    assert_eq!(first(&mut next), "one\n");
+    put(&w.base.join("gate"), "");
+    let out = next.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    // the first run came to its end, its greens kept; the second read the text as it stands, and is the one kept
+    assert_eq!((lines(&w, "count"), lines(&w, "ends")), (2, 2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("asked once more"));
+    let (text, runs) = shell(&w, CHECK);
+    assert!(text.ends_with("new") && runs == 2, "{text}");
+}
+
+#[test]
+fn a_setting_is_no_text() {
+    let w = gated("last-run-cut-setting");
+    let mut call = start(&w, "0.2");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    put(&w.tree.join("docs/settings/x.json"), "{}\n");
+    assert!(within(|| !busy(&w.tree)));
+    assert_eq!((finished(&w), lines(&w, "ends")), (0, 0));
+}
+
+// The one wait the harness cuts nothing of (`common.md`): the check under `timeout`, asked again until it ends.
+#[test]
+fn a_check_asked_under_timeout_again_and_again_is_one_run() {
+    let w = gated("last-run-timeout");
+    // cut at any point of it, before its check began too: a busy machine's call may say nothing in its time
+    shell(&w, &format!("timeout 2 {CHECK}"));
+    put(&w.base.join("gate"), "");
+    let (text, runs) = shell(&w, &format!("timeout 60 {CHECK}; echo $?"));
+    assert!(text.ends_with("\n2") && runs == 1, "{text}");
+}
+
+// Four crates: `b` builds on `a` and `d`, `c` stands apart. A check of `a` reads `b`, built on it, and `d`, which `b` builds on.
+#[test]
+fn a_crate_the_check_does_not_read_stops_no_run() {
+    // `c` twice: its check still working at the next ask, and ended by then with no call to read it
+    for (edited, stands, ended) in [
+        ("c", true, false),
+        ("c", true, true),
+        ("b", false, false),
+        ("d", false, false),
+    ] {
+        let w = gated(&format!("last-run-crate-{edited}-{ended}"));
+        for (name, on) in [("a", ""), ("b", "a d"), ("c", ""), ("d", "")] {
+            let deps: String = on
+                .split_whitespace()
+                .map(|d| format!("{d} = {{ path = \"../{d}\" }}\n"))
+                .collect();
+            let manifest = format!("[package]\nname = \"{name}\"\n\n[dependencies]\n{deps}");
+            put(&w.tree.join(format!("rust/{name}/Cargo.toml")), &manifest);
+        }
+        let mut call = start(&w, "0.2");
+        assert_eq!(first(&mut call), "one\n");
+        cut(call, SIGKILL);
+        let source = w.tree.join(format!("rust/{edited}/src/lib.rs"));
+        put(&source, "fn x() {}\n");
+        if stands {
+            std::thread::sleep(Duration::from_secs(1));
+            if ended {
+                put(&w.base.join("gate"), "");
+                assert!(within(|| finished(&w) == 1));
+            }
+            let mut next = start(&w, "0.2");
+            assert_eq!(first(&mut next), "one\n");
+            put(&w.base.join("gate"), "");
+            assert_eq!(next.wait().unwrap().code(), Some(2));
+            let runs = (lines(&w, "count"), lines(&w, "ends"));
+            assert_eq!(runs, (1, 1), "ended first: {ended}");
+            // read once, it answers no second ask: what moved may have mended it
+            if ended {
+                assert_eq!(shell(&w, CHECK).1, 2);
+            }
+        } else {
+            assert!(within(|| !busy(&w.tree)), "{edited}");
+            assert_eq!((finished(&w), lines(&w, "ends")), (0, 0), "{edited}");
+        }
+    }
+}

@@ -21,6 +21,7 @@
 // target (`l7r_base::make::invoked`).
 // GUARD_EDIT_OK: 468 T263 - a builder's long make runs in the foreground
 // GUARD_EDIT_OK: 489 T68 - the notice corrected, no decision changed
+// GUARD_EDIT_OK: 494 T95 - a kept check's one wait named (common.md's FOREGROUND): `timeout 170 make ...` again and again, never moved
 
 use serde_json::Value;
 
@@ -50,17 +51,18 @@ pub(crate) fn rewrite(input: &Value, target: &str) -> Vec<Answer> {
     let mut ti = input.clone();
     ti["run_in_background"] = Value::Bool(false);
     ti["timeout"] = Value::from(TIMEOUT_MS);
-    let stopped = if SLOW.contains(&target) {
-        "the check goes on, and the same command again follows it to its end"
+    let wait = if SLOW.contains(&target) {
+        format!("Wait for it with `timeout 170 make {target} <the same arguments>`, repeated until it ends: each call joins the one run and starts no new one.")
     } else {
-        "its run is lost"
+        "If the harness moves it to the background, wait in `timeout 170 tail --pid=<pid> -f /dev/null` calls (the pid: `fuser <the \
+         output file the harness names>`), repeating the call until the run ends, not ending your turn. The harness stops it 10 min \
+         after the move: its run is lost, run it again."
+            .to_owned()
     };
     vec![
         Answer::Rewrite(ti),
         Answer::Notice(format!(
-            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {TIMEOUT_MS} ms). If the \
-             harness moves it to the background, wait in `timeout 170 tail --pid=<pid> -f /dev/null` calls (the pid: `fuser <its \
-             output file>`), repeated until it ends, not ending your turn. The harness stops it 10 min after the move: {stopped}."
+            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {TIMEOUT_MS} ms). {wait}"
         )),
     ]
 }

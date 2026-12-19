@@ -85,9 +85,12 @@ expect_allow a9 Read "$(r "$P")"
 # --- 468 T263: a builder's long make in the background runs in the foreground (the harness kills a headless background call at
 # 10 min); another target, the main session and a foreground call pass untouched
 bg() { jq -nc --arg c "$1" '{command:$c,run_in_background:true}'; }
-run a1 Bash "$(bg "cd $T && make crate-checks CRATE=rust/guard")"
-if [ "$RC" -eq 0 ] && grep -qF '"run_in_background":false' <<< "$OUT" && grep -qF 'tail --pid=<pid>' <<< "$OUT"; then
-  pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the foreground rewrite, got rc=$RC: $OUT"; fi
+# a check the last-run stand-in keeps is waited on by itself, any other by its pid (494 T95)
+for c in 'crate-checks:timeout 170 make crate-checks <the same arguments>' 'lint-fix:tail --pid=<pid>'; do
+  run a1 Bash "$(bg "cd $T && make ${c%%:*} CRATE=rust/guard")"
+  if [ "$RC" -eq 0 ] && grep -qF '"run_in_background":false' <<< "$OUT" && grep -qF -- "${c#*:}" <<< "$OUT"; then
+    pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the foreground rewrite of ${c%%:*}, got rc=$RC: $OUT"; fi
+done
 for who in a1 ""; do
   run "$who" Bash "$(bg "cd $T && make plan-section T=T06")"
   [ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: '$who' plan-section rewritten: $OUT"; }
