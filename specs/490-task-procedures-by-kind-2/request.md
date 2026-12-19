@@ -17,3 +17,19 @@ On 477's 600+ tasks (99 open) and 485's 179 (87 open), and files of megabytes so
 > Yeah, that sounds good. I mean, I still want you to stop and wait for my go-ahead before running, like, a big rollout. And in all likelihood, I will wait on doing the rollout until the other queued tasks are done, although I guess we would probably think about whether the rollout should come before or after the spec kit decommission, since I could see the argument for that either way. And if you do trial three and it just kind of goes well and you don't see any obvious ways of improving it, then yeah, go ahead and present me its numbers in terms of, like, what it spent its time and tokens on and turns, and then I'll decide whether to proceed. And if you do see improvements, then go ahead and make the improvements and then do trial four and so on. And I will look at the final thing before giving the go-ahead. And I want you to prioritize the trial in the sense that, um, since I think it's more or less just, like, one to two builders at a time, that if you give them the highest priority, then that will make sure that the trial can proceed without really significantly impacting our other work. Does that make sense? If that sounds good, then please proceed with it. Otherwise, we can talk more.
 
 (the GM, 2026-12-18, on trials 2 to 5 of the process-decision conversions)
+
+## 2026-12-19: ten trials, not five, and two or three good ones in a row before a rollout
+
+> To be honest, it sounds like we already know that we need to extend the trial, because we've had multiple times in a row that each conversion is worse than the last. And although we are still applying fixes, I just don't see how we could have any confidence after trial number five that we're actually good, right? So, we should probably extend the maximum number of conversions that we do one at a time with possible fixes in between by five, so that instead of the five that we had set aside for this one, it will basically be extended to 10. And then, honestly, we should probably have, like, two or three successful conversions in a row that don't require major fixes before we think we're good for the rollout. So, why don't you make that adjustment to the parameters of the trial so that when I go to sleep tonight, some amount of that can run overnight along with the other efficiency improvement fixes since we've got dozens of things queued, which I imagine will still be going in the morning when I wake up. But we ought to have made some progress between now and then, so hopefully that will, uh be good. How does that sound?
+
+(the GM, 2026-12-19 ~04:27Z, on trials 1 to 4's figures)
+
+His correction the same night, to the session's first reading, which had also asked that a trial cost no more than trial 3:
+
+> To be clear, it doesn't have to be less than trial 3 per se, since some process decision conversions might be inherently more work.  Like if another decision is larger, has more rules, is referenced in more places, etc then it might take longer.  But we should achieve 2-3 conversions in a row where afterward there were no obvious problems or improvements afterwards.
+
+(the GM, 2026-12-19 ~04:45Z)
+
+So a conversion is SUCCESSFUL when, after it, there is no obvious problem to fix and no obvious improvement to make; its cost is read
+against its own size (bytes, rules, sites cited), never against a fixed bar. The session aims for three in a row, its choice within his
+two or three. The rollout still waits for the GM's go-ahead.

@@ -4,3 +4,4 @@ T03 fix crates=- files=docs/process/WHO_MAY_WRITE_WHERE procedure=process-decisi
 T04 fix crates=- files=- note=waits on 485 T176 dropped: done at the move
 T67 fix crates=- files=rust/gate/crates/rustc/src/rustc/comments.rs,rust/gate/crates/rustc/src/rustc/tests/comments.rs note=its own three files, checked 2026-12-18 against every held tree: none touches them
 T81 fix crates=- files=docs/process/BUILDER_TREES_FROM_POOL procedure=process-decision-conversion
+T92 fix crates=- files=docs/process/CONFLICT_MARKERS_NEVER_STAGED procedure=process-decision-conversion

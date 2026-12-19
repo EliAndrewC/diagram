@@ -106,8 +106,11 @@ session's choice. One directory, because the spec asks for a home and `docs/sett
 because the name is free, fits files that are no map's, and is not mistaken for the engine's `l7r/` as `.l7r/` would be.
 
 - **One resolver** (T17): a function of the shared crate gives each path, and every reader and writer asks it. It answers the new path
-  where that exists, else the old one where that exists, else the new one. So code from after the move works on a tree or a mirror not
-  yet moved.
+  where that exists, else the old one, also where the name exists at neither: code from before the move creates a missing lock or ledger
+  at the old path, and the new path as the answer there gave one number twice in T17's red-first tests, against FR-010. So code from
+  after the move works on a tree or a mirror not yet moved. The one exception is a tree's `feature.json`, which no other tree shares:
+  its readers ask the function, and its writer (T18) always writes `.tooling/feature.json` and makes the link at the old path, also
+  where neither exists.
 - **The old path stays a link** until T20. Guards run `develop`'s shared build against every tree (489 T01), so old code meets moved trees
   and new code meets unmoved ones. Each tree's `.specify/feature.json` is a link its writer makes; `.specify/affects.json` and each moved
   template leave a tracked link, the lane's reader of `phase-checklist.md` (`land/cheap.rs`) among their old readers.
@@ -117,14 +120,17 @@ because the name is free, fits files that are no map's, and is not mistaken for 
   and at no moment is either name free to be created afresh. Tried on 2026-12-18 in a scratch directory of `/diagram`'s disk: a lock
   held across the swap still refused a taker by either path, and rows appended by both paths reached one ledger. A directory swaps the
   same way. T17's test repeats it for feature numbers, download ids and prefixes, an old-path taker and a new one at once (SC-006).
+  A name first created after T19's run stands at the old path, so the command is run again just before T20 removes the fallback.
 - **The ignore lines land first**, for the new names and for the old ones as links: today's lines for the four directories end in a
   slash, which matches no link (tried 2026-12-18 in a scratch repository: the link showed as untracked), so T17 writes them without it.
   The command refuses where `git check-ignore` in `/diagram` would not ignore a new path, or an old one once a link (its line ends in a
   slash), so no state shows as untracked or is committed. It copies and deletes nothing, can be run again, and prints each name moved.
 - **Moving files in the same landing** (T18): the `plan` crate's `reads` line, `docs_mechanism.rs`'s list, the checklist scan and its
   baseline row, the clone-sync guard's re-track check, and the path lists of `stamp.rs` and the builders' policy.
-- **The end** (T20): once every tree of `git worktree list` holds T18's commit and T16 has landed, the fallback, the links and the old
-  ignore lines go, and the gate, a claim, a trial's start and the archive's search are run in a tree with no `.specify/` (SC-005).
+- **The end** (T20): once every tree of `git worktree list` holds T18's commit and T16 has landed, the command is run once more, then the
+  fallback, the links and the old ignore lines go. With the fallback gone the answer for a name that exists at neither path is the new
+  one, and `consulted::home` answers `.tooling/` with it. The gate, a claim, a trial's start and the archive's search are run in a tree
+  with no `.specify/` (SC-005).
 
 T17 to T19 delete nothing and do not wait on T08 (US1 scenario 5), so they may be built beside the inventory.
 
@@ -150,6 +156,9 @@ order, since each such filing also joins the pool's standing run list.
 - 2026-12-18, round 1: CHANGES REQUIRED, 3 items (the constitution's opening unassigned; T14's search before T16; the legacy pool's
   notes in no task), applied, with the `request.md` wording.
 - 2026-12-18, round 2: FAITHFUL.
+- 2026-12-18, D7's resolver amended, round 1: CHANGES REQUIRED, 2 items (`feature.json`'s writer an exception; T24's wait unread),
+  applied.
+- 2026-12-18, D7's resolver amended, round 2: FAITHFUL.
 
 ## Task sections
 
