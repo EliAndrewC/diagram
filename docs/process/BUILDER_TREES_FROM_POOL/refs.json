@@ -98,6 +98,7 @@
     "specs/490-task-procedures-by-kind-2/archive/plan-done/020-T86-T86.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/021-T84-T84.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/022-T86-T86.md",
+    "specs/490-task-procedures-by-kind-2/plan.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
@@ -110,6 +111,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "docs/process/audits/builder-pool.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "docs/process/worktrees/part-3.md"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -162,6 +167,22 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "490 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T89"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",

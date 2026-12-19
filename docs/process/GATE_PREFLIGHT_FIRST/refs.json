@@ -132,8 +132,8 @@
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec.md",
     "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
+    "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
     "specs/492-lane-builder-followups-3/arbiter.jsonl",
     "tests/hooks/test-gate-write-hooks.sh"
   ],

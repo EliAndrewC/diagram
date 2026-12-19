@@ -112,6 +112,7 @@
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
+    "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl"
   ],
   "names": [
@@ -294,16 +295,16 @@
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
-      "rule": "REVIEWER_CALIBRATION.too_lenient"
-    },
-    {
       "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     },
     {
       "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
+      "rule": "REVIEWER_CALIBRATION.too_lenient"
     }
   ]
 }

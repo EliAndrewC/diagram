@@ -22,15 +22,15 @@
 - `plan/22-t83-to-t85.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T86 to T86 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
-### T88 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T86 to T88 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
+### T89 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T88 Approach (checklist part A)
+### T89 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

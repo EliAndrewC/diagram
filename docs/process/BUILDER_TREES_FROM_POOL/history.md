@@ -75,3 +75,20 @@
   under `.worktrees/` and under the directory trees stood in before it, but its message names only the second, and sends a
   scratch worktree outside that one alone, so a tree moved elsewhere under `.worktrees/` as it says is refused again.
 - **Reopens**: 490 T83's fix or 490 T85's.
+
+## Where two more sites called the drop the one removal (2026-12-18, 490 T88)
+
+- **Weighed**: the code brought to the text, against the text to the code, for the two sites process-drift's second run in 490
+  T81's close-out found calling `make builder-tree-drop` the one way a pool tree is removed, the rollback unsaid: that target's
+  help in the Makefile (filed as 490 T86) and the tree rules in `docs/process/worktrees/part-3.md` (filed as 490 T87).
+- **Taken**: the text stands, and the code has followed: 490 T86's commit 33857db58a names the rollback at both sites, so 490
+  T87 was withdrawn as already built there. That commit also mended the help the entry above files as 490 T85.
+- **Reopens**: 490 T86's fix undone: either site again calling the drop the one removal with the rollback unsaid.
+
+## A pool tree removed by its bare name (2026-12-18, 490 T88)
+
+- **Weighed**: the code brought to the text, against an accepted limit written into why.md, for a spelling `removed_by_pool` covers
+  and the guard passes: git takes a worktree by the last part of its path, so `git worktree remove b1`, or a `move`, works from any
+  directory, while the guard reads `b1` as a path from where git runs. process-drift could not tell; the guard's code says so.
+- **Taken**: the text stands and the code is to follow, filed as 490 T89.
+- **Reopens**: 490 T89's fix.

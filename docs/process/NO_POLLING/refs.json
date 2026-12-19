@@ -245,7 +245,7 @@
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/489-lane-builder-followups-2/archive/plan-done/021-T54-T54.md",
-    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
@@ -721,7 +721,7 @@
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
+      "file": "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {
