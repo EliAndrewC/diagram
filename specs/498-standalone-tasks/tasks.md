@@ -9,3 +9,5 @@
       research: rendering
 - [ ] T04 [kind: structural/tooling] (waits: T02 lands) the callers use the lookup, second group: task, plan, author, checks, claims and the measure crates (FR-006), as T03
       research: rendering
+- [ ] T05 [kind: structural/tooling] (waits: T02 lands) the callers use the lookup, third group: rust/guard and its shared crates, scripts/, the Makefile, .claude/ (FR-006), as T03
+      research: rendering
