@@ -42,3 +42,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T17 [kind: local/tooling] the feature approval guard reads only git add, -C and -c: GIT_ADD and GIT_COMMIT_ALL (rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs, judge_staging) match no git stage, no git --no-pager add and no commit -a behind such an option, so a new spec staged by one is judged by its staged copy, not the work tree's, and a command holding git stage alone is never judged; staged_by beneath it reads every spelling since 490 T94; found by 490 T94
       research: rendering
+- [ ] T24 [kind: local/tooling] docs/process/procedures/process-decision-conversion.md split by topic: it is 10 bytes under the 20,000-byte bar md-size holds, so the next procedure change a trial calls for would be refused at its hand-in (495 T22, 2026-12-19). Its three parts are read by l7r_records::procedure: the reader takes a linked part, or the detail moves to a page the part links, with what the builder brief and the close-out print kept whole. Lands between two trials, not during one
+      research: rendering
