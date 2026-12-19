@@ -673,3 +673,36 @@ fn status_reads_a_batch_awaiting_its_tier_review_as_waiting() {
 }
 
 mod builders_set;
+
+// The moot's and the tier review's verbs reach their own refusals from the clone, a repair named or not.
+#[test]
+fn the_moot_and_review_verbs_are_asked_of_the_clone() {
+    let dir = repo("lane-moot-review");
+    let bare = ask(&["moot"], dir.path());
+    assert_ne!(bare.code, 0);
+    assert!(bare.stderr.contains("make repair-moot"), "{}", bare.stderr);
+    let env = |k: &str| match k {
+        "R" => Some("r1".to_owned()),
+        "REASON" => Some("its change stands on main".to_owned()),
+        _ => None,
+    };
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let named = cli(&words(&["moot"]), dir.path(), exe, &env);
+    assert_ne!(named.code, 0);
+    assert!(named.stderr.contains("r1"), "{}", named.stderr);
+    let owed = ask(&["review", "state", "lane-1"], dir.path());
+    assert_eq!(owed.code, 3, "{}{}", owed.stdout, owed.stderr);
+}
+
+// Under the staged tiers the tools follow `develop`, read among the one listing's refs.
+#[test]
+fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {
+    let dir = repo("lane-status-staged");
+    let switches = r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#;
+    put(&dir, "docs/settings/switches.json", switches);
+    for b in ["staging", "develop"] {
+        git(&dir, &["update-ref", &format!("refs/heads/{b}"), "HEAD"]);
+    }
+    let said = ask(&["status"], dir.path());
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+}

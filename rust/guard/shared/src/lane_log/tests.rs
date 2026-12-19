@@ -855,3 +855,11 @@ fn the_lines_holding_a_token_are_kept_whole_in_order() {
         vec![json!({"event": "run"})]
     );
 }
+
+// 490 T69: a ref's name for a task is its own feature's, with no `:` in it, which git refuses.
+// GUARD_EDIT_OK: feature 490 T69 - a test of the ref's name alone
+#[test]
+fn a_task_s_ref_is_named_by_its_own_feature() {
+    assert_eq!(super::ref_name("490", "T69"), "490-T69");
+    assert_eq!(super::ref_name("490", "489:T80"), "489-T80");
+}

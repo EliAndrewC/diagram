@@ -561,7 +561,10 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 464 T89: a plain `kill <pid>` of the runner ends its whole group, its `make land` gate with it
     term::catch();
     // 477 T733: the step and the run list's sweep read the logs each poll - kept parsed, only their appended bytes read again
-    keep_logs();
+    keep_logs(
+        crate::gate::exe().as_deref(),
+        l7r_shared::lane_log::tail::enable,
+    );
     work_cli_with(common, env, exec_live)
 }
 
@@ -569,9 +572,9 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 // from its step and its run-list sweep, so it keeps them parsed and reads only their appended bytes again. The switch is the
 // process's, so a test harness (one process for every test, some rewriting a log in place) keeps it off, as its starts
 // have no supervisor ([`crate::gate::exe`]).
-fn keep_logs() {
-    if crate::gate::exe().is_some() {
-        l7r_shared::lane_log::tail::enable();
+fn keep_logs(gate: Option<&Path>, enable: impl Fn()) {
+    if gate.is_some() {
+        enable();
     }
 }
 
@@ -757,6 +760,9 @@ mod on_lane_tests;
 
 #[cfg(test)]
 mod held_tests;
+
+#[cfg(test)]
+mod hold_tests;
 
 #[cfg(test)]
 mod validation_tests;

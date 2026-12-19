@@ -33,6 +33,7 @@ pub const STRIPPED: [&str; 14] = [
 pub const ATTEMPTS: &str = "attempts";
 
 // A command in the lane's tree, its environment as the module's doc says.
+#[must_use]
 pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     let mut c = Command::new("make");
     c.args(args).current_dir(tree).stdin(Stdio::null());
@@ -49,6 +50,7 @@ pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
 }
 
 // A command's exit, stdout and stderr; one that could not start is exit -1, its error the stderr.
+#[must_use]
 pub fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String, String) {
     match o {
         Ok(o) => (
@@ -101,3 +103,6 @@ pub fn ask_in(
 pub const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 // The variable a fix-up's attempt is told what it keeps in: `<the fix-up's sha> <batch>-<red attempt> <check,check>`.
 pub const ACROSS: &str = "L7R_KEPT_ACROSS";
+
+#[cfg(test)]
+mod tests;

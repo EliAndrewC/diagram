@@ -112,3 +112,6 @@ impl Which {
         )
     }
 }
+
+#[cfg(test)]
+mod tests;

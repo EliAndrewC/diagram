@@ -49,3 +49,6 @@ pub const EVENT: &str = "carried-past";
 pub fn lane_only(all: &[Value]) -> Vec<Value> {
     all.iter().filter(|l| l["tier"] != TIER).cloned().collect()
 }
+
+#[cfg(test)]
+mod tests;

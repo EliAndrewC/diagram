@@ -749,3 +749,24 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
         .arg(made[0]["pid"].to_string())
         .status();
 }
+
+// 477 T486: the builder of a fix-up the runner started reads as running while its process carries the batch's marker.
+#[test]
+fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
+    let (t, common, base) = repo("t486-running");
+    let proc = t.path().join("proc");
+    let owed = json!({"batch": "lane-9", "line": "lane: batch lane-9 red", "repair": "r7", "moved": true, "pid": 4242, FIELD: "/pool/t5"});
+    for (event, fields) in [
+        ("batch", json!({"batch": "lane-9", "changes": ["a"]})),
+        (
+            "fixup",
+            json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+        ),
+        ("owed", owed),
+    ] {
+        log::append(&common, "2026-12-03T10:00:00Z", event, &fields).unwrap();
+    }
+    assert!(!super::running(&common, &proc));
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p");
+    assert!(super::running(&common, &proc));
+}

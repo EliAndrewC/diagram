@@ -77,3 +77,6 @@ pub fn ahead(common: &Path) -> Option<(String, Vec<Change>)> {
         .collect();
     Some((develop.trim().to_owned(), changes))
 }
+
+#[cfg(test)]
+mod tests;
