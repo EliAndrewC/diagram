@@ -44,6 +44,7 @@ use serde_json::{json, Value};
 use super::super::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
 use crate::batch_ref::REF as BATCH_REF;
 use crate::log;
+use crate::place::Place;
 use crate::tripwire;
 
 mod candidate;
@@ -628,10 +629,11 @@ fn gate(
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(tree, &spec, l.env));
-    let red: Vec<String> = crate::attribute::reds(&events, (&t0, &t1), tree, &output)
-        .into_iter()
-        .map(|r| r.unit)
-        .collect();
+    let red: Vec<String> =
+        crate::attribute::reds(&events, (&t0, &t1), &Place::read(tree, &events), &output)
+            .into_iter()
+            .map(|r| r.unit)
+            .collect();
     l.append(
         "run",
         &json!({"batch": id, "n": n, "prefix": prefix, "k": k, "code": code, "minutes": minutes,

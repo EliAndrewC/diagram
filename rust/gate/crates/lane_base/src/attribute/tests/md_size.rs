@@ -2,7 +2,7 @@
 // `ask:lane-370-stuck-on-rows-naming-no-change`): a change whose delta holds the file is named, a file no change holds is a row
 // naming no change - never `red:[]`, which the runner halved into a cut that separated in-batch fixes.
 
-use super::{attribute, change, refusal, units, Refusal, Verdict, SPAN};
+use super::{at, attribute, change, refusal, units, Refusal, Verdict, SPAN};
 use crate::attribute::reds;
 
 const PLAN: &str = "specs/477-lane-builder-followups/plan.md";
@@ -33,7 +33,7 @@ fn each_md_size_line_of_a_preflight_red_is_a_unit_its_file() {
 #[test]
 fn a_file_a_change_holds_names_that_change_with_the_line_whole() {
     let output = format!("{PLAN_LINE}\nGATE FAILED: preflight\n");
-    let read = reds(&[], SPAN, std::path::Path::new("/lane"), &output);
+    let read = reds(&[], SPAN, &at("/lane"), &output);
     let changes = [
         change(&["rust/a.rs"], &["T01"]),
         change(&[PLAN, "rust/b.rs"], &["T02"]),
@@ -53,7 +53,7 @@ fn a_file_a_change_holds_names_that_change_with_the_line_whole() {
 
 #[test]
 fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
-    let read = reds(&[], SPAN, std::path::Path::new("/lane"), &lane_370());
+    let read = reds(&[], SPAN, &at("/lane"), &lane_370());
     // the spec is held, the plan is not: the row naming no change stops the batch whatever the other names
     let changes = [change(
         &["specs/483-process-ident-format/spec.md"],
@@ -70,7 +70,7 @@ fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
 #[test]
 fn a_file_several_changes_hold_is_the_session_s_stop() {
     let output = format!("{PLAN_LINE}\nGATE FAILED: preflight\n");
-    let read = reds(&[], SPAN, std::path::Path::new("/lane"), &output);
+    let read = reds(&[], SPAN, &at("/lane"), &output);
     let changes = [
         change(&[PLAN, "rust/a.rs"], &["T01"]),
         change(&["rust/c.rs"], &["T03"]),

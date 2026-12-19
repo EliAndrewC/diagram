@@ -15,6 +15,7 @@ pub mod hold;
 pub mod lines;
 pub mod locks;
 pub mod log;
+pub mod place;
 pub mod probe;
 pub mod repairs;
 pub mod ruling;

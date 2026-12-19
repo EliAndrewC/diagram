@@ -545,7 +545,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
         d.path(),
         &events,
         ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z"),
-        d.path(),
+        &crate::place::Place::read(d.path(), &events),
     );
     assert_eq!(
         text,

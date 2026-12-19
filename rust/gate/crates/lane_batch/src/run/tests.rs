@@ -433,7 +433,9 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     let read = log_path_in(&land, "461-x", &env);
     assert_eq!(filed, read);
     let t1 = now_stamp(std::time::SystemTime::now() + std::time::Duration::from_millis(5));
-    let units: Vec<String> = crate::attribute::reds(&log::lines_of(&read), (&t0, &t1), &land, "")
+    let events = log::lines_of(&read);
+    let place = crate::place::Place::read(&land, &events);
+    let units: Vec<String> = crate::attribute::reds(&events, (&t0, &t1), &place, "")
         .into_iter()
         .map(|r| r.unit)
         .collect();

@@ -41,6 +41,7 @@ use super::super::{
     attempt_file, disk_floor, fixup, gate_lock, git, in_tree, landed_line, spec_of, stopped, Lane,
 };
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
+use crate::place::Place;
 use crate::{attribute, batch, log};
 
 // THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
@@ -247,7 +248,7 @@ pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
         let output = std::fs::read_to_string(&attempt).unwrap_or_default();
         let units: Vec<String> = if code > 0 {
             let events = log::lines_of(&log_path_in(&tree, &spec, l.env));
-            attribute::reds(&events, (&t0, &t1), &tree, &output)
+            attribute::reds(&events, (&t0, &t1), &Place::read(&tree, &events), &output)
                 .into_iter()
                 .map(|r| r.unit)
                 .collect()

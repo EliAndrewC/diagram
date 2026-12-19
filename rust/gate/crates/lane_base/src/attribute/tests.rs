@@ -1,21 +1,31 @@
 // The attribution's readers and its phase-2 verdict (feature 461 T15).
 
-use std::path::Path;
+use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
 use super::{
     attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Verdict,
 };
+use crate::place::Place;
 
 const SPAN: (&str, &str) = ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z");
+
+// The tree at `tree` and no clone read: a path in memory, each clone as its event names it (491 T12).
+fn at(tree: &str) -> Place {
+    Place {
+        tree: tree.into(),
+        canon: tree.into(),
+        clones: BTreeMap::new(),
+    }
+}
 
 fn phase(step: &str, code: i32, t0: &str, t1: &str, clone: &str, crates: &[&str]) -> Value {
     json!({"ev": "Phase", "src": "rust", "step": step, "t0": t0, "t1": t1, "code": code, "clone": clone, "crates": crates})
 }
 
 fn units(events: &[Value], output: &str) -> Vec<String> {
-    reds(events, SPAN, Path::new("/lane"), output)
+    reds(events, SPAN, &at("/lane"), output)
         .into_iter()
         .map(|r| r.unit)
         .collect()
@@ -92,7 +102,7 @@ fn a_red_line_naming_several_crates_is_one_unit_over_all_of_them() {
         "/lane",
         &["rust/a", "rust/b", "rust/c", "rust/d", "rust/e"],
     )];
-    let read = reds(&family, SPAN, Path::new("/lane"), "");
+    let read = reds(&family, SPAN, &at("/lane"), "");
     let shown: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
     assert_eq!(shown, ["rust/a rust/b rust/c (+2 more) cover-build"]);
     let under_a = change(&["rust/a/src/x.rs"], &["T01"]);
@@ -110,7 +120,7 @@ fn a_red_line_naming_several_crates_is_one_unit_over_all_of_them() {
         )])
     );
     let two = [phase("test", 101, a, b, "/lane", &["rust/a", "rust/b"])];
-    let read = reds(&two, SPAN, Path::new("/lane"), "");
+    let read = reds(&two, SPAN, &at("/lane"), "");
     assert_eq!(read[0].unit, "rust/a rust/b test");
     assert_eq!(
         attribute(&read, &[under_a]),
@@ -136,7 +146,7 @@ fn a_red_suite_and_the_first_pass_s_rows_are_read_from_the_output() {
     );
     // a long row's unit is cut, its whole text still matched
     let long = format!("Every refusal:\n  {}rust/x.rs\n", "y".repeat(200));
-    let cut = reds(&[], SPAN, Path::new("/lane"), &long);
+    let cut = reds(&[], SPAN, &at("/lane"), &long);
     assert_eq!(cut[0].unit.chars().count(), "first-pass ".len() + 120);
     let v = attribute(
         &cut,
@@ -160,7 +170,7 @@ fn each_unit_naming_one_change_places_that_change_with_its_units() {
         phase("lint", 1, a, b, "/lane", &["rust/gate/crates/land"]),
     ];
     let output = "HOOK TESTS FAILED: agent-model-hooks.sh\nHOOK TESTS FAILED: sync-with-main.sh\nEvery refusal:\n  T07, T09: owed\n  push-checks: docs/x.md is stale\n";
-    let r = reds(&events, SPAN, Path::new("/lane"), output);
+    let r = reds(&events, SPAN, &at("/lane"), output);
     let changes = [
         change(&["docs/y.md"], &["T01"]),
         // `rust/gate/crates/land/` and `rust/gate/` both hold it: one unit of the line's two crates, and the lint's, one change
@@ -199,7 +209,7 @@ fn a_suite_names_its_tests_and_its_guard_s_sources_but_a_guard_s_sources_only_fo
     let r = reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         "HOOK TESTS FAILED: agent-model-hooks.sh\n",
     );
     for files in [
@@ -214,7 +224,7 @@ fn a_suite_names_its_tests_and_its_guard_s_sources_but_a_guard_s_sources_only_fo
     let gate = reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         "HOOK TESTS FAILED: review-gate.sh\n",
     );
     let not_a_guard = change(&["rust/guard/src/guards/review_gate.rs"], &["T01"]);
@@ -232,7 +242,7 @@ fn a_red_no_unit_or_no_single_change_places_is_unplaced() {
         "/lane",
         &["rust/gate/crates/land"],
     )];
-    let r = reds(&one, SPAN, Path::new("/lane"), "");
+    let r = reds(&one, SPAN, &at("/lane"), "");
     // nothing read
     assert_eq!(
         attribute(&[], &[change(&["x"], &["T01"])]),
@@ -262,7 +272,7 @@ fn a_red_no_unit_or_no_single_change_places_is_unplaced() {
     with_row.extend(reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         "Every refusal:\n  T03: owes its round\n",
     ));
     assert_eq!(
@@ -272,12 +282,12 @@ fn a_red_no_unit_or_no_single_change_places_is_unplaced() {
     // one unit placed, another not: the batch is unplaced
     let output = "Every refusal:\n  push-checks: nothing named\n  Tx: not a task\n";
     let mut more = r.clone();
-    more.extend(reds(&[], SPAN, Path::new("/lane"), output));
+    more.extend(reds(&[], SPAN, &at("/lane"), output));
     assert_eq!(attribute(&more, &both[..1]), Verdict::Unplaced);
     let tx = reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         "Every refusal:\n  T: x\n  T1x: y\n",
     );
     assert_eq!(
@@ -308,7 +318,7 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
         change(&["specs/462-efficiency-backlog/plan.md"], &["T278"]),
         change(&["rust/x.rs"], &["T279"]),
     ];
-    let r = reds(&[], SPAN, Path::new("/lane"), T278);
+    let r = reds(&[], SPAN, &at("/lane"), T278);
     assert_eq!(r.len(), 1);
     assert!(r[0].unit.starts_with("first-pass T278: tick: refused - (1) tick: refused - 462-efficiency-backlog's plan decisions"));
     assert!(
@@ -323,7 +333,7 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
         "make: *** [Makefile:662: land] Error 2\n",
         "  held by 462 T270 - and T278 cannot land beside it (451 T101): not started (make land F=462 T=\"T278 T270\")\n",
     );
-    let r = reds(&[], SPAN, Path::new("/lane"), &held);
+    let r = reds(&[], SPAN, &at("/lane"), &held);
     assert_eq!(r.len(), 2);
     assert_eq!(
         refusal(&r, &batch),
@@ -338,13 +348,13 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
     let r = reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         &other.replace("not started", "specs/462-efficiency-backlog/plan.md"),
     );
     assert!(matches!(refusal(&r, &batch), Refusal::Unnamed(rows) if rows.len() == 2));
     // the attempt file as the first pass wrote it before T76, every line two spaces in: four rows of five name no change
     let before = T278.replace("\n      ", "\n  ");
-    let r = reds(&[], SPAN, Path::new("/lane"), &before);
+    let r = reds(&[], SPAN, &at("/lane"), &before);
     assert_eq!(r.len(), 5);
     assert!(matches!(refusal(&r, &batch), Refusal::Unnamed(rows) if rows.len() == 4));
 }
@@ -404,7 +414,7 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
         phase("cover-run", 0, start, end, LANE, &["rust/gate/crates/plan"]),
         phase("cover-run", 0, start, end, LANE, &["rust/guard/shared"]),
     ];
-    let read = reds(&events, SPAN, Path::new(LANE), T545);
+    let read = reds(&events, SPAN, &at(LANE), T545);
     let shown: Vec<&str> = read.iter().map(|u| u.unit.as_str()).collect();
     let files = [
         "rust/gate/crates/plan/src/plan/split.rs cover-run",
@@ -434,7 +444,7 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
         LANE,
         &["rust/gate/crates/rustc"],
     )];
-    let mut both = reds(&lint, SPAN, Path::new(LANE), T545);
+    let mut both = reds(&lint, SPAN, &at(LANE), T545);
     assert_eq!(both.len(), 5);
     let verdict = attribute(&both, &batch_462_3());
     assert!(
@@ -444,7 +454,7 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
     both = reds(
         &[],
         SPAN,
-        Path::new("/lane"),
+        &at("/lane"),
         "/elsewhere/x.rs - lines no test reaches: 3\n",
     );
     assert_eq!(both[0].unit, "/elsewhere/x.rs cover-run");
@@ -484,7 +494,7 @@ fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others()
             &["T2"],
         ),
     ];
-    let r = reds(&events, SPAN, Path::new("/lane"), PANIC);
+    let r = reds(&events, SPAN, &at("/lane"), PANIC);
     assert_eq!(
         attribute(&r, &batch),
         Verdict::Placed(vec![(
@@ -494,7 +504,7 @@ fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others()
     );
     // a failing test in a file no change holds leaves the crate's red to name them, as before
     let elsewhere = PANIC.replace("depiction/tests.rs", "other.rs");
-    let r = reds(&events, SPAN, Path::new("/lane"), &elsewhere);
+    let r = reds(&events, SPAN, &at("/lane"), &elsewhere);
     assert_eq!(attribute(&r, &batch), Verdict::Candidates(vec![0, 1]));
     assert_eq!(refusal(&r, &batch), Refusal::None);
 }
@@ -508,10 +518,10 @@ fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
         change(&["b.rs"], &["462:T1"]),
     ];
     let out = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  462:T1: tick: refused - its plan section is a stub\n";
-    let r = reds(&[], SPAN, Path::new("/lane"), out);
+    let r = reds(&[], SPAN, &at("/lane"), out);
     assert!(matches!(refusal(&r, &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1));
     let out = out.replace("462:T1: tick", "gate:T1: tick");
-    let r = reds(&[], SPAN, Path::new("/lane"), &out);
+    let r = reds(&[], SPAN, &at("/lane"), &out);
     let named_gate = [change(&["a.rs"], &["gate:T1"])];
     assert!(matches!(refusal(&r, &named_gate), Refusal::Unnamed(rows) if rows.len() == 1));
 }
@@ -528,7 +538,7 @@ fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
         phase("test", 101, a, b, "/lane", &["rust/format"]),
     ];
     let out = "rust/x/a.rs - lines no test reaches: 3\nHOOK TESTS FAILED: agent-model-hooks.sh\nEvery refusal:\n  T1: tick: refused\n";
-    let r = reds(&events, SPAN, Path::new("/lane"), out);
+    let r = reds(&events, SPAN, &at("/lane"), out);
     let got: Vec<(&str, bool)> = r.iter().map(|x| (x.unit.as_str(), x.one_pass())).collect();
     assert_eq!(
         got,
@@ -597,7 +607,7 @@ guard-messages: 3 of 410 wordings owe a review or a cut (451 T170)\n\n\u{1b}[1mh
 // held the guard, so its wordings are the base's, placed on no change.
 #[test]
 fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_guard() {
-    let read = reds(&[], SPAN, Path::new("/lane"), LANE_42);
+    let read = reds(&[], SPAN, &at("/lane"), LANE_42);
     let named: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
     assert_eq!(
         named,
@@ -648,7 +658,7 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
         change(&["specs/464/tasks.md"], &["T70"]),
     ];
     // lane-42's own row, as it stood: a template naming no change
-    let r = reds(&[], SPAN, Path::new("/lane"), LANE_42_AUDIT);
+    let r = reds(&[], SPAN, &at("/lane"), LANE_42_AUDIT);
     assert_eq!(r.len(), 1);
     assert!(matches!(refusal(&r, &changes), Refusal::Unnamed(rows) if rows.len() == 1));
     // the row as the refusal now ends: the item's line with its file
@@ -656,7 +666,7 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
         " | sync-with-main:",
         " | audit-register: REFUSED - this delta adds a numeric constant `TRIES` (rust/gate/crates/lane_batch/src/fixup_carry.rs) that no entry under docs/process/audits/ names in a `covers:` line | sync-with-main:",
     );
-    let r = reds(&[], SPAN, Path::new("/lane"), &now);
+    let r = reds(&[], SPAN, &at("/lane"), &now);
     assert!(
         matches!(refusal(&r, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)
     );
@@ -671,7 +681,7 @@ fn only_a_crate_s_red_test_line_names_crates_to_probe() {
         phase("test", 101, a, b, "/lane", &["rust/guard"]),
         phase("format", 1, a, b, "/lane", &["rust/gate"]),
     ];
-    let found = reds(&events, SPAN, Path::new("/lane"), "");
+    let found = reds(&events, SPAN, &at("/lane"), "");
     let test = found.iter().find(|r| r.unit.ends_with(" test")).unwrap();
     assert_eq!(test.tested_crates(), ["rust/guard"]);
     let format = found.iter().find(|r| r.unit.ends_with(" format")).unwrap();
@@ -685,7 +695,7 @@ fn only_a_crate_s_red_test_line_names_crates_to_probe() {
 fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
     let row = |text: &str| {
         let out = format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {text}\n");
-        reds(&[], ("", ""), Path::new("/nowhere"), &out).remove(0)
+        reds(&[], ("", ""), &at("/nowhere"), &out).remove(0)
     };
     let lint = "push-checks:  that measured it, or label it | spec-lint: 1 finding(s). | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - it said: ot observation";
     let r = row(&format!("{lint}{}", " x".repeat(80)));
@@ -734,7 +744,7 @@ fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
         ),
     ];
     let read = |out: &str| {
-        let mut r = reds(&[], SPAN, Path::new("/lane"), out);
+        let mut r = reds(&[], SPAN, &at("/lane"), out);
         assert!(drop_own_review_row(&mut r, "lane-65"));
         r
     };
@@ -802,7 +812,7 @@ fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_gre
         json!({"ev": "Phase", "step": "static", "t0": a, "t1": b, "code": 2, "clone": "/lane"}),
     ];
     assert_eq!(
-        static_reds(&events, SPAN, Path::new("/lane")),
+        static_reds(&events, SPAN, &at("/lane")),
         [
             (
                 "l7r-static-failed/one.log".to_owned(),
@@ -872,7 +882,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
     )];
     let batch = snapshot_558_560();
     let test = "rust/gate/crates/checks/src/checks/file_scale/tests.rs";
-    let r = reds(&events, SPAN, Path::new("/lane"), FILE_SCALE);
+    let r = reds(&events, SPAN, &at("/lane"), FILE_SCALE);
     assert_eq!(
         attribute(&r, &batch),
         Verdict::Placed(vec![(
@@ -883,7 +893,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
         )])
     );
     let test = "rust/gate/crates/checks/src/checks/documents/regex_scans.rs";
-    let r = reds(&events, SPAN, Path::new("/lane"), REGEX_SCANS);
+    let r = reds(&events, SPAN, &at("/lane"), REGEX_SCANS);
     assert_eq!(
         attribute(&r, &batch),
         Verdict::Placed(vec![(
@@ -894,7 +904,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
         )])
     );
     // a named path no change holds is dropped, and the test's crate names its change as before
-    let r = reds(&events, SPAN, Path::new("/lane"), FILE_SCALE);
+    let r = reds(&events, SPAN, &at("/lane"), FILE_SCALE);
     assert_eq!(
         attribute(&r, &batch[..1]),
         Verdict::Placed(vec![(0, vec!["rust/gate/crates/checks test".to_owned()])])
@@ -904,7 +914,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
         "\"rust/guard/shared/src/tree.rs\"",
         "\"/lane/rust/guard/shared/src/tree.rs\", https://example.org/a.rs crate::shared::regex",
     );
-    let r = reds(&events, SPAN, Path::new("/lane"), &other);
+    let r = reds(&events, SPAN, &at("/lane"), &other);
     assert_eq!(
         attribute(&r, &batch),
         Verdict::Placed(vec![(
@@ -944,7 +954,7 @@ fn a_tick_refused_for_an_open_arbiter_fix_is_routed_to_its_changes_never_held() 
         change(&["rust/c.rs"], &["463:T150"]),
         change(&["rust/d.rs"], &["468:T153"]),
     ];
-    let r = reds(&[], SPAN, Path::new("/lane"), LANE_170);
+    let r = reds(&[], SPAN, &at("/lane"), LANE_170);
     assert_eq!(r.len(), 2);
     let row = |i: usize| vec![r[i].row_text().unwrap_or_default().to_owned()];
     assert_eq!(
@@ -957,3 +967,28 @@ mod located;
 mod md_size;
 mod preflight;
 mod stamp;
+
+// 491 T12: the canonical paths are handed in, so a tree and a clone spelled two ways meet with no directory on the disk.
+#[test]
+fn a_red_whose_clone_is_the_tree_by_another_path_is_read_from_the_place_handed_in() {
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let events = [
+        phase("lint", 1, a, b, "/by-link", &["rust/x"]),
+        phase("lint", 1, a, b, "/elsewhere", &["rust/y"]),
+    ];
+    let place = Place {
+        tree: "/link".into(),
+        canon: "/lane".into(),
+        clones: BTreeMap::from([("/by-link".to_owned(), "/lane".into())]),
+    };
+    let output =
+        "/link/lib/a.txt - lines no test reaches: 3\n/lane/lib/b.txt - lines no test reaches: 4\n";
+    let read: Vec<String> = reds(&events, SPAN, &place, output)
+        .into_iter()
+        .map(|r| r.unit)
+        .collect();
+    assert_eq!(
+        read,
+        ["rust/x lint", "lib/a.txt cover-run", "lib/b.txt cover-run"]
+    );
+}

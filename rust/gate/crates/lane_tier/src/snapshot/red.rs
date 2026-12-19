@@ -70,6 +70,7 @@ use serde_json::{json, Value};
 use super::{Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
+use crate::place::Place;
 use crate::tier::{line, DEVELOP_RED};
 use crate::tripwire::{self, Trip};
 
@@ -216,7 +217,9 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let hand_ins = log::hand_ins(&pool);
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    let mut reds = attribute::reds(&events(t.common, snap.span), snap.span, snap.tree, &output);
+    let events = events(t.common, snap.span);
+    let place = Place::read(snap.tree, &events);
+    let mut reds = attribute::reds(&events, snap.span, &place, &output);
     // a reported check's red is placed on no change (464 T150)
     reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
     let verdict = attribute::attribute(&reds, &changes);

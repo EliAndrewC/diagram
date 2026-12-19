@@ -7,6 +7,7 @@ pub mod tier_carry;
 pub mod tiers;
 
 use l7r_gate_lane_base::{
-    ask, attribute, bisect, check_lock, git, hold, locks, log, repairs, ruling, tier, tripwire,
+    ask, attribute, bisect, check_lock, git, hold, locks, log, place, repairs, ruling, tier,
+    tripwire,
 };
 use l7r_gate_lane_dispatch::{dispatch, moot, review};

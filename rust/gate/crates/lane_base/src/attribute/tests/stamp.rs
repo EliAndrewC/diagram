@@ -1,6 +1,6 @@
 // The green-gate stamp's refusal after green gates (468 T218): a unit a stale area, no change's - never placed, never a row.
 
-use super::{attribute, change, refusal, units, Refusal, Verdict};
+use super::{at, attribute, change, refusal, units, Refusal, Verdict};
 use crate::attribute::reds;
 
 const HEAD: &str =
@@ -16,7 +16,7 @@ fn each_stale_area_the_stamp_names_is_a_unit_and_names_no_change() {
             "land-stamp page: no stamp (make page-check again)"
         ]
     );
-    let read = reds(&[], super::SPAN, std::path::Path::new("/lane"), &output);
+    let read = reds(&[], super::SPAN, &at("/lane"), &output);
     let changes = [change(
         &["tests/hooks/test-x.sh", "hooks: DIFFERENT"],
         &["T01"],

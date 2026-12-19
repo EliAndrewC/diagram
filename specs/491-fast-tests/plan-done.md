@@ -192,3 +192,45 @@ picks lane `runner::run`; the order after it moved (491 T02 ...)" in `docs/proce
 6. **Did any map move, and does it still keep the research?** No map code changed.
 7. **What was decided, and where is it recorded?** The record `docs/records/measurements/2026-12-17/491-runner-run/t03-results.md`.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T12 (plan D1: `attribute`'s canonical paths read by a reader)
+
+- **Approach**: the one file call the attribution made (`canon`, `std::fs::canonicalize` of the tree and of each event's clone)
+  moved to a reader, `Place::read` (`rust/gate/crates/lane_base/src/place.rs`): the tree as given, its canonical form, and the
+  canonical form of each distinct clone the log's Phase lines name. `attribute::reds` and `static_reds` take the `Place` and make no
+  file call; every caller reads one after its events and hands it in. Behavior unchanged: a path with no canonical form stays as
+  named, as before. Measured: `grep -rnE "std::fs|canonicalize|\.exists\(\)|Command::"` over `attribute.rs` and `attribute/` finds
+  nothing (observed 2026-12-18).
+
+### T12 Approach (checklist part A)
+
+1. **The goal, in the world.** A red's attribution tested on descriptions in memory, two spellings of one tree included.
+2. **The constraints.** FR-001 and D1 (a struct, not a trait over git; the decider reads nothing), behavior unchanged.
+3. **Where each comes from.** G: the GM's 491 request. O: T03's finding that `attribute` makes one file call (its Found and left).
+4. **Do they describe the world here?** The call sites were found by one search, `attribute::(static_)?reds\(` over
+   `rust/gate/crates/lane*/src` outside tests: 13 of `reds` in 12 files, and 1 of `static_reds`, measured 2026-12-18 (that `grep -rnE`, its lines counted).
+5. **The order.** After T03, which split the red step and left this; before T10, the census after.
+6. **The exits.** Green: `make builder-checks` over `lane_base`, `lane_batch` and `lane_tier`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The tests of `lane_base`, `lane_batch` and `lane_tier` that reach the change clean, and the 5 crates built on
+   them compiled (observed 2026-12-18, method: `make builder-checks CRATE="rust/gate/crates/lane_base rust/gate/crates/lane_batch
+   rust/gate/crates/lane_tier"`). Two tests added: `place::tests` reads a real symlink, a repeated clone and a missing one;
+   `attribute::tests::a_red_whose_clone_is_the_tree_by_another_path_is_read_from_the_place_handed_in` uses paths on no disk.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing a reader of the map sees: tooling only, no defect fixed; the claim is the lane attributing a red as before.
+
+**Decisions not dictated by the task line or plan:**
+
+- The reader is a module of its own in `lane_base`, beside `attribute`, not a copy in each caller: the callers are in `lane_batch` and `lane_tier`.
+- `Place::read` reads every distinct clone of the Phase lines, before the span and the red are judged (the old code canonicalized
+  only lines that passed both, once a line): those judgments stay the decider's.
+- A clone the `Place` does not hold is compared as named, the old fallback for a path with no canonical form.
+- The callers with no events (a first-pass refusal's text alone) hand `Place::read(tree, &[])`, which reads the tree's form alone.
+
+**Found and left?** none
+
+**Performance work?** no - it moves one file call behind the seam; no check is claimed faster by it.
+
+**Decided by a measurement?** no - the seam is plan D1's.

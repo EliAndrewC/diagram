@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T12 (plan D1: `attribute`'s canonical paths read by a reader)": {
+   "sha256": "95ee7f3d0dabb91f75167ae7a12e15ec9b14077693e75f43f56d6db6797167bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "aa4bfd928cacb7dc2514d8a627658f04f925e770d3ecd3a48ed335cb5e900a90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -505,6 +517,58 @@
      "summary": "No defect is fixed: tooling only, with the lane's run deciding as before.",
      "class": "within",
      "why": "FR-004 requires behavior unchanged, which is what this says."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T12 (plan D1: `attribute`'s canonical paths read by a reader)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-1",
+     "summary": "attribute's one file call (canonicalize) moves to a reader, Place::read; reds and static_reds take the Place and read no file",
+     "class": "within",
+     "why": "D1's reader/decider seam and FR-001, and the task line as written: every caller hands in the canonical paths."
+    },
+    {
+     "id": "T12-2",
+     "summary": "The reader is its own module in lane_base beside attribute, not a copy in each caller",
+     "class": "within",
+     "why": "Placement only; D1 asks for a plain struct read once and does not say where it lives."
+    },
+    {
+     "id": "T12-3",
+     "summary": "Place::read canonicalizes every distinct clone of the Phase lines before the span and red are judged",
+     "class": "within",
+     "why": "D1 has the reader read once and leaves judgments to the decider; it reads more paths than before and drops no case."
+    },
+    {
+     "id": "T12-4",
+     "summary": "A path with no canonical form, or a clone the Place does not hold, is compared as named",
+     "class": "within",
+     "why": "The old fallback kept, so behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "T12-5",
+     "summary": "Callers with no events hand Place::read(tree, &[])",
+     "class": "within",
+     "why": "There are no clones to read in that case; the tree's form is still read and handed in."
+    },
+    {
+     "id": "T12-6",
+     "summary": "One real symlink test for the reader; the attribution tested on paths that are on no disk",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses in unit tests; the reader's test runs neither and the decider's test uses a description in memory."
+    },
+    {
+     "id": "T12-7",
+     "summary": "No speed gain is claimed; the task is one landing after T03 and before the T10 census",
+     "class": "within",
+     "why": "States the work honestly as finishing T03's seam; it waives no measurement FR-006 owes for the module's landing."
     }
    ]
   }

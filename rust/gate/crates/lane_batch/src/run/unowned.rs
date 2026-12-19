@@ -41,6 +41,7 @@ use l7r_gate_core::record::units::AT_DEVELOP;
 use serde_json::{json, Value};
 
 use super::{git, short, stopped, Attempt, Lane};
+use crate::place::Place;
 use crate::{attribute, log};
 
 // The lane log's event of such a refusal.
@@ -265,7 +266,7 @@ pub(super) fn read(
     rows: &[String],
     (output, at): (&str, &str),
 ) -> Result<Attempt, String> {
-    let reds = attribute::reds(&[], ("", ""), tree, output);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), output);
     let whole: Vec<&str> = reds
         .iter()
         .filter(|r| rows.contains(&r.unit))

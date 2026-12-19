@@ -34,6 +34,7 @@ use super::super::{
 };
 use crate::attribute;
 use crate::log::{self, Batch};
+use crate::place::Place;
 
 // The lane log's event of a batch waiting on `develop` (its `state` `pending`, `refused` or `rebuilt`).
 pub const WAIT: &str = "develop-wait";
@@ -205,7 +206,7 @@ fn recheck(
         .transpose()?
         .unwrap_or(-1);
     let output = std::fs::read_to_string(&path).unwrap_or_default();
-    let reds = attribute::reds(&[], ("", ""), &tree, &output);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(&tree, &[]), &output);
     let checks: Vec<&str> = rows.iter().map(|r| check_of(r)).collect();
     let still = reds
         .iter()

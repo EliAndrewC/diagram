@@ -63,6 +63,7 @@ use super::{change_of, fixup, HandIn, Lane};
 mod root;
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
+use crate::place::Place;
 
 // The environment's knob: the seconds between two readings of a running gate.
 pub const KNOB: &str = "L7R_LANE_STREAM_S";
@@ -292,10 +293,10 @@ pub(super) fn steps(
     common: &Path,
     events: &[serde_json::Value],
     span: (&str, &str),
-    tree: &Path,
+    place: &Place,
 ) -> String {
     let mut text = String::new();
-    for (log, findings) in attribute::static_reds(events, span, tree) {
+    for (log, findings) in attribute::static_reds(events, span, place) {
         let kept = (!log.is_empty())
             .then(|| std::fs::read_to_string(common.join(&log)).ok())
             .flatten();
@@ -310,14 +311,15 @@ fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
     let output = std::fs::read_to_string(w.attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(w.tree, w.spec, l.env));
     let now = now_stamp(SystemTime::now());
-    let output = output + &steps(l.common, &events, (w.t0, &now), w.tree);
+    let place = Place::read(w.tree, &events);
+    let output = output + &steps(l.common, &events, (w.t0, &now), &place);
     let changes: Vec<Change> = w
         .todo
         .iter()
         .map(|h| change_of(w.tree, h, w.mixed))
         .collect();
     (
-        attribute::reds(&events, (w.t0, &now), w.tree, &output),
+        attribute::reds(&events, (w.t0, &now), &place, &output),
         changes,
     )
 }

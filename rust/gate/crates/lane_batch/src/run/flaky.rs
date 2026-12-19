@@ -45,6 +45,7 @@ use serde_json::json;
 use super::{change_of, features, git, in_tree, spec_of, HandIn, Lane, Redden, Run, ATTEMPTS};
 use crate::attribute::{self, Change};
 use crate::log;
+use crate::place::Place;
 
 // `make done`'s line for a red gate, its red phases after it (the Makefile's `done` recipe).
 const GATE: &str = "GATE FAILED:";
@@ -175,7 +176,7 @@ pub(super) fn alone(
     let reds = attribute::reds(
         &[],
         ("", ""),
-        tree,
+        &Place::read(tree, &[]),
         &std::fs::read_to_string(&rerun).unwrap_or_default(),
     );
     let still: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();

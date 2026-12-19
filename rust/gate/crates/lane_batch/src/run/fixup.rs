@@ -66,6 +66,7 @@ use super::{
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::dispatch::builder;
 use crate::log::{self, Batch, BatchState};
+use crate::place::Place;
 use crate::repairs;
 
 pub(super) mod across;
@@ -136,7 +137,7 @@ pub(super) fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool
 // entry carries for its brief (462 T627), one row a line; empty where none.
 fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
     let output = std::fs::read_to_string(attempt).unwrap_or_default();
-    let reds = attribute::reds(&[], ("", ""), tree, &output);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), &output);
     reds.iter()
         .filter(|r| units.contains(&r.unit))
         .filter_map(attribute::Red::row_text)

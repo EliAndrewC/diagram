@@ -12,8 +12,8 @@ pub mod run;
 #[cfg(test)]
 use l7r_gate_lane_base::waiting;
 use l7r_gate_lane_base::{
-    arena, ask, attribute, batch_ref, bisect, lines, locks, log, repairs, ruling, tier, tree_lock,
-    tripwire,
+    arena, ask, attribute, batch_ref, bisect, lines, locks, log, place, repairs, ruling, tier,
+    tree_lock, tripwire,
 };
 use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
 use l7r_gate_lane_tier::snapshot;

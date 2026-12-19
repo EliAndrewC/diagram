@@ -31,6 +31,7 @@ use serde_json::{json, Value};
 use super::{changes, hand_in, Snap, Tier, RED};
 use crate::attribute::{self, Verdict};
 use crate::log;
+use crate::place::Place;
 use crate::tier::line;
 
 // The `why` of the hand-ins' repair entry (the queue's copy, which this crate builds on).
@@ -56,7 +57,8 @@ pub(super) fn merge_red(
         super::main_red(t, snap, merge, d)?;
     }
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    let all = attribute::reds(&[], ("", ""), snap.tree, &output);
+    let place = Place::read(snap.tree, &[]);
+    let all = attribute::reds(&[], ("", ""), &place, &output);
     // a merge last in the chain: its prefix is the snapshot itself, never run apart (`bisect::first_red` knows it red)
     let whole = k == snap.chain.len();
     let at = if whole {
@@ -65,7 +67,7 @@ pub(super) fn merge_red(
         snap.attempt.with_file_name(format!("{}-p{k}.log", snap.id))
     };
     let prefix = std::fs::read_to_string(&at).unwrap_or_default();
-    let main: Vec<String> = attribute::reds(&[], ("", ""), snap.tree, &prefix)
+    let main: Vec<String> = attribute::reds(&[], ("", ""), &place, &prefix)
         .into_iter()
         .map(|r| r.unit)
         .collect();

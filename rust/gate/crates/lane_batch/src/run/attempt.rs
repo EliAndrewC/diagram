@@ -8,6 +8,7 @@ use super::{
     Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS,
     PUSH_FAILED,
 };
+use crate::place::Place;
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
 pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
@@ -166,7 +167,7 @@ fn reds_of(
     (n, at): (usize, &str),
 ) -> (Redden, Refusal) {
     let events = log::lines_of(&log_path_in(tree, spec, l.env));
-    let reds = attribute::reds(&events, t, tree, output);
+    let reds = attribute::reds(&events, t, &Place::read(tree, &events), output);
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
     let redden = Redden {
         n,

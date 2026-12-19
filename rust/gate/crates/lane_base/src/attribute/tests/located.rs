@@ -1,6 +1,6 @@
 // A row naming a failing line's file names the change holding that file, not one holding a path its message cites (477 T194).
 
-use super::{attribute, change, refusal, Refusal, Verdict, SPAN};
+use super::{at, attribute, change, refusal, Refusal, Verdict, SPAN};
 use crate::attribute::reds;
 
 // lane-328's push-checks row as `l7r-lane/attempts/lane-328-1.log` holds it (2026-12-08), its middle and its tail cut.
@@ -23,7 +23,7 @@ fn lane_328() -> [crate::attribute::Change; 2] {
 
 #[test]
 fn a_row_naming_a_failing_line_names_the_change_holding_its_file_alone() {
-    let read = reds(&[], SPAN, std::path::Path::new("/lane"), LANE_328);
+    let read = reds(&[], SPAN, &at("/lane"), LANE_328);
     let changes = lane_328();
     assert!(
         matches!(refusal(&read, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)
@@ -36,7 +36,7 @@ fn a_row_naming_a_failing_line_names_the_change_holding_its_file_alone() {
 
 #[test]
 fn a_failing_line_no_change_holds_leaves_the_row_read_by_every_path_it_names() {
-    let read = reds(&[], SPAN, std::path::Path::new("/lane"), LANE_328);
+    let read = reds(&[], SPAN, &at("/lane"), LANE_328);
     let changes = [lane_328()[1].clone()];
     assert!(
         matches!(refusal(&read, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)

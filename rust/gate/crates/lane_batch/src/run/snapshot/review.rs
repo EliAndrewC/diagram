@@ -56,6 +56,7 @@ use super::red::Snap;
 use crate::attribute::{self, Verdict};
 use crate::lines::{BESIDE, FIELD, FIXUP, TOOK};
 use crate::log::{self, Batch};
+use crate::place::Place;
 use l7r_gate_land::land::FIRST_PASS;
 
 // What the attempt does after asking the review.
@@ -580,7 +581,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
-    let mut reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
+    let mut reds = attribute::reds(&events, (&t0, &t1), &Place::read(s.tree, &events), &output);
     let pass = without_own_row(l.common, &mut reds, s.id, first);
     let code = if done == 0 { pass } else { done };
     let Read {

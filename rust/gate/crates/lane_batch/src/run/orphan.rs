@@ -36,6 +36,7 @@ use super::{Lane, Redden};
 use crate::attribute::{self, Verdict};
 use crate::lines::BESIDE;
 use crate::log::{self, Batch};
+use crate::place::Place;
 
 // Whether the attempt output `text` shows its gate's end (477 T625's reading, `land`'s `hand_in/fixup/later.rs`): `make done`'s
 // verdict, green or red, or the top-level make's own failure - and whether that end is red. Bold codes stripped.
@@ -129,8 +130,9 @@ pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
         line[fixup::T0].as_str().unwrap_or_default(),
         now_stamp(std::time::SystemTime::now()),
     );
-    let output = output + &super::stream::steps(l.common, &events, (span.0, &span.1), &tree);
-    let reds = attribute::reds(&events, (span.0, &span.1), &tree, &output);
+    let place = Place::read(&tree, &events);
+    let output = output + &super::stream::steps(l.common, &events, (span.0, &span.1), &place);
+    let reds = attribute::reds(&events, (span.0, &span.1), &place, &output);
     let head_start = fixup::head::of(&reds);
     let units: Vec<String> = reds.into_iter().map(|x| x.unit).collect();
     let set: Vec<String> = line["carried"]
