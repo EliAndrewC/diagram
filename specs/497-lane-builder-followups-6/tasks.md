@@ -13,3 +13,6 @@
       research: rendering
 - [ ] T06 [kind: local/tooling] a check holds an outside crate to one feature set across the crates of the gate, as 451 T325 holds our own (rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs): two feature sets of aho-corasick built 36 libraries twice, unseen until 489 T47; roots.py in docs/records/measurements/2026-12-19/489-t47-express-lane/ lists every split from the unit graph of cargo
       research: rendering
+- [ ] GM review (make gm-reviewed F=497) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
