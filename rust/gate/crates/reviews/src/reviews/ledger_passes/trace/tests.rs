@@ -109,7 +109,7 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
     assert!(is("", "/tmp/l7r-check/claims-owed/x"));
     put(
         &repo,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         r#"{"feature_directory": "specs/450-y"}"#,
     );
     assert!(!is("", "/tmp/l7r-check/work-budget-audit-1/"));
@@ -197,16 +197,16 @@ fn the_active_feature_is_the_one_its_record_names() {
     let (_d, env) = world("trace-active", &[]);
     let repo = env.cwd.clone();
     assert_eq!(active_feature(&repo).unwrap(), "449");
-    put(&repo, ".specify/feature.json", "{");
+    put(&repo, ".tooling/feature.json", "{");
     assert_eq!(active_feature(&repo).unwrap(), "");
     put(
         &repo,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         r#"{"feature_directory": 450}"#,
     );
     assert_eq!(active_feature(&repo).unwrap(), "");
-    put(&repo, ".specify/feature.json", "{}");
+    put(&repo, ".tooling/feature.json", "{}");
     assert_eq!(active_feature(&repo).unwrap(), "");
-    put(&repo, ".specify/feature.json", "[1]");
+    put(&repo, ".tooling/feature.json", "[1]");
     assert!(active_feature(&repo).is_err());
 }

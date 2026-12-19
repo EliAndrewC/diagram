@@ -80,9 +80,9 @@ fn rounds_count_each_new_key_once_since_the_tasks_landed() {
     record_round(&c, "u", "k1", 60);
     assert_eq!(round_number(&c, "u", "k1"), 1);
     assert_eq!(round_number(&c, "u", "k2"), 2);
-    std::fs::create_dir_all(c.join(".specify")).unwrap();
+    std::fs::create_dir_all(c.join(".tooling")).unwrap();
     std::fs::write(
-        c.join(".specify/feature.json"),
+        c.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/1-x"}"#,
     )
     .unwrap();

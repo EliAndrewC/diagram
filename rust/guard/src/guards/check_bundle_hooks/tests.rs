@@ -51,9 +51,9 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
             format!("{}\n", tree.join(".git").display()),
         )
         .unwrap();
-        std::fs::create_dir_all(tree.join(".specify")).unwrap();
+        std::fs::create_dir_all(tree.join(".tooling")).unwrap();
         std::fs::write(
-            tree.join(".specify/feature.json"),
+            tree.join(".tooling/feature.json"),
             r#"{"feature_directory": "specs/999-x"}"#,
         )
         .unwrap();

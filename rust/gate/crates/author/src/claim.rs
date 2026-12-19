@@ -360,21 +360,11 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         );
         return Ok(name);
     }
-    let specify = root.join(".specify");
-    if let Err(e) = std::fs::create_dir(&specify) {
-        if !specify.is_dir() {
-            return Err(raise(e));
-        }
-    }
     let pointer = json!({"feature_directory": format!("specs/{name}")});
-    std::fs::write(
-        specify.join("feature.json"),
-        format!("{}\n", dumps(&pointer, Some(2), true)),
-    )
-    .map_err(raise)?;
+    tooling_home::point(root, &format!("{}\n", dumps(&pointer, Some(2), true))).map_err(raise)?;
     let _ = writeln!(
         err,
-        "claim-feature: claimed specs/{name}/ in {}  ({maxima}); .specify/feature.json points at it",
+        "claim-feature: claimed specs/{name}/ in {}  ({maxima}); .tooling/feature.json points at it",
         root.display()
     );
     // feature 377 (the GM, 2026-10-10): a feature is filed only with the GM's approval, and the commit guard holds it

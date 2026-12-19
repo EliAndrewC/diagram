@@ -25,7 +25,7 @@ fn a_trial_claims_its_number_and_writes_its_brief() {
     commit(&m, "README", "x\n");
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/t"]);
     let tree = m.join(".worktrees/t");
-    put(&tree, ".specify/templates/trial-template.md", TEMPLATE);
+    put(&tree, ".tooling/templates/trial-template.md", TEMPLATE);
     put(&tree, "specs/440-old/spec.md", "x\n");
     let done = start_cli(&words(&["fewer-seats"]), &tree, " the \"GM\" said ");
     assert_eq!((done.code, done.stdout.as_str()), (0, "441-fewer-seats\n"));
@@ -46,7 +46,7 @@ fn a_trial_claims_its_number_and_writes_its_brief() {
     );
     // no words given: the placeholder stays; a request already there is kept
     put(&tree, "specs/442-kept/request.md", "mine\n");
-    let tmpl = tree.join(".specify/templates/trial-template.md");
+    let tmpl = tree.join(".tooling/templates/trial-template.md");
     brief(&tree.join("specs/442-kept"), "2026-01-01", &tmpl, "  ").unwrap();
     assert!(std::fs::read_to_string(tree.join("specs/442-kept/spec.md"))
         .unwrap()

@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use super::super::append;
 use super::{clone, last_line, none, session_files};
 
-// Feature 451 T26: one clone working two features, `.specify/feature.json` naming `449-b`, the one whose task started last; a `451 T26`
+// Feature 451 T26: one clone working two features, `.tooling/feature.json` naming `449-b`, the one whose task started last; a `451 T26`
 // builder, a `449 T236` builder, briefs naming only a task, only a feature, or neither.
 pub(super) struct Builders {
     pub(super) d: l7r_base::tempdir::TempDir,
@@ -25,7 +25,7 @@ impl Builders {
             std::fs::create_dir_all(d.join("specs").join(f)).unwrap();
         }
         std::fs::write(
-            d.join(".specify/feature.json"),
+            d.join(".tooling/feature.json"),
             r#"{"feature_directory": "specs/449-b"}"#,
         )
         .unwrap();

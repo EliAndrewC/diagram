@@ -73,7 +73,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_base::tempdir::Held<PathB
     );
     put(
         &repo,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         r#"{"feature_directory": "specs/449-x"}"#,
     );
     put(

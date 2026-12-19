@@ -191,7 +191,7 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
     }
     // the active feature, as the tree it ran in names it, in the home tree where that tree has it
     core::feature_dir_in(root, trigger, root.reader()).map(|d| at_home(root, &home, d)).ok_or_else(|| {
-        format!("no active feature (.specify/feature.json), and neither {trigger} nor its owed row names one, to record the ruling in")
+        format!("no active feature (.tooling/feature.json), and neither {trigger} nor its owed row names one, to record the ruling in")
     })
 }
 

@@ -1,9 +1,9 @@
 // The checklist tag (feature 479 T07; spec FR-013, SC-006; plan D15): a checklist carries `<!-- PROCESS: <IDENT> -->` for the
 // process it encapsulates, and one with no tag is refused, but for those standing untagged when T07 landed, listed in the baseline.
 //
-// A checklist, for the check: a file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md` anywhere, every
-// tracked file and every untracked one git does not ignore. A tag is any citation the file's Markdown form reads (`cite.rs`): an
-// ident, `GUESS` or `NONE`. A checklist outside `CITED` (one under `.specify/`, an ident's `self-assessment.md`) has its citations
+// A checklist, for the check: a file named `*checklist*.md` under `docs/`, `.tooling/` or `.specify/`, or a `self-assessment.md` anywhere, every
+// tracked file and every untracked one git does not ignore, but no link: the file it names is judged where it stands (496 T18). A tag is any citation the file's Markdown form reads (`cite.rs`): an
+// ident, `GUESS` or `NONE`. A checklist outside `CITED` (one under `.tooling/` or `.specify/`, an ident's `self-assessment.md`) has its citations
 // handed back to be judged as every other citation is, so its tag cannot dangle where the walk does not reach.
 //
 // THE BASELINE (`docs/settings/process-citation-baseline.jsonl`, D13's, shared with the settings' rows of T06): a checklist's row is
@@ -42,7 +42,9 @@ fn is_checklist(path: &str) -> bool {
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("md"))
             && base.contains("checklist")
-            && (path.starts_with("docs/") || path.starts_with(".specify/")))
+            && ["docs/", ".tooling/", ".specify/"]
+                .iter()
+                .any(|top| path.starts_with(top)))
 }
 
 // Whether `path` lies under one of `CITED`, where the walk reads its citations already.
@@ -84,12 +86,13 @@ pub(super) fn judge(root: &Path, problems: &mut Vec<String>) -> Checklists {
             "--exclude-standard",
             "--",
             "docs",
+            ".tooling",
             ".specify",
             ":(glob)**/self-assessment.md",
         ],
     )
     .unwrap_or_default();
-    paths.retain(|p| is_checklist(p));
+    paths.retain(|p| is_checklist(p) && !root.join(p).is_symlink());
     paths.sort();
     paths.dedup();
     let listed = rows(&std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default());

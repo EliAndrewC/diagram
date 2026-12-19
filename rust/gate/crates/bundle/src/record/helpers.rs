@@ -44,7 +44,7 @@ fn env(name: &str) -> String {
 thread_local! {
     // The tests' environment, each test thread its own and empty unless a test names a variable: the guard this crate builds on is
     // compiled without `cfg(test)`, so its own seam reads the shell's (feature 451 T24: an exported `SPECIFY_FEATURE` skipped the
-    // `.specify/feature.json` path a test meant to reach, and the crate's coverage went red).
+    // `.tooling/feature.json` path a test meant to reach, and the crate's coverage went red).
     pub(crate) static VARS: std::cell::RefCell<std::collections::HashMap<String, String>> = std::cell::RefCell::default();
 }
 

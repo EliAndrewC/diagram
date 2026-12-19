@@ -559,21 +559,19 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     let mut lines = Vec::new();
     let _ = settings::ensure(&clone);
     let notice = cx.mapdir().join(format!("{sid}.feature-json-notice"));
-    if git(
-        &clone,
-        &["ls-files", "--error-unmatch", ".specify/feature.json"],
-    )
-    .ok()
-        && !notice.exists()
-    {
+    // GUARD_EDIT_OK: feature 496 T18 - adding an operation: the pointer's new path asked for beside its old one, now a link to it
+    let tracked = [".tooling/feature.json", ".specify/feature.json"]
+        .into_iter()
+        .find(|p| git(&clone, &["ls-files", "--error-unmatch", p]).ok());
+    if let Some(pointer) = tracked.filter(|_| !notice.exists()) {
         // GUARD_EDIT_OK: feature 476 T12 - fixing a guard: the once-marker's directory made, as `unnamed` makes it: no claim makes
         // it in the develop branch layout, so the write failed and the notice was said at every prompt (found by its new-shape test)
         let _ = std::fs::create_dir_all(cx.mapdir());
         let _ = std::fs::write(&notice, "");
         lines.push(format!(
-            "clone-sync: .specify/feature.json is TRACKED again in {c} - it must stay gitignored. It OUTRANKS SPECIFY_FEATURE when spec-kit \
+            "clone-sync: {pointer} is TRACKED again in {c} - it must stay gitignored. It OUTRANKS SPECIFY_FEATURE when spec-kit \
 resolves FEATURE_DIR, so a peer session's copy silently redirects your spec-kit writes into THEIR specs/NNN-*/. Fix: cd {c} && git rm \
---cached .specify/feature.json && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/process/worktrees.md 'Concurrent \
+--cached {pointer} && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/process/worktrees.md 'Concurrent \
 sessions')",
             c = clone.display()
         ));

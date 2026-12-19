@@ -777,6 +777,16 @@ fn a_mid_task_prompt_refreshes_only_the_mirror() {
     assert!(!w.prompt("s", "").contains("TRACKED"));
     git(&w.clone, &["rm", "-q", "--cached", ".specify/feature.json"]);
     std::fs::remove_dir_all(w.clone.join(".specify")).unwrap();
+    // the pointer at its new path (496 T18), in a session not yet told
+    std::fs::create_dir_all(w.clone.join(".tooling")).unwrap();
+    std::fs::write(w.clone.join(".tooling/feature.json"), "{}").unwrap();
+    git(&w.clone, &["add", "-f", ".tooling/feature.json"]);
+    std::fs::remove_file(w.main.join(".clones/.session-clones/s.feature-json-notice")).unwrap();
+    assert!(w
+        .prompt("s", "")
+        .contains("clone-sync: .tooling/feature.json is TRACKED again"));
+    git(&w.clone, &["rm", "-q", "--cached", ".tooling/feature.json"]);
+    std::fs::remove_dir_all(w.clone.join(".tooling")).unwrap();
     std::fs::write(w.clone.join(".making"), "").unwrap();
     std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
     assert!(w.prompt("s", "").contains("has a make run going (a gate or a roll) - clone merge skipped; mirror refresh FAILED: said"));

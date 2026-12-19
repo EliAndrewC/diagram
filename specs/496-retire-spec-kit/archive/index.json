@@ -62,14 +62,17 @@
       "T34": [
         "plan-done/016-T34-T34.md"
       ],
+      "T18": [
+        "plan-done/017-T18-T18.md"
+      ],
       "T22": [
-        "plan-done/017-T22-T22.md"
+        "plan-done/018-T22-T22.md"
       ],
       "T23": [
-        "plan-done/018-T23-T23.md"
+        "plan-done/020-T23-T23.md"
       ],
       "T30": [
-        "plan-done/019-T30-T30.md"
+        "plan-done/021-T30-T30.md"
       ]
     },
     "tasks-done.md": {
@@ -136,20 +139,23 @@
       "T34": [
         "tasks-done/015-T34-T34.md"
       ],
+      "T18": [
+        "tasks-done/016-T18-T18.md"
+      ],
       "T22": [
-        "tasks-done/016-T22-T22.md"
+        "tasks-done/017-T22-T22.md"
       ],
       "T25": [
-        "tasks-done/017-T25-T25.md"
+        "tasks-done/021-T25-T25.md"
       ],
       "T23": [
-        "tasks-done/018-T23-T23.md"
+        "tasks-done/022-T23-T23.md"
       ],
       "T30": [
-        "tasks-done/019-T30-T30.md"
+        "tasks-done/023-T30-T30.md"
       ],
       "T35": [
-        "tasks-done/020-T35-T35.md"
+        "tasks-done/024-T35-T35.md"
       ]
     },
     "plan-review.json": {
@@ -194,9 +200,10 @@
       "plan-done/014-T17-T17.md",
       "plan-done/015-T13-T13.md",
       "plan-done/016-T34-T34.md",
-      "plan-done/017-T22-T22.md",
-      "plan-done/018-T23-T23.md",
-      "plan-done/019-T30-T30.md"
+      "plan-done/017-T18-T18.md",
+      "plan-done/018-T22-T22.md",
+      "plan-done/020-T23-T23.md",
+      "plan-done/021-T30-T30.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T06.md",
@@ -214,11 +221,12 @@
       "tasks-done/013-T17-T17.md",
       "tasks-done/014-T13-T13.md",
       "tasks-done/015-T34-T34.md",
-      "tasks-done/016-T22-T22.md",
-      "tasks-done/017-T25-T25.md",
-      "tasks-done/018-T23-T23.md",
-      "tasks-done/019-T30-T30.md",
-      "tasks-done/020-T35-T35.md"
+      "tasks-done/016-T18-T18.md",
+      "tasks-done/017-T22-T22.md",
+      "tasks-done/021-T25-T25.md",
+      "tasks-done/022-T23-T23.md",
+      "tasks-done/023-T30-T30.md",
+      "tasks-done/024-T35-T35.md"
     ],
     "plan-review.json": [
       "plan-review/001-T09-T31.json"

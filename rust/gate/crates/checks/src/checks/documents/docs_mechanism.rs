@@ -19,7 +19,7 @@ use super::{files_in, files_under, re, read, rel, root};
 const OPERATIVE: [&str; 9] = [
     "CLAUDE.md",
     ".specify/memory/constitution.md",
-    ".specify/templates/plan-template.md",
+    ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
     "l7r/diagram/CLAUDE.md",
     "docs/guidance/maps/usage.md",

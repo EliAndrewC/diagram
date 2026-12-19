@@ -214,10 +214,10 @@ pub fn state_in(root: &Rooted, at: Option<f64>) -> Map<String, Value> {
     out
 }
 
-// Why the hour cannot be opened: the session exported one feature and `.specify/feature.json` names another; "" when they agree.
+// Why the hour cannot be opened: the session exported one feature and `.tooling/feature.json` names another; "" when they agree.
 fn misaligned(root: &Path, exported: &str) -> String {
     let named = exported.trim().trim_matches('/');
-    let Some(pointer) = std::fs::read_to_string(root.join(".specify/feature.json"))
+    let Some(pointer) = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {
@@ -237,7 +237,7 @@ fn misaligned(root: &Path, exported: &str) -> String {
         && held != named
     {
         let number = named.split('-').next().unwrap_or(named);
-        return format!(".specify/feature.json names {held} but this session works {named}: run `make use-feature F={number}` first");
+        return format!(".tooling/feature.json names {held} but this session works {named}: run `make use-feature F={number}` first");
     }
     String::new()
 }

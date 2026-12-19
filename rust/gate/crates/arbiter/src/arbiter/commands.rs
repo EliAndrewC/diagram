@@ -190,12 +190,12 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         let home = home::home_of(root, &trigger, review);
         core::feature_dir_in(root, &trigger, root.reader()).map(|d| home::at_home(root, &home, d))
     }) else {
-        return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.specify/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
+        return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.tooling/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
     };
     // an ask filed under a closed active feature holds its folder back from filing (477 T282: the coordinator's pointer still named
     // closed 484 on 2026-12-09, and ask:staging-tip-does-not-compile's open fix went into 484's arbiter.jsonl)
     if !by_words && l7r_records::features::closed_by_status(&d).unwrap_or(false) {
-        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .specify/feature.json at it\n", home::name_of(&d)), 2);
+        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
     }
     if home::ruled_in(&d).contains_key(&trigger) {
         return fail(format!("arbiter-ask: {trigger} is already ruled - one ruling per trigger, binding; ask a new SUBJECT for a new question\n"), 1);

@@ -24,10 +24,10 @@ fn review_of(dir: &Path) -> Value {
 
 // (the active feature's directory, its active task): this tree's started-task mark (`features::marks::of_tree`, 451 T254: its own
 // newest, never another worktree's) when it names this feature and its box is open, else the first open task of
-// `.specify/feature.json`'s feature.
+// `.tooling/feature.json`'s feature.
 pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     let parsed: Value =
-        serde_json::from_str(&read(&root.join(".specify/feature.json"))).unwrap_or(Value::Null);
+        serde_json::from_str(&read(&l7r_base::tooling_home::pointer(root))).unwrap_or(Value::Null);
     let named = parsed["feature_directory"]
         .as_str()
         .unwrap_or("")

@@ -18,9 +18,9 @@ use l7r_base::layout::common_git_dir;
 fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-events-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
-    std::fs::create_dir_all(d.join(".specify")).unwrap();
+    std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
-        d.join(".specify/feature.json"),
+        d.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/999-a"}"#,
     )
     .unwrap();
@@ -244,7 +244,7 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
             .then(|| "446-missing".to_owned())),
         "999-a"
     );
-    std::fs::write(d.join(".specify/feature.json"), "not json").unwrap();
+    std::fs::write(d.join(".tooling/feature.json"), "not json").unwrap();
     assert_eq!(feature_of(&d, &none), "");
     let wt = d.join("wt");
     std::fs::create_dir_all(d.join(".git/worktrees/wt")).unwrap();
@@ -320,7 +320,7 @@ fn the_edges_of_a_value_and_a_path() {
     )
     .is_none());
     let d = clone("edges");
-    std::fs::remove_file(d.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(d.join(".tooling/feature.json")).unwrap();
     assert!(append(
         &json!({"hook_event_name": "Stop", "cwd": d.to_string_lossy()}),
         "T",
@@ -573,7 +573,7 @@ fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     bare.as_object_mut().unwrap().remove("transcript_path");
     assert_eq!(task(&bare), None);
     // no feature: no task-starts entry is the log's
-    std::fs::remove_file(d.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(d.join(".tooling/feature.json")).unwrap();
     assert_eq!(task(&call(None)), None);
 }
 
@@ -617,17 +617,17 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     let m = l7r_base::testkit::new_layout("guard-events-t74", true);
-    std::fs::create_dir_all(m.join(".specify")).unwrap();
+    std::fs::create_dir_all(m.join(".tooling")).unwrap();
     std::fs::write(
-        m.join(".specify/feature.json"),
+        m.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/999-a"}"#,
     )
     .unwrap();
     let coordinator = m.join(".worktrees/coordinator");
-    std::fs::create_dir_all(coordinator.join(".specify")).unwrap();
+    std::fs::create_dir_all(coordinator.join(".tooling")).unwrap();
     std::fs::create_dir_all(coordinator.join("specs/451-x")).unwrap();
     std::fs::write(
-        coordinator.join(".specify/feature.json"),
+        coordinator.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/451-x"}"#,
     )
     .unwrap();

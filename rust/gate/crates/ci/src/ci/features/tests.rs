@@ -22,13 +22,13 @@ fn the_environment_names_it_first_and_the_feature_json_after() {
     assert_eq!(active_feature(&dir, None), None);
     put(
         &dir,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/449-x/\"}",
     );
     assert_eq!(active_feature(&dir, None).as_deref(), Some("449-x"));
-    put(&dir, ".specify/feature.json", "not json");
+    put(&dir, ".tooling/feature.json", "not json");
     assert_eq!(active_feature(&dir, None), None);
-    put(&dir, ".specify/feature.json", "{}");
+    put(&dir, ".tooling/feature.json", "{}");
     assert_eq!(active_feature(&dir, None), None);
 }
 

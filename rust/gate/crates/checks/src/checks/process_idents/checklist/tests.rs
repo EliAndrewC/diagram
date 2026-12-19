@@ -37,7 +37,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
         "- [ ] a step\n",
     );
     put(&root, "docs/placeholder-checklist.md", &tag("<IDENT>"));
-    // not checklists: no `checklist` in the name, not Markdown, not under docs/ or .specify/
+    // not checklists: no `checklist` in the name, not Markdown, under no home of checklists
     put(&root, "docs/notes.md", "- [ ] a step\n");
     put(&root, "docs/checklist.txt", "- [ ] a step\n");
     put(&root, "specs/1-x/a-checklist.md", "- [ ] a step\n");
@@ -177,4 +177,21 @@ fn a_row_the_merge_base_lacks_is_refused() {
         "{}",
         out.stderr
     );
+}
+
+// 496 T18: our templates stand under `.tooling/`, each a link at its old path, which is no second checklist.
+#[test]
+fn a_checklist_in_the_tooling_home_is_judged_once_and_its_old_link_is_not() {
+    let root = repo("pi-checklist-link");
+    put(&root, ".tooling/templates/x-checklist.md", "- [ ] a step\n");
+    std::fs::create_dir_all(root.join(".specify/templates")).unwrap();
+    std::os::unix::fs::symlink(
+        "../../.tooling/templates/x-checklist.md",
+        root.join(".specify/templates/x-checklist.md"),
+    )
+    .unwrap();
+    let err = run(&root).stderr;
+    let untagged = err.contains("x-checklist.md is a checklist with no PROCESS tag");
+    assert!(untagged, "{err}");
+    assert!(!err.contains(".specify/"), "{err}");
 }

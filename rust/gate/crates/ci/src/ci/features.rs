@@ -21,7 +21,7 @@ impl FeatureStatus {
     #[must_use]
     pub fn why(&self) -> String {
         let Some(name) = &self.name else {
-            return "no spec-kit feature is named (export SPECIFY_FEATURE=NNN-slug, or .specify/feature.json) - diagram engine work always has one".to_owned();
+            return "no spec-kit feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
         };
         if !self.exists {
             return format!("feature '{name}' has no specs/{name}/ directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
@@ -55,13 +55,13 @@ impl FeatureStatus {
     }
 }
 
-// `SPECIFY_FEATURE`, or the last part of `.specify/feature.json`'s `feature_directory`.
+// `SPECIFY_FEATURE`, or the last part of `.tooling/feature.json`'s `feature_directory`.
 pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
     let named = from_env.map(str::trim).filter(|v| !v.is_empty());
     if let Some(name) = named {
         return Some(name.to_owned());
     }
-    let text = std::fs::read_to_string(root.join(".specify/feature.json")).ok()?;
+    let text = std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?;
     let data: serde_json::Value = serde_json::from_str(&text).ok()?;
     let dir = data["feature_directory"]
         .as_str()

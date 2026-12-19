@@ -129,6 +129,7 @@ top_up-improvement.md
 # stale pointer silently redirects setup-plan.sh / setup-tasks.sh / implement into a peer's
 # specs/NNN-*/ while CURRENT_BRANCH still reads correctly. Each clone writes its own; nothing
 # shares it. See CLAUDE.md 'Concurrent sessions' and scripts/hooks/clone-sync-hooks.sh's re-track guard.
+# It stands at .tooling/feature.json (below) since 496 T18; this name is the link to it until 496 T20.
 .specify/feature.json
 
 # Feature 197: the LEDGER of feature numbers `make claim` has handed out (its lock file is

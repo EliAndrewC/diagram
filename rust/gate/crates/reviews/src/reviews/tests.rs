@@ -239,7 +239,7 @@ pub(super) fn sheet(root: &Path, tree: &str, name: &str, kinds: &[&str]) {
     );
 }
 
-// The feature `.specify/feature.json` names, with a spec and these tasks.
+// The feature `.tooling/feature.json` names, with a spec and these tasks.
 pub(super) fn feature(root: &Path, name: &str, tasks: &str) {
     put(
         root,
@@ -249,7 +249,7 @@ pub(super) fn feature(root: &Path, name: &str, tasks: &str) {
     put(root, &format!("specs/{name}/tasks.md"), tasks);
     put(
         root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         &json!({"feature_directory": format!("specs/{name}")}).to_string(),
     );
 }

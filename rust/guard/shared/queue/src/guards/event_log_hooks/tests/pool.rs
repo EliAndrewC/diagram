@@ -102,7 +102,7 @@ impl Builders {
 }
 
 // Feature 451 T529: a held tree's line is its holder's feature's, whatever the tree's own `feature.json` says or lacks. WHY: the
-// pool tree `diagram-backlog-b1` has no `.specify/feature.json`, so its lines' feature read empty, the pool was never asked, and 647
+// pool tree `diagram-backlog-b1` has no `.tooling/feature.json`, so its lines' feature read empty, the pool was never asked, and 647
 // of its `Phase` lines of 2026-11-27 (T417's builder-checks and rust-test runs among them) went to `_unassigned.jsonl` with no task
 // and `fallback: true`; and `diagram-backlog-t269`, held for 461 T08, filed 6 lines in the 451 log under T285 by its stale
 // `feature.json` (observed 2026-11-27, method: every log's `Phase` lines counted by clone, log, task and fallback).
@@ -116,7 +116,7 @@ fn a_held_trees_line_is_filed_under_its_holders_feature_and_task() {
         ("451-a".into(), json!("T26"), Value::Null)
     );
     // no feature.json at all (b1): the holder's still
-    std::fs::remove_file(b.d.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(b.d.join(".tooling/feature.json")).unwrap();
     b.held("450-c", &["T40"], "2026-11-22T00:00:00Z");
     assert_eq!(
         b.phase_filed(&none),

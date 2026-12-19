@@ -14,7 +14,8 @@ use l7r_records::features::splitlines;
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
 
-const PHASE_TEMPLATE: &str = ".specify/templates/phase-checklist.md";
+// Its name in the tooling home (`l7r_base::tooling_home`, 496 T18).
+const PHASE_TEMPLATE: &str = "templates/phase-checklist.md";
 static PHASE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*phase:\s*([a-z_]+)\s*$"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[([ xX])\] (\d\. \*\*[^*]+\*\*)"));
 static FILED_INTO: LazyLock<Regex> = LazyLock::new(|| re(r"filed into (\S+) T\d+"));
@@ -556,10 +557,11 @@ impl Land {
             return Ok(String::new());
         };
         let rel = format!("{}/phases/{stage}.md", rel_of(&self.root, d));
-        let template = py_read(&self.root.join(PHASE_TEMPLATE))?;
+        let at = l7r_base::tooling_home::path(&self.root, PHASE_TEMPLATE);
+        let template = py_read(&at)?;
         let boxes = boxes_in(&template);
         if !self.root.join(&rel).is_file() {
-            return Ok(format!("phase {stage}: no checklist at {rel} - copy {PHASE_TEMPLATE} there and tick each box with its evidence"));
+            return Ok(format!("phase {stage}: no checklist at {rel} - copy {} there and tick each box with its evidence", rel_of(&self.root, &at)));
         }
         let have = boxes_in(&py_read(&self.root.join(&rel))?);
         for (_, b) in &boxes {

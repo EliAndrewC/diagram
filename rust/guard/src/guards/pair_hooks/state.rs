@@ -113,9 +113,9 @@ pub fn record_dispatch(clone: &Path, map: &str, key: &str, at: i64, owed: &[Stri
     )
 }
 
-// The active feature's directory (`.specify/feature.json`), or "none".
+// The active feature's directory (`.tooling/feature.json`), or "none".
 fn feature(clone: &Path) -> String {
-    object(&clone.join(".specify/feature.json"))
+    object(&l7r_base::tooling_home::pointer(clone))
         .get("feature_directory")
         .and_then(Value::as_str)
         .filter(|f| !f.is_empty())

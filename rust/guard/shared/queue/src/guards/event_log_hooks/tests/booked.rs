@@ -25,7 +25,7 @@ impl World {
         let d = clone(tag);
         std::fs::create_dir_all(d.join("specs/451-a")).unwrap();
         std::fs::write(
-            d.join(".specify/feature.json"),
+            d.join(".tooling/feature.json"),
             r#"{"feature_directory": "specs/451-a"}"#,
         )
         .unwrap();

@@ -70,9 +70,11 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
         .stderr
         .contains("**Approved**: overflow of <predecessor's number>"));
     assert_eq!(
-        std::fs::read_to_string(a.join(".specify/feature.json")).unwrap(),
+        std::fs::read_to_string(a.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/105-new-thing\"\n}\n"
     );
+    // the old path reaches it (496 T18)
+    assert!(a.join(".specify/feature.json").is_symlink());
     let ledger = std::fs::read_to_string(m.join(".specify/feature-numbers.jsonl")).unwrap();
     let last: serde_json::Value = serde_json::from_str(ledger.lines().last().unwrap()).unwrap();
     assert_eq!(

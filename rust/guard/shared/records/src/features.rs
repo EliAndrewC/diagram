@@ -11,7 +11,7 @@
 // decide. A checkbox form this does not read leaves the feature OPEN - a parsing miss shows as open work, never as finished work.
 //
 // WHAT IT AFFECTS, AND THE STAGE FROM THAT (the GM, 2026-10-10). Every open feature names what it affects in an `**Affects**:` line -
-// tags from `.specify/affects.json` - and the stage it is owed at is DERIVED: the earliest stage among its tags (*"If something will be
+// tags from `.tooling/affects.json` - and the stage it is owed at is DERIVED: the earliest stage among its tags (*"If something will be
 // required for both towns and cities, then it is owed at the towns stage"*). An `**Owed at**:` line naming a stage overrides it.
 //
 // WHAT HOLDS A LANDING (feature 405 T32, D4; the GM, 2026-10-20: "I do not want each landing to owe a lands open line"). A feature in
@@ -58,8 +58,8 @@ pub const STATES: [&str; 4] = [
 ];
 // When an open feature is owed, in the order the work reaches it (the GM, 2026-10-10).
 pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
-// The tag vocabulary, relative to the repository root.
-pub const AFFECTS: &str = ".specify/affects.json";
+// The tag vocabulary, by its name in the tooling home (`l7r_base::tooling_home`, 496 T18).
+pub const AFFECTS: &str = "affects.json";
 
 fn re(pattern: &str) -> Regex {
     // Python's `\s` and `\S` (the separator characters `\x1c`-`\x1f` included), spelled out for the regex crate
@@ -211,12 +211,12 @@ fn line_value(pattern: &Regex, text: &str) -> Option<String> {
     Some(got.map_or_else(String::new, |m| m.as_str().to_owned()))
 }
 
-// The tags and the stage of each, the aliases and the placeholders, from `.specify/affects.json`; none when the file is absent.
+// The tags and the stage of each, the aliases and the placeholders, from `.tooling/affects.json`; none when the file is absent.
 //
 // # Errors
 // What the Python raised: the file unreadable or not JSON, or a tag with no `stage`.
 pub fn vocabulary(root: &Path) -> Result<Vocabulary, String> {
-    let path = root.join(AFFECTS);
+    let path = l7r_base::tooling_home::path(root, AFFECTS);
     if !path.is_file() {
         return Ok(Vocabulary::default());
     }
@@ -508,7 +508,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
 }
 
 // One feature directory's state alone - what the glyph hour and the Python callers ask - as the Python's `feature(d).state` read it:
-// the vocabulary of the tree two levels above `d` first, which raised where `.specify/affects.json` was broken and so fails here too
+// the vocabulary of the tree two levels above `d` first, which raised where `.tooling/affects.json` was broken and so fails here too
 // (FR-002, the plan review of feature 449 T118, its decision D7); an absent vocabulary reads as none.
 //
 // # Errors

@@ -57,7 +57,7 @@ const STANDARD: [&str; 5] = [
     "incremental update",
     "memoizing what a scan does not change",
 ];
-pub(super) const TEMPLATE: &str = ".specify/templates/derivation.md";
+pub(super) const TEMPLATE: &str = ".tooling/templates/derivation.md";
 
 const TOTAL_SIZES: [i64; 3] = [20, 40, 80];
 // The sizes a derivation's totals may be given at: the standard three, or - for a stage whose form exists only over a BOUNDED n

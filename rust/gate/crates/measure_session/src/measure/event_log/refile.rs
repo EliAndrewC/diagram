@@ -1,6 +1,6 @@
 // `l7r-gate measure event-log refile` - `make events-refile` (feature 451 T26): the one-time re-filing of the event-log lines written
 // before T26's writer landed, each moved to the log of the feature of the task it carries. WHY: the writer filed every line under the
-// clone's `.specify/feature.json`, which `make task-start` rewrites to the feature started last, so with 449 and 451 worked in one clone
+// clone's `.tooling/feature.json`, which `make task-start` rewrites to the feature started last, so with 449 and 451 worked in one clone
 // a 451 builder's `T26` sat in 449's log as 449's T26 (observed 2026-11-20, method: `make events-refile DRY=1` on this clone's logs).
 //
 // Two rules, in order, the writer's own chain run backwards (`event_log_hooks/filed.rs`):

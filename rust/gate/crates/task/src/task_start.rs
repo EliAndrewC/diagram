@@ -1,6 +1,6 @@
 // `l7r-gate task-start <feature> <task>` - `make task-start` (feature 375; `scripts/task_start.py`, ported by feature 449 T131 with what
 // it read, `ask:449-T066-scope`'s phase-3 placement): the task's own mark in this tree (`task-marks/<feature>/<task>/<tree key>.json`, 451 T254, T369, beside
-// `task-starts.jsonl`, in the git common directory), its feature named in `.specify/feature.json`, its start logged - unless its feature is held (feature 417, [`plan_hold`]) -
+// `task-starts.jsonl`, in the git common directory), its feature named in `.tooling/feature.json`, its start logged - unless its feature is held (feature 417, [`plan_hold`]) -
 // and a phase task's old code held from reading (feature 444, [`phase_sources`]). The usage text names `task_start.py` byte for byte.
 //
 // [`plan_hold`]: crate::plan_hold
@@ -25,10 +25,6 @@ const USAGE: &str = "usage: task_start.py <feature> <task>";
 
 // A start's escapes: `HOLD_OK`, the policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`, 461 T104) and `GM_RESUMED`.
 type Holds<'a> = (&'a str, (&'a str, &'a str), &'a str);
-
-fn write(path: &Path, text: &str) -> Raise<()> {
-    crate::write_file(path, text.as_bytes())
-}
 
 // The task's block in tasks.md: its line and what follows, up to the next box.
 fn task_block(tasks: &str, task: &str) -> String {

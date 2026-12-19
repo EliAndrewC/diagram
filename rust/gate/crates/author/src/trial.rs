@@ -3,7 +3,7 @@
 // `l7r-gate trial-start <slug>` - `make trial SLUG=<slug>` (feature 438): a feature number claimed (in process, [`crate::claim`], the
 // same lock and numbering as `make claim`, where the Python ran `claim-feature.py`) and its trial brief written. A trial is a question a
 // measurement answers, asked before any decision to build (docs/process/feature-work.md, "The trial form"): its `spec.md` is the brief
-// `.specify/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
+// `.tooling/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
 // status turns Done. WHY (feature 437): the array geometry trial's spec took three review rounds and a round-arbiter ruling - about 12
 // minutes of reviewer time - because it was reviewed while its evidence changed beside it.
 //
@@ -19,6 +19,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
+use l7r_base::tooling_home;
 use l7r_gate_core::Reply;
 use l7r_records::features::splitlines;
 
@@ -77,7 +78,7 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
         .last()
         .map(str::to_owned)
         .unwrap_or_default();
-    let template = tree.join(".specify/templates/trial-template.md");
+    let template = tooling_home::path(tree, "templates/trial-template.md");
     if let Err(why) = brief(
         &tree.join("specs").join(&name),
         &l7r_gate_core::record::bundle::today(),

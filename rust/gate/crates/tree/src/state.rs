@@ -114,7 +114,7 @@ fn commit(root: &Path) -> String {
 // A second red `make done` in a row owes the round arbiter a ruling before the next gate (feature 375 FR-010), unless the run is
 // the landing lane's own ([`lane_run`], 461 T17). The row names the landing it tripped (461 T84): `home`, its feature, where the run
 // was told one whose directory is under `specs/`, and `tasks`, the tasks it was landing - so the ruling is filed in that feature's
-// `arbiter.jsonl` and its part B owed by those tasks, never by the clone's `.specify/feature.json` (red-gate@2026-11-28T03:47:58Z,
+// `arbiter.jsonl` and its part B owed by those tasks, never by the clone's `.tooling/feature.json` (red-gate@2026-11-28T03:47:58Z,
 // 461's landing, was filed in 462's log and charged 462 T22). `home`, not `feature`: `feature` scopes which feature's gates a row
 // holds (`l7r_records::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held

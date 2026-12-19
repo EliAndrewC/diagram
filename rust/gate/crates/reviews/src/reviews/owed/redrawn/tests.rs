@@ -721,7 +721,7 @@ fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() 
         "- [ ] T1\n\n## Occasions\n\n- none: T1 - the stage's own roll\n",
     );
     assert!(check_declared(&r).is_none());
-    sh(&r, "rm -rf specs .specify");
+    sh(&r, "rm -rf specs .tooling");
     reset(&r);
     polder(
         &r,

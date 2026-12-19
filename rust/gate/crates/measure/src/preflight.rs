@@ -133,9 +133,9 @@ fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
     done.status.success().then_some(done.stdout)
 }
 
-// The claims round's record files of the active feature (`.specify/feature.json`).
+// The claims round's record files of the active feature (`.tooling/feature.json`).
 fn active_records(root: &Path) -> BTreeSet<String> {
-    let parsed: Option<Value> = std::fs::read_to_string(root.join(".specify/feature.json"))
+    let parsed: Option<Value> = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok());
     let dir = parsed

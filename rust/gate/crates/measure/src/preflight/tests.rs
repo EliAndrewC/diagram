@@ -211,9 +211,9 @@ fn change(path: &str, old: Option<&[u8]>, new: Option<&[u8]>) -> super::Change {
 #[test]
 fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     let root = repo("pf-unseen");
-    std::fs::create_dir(root.join(".specify")).unwrap();
+    std::fs::create_dir(root.join(".tooling")).unwrap();
     std::fs::write(
-        root.join(".specify/feature.json"),
+        root.join(".tooling/feature.json"),
         "{\"feature_directory\": \"specs/405-x/\"}",
     )
     .unwrap();
@@ -252,7 +252,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"\"\"\"a\"\"\""),
         Some(b"\"\"\"b\"\"\"")
     )));
-    std::fs::write(root.join(".specify/feature.json"), "not json").unwrap();
+    std::fs::write(root.join(".tooling/feature.json"), "not json").unwrap();
     assert!(!is(change(
         "specs/405-x/found.jsonl",
         Some(b"a"),

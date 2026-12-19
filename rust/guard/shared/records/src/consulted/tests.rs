@@ -91,13 +91,13 @@ fn a_line_carries_its_context() {
     clear();
     let d = TempDir::new("consulted-ctx");
     let root = d.join("clone-x");
-    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::create_dir_all(root.join(".tooling")).unwrap();
     let got = |root: &Path| context(root).map(Value::Object);
     assert_eq!(
         got(&root).unwrap(),
         json!({"feature": "", "clone": "clone-x", "session": ""})
     );
-    let pointer = root.join(".specify/feature.json");
+    let pointer = root.join(".tooling/feature.json");
     std::fs::write(&pointer, r#"{"feature_directory": "specs/312-uncited"}"#).unwrap();
     set("CLAUDE_CODE_SESSION_ID", "abc");
     assert_eq!(got(&root).unwrap()["feature"], "312");

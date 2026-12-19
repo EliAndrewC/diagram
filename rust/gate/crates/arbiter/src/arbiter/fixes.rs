@@ -159,7 +159,7 @@ pub(super) fn settle_fix(
 ) -> Result<Value, Stop> {
     let home = fix_home(root, trigger).or_else(|| core::feature_dir_in(root, "", root.reader()));
     let d =
-        home.ok_or_else(|| Stop::Refused("no active feature (.specify/feature.json)".to_owned()))?;
+        home.ok_or_else(|| Stop::Refused("no active feature (.tooling/feature.json)".to_owned()))?;
     let name = d
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());

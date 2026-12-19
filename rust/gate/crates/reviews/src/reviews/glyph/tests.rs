@@ -67,7 +67,7 @@ fn the_active_feature_is_the_open_one_the_pointer_names() {
     let n = repo("nospec");
     put(
         &n,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         r#"{"feature_directory": "specs/902-z"}"#,
     );
     assert_eq!(active_feature(&n), "");

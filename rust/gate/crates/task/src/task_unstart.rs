@@ -14,7 +14,7 @@
 //
 // REFUSED: a mark another tree wrote (run there: the command is printed), a task with no mark, and a bundle's member that is not
 // its first task - the bundle's one mark is its first task's (451 T141), and unstarting that unstarts every member. A phase task's
-// hold on its stage's old code (`phase-sources.json`) goes with its start. `.specify/feature.json` stays: it names the tree's
+// hold on its stage's old code (`phase-sources.json`) goes with its start. `.tooling/feature.json` stays: it names the tree's
 // feature, which the next start writes again.
 
 use std::fmt::Write as _;

@@ -21,7 +21,7 @@
 // `--each-state` is new with the port (feature 449 T118): the Python callers that imported the module by path
 // (`close_check.py` until feature 449 T127 asked it in process, `plan_hold.py` and `tick-task.py` until T131 did, `research_claims.py` until T137 did) ask it instead, one process for every directory where the
 // import read each in process. Each directory's state reads the vocabulary two levels above it, as `feature(d)` did, so a broken
-// `.specify/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
+// `.tooling/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
 // instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `l7r_records::features` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
 // with any failure exits 1, its reasons on stderr, so a caller that let the import's raise through fails, and one that caught
 // it per directory (`research_claims.py`, until feature 449 T137) reads the other lines. It records no run in the usage log, as the import recorded none;
@@ -266,7 +266,7 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
 // check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
-    let owes = root.join(l7r_records::features::AFFECTS).is_file()
+    let owes = l7r_base::tooling_home::path(root, l7r_records::features::AFFECTS).is_file()
         && f.state != "closed"
         && (f.affects.is_empty() || !f.unknown.is_empty());
     owes.then(|| problem(f))
@@ -295,7 +295,7 @@ fn check_message(missing: &[&Feature], vocab: &Vocabulary) -> String {
         "open-features: {} open feature(s) do not say what they affect:\n{}\n\
          Add this line under the **Status** line, naming every tag it touches, comma-separated:\n  **Affects**: hamlet, magistracy\n\
          Tags: {}.\n\
-         A new tag is one entry in .specify/affects.json. The stage is derived - the earliest among the tags, a tier not\n\
+         A new tag is one entry in .tooling/affects.json. The stage is derived - the earliest among the tags, a tier not\n\
          yet scripted counting its code too; a thing two tiers need is owed at the earlier one (the GM, 2026-10-10).\n",
         missing.len(),
         names.join("\n"),
@@ -337,7 +337,7 @@ fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, S
                 )
             }
             None => format!(
-                "  specs/{}/  (owed at {}, which has no placeholder yet): make it the {} tier's placeholder - add \"{}\": \"{}\" under \"placeholders\" in .specify/affects.json",
+                "  specs/{}/  (owed at {}, which has no placeholder yet): make it the {} tier's placeholder - add \"{}\": \"{}\" under \"placeholders\" in .tooling/affects.json",
                 f.name, f.owed, f.owed, f.owed, f.name
             ),
         });

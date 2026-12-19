@@ -9,7 +9,7 @@ incidents behind them.*
 
 **When work is a feature, and the route it takes:**
 
-- **Feature work** (a new generator, a new tier, a new tool, a new guard) -> take the route below. The Rules Check section of `.specify/templates/plan-template.md` is where a plan answers the standing rules; skipping the route on feature work means skipping that check.
+- **Feature work** (a new generator, a new tier, a new tool, a new guard) -> take the route below. The Rules Check section of `.tooling/templates/plan-template.md` is where a plan answers the standing rules; skipping the route on feature work means skipping that check.
 - **The route**, in order:
   1. The claim: `make claim SLUG=<slug>` takes the number and makes `specs/NNN-<slug>/` ([`worktrees/part-3.md`](../worktrees/part-3.md), "Concurrent sessions"); export both lines it prints.
   2. The GM's words, as he wrote them, in that directory's `request.md`.
@@ -17,7 +17,7 @@ incidents behind them.*
   4. The tasks: `make task-add F=<NNN> TITLE="..."` files each in `tasks.md`, with its stub in `plan.md`.
   5. Each task: its plan section is filled, decided (`make decide`) and reviewed, and the task built, handed in and ticked.
 
-  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.specify/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading, under which `make task-add` writes each box.
+  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.tooling/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading, under which `make task-add` writes each box.
 - **Tweaks and iteration** (wording fixes, regenerating one item, fixing one bug) -> just do the work directly. The project's rules still apply, but the formal spec/plan/tasks flow is overkill.
 - **Ambiguous cases** -> ask before claiming a number and starting the route.
 - **A FEATURE IS FILED ONLY WITH THE GM'S APPROVAL** (GM 2026-10-10, feature 377, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"). Found work that is not yours to do now is PROPOSED, in the turn's final message where the GM will read it, never only mid-stream; and the proposal prefers extending and reopening the feature the work came from over a new number (the GM, on feature 376, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"). A feature the GM approves carries `**Approved**: the GM, YYYY-MM-DD, "<their words, verbatim>"` in its `spec.md`: three words or more, the GM's own (a picked `AskUserQuestion` answer is quoted with its question). From feature 377 on, `scripts/hooks/feature-approval-hooks.sh` refuses a `git add` or commit that would stage a NEW feature without it, reading the GM's own messages in the session's transcript (typed prompts, messages sent mid-turn, answers to questions), with no escape; spec-lint's check 6 re-checks the form at the push for a commit the hook could not see (outside a session, or inside a `make` target). A feature to approve is not a reason to stop work: put the proposal in the final message and carry on. Reopening is the GM's preferred path and needs no approval when the session does the work and closes the feature again; what needs it is a reopen that LANDS open (amendment 1, the GM, `specs/377-feature-filing-needs-approval/request.md`, "Amendment 1 (2026-10-10, same session)"), refused at a session's `sync-with-main.sh done` or `push` for any feature number, by `make open-features`'s own open/closed rule. New features before 377 are never checked. An overflow feature, a successor of one at its task cap, carries `**Approved**: overflow of <its number> (the GM, 2026-12-18)` instead (the GM, 2026-12-18; 489 T53).
@@ -33,7 +33,7 @@ incidents behind them.*
 
 A TRIAL is a question a measurement answers, asked before any decision to build - "would arrays make the geometry faster?",
 "does fewer candidates cut the search's time?". Start one with `make trial SLUG=<slug>`: it claims the number as `make claim`
-does and writes a trial brief (`spec.md`, `**Form**: trial`, from `.specify/templates/trial-template.md`) - the question, the
+does and writes a trial brief (`spec.md`, `**Form**: trial`, from `.tooling/templates/trial-template.md`) - the question, the
 GM's words, the measurement, the trial's own decision rule, the evidence, the time.
 
 - **Measure first.** The brief is not reviewed before the measurement: while the trial runs (its status not `Done`) its pushes

@@ -1,7 +1,7 @@
 // THE PUSH'S OWN HOLDS, ASKED IN THE FIRST PASS (451 T413). WHY: `scripts/sync-with-main.sh`'s push refused two things the landing's
 // first pass never asked, so a landing met them only after its whole gate (451 T307 part 2's parity table): a clone whose history
 // shares no commit with main's (`refuse_unrelated_history`, feature 301), and a feature in progress among EVERY spec directory the
-// delta touches and the one `.specify/feature.json` names (feature 133's rule), where the first pass ([`super::ready`]'s `hold`)
+// delta touches and the one `.tooling/feature.json` names (feature 133's rule), where the first pass ([`super::ready`]'s `hold`)
 // asked the landed feature alone.
 //
 // The in-progress rule asks each directory what the push asks it, through the same readers: `open-features --holding` (the landing's
@@ -104,9 +104,9 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
         Ok(out)
     }
 
-    // `.specify/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
+    // `.tooling/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
     fn pointer(&self) -> String {
-        let file = self.root.join(".specify/feature.json");
+        let file = l7r_base::tooling_home::pointer(&self.root);
         let got = l7r_gate_core::logs::json_field(&[
             file.to_string_lossy().into_owned(),
             "feature_directory".to_owned(),

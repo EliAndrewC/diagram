@@ -1,6 +1,6 @@
 // The re-file's TOOLS OWNER rule (feature 470 T81): the develop tools refresh's lines go to their one owner, 464 T62.
 //
-// WHY. The refresh (`tool-source.sh`'s `tools_refresh`) builds in the mirror clone, whose `.specify/feature.json` names whichever
+// WHY. The refresh (`tool-source.sh`'s `tools_refresh`) builds in the mirror clone, whose `.tooling/feature.json` names whichever
 // feature started last, so before 470 T74 gave it an owner (`L7R_TOOLS_OWNER`, `--feature 464 --task T62`) the writer filed its
 // `tool-build` line named `l7r-tools`, and the `slot-wait` its own Phase call wrote beside it, by that guess: 562 such builds sat in
 // ten logs, none with a task (358: 95, 464: 252, 471: 119, 474: 34, 475: 28, 463: 13, 461: 10, 462: 5, 465: 3, 467: 3; observed

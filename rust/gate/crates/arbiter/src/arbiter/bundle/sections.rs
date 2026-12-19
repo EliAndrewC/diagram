@@ -434,7 +434,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         return record;
     }
     let (Ok(feature), Ok(rounds)) = (
-        json_file(&root.join(".specify").join("feature.json")),
+        json_file(&l7r_base::tooling_home::pointer(root)),
         json_file(&common_git_dir(root).join("review-rounds.json")),
     ) else {
         return Vec::new();

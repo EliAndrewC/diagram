@@ -329,12 +329,12 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
         Ok(String::new())
     );
     assert!(fx.land.phase_refusal(&d, PHASE_TASKS, "T1").is_err());
-    put(&fx.root, ".specify/templates/phase-checklist.md", TEMPLATE);
+    put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     assert!(fx
         .land
         .phase_refusal(&d, PHASE_TASKS, "T1")
         .unwrap()
-        .contains("no checklist at specs/444-x/phases/seat.md"));
+        .contains("no checklist at specs/444-x/phases/seat.md - copy .tooling/templates/phase-checklist.md there"));
     put(&d, "phases/seat.md", "- [x] 1. **one** done\n");
     assert!(fx
         .land

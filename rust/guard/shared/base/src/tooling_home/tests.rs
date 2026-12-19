@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::{conflict, exchange, path, relocate, under, Moved, NEW, OLD};
+use super::{conflict, exchange, path, point, pointer, relocate, under, Moved, NEW, OLD};
 use crate::tempdir::TempDir;
 use crate::tool::flock_within;
 
@@ -108,4 +108,48 @@ fn what_cannot_be_moved_is_said_and_left() {
     assert!(relocate(&f, "a").unwrap_err().contains("/.specify/a: "));
     assert!(exchange(Path::new("a\0"), Path::new("b")).is_err());
     assert!(exchange(Path::new("b"), Path::new("a\0")).is_err());
+}
+
+// 496 T18: the pointer is written at the new path in every tree, and code from before the move reads and writes it by the old one.
+#[test]
+fn the_pointer_is_written_at_the_new_path_and_the_old_name_reaches_it() {
+    let read = |at: &Path| std::fs::read_to_string(at).unwrap();
+    let d = TempDir::new("tooling-pointer");
+    let (new, old) = (
+        d.join(".tooling/feature.json"),
+        d.join(".specify/feature.json"),
+    );
+    // a tree with neither home, then the same tree again
+    for text in ["a", "b"] {
+        point(&d, text).unwrap();
+        assert!(!new.is_symlink() && old.is_symlink());
+        assert_eq!((read(&new), read(&old)), (text.to_owned(), text.to_owned()));
+    }
+    // the old code's write goes through the link
+    std::fs::write(&old, "c").unwrap();
+    assert!(old.is_symlink());
+    assert_eq!(read(&new), "c");
+    assert_eq!(pointer(&d), new);
+    // a tree whose pointer the old code wrote: read where it stands, then moved by the next write
+    let o = TempDir::new("tooling-pointer-old");
+    put(&o, ".specify/feature.json", "old");
+    assert_eq!(pointer(&o), o.join(".specify/feature.json"));
+    point(&o, "new").unwrap();
+    assert!(o.join(".specify/feature.json").is_symlink());
+    assert_eq!(read(&pointer(&o)), "new");
+    assert_eq!(std::fs::read_dir(o.join(OLD)).unwrap().count(), 1);
+}
+
+#[test]
+fn a_pointer_that_cannot_be_written_is_an_error_and_leaves_no_scrap() {
+    for home in [NEW, OLD] {
+        let d = TempDir::new("tooling-pointer-file");
+        put(&d, home, "a file");
+        assert!(point(&d, "x").is_err(), "{home}");
+        // a directory where the pointer goes
+        let d = TempDir::new("tooling-pointer-dir");
+        put(&d, &format!("{home}/feature.json/x"), "");
+        assert!(point(&d, "x").is_err(), "{home}");
+        assert_eq!(std::fs::read_dir(d.join(home)).unwrap().count(), 1);
+    }
 }

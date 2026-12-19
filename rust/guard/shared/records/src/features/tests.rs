@@ -9,6 +9,9 @@ use super::*;
 use l7r_base::tempdir::TempDir;
 use l7r_base::tool::ask;
 
+// Where the vocabulary stands in a tree since 496 T18.
+const VOCAB_AT: &str = ".tooling/affects.json";
+
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -75,7 +78,7 @@ fn the_vocabulary_is_read_in_the_files_order() {
     assert_eq!(vocabulary(&at).unwrap(), Vocabulary::default());
     put(
         &at,
-        AFFECTS,
+        VOCAB_AT,
         r#"{"tags": {"b": {"stage": "now"}, "a": {"stage": 3}}, "aliases": {"x": ["a", 1], "y": "ab"}, "placeholders": {"village": "380-v"}}"#,
     );
     let v = vocabulary(&at).unwrap();
@@ -96,23 +99,23 @@ fn the_vocabulary_is_read_in_the_files_order() {
         ("[]", "AttributeError"),
         ("not json", "JSONDecodeError"),
     ] {
-        put(&at, AFFECTS, bad);
+        put(&at, VOCAB_AT, bad);
         assert!(vocabulary(&at).unwrap_err().contains(says), "{bad}");
     }
-    std::fs::write(at.join(AFFECTS), b"\xff").unwrap();
+    std::fs::write(at.join(VOCAB_AT), b"\xff").unwrap();
     assert!(vocabulary(&at).unwrap_err().contains("UnicodeDecodeError"));
-    std::fs::remove_file(at.join(AFFECTS)).unwrap();
-    std::fs::create_dir_all(at.join(AFFECTS)).unwrap();
+    std::fs::remove_file(at.join(VOCAB_AT)).unwrap();
+    std::fs::create_dir_all(at.join(VOCAB_AT)).unwrap();
     assert_eq!(vocabulary(&at).unwrap(), Vocabulary::default());
 }
 
 #[test]
 fn an_unreadable_vocabulary_raises() {
     let (_d, at) = repo("vocab-unreadable");
-    put(&at, AFFECTS, "{}");
+    put(&at, VOCAB_AT, "{}");
     std::os::unix::fs::symlink(at.join("nowhere"), at.join("dangling")).unwrap();
-    std::fs::remove_file(at.join(AFFECTS)).unwrap();
-    std::os::unix::fs::symlink("/proc/self/mem", at.join(AFFECTS)).unwrap();
+    std::fs::remove_file(at.join(VOCAB_AT)).unwrap();
+    std::os::unix::fs::symlink("/proc/self/mem", at.join(VOCAB_AT)).unwrap();
     assert!(vocabulary(&at).is_err());
 }
 
@@ -635,7 +638,7 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     let d = at.join("specs/9-x");
     put(&d, "tasks.md", "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
-    put(&at, AFFECTS, "not json");
+    put(&at, VOCAB_AT, "not json");
     assert!(state(&d).unwrap_err().contains("JSONDecodeError"));
     assert_eq!(state_given_vocabulary(&d).unwrap(), "closed");
 }

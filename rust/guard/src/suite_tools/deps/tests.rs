@@ -315,15 +315,15 @@ fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
 
 #[test]
 fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
-    // 464 T79: test-sync-with-main.sh copies `$HERE/../../.specify/affects.json` into a fixture, outside the index, so an edit of it
+    // 464 T79: test-sync-with-main.sh copies `$HERE/../../.tooling/affects.json` into a fixture, outside the index, so an edit of it
     // left the suite fresh at its key and unrun (the suite reads git, so no trace holds it either)
     let root = tree("real-reads");
     put(
         &root,
         "tests/hooks/test-sync-with-main.sh",
-        "cp \"$HERE/../../.specify/affects.json\" .specify/\ncp -r \"$HERE/../../scripts/.\" scripts/\n",
+        "cp \"$HERE/../../.tooling/affects.json\" .tooling/\ncp -r \"$HERE/../../scripts/.\" scripts/\n",
     );
-    put(&root, ".specify/affects.json", "{}\n");
+    put(&root, ".tooling/affects.json", "{}\n");
     put(
         &root,
         "tests/hooks/test-a-hooks.sh",
@@ -332,22 +332,22 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
     put(&root, ".claude/workflows/w.js", "x\n");
     let t = Tree::at(&root);
     let held = t.deps_for("sync-with-main.sh");
-    assert!(names(&held, ".specify/affects.json") && !names(&held, "scripts"));
+    assert!(names(&held, ".tooling/affects.json") && !names(&held, "scripts"));
     let a = t.deps_for("a-hooks.sh");
     assert!(names(&a, ".claude/workflows/w.js") && !names(&a, "docs/said.md"));
     assert!(t
         .key_paths("sync-with-main.sh")
         .iter()
-        .any(|p| p == ".specify/affects.json"));
-    let changed = strings(&[".specify/affects.json"]);
+        .any(|p| p == ".tooling/affects.json"));
+    let changed = strings(&[".tooling/affects.json"]);
     let selected = super::own::select(&t, &changed, &strings(&["sync-with-main.sh", "a-hooks.sh"]));
     assert_eq!(selected, ["sync-with-main.sh"]);
     let listed = answer(&t, &strings(&["--deps", "sync-with-main.sh"])).stdout;
     assert!(listed
         .split_whitespace()
-        .any(|p| p == ".specify/affects.json"));
+        .any(|p| p == ".tooling/affects.json"));
     let before = t.key_for("sync-with-main.sh");
-    put(&root, ".specify/affects.json", "{\"hamlet\": 1}\n");
+    put(&root, ".tooling/affects.json", "{\"hamlet\": 1}\n");
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
@@ -374,11 +374,11 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
 
 #[test]
 fn over_the_real_tree_the_held_suite_holds_what_it_copies_from_outside_the_index() {
-    // 464 T79: the real suite's reads of the tree outside the index - .specify/affects.json, and scripts/' other files
+    // 464 T79: the real suite's reads of the tree outside the index - .tooling/affects.json, and scripts/' other files
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let held = Tree::at(&root).deps_for("sync-with-main.sh");
     for p in [
-        ".specify/affects.json",
+        ".tooling/affects.json",
         "scripts/tool-registry.json",
         "Makefile",
     ] {

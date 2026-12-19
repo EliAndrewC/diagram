@@ -163,7 +163,7 @@ fn feature_env(env: Env) -> (String, String) {
 // dependent's own.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// `feature_dir` with its environment given: a page session's own first, then the exported feature whose directory exists, then `.specify/feature.json`.
+// `feature_dir` with its environment given: a page session's own first, then the exported feature whose directory exists, then `.tooling/feature.json`.
 #[must_use]
 pub fn feature_dir_from(root: &Path, trigger: &str, own: &str, named: &str) -> Option<PathBuf> {
     if !trigger.is_empty() {
@@ -180,7 +180,7 @@ pub fn feature_dir_from(root: &Path, trigger: &str, own: &str, named: &str) -> O
         return Some(root.join("specs").join(named));
     }
     let pointer: Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join(".specify/feature.json")).ok()?)
+        serde_json::from_str(&std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?)
             .ok()?;
     let fd = text(&pointer, "feature_directory");
     (!fd.is_empty()).then(|| root.join(fd.trim_end_matches('/')))
@@ -786,7 +786,7 @@ fn try_trip_row(
         name_of,
     );
     if feature.is_empty() {
-        return Err(format!("{trigger}: no feature to file it under - none is active here (.specify/feature.json) and the trigger names none"));
+        return Err(format!("{trigger}: no feature to file it under - none is active here (.tooling/feature.json) and the trigger names none"));
     }
     let common = common_dir(root);
     let mut new = false;

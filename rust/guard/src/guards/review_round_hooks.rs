@@ -454,7 +454,7 @@ fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> 
 }
 
 // The section a task-section dispatch names, when its feature is in this clone (451 T240): the round is that section's, whatever
-// the active task names - a coordinating session dispatches a builder's review, and the mark follows `.specify/feature.json`.
+// the active task names - a coordinating session dispatches a builder's review, and the mark follows `.tooling/feature.json`.
 // A block review's dispatch names its feature and the tasks whose blocks it holds the same way (the spec-fidelity review of T240:
 // a third `make plan-delta` round under another active feature went unheld, the active task counted in its place).
 fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(PathBuf, Vec<String>)> {

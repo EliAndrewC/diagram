@@ -407,7 +407,7 @@ fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
         .unwrap()
         .contains("- Sizes: pool sheets: county-magistracy-example"));
     let hamlet = budget(&d, t198);
-    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.specify/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of docs/settings/work-budget.json, sized by households\n");
+    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.tooling/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of docs/settings/work-budget.json, sized by households\n");
     // a form of a roll's stage is the roll's
     put(
         &d,
@@ -438,7 +438,7 @@ fn a_derivation_short_of_its_form_is_refused() {
     let short = budget(&d, &BASE.replace("- Writes: the ink", "- Writes: <what>"));
     assert_eq!(
         short.stderr,
-        "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.specify/templates/derivation.md):\n  `## Contract`: its `Writes:` line, filled\n"
+        "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.tooling/templates/derivation.md):\n  `## Contract`: its `Writes:` line, filled\n"
     );
     let unanswered = {
         put(

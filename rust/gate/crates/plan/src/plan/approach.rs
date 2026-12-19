@@ -469,7 +469,7 @@ pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<Str
 // [`ruled`] for a ruling filed in `home` (461 T84): a red gate's naming its landing's `tasks` owes ONE part B section, in `home`, for
 // those still open there and not built inside another's - nothing where all have landed - and charges no task of the tree's
 // active feature. WHY: red-gate@2026-11-28T03:47:58Z, tripped by 461 T74/T63's landing, charged 462 T22 - waiting, unrelated -
-// because [`flight`] reads `.specify/feature.json`. A ruling naming no tasks is [`ruled`]'s.
+// because [`flight`] reads `.tooling/feature.json`. A ruling naming no tasks is [`ruled`]'s.
 pub(super) fn ruled_for(
     root: &Path,
     trigger: &str,

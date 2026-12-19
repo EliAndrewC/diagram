@@ -220,8 +220,8 @@ OUT2=$(jq -nc '{"tool_name":"Bash","transcript_path":$ARGS.positional[1],"tool_i
 clean
 
 echo "6. amendment 1: a feature reopened and LANDED open needs the GM's approval; reopened and closed again does not"
-mkdir -p "$FIX/.specify" "$FIX/specs/300-closed-by-status" "$FIX/specs/301-closed-by-tasks" "$FIX/specs/302-still-open"
-cp "$HERE/../../.specify/affects.json" "$FIX/.specify/"
+mkdir -p "$FIX/.tooling" "$FIX/specs/300-closed-by-status" "$FIX/specs/301-closed-by-tasks" "$FIX/specs/302-still-open"
+cp "$HERE/../../.tooling/affects.json" "$FIX/.tooling/"
 printf '# 300\n\n**Status**: Done 2026-10-01 - measured\n' > "$FIX/specs/300-closed-by-status/spec.md"
 printf '# 301\n\n**Status**: In progress\n' > "$FIX/specs/301-closed-by-tasks/spec.md"
 printf -- '- [x] T01 a thing\n' > "$FIX/specs/301-closed-by-tasks/tasks.md"

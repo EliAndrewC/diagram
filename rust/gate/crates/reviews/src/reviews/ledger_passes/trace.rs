@@ -201,9 +201,9 @@ pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
     Ok(String::new())
 }
 
-// The number of the feature `.specify/feature.json` names (this tree's active feature), or "" (`_active_feature`).
+// The number of the feature `.tooling/feature.json` names (this tree's active feature), or "" (`_active_feature`).
 fn active_feature(repo: &Path) -> Result<String, String> {
-    let Some(rec) = std::fs::read_to_string(repo.join(".specify/feature.json"))
+    let Some(rec) = std::fs::read_to_string(l7r_base::tooling_home::pointer(repo))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {

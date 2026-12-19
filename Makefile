@@ -813,9 +813,9 @@ arbiter-fix-done:  ## [project] the round arbiter's tooling fix is MADE: what wa
 	@if [ -n "$(LANDING)" ] && [ -n "$$LAND$(TICK)" ]; then printf 'make arbiter-fix-done: LANDING= settles the fix as make land F=<feature> T=$(LANDING) pushes - drop LAND= and TICK=\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(if $(LAND),set -f && scripts/land-tooling.sh $$LAND $(TEST) && set +f && git fetch -q origin &&,) scripts/gates/l7r-gate.sh arbiter fix done "$(ID)" "$$NOTE" "$(TEST)"$(if $(LANDING), --landing "$(LANDING)" --files "$$FILES"$(if $(F), --feature "$(F)",),)$(if $(TICK), && $(MAKE) --no-print-directory tick F="$(F)" T="$(TICK)",)
 
-use-feature:  ## [project] make F this tree's active feature for the hooks (.specify/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>
+use-feature:  ## [project] make F this tree's active feature for the hooks (.tooling/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .specify/feature.json && printf 'use-feature: .specify/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
+	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; mkdir -p .tooling .specify && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && ln -sfn ../.tooling/feature.json .specify/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
 
 tooling-home:  ## [project] move the main checkout's shared state (the number ledgers and locks, the source archive, the caches) from .specify/ to .tooling/, each name swapped in one step and a link left at the old path; deletes nothing, can be run again (496 T17)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" tooling-home
@@ -1210,7 +1210,7 @@ claim:          ## [project] claim the next feature number under the host-wide l
 
 open-features:   ## [project] list the features not yet closed - filed, planned, in progress - by the stage each is owed at   [ALL=1: also the closed; BY=affects: by tag; CHECK=1: refuse missing or unknown tags]
 ##  ALL=1   also list the closed features and the reason each is closed
-##  BY=affects  group the open features by their `**Affects**:` tags (.specify/affects.json) instead of by stage
+##  BY=affects  group the open features by their `**Affects**:` tags (.tooling/affects.json) instead of by stage
 ##  AFFECTS=tooling  only the features carrying that tag, same layout (several: AFFECTS="tooling, magistracy")
 ##  CHECK=1 exit 1, with the line to add, when an open feature's spec has no `**Affects**:` tag or an unknown one
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" open-features --root "$$(git rev-parse --show-toplevel)" $(if $(ALL),--all,) $(if $(filter affects,$(BY)),--by-affects,) $(if $(AFFECTS),--affects "$(AFFECTS)",) $(if $(CHECK),--check,)

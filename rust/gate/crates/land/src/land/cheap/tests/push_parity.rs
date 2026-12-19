@@ -93,7 +93,7 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
     has(&stops[0], "specs/450-y has a task IN PROGRESS");
 }
 
-// ...AND THE FEATURE POINTER: `.specify/feature.json` naming a feature in progress the delta does not touch refuses the push too; the
+// ...AND THE FEATURE POINTER: `.tooling/feature.json` naming a feature in progress the delta does not touch refuses the push too; the
 // pointer naming the landed feature asks nothing more.
 #[test]
 fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
@@ -106,7 +106,7 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
         .holding_by
         .borrow_mut()
         .insert("450-y".to_owned(), "T5 five\n".to_owned());
-    let pointer = ".specify/feature.json";
+    let pointer = ".tooling/feature.json";
     fx.in_delta(pointer, "{\"feature_directory\": \"specs/450-y/\"}\n");
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");

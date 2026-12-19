@@ -89,7 +89,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   plan section and `make decide` written while it runs; `make quick` again if the section moved after it started.
   `make decide` is told this order and a foreground closing check refused (`static_runs_hooks/order.rs`, `FOREGROUND_OK=`).
 - **Work budgets** (feature 443): each stage's counted operations (`make work-budget`, the record `docs/generated/work-budget.md`) against a
-  budget derived on paper (`.specify/templates/derivation.md`, judged by the `work-budget` agent; `docs/process/work-budget-rubric.md`); a
+  budget derived on paper (`.tooling/templates/derivation.md`, judged by the `work-budget` agent; `docs/process/work-budget-rubric.md`); a
   first budget needs its SOUND, a change the GM's words (`make budget-change`) - but a budget is an estimate (444 FR-022, the GM
   2026-11-03: "even twice as high"): a stage lands at up to 2x it on the audit's LEEWAY, work the derivation missed raises it on a
   SOUND re-derivation (`RAISE=1`; past 2x its first, two independent SOUNDs; past 10x, his words), and growth gets no leeway; an accepted stage is held at the push.

@@ -14,9 +14,9 @@ use super::{
 use crate::checks::scratch;
 
 fn activate(root: &Path) {
-    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
-        root.join(".specify/feature.json"),
+        root.join(".tooling/feature.json"),
         "{\"feature_directory\": \"specs/375-x\"}",
     )
     .unwrap();
@@ -79,7 +79,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     )
     .unwrap();
     assert_eq!(decision_refusal(&root), "");
-    std::fs::write(root.join(".specify/feature.json"), "not json").unwrap();
+    std::fs::write(root.join(".tooling/feature.json"), "not json").unwrap();
     assert_eq!(active_task(&root), (None, String::new()));
 }
 

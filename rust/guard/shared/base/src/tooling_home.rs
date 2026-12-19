@@ -12,6 +12,9 @@
 // not resolve, and so counts as absent. Then the two names are swapped in one step (`renameat2` with `RENAME_EXCHANGE`): the file
 // stands at the new path and the link at the old one now reaches it. At no moment is either name free to be created afresh, and a lock
 // held or a file open across the swap is the same file after it. Nothing is copied or deleted.
+//
+// WHAT A TREE KEEPS THERE (496 T18): our templates, each a tracked link at its old path; `affects.json`, a second copy at its old path
+// (the gate's `documents/affects_copy.rs` says why); and the tree's pointer, `feature.json`, which [`point`] writes. Their readers ask [`path`] too, so one build reads a tree on either side of T18.
 
 use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt as _;
@@ -39,6 +42,38 @@ pub fn under(home: &Path, name: &str) -> PathBuf {
         (Some(root), Some(dir)) if dir == NEW || dir == OLD => path(root, name),
         _ => home.join(name),
     }
+}
+
+// The tree's pointer at its active feature.
+const POINTER: &str = "feature.json";
+
+// Where `root`'s pointer, `feature.json`, stands.
+#[must_use]
+pub fn pointer(root: &Path) -> PathBuf {
+    path(root, POINTER)
+}
+
+// `text` written as `root`'s pointer: always at the new path, also where the name stands at neither, for no other tree shares it, and
+// the old path made a link to it for code from before the move (until 496 T20). A pointer standing at the old path itself gives way
+// to the link in one step: what it named is what this call replaces.
+//
+// # Errors
+// A home or the pointer that cannot be written.
+pub fn point(root: &Path, text: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(root.join(NEW))?;
+    std::fs::write(root.join(NEW).join(POINTER), text)?;
+    let old = root.join(OLD).join(POINTER);
+    if std::fs::read_link(&old).is_ok_and(|to| to == link(POINTER)) {
+        return Ok(());
+    }
+    std::fs::create_dir_all(root.join(OLD))?;
+    let made = root
+        .join(OLD)
+        .join(format!("{POINTER}.{}", std::process::id()));
+    std::os::unix::fs::symlink(link(POINTER), &made)?;
+    std::fs::rename(&made, &old).inspect_err(|_| {
+        let _ = std::fs::remove_file(&made);
+    })
 }
 
 // What [`relocate`] found or did.

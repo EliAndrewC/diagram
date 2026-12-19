@@ -1,4 +1,4 @@
-// WHERE A LINE IS FILED (feature 451 T26): the feature of the task the line carries, never the clone's `.specify/feature.json` alone.
+// WHERE A LINE IS FILED (feature 451 T26): the feature of the task the line carries, never the clone's `.tooling/feature.json` alone.
 // WHY: `make task-start` rewrites feature.json to the feature whose task started last, so with two features worked in one clone (449
 // and 451 on 2026-11-20) every line landed in that one feature's log - a 451 builder's `T26` was booked in 449's log as 449's T26, 45
 // lines of it and 5 of 451's T03 (observed 2026-11-20, method: the 449 log's lines whose `task` is no 449 task, matched to the clone's
@@ -363,7 +363,7 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
 // The feature directory the builder pool says holds the tree at `root` (451 T529): its registry entry's feature, read as a word of
 // the line's own ([`Specs::named`]); None for a tree the pool does not list, a free one, and a feature naming no one directory. Asked
 // after every word the line carries and before the fallback, so [`pool_task`] then names the holder's task. WHY: the pool tree
-// `diagram-backlog-b1` has no `.specify/feature.json`, so the fallback read no feature and the pool was never asked - 647 of its
+// `diagram-backlog-b1` has no `.tooling/feature.json`, so the fallback read no feature and the pool was never asked - 647 of its
 // `Phase` lines of 2026-11-27, T417's builder-checks and rust-test runs among them, went to `_unassigned.jsonl` with no task; and
 // `diagram-backlog-t269`, held for 461 T08, filed 6 lines in the 451 log under T285 by its stale `feature.json` (observed
 // 2026-11-27, method: every log's `Phase` lines counted by clone, log, task and fallback). The holder beats the session's

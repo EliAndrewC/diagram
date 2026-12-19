@@ -228,7 +228,7 @@ fn the_round_counters() {
     state(&root, &json!({}));
     put(
         &root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(
@@ -248,7 +248,7 @@ fn the_round_counters() {
         counted.contains("Rounds counted after it: 1 of the 3 kept - u@99999999999")
             && counted.contains("Z (the feature's tasks.md")
     );
-    put(&root, ".specify/feature.json", "{}");
+    put(&root, ".tooling/feature.json", "{}");
     assert!(round_counter(&root, "none")[0].contains("0 of the 0 kept - none"));
 }
 
@@ -410,7 +410,7 @@ fn a_linked_worktree_reads_the_clones_round_counter() {
     );
     put(
         &wt,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(

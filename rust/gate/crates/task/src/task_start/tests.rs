@@ -37,9 +37,11 @@ fn a_task_started_is_marked_named_and_logged() {
     );
     assert!(mark.starts_with(&head), "{mark}");
     assert_eq!(
-        std::fs::read_to_string(root.join(".specify/feature.json")).unwrap(),
+        std::fs::read_to_string(root.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/9001-x\"\n}\n"
     );
+    // the old path reaches it (496 T18)
+    assert!(root.join(".specify/feature.json").is_symlink());
     let starts = std::fs::read_to_string(root.join(".git/task-starts.jsonl")).unwrap();
     assert!(starts.starts_with("{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"20"));
     let tail = format!("\"tree\": \"{tree}\"}}");

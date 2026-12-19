@@ -36,7 +36,7 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     let reset = || {
         sh(
             &r,
-            "git checkout -q -- rust && git clean -qfd rust specs .specify",
+            "git checkout -q -- rust && git clean -qfd rust specs .tooling",
         );
     };
     swap(
@@ -426,7 +426,7 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     assert_eq!(check_declared(&r), None);
     assert!(check_drawn(&r).is_some());
     // a tweak's commit line naming no map owes no unit and is a problem line, never refused
-    sh(&r, "rm -rf specs .specify");
+    sh(&r, "rm -rf specs .tooling");
     sh(
         &r,
         "git commit -q --allow-empty -m tweak -m 'Occasion: glyph-redrawn: well on nowhere'",
@@ -551,7 +551,7 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     );
     assert_eq!(drawn_check(&r), None);
     // a tweak's commit line is a problem line, never refused
-    sh(&r, "git checkout -q -- pool && rm -rf specs .specify");
+    sh(&r, "git checkout -q -- pool && rm -rf specs .tooling");
     sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: glyph-redrawn: sluice gat on kuwabata - the frame'");
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty(), "{:?}", slugs(&units));
@@ -669,7 +669,7 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
     assert_eq!(check_drawn(&r), None);
 }
 
-// RED FIRST (451 T166): `make verify` judges the occasions in the review tree, whose `.specify/feature.json` is gitignored and so absent,
+// RED FIRST (451 T166): `make verify` judges the occasions in the review tree, whose `.tooling/feature.json` is gitignored and so absent,
 // by the clone's ONE started-task mark - which another builder's `make task-start` or `make set-down` moves (measured 2026-11-23: 449
 // T328's two verify runs met it cleared by a 449 set-down at 03:02:52Z and naming 451 T90 at 03:24Z, and each printed "no task of an
 // active feature is started" over lines naming T328). Verify carries its bundle in, `L7R_VERIFY_STARTED="<feature> <tasks>"`, read in
@@ -682,7 +682,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     hamlet(&r, "kuwabata", &["marsh", "sluice gate"]);
     put(&r, "rust/phases/src/seat.rs", SEAT);
     feature(&r, "449-r", "- [ ] T236 the strip\n- [ ] T239 the seat\n");
-    std::fs::remove_file(r.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(r.join(".tooling/feature.json")).unwrap();
     commit(&r, "base");
     sh(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");

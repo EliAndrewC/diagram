@@ -57,7 +57,7 @@ fn a_check_s_own_words_name_its_task_and_feature() {
         &root,
     );
     assert_eq!(later, None);
-    write(&root.join(".specify/feature.json"), "{}");
+    write(&root.join(".tooling/feature.json"), "{}");
     let unknown = own_task(&input("T4 claims", "x", &none), &root);
     assert_eq!(unknown, None);
 }

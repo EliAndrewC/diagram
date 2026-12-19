@@ -68,7 +68,6 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/06-t11-to-t12.md`
 - `plan/07-t13-to-t14.md`
 - `plan/08-t15-to-t16.md`
-- `plan/09-t17-to-t18.md`
 - `plan/10-t19-to-t20.md`
 - `plan/12-t23-to-t24.md`
 - `plan/13-t25-to-t26.md`

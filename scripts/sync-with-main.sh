@@ -446,7 +446,7 @@ push_cmd() {
   # we are literally working on a feature and that feature is not yet done, you still pushed back to
   # main anyway. And that is the kind of thing that I am trying to prevent with this tooling."*).
   # The active feature is DERIVED, not declared, so it cannot be evaded by not setting the pointer:
-  # any specs/NNN-*/tasks.md with an open box that (a) our delta touches, or (b) .specify/feature.json
+  # any specs/NNN-*/tasks.md with an open box that (a) our delta touches, or (b) .tooling/feature.json
   # names, is a feature in progress. While one exists the push is refused - DIRECT or GATED, no flag -
   # with ONE mechanical exception the GM kept: a delta consisting solely of that feature's own
   # specs/NNN-*/ directory (the spec-number claim for concurrent sessions). Nothing else rides along.
@@ -455,7 +455,9 @@ push_cmd() {
   # after the fetch (the checks above precede it) and its answer is a VALUE the shell's own branches read - the feature
   # pointer, which features are in progress, the performance flag, the remote merge's route -
   # not a pass or refusal of its own. The escape reads (`l7r-gate escape reason-ok`) run only when an escape is set.
-  pointer=$("$ROOT/scripts/gates/l7r-gate.sh" json-field "$ROOT/.specify/feature.json" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
+  # (the pointer stands where `l7r_base::tooling_home` says: the new path, else the old one until 496 T20)
+  f="$ROOT/.tooling/feature.json"; [ -e "$f" ] || f="$ROOT/.specify/feature.json"
+  pointer=$("$ROOT/scripts/gates/l7r-gate.sh" json-field "$f" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
   for f in $(printf '%s\n' "$ours" | grep -oE '^specs/[^/]+' | sort -u) "$pointer"; do
     # feature 330 (FR-002, GUARD_EDIT_OK; plan review round 4): ANY open box still makes a feature in progress - indented,
     # unread or otherwise, as before - unless its spec's status line CLOSES it (Done, Superseded by, Withdrawn: the

@@ -34,7 +34,7 @@ impl Land {
             self.say(&format!("land: {} not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)", named.join(", ")));
         }
         // the landed tasks, which the push still reads as `L7R_LAND_TICKS` (its hold and its gated merge) - AND THE FEATURE BEING
-        // LANDED, named to the push: its gated merge read `.specify/feature.json`, which `make claim` points at a feature filed
+        // LANDED, named to the push: its gated merge read `.tooling/feature.json`, which `make claim` points at a feature filed
         // mid-task - 443 T12's landing ran its whole gate, then refused as 445's (2026-10-28). Of several features the push names the
         // primary group ([`groups`])
         let primary = &groups[self.primary.get()];

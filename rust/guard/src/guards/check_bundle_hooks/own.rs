@@ -4,7 +4,7 @@
 // 113 dispatches carried `DECIDE_OK` on 2026-11-22 while 32 were refused (measured 2026-11-22, `make guard-log GUARD=check-bundle
 // SINCE=2026-11-22`). A check is judged on the task it serves, first that says:
 // - its OWN WORDS: the first task id of the Agent call's `description`, else of its prompt's first line - the feature the number before
-//   it (`449 T265's claims re-check`), else the feature whose task start names it, else `.specify/feature.json`'s;
+//   it (`449 T265's claims re-check`), else the feature whose task start names it, else `.tooling/feature.json`'s;
 // - its BUILDER: the agent that dispatched it, read from its meta file as the Stop hook reads a builder
 //   (`set_down_hooks::builder_brief`, a bundle's builder every member);
 // - its PAGE SESSION's brief (`L7R_PAGE_SESSION`, the `make page-session` runner's id, looked up in the clone's
@@ -65,9 +65,9 @@ fn named(text: &str, root: &Path) -> Option<Own> {
     })
 }
 
-// `.specify/feature.json`'s feature directory's name.
+// `.tooling/feature.json`'s feature directory's name.
 fn feature_json(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(root.join(".specify/feature.json")).ok()?;
+    let text = std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?;
     let parsed: Value = serde_json::from_str(&text).ok()?;
     let dir = parsed["feature_directory"].as_str()?.trim_end_matches('/');
     let name = dir.rsplit('/').next().unwrap_or_default();

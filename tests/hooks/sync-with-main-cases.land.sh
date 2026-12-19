@@ -310,7 +310,7 @@ case "$OUT" in *"backed up HEAD"*) no_ "pushed a backup that was already at HEAD
 case_24() {  # 9 s measured 2026-10-11
 echo "16. an open feature with no **Affects** tag, or an unknown one, is refused at the push, a specs/-only DIRECT one included (the GM, 2026-10-10)"
 D=$(topology ow)
-( cd "$D/main/.worktrees/c" && mkdir -p specs/400-x .specify && cp "$HERE/../../.specify/affects.json" .specify/ \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/400-x .tooling && cp "$HERE/../../.tooling/affects.json" .tooling/ \
   && printf -- '# Feature Specification: x\n\n**Status**: Filed - deferred work\n\n**Approved**: the GM, 2026-10-10, "file the x feature"\n' > specs/400-x/spec.md && git add -A && git commit -qm "filed, no tag" )
 # (the approval line, feature 377: spec-lint's check 6 asks it of every feature from 377 on; this case is about tags)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a filed spec with no tag -> refused" 1 $?

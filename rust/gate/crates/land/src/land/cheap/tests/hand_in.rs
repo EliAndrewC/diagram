@@ -222,7 +222,7 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     for f in ["plan.md", "plan-review.json"] {
         std::fs::copy(fx.root.join("specs/449-x").join(f), d.join(f)).unwrap();
     }
-    put(&fx.root, ".specify/templates/phase-checklist.md", TEMPLATE);
+    put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);
     let base = git(&fx.root, &["rev-parse", "HEAD"]);

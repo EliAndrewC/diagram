@@ -500,7 +500,7 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
         "- [ ] T2\n\n## Occasions\n\n- new-tier: m\n",
     );
     assert_eq!(owed_slugs(&r).len(), 2);
-    put(&r, ".specify/feature.json", "{");
+    put(&r, ".tooling/feature.json", "{");
     assert_eq!(owed_slugs(&r).len(), 2);
 }
 

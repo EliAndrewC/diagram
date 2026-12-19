@@ -42,7 +42,7 @@ const RUST_GUARD: [&str; 4] = [
 
 static GLOB_TUPLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#""scripts"\s*,\s*\(\s*"\*\.sh"\s*,\s*"\*\.py""#));
-// A suite's read of the real tree by its own directory (`$HERE` is `tests/hooks/` in every suite): `cp "$HERE/../../.specify/affects.json"`.
+// A suite's read of the real tree by its own directory (`$HERE` is `tests/hooks/` in every suite): `cp "$HERE/../../.tooling/affects.json"`.
 static REAL_TREE_READ: LazyLock<Regex> =
     LazyLock::new(|| re(r"\$\{?HERE\}?/\.\./\.\./([A-Za-z0-9_.][A-Za-z0-9_./-]*)"));
 fn walk_into(dir: &Path, deep: bool, keep: &dyn Fn(&str) -> bool, out: &mut Vec<PathBuf>) {
@@ -309,7 +309,7 @@ impl Tree {
     }
 
     // The files of the real tree outside the index that the suites among `names` read by `$HERE/../../<path>` (464 T79:
-    // test-sync-with-main.sh copies .specify/affects.json into a fixture, and no key held it), each named by its repository path; a
+    // test-sync-with-main.sh copies .tooling/affects.json into a fixture, and no key held it), each named by its repository path; a
     // directory, a path that climbs out, and one the index names already (its own entry holds it) are left out.
     fn real_reads(&self, names: &BTreeSet<String>) -> BTreeSet<String> {
         let indexed: HashSet<&PathBuf> = self.index.iter().map(|(_, p)| p).collect();

@@ -455,7 +455,7 @@ fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     if !named.is_empty() && root.join("specs").join(named).is_dir() {
         return named.to_owned();
     }
-    std::fs::read_to_string(root.join(".specify/feature.json"))
+    std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .map(|d| text_of(d.get("feature_directory")))

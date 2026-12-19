@@ -126,6 +126,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "d9466aedb3937cd9bbcc430d2768a8134158c1e627474e256b02b05cb81bfe5b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -854,6 +860,64 @@
      "why": "The task line asks for a case in the take_tip tests; the plan gives two and leaves no defect."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T18 (plan D7: our own tracked files and each tree's pointer leave `.specify/`)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-1 templates",
+     "class": "within",
+     "summary": "The five templates ruled ours move by git mv to .tooling/templates/, each with a tracked link at its old path; the three unused ones stay for T16.",
+     "why": "FR-009 and D7 as written. The three left are FR-007's to rule on and delete, and T18 deletes nothing."
+    },
+    {
+     "id": "T18-2 affects.json copy",
+     "class": "within",
+     "summary": "Until T20, .specify/affects.json is a second tracked copy, not D7's link, with a test that fails where the two differ.",
+     "why": "It departs from D7 and the task line, which are the session's own, not from the request or the spec. FR-009 is still met: the file has its new home and its readers follow. A link breaks filing for a build from before this task, since git show prints the link's text (shown by a failing test), which FR-012 forbids at any landing. It covers one file, the one read out of a commit, and ends at T20 with the links. The test only keeps the two copies equal."
+    },
+    {
+     "id": "T18-3 pointer writer",
+     "class": "within",
+     "summary": "point() always writes .tooling/feature.json and makes the old path a link by a rename over it; make use-feature does the same in its recipe.",
+     "why": "D7's stated exception for feature.json, and US4/FR-012: old code writing in place goes through the link."
+    },
+    {
+     "id": "T18-4 readers",
+     "class": "within",
+     "summary": "Every Rust reader asks the shared function; sync-with-main.sh and held.rs try the new path, then the old, themselves, until T20.",
+     "why": "FR-009 asks that every reader follow. The two that try both paths give the function's answer where a shell script or a read of a commit cannot call it, and their end is noted for T20. The search space is stated."
+    },
+    {
+     "id": "T18-5 scans",
+     "class": "within",
+     "summary": "The scans and path lists D7 names take the new paths; the checklist scan judges the file and not the link to it; the re-track notice asks for both paths.",
+     "why": "D7's list for this landing. Each file is still judged, once, so no check loses reach."
+    },
+    {
+     "id": "T18-6 baseline row",
+     "class": "within",
+     "summary": "The phase checklist is tagged PROCESS: GUESS and its baseline row goes, instead of the row being renamed.",
+     "why": "D7 puts the baseline row in this landing. The file is still scanned, now by its tag and not by an exemption, so the check is no weaker."
+    },
+    {
+     "id": "T18-7 fixtures",
+     "class": "within",
+     "summary": "Only the fixtures of the readers' own crates move to the new path; the rest stay at the old one until T20.",
+     "why": "They test the fallback D7 keeps until T20, and their end is noted under T20."
+    },
+    {
+     "id": "T18-8 left to T20",
+     "class": "within",
+     "summary": "The affects.json copy and its test, the two-path reads and the use-feature link are left for T20.",
+     "why": "They serve code from before this task, as D7's end and FR-012 have it; none is a wrong outcome left unfixed."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1029,6 +1093,62 @@
      "summary": "Comments naming speckit-todo.py or 'spec-kit feature' are left to T23, and messages naming Spec Kit to T29",
      "class": "within",
      "why": "A split of the work between tasks, not an omission: D8 gives the code comments to T23, and SC-007 still holds the whole rename to a search at the end."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T18": {
+   "section_sha256": "8fa753c593dd12159f309a7fc511b68393166b483c1fe7d47363a6aa39ecc703",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T18-1 templates",
+     "class": "within",
+     "summary": "The five templates ruled ours move by git mv to .tooling/templates/, each with a tracked link at its old path; the three unused ones stay for T16.",
+     "why": "FR-009 and D7 as written. The three left are FR-007's to rule on and delete, and T18 deletes nothing."
+    },
+    {
+     "id": "T18-2 affects.json copy",
+     "class": "within",
+     "summary": "Until T20, .specify/affects.json is a second tracked copy, not D7's link, with a test that fails where the two differ.",
+     "why": "It departs from D7 and the task line, which are the session's own, not from the request or the spec. FR-009 is still met: the file has its new home and its readers follow. A link breaks filing for a build from before this task, since git show prints the link's text (shown by a failing test), which FR-012 forbids at any landing. It covers one file, the one read out of a commit, and ends at T20 with the links. The test only keeps the two copies equal."
+    },
+    {
+     "id": "T18-3 pointer writer",
+     "class": "within",
+     "summary": "point() always writes .tooling/feature.json and makes the old path a link by a rename over it; make use-feature does the same in its recipe.",
+     "why": "D7's stated exception for feature.json, and US4/FR-012: old code writing in place goes through the link."
+    },
+    {
+     "id": "T18-4 readers",
+     "class": "within",
+     "summary": "Every Rust reader asks the shared function; sync-with-main.sh and held.rs try the new path, then the old, themselves, until T20.",
+     "why": "FR-009 asks that every reader follow. The two that try both paths give the function's answer where a shell script or a read of a commit cannot call it, and their end is noted for T20. The search space is stated."
+    },
+    {
+     "id": "T18-5 scans",
+     "class": "within",
+     "summary": "The scans and path lists D7 names take the new paths; the checklist scan judges the file and not the link to it; the re-track notice asks for both paths.",
+     "why": "D7's list for this landing. Each file is still judged, once, so no check loses reach."
+    },
+    {
+     "id": "T18-6 baseline row",
+     "class": "within",
+     "summary": "The phase checklist is tagged PROCESS: GUESS and its baseline row goes, instead of the row being renamed.",
+     "why": "D7 puts the baseline row in this landing. The file is still scanned, now by its tag and not by an exemption, so the check is no weaker."
+    },
+    {
+     "id": "T18-7 fixtures",
+     "class": "within",
+     "summary": "Only the fixtures of the readers' own crates move to the new path; the rest stay at the old one until T20.",
+     "why": "They test the fallback D7 keeps until T20, and their end is noted under T20."
+    },
+    {
+     "id": "T18-8 left to T20",
+     "class": "within",
+     "summary": "The affects.json copy and its test, the two-path reads and the use-feature link are left for T20.",
+     "why": "They serve code from before this task, as D7's end and FR-012 have it; none is a wrong outcome left unfixed."
     }
    ],
    "verdict": "CLEAR"
