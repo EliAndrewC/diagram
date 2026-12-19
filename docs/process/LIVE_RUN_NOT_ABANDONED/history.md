@@ -121,8 +121,9 @@
 - **Rejected**: file order: a finish notice delivered after the agent was resumed read it as stopped, and the coordinator's Stop was
   refused over its `make wait-reply` runs (477 T299's plan section,
   `specs/477-lane-builder-followups/archive/plan-done/061-T299-T299.md`, which found this cause in place of the task line's).
-- **Taken**: the record's time, in `starter_waits`. No skip by ancestor was added: the run was already attributed to its
-  agent rightly, and only the agent's life was misread (the same plan section's Decisions).
+- **Rejected**: the skip by ancestor: the run was already attributed to its agent rightly, and only the agent's life was misread
+  (the same plan section's Decisions).
+- **Taken**: the record's time, in `starter_waits`.
 - **Reopens**: a running agent read as stopped.
 
 ## The lane runner's makes: the session's, or set aside (2026-12-13, 477 T461)
