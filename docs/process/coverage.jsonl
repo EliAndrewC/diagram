@@ -213,3 +213,5 @@
 {"id": "RN-213", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a check moves to an earlier stage because validation found the fault", "status": "UNCOVERED", "returns": []}
 {"id": "RN-214", "source": "docs/process/reviewer-notes.md", "anchor": "Time, turns and tokens logged for each task", "status": "UNCOVERED", "returns": []}
 {"id": "RN-215", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a builder runs its new tests before it writes the code", "status": "UNCOVERED", "returns": []}
+{"id": "RN-216", "source": "docs/process/reviewer-notes.md", "anchor": "Small savings are taken, since they compound", "status": "UNCOVERED", "returns": []}
+{"id": "RN-217", "source": "docs/process/reviewer-notes.md", "anchor": "Before a hook is made faster, ask whether it is needed at all", "status": "UNCOVERED", "returns": []}

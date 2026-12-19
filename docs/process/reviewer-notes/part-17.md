@@ -70,3 +70,17 @@ Whether a builder runs its new tests before it writes the code (the GM, 2026-12-
 The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: whether running the failing tests before the code earns its compile", from "what do you think about not doing the test-driven development thing".
 
 Measured over 12 hours (`docs/records/measurements/2026-12-19/red-first/results.md`): of 33 tasks that landed code and ran their tests, 5 had a surprise and none changed its design. Three were faults of the test's own setup, which the first run after the code shows as well; one test passed early and stayed as a pin; one, 489 T99's, tested nothing until it was rewritten, and only the early run could show that. The runs took 207 of 4,382 builder minutes, of which 40 to 136 would be saved (an estimate). Decided on his rule: the early run goes, the tests and the 100% coverage stay, and it is kept only for a bug fix whose fault the builder has not seen happen. For the reviewer: make it a decision with a remeasure trigger. Falsifier: tests later found to test nothing, or fixes that did not mend their fault, in tasks with no early run; the measurement did not search for such cases before the change, so a base rate is owed.
+
+Small savings are taken, since they compound (the GM, 2026-12-19):
+
+<!-- item: RN-216 -->
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)", from "if we can save 3% here and 3% there".
+
+Said of the red-first run (RN-215), whose end saves 1 to 3% of builder time. For the reviewer: a saving of a few percent is not declined for its size alone; weigh it against what it costs to build and keep, and count a task's or a day's small savings together. The finding of this kind is easily lost: a review that ranks by size reports the largest and drops the rest, so what was measured and not taken stays listed with its figure.
+
+Before a hook is made faster, ask whether it is needed at all (the GM, 2026-12-19):
+
+<!-- item: RN-217 -->
+The GM's words: the same section, from "when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook".
+
+The incident: the prompt hook's tree sync dates from one clone a session. 477 T301 cut its time, 477 T184 logged its steps, 494 T45 took its GitHub fetch out, and the session filed 494 T93 to make it faster still; he asked whether it was needed, and it was not. Its setup also set his name, email and merge settings again at every prompt. For the reviewer: each hook and each step of one is asked, in this order, what would break without it, whether that reason still stands, whether something else does it already, whether it can run once or elsewhere, and only then how fast it is; a hook's speed task answers the first three before it measures.

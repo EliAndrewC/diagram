@@ -138,3 +138,11 @@ His words, whole (T45's line of tasks.md shortens the first):
 > [...] our tooling should kind of already know and be built around the idea that develop is what matters for things getting ticked [...]
 
 (the GM, 2026-12-19. Copied from T79's line of tasks.md, which quotes this much of it; the rest is not recorded there)
+
+## 2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)
+
+> Okay, that sounds good. I mean, I understand that just eliminating the one extra build won't be that big of a difference, but again, if we can save 3% here and 3% there, it really does add up over time, and this is the kind of thing that, uh, we should hand off to our process reviewer notes if you haven't already, because that is the kind of thing where those, uh, savings do compound over time. And then, it does seem weird that we're making 10 different small GET calls on these hooks, and I feel like that could probably be made to be more efficient, especially for checking, like, are we checking my name and email every time? That doesn't seem like something we should need a hook for. Same with merge settings and the GitHub address. I don't understand why those would be done at the hook level.
+>
+> More generally, this is probably another good thing for the process reviewer notes, because when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook when, in fact, the correct thing to do is to realize that the hook is not necessary and then cut it out completely. This segues into a larger discussion that I would like to have, but I want to make sure that we kind of address this stuff at least by filing tasks and prioritizing them appropriately before we move on to that larger discussion. And it feels like this is the kind of thing we can hand off to the process reviewer notes in the first place.
+
+(the GM, 2026-12-19, at about 15:22Z. Copied from the session's transcript; his closing lines on the order of the talk are left out)
