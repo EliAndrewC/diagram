@@ -421,6 +421,75 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T58": {
+   "section_sha256": "ffb7ba9d9fa2bea85854e5c57bd8a2b106741c9afa6f294dadf7c5ed168c7265",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule, awaited, read from the hold, the newest brief, the repair's entry and the lane's log, decides whether a held repair is one promotion waits for",
+     "class": "within",
+     "why": "It carries the task line's test, a repair promotion truly waits for, read from the tree's holder and the open repair when the check starts."
+    },
+    {
+     "id": "D2",
+     "summary": "Counted: the repair of develop's own red, and of an ejected change while a hand-in built on it holds develop (494 T52's reading, moved to one place)",
+     "class": "within",
+     "why": "The two cases the task line names, in service of the GM's slot for the promotion queue."
+    },
+    {
+     "id": "D3",
+     "summary": "Counted too: an integrate repair of a red snapshot no ejection clears (a red merge of main, hand-ins, revert, on-top, a tier review's findings), by the tier's check-red owed line with no whole move of develop since",
+     "class": "within",
+     "why": "Develop stands until that red is fixed, so promotion waits for it. This removes the four exclusions round 1 refused (D3a-D3d). The task line's 'an integrate repair does not take it' is the session's build, and its corrected reason is that promotion goes on without r635's kind, which is not so here."
+    },
+    {
+     "id": "D4",
+     "summary": "Not counted: a repair of a conflict with main, an ordinary builder, a brief of an earlier hold",
+     "class": "within",
+     "why": "Promotion goes on without each of them, so the slot asked for the promotion queue is not owed to them; the task line says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Not counted: a landing batch's revert or on-top repair, which has no check-red line",
+     "class": "within",
+     "why": "It holds main and not develop, so the promotion queue does not wait for it; the same kind of repair that does hold develop is counted under D3."
+    },
+    {
+     "id": "D6",
+     "summary": "No repair answered moot counts",
+     "class": "within",
+     "why": "A moot repair is no longer owed, so nothing waits for it."
+    },
+    {
+     "id": "D7",
+     "summary": "The mark is set in the run's own slot environment at each run's start, never exported; STRIPPED stands",
+     "class": "within",
+     "why": "It is the task line's read when the check starts and ended with the hold, and no other builder inherits it."
+    },
+    {
+     "id": "D8",
+     "summary": "A marked run takes the critical slot and the pool's reserved tokens and holds critical-wait while waiting; the slot count stays one",
+     "class": "within",
+     "why": "The reserved slot is used for what the promotion queue waits for, as any marked run uses it."
+    },
+    {
+     "id": "D9",
+     "summary": "The tree's own pre-warm is left off the mark",
+     "class": "within",
+     "why": "The task line asks for checks and tool builds; a pre-warm is speculative and nothing in promotion waits for it."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot be asked, and a build without the word cannot answer. The gap is physical and ends once develop's good build carries the rule. Unchanged from round 1's ruling."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -586,6 +655,18 @@
   },
   "### T40 Approach (r637, checklist part A)": {
    "sha256": "8acbdf6fddc17a9912cafbd946afda16019bc949e22e59e4542d1c4392cf4b10",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)": {
+   "sha256": "273b8e38245e25f92c42e6c4edc72136ed22b75bec72a7947012492d47f46b69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "449c1f1b31670e1127569a10f03c3d1daf77cfaa6e91746bf3cdf37b98ac5708",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1379,6 +1460,155 @@
      "summary": "repair first, one landing, done by the comparison and builder-checks",
      "class": "within",
      "why": "nothing the GM asked for is narrowed"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The repairs of develop's own red (not answered moot) and of an ejected change that a hand-in built on it waits for (494 T52's reading, moved to one shared rule) take the critical slot",
+     "class": "within",
+     "why": "The two repairs the task line names; both hold the promotion queue the GM asked a slot for. Moving the reading to one place changes no scope."
+    },
+    {
+     "id": "D2",
+     "summary": "An integrate repair of main's conflict, an ordinary builder and a brief of an earlier hold do not count",
+     "class": "within",
+     "why": "The task line's 2026-12-19 correction gives a dated observation that develop moved with r635 open, so promotion does not wait for an integrate repair; the mark ends with the hold, so an earlier brief does not carry it."
+    },
+    {
+     "id": "D3a",
+     "summary": "A hand-ins repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan says this why can keep develop back, which is the wait T58 exists to end. Its only ground is that it is outside the task line's two, and that line is the session's build, not the GM's words: 'Can we reserve a builder slot for the promotion queue?' names no kinds. No impossibility is claimed."
+    },
+    {
+     "id": "D3b",
+     "summary": "A revert repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As D3a: conceded to keep develop back, with no ground but the task line's list."
+    },
+    {
+     "id": "D3c",
+     "summary": "An on-top repair that can keep develop back stays off the critical slot",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As D3a: conceded to keep develop back, with no ground but the task line's list."
+    },
+    {
+     "id": "D3d",
+     "summary": "A repair of a red merge of main that can keep develop back stays off, its why being the same as a conflict with main",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The stated ground is that the entry alone cannot tell the two apart, but the rule already reads the hold, the newest brief and the lane's log as well, and the plan does not say those cannot. That is difficulty, not impossibility."
+    },
+    {
+     "id": "D4",
+     "summary": "The mark is read at each run's start from the registry, never exported; STRIPPED stands; a marked run takes the critical slot, reserved tokens and critical-wait as any marked run does",
+     "class": "within",
+     "why": "The task line: read from the tree's holder and the open repair when the check starts, ending with the hold."
+    },
+    {
+     "id": "D5",
+     "summary": "The tree's own pre-warm is not marked",
+     "class": "within",
+     "why": "The task line marks the repair's checks and tool builds; a pre-warm is neither."
+    },
+    {
+     "id": "D6",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot answer, and a binary without the word cannot either: impossible, not awkward, and over once develop's good build carries the word."
+    },
+    {
+     "id": "D7",
+     "summary": "Red-first at the rule, the rustc critical tests and the gate shell suite; the flow test's case not run red",
+     "class": "within",
+     "why": "The task line's named case, the awaited repair taking the critical slot, is among those shown red; the rest is disclosed."
+    }
+   ],
+   "tasks": [
+    "T58"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T58 (a repair that promotion waits for got no build slot ahead of ordinary builders)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule, awaited, read from the hold, the newest brief, the repair's entry and the lane's log, decides whether a held repair is one promotion waits for",
+     "class": "within",
+     "why": "It carries the task line's test, a repair promotion truly waits for, read from the tree's holder and the open repair when the check starts."
+    },
+    {
+     "id": "D2",
+     "summary": "Counted: the repair of develop's own red, and of an ejected change while a hand-in built on it holds develop (494 T52's reading, moved to one place)",
+     "class": "within",
+     "why": "The two cases the task line names, in service of the GM's slot for the promotion queue."
+    },
+    {
+     "id": "D3",
+     "summary": "Counted too: an integrate repair of a red snapshot no ejection clears (a red merge of main, hand-ins, revert, on-top, a tier review's findings), by the tier's check-red owed line with no whole move of develop since",
+     "class": "within",
+     "why": "Develop stands until that red is fixed, so promotion waits for it. This removes the four exclusions round 1 refused (D3a-D3d). The task line's 'an integrate repair does not take it' is the session's build, and its corrected reason is that promotion goes on without r635's kind, which is not so here."
+    },
+    {
+     "id": "D4",
+     "summary": "Not counted: a repair of a conflict with main, an ordinary builder, a brief of an earlier hold",
+     "class": "within",
+     "why": "Promotion goes on without each of them, so the slot asked for the promotion queue is not owed to them; the task line says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Not counted: a landing batch's revert or on-top repair, which has no check-red line",
+     "class": "within",
+     "why": "It holds main and not develop, so the promotion queue does not wait for it; the same kind of repair that does hold develop is counted under D3."
+    },
+    {
+     "id": "D6",
+     "summary": "No repair answered moot counts",
+     "class": "within",
+     "why": "A moot repair is no longer owed, so nothing waits for it."
+    },
+    {
+     "id": "D7",
+     "summary": "The mark is set in the run's own slot environment at each run's start, never exported; STRIPPED stands",
+     "class": "within",
+     "why": "It is the task line's read when the check starts and ended with the hold, and no other builder inherits it."
+    },
+    {
+     "id": "D8",
+     "summary": "A marked run takes the critical slot and the pool's reserved tokens and holds critical-wait while waiting; the slot count stays one",
+     "class": "within",
+     "why": "The reserved slot is used for what the promotion queue waits for, as any marked run uses it."
+    },
+    {
+     "id": "D9",
+     "summary": "The tree's own pre-warm is left off the mark",
+     "class": "within",
+     "why": "The task line asks for checks and tool builds; a pre-warm is speculative and nothing in promotion waits for it."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell's tool builds ask develop's good build for the rule, and a good build too old for the word answers no",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tree's own binary is what is being built, so it cannot be asked, and a build without the word cannot answer. The gap is physical and ends once develop's good build carries the rule. Unchanged from round 1's ruling."
     }
    ]
   }

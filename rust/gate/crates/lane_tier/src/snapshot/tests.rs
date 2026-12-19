@@ -756,6 +756,13 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     assert_eq!(repairs[0]["kind"], "integrate");
     let merge = w.tip(STAGING);
     assert_eq!(repairs[0]["batch"], format!("main-{merge}").as_str());
+    // promotion waits for it, so its builder builds on the critical slot (494 T58)
+    let id = repairs[0]["repair"].as_str().unwrap();
+    let all = lines(&w.common);
+    assert!(l7r_lane::lane_log::promotion::red_holds(
+        all.iter().rev(),
+        id
+    ));
     let owed: Vec<Value> = lines(&w.common)
         .into_iter()
         .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())

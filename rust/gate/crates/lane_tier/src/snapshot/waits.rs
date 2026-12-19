@@ -5,7 +5,8 @@
 // short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
 // lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
 // `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
-// dependency, written again only where another wait was the last said, so the newest is the one that holds ([`standing`]).
+// dependency, written again only where another wait was the last said, so the newest is the one that holds
+// (`lane_log/promotion.rs`'s `standing`, which `make lane`, the status line and a builder's critical slot read, 494 T58).
 //
 // WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
 // was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
@@ -32,15 +33,13 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_land::land::branches::STAGING;
+use l7r_lane::lane_log::promotion::WAITS;
 use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
 use serde_json::{json, Value};
 
 use super::chain;
 use crate::log;
 use crate::tier::line;
-
-// The tier's line of a dependent held short of the snapshot.
-pub const EVENT: &str = "waits";
 
 // A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
 #[derive(Debug)]
@@ -160,20 +159,6 @@ fn documents(tree: &Path, change: &str) -> bool {
         let paths: Vec<&str> = said.lines().collect();
         paths.iter().all(|p| document(p)) && !l7r_gate_rustc::rustc::declared(tree, &paths)
     })
-}
-
-// THE WAIT THAT STANDS (494 T52), from the tier's lines `newest` first: the newest `waits` line, unless a snapshot since has taken its
-// dependent. `make lane` and the status line name it.
-pub fn standing<'a>(newest: impl Iterator<Item = &'a Value>) -> Option<&'a Value> {
-    let mut taken: Vec<&Value> = Vec::new();
-    for l in newest {
-        if l["event"] == "snapshot" {
-            taken.extend(l["changes"].as_array().into_iter().flatten());
-        } else if l["event"] == EVENT {
-            return (!taken.contains(&&l["change"])).then_some(l);
-        }
-    }
-    None
 }
 
 // The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
@@ -303,12 +288,12 @@ pub(super) fn cut(
     let said = own
         .iter()
         .rev()
-        .find(|l| l["event"] == EVENT)
+        .find(|l| l["event"] == WAITS)
         .is_some_and(|l| l["change"] == w.change.as_str() && l["on"] == w.on.as_str());
     if !said {
         line(
             common,
-            EVENT,
+            WAITS,
             &json!({"change": w.change, "on": w.on, "revert": w.revert, "repair": w.repair, "cut": to}),
         )?;
     }

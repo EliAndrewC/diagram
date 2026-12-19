@@ -190,6 +190,18 @@ build_slot_ahead_of() {
   return 0
 }
 
+# build_slot_critical_of <tree> [command]: BUILD_SLOT_CRITICAL, the mark this build of <tree>'s tool runs under - the run's own
+# `L7R_BUILD_CRITICAL`, else `1` where the repair the tree's builder holds is one promotion waits for (494 T58), asked of develop's good
+# `l7r-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never for a pre-warm's build (<command> `prewarm`) or under a
+# holder's mark, and empty where that build is missing or too old to know the word. The caller hands it to `build_slot_take` alone.
+build_slot_critical_of() {
+  local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
+  BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-}
+  [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ "${2:-}" != prewarm ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
+  L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  return 0
+}
+
 # build_slot_drop: the slot let go (the build ended), and the mark with it; the token pool left (477 T707: the fifo removed, its
 # broker waited for, the first token freed); the caller's own CARGO_BUILD_JOBS, CARGO_MAKEFLAGS and MAKEFLAGS put back
 build_slot_drop() {

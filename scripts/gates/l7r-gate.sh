@@ -258,7 +258,9 @@ elif stale; then
   # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
   if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
     build_slot_ahead_of "$TREE"
-    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
+    # a repair promotion waits for builds on the critical slot (494 T58)
+    build_slot_critical_of "$TREE" "${1:-}"
+    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   err=$(mktemp); build; rc=$?

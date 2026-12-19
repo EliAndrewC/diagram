@@ -807,12 +807,11 @@ fn world_here(make: String) -> World {
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_base::env::Rooted::process(tree.clone());
+    let [slots, small, critical] = slot::critical::sets(&root, &make, &home);
     World {
-        slots: slot::Slots::of(root.reader(), &home)
-            .with_room(root.reader())
-            .with_limit(root.reader(), Path::new(slot::CGROUP)),
-        small: slot::Slots::small(root.reader(), &home),
-        critical: slot::Slots::critical(root.reader(), &home),
+        slots,
+        small,
+        critical,
         target: target_of(
             &home,
             &name,
@@ -926,15 +925,18 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let cmd = args.first().map_or("", String::as_str);
+    let tree = || std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
     // a delta's comment-only reading (485 T58, `comments.rs`) runs no check: no lock, no world
     if cmd == comments::STEP {
-        let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
-        return comments::run(&tree, &args[1..]);
+        return comments::run(&tree(), &args[1..]);
     }
     // clippy's function-length bar over the delta, no compile (477 T677, `fn_length.rs`): no lock, no world
     if cmd == fn_length::STEP {
-        let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
-        return fn_length::run(&tree, &args[1..]);
+        return fn_length::run(&tree(), &args[1..]);
+    }
+    // asked by the shell's tool builds (494 T58, `slot/critical.rs`)
+    if cmd == slot::critical::STEP {
+        return slot::critical::answer(&tree());
     }
     // the pre-warm (feature 451 T316, `prewarm.rs`) is no run of the checks: it joins no run's lock - a real run in its tree is what
     // ends it - and its phase lines name it, never the `make builder-tree` that started it and is gone
