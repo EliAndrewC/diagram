@@ -16,6 +16,8 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
 - **`asked_of_git`: git alone knows what its arguments mean.** `-A`, `.`, `-u`, a directory and a glob are answered by
   `git add --dry-run`, so `git add .` in a clean directory passes while a conflict stands elsewhere. The command's `cd`, `-C`
   and assignments are followed so that git is asked where the command would run it.
+  - The command is read as a shell reads it, because a conflict is staged all the same by `git stage`, on a later line, in a
+    subshell, or by a string or a heredoc a shell runs. A subshell's `cd` ends with it.
   - A commit takes the index, so its staged copies are read beside the files on disk: a file staged with its markers and then
     mended on disk alone is refused. Under `-a`, or with paths named, the copy on disk is what lands, and that one is read.
     `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
@@ -24,8 +26,9 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
     passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.
   - It reads a command's `git add` and `git commit` alone. Other git commands that commit, such as `git merge --continue`,
     `git am` and `git cherry-pick`, are not read, and no source gives a reason for stopping at the two; a marker one of them
-    commits is left to `tracked_scanned`. `git stage`, a git call on a later line than another, one with an option other than
-    `-C` or `-c` before its verb, one in a subshell and one a shell runs from its string all pass: gaps, filed to be closed.
+    commits is left to `tracked_scanned`. A git call in a script file, in backquotes, or behind a program other than a
+    shell that runs a string, such as `ssh` or `su -c`, is not read, and `--git-dir` and `--work-tree` are passed over and not
+    followed: accepted limits, left to `tracked_scanned`.
 - **`tool_commits`: a commit made inside a program is no tool call**, so the guard never reads it. Builders' work reaches
   history that way, so both commands ask the detector themselves. No other command that commits is held by this rule:
   `make file-staged` commits and files without asking the detector, and what it files is left to `tracked_scanned`. No source

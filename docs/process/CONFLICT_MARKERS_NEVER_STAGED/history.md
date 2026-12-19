@@ -46,7 +46,7 @@
 
 - **Weighed**: `git` by its bare name, against one reader of a program's name shared with the guards that read trees.
 - **Taken**: the shared reader, so git by its path or behind a backslash is read by `asked_of_git` (commit fad80877be).
-- **Reopens**: 490 T94, the five forms found passing since.
+- **Reopens**: 490 T94, the five forms found passing since; taken below.
 
 ## The commands that commit for a builder (2026-11-26 and -27, 451 T394, 461 T07)
 
@@ -97,3 +97,13 @@
   decision is for, and the other two send correct work to a refusal.
 - **Taken**: the text stands and the code is to follow, filed as 490 T99 (the first) and 495 T19 (the other four).
 - **Reopens**: one of the five that cannot be mended without refusing a correct commit.
+
+## The spellings that staged a conflict unseen (2026-12-19, 490 T94)
+
+- **Weighed**: the guard's own split at `&&`, `||`, `;` and `|` widened by a newline and a parenthesis, against the shell reader
+  the tree guards share.
+- **Rejected**: the wider split: it would read a heredoc's text, or a quoted one, as commands, and leave a subshell's `cd` standing.
+- **Taken**: the shared reader, in `asked_of_git`, so a later line, `git stage`, an option before the verb, a subshell and a string
+  or heredoc a shell runs are all read. An add or a commit from a subdirectory passed as well, git naming its files from the
+  repository's top, and is read now.
+- **Reopens**: a conflict staged by a form `why.md` lists as an accepted limit.

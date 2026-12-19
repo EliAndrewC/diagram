@@ -97,6 +97,15 @@ run "git add -u"
 run 'git commit -m "a message mentioning tracked.md is not a pathspec"'
 [ "$RC" -eq 0 ] && ok "a -m message naming a file is not a pathspec" || no "a commit message was read as a path" "(rc=$RC)"
 
+echo "3c. EVERY SPELLING OF AN ADD (490 T94): each of these staged the conflict unseen"
+# CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+for c in $'git status\ngit add -A' "git stage -A" "git --no-pager add -A" "(git add -A)" "bash -c 'git add -A'" "cd sub && git add -A"; do
+  run "$c"
+  [ "$RC" -eq 2 ] && ok "blocked: ${c//$'\n'/ [newline] }" || no "walked through: $c" "(rc=$RC)"
+done
+run $'cd sub\ngit add .'
+[ "$RC" -eq 0 ] && ok "...and a clean add on a later line passes" || no "a clean add on a later line was blocked" "(rc=$RC)"
+
 echo "4. the escape"
 # CONFLICT_MARKERS_NEVER_STAGED.conflict_refused opens to the escape with its reason alone
 printf 'base\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/tracked.md"

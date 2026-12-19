@@ -26,6 +26,7 @@ mod quoted;
 mod redirect;
 mod split;
 mod step;
+mod steps;
 mod unsure;
 mod verdict;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
@@ -45,6 +46,7 @@ use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld}
 use redirect::{no_file_out, redirects};
 use split::{segments, Piece};
 use step::{cd_step, run_program};
+pub use steps::{steps, Step};
 pub use verdict::{context_line, explain, judge, Verdict};
 #[cfg(test)]
 use {

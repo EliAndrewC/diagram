@@ -342,6 +342,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "5264c86123018d83bd1b22b7e12016ea448ba2d910b83c5aafd1baae6e1aa39e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1909,6 +1915,94 @@
      "why": "The task line itself holds the work for 495 T16."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T94 (the spellings of a git add the conflict-marker guard passed; found by 490 T92, 2026-12-19)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-reader",
+     "summary": "each_git reads by a new shared `steps` reader in place of its own split; existing readers unchanged",
+     "class": "within",
+     "why": "Carries two of the task's five spellings: an add on a later line, and one in a subshell."
+    },
+    {
+     "id": "2-shells",
+     "summary": "bash -c strings, eval and heredocs fed to a shell are read in turn",
+     "class": "within",
+     "why": "Carries the task's bash -c spelling; eval and fed heredocs are the same route to a staged conflict."
+    },
+    {
+     "id": "2-depth",
+     "summary": "nesting is read to 8 deep, labeled a guess",
+     "class": "within",
+     "why": "No asked spelling nests past one level. The section does not say what happens past 8."
+    },
+    {
+     "id": "3-verb",
+     "summary": "git's own options are read past, each -C followed, git stage is an add",
+     "class": "within",
+     "why": "Carries the task's git stage and --no-pager spellings."
+    },
+    {
+     "id": "4-beyond",
+     "summary": "two further faults fixed: paths joined to the wrong directory, and a redirect read as a committed path",
+     "class": "within",
+     "why": "Both let a conflict pass this same guard, in the function the task names; known defects are fixed as found, and the refusal reaches no new kind of work."
+    },
+    {
+     "id": "constraint-text",
+     "summary": "a heredoc's text no shell runs, and a quoted command, are not commands",
+     "class": "within",
+     "why": "Such text stages nothing, so nothing asked is left out."
+    },
+    {
+     "id": "message",
+     "summary": "the refusal's text is unchanged and the decision's card, why and history state the reach",
+     "class": "within",
+     "why": "The task asks nothing of the text."
+    },
+    {
+     "id": "unread-script",
+     "summary": "an add inside a script file is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit, not a cut from what was asked."
+    },
+    {
+     "id": "unread-backquotes",
+     "summary": "an add in backquotes is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit. The $(...) form is read."
+    },
+    {
+     "id": "unread-ssh",
+     "summary": "an add run over ssh is not read",
+     "class": "within",
+     "why": "Not asked by the task, the request or any FR; a stated limit."
+    },
+    {
+     "id": "unread-su",
+     "summary": "an add run by su -c is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit."
+    },
+    {
+     "id": "unread-gitdir",
+     "summary": "where --git-dir or --work-tree points is not followed",
+     "class": "within",
+     "why": "The options are read past so the add is seen; following them to another repository is asked by no spelling, the request or any FR; a stated limit."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
+     "class": "within",
+     "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2163,6 +2257,92 @@
      "docs/settings/process-citation-baseline.jsonl"
     ]
    }
+  },
+  "T94": {
+   "section_sha256": "a1d8522cadb3f481b978bdb40fb5ab00108785c1f79598a8c2784b25e9583bd6",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-reader",
+     "summary": "each_git reads by a new shared `steps` reader in place of its own split; existing readers unchanged",
+     "class": "within",
+     "why": "Carries two of the task's five spellings: an add on a later line, and one in a subshell."
+    },
+    {
+     "id": "2-shells",
+     "summary": "bash -c strings, eval and heredocs fed to a shell are read in turn",
+     "class": "within",
+     "why": "Carries the task's bash -c spelling; eval and fed heredocs are the same route to a staged conflict."
+    },
+    {
+     "id": "2-depth",
+     "summary": "nesting is read to 8 deep, labeled a guess",
+     "class": "within",
+     "why": "No asked spelling nests past one level. The section does not say what happens past 8."
+    },
+    {
+     "id": "3-verb",
+     "summary": "git's own options are read past, each -C followed, git stage is an add",
+     "class": "within",
+     "why": "Carries the task's git stage and --no-pager spellings."
+    },
+    {
+     "id": "4-beyond",
+     "summary": "two further faults fixed: paths joined to the wrong directory, and a redirect read as a committed path",
+     "class": "within",
+     "why": "Both let a conflict pass this same guard, in the function the task names; known defects are fixed as found, and the refusal reaches no new kind of work."
+    },
+    {
+     "id": "constraint-text",
+     "summary": "a heredoc's text no shell runs, and a quoted command, are not commands",
+     "class": "within",
+     "why": "Such text stages nothing, so nothing asked is left out."
+    },
+    {
+     "id": "message",
+     "summary": "the refusal's text is unchanged and the decision's card, why and history state the reach",
+     "class": "within",
+     "why": "The task asks nothing of the text."
+    },
+    {
+     "id": "unread-script",
+     "summary": "an add inside a script file is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit, not a cut from what was asked."
+    },
+    {
+     "id": "unread-backquotes",
+     "summary": "an add in backquotes is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit. The $(...) form is read."
+    },
+    {
+     "id": "unread-ssh",
+     "summary": "an add run over ssh is not read",
+     "class": "within",
+     "why": "Not asked by the task, the request or any FR; a stated limit."
+    },
+    {
+     "id": "unread-su",
+     "summary": "an add run by su -c is not read",
+     "class": "within",
+     "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit."
+    },
+    {
+     "id": "unread-gitdir",
+     "summary": "where --git-dir or --work-tree points is not followed",
+     "class": "within",
+     "why": "The options are read past so the add is seen; following them to another repository is asked by no spelling, the request or any FR; a stated limit."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
+     "class": "within",
+     "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

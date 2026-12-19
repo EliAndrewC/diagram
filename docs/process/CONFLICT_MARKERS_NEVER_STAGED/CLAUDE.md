@@ -5,8 +5,8 @@ A file holding an unresolved conflict's markers is never staged or committed, ju
 - `conflict_refused`: a `git add` or `git commit` that would stage or commit a file holding two of git's three markers in
   their order, each at column 0: seven `<`, a line of exactly seven `=`, seven `>`. Instead: resolve the file in one command,
   then add it in the next.
-- `asked_of_git`: what the command would stage is git's own answer, its `cd`, `-C` and `VAR=` words followed; a commit is
-  judged by its staged copies too.
+- `asked_of_git`: what the command would stage is git's own answer, its `cd`, `-C` and `VAR=` words followed, on every line, in
+  a subshell and in a string or heredoc a shell runs; `git stage` is an add. A commit is judged by its staged copies too.
 
 **Checked again**, by the same detector:
 

@@ -316,3 +316,86 @@ fn a_clusters_message_is_not_a_path() {
     assert_eq!(pathspecs(&words("-m x -- a.md")), ["a.md"]);
     assert_eq!(pathspecs(&words("-a a.md")), ["a.md"]);
 }
+
+// 490 T94: the spellings that staged a conflict unseen - a later line, `git stage`, an option before the verb, a subshell, a string
+// a shell runs - and an add from a subdirectory, whose paths git names from the repository's top.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn every_spelling_of_an_add_is_read() {
+    let r = repo("spelled");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let passed: Vec<&str> = [
+        "git status\ngit add -A",
+        "git status &\ngit add -A",
+        "git stage -A",
+        "git --no-pager add -A",
+        "git --git-dir .git add -A",
+        "git -C sub -C .. add -A",
+        "(git add -A)",
+        "(cd sub && ls); git add .",
+        "{ git add -A; }",
+        "echo $(git add -A)",
+        "if true; then git add -A; fi",
+        "bash -c 'git add -A'",
+        "bash -c 'cd sub; ls'; git add .",
+        "bash --norc -euo pipefail -c \"cd sub\ngit -C .. add -A\"",
+        "bash --rcfile x -c 'git add -A'",
+        "env X=1 /bin/sh -lc 'git status; git add -A'",
+        "eval 'git add -A'",
+        "eval cd sub; git add ..",
+        "bash <<'E'\ngit add -A\nE",
+        "bash -s <<E\ncd sub\ngit add ..\nE",
+        "bash -s x <<E\ngit add -A\nE",
+        "cat <<'E' | bash\ngit add -A\nE",
+        "bash run.sh git add -A",
+        "# don't stop\ngit add -A\n# that's all",
+        "git add -A # don't",
+        "git add -A > /tmp/log 2>&1",
+        "cd sub && git add -A",
+        "cd sub && git add ../a.md",
+        "cd sub && git commit -am wip",
+        "git commit -m \"#1\" -a",
+        "git commit -m \"it's\" -a",
+    ]
+    .into_iter()
+    .filter(|cmd| !refused(&run(cmd, at), "a.md"))
+    .collect();
+    assert!(passed.is_empty(), "{passed:#?}");
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended in the tree only\n").unwrap();
+    // a redirect is no path the commit names, so its staged copies are read
+    let heredoc = "cd sub && git commit -F - <<'E' > /tmp/log\nmsg\nE";
+    assert!(refused(&run(heredoc, at), "a.md"));
+}
+
+// 490 T94: what stages nothing of the conflict still passes - a heredoc's text no shell runs, a quoted command, a clean path by
+// each new spelling, a `cd` kept after a line's end - and strings nested past the reader's depth end it.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
+    let r = repo("clean-spelled");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let deep = format!("{}git add -A", "eval ".repeat(20));
+    let stopped: Vec<&str> = [
+        "cat > /tmp/x <<'E'\ngit add -A\nE",
+        "echo 'git status\ngit add -A'",
+        "grep -c 'git add -A' f",
+        "bash run.sh 'git add -A'",
+        "bash -c",
+        "bash # git add",
+        "git --no-pager stage sub/ok.md",
+        "git --no-pager # add",
+        "cd sub\ngit add .",
+        "(cd sub && git add .)",
+        "bash -c 'cd sub && git add .'",
+        "eval 'cd sub'; git add .",
+        "git status\ngit add sub/ok.md",
+        deep.as_str(),
+    ]
+    .into_iter()
+    .filter(|cmd| !run(cmd, at).is_empty())
+    .collect();
+    assert!(stopped.is_empty(), "{stopped:#?}");
+}

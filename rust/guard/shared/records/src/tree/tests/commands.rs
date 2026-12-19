@@ -1,6 +1,6 @@
 // 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
 
-use crate::tree::{command_head, commands, fed, fed_by};
+use crate::tree::{command_head, commands, fed, fed_by, steps, Step};
 use l7r_base::spelled::program_of;
 
 fn programs(cmd: &str) -> Vec<String> {
@@ -186,4 +186,49 @@ fn a_pipe_carries_a_groups_whole_output() {
     assert_eq!(from("a | c $(b)"), [vec![], vec![], vec![0]]);
     assert_eq!(from(") | c"), [Vec::<usize>::new()]);
     assert_eq!(fed("{ a; } | c")[1].1, None);
+}
+
+// 490 T94: the steps a shell takes - quotes kept, a subshell's opening and closing told, the heredoc a command's stdin holds with it.
+#[test]
+fn a_command_is_read_as_the_steps_a_shell_takes() {
+    let run = |text: &str, fed: Option<&str>| Step::Run {
+        text: text.to_owned(),
+        fed: fed.map(str::to_owned),
+    };
+    assert_eq!(
+        steps("git status\n(cd sub; git add -A) && git commit -m \"#1; it's\" 'a'"),
+        [
+            run("git status", None),
+            Step::Open,
+            run("cd sub", None),
+            run("git add -A", None),
+            Step::Close,
+            run("git commit -m \"#1; it's\" 'a'", None),
+        ]
+    );
+    assert_eq!(
+        steps("{ a; }; c $(d)"),
+        [
+            run("a", None),
+            Step::Open,
+            run("d", None),
+            Step::Close,
+            run("c $__sub_0__", None),
+        ]
+    );
+    // a comment's apostrophe opens no string; a `#` inside a word or a string opens no comment
+    assert_eq!(
+        steps("# don't\na x#y '# z' # it's\nb # end"),
+        [run("a x#y '# z'", None), run("b", None)]
+    );
+    // a heredoc is the stdin of its own command and of the one its output is piped into, and of no other
+    let fed: Vec<Option<String>> = steps("cat <<'E' | bash; sh\ngit add -A\nE\necho x | sh")
+        .into_iter()
+        .map(|s| match s {
+            Step::Run { fed, .. } => fed,
+            Step::Open | Step::Close => Some("a subshell".to_owned()),
+        })
+        .collect();
+    let body = Some("git add -A\n".to_owned());
+    assert_eq!(fed, [body.clone(), body, None, None, None]);
 }
