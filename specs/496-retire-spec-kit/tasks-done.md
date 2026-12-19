@@ -1,0 +1,5 @@
+# 496-retire-spec-kit - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [kind: docs/tooling] the inventory, unit a: constitution Principle VI and the Development Workflow (plan D1; spec FR-001, US1 scenarios 1 to 3): one row a rule in inventory/a-verify-and-workflow.md - where it stands, the rule in a line, its ruling (enforced, wanted or dropped) and the ground, the enforcing decision or check opened and the clause found there, a rule enforced in part as two rows, every heading and clause covered or marked as holding no rule; reads and writes rulings only, deletes nothing
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

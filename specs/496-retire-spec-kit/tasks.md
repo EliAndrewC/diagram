@@ -1,12 +1,12 @@
 # Tasks - feature 496, retire Spec Kit
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 **Input**: `request.md`; `spec.md` (FAITHFUL, 2026-12-18 round 3, 7b6bbaf521); `plan.md`, its decisions D1 to D10.
 
 T02 to T24 are written out in `plan/d10-task-list.md`; the session files them from it by `make task-add`, in its order.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the inventory, unit a: constitution Principle VI and the Development Workflow (plan D1; spec FR-001, US1 scenarios 1 to 3): one row a rule in inventory/a-verify-and-workflow.md - where it stands, the rule in a line, its ruling (enforced, wanted or dropped) and the ground, the enforcing decision or check opened and the clause found there, a rule enforced in part as two rows, every heading and clause covered or marked as holding no rule; reads and writes rulings only, deletes nothing
-      research: rendering
 - [ ] T02 [kind: docs/tooling] the inventory, unit b: constitution Principles X and XVIII and the Technical Standards, in inventory/b-code-and-guards.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
 - [ ] T03 [kind: docs/tooling] the inventory, unit c: constitution Principles XII and XIX, in inventory/c-research-and-placement.md, by unit a's rules (plan D1; spec FR-001); the research doctrine and its parts are read for what already holds each rule; deletes nothing
