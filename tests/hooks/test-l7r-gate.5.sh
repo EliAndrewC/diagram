@@ -170,7 +170,7 @@ has "tools refresh: its Phase line, rooted at the coordinator's tree" "--root $R
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
 # its one owner (470 T74): filed in 464's log as T62's, never by the mirror clone's fallback (feature.json, 9 logs on 2026-12-02)
 has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " "$(last "$PHASES")"
-has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -f "$TMP/tools/failed" "$TMP/tools/good"; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
+has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 

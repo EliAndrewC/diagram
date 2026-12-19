@@ -49,7 +49,8 @@ for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "own $*"\n' > "
 EOF
 cat > "$TMP/cargo-tools" <<'EOF'
 #!/usr/bin/env bash
-v=$(cat VERSION)
+v=$(cat VERSION); echo "$v" >> "$OWN_CALLS.tools"
+[ -e BREAK ] && exit 101
 mkdir -p "$CARGO_TARGET_DIR/tool"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "develop %s guard"\n' "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
 for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
@@ -253,6 +254,60 @@ git -C "$C" commit -qm lane-again -- rust/gate/crates/lane/lib.rs
 before=$(owns); cgate check x > /dev/null
 is "a build made over an uncommitted edit stands for no later move: built again" 1 "$(( $(owns) - before ))"
 git -C "$C" checkout -q --detach develop
+
+# 9. STAGING'S TOOLS ARE KEPT TOO (495 T36): while staging holds a tool change develop lacks, a tree standing there that edited no tool
+# runs one shared build of staging's tip, made beside develop's and never the `good` one, where it built its own at its first judging
+# command (decide 104 such builds, 11,222 s, 2026-12-18 and 19)
+staged_build() { cat "$OWN_CALLS.tools" 2>/dev/null | grep -cx "$1"; }
+# staging <version> [<file> <text>]: staging moved to one commit past develop, as `develop` moves it
+staging() {
+  local w="$M/.worktrees/sw"; rm -rf "$w"; git -C "$C" worktree add -q --detach "$w" "${BASE:-develop}" 2>/dev/null
+  echo "$1" > "$w/VERSION"; [ -n "${2:-}" ] && echo "$3" > "$w/$2"
+  git -C "$w" add -A && git -C "$w" commit -q -m "$1"; git -C "$w" update-ref refs/heads/staging HEAD; git -C "$C" worktree remove --force "$w"
+}
+develop v11; refresh; staging s1 rust/gate/lib.rs s1
+st1=$(git -C "$C" rev-parse staging); dev11=$(git -C "$C" rev-parse develop)
+tree staging
+is "a tree at staging, ahead of develop in a tool: staging's shared build" "develop s1 l7r-gate x" "$(lgate x)"
+is "a tree at staging, l7r-rust's own sources develop's: develop's build of it" "develop v11 l7r-rust y" "$(lgate rust y)"
+is "a tree at staging: no build of its own" 0 "$(owns)"
+tree staging
+is "a second tree at staging: print-fresh names the same build" "$TOOLS/good.$st1/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
+is "staging's tools: built once" 1 "$(staged_build s1)"
+is "staging's build is never the one the hooks and runners run" "$dev11" "$(cat "$TOOLS/good/commit")"
+BASE=staging staging s2
+tree staging
+is "staging moved, no tool changed: the kept build still answers" "develop s1 l7r-gate x" "$(lgate x)"
+is "staging moved, no tool changed: nothing built" "0 0" "$(staged_build s2) $(owns)"
+for v in 12 13 14; do L7R_TOOLS_KEEP=2 develop "v$v"; L7R_TOOLS_KEEP=2 refresh; done
+is "develop's later builds never push staging's out" "develop s1 l7r-gate x" "$(lgate x)"
+tree staging; echo b > "$L/rust/gate/lib.rs"
+is "a tree at staging that edits a tool: its own" "own x" "$(lgate x)"
+
+# staging's tools that do not build: each tree's own, tried once until staging moves; develop's good build untouched
+staging s3a rust/gate/lib.rs s3; BASE=staging staging s3 BREAK x
+tree staging
+is "staging's tools do not build: the tree's own" "own x" "$(lgate x)"
+tree staging; lgate x > /dev/null
+is "staging's tools do not build: tried once" 1 "$(staged_build s3)"
+is "staging's tools do not build: develop's are not marked failed" no "$([ -e "$TOOLS/failed" ] && echo yes || echo no)"
+
+# a hook's query never waits for it: skipped at once (exit 75, 489 T01) where the build is not there yet
+git -C "$L" rm -q BREAK; echo s4 > "$L/rust/gate/lib.rs"; echo s4 > "$L/VERSION"; git -C "$L" add -A; git -C "$L" commit -qm s4
+git -C "$L" update-ref refs/heads/staging HEAD; st4=$(git -C "$C" rev-parse staging)
+mkdir -p "$TOOLS/staging"; exec 7> "$TOOLS/staging/lock"; flock 7
+tree staging; L7R_GATE_HOOK=1 lgate x > /dev/null 7>&-
+is "a hook's query at staging, its tools not built yet: skipped, not waited on" 75 $?
+exec 7>&-
+for _ in $(seq 100); do flock -n "$TMP/b1-target/tool/.gate-detached.lock" true && break; sleep 0.1; done
+tree staging
+is "the next call at staging: its shared build" "develop s4 l7r-gate x" "$(lgate x)"
+
+# develop taking staging's tip takes its kept build, not built again: the promotion's runner waits on no compile
+git -C "$C" update-ref refs/heads/develop "$st4"; refresh
+is "develop promoted to staging's tip: its kept build is the good one" "$st4 develop s4 l7r-gate lane" \
+  "$(cat "$TOOLS/good/commit") $(L7R_GATE_TOOLS=1 cgate lane)"
+is "develop promoted to staging's tip: not built again" 1 "$(staged_build s4)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

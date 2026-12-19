@@ -59,7 +59,9 @@ no landing ticks the batch's tasks for it.
 come from develop"): a hook's guard, the coordinator's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's
 runners run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `l7r-guard
 --self-check` or `l7r-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own
-make, and every test of a tool, still build their own tree. `~/.cache/l7r-tools/on` names the tree they come from, the
+make, and every test of a tool, still build their own tree, but where its tool sources are a kept build's it runs that build (461
+T213). One of `staging`'s tip is kept beside `develop`'s for the trees that stand there, and a tree that edited no tool waits for
+it in place of a build of its own (495 T36); the hooks and runners never run it until `develop` takes that commit. `~/.cache/l7r-tools/on` names the tree they come from, the
 coordinator's since the layout cutover (463 step 8, its parked-pending marker releasing the session clone's hold, 463 T147). The
 accepted trade: a tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a
 revert on develop in minutes.

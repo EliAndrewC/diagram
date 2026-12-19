@@ -214,6 +214,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T36 (a pool tree at staging built its own tools)": {
+   "sha256": "c17a61e0c5e06d5029a5d0c422735a738a9f6773da3487b7b35f677285928a7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "e22e589efb5894881a362369c501263052d256f4b5e75ee97394dd488f7907a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -686,6 +698,85 @@
      "summary": "The first judging command of a staging-started tree, and make help and make docs, still build; filed as T36, to land before T34",
      "class": "within",
      "why": "The task line names make tiers and the comment-only hand-in, and both are fixed here; the other commands are outside it, and the remainder is stated openly and filed with an order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T36 (a pool tree at staging built its own tools)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-look",
+     "summary": "tools_check also looks at staging's tip and keeps a build of its tools beside develop's, detached and recorded in staging/at",
+     "class": "within",
+     "why": "This is the task line's own request: a pool tree handed out at staging runs a kept build of staging's tools."
+    },
+    {
+     "id": "T36-wait",
+     "summary": "A tree whose tool sources are staging's tip's own waits for the shared build in progress; a tree that edited a tool, and a hook's query, never wait",
+     "class": "within",
+     "why": "One shared build replaces one a tree, which is the purpose; the two that do not wait are those the cited 461 T213 and 489 T01 already settle."
+    },
+    {
+     "id": "T36-good",
+     "summary": "good moves with develop alone; staging's build serves only trees whose sources match, and develop's refresh adopts it when develop takes that commit",
+     "class": "within",
+     "why": "The task asks for pool trees at staging only, and hooks and runners stay as 464 T62 ruled; adoption only spares a duplicate build."
+    },
+    {
+     "id": "T36-help",
+     "summary": "make help reads its figure through UNBUILT, as make tiers does",
+     "class": "within",
+     "why": "The task line names help among the reads that still build."
+    },
+    {
+     "id": "T36-docs",
+     "summary": "make docs still builds in a tree that edited a tool",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists docs among the reads that still build, but it writes a committed page: run by another tree's generator it would commit a page the tree's own source does not produce. The task is about trees that edited no tool, and those get the kept build for docs too."
+    },
+    {
+     "id": "T36-tip-only",
+     "summary": "Only staging's tip is built; a tree left at an older tip whose build was never made builds its own",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Staging's builds go one at a time behind one lock, so building every commit passed through would queue the tip's build, the one new trees are handed, behind builds of superseded tools and lengthen the wait the task removes. A tip whose tool sources match a kept build is answered without a build, so the case is only a tool change superseded before its build began, and the plan states it."
+    },
+    {
+     "id": "T36-failed",
+     "summary": "A failed staging build is tried once a tip and said in build.log; each tree there then builds its own",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Where the tip does not compile no kept build can exist. Where the failure was passing, a retry at every gate call would hold every matching tree behind repeated failing builds, against the purpose; the next tip tries again."
+    },
+    {
+     "id": "T36-own-target",
+     "summary": "Staging's build has its own checkout, cargo target and lock",
+     "class": "within",
+     "why": "Mechanism only; it keeps the lane's runner from waiting on staging's build (477 T689), and its price is stated."
+    },
+    {
+     "id": "T36-pin",
+     "summary": "Staging's kept build is pinned against L7R_TOOLS_KEEP",
+     "class": "within",
+     "why": "Without it develop's moves would evict the build the task asks to be kept."
+    },
+    {
+     "id": "T36-coordinator",
+     "summary": "The coordinator's tree is left as it was",
+     "class": "within",
+     "why": "The task line asks for pool trees only."
+    },
+    {
+     "id": "T36-no-timing",
+     "summary": "No before-and-after timing is claimed; the saving is stated as some part of the counted builds",
+     "class": "within",
+     "why": "The task asks for the shared build, not a measured figure, and the plan does not overstate the saving."
     }
    ]
   }

@@ -581,7 +581,7 @@ docs:           ## [project] regenerate docs/generated/make-targets.html from th
 help:           ## [project] list every target with its one-line purpose
 	@printf '\n\033[1mOperations\033[0m - everything runs through one of these.\n\n'
 	@grep -hE '^[a-z][a-z0-9-]*:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | sort | awk -F'\t' '{printf "  \033[1m%-18s\033[0m %s\n", $$1, $$2}'
-	@cost=$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure gatecost done 2>/dev/null); \
+	@cost=$$($(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure gatecost done 2>/dev/null); \
 	 printf '\nCheapest first: quick | reference | done (NOT the quick one) | done FULL=1'; \
 	 [ -n "$$cost" ] && printf '   -   `make done` median %s s over its recent recorded runs (`make audit`)' "$$cost"; \
 	 printf '\n'
@@ -601,7 +601,7 @@ LOGRUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" log run
 
 RUNSTATS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure runstats
 # READ UNBUILT (470 T83, 472 T34): a quick read or write whose answer no landing trusts as a verdict - plan-section, task-add,
-# queue-add, builder-next, lane, tiers - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
+# queue-add, builder-next, lane, tiers, help - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
 # binaries stale or not (L7R_GATE_STALE_OK, which task-add's runs of quick's lines inherit, the l7r-mode-a line among them), building
 # only where a tree has none; the landing's gate builds and judges afresh. WHY: each waited on a build slot for its tool's build -
 # task-add 152 waits, 7,216.5 s, plan-section 59, 2,577.0 s, builder-next 9, 511.6 s in the 24 h to 2026-12-03T06:00Z

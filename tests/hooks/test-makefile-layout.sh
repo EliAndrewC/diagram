@@ -34,7 +34,7 @@ if [ "\$1" = layout ]; then
   case \$2 in main-checkout) echo "$M" ;; switch-home | coordinator) echo "$C" ;; *) exit 2 ;; esac
   exit 0
 fi
-case \$1 in log | measure) exit 0 ;; esac
+[ "\$1 \${2:-}" = "measure gatecost" ] || case \$1 in log | measure) exit 0 ;; esac
 echo "\$0\${L7R_GATE_TOOLS:+ TOOLS=\$L7R_GATE_TOOLS} STALE_OK=\${L7R_GATE_STALE_OK:-} \$*" >> "$T/calls"
 EOF
 chmod +x "$M/scripts/gates/l7r-gate.sh"
@@ -86,6 +86,11 @@ ok "a read: the tools' kept build, else the tree's own as it stands" \
 answer 0; run "$C" tiers SET=builders=4 REASON=why
 ok "a set judges and writes: neither" \
    '[ "$(head -1 "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK= lane tiers set builders=4 --why why" ]'
+
+echo "case 7: make help reads the gate's cost unbuilt (495 T36: 14 builds, 1,216 s, on 2026-12-18 and 19)"
+answer 0; run "$C" help
+ok "the tools' kept build, else the tree's own as it stands" \
+   '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 measure gatecost done" ]'
 
 echo
 echo "$PASS passed, $FAIL failed"
