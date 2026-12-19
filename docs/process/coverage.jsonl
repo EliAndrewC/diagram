@@ -210,3 +210,4 @@
 {"id": "RN-210", "source": "docs/process/reviewer-notes.md", "anchor": "Where coverage runs in the pipeline: builders, promotion or validation only", "status": "UNCOVERED", "returns": []}
 {"id": "RN-211", "source": "docs/process/reviewer-notes.md", "anchor": "When the GM's words read as a requirement change", "status": "UNCOVERED", "returns": []}
 {"id": "RN-212", "source": "docs/process/reviewer-notes.md", "anchor": "Which kinds of task still earn the plan review and the validation review", "status": "UNCOVERED", "returns": []}
+{"id": "RN-213", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a check moves to an earlier stage because validation found the fault", "status": "UNCOVERED", "returns": []}
