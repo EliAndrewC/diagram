@@ -215,3 +215,4 @@
 {"id": "RN-215", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a builder runs its new tests before it writes the code", "status": "UNCOVERED", "returns": []}
 {"id": "RN-216", "source": "docs/process/reviewer-notes.md", "anchor": "Small savings are taken, since they compound", "status": "UNCOVERED", "returns": []}
 {"id": "RN-217", "source": "docs/process/reviewer-notes.md", "anchor": "Before a hook is made faster, ask whether it is needed at all", "status": "UNCOVERED", "returns": []}
+{"id": "RN-218", "source": "docs/process/reviewer-notes.md", "anchor": "Builders set aside for work that compiles nothing, counted apart from the Rust ones", "status": "UNCOVERED", "returns": []}
