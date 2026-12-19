@@ -143,6 +143,21 @@
      "docs/process/GUARD_MESSAGE_TERSE/refs.json"
     ]
    }
+  },
+  "T52": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-19T22:55:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T52-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/495-T52-triage2.md",
+    "ruled": "ask:495-T52-close-scope",
+    "waived": [
+     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+     "rust/gate/crates/plan/src/plan/procedure/tests.rs"
+    ]
+   }
   }
  },
  "blocks": {
