@@ -85,7 +85,7 @@ The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: sm
 
 The incident: the prompt hook's tree sync dates from one clone a session. 477 T301 cut its time, 477 T184 logged its steps, 494 T45 took its GitHub fetch out, and the session filed 494 T93 to make it faster still; he asked whether it was needed, and it was not. Its setup also set his name, email and merge settings again at every prompt. For the reviewer: each hook and each step of one is asked, in this order, what would break without it, whether that reason still stands, whether something else does it already, whether it can run once or elsewhere, and only then how fast it is; a hook's speed task answers the first three before it measures.
 
-# Builders set aside for work that compiles nothing, counted apart from the Rust ones
+Builders set aside for work that compiles nothing, counted apart from the Rust ones (the GM, 2026-12-19):
 
 <!-- item: RN-218 -->
 The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: builders set aside that cannot compile", from "I also have another question about ways of possibly increasing our throughput".
