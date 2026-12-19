@@ -1,6 +1,6 @@
 # Implementation Plan: feature 496, retire Spec Kit
 
-**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-18 | **Spec**: `spec.md` (FAITHFUL, 2026-12-18 round 3, 7b6bbaf521)
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-18 | **Spec**: `spec.md` (FAITHFUL, 2026-12-19 round 2, 6103f1b6bc)
 
 **Input**: `spec.md`; `request.md`, both sections, as it stood at 775383552b, and its section of 2026-12-19, at d3f62ecd75. A bare `T<n>` is this feature's. Where this plan says "the
 session's choice", neither the GM nor the proposal he approved says it. Out: the extraction into another project, and what
