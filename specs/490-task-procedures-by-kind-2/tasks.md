@@ -61,3 +61,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T83 [kind: local/tooling] BUILDER_TREES_FROM_POOL: the code disagrees with the decision's text, which stands (process-drift in T81's close-out): rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL - the check refuses both directories, but its message ADD (lines 51-54) names only the clones directory and sends a scratch worktree outside the clones directory, where CLAUDE.md decided a path under the main checkout's .worktrees/ (or the directory trees stood in before it); ADD should name .worktrees/; fix: code; effect: a session refused under .worktrees/ is told the wrong directory, and a scratch tree moved elsewhere under .worktrees/ as the message allows is refused again
       research: rendering
+- [ ] T84 [kind: docs/tooling] BUILDER_TREES_FROM_POOL process-drift fix round of T81: /diagram/.git/l7r-close-out/490-T81-drift1.md, Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2, T83 named in history.md
+      research: rendering
