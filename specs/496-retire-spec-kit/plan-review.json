@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)": {
+   "sha256": "b4e50a41ff8ebfaac82dc752d21c3f7449bdb52834da8a54cf8278d0bc3d4fcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "5838ac6ad1535b4a5afb0d2a6cff9c8d486501d9766a8f09264900e3eb90758a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -383,6 +395,52 @@
      "summary": "two rounds on D7's amendment recorded",
      "class": "within",
      "why": "a record, decides nothing"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T11 Approach (checklist part A)",
+    "### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r639-1",
+     "summary": "Write the three modal agent files again with make agent-sync so they carry P5's new sentence",
+     "class": "within",
+     "why": "The moved rule must stand in its home and in the copies generated from it (FR-003); the copies follow their source."
+    },
+    {
+     "id": "r639-2",
+     "summary": "P5, P6 and P7 cite the GM's request as 'GM, as P1' and P5's sentence loses two words, so no size record grows",
+     "class": "within",
+     "why": "By the block's statement a repeated citation becomes a pointer to P1, which still holds it whole, and no rule is cut; FR-003's rule and quoted words stay in the home."
+    },
+    {
+     "id": "r639-3",
+     "summary": "Take T31's unfilled template out again (its part, its plan line, its block in archive part 12)",
+     "class": "within",
+     "why": "It removes a stray empty template the hand-in brought back; T31's real section stays in part 11, so no work or record is dropped."
+    },
+    {
+     "id": "r639-4",
+     "summary": "Rename archive part 12 for T11 alone and correct the index by hand",
+     "class": "within",
+     "why": "Bookkeeping that makes the record point at the right part; it changes nothing that was asked for."
+    },
+    {
+     "id": "A-found-1",
+     "summary": "builder-checks running no test over a documents-only change is not fixed here; filed as T35, before T24",
+     "class": "within",
+     "why": "The request does not ask for it of T11; the correctness tier still catches the stale file, and the fix is filed inside the feature with a landing order."
+    },
+    {
+     "id": "A-found-2",
+     "summary": "archive-split keeping an index entry whose part lost the task is not fixed here; filed as T36, before T24",
+     "class": "within",
+     "why": "The request does not ask for it of T11; this index is corrected by hand now and the tool's fix is filed inside the feature with a landing order."
     }
    ]
   }

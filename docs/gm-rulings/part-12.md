@@ -47,3 +47,15 @@ The GM, 2026-09-12, reading the generated hamlet-placement page (moved here by 4
 ## The tooling's overall size is not a concern; it will be extracted as its own project (2026-12-09)
 
 The GM, 2026-12-09, `specs/477-lane-builder-followups/request.md`, "The GM, 2026-12-09 ~10:3Z (after asking what the overnight 7.5 hours of 477 work consisted of)" (recorded by 477 T268): *"I do understand that the tooling has grown bigger than the project itself but that's fine - I do plan to eventually extract the tooling itself into its own separate project - we've basically built our own "Gastown" adapted to this environment, which is fine.  So the tooling being "too big" isn't a concern I have."* Applied: the tooling's total size against the engine's is not raised as a concern. It does not touch RN-011's file, function and document size limits ([part-6.md](part-6.md)), which stay in force.
+
+## THE GM STARTS WORK AND LEAVES (2026-08-23)
+
+The GM, 2026-08-23 (carried here by 496 T11 from the constitution's Principle XV): *"it is bad for me to come back and find that you could have kept going but decided to just stop and ask what to do next. And if one of the options is actually, yes, go ahead and fix it and make it work, then that is always the option that I want."* Applied: `docs/process/spec-kit-and-reviews/part-1.md`, "THE GM STARTS WORK AND LEAVES"; `docs/process/GM_ESCALATIONS_FILTERED/`.
+
+## A README is written by a human, for a human (2026-08-24)
+
+The GM, 2026-08-24 (carried here by 496 T11 from the constitution's Principle XVII): *"you personally should literally never touch a readme file because a readme file is something that should be written by a human for a human."* Applied: `docs/process/README_WRITTEN_BY_GM/`.
+
+## Upkeep of a governing document needs no new version (2026-09-06)
+
+The GM, 2026-09-06 (carried here by 496 T11 from the constitution's Governance section): *"I appreciate the constitution updates but don't think it needs a new version bump just for this level of upkeep / editing."* Kept as his words alone: feature 496 retires the constitution, the one document that carried a version.

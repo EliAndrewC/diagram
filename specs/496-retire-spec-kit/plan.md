@@ -79,6 +79,43 @@ order, since each such filing also joins the pool's standing run list.
 
 <!-- plan-archive: T31 to T31 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
 
+### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)
+
+- **Approach**: T11 added a sentence to P5 of `docs/guidance/maps/modals-particular.md`, whose text `make agent-sync` copies into
+  `.claude/agents/modal-form.md`, `modal-depiction.md` and `modal-research.md`; the copies were not written again, so
+  `every_agent_file_carries_its_sources_as_they_are` was red. `make agent-sync` wrote them.
+- **The copies then stood 214 bytes past their size records**, which may not grow measured 2026-12-19 (`check md-size`). P5, P6 and P7 each
+  repeated P1's citation of the GM's request whole; each now says `GM, as P1`, and P5's new sentence lost two words. No rule is cut, and
+  the three files stand at their recorded sizes, measured 2026-12-19 (`wc -c`).
+- **T31's unfilled template, which T11's hand-in had brought back, is out again**: its part `17-t31.md`, its line in this plan, and its
+  block in the archive's part 12. `make archive-split` left the index naming part 12 for T31, so part 12 was renamed for T11 alone and
+  the index corrected by hand; T31's section is in part 11.
+- The rest of T11 is as it was handed in (`archive/plan-done/012-T11-T11.md`).
+
+### T11 Approach (checklist part A)
+
+1. **The goal, in the world.** The modal checks read the same guidelines a writer does, and T11's rules stand in their homes on develop.
+2. **The constraints.** The agent files are generated from their sources; their size records may not grow; T11's row VIII-01 keeps its barred phrases.
+3. **Where each comes from.** O: the red run's output and `check md-size`, 2026-12-19.
+4. **Do they describe the world here?** Yes: both were read in this tree, 2026-12-19.
+5. **The order.** Before T12, T13 and T14, which wait on T11.
+6. **The exits.** Green: the reviews crate's tests and `check md-size`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** 372 passed and 1 failed in check-3227; 373 passed after `make agent-sync`, 2026-12-19 (`make builder-checks`).
+10. **Before moving a constant.** n/a: no size record moves.
+11. **Before fitting things into room.** The room is the repeated citation's, cut to a pointer.
+12. **Before any fix.** The check it breaks: the agent files' comparison with their sources.
+
+**Found and left?**
+
+- `make builder-checks` runs no test over a change of documents alone, so a stale agent file is first seen at the correctness tier. Not fixed here: it changes the checks' own code, which needs its tests and a review. Filed as T35; lands before T24.
+- `make archive-split` never drops an index entry whose part lost the task. Not fixed here: it changes the archive's code, shared by the tick. Filed as T36; lands before T24.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
 ### T33 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -114,52 +151,59 @@ order, since each such filing also joins the pool's standing run list.
 3. **What it must run before.** nothing waits for it
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T11 (spec FR-003, FR-007, US2 scenario 1: units d, e and f's wanted rules stand in their homes before anything is deleted)
+### T35 (<why: the finding or measurement that files it>)
 
-- **Approach**: each of the 83 `wanted` rows of units d, e and f (46, 22 and 15, measured 2026-12-19 (a script over the rows)) was read
-  against its source and its home. 44 were written into the home or are held there by text T09 or T15 wrote; 39 stood there whole and
-  are unchanged. Each row now says where its rule stands. Nothing is deleted from the constitution or Spec Kit's files.
-- **The GM's words**: three passages stood in no live file but the constitution (rows XV-02b, XVII-01 and GV-05). They are now entries of
-  `docs/gm-rulings/part-12.md`, found word for word against the constitution, measured 2026-12-19 (a script). Where a row's other words
-  stand already in `docs/gm-rulings/` or a feature's `request.md`, the home is not given a copy: row IV-01, itself wanted, has his words
-  in one home and others point there.
-- **XIV-01 narrowed as T08 ruled**, and XIV-07 with it: a defect in the code being worked on is fixed there with its test; one that needs
-  other files or another review round, or that is an edge case, is filed in the same turn. `spec-kit-and-reviews/part-2.md`,
-  `reviews/part-2.md` and the root `CLAUDE.md` say the same thing.
-- **Corrected on the way**: part 2 gave the grant of a waiver to the GM and now gives it to the round arbiter (XIII-17a); its pointer to
-  a deleted Python file is gone; part 1's bullet on one constitution for the whole repository now says only what outlives it, that a
-  domain's rules live in that domain's `CLAUDE.md`.
-- **Two decisions gained a rule**, each with its history entry: `GM_SOURCE_BLOCKS_UNEDITABLE` (a session's text stands outside the markers)
-  and `README_WRITTEN_BY_GM` (where the knowledge goes, and a README found wrong). No guard or message changes.
-- **I-01 and I-02** are a new section of `docs/guidance/engine/interactive-page.md`, named in the engine's two indexes; the section says
-  that no check holds it.
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T11 Approach (checklist part A)
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
 
-1. **The goal, in the world.** A session that looks where a subject's rules stand finds these there, so the constitution and Spec Kit's files can go and take no wanted rule with them.
-2. **The constraints.** FR-003, FR-007 and US2 scenario 1; plan D4; T08's rulings; each document's 20,000-byte bar, which `research/CLAUDE.md` is already past.
-3. **Where each comes from.** G: the proposal he approved on 2026-12-18 (a rule still wanted moves to the document that owns it); O: each row's home, the units' judgment.
-4. **Do they describe the world here?** Yes: each home was opened and each rule's present state (a check, or none) is written beside it as the row found it.
-5. **The order.** After T08 and T27; before T12 and T13, which repoint the citations, and T14 and T16, which delete.
-6. **The exits.** Green: every wanted row of the three units marked, its home holding the rule. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: a fixed list of rows, each written once.
+### T35 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
 8. **The budget.** One landing.
-9. **Done, measured.** 83 of 83 rows marked, measured 2026-12-19 (a script over the rows).
-10. **Before moving a constant.** n/a: no constant moves.
-11. **Before fitting things into room.** `spec-kit-and-reviews/part-3.md` is the fullest home under the bar, 19,177 bytes of its 20,000, measured 2026-12-19 (`wc -c`).
-12. **Before any fix.** Not a defect: a task the spec orders.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
 
-### T11 Filing checklist (in place of the plan review)
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-1. **Every figure the line names.** The rows T08 ruled wanted again, I-01, I-02 and GV-01: written. The passages carried verbatim: in `docs/gm-rulings/part-12.md`. The 2,566 bytes part 2 had left: 1,655 are left after its rows, measured 2026-12-19 (`wc -c`).
-2. **The population and the share sampled.** 83 wanted rows, all read, with the constitution's lines they cite.
-3. **What it must run before.** T12, T13 and T14 wait for it by their lines, and T16 deletes what unit f's rows came from; it waited for T08 and T27.
-4. **What is left and where filed.** The GM's one passage copied in three decisions, filed as T33. The citations of the constitution in the files edited here are T13's, as its line says.
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Found and left?**
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-- One SOURCE block stands in three decisions (row IV-01), so an edit of his to one would leave two stale. Not fixed here: the blocks are the GM's writing, which the guard refuses a session to change. Filed as T33; lands before T14.
+### T36 (<why: the finding or measurement that files it>)
 
-**Performance work?** no
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-**Decided by a measurement?** no
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T36 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+

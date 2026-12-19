@@ -1,9 +1,23 @@
 # The interactive page - how it is written fast, and the blue plot's two tint rules
 
 **Load this file when:** the page draws too many elements or a merge changed the picture (`rust/mode_a/src/page/merge.rs`
-`merge_primitives`), the raster looks wrong or a hover in raster mode names the wrong class (`rust/mode_a/src/raster.rs`), or you are
+`merge_primitives`), the raster looks wrong or a hover in raster mode names the wrong class (`rust/mode_a/src/raster.rs`), you changed
+how a page looks (a map's interactive page or the research site: "Look at a changed page as the GM sees it"), or you are
 editing what the `wet paddy` modal says about which plots are blue. The package index is
 [`l7r/diagram/interactive/CLAUDE.md`](../../../l7r/diagram/interactive/CLAUDE.md).
+
+## Look at a changed page as the GM sees it
+
+The GM reads in Chrome at 200% zoom, in a window that leaves the page about 925 x 525 CSS pixels. A changed page - a map's
+interactive page or the research site - is looked at there and at 100% (about 1850 x 1050) before it is done. At both:
+
+- **No text that carries information is cut short**, by an ellipsis or otherwise.
+- **Nothing is clipped by its container**: no element's `scrollWidth` or `scrollHeight` is larger than its `offsetWidth` or
+  `offsetHeight`, but for a region meant to scroll.
+- **The guide for sizes**: a target to click is at least 32 x 32 CSS pixels, body text at least 1rem, a small-caps label at least
+  0.7rem, and a bar that stays on screen takes no more than about a quarter of the height at 200%.
+
+No check holds this.
 
 ## `page/merge.rs` - merging primitives (the Python `page.py` ported and deleted, feature 449 T150)
 
