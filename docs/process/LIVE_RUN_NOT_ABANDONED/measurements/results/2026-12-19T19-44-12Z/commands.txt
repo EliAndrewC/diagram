@@ -1,0 +1,6 @@
+A=~/.claude/guard-log/archive    # 2026-11-19 to 2026-12-18, all 30 archives
+for f in $A/*.tar.gz; do tar -xzOf "$f" | jq -c 'select(.guard=="finished-run")' || echo "FAILED $f" >&2; done
+find ~/.claude/guard-log -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -c 'select(.guard=="finished-run")'
+jq -r '[.event,.rule]|join("/")' | sort | uniq -c    # over the two reads above, 8,085 entries, not kept
+jq -r 'select(.rule=="run-still-going")|.detail' | grep -oE "^[0-9]+ \S+" | cut -d' ' -f2 | sort | uniq -c
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p'    # 2026-12-19T04:43:30-05:00 to 11:46:31-05:00

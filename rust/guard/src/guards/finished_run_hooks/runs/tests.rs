@@ -22,6 +22,7 @@ fn a_path_is_resolved_whether_or_not_it_exists() {
     assert_eq!(owner(Path::new("/")), None);
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn a_command_line_names_only_files_through_its_variables() {
     let w = world("named");
@@ -64,6 +65,8 @@ fn a_text_writes_only_what_it_redirects_or_tees_into() {
     assert_eq!(got, want);
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
+// Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
 #[test]
 fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
     let w = world("roots");
@@ -117,6 +120,7 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
 // RED FIRST (470 T29): a run's target is its first bare word past its flags and a valued flag's value - `make -C <clone> -s
 // lane-wait` (2026-12-02, the coordinator's wait, pid 2370469) was named `make <clone>` on its finished-run line, the flag `-C`
 // skipped and its value taken for the target.
+// Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
 #[test]
 fn a_run_s_target_skips_a_valued_flag_s_value_in_any_order() {
     let w = world("target");
@@ -142,6 +146,7 @@ fn a_run_s_target_skips_a_valued_flag_s_value_in_any_order() {
     assert_eq!(live.values().collect::<Vec<_>>(), ["lane-wait"; 4]);
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn a_run_with_no_output_file_and_a_chain_named_on_an_ancestor() {
     let w = world("chain");
@@ -184,6 +189,7 @@ fn a_run_with_no_output_file_and_a_chain_named_on_an_ancestor() {
     );
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn the_hooks_own_tree_is_never_a_waiter_and_a_claude_ancestor_ends_the_chain() {
     let w = world("mine");
@@ -415,6 +421,7 @@ fn a_quiet_file_is_run_by_the_script_that_writes_it() {
 // which the harness moved to the background at 180 s, was a live run of `phases.log` while its agent's wait on that file read it
 // gone (`bcmk2v816`, exit 3, 207 s quiet): `$B` was never read, so the target held a `$` and named nothing. Its write, and a file
 // it names, are read through that assignment; a waiter and the Monitor tool's reader opening the same way still write nothing.
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn a_command_that_opens_with_its_assignment_writes_through_it() {
     let w = world("opens");

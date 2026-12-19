@@ -210,18 +210,21 @@ fn running(path: &Path) -> std::io::Result<HashSet<String>> {
 //
 // # Errors
 // The transcript, or an agent's own, cannot be read.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 pub fn still_running(path: &Path, id: &str) -> std::io::Result<bool> {
     last_words::still_running(path, id).map(|(is, _)| is)
 }
 
 // How far up its dispatchers an agent is followed (a CONVENTION: the session's builders dispatch checks, which dispatch none, so
 // two hops is every agent seen; four leaves room).
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 const HOPS: usize = 4;
 
 // A BUILDER'S OWN SUB-AGENT RUNS WHILE ITS DISPATCHER DOES (451 T171): an id the session's transcript never names - it was launched
 // from an agent's own transcript - runs while the agent that dispatched it (its meta's `parentAgentId`) runs and that agent's own
 // transcript reads it as running, by [`runs`]' rule. WHY: a run a builder's sub-agent started was read as a stopped builder's and the
 // coordinator's turn refused over it (T85's rule asked the session's transcript alone, which names no sub-agent's launch).
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 fn alive(
     read: &Read,
     dir: &Path,

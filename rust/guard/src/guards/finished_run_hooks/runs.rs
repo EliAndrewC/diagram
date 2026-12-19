@@ -70,6 +70,7 @@ fn waits(text: &str) -> bool {
 }
 
 // The working tree a path belongs to: its NEAREST enclosing `.git`, so a clone nested under the mirror is its own.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
 pub(crate) fn owner(path: &Path) -> Option<PathBuf> {
     let real = realpath(path);
     real.ancestors()
@@ -176,6 +177,7 @@ impl Procs {
     // named by its executable, `.../claude/versions/2.1.325`, and sets its first argument to `claude bg-spare` (measured
     // 2026-11-21 on this session's own, `/proc/<pid>/comm` and `cmdline`): read by its name alone, no harness was found, and every
     // run its background calls held read as detached - 10 of the session's 24 run-still-going refusals of 00:00-08:00 that day.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`
     fn harness(&self, pid: u32) -> bool {
         self.comm(pid) == "claude"
             || self
@@ -188,6 +190,7 @@ impl Procs {
     // A RUN THAT ENDED WHILE IT WAS READ IS NO RUN (451 T171): its `stat` gone, or a zombie's (`Z`). Asked after its status, since a
     // run gone before its ancestors are read has none, reads as a root with no output and was refused as unwatched - `make quick` and
     // its `make _quick`, both listed `output in (no file)` at 05:45:17 on 2026-11-23, 3 s after quick's Phase line ended (05:45:14.5).
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     fn gone(&self, pid: u32) -> bool {
         let stat = self.read(pid, "stat");
         stat.rsplit_once(") ")
@@ -228,12 +231,14 @@ impl Procs {
     }
 
     // Whether a live make's cwd lies in this clone, by its NEAREST enclosing tree.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     fn belongs(&self, pid: u32, clone: &Path) -> bool {
         self.link(pid, "cwd")
             .is_some_and(|c| owner(&c).as_deref() == Some(clone))
     }
 
     // Each live make run whose cwd is inside the clone: its pid and its target, the first bare word after the make binary.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     pub(crate) fn live_runs(&self, clone: &Path) -> BTreeMap<u32, String> {
         let clone = realpath(clone);
         self.pids()
@@ -260,6 +265,7 @@ impl Procs {
     }
 
     // Every file-watching loop outside this hook's own tree, and the files it names.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
     fn loops(&self) -> Vec<(u32, BTreeSet<PathBuf>)> {
         let mut tree = self.ancestors(self.mine);
         tree.push(self.mine);
@@ -283,6 +289,7 @@ impl Procs {
 
     // [`Self::judge_runs`], a run the harness holds asked of `starter` by its output file (451 T85): a run a still-running builder
     // started waits on the builder, and one a stopped builder started is judged as a detached run - watched or unwatched.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`
     pub(crate) fn judge_runs_by(
         &self,
         clone: &Path,
@@ -317,6 +324,7 @@ impl Procs {
     // builder-brief` in the coordinator's tree for each run-list task (477 T416); with no harness above it that make read as the
     // session's unwatched run and refused the coordinator's Stop at each brief (2026-12-13, pids 3825500, 3441702). A harness
     // nearer than the runner - a headless builder the runner started - holds its own runs, judged as before.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`
     fn runners(&self, anc: &[u32]) -> bool {
         anc.iter()
             .copied()
@@ -328,6 +336,9 @@ impl Procs {
             })
     }
 
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
     fn status(
         &self,
         pid: u32,
@@ -565,6 +576,7 @@ fn expanded(cmd: &str) -> String {
 
 // WHAT A COMMAND LINE NAMES, AS FILES (feature 295 item 1): its simple assignments expanded into their uses, a relative path resolved
 // against the process's cwd, only files counted - a log, written or yet to be, never a directory or an executable.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
 pub(crate) fn files_named(cmd: &str, base: &Path) -> BTreeSet<PathBuf> {
     let text = expanded(cmd);
     let mut out = BTreeSet::new();

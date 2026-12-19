@@ -55,6 +55,7 @@ fn runs(tr: &Path) -> (bool, bool) {
 
 // RED FIRST (477 T299): the measured order - a "finished" enqueued, the agent resumed, then the notice's dequeue and its stale
 // delivery - reads the agent as running, by both readings.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing() {
     let (_dir, _c, tr) = world("late-notice", "no");
@@ -124,6 +125,7 @@ fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
 }
 
 // A line with no time of its own (an older transcript's, or a test's) is read in file order, as before T299.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_notice_with_no_time_is_read_in_file_order() {
     let (_dir, _c, tr) = world("late-notice-untimed", "no");

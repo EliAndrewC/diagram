@@ -91,6 +91,7 @@ fn a_compaction_clear_or_resume_has_the_next_refusal_said_in_full() {
 // A builder's sub-agent - its launch in the builder's own transcript, never the session's - runs while the builder does and its own
 // transcript reads it so; a sub-agent with no dispatcher, one whose dispatcher's transcript is missing, or a cycle of dispatchers is not
 // running.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_builder_s_own_sub_agent_runs_while_its_dispatcher_does() {
     let (_dir, _c, tr) = world("nested", "no");

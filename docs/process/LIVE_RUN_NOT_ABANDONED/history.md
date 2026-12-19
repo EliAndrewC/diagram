@@ -1,17 +1,138 @@
-# LIVE_RUN_NOT_ABANDONED: history
+## A run left going at the turn's end: reported after it, or the turn held (2026-09-12, commit 12755772c8)
 
-Append-only: one dated entry a change.
+- **Weighed**: the report of a finished run at the next prompt, which stood already, against a Stop that refuses a turn over a live
+  make; and for finding the run, a process pattern against the working directory read from `/proc`.
+- **Rejected**: the report alone: it comes at the next prompt, once the damage is done. A detached gate failed 58 s after a turn
+  ended on its running and sat unread for 52 minutes.
+- **Rejected**: a process pattern: `pgrep -f "[m]ake done"` finds the shell that searches.
+- **Rejected**: a token escape: a Stop payload carries no command to hold one; it was tried, and a test caught it.
+- **Taken**: `unwatched_refused`, `runs_by_tree` and the release by a second end of the turn (`once_per_root`), for the reasons why.md
+  gives. The GM asked that day for a hook that holds the turn; no feature, task or `docs/gm-rulings.md` entry records his words, the
+  commit's message their one record.
+- **Reopens**: a run that failed unread after its session's turn had ended.
+- **Measurements**:
+  - `measurements/results/2026-12-19T19-44-12Z/` - the guard log of 2026-11-19 to 2026-12-19: 264 refusals, 4 of them in the span of
+    the last 50 landed tasks, against 7,053 passes; 5 refusals were the main checkout's own `render-sync`, a misfire filed as
+    495 T47.
 
-## 2026-12-07
+## A run something waits for: refused too, let through, or asked about on a timer (2026-09-13, feature 246)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**...AND A RUN STILL GOING MUST NOT BE ABANDONED** (GM 2026-" (line 8). Cited by `scripts/hooks/finished-run-hooks.sh`.
+- **Weighed**: the refusal over every live make, against one that asks whether anything will wake the session; and a prompt every few
+  minutes until the run ends (`specs/246-finished-run-sees-the-waiter/research.md` R1 to R4).
+- **Rejected**: every live make: in the rule's first day 18 refusals on 13 runs, those of the session that measured it on runs already
+  waited for; and the loop it prescribed was a second wake for one event.
+- **Rejected**: the timer: polling with a period, a turn a tick, where the event's own wake exists twice and had not failed on any of
+  the session's gates.
+- **Rejected**: the mark on every live make's pid: a gate is four phases, each a new pid, and 5 of the 18 were repeats on a run
+  refused already.
+- **Taken**: `tracked_passes`, `watched_passes`, `wait_named` and the root make in `once_per_root`. The GM questioned the repeats and
+  approved the change (246's `request.md`).
+- **Reopens**: a tracked run whose notification was lost: a single long fallback wake was deferred until one is seen (R4).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## Whose run: the path's prefix, or the nearest tree (2026-09-26, commit fa462eb384)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 13 of `docs/process/guards/10-old-claude-md.md`; line 2 of `docs/process/guards/11-old-claude-md.md`; line 3 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 10-13: sorted: set_down_hooks.rs cites no ident; the row's part-B hold, its "nothing is running" reading (LIVE_RUN_NOT_ABANDONED's decision names set_down_hooks) and its set-down on the arbiter's ruling; 11-2: sorted: builder_stop_hooks.rs cites no ident; its CLEAR-verdict hold and its background-shell hold; 12-3: cited by finished-run-hooks.sh, all three: the row states all three.
+- **Weighed**: a working directory under the session's path, against the nearest enclosing `.git`; and the marks compared whole,
+  against a set.
+- **Rejected**: the prefix: a session in the mirror owned every clone's makes and was refused over other sessions' gates.
+- **Rejected**: the whole comparison: when one of two refused runs ended, the turn was refused again over the other.
+- **Taken**: `runs_by_tree` and the set in `once_per_root`. A change in no feature or task, the commit's message its one record.
+- **Reopens**: a session's own run left unnamed because it ran in another tree.
 
-| guard | what it does | escape |
-|---|---|---|
-| `set_down_hooks.rs` (Stop) + `make set-down` | a turn ends with a started feature's tasks open only once the feature is set down (feature 385 T70); a refusal repeated unchanged is said in one line until its text changes, a Stop passes without it, or a SessionStart after a compaction, a clear or a resume forgets it (`shared/src/once.rs`, 451 T171); "nothing is running" is read from the transcript in order (451 T65): an agent runs when its last launch or SendMessage resume (`resumedAgentId`) comes after its last final notice, and an interim notice ("is waiting on its own background work") ends nothing while the agent's own transcript (`<session>/subagents/agent-<id>.jsonl`) holds its own work running or a wake since its last turn's end - read literally, an interim notice never ending anything left 8 of a session's 58 interim agents running for good (measured 2026-11-21) - and a request blob's replayed history is not read; THE BLOCK IS THE IDLE CHECK'S, NEVER A STOP'S (451 T183, the GM 2026-11-23: "does nothing and adds nothing to the context if we are still active"): `l7r-guard --idle-check`, a second Stop entry run with `asyncRewake`, is silent for a sub-agent's stop or anything the harness's `background_tasks` names, waits `L7R_IDLE_CHECK_SECS` (a GUESS of 300), is silent if the transcript gained a turn meanwhile, and only then says the block, its exit 2 waking the session; a feature the newest `ask:set-down-<N>` ruling holds (`holds.rs`) is never named, nor a task its do-not-start clause names, and with only those open the check is silent; a free builder slot is named by nothing while a builder runs (T183's MODE 4, D10: 451 T88's rolling-dispatch block and its report-back notice retired; the open-task block names the next once the session is idle); A TASK THAT WAITS IS NEVER NAMED (451 T102: the free slot, retired since, named T22, which waits on a measured day, in each of its 4 refusals of 2026-11-21 18:48-19:39Z, measured 2026-11-21 from the session transcript, and T98, waiting on a night, was the next it would name) - its line's `(waits: <when>)` right after its tags, unmet: a landing (`T88 lands`, no task it names open) or `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, by the event log's land `end` lines; a task ticked before the log carried them landed long ago), a clause that does not parse no wait, failing toward a start the session sees named, one only quoted in a line's prose none, and a bare date deliberately not a form (T102's plan review: the clock against a typed date, with no landing behind it, would be an FR-013 escape with no reason recorded); or `after T<n>` an open task; or an open task's line saying it `lands before` it - one reading, `waits`, which the nothing-running refusal names its next by and `make task-start`'s performance-first picker (`next_performance`) shares, so FR-013's "a performance task waiting on another task's landing" is read, not escaped; in every below-three minute of 2026-11-21 07:50-17:30Z such a task was open (389 of 389, `/tmp/t88/occupancy.py`); `make set-down` is refused while an open task owes a part B (`approach-owed.json`) and the round arbiter has ruled on nothing since, naming `make arbiter-ask` - work that resisted is set down on the arbiter's ruling, which asks first whether more room within the research settles it (feature 405, the GM 2026-10-21: T26 set down "for the GM to see T107 first" when wider farms were the checklist's own route). A trigger's part B is charged to every open task started since the feature's last tick, not only the last one started (`approach_gate.in_flight`). It is refused too while the 7-day figure is under the account's weekly soft cap (`usage_cap.py cap`, 90% by default; a goal's cap where one is still armed - the GM retired goal caps 2026-10-24), unless the arbiter has ruled on an `ask:set-down-*` since the feature's last task-start (the GM 2026-10-23: 405 was set down at 69% of an 80% cap "past the usage left", its turn ending on a question at 1:53am with the GM asleep) | `SET_DOWN_OK` (the usage cap's wind-down) |
-| the builder-stop guard (`rust/guard/src/guards/builder_stop_hooks.rs`, feature 451 T84) | a builder the session dispatched for a started, open task (its brief `<feature> T<n>: ...`, its meta `spawnDepth` 1) may not end while its task's plan section carries no current CLEAR verdict or a found-and-left deferral in it names no filed open task - read by the gate itself (`l7r-gate plan decided <root> <feature> <task>`, the verdict store `make plan-verdict` writes); the `SubagentStop` is answered `decision: block` naming `make decide F= T=` and the MODE 4 review to dispatch, so it keeps working. WHY: the night of 2026-11-20/21 left about 16 builders' 'file this task' asks and every MODE 4 review to the session; builders can dispatch their own (27 of 205 did, every call launched). Passes: a defined agent, a builder's own helper, a brief naming no task, a builder past `CONTEXT_CAP_TOKENS` (its handoff is its exit), a spec-fidelity review it launched still running (its notification wakes it), a gate that cannot answer in 40 s (recorded). FIRST (464 T83, `builder_stop_hooks/background.rs`): any builder the session dispatched, whatever its task's state, may not end while a background shell it launched still runs - a launch its transcript names (`Output is being written to: <dir>/tasks/<id>.output`) whose file a live process holds as fd 1 or 2 (`/proc`) - and is told `timeout 170 tail --pid=<pid> -f /dev/null` in the foreground, repeated; WHY: each interim stop woke the coordinating session for nothing (T617, T214, T219, r58, T621 on 2026-11-29), and a subagent's foreground call is moved to the background at 180 s whatever its timeout (93 of 93 moves over 400 transcripts), so the wait stays under it; past the cap passes, recorded | `STOP_OK="<reason>"` in its final message, recorded; the background rule's own `BACKGROUND_STOP_OK="<reason>"` (STOP_OK does not pass it), recorded |
-| `finished_run_hooks.rs` | a finished run is reported; a live `make` is not abandoned; a waiter on a dead producer is reported - each only for the session's own working tree | - |
+## What a waiter names: the log's path in its text, or the file it comes to (2026-09-30, feature 295; 2026-11-21, 451 T71)
+
+- **Weighed**: the make's output searched for in the waiter's command line, against the loop's assignments filled in and the files
+  of the whole chain compared (295 FR-001, FR-002).
+- **Rejected**: the text search: a waiter on `$S/maps.log` never holds the joined path, and one on the last log of a two-make chain
+  names no file of the first; feature 291's session was refused over both
+  (`specs/295-hook-misfires-and-silent-stalls/research.md` R1).
+- **Taken**: `watched_passes`, as why.md gives it. 451 T71 made the filling-in read an assignment behind a quote too, as the harness's
+  `eval '...'` writes it.
+- **Reopens**: a run refused whose waiter named its file in a form not read.
+
+## The wait on a verify gate: a loop on its log, or a command (2026-10-17, feature 385)
+
+- **Weighed**: the prescribed loop on the gate's log, against a `make verify-wait` that resolves the run's own log and ends with it.
+- **Rejected**: the loop: it matched a stale verdict line, in the log every run then shared (the round arbiter's
+  `hour:385-approach-checklist@3`, `specs/385-approach-checklist/arbiter.jsonl`).
+- **Taken**: `make verify-wait` in `wait_named` for a verify gate (commit 57691b588e).
+- **Reopens**: a verify gate's end missed by `make verify-wait`.
+
+## A run an agent started, and a harness under another name (2026-11-21, 451 T85)
+
+- **Weighed**: every harness-held run as the session's, the harness known by its process name, against the run's starter read from
+  the event log's launch line.
+- **Rejected**: the name alone: a background session's harness is named by its version, so 10 of the 24 refusals of 2026-11-21
+  00:00 to 08:00 were the session's own background calls.
+- **Rejected**: the Stop payload's list of agents: each builder missing from a Stop's list there was waiting on its own work.
+- **Taken**: the harness's first word in `tracked_passes`, and `starter_waits`: the other 14 of the 24 were runs of builders still
+  running.
+- **Reopens**: a turn closed over a run whose starter had stopped.
+
+## Another's run, and a run that ends while it is read (2026-11-23, 451 T171)
+
+- **Weighed**: the starter read for the session's own builders alone, against following a helper to its dispatcher and a launch line
+  to another session; and, for a detached run, matching it to the builder that launched something shortly before.
+- **Rejected**: the match by time: a guess, and a wrong one closes a turn over a run nothing watches.
+- **Taken**: both in `starter_waits`, and the run that has ended in `runs_by_tree`: on 2026-11-23 a `make quick` was refused 3 s after
+  it ended. The same task's one line for a refusal said again unchanged is a rule of the shared guard code, which no ident owns yet
+  (490 T05).
+- **Reopens**: a helper's run refused while the helper still ran.
+
+## The refusal's words (2026-11-23, 451 T177)
+
+- **Weighed**: the block as it stood, said 269 times in the coordinator's session, against one naming a run's output once, in its
+  wait.
+- **Rejected**: the old block: it repeated the output's path, and told a run with no output file to grep `(no file)`, a wait that
+  never ends.
+- **Taken**: `wait_named`, a run with no output file waited on by its pid. How a long list is cut is `GUARD_MESSAGE_TERSE.list_capped`'s.
+- **Reopens**: a session that armed a wrong wait from the refusal's text.
+
+## Where the marks are kept: the clone's git directory, or the tree's own (2026-11-27, 451 T441)
+
+- **Weighed**: `live-run.told` joined onto the tree's `.git`, or one file for the clone, against the tree's own git directory.
+- **Rejected**: the join: a pool tree's `.git` is a file, so the mark was never written and the same run was refused at every Stop.
+- **Rejected**: one file for all: a Stop in one tree would clear or overwrite another's marks.
+- **Taken**: the tree's own git directory (`once_per_root`).
+- **Reopens**: a run refused at every Stop.
+
+## A run's name: the first bare word, or its target (2026-12-02, 470 T29)
+
+- **Weighed**: the first word that is no flag, against make's flags read with their values.
+- **Rejected**: the first bare word: `make -C <clone> -s lane-wait` was named by its directory.
+- **Taken**: the first target, in `runs_by_tree`'s reading, one parse shared with the stall watchdog.
+- **Reopens**: a run named by something other than its target.
+
+## A pass: one line of context, or silence (2026-12-03, 468 T131)
+
+- **Weighed**: the line each passed run printed at the Stop, against recording the pass alone.
+- **Rejected**: the line: about 250 bytes a run on each pool-idle refusal, though it asks nothing. The GM's words on the chatter stand
+  in 468 T131's line.
+- **Taken**: `pass_silent`.
+- **Reopens**: a session that armed a second wait on a run the guard had passed in silence.
+
+## An agent's last word: in the order written, or by its time (2026-12-09, 477 T299)
+
+- **Weighed**: the transcript read in file order, against each notice read by its record's own time; and the task line's way,
+  skipping a run whose ancestor is a live agent.
+- **Rejected**: file order: a finish notice delivered after the agent was resumed read it as stopped, and the coordinator's Stop was
+  refused over its `make wait-reply` runs.
+- **Taken**: the record's time, in `starter_waits`. Why the ancestor was not used is recorded nowhere.
+- **Reopens**: a running agent read as stopped.
+
+## The lane runner's makes: the session's, or set aside (2026-12-13, 477 T461)
+
+- **Weighed**: each make in the coordinator's tree as the session's, against setting aside those a lane runner started, or every make
+  with no harness above it.
+- **Rejected**: the session's: the runner's `make builder-brief` refused the coordinator's Stop at each brief.
+- **Rejected**: every make with no harness: that is the detached run the rule exists for (T461's plan section).
+- **Taken**: `runner_set_aside`, read up to the nearest harness.
+- **Reopens**: other tooling's detached make refused as the session's; the main checkout's `render-sync` is one, open as 495 T47.
+
+## The label: `CONVENTION`, or `RULED` (2026-12-19, 495 T46)
+
+- **Weighed**: `CONVENTION`, given by 481 T08 because no record of the GM's words was found in a `request.md` or
+  `docs/gm-rulings.md`, against `RULED`.
+- **Rejected**: `CONVENTION`: commit 12755772c8's message holds his words on the hook, and 246's `request.md` his approval of its
+  second question.
+- **Taken**: `RULED`.
+- **Reopens**: a ruling of his that the turn need not be held.

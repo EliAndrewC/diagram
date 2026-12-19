@@ -237,6 +237,7 @@ fn an_interim_agent_with_no_transcript_of_its_own_is_not_running() {
 }
 
 // One agent asked by the same reading (451 T85, `finished_run_hooks`' reader): launched, interim with its own work running, ended.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn one_agent_is_asked_by_the_same_reading() {
     use super::still_running;

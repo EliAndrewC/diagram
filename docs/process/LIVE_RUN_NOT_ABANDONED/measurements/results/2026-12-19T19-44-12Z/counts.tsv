@@ -1,0 +1,7 @@
+event/rule	count, 2026-11-19 to 2026-12-19	last 50 landed tasks
+blocked/run-still-going	264	4
+permitted/tracked-run	6178	-
+permitted/builder-running	442	-
+permitted/another-session	301	-
+permitted/waiter-armed	132	-
+blocked, the first run named a render-sync in the main checkout	5	1

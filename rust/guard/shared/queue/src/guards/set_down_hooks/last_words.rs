@@ -183,6 +183,7 @@ pub(super) fn kept_read<R>(
 // [`super::still_running`]'s answer and the bytes of the session's transcript folded for it: the kept reading's (477 T373), which
 // folds only the bytes appended since the last - where 477 T288 read back from the end to each asked id's last word every Stop.
 // GUARD_EDIT_OK: 477 T373 - a slow guard: the reading from the end replaced by the in-order reading kept, its rule the same
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 pub(super) fn still_running(path: &Path, id: &str) -> std::io::Result<(bool, u64)> {
     let dir = subagents(path);
     let (is, bytes) = kept_read(path, |read| {

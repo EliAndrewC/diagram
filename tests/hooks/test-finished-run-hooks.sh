@@ -94,6 +94,9 @@ check "the report records as finished-not-running" yes "$(has "$rules" "'reminde
 # unread for 52 minutes. Detection is by CWD out of /proc, never by a process pattern, so nothing here can
 # match its own command line.
 echo "6. a run STILL GOING holds the turn (GM 2026-09-12)"
+# Asserts LIVE_RUN_NOT_ABANDONED.unwatched_refused.
+# Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
+# Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 LV=$N/.worktrees/b1; tree "$LV"; LVG=$(gitdir "$LV")  # a pool tree; its told marker in its own git directory
 check "a tree with no make running reports nothing live" "" "$("$HOOK" live "$LV")"
 
@@ -126,6 +129,8 @@ check "the refusal is recorded with its own rule" yes "$(has "$RULES" "'blocked'
 # line each, the refusal keys on the ROOT make so a phase child refuses nothing new, and only a detached run nobody
 # watches is refused. Every case drives a REAL process; nothing here is a pattern over a command line.
 echo "6b. a run the HARNESS tracks is let through: an ancestor named claude (feature 246)"
+# Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
+# Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'; rm -f "$LVG/live-run.told"
 cat > "$LV/Makefile" <<MK
 sleeper:
@@ -152,6 +157,10 @@ check "...and no refusal text" no "$(has "$(cat "$T/fr.err")" 'STILL GOING')"
 endruns "$LV"; pkill -f "$T/claude" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "6c. a detached run with a WAITER on its log is let through; one on another file is not"
+# Asserts LIVE_RUN_NOT_ABANDONED.unwatched_refused.
+# Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
+# Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
+# Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/run.log" 2>&1 & )
 settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
@@ -171,6 +180,7 @@ check "...and says nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes ||
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 
 echo "6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape)"
+# Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make phases" </dev/null > "$T/phases.log" 2>&1 & )
 settle '[ -n "$("$HOOK" live "$LV")" ]'
@@ -188,6 +198,7 @@ check "the watched pass records with its own rule" yes "$(has "$RULES3" "'permit
 
 # GUARD_EDIT_OK: feature 295 item 1 - the two shapes feature 291's landing was refused over (research R1), live
 echo "6g. a waiter naming the log through a VARIABLE, and a chain watched on its LAST file, are watched"
+# Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 rm -f "$LVG/live-run.told"
 mkdir -p "$T/v"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/v/maps.log" 2>&1 & )
@@ -211,6 +222,7 @@ rm -f "$LVG/live-run.told"
 # (476 T66: the develop branch layout's nesting - every tree under the main checkout's .worktrees/ - in place of a clone under
 # a clone's .clones/)
 echo "6e. another session's run is not this session's: a tree nested under the checkout, prefix sibling"
+# Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
 NEST=$N/.worktrees/b2; tree "$NEST"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
 SIB=${LV}2; tree "$SIB"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
 ( setsid nohup bash -c "cd $NEST && exec make sleeper" </dev/null >"$T/nest.log" 2>&1 & )
@@ -227,6 +239,8 @@ endruns "$NEST"; endruns "$SIB"; settle '[ -z "$("$HOOK" live "$NEST")$("$HOOK" 
 # GUARD_EDIT_OK: 2026-09-26 - ONCE PER ROOT AS A SET. The told marker was compared for equality, so when one of two
 # refused runs finished the turn was refused again over the one it had already named.
 echo "6f. told about two runs, one finishes: the other does not refuse again"
+# Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
+# Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/a.log" 2>&1 & )
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/b.log" 2>&1 & )
@@ -296,6 +310,7 @@ RULES2=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "No
 check "the report records with its own rule" yes "$(has "$RULES2" "waiter-on-a-dead-producer")"
 
 echo "9. a verify gate's refusal names make verify-wait (feature 385: the loop matched the preflight's quick line)"
+# Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 # GUARD_EDIT_OK: feature 385 - a new case for the verify-gate branch of the refusal; nothing existing loosened
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/verify-gate-1.log" 2>&1 & )
@@ -305,6 +320,8 @@ check "...and the refusal names make verify-wait, not a loop" yes "$(has "$(cat 
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "10. a harness named by its version tracks its run; a still-running builder's run waits on the builder (451 T85)"
+# Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
+# Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 # GUARD_EDIT_OK: 451 T85 - new cases, nothing existing loosened. A background session's harness is named by its version (comm
 # `2.1.325`, argv0 `claude bg-spare`, measured 2026-11-21), so `comm == claude` read every run it held as detached; and a run a
 # builder started is the builder's to wait on while it runs, its starter read from the event log's launch line for its task.
@@ -330,6 +347,7 @@ check "the builder's run let through is recorded with its own rule" yes "$(has "
 endruns "$LV"; pkill -f "$TO" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "11. a run is its starter's to wait on: another session's, a builder's own sub-agent's; an unchanged refusal said once (451 T171)"
+# Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 # GUARD_EDIT_OK: 451 T171 - new cases, nothing existing loosened. A launch line whose sid is another session's is that session's run;
 # one a builder's own sub-agent made waits on the sub-agent while it runs (its meta's parentAgentId, its dispatcher's own transcript);
 # and the same refusal again is said in one line.

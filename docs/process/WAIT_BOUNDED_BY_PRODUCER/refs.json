@@ -87,6 +87,9 @@
     }
   ],
   "named_by": [
+    "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
     "docs/process/NO_POLLING/CLAUDE.md",
     "docs/process/NO_POLLING/history.md",
     "docs/process/NO_POLLING/ident.json",

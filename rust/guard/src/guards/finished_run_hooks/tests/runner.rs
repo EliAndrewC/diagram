@@ -8,6 +8,7 @@ use super::{refused, world};
 
 // RED FIRST: the runner's brief, its make the child of the runner's `sh -c`, lets the turn close and is said nowhere; the
 // session's own detached make beside it is still refused, alone.
+// Asserts LIVE_RUN_NOT_ABANDONED.runner_set_aside.
 #[test]
 fn a_make_the_lane_runner_started_is_not_the_session_s() {
     let w = world("lane-runner");
@@ -48,6 +49,8 @@ fn a_make_the_lane_runner_started_is_not_the_session_s() {
 
 // A headless builder the runner started is a harness of its own: its run is the harness's to wake, the runner above it
 // notwithstanding; and the correctness tier's runner (`--work --tier check`) is a runner as the lane's is.
+// Asserts LIVE_RUN_NOT_ABANDONED.runner_set_aside.
+// Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
 #[test]
 fn a_harness_under_the_runner_still_holds_its_own_run() {
     let w = world("lane-runner-builder");

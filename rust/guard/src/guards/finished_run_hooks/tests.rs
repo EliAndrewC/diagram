@@ -200,6 +200,9 @@ fn outside_a_working_tree_and_with_no_cwd_it_says_nothing() {
     assert!(judge(&none, &Session::from_input(&none.input), &w.ctx()).is_empty());
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.unwatched_refused.
+// Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
+// Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 #[test]
 fn an_unwatched_run_refuses_the_turn_once_per_root() {
     let w = world("refuse");
@@ -229,6 +232,7 @@ fn an_unwatched_run_refuses_the_turn_once_per_root() {
     assert!(!refused(&w.run("Stop")).is_empty());
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 #[test]
 fn a_verify_gate_is_told_to_wait_with_make() {
     let w = world("verify");
@@ -239,6 +243,8 @@ fn a_verify_gate_is_told_to_wait_with_make() {
     assert!(text.contains("pid 100 `make make`") && text.contains("make verify-wait"));
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
     let w = world("tracked");
@@ -368,6 +374,7 @@ impl World {
 // 451 T85: a background session's harness is named by its version (`comm` `2.1.325`), so `comm == "claude"` found no harness and
 // every run the session's own background call started read as detached: 10 of the 24 run-still-going refusals of 2026-11-21
 // 00:00-08:00 were the session's own `make claims-owed ledger-owed land`, run in the background.
+// Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
 #[test]
 fn a_harness_named_by_its_version_tracks_the_session_s_own_run() {
     let w = world("versioned");
@@ -386,6 +393,7 @@ fn a_harness_named_by_its_version_tracks_the_session_s_own_run() {
 // 451 T85: a run a builder started is the builder's to wait on while it runs - its own notice wakes the session - by
 // `set_down_hooks`' reading (T65: launched or resumed, or interim with its own work going); once its final notice is in, nothing
 // will, so the run is refused like a detached one, and a waiter on its output lets the turn close.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder_stops() {
     let w = world("builder");
@@ -443,6 +451,7 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
 // never names (an agent's own sub-agent), or a transcript that cannot be read, is not a running builder either; a run whose launch
 // no log names (a foreground call, or a background one whose `PostToolUse` line has not come - 4 s after the run started, 2026-11-20
 // 23:22:49) is held by an agent mid-call, and stays the harness's (feature 246).
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_stopped_or_unknown_builder_s_run_refuses_and_an_unlogged_one_stays_tracked() {
     let w = world("stopped");
@@ -476,6 +485,7 @@ fn a_stopped_or_unknown_builder_s_run_refuses_and_an_unlogged_one_stays_tracked(
 // 451 T171: A RUN THAT ENDED WHILE IT WAS READ IS NO RUN. At 05:45:17 on 2026-11-23 the coordinator's turn was refused over `make
 // quick` and its `make _quick`, both `output in (no file)`, 3 s after quick's Phase line ended: a run gone before its ancestors are
 // read has none, so it read as a root with no output. A zombie's run has ended too.
+// Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
 #[test]
 fn a_run_that_ends_while_it_is_read_is_no_run() {
     let w = world("gone");
@@ -494,6 +504,7 @@ fn a_run_that_ends_while_it_is_read_is_no_run() {
 // that session's run, its own Stop's to name; one a builder's own sub-agent made (`by` an agent the session's transcript never names,
 // its meta's `parentAgentId` a running builder whose own transcript launched it) waits on the sub-agent while it runs, and is refused
 // once it has stopped - in full, then, unchanged, in one line, and in full again after a Stop that passed without it.
+// Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     let w = world("starter");
@@ -724,6 +735,7 @@ fn a_running_command_is_found_by_its_command_line() {
 // 451 T441, RED FIRST: in a linked worktree (a pool tree, its `.git` a file) the finished-run and live-run marks could not be
 // written, so a finished run was told on every turn and an unwatched run refused on every Stop. Each mark is the TREE's - the run
 // log it names and the runs it lists are that tree's - so it lives in the tree's own git dir, and the clone's marks are apart.
+// Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
@@ -846,6 +858,8 @@ pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // 463 T018 (FR-008): in the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the
 // NEAREST tree's, the main checkout's common directory is the one the refusal and the said-once mark are kept under, and the tree's
 // own marks stay in its own git dir - as today's clone and its `-land` tree have them.
+// Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
+// Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
     use l7r_base::layout::{Layout, Shape};
@@ -911,6 +925,7 @@ fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
 // block carried one `... is still going; the harness will wake this session ... Nothing more to arm.` line per running lane-wait or
 // tier review, about 250 bytes each, appended to another hook's block (the GM: "I'm still seeing a LOT of hook and tool chatter").
 // The pass is still recorded under its own rule; only an unwatched run, which nothing will wake the session for, is said.
+// Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
 #[test]
 fn a_run_that_will_wake_the_session_is_silent_at_stop() {
     let w = world("silent-tracked");

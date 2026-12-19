@@ -219,6 +219,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         let said = l7r_base::once::file(&common_of(&clone), &event.input);
         // A RUN THAT WILL WAKE THE SESSION ASKS NOTHING (468 T131): its pass is recorded, never said - its line rode on every other
         // hook's block, one a running wait, about 250 bytes each (2026-12-03)
+        // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
         let mut waits = Vec::new();
         if let Some(refusal) = hold(&clone, c, (transcript, me), (&mut lines, &mut waits), &fire) {
             let words = l7r_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
@@ -306,6 +307,7 @@ fn launch_of(
 // A RUN IS ITS STARTER'S TO WAIT ON (451 T171): a launch line whose `sid` is another session's - a page session's, in the same clone -
 // is that session's run, which its own Stop names; and an agent the session's transcript never names, a builder's own sub-agent, runs
 // while its dispatcher does (`set_down_hooks::still_running`). `me` is the Stop's own session id, "" where the payload names none.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 fn starter(
     logs: &Path,
     transcript: &Path,
@@ -336,6 +338,8 @@ fn starter(
 // THE TURN MAY NOT CLOSE OVER A RUN THAT IS STILL GOING, unless the run will wake the session (feature 246) or a builder still
 // running started it (451 T85); and a waiter on a dead producer is reported. The refusal's words, when there is one.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`
 fn hold(
     clone: &Path,
     c: &Ctx,
@@ -391,6 +395,7 @@ fn hold(
 }
 
 // One line for a run that will wake the session, recorded; the caller says it nowhere (468 T131) - the tests read it.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
 fn woken(r: &Root, fire: &dyn Fn(&str, &str, &str)) -> String {
     let (pid, target) = (r.pid, &r.target);
     let (line, rule) = if let Status::Watched(waiter, file) = &r.status {
@@ -417,6 +422,7 @@ fn refusal(unwatched: &[&Root], git_dir: &Path) -> String {
 // One run left unwatched: its pid, target and output, and the wait on it. 451 T177 (message-check): where the wait greps the
 // output it names it, so the run line does not name it again (about 100 characters a run, the coordinator's 269 blocks of
 // 2026-11-17 to 23); a run with no output file is waited on by its pid, since a grep of `(no file)` would never end.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 pub(crate) fn run_said(pid: u32, target: &str, detail: &str) -> String {
     if detail.contains("/verify-gate") {
         return format!("  pid {pid} `make {target}`, output in {detail}\n  wait on it: `make verify-wait`, run_in_background - it ends when the gate does");
@@ -430,6 +436,8 @@ pub(crate) fn run_said(pid: u32, target: &str, detail: &str) -> String {
 // The block over the runs said: the first few and the file holding them all (451 T170: the list grows two lines a run). Its first
 // eight words stand, since `l7r_base::once`'s one-line repeat is made of them.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 pub(crate) fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
         "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:\n{}\n\

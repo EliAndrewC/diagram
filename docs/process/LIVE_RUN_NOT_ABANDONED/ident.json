@@ -1,7 +1,89 @@
 {
-  "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "scripts/hooks/finished-run-hooks.sh cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "label": "RULED",
+  "summary": "A turn does not end over a make run still going in the session's tree that nothing will wake the session for",
+  "values": [
+    {
+      "name": "HOPS",
+      "value": 4,
+      "date": "2026-11-23",
+      "measurement": null,
+      "at": "rust/guard/shared/queue/src/guards/set_down_hooks.rs:HOPS"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a run that ended unread after its session's turn closed over it; or refusals (make guard-log GUARD=finished-run, run-still-going) over a run that something would have woken the session for, above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 4 refusals of any kind measured 2026-12-19)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/finished_run_hooks.rs refuses the Stop, its runs.rs reading each live make and who waits on it from /proc"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/queue/src/guards/set_down_hooks.rs (still_running) reads whether the agent that started a run still runs"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's finished-run entries, live and archived, counted by event and rule whole and over the last 50 landed tasks, and the refusals by target, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/src/guards/finished_run_hooks/tests.rs",
+      "why": "a finished run's report (FINISHED_RUN_REPORTED), a waiter on a dead producer (WAIT_BOUNDED_BY_PRODUCER), the repeat said in one line (no ident yet) and the reading's plumbing; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
+      "why": "what a text writes and whether a file's writer lives, WAIT_BOUNDED_BY_PRODUCER's, and the readings' plumbing; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-finished-run-hooks.sh",
+      "why": "a finished run's report (FINISHED_RUN_REPORTED) and a waiter on a dead producer (WAIT_BOUNDED_BY_PRODUCER); no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh",
+      "why": "the set-down Stop's open-task and idle blocks, SESSION_SET_DOWN_CHECKED's; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/briefs.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/kept.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/late_notice.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/live.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
+      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
+    }
+  ]
 }
