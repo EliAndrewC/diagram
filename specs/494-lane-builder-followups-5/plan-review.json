@@ -812,6 +812,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "fefd2e03014b6bfe072711b3678b3519db9a9768075f12d30f4bf7c7666b6954",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:494-lane-builder-followups-5#T87@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T87's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1169,6 +1182,18 @@
   },
   "### T63 Approach (checklist part A)": {
    "sha256": "865f19abd8adae99d03e5661e497313a4b9285ecbf743112e114b735d43f55b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T87 (the GM, 2026-12-19: what a task's time, turns and tokens went on is logged with its totals)": {
+   "sha256": "e9c27844b53d5ed8dc56bb517bd501773a934434c9c0b20939142778e6c0b8e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "fa9b66d3e224b20964727299a1b6655ba84130e35254b17f0a02c6f06c436cce",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -3515,6 +3540,200 @@
      "ruling": "LEGITIMATE",
      "why": "The task line leaves the line out where the holder can ask itself, which an ended builder cannot for the moment. The trigger is deferred, not lost: a resumed builder meets it in the tree whose section is judged, and a released tree returns it to the session, so the line's purpose holds."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T87 (the GM, 2026-12-19: what a task's time, turns and tokens went on is logged with its totals)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Minutes come from the transcripts' clock split by the Phase lines, named by make task-time's category functions, not its report's figures",
+     "class": "within",
+     "why": "Item (3) asks for task-time's categories summing to the wall time; the report's overlapping minutes cannot sum."
+    },
+    {
+     "id": "D2",
+     "summary": "Each second booked once in a fixed order; no agent at work is unattributed; wall time runs from the first turn to the line",
+     "class": "within",
+     "why": "Booking each second once is what summing to the wall time requires, and item (3) names the unattributed rest."
+    },
+    {
+     "id": "D3",
+     "summary": "Work after the hand-in is its own line marked after, holding that work alone, written by the sampler (600 s still, every 300 s, two days back), the rest by make usage-fill",
+     "class": "within",
+     "why": "Item (4) asks for such a line under the same task; it is mechanical, and the fill covers what the sampler's window misses."
+    },
+    {
+     "id": "D4a",
+     "summary": "A repair keeps its own line with for naming the tasks it mended, not a part or line of the mended task; one naming no task has no for",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Items (1) and (4) put it under the mended task. By the block a repair is a task with its own line, and it can mend several, so a copy under each would count its tokens more than once and falsify what the GM asks for, 'what generated our token spend'. No figure is dropped and for keeps the link."
+    },
+    {
+     "id": "D4b",
+     "summary": "A fix round keeps its own line with for naming the task its workflow's other agents name, not a part of that task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the repair: it names one task, so the ground is only that, by the block, it already has its own line; a part as well would count it twice. Nothing is dropped and for links it to its task."
+    },
+    {
+     "id": "D5",
+     "summary": "A close-out's agents are known by their prompt's opening and are the task's, each a part with its step",
+     "class": "within",
+     "why": "Item (1) asks for a close-out and its steps as parts."
+    },
+    {
+     "id": "D6",
+     "summary": "One class per turn by a fixed order, after a refusal or a red first; the table stands in docs/process/measurement/part-2.md",
+     "class": "within",
+     "why": "Item (2) asks for one class per turn and one table; the part is where the named document now holds the usage log."
+    },
+    {
+     "id": "D7a",
+     "summary": "A filled line takes the utc and percentage of the line it stands in for, else its hand-in's time and an unknown percentage; a second run adds nothing",
+     "class": "within",
+     "why": "The percentage was not recorded then, so unknown is the only true value."
+    },
+    {
+     "id": "D7b",
+     "summary": "A task briefed with no finished hand-in gets no filled line and is named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Item (5) says the tasks whose transcripts still stand. The exclusion is in the GM's own words: the record is made 'when each task logged its final numbers', and the line being filled in is the one written as a task finishes. An unfinished task has no final numbers, a later hand-in folds its earlier transcripts in (T86 D2), and the command names what it leaves out."
+    },
+    {
+     "id": "D8",
+     "summary": "fresh no longer holds cache writes; cache_write is its own figure",
+     "class": "within",
+     "why": "Item (1) asks for the two as separate kinds."
+    },
+    {
+     "id": "D9",
+     "summary": "A finished hand-in is known by its builder-done line: committed as, or answered moot",
+     "class": "within",
+     "why": "A means of finding the hand-ins item (5) fills; it finds more than the first rule did."
+    },
+    {
+     "id": "A1",
+     "summary": "Checklist: never committed, no write can refuse or fail a hand-in or the sampler; after T86 and before T84",
+     "class": "within",
+     "why": "Keeps the record mechanical and in the task's stated order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T87 (the GM, 2026-12-19: what a task's time, turns and tokens went on is logged with its totals)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The log's line gains parts, activity, minutes and builds, made by rule and by no agent",
+     "class": "within",
+     "why": "Task items (1)-(3) and the GM's 'if that is something that we can mechanically do'; builds says where time went."
+    },
+    {
+     "id": "D1",
+     "summary": "Minutes are the transcripts' clock split by Phase lines and named by task-time's category functions, not its report's figures",
+     "class": "within",
+     "why": "The task asks for task-time's categories summing to the wall time; its report's minutes overlap and cannot sum."
+    },
+    {
+     "id": "D2",
+     "summary": "Each second is booked once in a fixed order; a second with no agent is unattributed; wall time runs from the first turn to the line",
+     "class": "within",
+     "why": "Item (3): minutes sum to the wall time with the rest named unattributed."
+    },
+    {
+     "id": "D3",
+     "summary": "Work after the hand-in is its own line marked after, written by the sampler once transcripts stand still; repairs and fix rounds are added by the lines whose for names the task",
+     "class": "within",
+     "why": "Item (4). The added sentence keeps the mended task's full cost reachable and narrows nothing."
+    },
+    {
+     "id": "D4a",
+     "summary": "A repair keeps its own line with for naming the tasks it mended; one naming no task has no for",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, text unchanged: a second copy would count its tokens twice, against the GM's purpose of reconstructing where the spend went; for keeps the link."
+    },
+    {
+     "id": "D4b",
+     "summary": "A fix round keeps its own line with for naming the task its workflow's other agents name",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1, text unchanged: same ground as D4a."
+    },
+    {
+     "id": "D5",
+     "summary": "A close-out's agents are known by their prompt's opening and are the task's, each a part with its step",
+     "class": "within",
+     "why": "Item (1): a close-out and its steps."
+    },
+    {
+     "id": "D6",
+     "summary": "A turn has one class, the first of a fixed order; the table stands in measurement/part-2.md",
+     "class": "within",
+     "why": "Item (2); the named document is split into parts and this is the one the log stands in."
+    },
+    {
+     "id": "D7a",
+     "summary": "A filled line is marked filled and keeps the utc and percentage of the line it stands in for; unknown percentage where none was recorded",
+     "class": "within",
+     "why": "Item (5): marked as filled in later; an invented percentage would be false."
+    },
+    {
+     "id": "D7b",
+     "summary": "A task briefed whose work was never handed in by anyone gets no filled line and is named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1 for tasks refused, set down or still at work: the line is written as a task finishes, and these have not. It does not cover tasks that landed; those are D10."
+    },
+    {
+     "id": "D8",
+     "summary": "fresh no longer holds cache writes; cache_write is its own figure",
+     "class": "within",
+     "why": "Item (1): tokens by kind."
+    },
+    {
+     "id": "D9",
+     "summary": "A finished hand-in is known by builder-done's own line for the builder's tree, in its call's result or a later one's, else by the builder's headline",
+     "class": "within",
+     "why": "Widens what the fill finds; serves item (5)."
+    },
+    {
+     "id": "D10",
+     "summary": "A past task that landed because a session or a close-out handed it in gets no filled line and is named (10 tasks)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Item (5) fills in the tasks whose transcripts still stand, and these are finished tasks whose transcripts stand. The only ground is impossibility, 'their transcripts hold no time of the hand-in', and that sentence is unmeasured and false on the task the block names: for 485 T33 the dispatching session's transcript (-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51.jsonl, lines 44558-44563) holds the make builder-done call at 2026-12-15T09:14:13Z and its result at 09:14:40Z (exit 0, committed, ticked), and staging's 425e66ee6c is 09:14:25Z; read 2026-12-19. It holds only if the search stops at the builder's own transcripts, a choice of where to look. The cost of these landed tasks would be lost for good once the transcripts are cleaned up, against 'so that we can reconstruct where our time went'. Omission is open only for a task shown, task by task, to have no record of its hand-in in any standing transcript."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T87 (the GM, 2026-12-19: what a task's time, turns and tokens went on is logged with its totals)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:494-lane-builder-followups-5#T87@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T87's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T87"
    ]
   }
  ]

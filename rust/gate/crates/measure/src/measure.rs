@@ -27,7 +27,7 @@ pub use l7r_gate_measure_session::measure::{
 // so neither half's test build passes 1 GB of rustc memory; named here so `measure::task_time` and its kin read as before.
 pub use l7r_gate_measure_time::measure::{
     events, feature_report, figures, lean, regressions, sampler, spent, task_phases, task_time,
-    where_time,
+    usage_log, where_time,
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
@@ -90,6 +90,11 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id (477 T165, first built as 484 T09; 484 T01's spent.sh)
         Some("spent") => spent::cli(rest),
+        // the usage log's lines for the tasks that have none, from the transcripts that still stand (494 T87)
+        Some("usage-fill") => {
+            let var = |n: &str| std::env::var(n).unwrap_or_default();
+            usage_log::after::cli(rest, &var, now_secs())
+        }
         // the builder pre-review trial's five figures (477 T296, 477 T289's baseline.sh)
         Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the per-file docs audit, every docs/ path kept or deleted by its live citations (484 T30, 484 T29's t29-audit.sh)
@@ -125,7 +130,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),

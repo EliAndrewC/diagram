@@ -13,7 +13,7 @@ const RESETS: u64 = 1_798_081_200;
 const ELI: &str = "10d9fc9e-c80f-4835-a8a4-d792e885fba0";
 const JULIE: &str = "aa8548da-3403-475f-9537-f21f6e690b08";
 
-fn put(path: &Path, text: &str) {
+pub fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
@@ -63,22 +63,52 @@ pub fn logged(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-fn said(role: &str, text: &str) -> String {
-    json!({"type": role, "message": {"content": text}}).to_string()
+// `row` as a transcript holds it, stamped `t`.
+pub fn row(t: u64, mut row: Value) -> String {
+    row["timestamp"] = l7r_base::iso::utc(t).into();
+    row.to_string()
 }
 
-fn turn(id: &str, (input, write, read, out): (u64, u64, u64, u64)) -> String {
-    json!({"type": "assistant", "message": {"id": id, "model": "m", "content": [{"type": "text", "text": "x"}], "usage": {
-        "input_tokens": input, "cache_creation_input_tokens": write, "cache_read_input_tokens": read, "output_tokens": out}}})
-    .to_string()
+pub fn said(t: u64, text: &str) -> String {
+    row(t, json!({"type": "user", "message": {"content": text}}))
+}
+
+// A model's turn `id` at `t`, its usage and its tool calls (each an id, the tool and its input).
+pub fn turn_at(
+    (t, id): (u64, &str),
+    (input, write, read, out): (u64, u64, u64, u64),
+    uses: &[(&str, &str, Value)],
+) -> String {
+    let mut blocks = vec![json!({"type": "text", "text": "x"})];
+    blocks.extend(uses.iter().map(
+        |(id, name, input)| json!({"type": "tool_use", "id": id, "name": name, "input": input}),
+    ));
+    let usage = json!({
+        "input_tokens": input, "cache_creation_input_tokens": write, "cache_read_input_tokens": read, "output_tokens": out});
+    let message = json!({"id": id, "model": "m", "content": blocks, "usage": usage});
+    row(t, json!({"type": "assistant", "message": message}))
+}
+
+// The result `text` of the call `id` at `t`.
+pub fn result(t: u64, id: &str, text: &str, red: bool) -> String {
+    let block = json!({"type": "tool_result", "tool_use_id": id, "content": text, "is_error": red});
+    row(t, json!({"type": "user", "message": {"content": [block]}}))
+}
+
+fn turn(id: &str, usage: (u64, u64, u64, u64)) -> String {
+    turn_at((NOW - 600, id), usage, &[])
+}
+
+pub fn brief_at(t: u64, feature: &str, tasks: &str) -> String {
+    let marker = format!("BUILDER-BRIEF {feature} {tasks} KIND=fix JOBS=1 TREE=/t/b2");
+    said(t, &format!("Read this.\n{marker}\nBlocks: none"))
 }
 
 fn brief(feature: &str, tasks: &str) -> String {
-    let marker = format!("BUILDER-BRIEF {feature} {tasks} KIND=fix JOBS=1 TREE=/t/b2");
-    said("user", &format!("Read this.\n{marker}\nBlocks: none"))
+    brief_at(NOW - 600, feature, tasks)
 }
 
-fn tasks(t: &[&str]) -> Vec<String> {
+pub fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|t| (*t).to_owned()).collect()
 }
 
@@ -129,13 +159,22 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
     finished(&common, ("494", &tasks(&["T86"])), &homes, NOW);
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     assert!(!text.contains('@') && !text.contains("d792e885fba0"));
+    let mut lines = logged(&common);
+    let line = lines[0].as_object_mut().unwrap();
+    let went = ["parts", "activity", "minutes", "builds"].map(|k| line.remove(k).unwrap());
+    let parts: Vec<_> = went[0].as_array().unwrap().iter().collect();
+    let of = |k: &str| parts.iter().filter(|p| p["agent"] == k).count();
+    assert_eq!((parts.len(), of("builder"), of("unknown")), (5, 2, 3));
+    assert_eq!(went[1]["words alone"]["turns"], 5);
+    assert_eq!(went[2]["wall"], 0.0);
+    assert_eq!(went[3], 0);
     assert_eq!(
-        logged(&common),
+        lines,
         [json!({
             "utc": "2026-12-19T14:00:00Z", "feature": "494", "tasks": ["T86"], "percent": 58,
             "resets": "2026-12-24T03:00:00Z", "read": "2026-12-19T13:59:50Z",
             "account": {"name": "Eli C", "id": "10d9fc9e"}, "turns": 5,
-            "tokens": {"fresh": 25, "cache_read": 100, "output": 11, "total": 136}
+            "tokens": {"fresh": 15, "cache_write": 10, "cache_read": 100, "output": 11, "total": 136}
         })]
     );
 }
@@ -150,7 +189,7 @@ fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_t
     };
     let all = json!({
         "utc": "2026-12-19T14:00:00Z", "feature": "main", "tasks": ["r5"], "percent": "unknown", "resets": "unknown",
-        "read": "unknown", "account": "unknown", "turns": "unknown", "tokens": "unknown"
+        "read": "unknown", "account": "unknown", "turns": "unknown", "tokens": "unknown", "parts": "unknown", "activity": "unknown", "minutes": "unknown", "builds": "unknown"
     });
     // no home, no login, and a token the hook has not met: the account before it is never guessed
     assert_eq!(line(&Homes::default()), all);
@@ -212,6 +251,16 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     finished(&common, ("494", &tasks(&["T86"])), &homes, NOW);
     moved(&common, &homes, NOW);
     assert_eq!(percents(), [json!(58), json!(59)]);
+    // a line filled in later says an old percentage, not one that moved
+    let old = json!({"utc": "x", "percent": 12, "account": {"id": "10d9fc9e"}, "filled": true});
+    super::append(&common.join(FILE), old.as_object().unwrap().clone());
+    moved(&common, &homes, NOW);
+    assert_eq!(percents().pop(), Some(json!(12)));
+    put(&common.join(FILE), &{
+        let rows = logged(&common);
+        let kept = rows.iter().filter(|r| r.get("filled").is_none());
+        kept.map(|r| format!("{r}\n")).collect::<String>()
+    });
     // a line that knew nothing is no movement
     finished(&common, ("494", &tasks(&["T9"])), &Homes::default(), NOW);
     moved(&common, &homes, NOW);

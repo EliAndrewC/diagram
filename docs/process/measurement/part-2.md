@@ -1,4 +1,4 @@
-# How the project measures its own work - part 2 of 3
+# How the project measures its own work - part 2 of 4
 
 Part 2 of [measurement.md](../measurement.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T33).
 
@@ -58,10 +58,36 @@ the review ledger (`docs/records/review-ledger/`, each review's cost cells); the
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
-**The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed: a line for each finished task, written by
-`make builder-done` - the weekly usage percentage, when its week resets, when it was read, the account (its name and 8 characters
-of its id), and the task's whole turns and tokens, its subagents counted - and a line without a task from the sampler each time the
-percentage moves. What could not be read is `unknown` (`rust/gate/crates/measure_time/src/measure/usage_log.rs`).
+**The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
+(`rust/gate/crates/measure_time/src/measure/usage_log.rs`, whose header defines each field):
+
+- a line for each finished task, written by `make builder-done`: the weekly usage percentage, when its week resets, when it was
+  read, the account (its name and 8 characters of its id), the task's whole turns and tokens, and what they went on - a part for
+  each agent that worked on it, the turns and tokens by activity (the table below), and the minutes by `make task-time`'s
+  categories, which with `unattributed` sum to the wall time;
+- an `after` line for the work done since a task's line (its builder's report, a close-out and its steps), written by the sampler
+  once the task's transcripts have stood still for ten minutes. It holds that work alone, so a task's whole is its last line
+  without `after` plus the `after` lines that follow it. A repair or a fix round is a task of its own, its `for` naming the tasks
+  it mended;
+- a line without a task, from the sampler, each time the percentage moves;
+- a `filled` line, written later by `make usage-fill` from the transcripts that still stand (Claude Code keeps them 10 days). It
+  stands in place of the line with the same task and `utc`, where there is one.
+
+What could not be read is `unknown`. The minutes here are booked once each, where `make task-time`'s may overlap, so the two reports'
+minutes for a task differ.
+
+**What a turn was for.** Each model turn is put in one class by its tool calls alone (`usage_log/activity.rs`, changed with this
+table). A turn that answers a refused or failed call is `after a refusal or a red`, whatever it does. Any other is the first class
+below that one of its calls falls in; a turn of no call is `words alone`.
+
+| class | a tool call that puts a turn in it |
+|---|---|
+| `hand-in` | `make builder-done` |
+| `review` | an agent started or written to; a `make` target of the review kind, `make wait-reply`, `make guard-messages` |
+| `filing` | a `make` target of the feature-step kind (`make task-add` and its kin); a report or a handoff written |
+| `builds and tests` | a test, gate or landing target, a first-tier check, a map's, `cargo` called directly, a wait on a process (`tail --pid`) |
+| `editing` | a file edited or written, by the tools or by a command that writes one (`sed -i`, a heredoc, a patch) |
+| `reading` | every other call |
 
 
 ## 6. The reports
@@ -78,6 +104,7 @@ are given whole; the reference table gives their tests.
 |---|---|---|
 | `make task-time` | THE TASK TIME BREAKDOWN: for each task landed in the window, across features, where its time went by category and by make target or program, in minutes and blocking minutes, each as a share of the task and of the window; the landings' side apart; turns and tokens per task by model | `rust/gate/crates/measure_time/src/measure/task_time.rs` |
 | `make task-progress` | the tasks in flight NOW: each pool tree's builders with task, minutes since dispatch, context against the cap, the open step and minutes so far by category; machine minutes, no blocking | `rust/gate/crates/measure_time/src/measure/task_time/progress.rs` |
+| `make usage-fill` | none: it writes the usage log's missing lines from the transcripts that still stand, each marked `filled`, and names the tasks briefed with no finished hand-in | `rust/gate/crates/measure_time/src/measure/usage_log/after.rs` |
 | `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `rust/gate/crates/measure_time/src/measure/task_time/compare.rs` |
 | `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure_time/src/measure/where_time.rs` |
 | `make feature-report` | where a feature's time and dispatches went, as a table from the event log, the run log and git, with its review rounds and its regression rate | `rust/gate/crates/measure_time/src/measure/feature_report.rs` |
@@ -158,28 +185,4 @@ are given whole; the reference table gives their tests.
 checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past
 features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).
 
-**Targets that call a measurement only beside their own work.** Each of these acts first; the measurement is a side line:
-
-- `make done` (the whole gate, tier 3): records the run's host snapshot, failures and phases (`l7r-gate measure runstats`,
-  `rust/gate/crates/measure/src/measure/runstats.rs`) and holds the run to its runtime ratchet, the median of its recorded green runs
-  (`l7r-gate measure gatecost`, `rust/gate/crates/measure/src/measure/gatecost.rs`, and `measure ratchet`,
-  `rust/gate/crates/tree/src/measure/ratchet.rs`).
-- `make help`: lists every target, then prints `make done`'s median time over its recent recorded runs (`measure gatecost`).
-- `make map`: draws one pool map, then says whether its drawing moved (`measure maps-moved`).
-- `make hooks-test`: runs every hook suite and writes one Phase line a suite (`measure event-log phase`).
-- `make events-refile`: rewrites the event logs, re-filing the lines written before 451 T26 under the feature of their task, and
-  prints its counts.
-- `make coordinator-handover`: in the first table above.
-
-`make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
-(`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
-
-**Helpers the reports share** (no command of their own): `rust/gate/crates/measure_time/src/measure/events.rs` (the event log for
-a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time
-order), `rust/gate/crates/measure_time/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
-transcripts and event logs), `rust/gate/crates/measure_time/src/measure/task_phases.rs` (tells the session's
-tool calls from its subagents', for `make feature-report` and `make where-time`), and
-`rust/gate/crates/measure_time/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
-`make task-time` and `make feature-report`).
-
-
+The targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).

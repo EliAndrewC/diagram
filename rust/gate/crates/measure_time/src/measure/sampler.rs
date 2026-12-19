@@ -52,6 +52,7 @@ use l7r_base::builder_pool;
 use l7r_lane::builder_auto::{self, began};
 use serde_json::{json, Value};
 
+use super::usage_log::after;
 use crate::Reply;
 
 pub mod adjust;
@@ -582,6 +583,7 @@ pub fn work(
             env.every_s
         ),
     );
+    let mut swept = 0;
     let mut last = others::Last::new();
     let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
     let why = loop {
@@ -617,6 +619,11 @@ pub fn work(
         append(&env.samples(), &row.to_string());
         // the weekly percentage, where it moved since the usage log's last line (494 T86)
         super::usage_log::moved(&env.common, &env.usage, at);
+        // and the work done since each task's hand-in (494 T87)
+        if at.saturating_sub(swept) >= after::EVERY_S {
+            after::sweep(&env.common, &env.usage, at);
+            swept = at;
+        }
         if let Some(said) = said {
             append(&dir.join(LOG), &said);
         }

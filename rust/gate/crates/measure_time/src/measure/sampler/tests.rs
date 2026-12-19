@@ -776,3 +776,43 @@ fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
         .collect();
     assert_eq!(got, [(Some(58), false), (Some(59), false)]);
 }
+
+// 494 T87: the work since a task's hand-in, written by the sampler once, at its first sample and every `EVERY_S` after.
+#[test]
+fn the_sampler_logs_the_work_after_a_hand_in() {
+    use crate::measure::usage_log::after::EVERY_S;
+    use crate::measure::usage_log::tests::{brief_at, homes, logged, put, tasks, turn_at, NOW};
+    let (dir, mut env) = world("usage-after");
+    env.usage = homes(&dir);
+    let path = dir.join(".claude/projects/-diagram/s1.jsonl");
+    let wrote = |n: u64| {
+        let turn = |i: u64| turn_at((NOW + i * 10, &format!("m{i}")), (1, 0, 0, 1), &[]);
+        let rows: Vec<String> = (0..=n).map(turn).collect();
+        let brief = brief_at(NOW - 60, "494", "T1");
+        put(&path, &format!("{brief}\n{}", rows.join("\n")));
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW + n * 10);
+        let file = std::fs::File::options().write(true).open(&path).unwrap();
+        file.set_modified(at).unwrap();
+    };
+    wrote(1);
+    let common = env.common.clone();
+    let usage_log = crate::measure::usage_log::finished;
+    usage_log(&common, ("494", &tasks(&["T1"])), &env.usage, NOW);
+    let pid = env.common.join(PID);
+    let after = || {
+        logged(&common)
+            .iter()
+            .filter(|r| r.get("after").is_some())
+            .count()
+    };
+    let (at, mut seen) = (std::cell::Cell::new(NOW + 700), Vec::new());
+    work(&env, (7, 42), &mut || at.get(), &mut |_| {
+        seen.push(after());
+        match seen.len() {
+            1 => at.set(at.get() + EVERY_S - 1),
+            2 => at.set(at.get() + 1),
+            _ => std::fs::remove_file(&pid).unwrap(),
+        }
+    });
+    assert_eq!(seen, [1, 1, 1]);
+}

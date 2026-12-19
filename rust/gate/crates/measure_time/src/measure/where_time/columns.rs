@@ -568,7 +568,7 @@ pub fn overlap(spans: &[(f64, f64)], lo: f64, hi: f64) -> f64 {
         .fold(0.0, |n, (a, b)| n + (b.min(hi) - a.max(lo)).max(0.0))
 }
 
-fn union(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+pub(crate) fn union(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
     spans.sort_by(|a, b| cmp_f(a.0, b.0));
     let mut out: Vec<(f64, f64)> = Vec::new();
     for (a, b) in spans {
@@ -744,7 +744,7 @@ fn dropped(
 }
 
 // `spans` less `cut`, both disjoint and in order.
-fn minus(spans: &[(f64, f64)], cut: &[(f64, f64)]) -> Vec<(f64, f64)> {
+pub(crate) fn minus(spans: &[(f64, f64)], cut: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut out = Vec::new();
     for &(mut a, b) in spans {
         for &(c, d) in cut {

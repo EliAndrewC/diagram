@@ -383,7 +383,44 @@ fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
     assert_eq!(line["feature"], "900");
     assert_eq!(line["tasks"], serde_json::json!(["T01"]));
     assert_eq!(line["percent"], "unknown");
-    assert_eq!(line["turns"], "unknown");
+    for key in ["turns", "tokens", "parts", "activity", "minutes", "builds"] {
+        assert_eq!(line[key], "unknown", "{key}");
+    }
+}
+
+// 494 T87: the line says what the task went on, read from its builder's transcript under the hand-in's home.
+#[test]
+fn a_hand_in_s_usage_line_says_what_its_task_went_on() {
+    let w = World::new("flow-hand-in-usage-parts");
+    let home = w.common.join("home");
+    let row = |kind: &str, message: serde_json::Value| {
+        serde_json::json!({"type": kind, "timestamp": "2026-12-19T10:00:00Z", "message": message})
+            .to_string()
+    };
+    let brief = "BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE=/t";
+    let usage = serde_json::json!({"input_tokens": 2, "output_tokens": 3});
+    let said = [
+        row("user", serde_json::json!({"content": brief})),
+        row(
+            "assistant",
+            serde_json::json!({"id": "m", "model": "opus", "content": [], "usage": usage}),
+        ),
+    ];
+    put(&home, ".claude/projects/-diagram/s.jsonl", &said.join("\n"));
+    put(&w.tree, WORK, "the flow's work\n");
+    let var = |n: &str| match n {
+        "MSG" => "900 T01: the flow's work\n\nDecisions: none".to_owned(),
+        "HOME" => home.display().to_string(),
+        _ => String::new(),
+    };
+    let args = ["T01".to_owned(), "900".to_owned()];
+    handed(&l7r_gate_land::land::hand_in_with(&args, &w.tree, &var));
+    let text = std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap();
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    assert_eq!(line["tokens"]["total"], 5);
+    assert_eq!(line["parts"][0]["agent"], "builder");
+    assert_eq!(line["activity"]["words alone"]["turns"], 1);
+    assert_eq!(line["minutes"]["unattributed"], 0.0);
 }
 
 // 494 T79 (the 496 T31 shape, 0f8776f15a, 2026-12-19): the task's plan section, CLEAR at review-tier `builder`, says another filed task

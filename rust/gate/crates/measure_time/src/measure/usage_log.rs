@@ -3,36 +3,45 @@
 // JSON line a finished task - the weekly percentage, its account and the task's own turns and tokens - and one without a task each
 // time the percentage moves, so hours with no hand-in, and work that is no task, stand on the line too. Never committed.
 //
-// WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`) and by the memory sampler after
-// a sample ([`moved`]). READ BY nothing yet (494 T84 will). Neither write can fail its caller: a line that cannot be written is lost.
+// WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`); by the memory sampler after a
+// sample ([`moved`]) and, every few minutes, for the work a hand-in's line misses ([`after::sweep`]); and by `make usage-fill` for the
+// tasks with no line ([`after::fill`]). READ BY nothing yet (494 T84 will). No write can fail its caller: a line that cannot be
+// written is lost.
 //
-// A LINE: `utc`; `feature` and `tasks` (a finished task's alone; a bundle is one line, its tokens not told apart); `percent`, the
-// account's 7-day figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8
-// characters of its `id`, never the email; `turns` and `tokens` (`fresh`, `cache_read`, `output`, `total`: `make spent`'s fold). What
-// could not be read, and a figure of a week since reset, is the word `unknown`.
+// A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's
+// 7-day figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of
+// its `id`, never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on -
+// `parts`, `activity`, `minutes`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a
+// figure of a week since reset, is the word `unknown`. A line with no `cache_write` is from before 494 T87, its `fresh` holding both.
+//
+// A TASK'S WHOLE is its last line without `after`, plus the `after` lines that follow it ([`after`]'s doc, and what `filled` says).
 //
 // THE ACCOUNT is the login token's, as `~/.claude/hooks/usage_cap.py` reads it: a token's SHA-256 names its account in that hook's
 // `tokens.json`. Two accounts take turns here, and `/login` leaves `~/.claude.json` on the one before, so that file is never asked. A
 // token the hook has not met yet (it asks the network; this does not) is `unknown`.
 //
-// A TASK'S TOKENS are those of every transcript under `~/.claude/projects/-diagram*` whose prompt carries the task's
-// `BUILDER-BRIEF` marker - a builder, the one after its handoff, a repair's - and of every agent under it, each message once. They
-// are the task's WHOLE at the time of the line, so of two lines of one task the last holds the first; a builder's turns after
-// its hand-in (its report) are in neither.
+// A TASK'S TOKENS are those of every transcript of its own ([`read`]'s doc): a builder, the one after its handoff, a repair's, its
+// close-out's, and every agent under one, each message once, up to the time of the line. So of two hand-in lines of one task the last
+// holds the first.
 //
 // A FOLDER OF ITS OWN under `l7r-events/`, as the samples have: every reader of that directory takes a `.jsonl` there for a feature's
 // event log, and none descends.
 
-use std::collections::BTreeSet;
-use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom, Write as _};
+mod activity;
+pub mod after;
+mod parts;
+mod phases;
+mod read;
+
+use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
 use l7r_base::soft_cap::object;
 use l7r_base::{iso, sha256};
-use l7r_lane::{builder_brief, context};
 use serde_json::{json, Map, Value};
 
-use super::model_trial::fold_usage;
+use phases::Phase;
+use read::{Head, Index};
 
 // The log, under the git common directory.
 pub const FILE: &str = "l7r-events/usage/usage.jsonl";
@@ -72,22 +81,78 @@ pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Home
     let mut row = state(homes, now);
     row.insert("feature".to_owned(), feature.into());
     row.insert("tasks".to_owned(), json!(tasks));
-    let spent = homes
-        .projects
-        .as_deref()
-        .map(|p| fold_usage(&records(&transcripts(p, feature, tasks))))
-        .filter(|u| u["turns"] != 0);
-    let (turns, tokens) = spent.map_or((UNKNOWN.into(), UNKNOWN.into()), |u| {
-        let n = |k: &str| u[k].as_i64().unwrap_or(0);
-        let (fresh, cached, output) = (n("fresh"), n("cached"), n("output"));
-        let total = fresh + cached + output;
-        let tokens =
-            json!({"fresh": fresh, "cache_read": cached, "output": output, "total": total});
-        (u["turns"].clone(), tokens)
+    let spent = homes.projects.as_deref().and_then(|p| {
+        let index = Index::new(p, 0.0);
+        let found = index.of(feature, tasks);
+        // up to the line's own second: an `after` line takes what began past it
+        let range = (f64::MIN, secs(now));
+        fields((common, &index), (tasks, &found), range, None)
     });
-    row.insert("turns".to_owned(), turns);
-    row.insert("tokens".to_owned(), tokens);
+    row.extend(spent.unwrap_or_else(|| {
+        let keys = ["turns", "tokens", "parts", "activity", "minutes", "builds"];
+        unknown(&keys)
+    }));
     append(&common.join(FILE), row);
+}
+
+// What the transcripts `found` of `tasks` say inside `range` ([`parts::fields`]), with `for` where they mended another's; none where
+// no turn falls in it. `phases` are the event logs' where the caller has read them.
+fn fields(
+    (common, index): (&Path, &Index),
+    (tasks, found): (&[String], &[&(PathBuf, Head)]),
+    range: (f64, f64),
+    phases: Option<&[Phase]>,
+) -> Option<Map<String, Value>> {
+    let agents = read::agents(found);
+    let turns = agents.iter().flat_map(|a| &a.turns);
+    let since = turns
+        .filter(|t| t.at > range.0)
+        .map(|t| t.from.max(range.0));
+    let since = since.reduce(f64::min)?;
+    let own = match phases {
+        Some(_) => Vec::new(),
+        None => phases::load(common, since),
+    };
+    let fix_round = found.iter().any(|(p, _)| index.fix_round_of(p).is_some());
+    let mut out = parts::fields(&agents, range, phases.unwrap_or(&own), fix_round)?;
+    let mended = after::mended(common, index, tasks, found);
+    if !mended.is_empty() {
+        out.insert("for".to_owned(), json!(mended));
+    }
+    Some(out)
+}
+
+// Each of `keys` as a reading that is missing.
+fn unknown(keys: &[&str]) -> Map<String, Value> {
+    let of = |k: &&str| ((*k).to_owned(), UNKNOWN.into());
+    keys.iter().map(of).collect()
+}
+
+// The usage of a line written so long after its work that no reading is its own.
+fn unknown_state() -> Map<String, Value> {
+    unknown(&["percent", "resets", "read", "account"])
+}
+
+#[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+fn secs(now: u64) -> f64 {
+    now as f64
+}
+
+// A moment as a line writes it, to the second.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "epoch seconds, whose part of a second is dropped; a negative one reads 0"
+)]
+fn utc_of(t: f64) -> String {
+    iso::utc(t as u64)
+}
+
+// Every line of the log, one that does not parse skipped.
+fn log(common: &Path) -> Vec<Map<String, Value>> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let rows = text.lines().map(serde_json::from_str);
+    rows.filter_map(Result::ok).collect()
 }
 
 // The line without a task, where the percentage or its account is not the last line's that knew one; none while it is unknown.
@@ -160,7 +225,7 @@ fn account(homes: &Homes) -> Option<Map<String, Value>> {
         .find_map(|t| known.get(&sha256::hex(t.as_bytes()))?.as_object().cloned())
 }
 
-// The last line of the log that knew the percentage.
+// The last line of the log that knew the percentage, and knew it then: a `filled` one says that of the line it replaces.
 fn last(file: &Path) -> Option<Map<String, Value>> {
     let mut f = std::fs::File::open(file).ok()?;
     let from = f.metadata().ok()?.len().saturating_sub(TAIL);
@@ -171,6 +236,7 @@ fn last(file: &Path) -> Option<Map<String, Value>> {
         .lines()
         .rev()
         .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
+        .filter(|r| !r.contains_key("filled"))
         .find(|r| r.contains_key("account") && r.get("percent").is_some_and(Value::is_number))
 }
 
@@ -184,88 +250,6 @@ fn append(file: &Path, row: Map<String, Value>) {
     if let Ok(mut f) = open {
         let _ = f.write_all(format!("{}\n", Value::Object(row)).as_bytes());
     }
-}
-
-// Every `.jsonl` under `dir`.
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-    for path in std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-    {
-        if path.is_dir() {
-            walk(&path, out);
-        } else if path.extension().is_some_and(|x| x == "jsonl") {
-            out.push(path);
-        }
-    }
-}
-
-// The transcripts of one of `tasks` of `feature`: each whose prompt carries its marker, and the agents under it - a headless
-// session's whole `subagents` folder, a subagent's own by the parent their `.meta.json` names.
-fn transcripts(projects: &Path, feature: &str, tasks: &[String]) -> BTreeSet<PathBuf> {
-    let mut all = Vec::new();
-    for project in std::fs::read_dir(projects).into_iter().flatten().flatten() {
-        if project
-            .file_name()
-            .to_string_lossy()
-            .starts_with("-diagram")
-        {
-            walk(&project.path(), &mut all);
-        }
-    }
-    let ours = |p: &&PathBuf| {
-        builder_brief::parse(&context::brief(p)).is_some_and(|m| {
-            m.feature.split('-').next() == Some(feature)
-                && m.task.split(',').any(|t| tasks.iter().any(|w| w == t))
-        })
-    };
-    let mut found = BTreeSet::new();
-    let mut todo: Vec<PathBuf> = all.iter().filter(ours).cloned().collect();
-    while let Some(path) = todo.pop() {
-        let under = agents_under(&path, &all);
-        if found.insert(path) {
-            todo.extend(under);
-        }
-    }
-    found
-}
-
-// The transcripts of `all` that `path`'s agent started.
-fn agents_under(path: &Path, all: &[PathBuf]) -> Vec<PathBuf> {
-    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
-    let Some(agent) = stem.strip_prefix("agent-") else {
-        let folder = path.with_extension("");
-        let under = all.iter().filter(|p| p.starts_with(&folder));
-        return under.cloned().collect();
-    };
-    all.iter()
-        .filter(|p| p.parent() == path.parent())
-        .filter(|p| {
-            let meta = object(&p.with_extension("meta.json"));
-            meta.get("parentAgentId").and_then(Value::as_str) == Some(agent)
-        })
-        .cloned()
-        .collect()
-}
-
-// The assistant records of `paths`, each cut to what the fold reads: a builder's transcript runs to 50 MB, its text not held.
-fn records(paths: &BTreeSet<PathBuf>) -> Vec<Value> {
-    let mut out = Vec::new();
-    for file in paths.iter().filter_map(|p| std::fs::File::open(p).ok()) {
-        for line in BufReader::new(file).lines().map_while(Result::ok) {
-            if !line.contains("\"usage\"") {
-                continue;
-            }
-            let Ok(r) = serde_json::from_str::<Value>(&line) else {
-                continue;
-            };
-            let m = &r["message"];
-            out.push(json!({"type": r["type"], "message": {"id": m["id"], "model": m["model"], "usage": m["usage"]}}));
-        }
-    }
-    out
 }
 
 #[cfg(test)]

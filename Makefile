@@ -671,6 +671,10 @@ spent:          ## [project] a pass's spent tokens: its transcripts' assistant r
 	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(TRANSCRIPT)
 
+.PHONY: usage-fill
+usage-fill:     ## [project] the usage log's lines for the tasks that have none, or none of what their work went on: written from the transcripts that still stand (kept 10 days), each marked filled; it names the tasks briefed with no finished hand-in, and a second run adds nothing (494 T87)
+	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/gates/l7r-gate.sh" measure usage-fill --root "$$root"
+
 .PHONY: pre-review-figures
 # PROCESS: BUILDER_PRE_REVIEW.five_figures
 pre-review-figures: ## [project] the builder pre-review trial's five figures (ident BUILDER_PRE_REVIEW): follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task - over the HOURS before UNTIL and the last N changes landed before it, START the sample's start (only tasks first briefed at or after it); OUT writes the tables (477 T296, 477 T289's baseline.sh ported)   [UNTIL=<ISO UTC>, default now] [HOURS=168] [N=60] [START=<ISO UTC>] [OUT=<dir>]
