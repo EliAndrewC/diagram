@@ -43,7 +43,8 @@
 - **Rejected**: a builder's tree: it takes a builder's place.
 - **Taken**: its own tree, in the registry and so under `removed_by_pool`, which the drop takes only while the tier's runner does
   not live (commit bb7fb7c5c7).
-- **Reopens**: no source gives a trigger.
+- **Reopens**: the correctness tier no longer running beside the lane, so that the two could share a tree; or the tier's tree
+  dropped under a live runner (this entry's own trigger, no source's).
 
 ## The develop branch layout's directory beside the old one (2026-12-01, 463 T013)
 
