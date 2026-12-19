@@ -151,3 +151,12 @@ Not measured: the waits after, and what two tokens fewer cost the long builds. F
 of the builds told alone compiling more than one crate (2 of 267 before); any build told nothing compiling something more than once in
 100; or long builds' median up by more than the waits saved. `L7R_BUILD_TOKENS_EXPRESS=0` gives the token back at once. The thresholds
 are GUESSes.
+
+## A check's builds joined in one cargo call: declined (494 T92)
+
+Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
+at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were
+one-crate builds told wide, which the express lane above now takes. Joined they compile the same units in the same time, 158.5 s
+against 158.2 over six pairs, and stand in the wide queue again: the replay has the runs 85 minutes longer over 12 hours and the
+other builds waiting 190 minutes more. Break-even is a joined build about 1.1 times as fast. What would move it: the express lane
+withdrawn, or a joined build measured past that speed, both arms under one slot hold.
