@@ -15,7 +15,7 @@
 - **Weighed**: the guard reading `-A`, `.` and named paths itself, against asking git's dry run with the command's own arguments.
 - **Rejected**: its own reading: it passed the second incident's command, `CL=<tree>; git -C $CL add -A`, and would have refused
   `git add .` in a clean subdirectory (241 research.md, R4).
-- **Taken**: git's answer, `asked_of_git`.
+- **Taken**: git's answer, `asked_of_git`; a file that is not text, or is gone, is skipped (241 spec.md, FR-002).
 - **Reopens**: a form of `git add` whose dry run does not say what it stages.
 
 ## A conflict that leaves no markers (2026-09-13, 241)

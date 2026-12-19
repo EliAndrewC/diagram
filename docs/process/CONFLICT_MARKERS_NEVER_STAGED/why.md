@@ -20,7 +20,7 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
     mended on disk alone is refused. Under `-a`, or with paths named, the copy on disk is what lands, and that one is read.
     `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
   - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
-  - A file that is not text, or is gone, is skipped rather than guessed at (241 spec.md, FR-002). A command git cannot answer
+  - A file that is not text, or is gone, is skipped rather than guessed at. A command git cannot answer
     passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.
   - It reads a command's `git add` and `git commit` alone. Other git commands that commit, such as `git merge --continue`,
     `git am` and `git cherry-pick`, are not read, and no source gives a reason for stopping at the two; a marker one of them
