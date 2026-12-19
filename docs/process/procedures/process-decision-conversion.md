@@ -44,13 +44,27 @@ with no bundle ever written for it, so its close-out judged the old text with th
 
 ## Working checklist
 
-- Read each source once, and write the source notes as you go: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
+- List the sources before reading any, in the source notes: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
   (process-format.md's `source_notes`; 477 T410), a bullet a source - the commit, the feature and task with its spec, plan or
-  research item, the ruling, the file - with its path and line, and the reasons and figures taken from it into which file of the
-  directory. It is outside the tree and in no diff; `make builder-brief` names it in the task's later briefs, and a fix round
-  reads it first, rereading a source only for what it lacks and adding what it read.
+  research item, the ruling, the file - with its path and its BYTES (`wc -c <files>`; `make plan-section T= F= | wc -c` for a
+  plan section). One over 10,000 bytes (a GUESS) is marked `by grep` and never read whole, the ident's own `decision.md` and
+  `history.md` excepted; the bytes to be read whole, at about 4 a token, stay well under the builder's 300,000-token cap
+  (`BUILDER_CONTEXT_CAP`). As each is read, its bullet gains the line and the reasons and
+  figures taken from it into which file of the directory. The notes are outside the tree and in no diff; `make builder-brief`
+  names them in the task's later briefs, and a fix round reads them first, rereading a source only for what they lack.
   - Pitfall: reading sources took 15.0 of the trial's 50.5 min (30%), and its fix round 1 reread every source the conversion
     had read, 6 of its 14.7 min (477 T410's line).
+- Write each part of the directory as soon as its sources are read, a file a command, before opening the next part's sources
+  (495 T25); each source is read once:
+  1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
+     `decision.md`, and run `make process-refs IDENT=<IDENT>`, which takes the new layout alone.
+  2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read the lines
+     around each hit and not the whole file, cite the site, add to `why.md` the limit it shows, note it, and only then open the
+     next; `make process-refs` after each file.
+  3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
+  - Pitfall: trial 6's first builder (495 T23) read for 5 minutes, 98 result blocks in batches of up to 30 KB, three source
+    files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
+    directory; a second builder started from its handoff.
 - Run the cheap checks first: `make process-refs IDENT=<IDENT>` after each edit to the directory (`refs_generated` is checked),
   then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
   process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
@@ -64,54 +78,11 @@ with no bundle ever written for it, so its close-out judged the old text with th
   source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`).
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
-- List every SITE of the decision's rules and cite each (485 T23; the GM 2026-12-13, `specs/486-one-writer-one-home/request.md`
-  lines 38-82: "find all of the places where a process decision is referenced and add rule references as well"). A site is code
-  that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
-  descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
-  rule's own words and by the commands and paths the decision names, never by the ident alone, and write the list into the
-  source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
-  gets its citation in a comment, the bare `PROCESS: <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python,
-  TOML or YAML file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
-  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54,
-  the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its
-  ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare
-  citation names.
-  - Pitfall: a comment with words before `PROCESS:` is no citation (`cite.rs` reads the marker, then `PROCESS:`): 485 T24 found
-    the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
-    read by no check and absent from its `refs.json`; a site already cited is checked in `refs.json`'s `citations`, not by grep.
-  - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
-    and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
-    close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
-  - Pitfall: a site in a GUARD FILE (`l7r_base::guard_files::named`: `rust/guard/src/`, `rust/guard/shared/<piece>/src/` but
-    their tests, the guard's `Cargo.toml`, the root `Makefile`, a `-hooks.sh` under `scripts/`, `.claude/settings.json`) is
-    refused a plain write. From a shell, end the command with a trailing comment, `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT>
-    citation comment lines only` (a marker inside the text written does not count); with the Edit tool, run `make guard-edit
-    FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` takes only this). The hand-in then carries
-    `GUARD="<the same reason>"` on `make builder-done`, which refuses a changed guard file without it. 485 T33's writes to
-    `rust/guard/` and the `Makefile` were refused twice before it took the marker (485 T37).
-  - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
-    both, the owner's first, a line each where either has a summary (`summary.rs` refuses `PROCESS: <OWNER>, <IDENT>` then;
-    the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the
-    owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
-    owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
-    scope (the GM 2026-12-13: "we probably will end up with rules recorded across multiple process decisions which are
-    actually just the same").
-  - A POINTER RULE - a rule saying a behavior is another ident's (`NO_POLLING.producer_elsewhere` names
-    `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
-    the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
-    duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
-  - A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
-    to the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another
-    ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter
-    for a new ident, while 485 T34 named it on `NO_POLLING`'s card), and the conversion captures recorded rules. One found
-    outside the decision's code, its owner unsettled, is not cited to this ident: it is filed alone (`sleep.rs`, 485 T36).
-  - The ROOT `CLAUDE.md` loads on every session launch; each of its sections keeps one line a rule and names its full text
-    (383 D44). Where that full text carries the instruction, cite the full-text page, not the root, and list the root's line
-    in the notes as carried there. Cite the root only for an instruction no full-text page holds. 485 T33's citation of its
-    line 87 added 136 bytes to every launch, although `efficiency-tooling/part-4.md` line 46 says the same ("never poll").
-  - Not done here: the `rust/*/guide/` table rows the decision's sites replace retire per cluster, and only once the file index
-    built from the module headers exists (the GM 2026-12-13 on the guides: "what the heck is it even for?!?!"); list each such
-    row in the source notes for that retirement.
+- List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it
+  was cited before, and cite each in a comment, the bare `PROCESS: <IDENT>[.<rule>]`, as step 2 above reaches it (485 T23). READ
+  `docs/process/conversion-sites.md` before the first citation: what a site is, how to search for one, the citation's form, a
+  guard file's marker, and what a duplicate, a pointer rule, a behavior no rule names and the root `CLAUDE.md` take.
+  - Pitfall: a search by the ident alone misses the sites; search by each rule's own words and the commands and paths it names.
 
 - Write no other decision's rule or behavior into the directory, in the conversion and in a fix round alike (485 T32): where
   the text needs one, it names the owning ident and points to `docs/process/<OWNER>/`; where no ident owns it yet, it says so

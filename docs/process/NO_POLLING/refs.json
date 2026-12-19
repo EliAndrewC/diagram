@@ -163,6 +163,7 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
+    "docs/process/conversion-sites.md",
     "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -485,12 +486,12 @@
       "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
-      "file": "docs/process/iteration-loop.md",
-      "rule": "NO_POLLING.busy_waits"
+      "file": "docs/process/conversion-sites.md",
+      "rule": "NO_POLLING.producer_elsewhere"
     },
     {
-      "file": "docs/process/procedures/process-decision-conversion.md",
-      "rule": "NO_POLLING.producer_elsewhere"
+      "file": "docs/process/iteration-loop.md",
+      "rule": "NO_POLLING.busy_waits"
     },
     {
       "file": "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",

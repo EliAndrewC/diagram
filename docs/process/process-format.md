@@ -115,7 +115,7 @@ the ident's: the agent judges none, and no check reads it.
 
 - `source_notes`: the builder that converts, rewrites or changes an ident writes, before it hands in, `<git common
   dir>/l7r-handoffs/<feature>-<task>-sources.md` (the task it was briefed as): a bullet a source it read - the commit, the
-  feature and task with the spec, plan or research item, the ruling, the file - with its path and line, and the reasons and
+  feature and task with the spec, plan or research item, the ruling, the file - with its path, bytes and line, the reasons and
   figures it took from that source into which file. The common git directory is every pool tree's, so a fix round in
   another tree reads it, and no landing's sweep takes it. `make builder-brief` names it for that task's later briefs in the
   SHAPE line's place; the fix round reads it first and rereads a source only for what it lacks, adding what it read.
