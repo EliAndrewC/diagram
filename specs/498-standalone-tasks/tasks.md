@@ -13,3 +13,5 @@
       research: rendering
 - [ ] T06 [kind: mechanism/tooling] (waits: T02 lands) the standalone task's file (FR-001 to FR-004): S and a number, the header between two --- lines, the parser every tool shares, an unknown field ignored, a malformed file reported and never dropped from a list, and the command that files one, warning of a likely misspelled field; two trees filing at once never get one id
       research: rendering
+- [ ] T07 [kind: mechanism/tooling] (waits: T06 lands) the tools work a standalone task from its one file (FR-005): brief, tree, plan section, plan review, decide, hand-in, tick, prioritize, hold, the run list and the overlap rule, which reads touches and not the prose (495 T29 was passed over on 2026-12-19 for two file names given as examples); after T04
+      research: rendering
