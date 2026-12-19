@@ -362,6 +362,11 @@ pub fn run(
     }
 }
 
+// The live command's pause between looks: `s` seconds of the wall clock.
+fn nap(s: f64) {
+    std::thread::sleep(std::time::Duration::from_secs_f64(s));
+}
+
 // `l7r-gate measure census ...` on the machine, by the wall clock.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -370,8 +375,7 @@ pub fn cli(args: &[String]) -> Reply {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs_f64())
     };
-    let mut pause = |s: f64| std::thread::sleep(std::time::Duration::from_secs_f64(s));
-    run(args, &Env::live(), (&mut clock, &mut pause))
+    run(args, &Env::live(), (&mut clock, &mut nap))
 }
 
 #[cfg(test)]

@@ -8,7 +8,6 @@ use super::*;
 use crate::builder_queue::policy::queued::queued;
 use crate::lane_wake::Reading;
 
-const TASKS: &str = "specs/462-efficiency-backlog/tasks.md";
 const QUEUE: &str = "specs/462-efficiency-backlog/queue.txt";
 const RULINGS: &str = "specs/462-efficiency-backlog/arbiter.jsonl";
 
