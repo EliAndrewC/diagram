@@ -90,3 +90,15 @@ His words, whole (T45's line of tasks.md shortens the first):
 > I don't understand why the main branch is blocking our ability to start new builders. Because again, main is not the important branch. So, do we have some kind of dependency on main that we're not supposed to have, or what's going on here?
 
 (the GM, 2026-12-19, at about 13:45Z. Copied from the session's transcript)
+
+## 2026-12-19: the weekly usage percentage logged as tasks finish, with whose account it is (494)
+
+> I probably would like to have a percentage history kept. Like, not anything serious, and certainly only things that we would be tracking mechanically. [...] it would be nice if when each task logged its final numbers, if it logged the current percentage of weekly usage and the account that was currently logged in. [...] And I'm not saying you need to create the capability to do those graphs right now, just, uh, recording the information that could be used to make such a graph in the future, you know?
+
+(the GM, 2026-12-19, at about 13:55Z; personal details left out. Copied from the session's transcript)
+
+## 2026-12-19: time, turns and tokens logged for each task (494 T86)
+
+> Oh, wow. Yeah, we should definitely have them save their token usage. Do they save their turns? I think that time, turns, and tokens should all be things that get logged at the task level, if that is something that we can mechanically do, so that we can reconstruct where our time went, what our turns were used for, and what generated our token spend. This will be quite important for the process reviewer eventually as well.
+
+(the GM, 2026-12-19, at about 14:00Z. Copied from the session's transcript)
