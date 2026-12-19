@@ -254,7 +254,8 @@
     "specs/494-lane-builder-followups-5/plan-review.json",
     "specs/494-lane-builder-followups-5/tasks/09-t76-to-t89.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/tasks.md"
+    "specs/495-task-procedures-by-kind-3/tasks.md",
+    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md"
   ],
   "names": [
     {
@@ -1260,15 +1261,15 @@
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     }
   ]

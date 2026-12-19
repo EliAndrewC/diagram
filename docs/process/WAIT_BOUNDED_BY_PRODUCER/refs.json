@@ -137,7 +137,7 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/tasks.md",
+    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
     "tests/hooks/test-finished-run-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
