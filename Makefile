@@ -1829,7 +1829,8 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
-# comments, doc comments too, every shell or Makefile change a # line, any .md line, a process decision's ident.json and refs.json, 490 T67) runs the format alone, no build, test or lint, a
+# comments, doc comments too, every shell or Makefile change a # line, any .md line, a process decision's ident.json and refs.json, 490 T67,
+# a saved measurement's .txt, .tsv, .csv, .json or .log, 490 T90) runs the format alone, no build, test or lint, a
 # doc line clippy refuses red at the promotion instead (the plan review of 2026-12-15: the GM's words part no comment from another);
 # `code`, or no answer, every step as before. The checks that compile nothing (file-scale, spec-lint, process-idents) run whatever it says.
 # A REPEAT OVER UNMOVED CODE SAYS ITS GREENS (489 T61): 28 of the 238 builder cycles from 2026-12-17T21:00Z to 12-18T15:16Z had no edit

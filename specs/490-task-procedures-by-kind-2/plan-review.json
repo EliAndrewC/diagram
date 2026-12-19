@@ -270,6 +270,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T90 (a conversion's own saved measurements read as code; found on 490 T81's builder, 2026-12-19)": {
+   "sha256": "d3afe8cc523a142daa15568a679e34569e3b1aff308303254b267d7c7efd50b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "6725c0e7d2e2ccd5494a22d874c25b88ac410b2fc56bd2676a21d4e3c928ad02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "d88d364a0dc4f24a9e5e30b49cdd2fd7a62147106fd8061083f59f554c9a14ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1562,6 +1580,47 @@
      "summary": "No test written; done is the three texts and the regenerated row naming the rollback, with make builder-checks passing",
      "class": "within",
      "why": "Only words change, and nothing in the request or the spec asks for a test of help text."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T90 (a conversion's own saved measurements read as code; found on 490 T81's builder, 2026-12-19)",
+    "### T90 Approach (checklist part A)",
+    "### T90 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90-D1",
+     "summary": "comments_only reads a .txt, .tsv, .csv, .json or .log under docs/process/<IDENT>/measurements/ or docs/records/measurements/ as it reads a .md",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four and so on'. This is an improvement found in trial 4's figures, and it takes nothing away from what he asked or from an FR. The two places and five extensions are the task line's."
+    },
+    {
+     "id": "T90-D2",
+     "summary": "Place and extension are both asked: a script, a .toml or an extensionless file there, and the same data anywhere else (assessments/, the decision's own directory), is still code",
+     "class": "within",
+     "why": "Keeps the skip to the case the task names; everything else is checked as today. No request clause or requirement asks for a wider skip."
+    },
+    {
+     "id": "T90-D3",
+     "summary": "The builder's tree skips compiles and tests for such a change; the promotion runs the tests, and check process-idents --delta runs whatever the verdict",
+     "class": "within",
+     "why": "No check is dropped from the lane: the tests still run at the promotion, so FR-004's 'the lane's mechanical checks stand for every kind' holds. The premise that no test asserts on such a file's content is the plan's own reading of the crates' declared reads; it was not re-derived here, the bundle being the whole reading."
+    },
+    {
+     "id": "T90-D4",
+     "summary": "The printed line, module header, Makefile comment and the crate's CLAUDE.md row state the new reading, and the row also names T67's ident.json and refs.json",
+     "class": "within",
+     "why": "Documents the behavior the task changes, and brings the same row up to date for the same function; no new behavior."
+    },
+    {
+     "id": "T90-D5",
+     "summary": "Done is the verdict on 90f2e86c04 turning from code to comments and the crate's tests passing; no wall time was taken and the saving is labeled a GUESS",
+     "class": "within",
+     "why": "No requirement sets a time target for this task (SC-006: no target is set), and the plan says plainly what was not measured."
     }
    ]
   }

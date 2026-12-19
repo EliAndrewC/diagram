@@ -119,6 +119,43 @@ fn a_process_decision_s_own_files_are_read_as_its_md_is() {
 }
 
 #[test]
+fn a_saved_measurement_is_read_as_its_md_is() {
+    // 490 T90: 490 T81's conversion (90f2e86c04) saved these two beside comments, .md and its json files, and compiled and tested
+    let run = "docs/process/BUILDER_TREES_FROM_POOL/measurements/results/2026-12-19T01-00-39Z";
+    for path in [
+        format!("{run}/commands.txt"),
+        format!("{run}/counts.tsv"),
+        "docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/run.json".to_owned(),
+        "docs/process/NO_POLLING/measurements/a.log".to_owned(),
+        "docs/records/measurements/2026-12-01/levers/rows.csv".to_owned(),
+        "docs/records/measurements/2026-12-01/loose.txt".to_owned(),
+    ] {
+        assert!(comments_only(&path, "a", "b"), "{path}");
+        // new, then gone
+        assert!(comments_only(&path, "", "b") && comments_only(&path, "a", ""));
+    }
+    // a script or source there is code, and so is the same data anywhere else
+    for path in [
+        "docs/process/NO_POLLING/measurements/count.py",
+        "docs/process/NO_POLLING/measurements/results/x/commands.sh",
+        "docs/records/measurements/2026-12-01/levers/run.py",
+        "docs/records/measurements/2026-12-01/levers/main.rs",
+        "docs/records/measurements/2026-12-01/levers/Cargo.toml",
+        "docs/records/measurements/2026-12-01/levers/rows",
+        "docs/records/other/rows.tsv",
+        "docs/process/NO_POLLING/rows.tsv",
+        "docs/process/NO_POLLING/assessments/measurements/rows.tsv",
+        "docs/process/measurements/rows.tsv",
+        "docs/process//measurements/rows.tsv",
+        "a/docs/records/measurements/rows.tsv",
+        "rust/x/measurements/rows.tsv",
+        "rows.tsv",
+    ] {
+        assert!(!comments_only(path, "a\n", "b\n"), "{path}");
+    }
+}
+
+#[test]
 fn the_verdict_reads_the_tree_s_delta() {
     let dir = l7r_base::tempdir::TempDir::new("485-t58-comments");
     let root = dir.path();
@@ -152,10 +189,24 @@ fn the_verdict_reads_the_tree_s_delta() {
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments", "{why}");
     assert!(why.contains("the 6 changed file(s)"), "{why}");
+    // and the run it saves (490 T81's 90f2e86c04; 490 T90), a script beside it code
+    let saved = ident.join("measurements/results/2026-12-19T01-00-39Z");
+    std::fs::create_dir_all(&saved).unwrap();
+    for name in ["commands.txt", "counts.tsv"] {
+        std::fs::write(saved.join(name), "1\n").unwrap();
+    }
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "comments", "{why}");
+    assert!(why.contains("the 8 changed file(s)"), "{why}");
+    std::fs::write(saved.join("count.py"), "print(1)\n").unwrap();
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "code");
+    assert!(why.contains("1 of 9 changed file(s)"), "{why}");
+    std::fs::remove_file(saved.join("count.py")).unwrap();
     std::fs::write(root.join("docs/process/claims-index.json"), "{}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
-    assert!(why.contains("1 of 7 changed file(s)"), "{why}");
+    assert!(why.contains("1 of 9 changed file(s)"), "{why}");
     std::fs::remove_dir_all(root.join("docs")).unwrap();
 
     // code, past three files shortened; a file not text is code
