@@ -13,20 +13,29 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   `git worktree add` of one of them, the lane's included, is refused.
 - **`removed_by_pool`: the tree and its cache are kept for the next builder.** A move is refused beside a removal because it
   chills the cache as a removal does: cargo's fingerprints hold the tree's absolute path, and after a tree and its cache were
-  moved together the tool build took 66.5 s against 0.11 s (measured 2026-11-26). The registry says which trees are the pool's,
-  never a name's shape, since the first three joined under the names they had. It is read whole: the lane's tree, the
+  moved together the tool build took 66.5 s against 0.11 s (measured 2026-11-26). The registry says which trees are the
+  pool's, never a name's shape, since the first three joined under the names they had. It is read whole: the lane's tree, the
   correctness tier's and the coordinator's are never handed to a builder, and are protected as a builder's is. Another tree's
-  removal passes, as nothing warm is lost to a builder. `make builder-tree-drop` takes the tree, its cache and its registry line
-  together and writes the reason to the pool's log; it refuses a tree a task holds, and the lane's or the correctness tier's
-  while its runner is at work.
+  removal passes, as nothing warm is lost to a builder. `make builder-tree-drop` takes the tree, its cache and its registry
+  line together and writes the reason to the pool's log; it refuses a tree a task holds, until the task's release; the lane's
+  while the lane's runner lives or is restarting under its supervisor, or a batch of its log is open; and the correctness
+  tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
+  refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
+  take it.
 - **Where `removed_by_pool` stops.** It reads `git` and `rm` alone, and an `rm` by the paths it names: a file or a directory
   inside a pool tree or its cache passes, and so does a plain `mv` of either. The tests pin a file of the cache as passing; no
   source says why the line stands there. An `rm` of everything inside the cache, or an `mv`, leaves the next builder as cold as
   what is refused: a gap, filed to be closed.
-- **How both read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name however it
-  is spelled - by its path, behind a backslash, quotes, `env`, `sudo`, `timeout` or `xargs` - since a tree made by
-  `/usr/bin/git` is as cold. A `grep`, an `echo` or a commit message holding the words runs nothing and passes.
-- **The escape** is for a tree the pool cannot serve: the refusal of a tree whose history main no longer shares prints a hand
-  `git worktree add` already carrying it, since that tree is remade beside the old one and then adopted. `make
-  builder-tree-drop`, not the escape, is the way to give a pool tree's disk back. The two-word, eight-character floor of its
-  reason is `GUARD_ESCAPE_STATES_REASON`'s.
+- **How both read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name, read by
+  its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`, `sudo`,
+  `timeout`, `xargs` and the others of `rust/guard/shared/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold.
+  Two spellings pass, each an accepted limit. A name the shell builds (`$GIT`, `g\it`, `$(which git)`) passes because reading
+  it means running the shell; it was used 0 times in the 71,565 Bash calls of 2026-11-20 to 11-27. A program a shell runs from
+  its string (`sh -c 'git ...'`) passes because the walk would have to unquote the string and walk it where that shell stands;
+  it was used once with git in those calls, a probe under `/tmp`. A `grep`, an `echo` or a commit message holding the words
+  runs nothing and passes.
+- **The escape**, under `made_by_pool`, is for a tree the pool cannot serve: the refusal of a tree whose history main no
+  longer shares prints a hand `git worktree add` already carrying it, since that tree is remade beside the old one and then
+  adopted. Under `removed_by_pool` it passes a hand `rm`, `git worktree remove` or `move` too, but no source gives a case for
+  one: that same refusal retires the old tree by `make builder-tree-drop`, which, not the escape, is the way to give a pool
+  tree's disk back. The two-word, eight-character floor of its reason is `GUARD_ESCAPE_STATES_REASON`'s.

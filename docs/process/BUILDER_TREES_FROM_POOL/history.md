@@ -34,6 +34,17 @@
 - **Taken**: the drop takes it once no runner of the lane lives and no batch is open, as why.md's `removed_by_pool` says.
 - **Reopens**: a lane's tree dropped under a batch, or one that no drop will take.
 
+## The correctness tier's tree: its own in the registry, or one already there (2026-11-28, 461 T135)
+
+- **Weighed**: the correctness tier running in a tree of its own, held in the registry by a reserved word as the lane's is, against
+  the lane's tree or a builder's (461 plan D20). What the drop does with that tree was weighed in no source: 461 T135's commit only
+  states it.
+- **Rejected**: the lane's tree: the lane and the tier would reset one another's tree.
+- **Rejected**: a builder's tree: it takes a builder's place.
+- **Taken**: its own tree, in the registry and so under `removed_by_pool`, which the drop takes only while the tier's runner does
+  not live (commit bb7fb7c5c7).
+- **Reopens**: no source gives a trigger.
+
 ## The develop branch layout's directory beside the old one (2026-12-01, 463 T013)
 
 - **Weighed**: `made_by_pool` reading the old `.clones/` alone, against the main checkout's `.worktrees/` as well.
