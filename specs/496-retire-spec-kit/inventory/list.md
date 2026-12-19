@@ -76,3 +76,14 @@ RETIRED one: those eight are judgment, the mark's reason being no longer true.
 - **No words of the GM's are lost with a dropped or an enforced rule but these**, which stand in no other live file (a search of the
   tracked text, 2026-12-18): XII-08a's, XV-02b's and XVII-01's, which T10 and T11 carry, and GV-05's, whose rule is about the
   constitution's version and which nothing carries.
+
+## T08's rulings
+
+Made on 2026-12-19 by the coordinating session in the GM's place (the GM, 2026-12-19: "I trust you to handle them based on the plan
+you've outlined"), the list read whole, each ruling on its row in the inventory.
+
+- Of the 68 rows dropped on judgment, 65 stay dropped. Three are now wanted, restated: I-01, I-02 (the pages this repository has) and
+  GV-01 (which document wins).
+- Two wanted rows were ruled on too: XIV-01 moves narrowed, X-13b stays wanted with a task for its check.
+- The 100 enforced rows stand.
+- So 100 enforced, 70 dropped (5 of them on a RETIRED mark), 213 wanted: unit a 36, b 42, c 52, d 46, e 22, f 15.

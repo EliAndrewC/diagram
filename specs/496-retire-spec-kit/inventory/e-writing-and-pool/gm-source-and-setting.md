@@ -9,8 +9,8 @@ Load this file when: you need the ruling on a rule of constitution Principle IV 
 | id | lines | the rule | ruling | ground, or home |
 |---|---|---|---|---|
 | IV-01 | 837-842 | each piece of the GM's source text has one home file; another file that needs it points there | wanted | Home: `docs/gm-rulings.md`, its opening; stands there ("his words live in a feature's `request.md` or here, and a doc or guard that applies a ruling points to them"). No check found. One passage is copied today: the same block stands in the `decision.md` of `CONCERN_FITS_EXISTING_IDENT`, `CONCERN_NEEDS_OWN_IDENT` and `IDENT_SPLIT_WHEN_OVERGROWN` |
-| IV-02 | 844-850 | which home: guidance in the skill's `SKILL.md`, setting reference in its directory, else where the content leans | dropped | those skills and directories are gm-assistant's. Which home his words take here is IV-01's |
-| IV-03 | 852-854 | `/notes/canonical-source.txt` is the one duplicate allowed | dropped | no such file is in this repository |
+| IV-02 | 844-850 | which home: guidance in the skill's `SKILL.md`, setting reference in its directory, else where the content leans | dropped | those skills and directories are gm-assistant's. Which home his words take here is IV-01's. T08, 2026-12-19: stays dropped, on this ground. |
+| IV-03 | 852-854 | `/notes/canonical-source.txt` is the one duplicate allowed | dropped | no such file is in this repository. T08, 2026-12-19: stays dropped, on this ground. |
 
 ## Principle V
 
@@ -41,7 +41,7 @@ Load this file when: you need the ruling on a rule of constitution Principle IV 
 | XI-02a | 1467-1469 | the kanji are real ones, in Japanese use | wanted | Home: `usage/part-1.md`, "Labeling rule", which names the triangle and not its three sides. `page-session-rules.md` has them in a line |
 | XI-02b | 1471-1475 | the romaji is a reading a Japanese reader could reach | wanted | Home: XI-02a's, which lacks it |
 | XI-02c | 1478-1483 | the English connects to what the kanji mean; a poetic rendering is welcome | wanted | Home: XI-02a's, which lacks it. For a gloss in the research record, `translation-check` judges the English against the original |
-| XI-03 | 1475-1476 | long vowels are written out, `ou` and `uu`, with no macron | dropped | not how this repository writes: 209 files of the modals and the research questions hold a macron vowel (measured 2026-12-18, `grep -rlP '[ōū]'` over `l7r/diagram/interactive/assets/modals` and `research/questions`). It is the convention of gm-assistant's relics, and stands in its `relic` skill |
+| XI-03 | 1475-1476 | long vowels are written out, `ou` and `uu`, with no macron | dropped | not how this repository writes: 209 files of the modals and the research questions hold a macron vowel (measured 2026-12-18, `grep -rlP '[ōū]'` over `l7r/diagram/interactive/assets/modals` and `research/questions`). It is the convention of gm-assistant's relics, and stands in its `relic` skill. T08, 2026-12-19: stays dropped: the record and the modals write macrons in 209 files; the other form is a convention of gm-assistant's relics. |
 | XI-04 | 1485-1491 | a compound is a real Japanese word, or a sensible construction the prose explains | wanted | Home: XI-02a's, which lacks it |
 | XI-05 | 1493-1497 | an unusual reading of a name is deliberate, and explained where it would surprise | wanted | Home: XI-02a's, which lacks it |
 | XI-06 | 1499-1501 | kana alone only where real Japanese naming has it; katakana only for what is foreign | wanted | Home: XI-02a's, which lacks it |

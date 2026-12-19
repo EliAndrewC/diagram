@@ -31,14 +31,14 @@ Load this file when: you need the ruling on a rule of either principle. How a ru
 | XIII-17a | 1961-1963 | a waiver is the round arbiter's to grant, never the session's (GM 2026-10-10) | enforced | `ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first`: "any other process stop - a cap, a waiver, a stuck choice of route - is `make arbiter-ask SUBJECT= WHY=` before the GM; no guard enforces it". Held by the decision alone |
 | XIII-17b | 1963-1964 | it is asked for only after a fix has been attempted | wanted | Home: part-2; stands there |
 | XIII-18 | 1966-1969, 1972-1974 | a session that cannot fix one says so, its work committed in its own tree, unfiled and unpushed, the investigation attached | wanted | Home: part-2; stands there, but for the investigation |
-| XIII-19 | 1971 | the plan's Constitution Check records the principle | dropped | as GV-06: the check goes with the constitution |
+| XIII-19 | 1971 | the plan's Constitution Check records the principle | dropped | as GV-06: the check goes with the constitution. T08, 2026-12-19: stays dropped, on this ground. |
 | XIII-20 | 1974-1976 | a cohort's before and after numbers go in the commit message or the feature's notes | wanted | Home: `docs/guidance/engine/pool.md`, beside "MEASURE THE COHORT'S BASELINE FIRST", which lacks it |
 
 ## Principle XIV
 
 | id | lines | the rule | ruling | ground, or home |
 |---|---|---|---|---|
-| XIV-01 | 1992-1995, 2028-2033 | a defect found in the course of any work is fixed in that work, with the same verification, though it predates it or has nothing to do with it (GM 2026-08-17) | wanted | Home: part-2; stands there. Not what is done everywhere: see "For T08" in the head file |
+| XIV-01 | 1992-1995, 2028-2033 | a defect found in the course of any work is fixed in that work, with the same verification, though it predates it or has nothing to do with it (GM 2026-08-17) | wanted | Home: part-2; stands there. Not what is done everywhere: see "For T08" in the head file. T08, 2026-12-19: moves narrowed to the practice since the GM's question of 2026-12-05: a defect in the code being worked on is fixed there with its test; one that needs other files or another review round, or that is an edge case, is filed as a task in the same turn, and none is left unsaid. |
 | XIV-02 | 1997-2003 | a defect is a wrong outcome, not a difference from what was expected, from the Python or from a convention's wording, nor a gap no reader would see (GM 2026-11-19) | wanted | Home: part-2; stands there. A part is held: `rust/gate/crates/core/src/record/effect.rs` has a check's outside note filed only where it names such an outcome |
 | XIV-03 | 2003-2006 | a research claim the code does not literally match, the behavior being fine, is mended by restating the claim, never the code | wanted | Home: part-2; stands there. `make claims-checked` refuses a DRIFTED note that names neither `fix: claim` nor `fix: code` (`rust/gate/crates/claims/src/claims/triage.rs`); which of the two is right is left to judgment |
 | XIV-04 | 2006-2007 | before any fix, ask what a reader of the map would see differently | wanted | Home: `docs/process/approach-checklist.md`, item 12; stands there. `TASK_APPROACH_ANSWERED` asks the item only of a plan that opts in, and the item passes a section that leaves it out |

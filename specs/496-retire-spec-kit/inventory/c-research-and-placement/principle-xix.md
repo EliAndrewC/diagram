@@ -13,7 +13,7 @@ Load this file when: you need the ruling on a rule of constitution Principle XIX
 | XIX-05 | 2259 | its firing is an engine defect | wanted | Home: `gate.md`; stands there ("reports a defect in the code that placed the feature") |
 | XIX-06a | 2259-2260 | where no candidate is admitted, the answer is more room (GM 2026-10-12) | wanted | Home: the doctrine's part 4 (`docs/guidance/research/research-doctrine/part-4.md`), "Room before packing"; stands there, his words in `docs/gm-rulings/part-3.md` |
 | XIX-06b | 2260 | never a relaxed rule, a dropped feature or a refused map | wanted | Home: the same, which lacks it |
-| XIX-07a | 2271 | every plan's Constitution Check asks the principle | dropped | the Constitution Check goes with the constitution (plan D5). What it asks is XIX-01 to XIX-06 |
+| XIX-07a | 2271 | every plan's Constitution Check asks the principle | dropped | the Constitution Check goes with the constitution (plan D5). What it asks is XIX-01 to XIX-06. T08, 2026-12-19: stays dropped, on this ground. |
 | XIX-07b | 2271-2272 | code a deletion leaves with no caller is refused | enforced | `scripts/gates/static-run.sh`: its `rust lint` step runs clippy with `-D warnings`, so `dead_code` is red, and its `rust dead` step names each `pub fn` nothing calls (`rust/gate/crates/rustc/src/rustc.rs`) |
 
 ## The words these rows quote

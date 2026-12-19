@@ -19,7 +19,7 @@ Load this file when: you need the ruling on a rule of either principle. How a ru
 | XV-04 | 2076-2083 | it means progress, not changes: when stuck, the next step is a measurement, not another speculative edit | wanted | Home: part-1; stands there. `docs/process/approach-checklist.md`, part B item 7, asks it where that checklist binds |
 | XV-05 | 2085-2088 | a question is for doubt about what is wanted, where a wrong guess is dear to undo; never for difficulty in doing it | wanted | Home: part-1, "Stop-and-ask calculus"; stands there |
 | XV-06 | 2090-2093 | a regression that cannot be pushed redirects the session's work and does not end it | wanted | Home: part-2 of the same document, its three exits, which say "STOP and say so" and lack this |
-| XV-07 | 2095-2097 | a `/goal` means go on until it is met or shown impossible, and a report of progress is no stop | dropped | what it asks is XV-01 and XV-02. No document of ours gives `/goal` a rule, and none was found that needs one |
+| XV-07 | 2095-2097 | a `/goal` means go on until it is met or shown impossible, and a report of progress is no stop | dropped | what it asks is XV-01 and XV-02. No document of ours gives `/goal` a rule, and none was found that needs one. T08, 2026-12-19: stays dropped, on this ground. |
 
 ## Principle XVI
 
