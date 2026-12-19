@@ -414,7 +414,7 @@
     "specs/490-task-procedures-by-kind-2/spec/01-user-scenarios.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
-    "specs/495-task-procedures-by-kind-3/plan-done.md",
+    "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
     "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
     "specs/496-retire-spec-kit/inventory/f-spec-kit-files.md",
     "specs/496-retire-spec-kit/inventory/list/dropped.md",
@@ -1577,7 +1577,7 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "specs/495-task-procedures-by-kind-3/plan-done.md",
+      "file": "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
